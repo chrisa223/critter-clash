@@ -1,0 +1,73 @@
+# Critter Clash roster (reference copy)
+
+Live spreadsheet (the one to edit): https://claude.ai/artifact/L7xTSUrGg88dZvozzvBGHY
+Game: https://claude.ai/artifact/VaSFwBDpQsvGoipojGmAuh (source: critter-clash.html)
+
+## Monsters
+| Name | Class | Type 1 | Type 2 | Move 1 | Move 2 | Move 3 | HP | Speed | Weak to | Resists | Immune | Keeps distance | Look |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Voltix | Nimble | Electric | — | Tackle | Thunderbolt | Iron Tail | 90 | 82 | Ground ×1.3 | Electric, Flying, Steel ×0.77 | — | 78 | Small yellow critter, blue-tipped ears, blue spark cheeks, fluffy blue-tipped tail |
+| Pyrrak | Average | Fire | Flying | Flamethrower | Dragon Claw | Wing Attack | 115 | 66 | Rock ×1.5; Water, Electric ×1.3 | Grass, Bug ×0.67; Fire, Steel, Fairy, Fighting ×0.77 | Ground | 58 | Crimson dragon, purple bat wings, ivory horns, flame tail |
+| Tydrak | Tank | Water | Flying | Bite | Hydro Pump | Dragon Rush | 140 | 52 | Electric ×1.5; Rock ×1.3 | Fire, Water, Steel, Fighting, Bug ×0.77 | Ground | 62 | Teal sea serpent, coral fins, crest sail, gold eyes |
+
+## Moves
+| Move | Type | Category | Power/hit | Hits | Total | Wind-up | Cooldown | Active | Range | Speed | Knockback | User speed | Aim |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Tackle | Normal | Dash | 9 | 1 | 9 | 0.07 | 1.4 | — | dash 64 | 290 | normal | locked | once at start |
+| Thunderbolt | Electric | Projectile | 17 | 1 | 17 | 0.30 | 3.2 | — | to wall | 185 | normal | 40% charging | once at start |
+| Iron Tail | Steel | Melee | 21 | 1 | 21 | 0.16 | 4.5 | 0.20 | reach 24 | — | strong | 50% | once at start |
+| Flamethrower | Fire | Stream | 3 | ~7 | ~21 | 0.14 | 4.2 | 0.95 | ~85 | ~170 | light/tick | 35% | slowly follows |
+| Dragon Claw | Dragon | Dash | 15 | 1 | 15 | 0.10 | 2.4 | — | dash 44 | 250 | normal | locked | once at start |
+| Wing Attack | Flying | Projectile | 7 | 2 | 14 | 0.15 | 2.0 | — | to wall | 165 | light | 40% flapping | once at start |
+| Bite | Dark | Melee | 10 | 1 | 10 | 0.12 | 1.5 | 0.20 | reach 24 | — | light | 50% | once at start |
+| Hydro Pump | Water | Beam | 3.5 | 8 | 28 | 0.42 | 5.5 | 1.10 | 75 (~¼ arena) | instant | tiny/tick | 8% (30% wind-up) | locked when fired |
+| Dragon Rush | Dragon | Dash | 23 | 1 | 23 | 0.28 | 5.0 | — | dash 96 | 310 | heavy | locked | once at start |
+
+## Classes
+| Class | HP | Speed | Damage × | Cooldown × | Knockback taken × | Hitbox | In-game label |
+|---|---|---|---|---|---|---|---|
+| Nimble | 90 | 82 | 0.95 | 0.85 | 1.25 | small (9) | agile |
+| Average | 115 | 66 | 1.00 | 1.00 | 1.00 | normal (10) | balanced |
+| Tank | 140 | 52 | 1.10 | 1.15 | 0.55 | big (11) | bulky |
+
+## Rules
+- Damage = power × type multiplier × same-type bonus (1.1) × class damage × random 85–100%. Crit 1/16 ×1.5 (not on repeated-hit moves).
+- Type tiers: chart ×4 → ×1.5, ×2 → ×1.3, ×1 → ×1, ×½ → ×0.77, ×¼ → ×0.67, ×0 → no effect.
+- Categories: Melee (no movement, short reach), Dash (charges at target), Projectile (travels, dodgeable), Beam (locked direction, fixed range, ticks, user nearly frozen), Stream (short spray, slowly follows, ticks).
+- New monster checklist: name (6–7 letters), class, 1–2 types, 3 moves (new moves get a Moves row), original look, animations (front/back/side; idle ×2, walk ×2, hurt, faint, cheer, wind-up + attack pose per move), keeps-distance value.
+- Do not tune numbers around specific matchups; monsters fit their class.
+
+## Move types (recipes)
+| Category | How it works | Numbers it needs | Typical values | Wind-up / user speed | Aim | How it hits | Computer uses it | Balance rule |
+|---|---|---|---|---|---|---|---|---|
+| Melee | Short wind-up, one strike right in front, user doesn't move | power, reach, wind-up, active time, knockback | power 10–22, reach 24–30, wind-up 0.10–0.20, active 0.2, cd 1.5–4.5 | 40% wind-up, 50% striking | once, when it lands | one hit if within reach | within reach + 6 | biggest damage per hit; more power = longer cd |
+| Dash | Crouch, then charge straight at target; stops on hit/wall/full distance | power, distance, speed, wind-up, knockback | power 9–25, distance 40–100, speed 250–320, wind-up 0.07–0.30, cd 1.4–5 | 40% wind-up, can't steer while dashing | once at start | one hit on contact, small bounce back | within dash distance | longer/stronger = longer wind-up and cd; heavy dashes add knockback + shake |
+| Projectile | Fires 1–3 objects that fly straight until hit/wall | power per shot, shots, spread, speed, size, wind-up | power 7–18/shot, speed 160–240, wind-up 0.15–0.30, cd 2–3.5 | 40% wind-up | once when fired | each shot hits once, dodgeable | range ~190–210 | weaker per hit than melee; faster/bigger = longer cd |
+| Beam | Long wind-up, locked-direction jet ~1 s, ticks while touching | power/hit, interval, duration, range, wind-up | total 25–30, duration 0.8–1.2, range ~75 (¼ arena), tick ~0.14, wind-up ~0.4, cd 5–6 | 30% wind-up, 8% firing | locked when fired | ticks; beam stops at target | within range | highest total, paid for by being frozen; long cd |
+| Stream | Short spray ~1 s that slowly tracks | power/hit, interval, duration, turn speed, reach | total ~20, duration ~1, reach ~85, tick ~0.13, cd ~4 | 40% wind-up, 35% spraying | slowly follows | particles tick at most once per interval | within reach | lower total than beam because it tracks |
+
+## Status effects (planned, not in game yet)
+| Status | Effect | Duration | Immune | Looks like |
+|---|---|---|---|---|
+| Burn | −2% max HP every 0.5 s, −15% damage dealt | 3 s | Fire | flames, red tint |
+| Paralysis | half speed, 20% of attacks fizzle | 3 s | Electric | yellow sparks |
+| Poison | −3% max HP per second | 4 s | Poison, Steel | purple bubbles |
+| Chill | 60% speed, cooldowns 30% slower | 2.5 s | Ice | frost tint, snowflakes |
+| Stun | can't move or attack | 0.6 s | — | spinning stars |
+| Sleep | can't act, wakes when hit | 2 s | — | Zzz, eyes closed |
+| Confusion | movement randomly scrambled | 2.5 s | — | swirling stars, wobble |
+Rules: one status at a time (new replaces, same refreshes); chance rolled once per move use; Tanks take 25% shorter Stun/Sleep. Moves tab has Status effect / chance / duration columns.
+
+## Move damage (neutral matchup; includes same-type bonus and the user's class)
+| Move | User | Damage per hit | Hits | Total damage | If effective (×1.3) | If super effective (×1.5) |
+|---|---|---|---|---|---|---|
+| Tackle | Voltix | 8.6 | 1 | 8.6 | 11.2 | 12.9 |
+| Thunderbolt | Voltix | 17.8 | 1 | 17.8 | 23.1 | 26.7 |
+| Iron Tail | Voltix | 20.0 | 1 | 20.0 | 26.0 | 30.0 |
+| Flamethrower | Pyrrak | 3.3 | 7 | 23.1 | 30.0 | 34.7 |
+| Dragon Claw | Pyrrak | 15.0 | 1 | 15.0 | 19.5 | 22.5 |
+| Wing Attack | Pyrrak | 7.7 | 2 | 15.4 | 20.0 | 23.1 |
+| Bite | Tydrak | 11.0 | 1 | 11.0 | 14.3 | 16.5 |
+| Hydro Pump | Tydrak | 4.2 | 8 | 33.6 | 43.7 | 50.4 |
+| Dragon Rush | Tydrak | 25.3 | 1 | 25.3 | 32.9 | 38.0 |
+Damage per hit = power × 1.1 if the move matches a user type × class damage (Nimble 0.95, Average 1, Tank 1.1). Real hits also roll 85–100%.
