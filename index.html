@@ -2504,59 +2504,59 @@ try{ tutSeen = JSON.parse(localStorage.getItem('critterclash.tutorial')||'{}') |
 function tutMarkSeen(kind){ tutSeen[kind] = true; try{ localStorage.setItem('critterclash.tutorial', JSON.stringify(tutSeen)); }catch(e){} }
 const tutEl = {root:$('#coach'), card:$('#coachCard'), spot:$('#coachSpot'), step:$('#coachStep'), text:$('#coachText'), next:$('#coachNext'), wait:$('#coachWait'), blk:[...document.querySelectorAll('#coach .blk')]};
 function worldRect(x,y,w,h){ return {world:true, left:(OX + x*S)/DPR, top:(OY + y*S)/DPR, width:w*S/DPR, height:h*S/DPR}; }
-const KIND_STYLE = {dash:'Dash: charges straight at the foe', claw:'Dash: a short charge with a slash', bolt:'Projectile: flies across the arena', gust:'Projectile: blades fly across the arena',
-  swing:'Melee: hits right next to you', bite:'Melee: hits right next to you, no dash', beam:'Beam: fires in a straight line while you nearly freeze', stream:'Stream: a short spray that follows the foe'};
+const KIND_STYLE = {dash:'dashes at the foe', claw:'short dash with a slash', bolt:'a shot that flies across', gust:'blades that fly across',
+  swing:'hits up close', bite:'hits up close', beam:'a straight beam (you freeze)', stream:'a spray that follows the foe'};
 function tutMoveStyles(){
-  return 'Each move has a <b>style</b>. Yours:<br>' + P.sp.moves.map(k => `<b>${MOVES[k].name}</b>: ${KIND_STYLE[MOVES[k].kind] || 'Special move'}`).join('<br>') +
-    '<br>Close-range moves hit harder; ranged moves are safer.';
+  return '<b>Your moves:</b><br>' + P.sp.moves.map(k => `<b>${MOVES[k].name}</b>: ${KIND_STYLE[MOVES[k].kind] || 'special'}`).join('<br>') +
+    '<br>Close moves hit harder. Ranged ones are safer.';
 }
 function tutMatchups(){
   const foe = E.sp, list = P.sp.moves.map(k => ({k, r: multOf(MOVES[k], P.sp, foe)}));
   const best = list.slice().sort((a,b) => b.r.mult - a.r.mult)[0];
-  return `<b>Matchups:</b> moves hit harder or softer depending on the foe's types. The tag on a button shows it: <b>×1.3</b> or <b>×1.5</b> is effective, <b>×0.77</b> or lower is resisted. ` +
-    `A move that matches your own type gets a <b>×1.1</b> bonus.<br>Against ${foe.name} (${foe.types.join('/')}), your best move is <b>${MOVES[best.k].name}</b> (×${+best.r.mult.toFixed(2)}).`;
+  return `<b>Matchups</b> show on each button: <b>×1.3</b> or <b>×1.5</b> is effective, <b>×0.77</b> or less is resisted. Moves that match your type get <b>×1.1</b>.` +
+    `<br>Best vs ${foe.name}: <b>${MOVES[best.k].name}</b> (×${+best.r.mult.toFixed(2)}).`;
 }
 function spSteps(){
   const R = ROLES;
   return [
-    {screen:'selectFoe', target:()=>$('#foeCards'), wait:'card-foe', place:'bottom', text:'<b>Step 1: choose your opponent.</b> Each card shows a critter\'s types, class, HP, speed and moves. <b>Tap a card.</b>'},
-    {screen:'selectFoe', target:()=>document.querySelector('#foeCards .card[aria-pressed="true"] .pips'), place:'bottom', text:'These three boxes track your wins against this critter on <b>Easy</b>, <b>Medium</b> and <b>Hard</b>. They fill in as you win.'},
-    {screen:'selectFoe', target:()=>$('#diffRow'), place:'top', text:'Pick the difficulty here. Medium and Hard unlock once you beat the one before.'},
+    {screen:'selectFoe', target:()=>$('#foeCards'), wait:'card-foe', place:'bottom', text:'<b>Pick your opponent.</b> Cards show types, class, HP, speed and moves. <b>Tap one.</b>'},
+    {screen:'selectFoe', target:()=>document.querySelector('#foeCards .card[aria-pressed="true"] .pips'), place:'bottom', text:'These boxes fill in as you beat it on <b>Easy</b>, <b>Medium</b> and <b>Hard</b>.'},
+    {screen:'selectFoe', target:()=>$('#diffRow'), place:'top', text:'Pick a difficulty. Win to unlock the next one.'},
     {screen:'selectFoe', target:()=>$('#foeNextBtn'), wait:'foeNext', place:'top', text:'<b>Tap NEXT.</b>'},
-    {screen:'select', target:()=>$('#cards'), wait:'card-me', place:'bottom', text:`<b>Step 2: choose your critter.</b> Its class sets how it plays: <b>${R.agile.label}</b> is fast and fragile, <b>${R.balanced.label}</b> is in between, <b>${R.bulky.label}</b> is slow, tough and hits hard. <b>Tap a card.</b>`},
-    {screen:'select', target:()=>$('#vsLine'), place:'top', text:()=>`This line shows how hard each of your moves hits <b>${SPECIES[foePick].name}</b>. Above ×1 is strong, below ×1 is weak.`},
+    {screen:'select', target:()=>$('#cards'), wait:'card-me', place:'bottom', text:`<b>Pick your critter.</b> <b>${R.agile.label}</b>: fast but fragile. <b>${R.balanced.label}</b>: in between. <b>${R.bulky.label}</b>: slow, tough, hits hard. <b>Tap one.</b>`},
+    {screen:'select', target:()=>$('#vsLine'), place:'top', text:()=>`How hard your moves hit <b>${SPECIES[foePick].name}</b>. Over ×1 is strong, under ×1 is weak.`},
     {screen:'select', target:()=>$('#meNextBtn'), wait:'meNext', place:'top', text:'<b>Tap NEXT.</b>'},
-    {screen:'selectMap', target:()=>$('#mapGrid'), place:'bottom', text:'<b>Step 3: choose an arena.</b> There\'s one for every type. They\'re just for looks, so pick any. <b>RANDOM</b> picks a new one each fight.'},
-    {screen:'selectMap', target:()=>$('#fightBtn'), wait:'fight', place:'top', text:'Tap <b>FIGHT!</b> to start a <b>practice battle</b>. Nothing in it counts toward your record.'},
+    {screen:'selectMap', target:()=>$('#mapGrid'), place:'bottom', text:'<b>Pick an arena.</b> They\'re just for looks. <b>RANDOM</b> changes every fight.'},
+    {screen:'selectMap', target:()=>$('#fightBtn'), wait:'fight', place:'top', text:'Tap <b>FIGHT!</b> for a <b>practice battle</b>. It won\'t count.'},
     {battle:true, until:()=>state==='fight', noNext:true, place:'top', text:'Get ready...'},
-    {battle:true, target:()=>worldRect(A.x, A.y, A.w, A.h), place:'top', text:'This is the arena. <b>You</b> start at the bottom and your <b>opponent</b> at the top.'},
-    {battle:true, target:()=>worldRect(A.x+A.w+2-98, H-26, 98, 23), place:'top', text:'Your HP is in the <b>bottom right</b>. If it reaches 0, your critter faints and you lose.'},
-    {battle:true, target:()=>worldRect(A.x-2, 3, 98, 18), place:'bottom', text:'Your opponent\'s HP is in the <b>top left</b>. Bring it to 0 to win.'},
-    {battle:true, until:()=>tut.data.moved > 45, noNext:true, place:'top', text:'<b>Moving:</b> put your thumb down anywhere on the arena and drag. A joystick appears under your thumb; drag farther to go faster. <b>Try it now!</b><br><small>Keyboard: WASD or the arrow keys.</small>'},
-    {battle:true, place:'top', text:'Nice! Your critter turns to face where it walks: front going down, back going up, and side-on going left or right.'},
-    {battle:true, target:()=>$('#moves'), wait:'move', place:'top', text:'<b>Attacking:</b> the three buttons on the left are your moves. Attacks aim at your opponent by themselves. <b>Tap one now!</b><br><small>Keyboard: J, K and L.</small>'},
-    {battle:true, target:()=>$('#moves'), place:'top', text:'After you use a move, its button goes dark and refills from the top. That\'s its <b>cooldown</b>: you can use it again once it\'s full.'},
+    {battle:true, target:()=>worldRect(A.x, A.y, A.w, A.h), place:'top', text:'<b>You</b> start at the bottom, your <b>opponent</b> at the top.'},
+    {battle:true, target:()=>worldRect(A.x+A.w+2-98, H-26, 98, 23), place:'top', text:'<b>Your HP.</b> At 0, you lose.'},
+    {battle:true, target:()=>worldRect(A.x-2, 3, 98, 18), place:'bottom', text:'<b>Their HP.</b> Get it to 0 to win.'},
+    {battle:true, until:()=>tut.data.moved > 45, noNext:true, place:'top', text:'<b>To move,</b> drag anywhere. Drag farther to go faster. <b>Try it!</b><br><small>Keyboard: WASD or arrows.</small>'},
+    {battle:true, place:'top', text:'Nice! Your critter faces the way it walks.'},
+    {battle:true, target:()=>$('#moves'), wait:'move', place:'top', text:'<b>To attack,</b> tap a move. It aims itself. <b>Try it!</b><br><small>Keyboard: J, K, L.</small>'},
+    {battle:true, target:()=>$('#moves'), place:'top', text:'Used moves go dark and refill. That\'s the <b>cooldown</b>.'},
     {battle:true, target:()=>$('#moves'), place:'top', text:()=>tutMoveStyles()},
-    {battle:true, wait:'hit', place:'top', text:'Now <b>land a hit</b> on your opponent. Walk close for close-range moves, or line up a shot for ranged ones.'},
-    {battle:true, target:()=>$('#moves'), place:'top', text:'<b>Types:</b> every critter has one or two types, and every move has one. The label on each button, like ELECTRIC or FIRE, is that move\'s type.'},
+    {battle:true, wait:'hit', place:'top', text:'<b>Land a hit!</b> Get close, or line up a shot.'},
+    {battle:true, target:()=>$('#moves'), place:'top', text:'<b>Types:</b> every move has one. It\'s shown on its button.'},
     {battle:true, target:()=>$('#moves'), place:'top', text:()=>tutMatchups()},
-    {battle:true, target:()=>worldRect(A.x, A.y+3, A.w, 16), place:'bottom', text:'Messages at the top of the arena tell you what happened, like <b>"It\'s effective!"</b> or <b>"A critical hit!"</b>'},
-    {battle:true, enter:()=>{ tut.data.foeActive = true; E.ai.atk = 1.2; }, place:'top', text:'Your opponent will now <b>fight back</b>! Keep moving to dodge: shots fly in straight lines, so step sideways, and dashes come straight at you.'},
-    {battle:true, target:()=>pauseBtn, place:'bottom', text:'The <b>II</b> button pauses the game.'},
-    {battle:true, enter:()=>{ tut.data.allowKO = true; }, nextLabel:'DONE', place:'top', text:'That\'s everything! <b>Knock out your opponent</b> to finish the practice, or tap <b>DONE</b> to start playing for real. You can replay this from <b>HOW TO PLAY</b> on the title screen.'},
+    {battle:true, target:()=>worldRect(A.x, A.y+3, A.w, 16), place:'bottom', text:'Messages up here tell you what happened.'},
+    {battle:true, enter:()=>{ tut.data.foeActive = true; E.ai.atk = 1.2; }, place:'top', text:'Now it <b>fights back!</b> Keep moving. Step sideways to dodge shots.'},
+    {battle:true, target:()=>pauseBtn, place:'bottom', text:'<b>II</b> pauses the game.'},
+    {battle:true, enter:()=>{ tut.data.allowKO = true; }, nextLabel:'DONE', place:'top', text:'That\'s it! <b>Win this fight</b>, or tap <b>DONE</b> to play for real. Replay anytime from <b>HOW TO PLAY</b>.'},
   ];
 }
 function mpSteps(){
   const standalone = !(window.claude && window.claude.use);
   return [
-    {screen:'online', target:()=>$('#onChoice'), place:'bottom', text:'<b>Playing with a friend online.</b> One of you <b>hosts</b> the match and the other <b>joins</b> it.'},
-    {screen:'online', target:()=>$('#hostBtn'), place:'bottom', text:'<b>To host:</b> tap HOST. You\'ll get a <b>5-character code</b>. Send it to your friend; setup starts as soon as they join.'},
-    {screen:'online', target:()=>$('#joinPickBtn'), place:'bottom', text:'<b>To join:</b> tap JOIN, type the code shown on your friend\'s screen, then tap JOIN again.'},
-    {screen:'online', place:'bottom', text:'<b>Once you\'re connected:</b> the host picks the arena while the friend picks a critter. Then the host picks a critter. You both tap <b>READY</b>, and the fight starts after a 3-2-1 countdown.'},
-    {screen:'online', place:'bottom', text:'A bar at the top shows what your friend is doing. After a match, <b>PLAY AGAIN</b> takes you both back to critter select.'},
+    {screen:'online', target:()=>$('#onChoice'), place:'bottom', text:'<b>Online play:</b> one player <b>hosts</b>, the other <b>joins</b>.'},
+    {screen:'online', target:()=>$('#hostBtn'), place:'bottom', text:'<b>Host</b> to get a 5-character code. Send it to your friend.'},
+    {screen:'online', target:()=>$('#joinPickBtn'), place:'bottom', text:'<b>Join</b> to type your friend\'s code.'},
+    {screen:'online', place:'bottom', text:'<b>Then:</b> the host picks the arena, you both pick critters and tap <b>READY</b>. Fight!'},
+    {screen:'online', place:'bottom', text:'The top bar shows what your friend is doing. <b>PLAY AGAIN</b> starts a rematch.'},
     {screen:'online', place:'bottom', nextLabel:'GOT IT', text: standalone
-      ? '<b>Tip:</b> you both need the game open at the same time. If it won\'t connect, try mobile data instead of Wi-Fi: some school and work networks block direct connections.'
-      : '<b>Tip:</b> your friend needs access to this game from the Share menu, and you both need it open at the same time.'},
+      ? '<b>Tip:</b> keep the game open on both phones. Won\'t connect? Try mobile data.'
+      : '<b>Tip:</b> share the game with your friend, and keep it open on both phones.'},
   ];
 }
 function tutStart(kind){
