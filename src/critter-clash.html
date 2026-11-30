@@ -347,6 +347,15 @@ const app = $('#app'), cv = $('#game'), ctx = cv.getContext('2d');
 const rand = (a, b) => a + Math.random() * (b - a);
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const hyp = Math.hypot;
+/* SAVE DATA VERSION: bump this number to wipe every player's saved data (record, unlocks, tutorials,
+   arena choice, settings) once, the next time they open the game. */
+const SAVE_VERSION = '2';
+try{
+  if(localStorage.getItem('critterclash.saveVersion') !== SAVE_VERSION){
+    for(const k of Object.keys(localStorage)) if(k.startsWith('critterclash.')) localStorage.removeItem(k);
+    localStorage.setItem('critterclash.saveVersion', SAVE_VERSION);
+  }
+}catch(e){}
 const PREFERS_REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let REDUCED = PREFERS_REDUCED;
 let settings = {sound:true, text:'normal', motion: PREFERS_REDUCED ? 'off' : 'on', speed:'normal'};
