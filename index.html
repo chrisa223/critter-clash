@@ -3208,7 +3208,7 @@ function setMode(m){
   clampDiff(); syncCards(); layoutCards();
   if(net.on) pres({mode:m});
   tutEvent('mode');
-  if(m==='team' && !tutSeen.team && !tut.on) setTimeout(() => { if(!tut.on) tutStart('team'); }, 0);
+  if(m==='team' && !tutSeen.teamDone && !tut.on) setTimeout(() => { if(!tut.on) tutStart('team'); }, 0);
 }
 document.querySelectorAll('#modeRow .mbtn').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
 function syncCards(){
@@ -3672,7 +3672,7 @@ function onOther(){
     if(o.in) net.guestIn = o.in;
     tryStart();
   } else {
-    if((o.mode||'1v1') !== net.lastMode){ net.lastMode = o.mode||'1v1'; if(net.lastMode==='team' && !pickTeam.length) pickTeam = [pick]; if(net.me.ready) toggleReady(); if(net.lastMode==='team' && !tutSeen.team && !tut.on) tutStart('team'); }
+    if((o.mode||'1v1') !== net.lastMode){ net.lastMode = o.mode||'1v1'; if(net.lastMode==='team' && !pickTeam.length) pickTeam = [pick]; if(net.me.ready) toggleReady(); if(net.lastMode==='team' && !tutSeen.teamDone && !tut.on) tutStart('team'); }
     if(o.st==='fight' && o.match && o.match.id !== net.curMatch){ net.curMatch = o.match.id; beginMatch(o.match); }
     if(o.g && o.g !== net.lastG && net.inMatch){ net.lastG = o.g; takeSnapshot(o.g); }
     if(o.st==='result' && net.inMatch && !net.resultShown){ showOnlineResult(!!(o.res && o.res.w==='g')); }
@@ -4076,6 +4076,7 @@ function teamSteps(){
 }
 function tutStart(kind){
   Object.assign(tut, {on:true, kind, i:0, steps: kind==='sp' ? spSteps() : kind==='team' ? teamSteps() : mpSteps(), practice:false, data:{moved:0}});
+  $('#coachSkip').hidden = kind==='team';   // the 3V3 tutorial must be finished
   tutEl.root.hidden = false; tutShow();
 }
 function tutShow(){
@@ -4113,8 +4114,8 @@ function tutScrollTo(s){
 function tutEvent(name){ if(!tut.on) return; const s = tut.steps[tut.i]; if(s && s.wait===name){ s.wait = null; tutNext(); } }
 function tutEnd(toMenus){
   if(!tut.on) return;
-  const wasPractice = tut.practice, kind = tut.kind;
-  tut.on = false; tut.practice = false; tutEl.root.hidden = true; tutMarkSeen(kind); app.classList.remove('tutpad'); $('#mode3Btn').disabled = false;
+  const wasPractice = tut.practice, kind = tut.kind, finished = tut.i >= tut.steps.length;
+  tut.on = false; tut.practice = false; tutEl.root.hidden = true; tutMarkSeen(kind); if(kind==='team' && finished) tutMarkSeen('teamDone'); app.classList.remove('tutpad'); $('#mode3Btn').disabled = false;
   if(wasPractice && toMenus){ setControls(false); fx=[]; parts=[]; projs=[]; toSelect(); }
 }
 function tutTick(){
