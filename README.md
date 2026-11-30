@@ -1,13 +1,19 @@
 # Critter Clash
 
-A pixel-art, one-on-one critter arena fighter for phones. Pick a critter, drag anywhere to move, and tap
-the three move buttons on the left to attack.
+A pixel-art critter arena fighter for phones. Pick a critter (or a team of three), drag anywhere to move, and
+tap the three move buttons in the bottom-left corner to attack.
 
 **Play:** https://chrisa223.github.io/critter-clash/
 
 ## Features
-- Single player: pick your critter, then an opponent and a difficulty (Easy, Medium, Hard). Beating one
-  difficulty unlocks the next, separately for each critter against each opponent
+- Two modes, in single player and online:
+  - **1V1:** one critter each. Pick your critter, then an opponent and a difficulty (Easy, Medium, Hard).
+    Beating one difficulty unlocks the next, separately for each critter against each opponent
+  - **3V3:** each side brings three critters, picked in order. Your teammates' icons sit on the left side of
+    the arena; tap one (or press Q / E on a computer) to switch it in, with a shared 6-second cooldown. When a
+    critter faints, you choose who comes in next. Every new critter is thrown in with a ball. All difficulties
+    are open in 3V3
+- **RANDOM** buttons pick a critter, an opponent or a whole team for you
 - Online VS: one player taps **Host** and shares a 5-character code, the other taps **Join** and types it.
   No accounts needed.
 - 18 arenas, one for each type, plus a random option
