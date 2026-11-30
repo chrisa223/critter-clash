@@ -11,6 +11,7 @@ Game: https://claude.ai/artifact/VaSFwBDpQsvGoipojGmAuh (source: critter-clash.h
 | Tydrak | Tank | Water | Flying | Bite | Hydro Pump | Dragon Rush | 140 | 52 | Electric ×1.5; Rock ×1.3 | Fire, Water, Steel, Fighting, Bug ×0.77 | Ground | 62 | Teal sea serpent, coral fins, crest sail, gold eyes |
 | Patlax | Tank | Normal | — | Body Slam | Hyper Beam | Rest | 140 | 52 | Fighting ×1.3 | — | Ghost | 52 | Big round plum-purple glutton, floppy ears, leaf sprout, stitched cream belly, huge feet |
 | Grimble | Nimble | Ghost | Poison | Shadow Ball | Hypnosis | Lick | 90 | 88 (class 82 +6) | Ground, Psychic, Ghost, Dark ×1.3 | Poison, Bug ×0.67; Grass, Fairy ×0.77 | Normal, Fighting | 70 | Floating indigo shadow imp, flame-tipped horns, lime eyes, toothy grin, white claws, wispy tail |
+| Armaven | Average | Steel | Flying | Steel Wing | Air Cutter | Spikes | 115 | 66 | Fire, Electric ×1.3 | Grass, Bug ×0.67; Normal, Flying, Psychic, Dragon, Steel, Fairy ×0.77 | Poison, Ground | 64 | Armored blue-steel raven, blade-feather wings, three-blade crest, gold hooked beak, amber eyes |
 
 ## Moves
 | Move | Type | Category | Power/hit | Hits | Total | Wind-up | Cooldown | Active | Range | Speed | Knockback | User speed | Aim |
@@ -31,6 +32,9 @@ Game: https://claude.ai/artifact/VaSFwBDpQsvGoipojGmAuh (source: critter-clash.h
 | Shadow Ball | Ghost | Projectile | 16 | 1 | 16 | 0.25 | 3.0 | — | to wall | 175 | normal | 40% charging | once at start |
 | Hypnosis | Psychic | Projectile | — | — | sleep 2.5 s | 0.35 | 9.0 | — | 150 then fades | 70 (slow), tiny hitbox | — | 40% casting | once at start |
 | Lick | Ghost | Melee | 10 | 1 | 10 | 0.10 | 1.3 | 0.30 | reach 32 (tongue) | — | light (20% paralysis) | 50% | once at start |
+| Steel Wing | Steel | Dash | 14 | 1 | 14 | 0.12 | 2.4 | — | dash 60 | 280 | normal | locked | once at start |
+| Air Cutter | Flying | Projectile | 6 | 3 | 18 | 0.18 | 2.6 | — | to wall (3-blade fan) | 200 | light | 40% flapping | once at start |
+| Spikes | Ground | Trap | 12 | 1 | 12 | 0.25 | 4.0 | lasts 8 s | thrown ≤110 at the foe's spot | — | light | 40% throwing | arms 0.5 s after landing; 1 hit then breaks; max 2 |
 Rest puts the user to sleep (can't be woken early). While asleep the Rest button becomes Snore with its own cooldown; the other moves are greyed out.
 
 ## Classes
@@ -54,6 +58,7 @@ Rest puts the user to sleep (can't be woken early). While asleep the Rest button
 | Dash | Crouch, then charge straight at target; stops on hit/wall/full distance | power, distance, speed, wind-up, knockback | power 9–25, distance 40–100, speed 250–320, wind-up 0.07–0.30, cd 1.4–5 | 40% wind-up, can't steer while dashing | once at start | one hit on contact, small bounce back | within dash distance | longer/stronger = longer wind-up and cd; heavy dashes add knockback + shake |
 | Projectile | Fires 1–3 objects that fly straight until hit/wall | power per shot, shots, spread, speed, size, wind-up | power 7–18/shot, speed 160–240, wind-up 0.15–0.30, cd 2–3.5 | 40% wind-up | once when fired | each shot hits once, dodgeable | range ~190–210 | weaker per hit than melee; faster/bigger = longer cd |
 | Beam | Long wind-up, locked-direction jet ~1 s, ticks while touching | power/hit, interval, duration, range, width, wind-up | total 25–36, duration 0.8–1.2, range 75–90, tick ~0.14, wind-up 0.4–0.5, cd 5–7.5 | 30% wind-up, 8% firing | locked when fired | ticks; beam stops at target | within range | highest total, paid for by being frozen; long cd |
+| Trap | Thrown onto the floor near the foe; hurts once when stepped on, then breaks | power, range, life, max at once, arm delay | power ~12, range ~110, lasts ~8 s, max 2, arms 0.5 s, cd ~4 | 40% wind-up | thrown at the foe's spot | one hit when stepped on | foe in range and under the max | controls space instead of hitting hard |
 | Stream | Short spray ~1 s that slowly tracks | power/hit, interval, duration, turn speed, reach | total ~20, duration ~1, reach ~85, tick ~0.13, cd ~4 | 40% wind-up, 35% spraying | slowly follows | particles tick at most once per interval | within reach | lower total than beam because it tracks |
 | Support | No damage; changes the user (Rest: sleep to heal, button becomes Snore) | duration, heal, cooldown, alt move | sleep 3 s, heal 35%, cd ~14 | 0.3 yawn; asleep can't move | — | doesn't hit | HP under half | long cd; user is a sitting target |
 
@@ -87,5 +92,8 @@ Rules: one status at a time (new replaces, same refreshes); chance rolled once p
 | Rest | Patlax | heals 49 HP (35%) over 3 s | — | — | — | — |
 | Shadow Ball | Grimble | 16.7 | 1 | 16.7 | 21.7 | 25.1 |
 | Lick | Grimble | 10.5 | 1 | 10.5 | 13.7 | 15.8 |
+| Steel Wing | Armaven | 15.4 | 1 | 15.4 | 20.0 | 23.1 |
+| Air Cutter | Armaven | 6.6 | 3 | 19.8 | 25.7 | 29.7 |
+| Spikes | Armaven | 12.0 | 1 | 12.0 | 15.6 | 18.0 |
 | Hypnosis | Grimble | no damage; sleep 2.5 s | — | — | — | — |
 Damage per hit = power × 1.1 if the move matches a user type × class damage (Nimble 0.95, Average 1, Tank 1.1). Real hits also roll 85–100%.
