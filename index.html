@@ -133,40 +133,29 @@ button{border:0;border-radius:0}
 .card li b{width:8px;height:8px;margin-left:2px;background:var(--tc);box-shadow:0 0 0 2px var(--ink);flex:none}
 .blurb{font-size:12.5px;line-height:1.3;color:#4a4060;margin:0}
 .card.compact .blurb{display:none}
-.cards.many{gap:16px 8px;padding:6px 4px 12px}
-.cards.many .card{padding:8px 5px 22px;gap:4px}
-.cards.many .art{margin:9px 4px 5px;padding:3px 0 9px}
-.cards.many .art img{width:50px;height:50px}
-.cards.many .card ul,.cards.many .blurb{display:none}
-.cards.many .chip{font-size:10px;padding:0 2px}
-.cards.many .stat{grid-template-columns:22px 1fr;font-size:10.5px;gap:2px}
-.cards.many .card .cn{font-size:7.5px;padding:4px 3px 3px}
-.cards.many .pips{gap:4px}
-.cards.many .pip{width:9px;height:9px}
-.cards.many .corner{font-size:7px}
+/* Card sizing: one fixed 5:7 design (160x224) scaled as a whole by --k, so cards never get squeezed out of shape.
+   layoutCards() picks columns/rows (at most 3 per row) and the scale that fits the screen. */
+.cards{grid-template-columns:repeat(var(--cols,2),max-content);justify-content:center;gap:22px 14px;max-width:none;width:auto;padding:6px 8px 14px}
+.card{width:160px;height:224px;aspect-ratio:auto;zoom:var(--k,1);padding:9px 8px 24px;gap:5px;overflow:hidden}
+.card ul,.card .blurb{display:none}
+.corner{font-size:8px;gap:2px}
+.corner i{width:5px;height:5px}
+.corner.tl{top:8px;left:8px}
+.corner.br{bottom:8px;right:8px}
+.art{margin:10px 12px 6px;padding:4px 0 10px;background-size:12px 12px}
+.art img{width:64px;height:64px}
+.card .cn{font-size:8.5px;padding:4px 6px 3px;margin-top:3px}
+.chips{gap:3px}
+.chip{font-size:10.5px;padding:0 3px;letter-spacing:.02em}
+.card .role{font-size:7.5px}
+.stat{grid-template-columns:26px 1fr;font-size:11px;gap:3px;margin-right:12px}
+.bar{height:5px}
+.pips{gap:6px;bottom:-6px}
+.pip{width:10px;height:10px}
+#app.large .screen > .cards{zoom:1}
+#selectFoe,#select{gap:12px}
 .card .role{align-self:center;font-family:var(--display);font-size:8px;letter-spacing:.1em;color:#5a4f70}
-.cards.tight .card .role{font-size:7px}
-.cards{grid-template-columns:repeat(var(--n,2),minmax(0,1fr))}
-.cards.tight{gap:18px 11px;max-width:440px;padding:6px 6px 12px}
-.cards.tight .card{padding:9px 7px 24px;gap:5px}
-.cards.tight .corner{font-size:8px;gap:2px}
-.cards.tight .corner i{width:5px;height:5px}
-.cards.tight .corner.tl{top:8px;left:8px}
-.cards.tight .corner.br{bottom:8px;right:8px}
-.cards.tight .art{margin:10px 8px 6px;padding:4px 0 10px;background-size:12px 12px}
-.cards.tight .art img{width:60px;height:60px}
-.cards.tight .card .cn{font-size:8px;padding:4px 5px 3px;margin-top:3px}
-.cards.tight .chips{gap:3px}
-.cards.tight .chip{font-size:10px;padding:0 3px;letter-spacing:.02em}
-.cards.tight .stat{grid-template-columns:24px 1fr;font-size:11px;gap:3px}
-.cards.tight .bar{height:5px}
-.cards.tight .card ul{font-size:11px;gap:2px}
 .card li{min-width:0;overflow-wrap:anywhere}
-.cards.tight .card li{gap:5px}
-.cards.tight .card li b{width:6px;height:6px}
-.cards.tight .blurb{display:none}
-.cards.tight .pips{gap:6px;bottom:-6px}
-.cards.tight .pip{width:10px;height:10px}
 
 .diff{display:flex;gap:14px;width:100%;max-width:400px;padding:0 6px}
 .dbtn{flex:1;min-width:0;font-family:var(--display);font-size:10px;padding:10px 4px 7px;
@@ -2007,6 +1996,7 @@ function render(){
 const screens = {settings:$('#settings'), title:$('#title'), online:$('#online'), selectFoe:$('#selectFoe'), select:$('#select'), selectMap:$('#selectMap'), result:$('#result'), pause:$('#pausemenu')};
 function show(name){
   for(const k in screens) screens[k].hidden = (k !== name);
+  if(name==='selectFoe' || name==='select') layoutCards();
   if(name && screens[name]){ const h = screens[name].querySelector('h1,h2'); if(h){ h.tabIndex = -1; try{ h.focus({preventScroll:true}); }catch(e){} } }
 }
 function srSay(t){ const el = $('#sr'); el.textContent = ''; setTimeout(() => { el.textContent = t; }, 30); }
@@ -2028,7 +2018,7 @@ function hudRects(){ const k = hudK(); return {foe:[A.x-2, 3, 100*k, 26*k], me:[
 function saveSettings(){ try{ localStorage.setItem('critterclash.settings', JSON.stringify(settings)); }catch(e){} }
 function applySettings(){
   SND.on = !!settings.sound; REDUCED = settings.motion==='off'; document.documentElement.classList.toggle('reduced', REDUCED);
-  $('#app').classList.toggle('large', settings.text==='large');
+  $('#app').classList.toggle('large', settings.text==='large'); layoutCards();
   const set = (id, on, label) => { const b = $(id); b.setAttribute('aria-pressed', String(on)); b.querySelector('span').textContent = label; };
   set('#setText', settings.text==='large', settings.text==='large' ? 'LARGE' : 'NORMAL');
   set('#setMotion', settings.motion==='on', settings.motion==='on' ? 'ON' : 'OFF');
@@ -2106,8 +2096,6 @@ function makeCard(key, role){
 let cardsBuilt = false;
 function buildCards(){
   if(cardsBuilt) return; cardsBuilt = true;
-  const n = Object.keys(SPECIES).length;
-  for(const id of ['#foeCards','#cards']){ const el = $(id); el.style.setProperty('--n', Math.min(n,4)); el.classList.toggle('tight', n>=3); el.classList.toggle('many', n>=4); }
   for(const key of Object.keys(SPECIES)){ $('#foeCards').appendChild(makeCard(key,'foe')); $('#cards').appendChild(makeCard(key,'me')); }
   for(const d of DIFF_KEYS){
     const b = document.createElement('button'); b.type = 'button'; b.className = 'dbtn'; b.dataset.d = d;
@@ -2115,7 +2103,22 @@ function buildCards(){
     b.addEventListener('click', () => { if(!unlocked(foePick,d)) return; diff = d; sfx.blip(); syncCards(); });
     $('#diffRow').appendChild(b);
   }
-  clampDiff(); syncCards();
+  clampDiff(); syncCards(); layoutCards();
+}
+// Lays the cards out in rows of at most 3 (4 cards -> 2x2, 5-6 -> 3+2/3+3) and scales every card by the same
+// amount so they fill the width but still let the whole screen fit without scrolling. Shape never changes.
+function layoutCards(){
+  for(const el of [$('#foeCards'), $('#cards')]){
+    const scr = el.closest('.screen'), n = el.children.length;
+    if(!n || !scr || scr.hidden) continue;
+    const rows = Math.ceil(n/3), cols = Math.ceil(n/rows), BW = 160, BH = 224, GX = 14;
+    el.style.setProperty('--cols', cols);
+    const avW = Math.min(scr.clientWidth - 32, 620) - 16;
+    let k = Math.min(1.25, (avW - (cols-1)*GX) / (cols*BW));
+    el.style.setProperty('--k', k.toFixed(3));
+    const over = scr.scrollHeight - scr.clientHeight;
+    if(over > 0){ const ch = rows*BH*k; k = Math.max(.74, k * Math.max(0, ch - over) / ch); el.style.setProperty('--k', k.toFixed(3)); }
+  }
 }
 function clampDiff(){ if(!unlocked(foePick,diff)) diff = [...DIFF_KEYS].reverse().find(d => unlocked(foePick,d)); }
 function syncCards(){
@@ -2139,8 +2142,8 @@ function syncCards(){
   const list = me.moves.map(k => { if(!MOVES[k].power) return `${MOVES[k].name} (heals)`; const r = multOf(MOVES[k], me, foe); return `${MOVES[k].name} ×${+r.mult.toFixed(2)}${r.stab ? ' (STAB)' : ''}`; }).join(', ');
   $('#vsLine').textContent = `Opponent: ${foe.name} (${foe.types.join('/')}) on ${DIFFS[diff].label}. Your damage: ${list}.`;
   $('#recSel').textContent = $('#recFoe').textContent = recText();
-  { const many = Object.keys(SPECIES).length >= 4, fi = $('#foeInfo'); fi.hidden = !many;
-    if(many){ const sp = SPECIES[foePick]; fi.textContent = `${sp.name} (${sp.types.join('/')}, ${ROLES[sp.role].label}): ${sp.moves.map(k => MOVES[k].name).join(', ')}. ${sp.blurb}`; } }
+  { const fi = $('#foeInfo'); fi.hidden = false;
+    { const sp = SPECIES[foePick]; fi.textContent = `${sp.name}: ${sp.moves.map(k => MOVES[k].name).join(', ')}.`; } }
   if(net.on){
     const o = net.other || {}, foeK = SPECIES[o.team] ? o.team : null, mapK = net.role==='host' ? net.map : o.map;
     let line = foeK ? `Friend's critter: ${SPECIES[foeK].name} (${SPECIES[foeK].types.join('/')}).` : 'Your friend is still choosing a critter.';
@@ -2970,6 +2973,7 @@ function practiceResult(win){
 /* ================= LOOP ================= */
 applySettings();
 window.addEventListener('resize', resize);
+window.addEventListener('resize', () => layoutCards());
 resize();
 demoScene();
 let last = performance.now();
