@@ -461,6 +461,8 @@ const MOVES = {
   steelWing:   {name:'STEEL WING',  type:'STEEL',   cd:2.4, power:14, kind:'claw',   wind:0.12, dist:60, spd:280, aiRange:64, tint:{c1:'#3b4660', c2:'#ffffff', spark:'#c8d3e2', spark2:'#ffffff'}, poseWind:'wingBack', poseAct:['wingSlash']},
   airCutter:   {name:'AIR CUTTER',  type:'FLYING',  cd:2.6, power:6,  kind:'gust',   wind:0.18, spd:200, aiRange:180, inv:0.04, shots:3, spread:.22, poseWind:'flapUp', poseAct:['flapDown']},
   spikes:      {name:'SPIKES',      type:'GROUND',  cd:4.0, power:12, kind:'spikes', wind:0.25, range:110, life:8, maxTraps:2, aiRange:120, poseWind:'toss1', poseAct:['toss2']},
+  earthquake:  {name:'EARTHQUAKE',  type:'GROUND',  cd:6.5, power:24, kind:'quake',  wind:0.45, radius:72, aiRange:62, poseWind:'stomp1', poseAct:['stomp2']},
+  rockSlide:   {name:'ROCK SLIDE',  type:'ROCK',    cd:3.2, power:4,  kind:'gust',   proj:'rock', shots:5, spread:.42, wind:0.22, spd:170, aiRange:150, inv:0.04, poseWind:'rockWind', poseAct:['rockThrow']},
   rest:        {name:'REST',        type:'PSYCHIC', cd:14,  power:0,  kind:'rest',   wind:0.3, sleep:3, heal:0.35, alt:'snore', aiRange:999, poseWind:'yawn', poseAct:['yawn']},
   snore:       {name:'SNORE',       type:'NORMAL',  cd:1.2, power:7,  kind:'snore',  wind:0.1, spd:150, range:110, aiRange:110},
 };
@@ -489,6 +491,8 @@ const SPECIES = {
     blurb:'A grinning shadow prankster. Lulls foes to sleep, then strikes.'},
   armaven:{name:'ARMAVEN', types:['STEEL','FLYING'], role:'balanced', pref:64, moves:['steelWing','airCutter','spikes'],
     blurb:'An armored raven. Lays spikes, then cuts foes up from the air.'},
+  kragoth:{name:'KRAGOTH', types:['ROCK','DARK'], role:'bulky', pref:50, moves:['earthquake','rockSlide','bite'],
+    blurb:'A walking mountain. One stomp cracks the whole arena.'},
 };
 for(const k in SPECIES){ const sp = SPECIES[k], ro = ROLES[sp.role], tn = sp.tune || {}; sp.hp = ro.hp + (tn.hp||0); sp.speed = ro.speed + (tn.speed||0); }
 const MAX_SPD = Math.max(...Object.values(SPECIES).map(sp => sp.speed));   // speed bars on the cards are relative to the fastest critter
@@ -1155,6 +1159,83 @@ function armavenSide(g, view, o){
   if(o.eyes==='squeeze'){ g.set(21,8+hd,K); g.set(22,9+hd,K); g.set(21,10+hd,K); }
   else { g.set(21,9+hd,AEY); g.set(22,9+hd,K); g.set(21,8+hd,K); g.set(22,8+hd,K); }
 }
+/* ---- KRAGOTH: an original armored rock kaiju. Charcoal basalt hide, sand-colored belly plates, amber crystal spikes on the
+   shoulders and back, amber eyes under heavy brows, a cream jaw with fangs, short clawed arms and a stone-club tail. ---- */
+const KB='#5b5f6b', KBS='#3c3f4a', KBH='#8a8f9c', KP='#d9c9a3', KPS='#b3a07a', KC='#e0a040', KCS='#a86d24', KEY='#ffdf5c', KJ='#efe6cf';
+const KPOSE = {
+  idle0:     {},
+  idle1:     {hd:1, tail:1},
+  walk0:     {feet:[-1,0]},
+  walk1:     {feet:[0,-1], tail:1},
+  stomp1:    {hd:-1, feet:[-4,0], arms:'up', eyes:'fierce', mouth:'roar'},
+  stomp2:    {hd:2, feet:[0,0], wide:true, arms:'out', eyes:'fierce', mouth:'roar'},
+  rockWind:  {hd:1, arms:'lift', eyes:'fierce', mouth:'grit', boulder:true},
+  rockThrow: {hd:-1, arms:'out', eyes:'fierce', mouth:'roar'},
+  jawOpen:   {hd:-1, eyes:'fierce', mouth:'roar', arms:'out'},
+  chomp:     {hd:1, eyes:'fierce', mouth:'grit'},
+  hurt:      {hd:1, eyes:'squeeze', mouth:'roar'},
+  ko:        {hd:3, eyes:'x', mouth:'roar', arms:'down'},
+  cheer:     {hd:-1, eyes:'happy', mouth:'roar', arms:'up', feet:[-1,-1]},
+  sleep:     {hd:2, eyes:'closed', mouth:'shut', arms:'down'},
+};
+function kragothDraw(g, view, o){
+  const front = view==='front', hd = o.hd||0, ft = o.feet||[0,0], arms = o.arms||'down', wx = o.wide ? 1 : 0;
+  const L = (x,y,c=K) => { g.set(x,y,c); g.set(MP(x),y,c); };
+  const after = g.after = [];
+  // stone-club tail (behind; mostly seen from the back)
+  if(!front){ g.poly([[13,24],[19,24],[18+(o.tail||0),30],[14+(o.tail||0),30]], KB, KBS); g.ell(16+(o.tail||0),30,3.2,1.8,KBS,null,null,K); }
+  // shoulder crystal spikes (behind the body)
+  g.poly([[9,14+hd],[3,7+hd],[11,11+hd]], KC, KCS); g.poly([[23,14+hd],[29,7+hd],[21,11+hd]], KC, KCS);
+  // legs
+  g.ell(10.5-wx,27+ft[0],3.8,3.2,KB,KBS,KBH,K); g.ell(21.5+wx,27+ft[1],3.8,3.2,KB,KBS,KBH,K);
+  for(const [x,f] of [[9-wx,ft[0]],[11-wx,ft[0]],[21+wx,ft[1]],[23+wx,ft[1]]]) after.push([x,30+f,KJ]);
+  // body
+  g.ell(16,19.5+Math.max(0,hd-1)*.5,8.5,8,KB,KBS,KBH,K);
+  if(front){ g.ell(16,21.5,5,5.5,KP,KPS); for(const y of [18,21,24]) for(let x=12;x<=20;x++) if(g.get(x,y)===KP || g.get(x,y)===KPS) g.set(x,y,KPS); }
+  else { for(const [y,s] of [[13,3.2],[18,3.6],[23,3]]) g.poly([[16-s,y+hd*.3+2],[16,y-5+hd*.3],[16+s,y+hd*.3+2]], KC, KCS); }
+  // arms
+  const arm = (x,y) => { g.ell(x,y,2.6,2.6,KB,KBS,null,K); };
+  if(arms==='down'){ arm(7,20); arm(25,20); after.push([6,22,KJ],[8,22,KJ],[24,22,KJ],[26,22,KJ]); }
+  if(arms==='up'){ arm(6,11+hd); arm(26,11+hd); after.push([5,9+hd,KJ],[7,9+hd,KJ],[25,9+hd,KJ],[27,9+hd,KJ]); }
+  if(arms==='out'){ arm(5,18); arm(27,18); after.push([3,18,KJ],[3,19,KJ],[29,18,KJ],[29,19,KJ]); }
+  if(arms==='lift'){ arm(9,7+hd); arm(23,7+hd); }
+  if(o.boulder){ g.ell(16,3+hd,6,3.5,'#8d8577','#5e574c','#b8afa0',K); g.set(13,3+hd,'#5e574c'); g.set(18,2+hd,'#5e574c'); }
+  // head
+  g.ell(16,9.5+hd,6.2,5.2,KB,KBS,KBH,K);
+  if(!o.boulder){ g.poly([[14,6+hd],[16,0+hd],[18,6+hd]], KC, KCS); after.push([16,1+hd,'#ffe6a8']); }
+  if(front){
+    const Ey = 8+hd, e = o.eyes||'open';
+    L(10,Ey-1); L(11,Ey-1); L(12,Ey-1);   // heavy brow
+    if(e==='open'){ L(11,Ey,KEY); L(12,Ey,K); }
+    else if(e==='fierce'){ L(11,Ey,KEY); L(12,Ey,K); L(13,Ey-1); }
+    else if(e==='closed'){ L(11,Ey,K); L(12,Ey,K); }
+    else if(e==='happy'){ L(11,Ey+1); L(12,Ey); L(13,Ey+1); }
+    else if(e==='squeeze'){ L(11,Ey); L(12,Ey+1); }
+    else if(e==='x'){ L(11,Ey-1,KB); L(11,Ey); L(13,Ey); L(12,Ey+1); L(11,Ey+2); L(13,Ey+2); }
+    // jaw
+    const My = 11+hd, m = o.mouth||'shut';
+    g.rect(12,My,8,3,KJ); L(11,My+1,KJ);
+    if(m==='shut'){ g.rect(12,My+1,8,1,K); L(12,My+2,WH); }
+    else if(m==='grit'){ g.rect(12,My+1,8,1,K); for(const x of [12,14,17,19]) g.set(x,My+1,WH); }
+    else if(m==='roar'){ g.rect(12,My+1,8,3,K); g.rect(14,My+2,4,2,'#b8323a'); L(12,My+1,WH); L(13,My+1,WH); L(12,My+3,WH); g.rect(12,My+4,8,1,KJ); }
+  }
+}
+function kragothSide(g, view, o){
+  const hd = o.hd||0, st = o.step||0;
+  g.poly([[9,20],[1,25],[2,28],[6,28],[11,25]], KB, KBS); g.ell(3,27,2.6,1.8,KBS,null,null,K);
+  g.poly([[11,12],[6,5],[13,10]], KC, KCS); g.poly([[9,17],[3,12],[11,16]], KC, KCS);
+  g.ell(13-st,27-(st>0?1:0),3.6,3,KB,KBS,KBH,K); g.ell(19+st,27-(st<0?1:0),3.6,3,KB,KBS,KBH,K);
+  g.ell(15,19.5,8,7.5,KB,KBS,KBH,K);
+  g.ell(19,21.5,3.5,5,KP,KPS);
+  g.ell(21,18,2.4,2.4,KB,KBS,null,K);
+  g.ell(20,10+hd,6,4.8,KB,KBS,KBH,K);
+  if(o.ears!=='back') g.poly([[17,7+hd],[17,1+hd],[20,6+hd]], KC, KCS);
+  g.rect(21,12+hd,6,2,KJ); g.set(26,12+hd,K);
+  if(o.mouth==='open'){ g.rect(21,13+hd,6,2,K); g.set(22,13+hd,WH); g.set(25,13+hd,WH); g.rect(21,15+hd,5,1,KJ); }
+  else { g.rect(21,13+hd,5,1,K); g.set(23,13+hd,WH); }
+  g.set(20,8+hd,K); g.set(21,8+hd,K); g.set(22,8+hd,K);
+  if(o.eyes==='squeeze'){ g.set(22,9+hd,K); g.set(23,10+hd,K); } else { g.set(22,9+hd,KEY); g.set(23,9+hd,K); }
+}
 function tint(c,col,a){const t=document.createElement('canvas');t.width=c.width;t.height=c.height;const x=t.getContext('2d');
   x.drawImage(c,0,0);x.globalCompositeOperation='source-atop';x.globalAlpha=a;x.fillStyle=col;x.fillRect(0,0,t.width,t.height);return t;}
 function mkSprite(fn){const g=new Grid(32,32);fn(g);g.outline(K);if(g.after)for(const [x,y,c] of g.after)g.set(x,y,c);const img=g.toCanvas();return{img,red:tint(img,'#ff2424',.78),white:tint(img,'#ffffff',.85),yel:tint(img,'#ffe04a',.6)};}
@@ -1167,6 +1248,7 @@ const SPR = {
   pyrrak:{front:framesOf(pyrrakDraw,'front',PPOSE), back:framesOf(pyrrakDraw,'back',PPOSE), side:framesOf(pyrrakSide,'side',SIDEPOSE)},
   tydrak:{front:framesOf(serpDraw,'front',TPOSE), back:framesOf(serpDraw,'back',TPOSE), side:framesOf(serpSide,'side',SIDEPOSE)},
   patlax:{front:framesOf(patlaxDraw,'front',XPOSE), back:framesOf(patlaxDraw,'back',XPOSE), side:framesOf(patlaxSide,'side',SIDEPOSE)},
+  kragoth:{front:framesOf(kragothDraw,'front',KPOSE), back:framesOf(kragothDraw,'back',KPOSE), side:framesOf(kragothSide,'side',SIDEPOSE)},
   armaven:{front:framesOf(armavenDraw,'front',APOSE), back:framesOf(armavenDraw,'back',APOSE), side:framesOf(armavenSide,'side',SIDEPOSE)},
   grimble:{front:framesOf(grimbleDraw,'front',GPOSE), back:framesOf(grimbleDraw,'back',GPOSE), side:framesOf(grimbleSide,'side',SIDEPOSE)},
 };
@@ -1679,6 +1761,8 @@ const MOVE_SFX = {
   lick:        () => { tone(320,760,.12,'sine',.05); noise(.12,.035,2600,1.2,.05); },
   steelWing:   () => { tone(2200,1200,.15,'square',.03); noise(.12,.05,4000,1); tone(500,900,.1,'triangle',.04); },
   airCutter:   () => { [0,.06,.12].forEach((d,i) => tone(1700+i*250, 2500+i*250, .08, 'triangle', .03, d)); },
+  earthquake:  () => { tone(70,28,.75,'sawtooth',.06); noise(.85,.13,180,.5); noise(.22,.09,1300,.7,.04); tone(45,30,.6,'sine',.12,.05); },
+  rockSlide:   () => { [0,.05,.11,.16,.22].forEach((d,i) => noise(.07,.06,700+i*180,1,d)); tone(180,90,.22,'square',.03); },
   spikes:      () => { noise(.12,.05,2200,.8); tone(700,1000,.1,'triangle',.03); tone(1400,1300,.08,'square',.015,.1); },
 };
 function playMoveSfx(key){ (MOVE_SFX[key] || sfx.whoosh)(); }
@@ -1688,6 +1772,7 @@ const CRY = {
   tydrak:  () => { tone(300,520,.12,'triangle',.07); tone(520,240,.18,'triangle',.06,.1); },
   patlax:  () => { tone(260,160,.36,'triangle',.08); tone(140,120,.2,'sine',.05,.25); },
   grimble: () => { [900,760,640].forEach((f,i) => tone(f, f*.9, .07, 'square', .03, i*.07)); },
+  kragoth: () => { tone(150,80,.42,'sawtooth',.05); noise(.38,.06,380,.5); tone(75,60,.4,'square',.03,.05); },
   armaven: () => { tone(900,620,.18,'sawtooth',.035); noise(.15,.04,2500,.9); },
 };
 /* ---- a sound for every button: each gets its own pitch and tone the first time it's pressed ---- */
@@ -1861,9 +1946,15 @@ function onActive(f, a){
   if(m.kind==='orb'){ projs.push({k:'shadow',o:f,m,x:cx+a.dir.x*10,y:cy+a.dir.y*10,vx:a.dir.x*m.spd,vy:a.dir.y*m.spd,r:6,t:0}); }
   if(m.kind==='hypno'){ projs.push({k:'hypno',o:f,m,x:cx+a.dir.x*10,y:cy+a.dir.y*10,vx:a.dir.x*m.spd,vy:a.dir.y*m.spd,r:2,t:0,maxT:m.range/m.spd}); }
   if(m.kind==='bolt'){ projs.push({k:'bolt',o:f,m,x:cx+a.dir.x*10,y:cy+a.dir.y*10,vx:a.dir.x*m.spd,vy:a.dir.y*m.spd,r:5,t:0}); }
-  if(m.kind==='gust'){ const sp = m.spread || .24, offs = (m.shots||2)===3 ? [-sp,0,sp] : [-sp,sp]; for(const off of offs){ const an=ang+off; projs.push({k:'gust',o:f,m,x:cx+Math.cos(an)*12,y:cy+Math.sin(an)*12,vx:Math.cos(an)*m.spd,vy:Math.sin(an)*m.spd,r:7,t:0}); }
-    for(let n=0;n<10;n++){ const an2=ang+rand(-.8,.8); parts.push({k:'wind',x:cx,y:cy,vx:Math.cos(an2)*rand(60,110),vy:Math.sin(an2)*rand(60,110),t:0,life:.25,s:1,drag:4}); }
+  if(m.kind==='gust'){ const sp = m.spread || .24, n = m.shots||2, offs = Array.from({length:n}, (_,i) => n===1 ? 0 : -sp + 2*sp*i/(n-1)); for(const off of offs){ const an=ang+off*(m.proj==='rock' ? rand(.85,1.15) : 1); projs.push({k:m.proj||'gust',o:f,m,x:cx+Math.cos(an)*12,y:cy+Math.sin(an)*12,vx:Math.cos(an)*m.spd,vy:Math.sin(an)*m.spd,r:7,t:0}); }
+    if(m.proj==='rock'){ for(let n=0;n<6;n++) dust(f.x+a.dir.x*8, f.y+a.dir.y*8); }
+    else for(let n=0;n<10;n++){ const an2=ang+rand(-.8,.8); parts.push({k:'wind',x:cx,y:cy,vx:Math.cos(an2)*rand(60,110),vy:Math.sin(an2)*rand(60,110),t:0,life:.25,s:1,drag:4}); }
     }
+  if(m.kind==='quake'){
+    const seed = Math.random()*1e9|0; quakeFx(f.x, f.y, m.radius, seed); netEvent({k:'eq', x:r1(f.x), y:r1(f.y), s:seed});
+    const t = opp(f);
+    if(t && !t.ko){ const dx = t.x-f.x, dy = t.y-f.y, d = hyp(dx,dy) || 1; if(d <= m.radius + t.r) hitF(f, t, m, dx/d*170, dy/d*170); }
+  }
   if(m.kind==='spikes'){
     const t = opp(f), dx = t.x - f.x, dy = t.y - f.y, d = hyp(dx,dy) || 1, go = Math.min(d, m.range);
     const tx = clamp(f.x + dx/d*go + rand(-6,6), A.x+12, A.x+A.w-12), ty = clamp(f.y + dy/d*go + rand(-6,6), A.y+30, A.y+A.h-6);
@@ -1931,6 +2022,7 @@ function updateAct(f, dt){
       break;
     }
     case 'bolt': case 'gust': case 'orb': case 'hypno': case 'spikes': if(a.t >= .12) endAct(f); break;
+    case 'quake': if(a.t >= .3) endAct(f); break;
     case 'lick': {
       if(!a.hit){
         a.hit = true;
@@ -2008,6 +2100,21 @@ function knockOut(f){
 }
 // Ghostly slobber after a Lick: pink-lavender drops that fall and fade.
 function slobber(x, y){ for(let n=0;n<9;n++) parts.push({k:'spark', x:x+rand(-5,5), y:y+rand(-4,4), vx:rand(-30,30), vy:rand(-40,10), t:0, life:rand(.3,.5), s:Math.random()<.5?2:1, col:Math.random()<.6?'#ff8fd0':'#e8d8ff', drag:1.5, g:140}); }
+// Jagged cracks spreading out from a stomp (same seed draws the same cracks on both players' screens).
+function quakeFx(x, y, R, seed){
+  const rnd = mulberry(seed), cracks = [];
+  const branch = (x0, y0, ang, len, depth) => {
+    const pts = [[x0,y0]]; let cx = x0, cy = y0, a = ang;
+    for(let d=0; d<len; d+=6){ a += (rnd()-.5)*.9; cx += Math.cos(a)*6; cy += Math.sin(a)*6*.8; pts.push([cx,cy]);
+      if(depth < 2 && rnd() < .11) branch(cx, cy, a + (rnd()<.5 ? -1 : 1)*(.6+rnd()*.5), len*.45, depth+1); }
+    cracks.push({pts, w: depth ? 1 : 2});
+  };
+  const n = 8; for(let i=0;i<n;i++) branch(x, y, i/n*Math.PI*2 + rnd()*.6, R*(1 + rnd()*.6), 0);
+  fx.push({k:'quake', x, y, R, cracks, t:0, d:1.1});
+  fx.push({k:'ring', x, y:y-2, t:0, d:.45, col:'#c9a66b'});
+  for(let i=0;i<22;i++){ const an = rand(0,6.28), r = rand(4, R); dust(x + Math.cos(an)*r, y + Math.sin(an)*r*.8); }
+  shake = Math.max(shake, 7);
+}
 function dust(x,y){ parts.push({k:'dust',x:x+rand(-6,6),y:y+rand(-2,1),vx:rand(-14,14),vy:rand(-14,-4),t:0,life:rand(.25,.4),s:Math.random()<.5?2:1,drag:3}); }
 
 /* ================= AI ================= */
@@ -2120,7 +2227,8 @@ function update(dt){
     if(after !== before && after < 3) sfx.count();
     if(countT >= 3){ state='fight'; goT=.8; sfx.go(); }
   }
-  if(state==='fight'){
+  // the host (or single player) runs the battle; an online guest only follows the host's snapshots in guestTick()
+  if(state==='fight' && !net.flip){
     let ix = input.jx, iy = input.jy;
     if(joy.id===null){
       ix = (keys.has('ArrowRight')||keys.has('KeyD')?1:0) - (keys.has('ArrowLeft')||keys.has('KeyA')?1:0);
@@ -2205,6 +2313,7 @@ function updateProjs(dt){
     if(p.k==='bolt'){ if(Math.random()<.9) parts.push({k:'spark',x:p.x+rand(-2,2),y:p.y+rand(-2,2),vx:rand(-20,20)-p.vx*.1,vy:rand(-20,20)-p.vy*.1,t:0,life:.18,s:1,col:Math.random()<.5?'#ffe95c':'#ffffff'}); }
     else if(p.k==='shadow'){ if(Math.random()<.9) parts.push({k:'spark',x:p.x+rand(-3,3),y:p.y+rand(-3,3),vx:rand(-15,15)-p.vx*.15,vy:rand(-15,15)-p.vy*.15,t:0,life:.26,s:Math.random()<.5?2:1,col:Math.random()<.55?'#2a1748':'#8f7cc8'}); }
     else if(p.k==='hypno'){ if(Math.random()<.35) parts.push({k:'spark',x:p.x+rand(-5,5),y:p.y+rand(-5,5),vx:rand(-8,8),vy:rand(-8,8),t:0,life:.35,s:1,col:Math.random()<.5?'#ff8fd0':'#e0c8ff'}); }
+    else if(p.k==='rock'){ if(Math.random()<.25) parts.push({k:'dust',x:p.x+rand(-2,2),y:p.y+rand(-2,2),vx:rand(-8,8),vy:rand(-8,8),t:0,life:.25,s:1,drag:3}); }
     else if(p.k==='water'){ if(Math.random()<.9) parts.push({k:'drop',x:p.x+rand(-3,3),y:p.y+rand(-3,3),vx:-p.vx*.15+rand(-15,15),vy:-p.vy*.15+rand(-15,15),t:0,life:.3,s:Math.random()<.4?2:1,g:60}); }
     else if(Math.random()<.6) parts.push({k:'wind',x:p.x+rand(-4,4),y:p.y+rand(-4,4),vx:-p.vx*.15,vy:-p.vy*.15,t:0,life:.2,s:1});
     const t = opp(p.o);
@@ -2215,6 +2324,7 @@ function updateProjs(dt){
     }
     if(t && !t.ko && hyp(p.x-t.x, p.y-(t.y-12)) < p.r+t.r){
       if(hitF(p.o, t, p.m, p.vx*.6, p.vy*.6)){
+        if(p.k==='rock'){ for(let n=0;n<7;n++){ const an=rand(0,6.28); parts.push({k:'spark',x:t.x,y:t.y-12,vx:Math.cos(an)*rand(40,80),vy:Math.sin(an)*rand(40,80),t:0,life:.3,s:2,col:Math.random()<.5?'#8d8577':'#5e574c',drag:5,g:120}); } }
         if(p.k==='shadow'){ fx.push({k:'ring',x:t.x,y:t.y-12,t:0,d:.32,col:'#2a1748'}); netEvent({k:'sb',x:r1(t.x),y:r1(t.y-12)}); for(let n=0;n<10;n++){ const an=rand(0,6.28); parts.push({k:'spark',x:t.x,y:t.y-12,vx:Math.cos(an)*rand(40,90),vy:Math.sin(an)*rand(40,90),t:0,life:.3,s:2,col:Math.random()<.5?'#2a1748':'#b8a4ff',drag:5}); } }
         p.dead = true;
         if(p.k==='water'){ splash(t.x,t.y-12); netEvent({k:'sp',x:r1(t.x),y:r1(t.y-12)}); }
@@ -2223,7 +2333,7 @@ function updateProjs(dt){
     }
     if(p.x < A.x-4 || p.x > A.x+A.w+4 || p.y < A.y-4 || p.y > A.y+A.h+4 || p.t > (p.maxT || 3)){
       p.dead = true;
-      for(let n=0;n<5;n++) parts.push({k:p.k==='gust'?'wind':'spark',x:clamp(p.x,A.x,A.x+A.w),y:clamp(p.y,A.y,A.y+A.h),vx:rand(-40,40),vy:rand(-40,40),t:0,life:.2,s:1,col:p.k==='water'?'#9be3ff':p.k==='shadow'?'#8f7cc8':p.k==='hypno'?'#ff8fd0':'#ffe95c',drag:5});
+      for(let n=0;n<5;n++) parts.push({k:p.k==='gust'?'wind':'spark',x:clamp(p.x,A.x,A.x+A.w),y:clamp(p.y,A.y,A.y+A.h),vx:rand(-40,40),vy:rand(-40,40),t:0,life:.2,s:1,col:p.k==='water'?'#9be3ff':p.k==='rock'?'#8d8577':p.k==='shadow'?'#8f7cc8':p.k==='hypno'?'#ff8fd0':'#ffe95c',drag:5});
     }
   }
   projs = projs.filter(p => !p.dead);
@@ -2358,6 +2468,13 @@ function splash(x,y){
   sfx.splash();
 }
 function drawProj(p){
+  if(p.k==='rock'){
+    const rot = Math.floor(p.t*12) % 4, x = Math.round(p.x), y = Math.round(p.y);
+    px(x-3,y-2,6,5,'#1a1020'); px(x-2,y-3,4,7,'#1a1020');
+    px(x-2,y-2,4,4,'#8d8577'); px(x-3,y-1,6,2,'#8d8577'); px(x-1,y-3,2,6,'#8d8577');
+    const hx = [[-2,-2],[1,-2],[1,1],[-2,1]][rot]; px(x+hx[0],y+hx[1],1,1,'#b8afa0'); px(x-hx[0]-1,y-hx[1]-1,2,1,'#5e574c');
+    return;
+  }
   if(p.k==='shadow'){
     const R = 5;
     for(let y=-R-1; y<=R+1; y++) for(let x=-R-1; x<=R+1; x++){ const d = x*x+y*y; if(d > (R+.5)*(R+.5)) continue;
@@ -2429,6 +2546,16 @@ function star4(x,y,r,col){ pline(x-r,y,x+r,y,col); pline(x,y-r,x,y+r,col); px(x-
 function drawFx(e, layer){
   const p = e.t/e.d;
   if(layer==='under'){
+    if(e.k==='quake'){
+      const grow = Math.min(1, e.t/.16), fade = e.t > e.d-.35 ? Math.max(0, (e.d-e.t)/.35) : 1;
+      ctx.save(); ctx.beginPath(); ctx.rect(A.x, A.y, A.w, A.h); ctx.clip(); ctx.globalAlpha = fade;
+      for(const c of e.cracks){
+        const n = Math.max(2, Math.round(c.pts.length*grow));
+        for(let i=1;i<n;i++){ const [x0,y0] = c.pts[i-1], [x1,y1] = c.pts[i];
+          pline(x0+1, y0+1, x1+1, y1+1, '#d8c79c', 1); pline(x0, y0, x1, y1, '#1a1020', c.w + (i < 3 ? 1 : 0)); }
+      }
+      ctx.restore(); return;
+    }
     if(e.k==='ghost'){ ctx.save(); ctx.globalAlpha = .45*(1-p); ctx.translate(Math.round(e.x), Math.round(e.y)); ctx.scale(e.face,1); ctx.drawImage(e.white ? e.s.white : e.s.img, -16, -30); ctx.restore(); }
     return;
   }
@@ -3290,7 +3417,7 @@ function packF(f){
     a: f.act ? [f.act.key, f.act.phase==='wind'?0:1, +f.act.t.toFixed(2), +f.act.dir.x.toFixed(2), +f.act.dir.y.toFixed(2)] : 0,
     cd: f.cd.map(c => +c.toFixed(1)), c2: f.cd2.map(c => +c.toFixed(1)), sl: isAsleep(f) ? +(f.status.dur - f.status.t).toFixed(2) : 0, pz: isPar(f) ? [+(f.status.dur - f.status.t).toFixed(2), +f.status.seize.toFixed(2)] : 0};
 }
-const PROJ_KINDS = ['bolt','gust','water','snore','shadow','hypno'];
+const PROJ_KINDS = ['bolt','gust','water','snore','shadow','hypno','rock'];
 function netSendState(){
   const g = {s: state, ct: +countT.toFixed(2), P: packF(P), E: packF(E),
     pr: projs.slice(0,8).map(p => [Math.max(0, PROJ_KINDS.indexOf(p.k)), r1(p.x), r1(p.y), Math.round(p.vx), Math.round(p.vy), +p.t.toFixed(2)]),
@@ -3302,7 +3429,7 @@ function netSendState(){
 /* ---- guest side ---- */
 function takeSnapshot(g){
   net.hostState = g;
-  projs = (g.pr||[]).map(([k,x,y,vx,vy,t]) => { const kk = PROJ_KINDS[k]||'bolt'; return {k: kk, x: mirX(x), y: mirPY(y), vx: -vx, vy: -vy, r: k ? 7 : 5, t, aiSeen: true,
+  projs = (g.pr||[]).map(([k,x,y,vx,vy,t]) => { const kk = PROJ_KINDS[k]||'bolt'; return {k: kk, x: mirX(x), y: mirPY(y), vx: -vx, vy: -vy, r: kk==='rock' ? 5 : k ? 7 : 5, t, aiSeen: true,
     maxT: kk==='snore' ? MOVES.snore.range/MOVES.snore.spd : kk==='hypno' ? MOVES.hypnosis.range/MOVES.hypnosis.spd : 0}; });
   traps = (g.tr||[]).map(([x,y,ox,oy,t,left], i) => ({x: mirX(x), y: mirFY(y), ox: mirX(ox), oy: mirPY(oy), t, land:.35, life: t - .35 + left, seed: i*1.7}));
   for(const e of (g.ev||[])){ if(e.id > net.lastEv){ net.lastEv = e.id; guestEvent(e); } }
@@ -3320,6 +3447,7 @@ function guestEvent(e){
     case 'st': fx.push({k:'star',x:X,y:Y,t:0,d:.26}); break;
     case 'cl': fx.push(Object.assign({k:'claw',x:X,y:Y,ang:(e.a||0)+Math.PI,t:0,d:.34}, e.c===2 ? {c1:'#3b4660',c2:'#ffffff'} : e.c ? {c1:'#2a1748',c2:'#c9b8ff'} : {})); if(e.c===2) sfx.clang(); else if(e.c) sfx.swing(); break;
     case 'sb': fx.push({k:'ring',x:X,y:Y,t:0,d:.32,col:'#2a1748'}); break;
+    case 'eq': quakeFx(X, mirFY(e.y||0), MOVES.earthquake.radius, e.s|0); break;
     case 'tb': { const ty = mirFY(e.y||0); for(let n=0;n<10;n++){ const an=rand(0,6.28); parts.push({k:'spark',x:X,y:ty-2,vx:Math.cos(an)*rand(40,80),vy:Math.sin(an)*rand(40,80)-30,t:0,life:.3,s:Math.random()<.5?2:1,col:Math.random()<.5?'#c8d3e2':'#ffffff',drag:5}); } sfx.spike(); break; }
     case 'lk': fx.push({k:'tongue', ox:mirX(e.ox), oy:mirPY(e.oy), ex:X, ey:Y, t:0, d:.3, hit:!!e.h}); if(e.h) slobber(X, Y-1); break;
     case 'hy': fx.push({k:'ring',x:X,y:Y-12,t:0,d:.4,col:'#ff8fd0'}); sfx.yawn(); break;
@@ -3422,7 +3550,7 @@ function worldRect(x,y,w,h){ return {world:true, left:(OX + x*S)/DPR, top:(OY + 
 const KIND_STYLE = {dash:'dashes at the foe', claw:'short dash with a slash', bolt:'a shot that flies across', gust:'blades that fly across',
   swing:'hits up close', bite:'hits up close', beam:'a straight beam (you freeze)', stream:'a spray that follows the foe',
   rest:'naps to heal; the button becomes SNORE', snore:'a weak shot you can use while asleep',
-  orb:'a dark ball that flies across', hypno:'a slow wave that puts the foe to sleep', lick:'a quick tongue lash up close', spikes:'throws spikes that hurt the foe when stepped on'};
+  orb:'a dark ball that flies across', hypno:'a slow wave that puts the foe to sleep', lick:'a quick tongue lash up close', spikes:'throws spikes that hurt the foe when stepped on', quake:'stomps to hit everything around you'};
 function tutMoveStyles(){
   return '<b>Your moves:</b><br>' + P.sp.moves.map(k => `<b>${MOVES[k].name}</b>: ${KIND_STYLE[MOVES[k].kind] || 'special'}`).join('<br>') +
     '<br>Close moves hit harder. Ranged ones are safer.';
