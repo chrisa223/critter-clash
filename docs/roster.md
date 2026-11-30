@@ -10,7 +10,7 @@ Game: https://claude.ai/artifact/VaSFwBDpQsvGoipojGmAuh (source: critter-clash.h
 | Pyrrak | Average | Fire | Flying | Flamethrower | Dragon Claw | Wing Attack | 115 | 66 | Rock ×1.5; Water, Electric ×1.3 | Grass, Bug ×0.67; Fire, Steel, Fairy, Fighting ×0.77 | Ground | 58 | Crimson dragon, purple bat wings, ivory horns, flame tail |
 | Tydrak | Tank | Water | Flying | Bite | Hydro Pump | Dragon Rush | 140 | 52 | Electric ×1.5; Rock ×1.3 | Fire, Water, Steel, Fighting, Bug ×0.77 | Ground | 62 | Teal sea serpent, coral fins, crest sail, gold eyes |
 | Patlax | Tank | Normal | — | Body Slam | Hyper Beam | Rest | 140 | 52 | Fighting ×1.3 | — | Ghost | 52 | Big round plum-purple glutton, floppy ears, leaf sprout, stitched cream belly, huge feet |
-| Grimble | Nimble | Ghost | Poison | Shadow Ball | Hypnosis | Shadow Claw | 90 | 82 | Ground, Psychic, Ghost, Dark ×1.3 | Poison, Bug ×0.67; Grass, Fairy ×0.77 | Normal, Fighting | 70 | Floating indigo shadow imp, flame-tipped horns, lime eyes, toothy grin, white claws, wispy tail |
+| Grimble | Nimble | Ghost | Poison | Shadow Ball | Hypnosis | Lick | 90 | 82 | Ground, Psychic, Ghost, Dark ×1.3 | Poison, Bug ×0.67; Grass, Fairy ×0.77 | Normal, Fighting | 70 | Floating indigo shadow imp, flame-tipped horns, lime eyes, toothy grin, white claws, wispy tail |
 
 ## Moves
 | Move | Type | Category | Power/hit | Hits | Total | Wind-up | Cooldown | Active | Range | Speed | Knockback | User speed | Aim |
@@ -30,7 +30,7 @@ Game: https://claude.ai/artifact/VaSFwBDpQsvGoipojGmAuh (source: critter-clash.h
 | Snore | Normal | Projectile | 7 | 1 | 7 | 0.10 | 1.2 | — | 110 then fades | 150 | light | asleep | once at start |
 | Shadow Ball | Ghost | Projectile | 16 | 1 | 16 | 0.25 | 3.0 | — | to wall | 175 | normal | 40% charging | once at start |
 | Hypnosis | Psychic | Projectile | — | — | sleep 2.5 s | 0.35 | 9.0 | — | 150 then fades | 70 (slow), tiny hitbox | — | 40% casting | once at start |
-| Shadow Claw | Ghost | Melee | 17 | 1 | 17 | 0.12 | 2.6 | 0.22 | reach 32 | — | normal | 50% | once at start (crit 1 in 4) |
+| Lick | Ghost | Melee | 10 | 1 | 10 | 0.10 | 1.3 | 0.30 | reach 32 (tongue) | — | light | 50% | once at start |
 Rest puts the user to sleep (can't be woken early). While asleep the Rest button becomes Snore with its own cooldown; the other moves are greyed out.
 
 ## Classes
@@ -43,7 +43,6 @@ Rest puts the user to sleep (can't be woken early). While asleep the Rest button
 ## Rules
 - Damage = power × type multiplier × same-type bonus (1.1) × class damage × random 85–100%. Crit 1/16 ×1.5 (not on repeated-hit moves).
 - Type tiers: chart ×4 → ×1.5, ×2 → ×1.3, ×1 → ×1, ×½ → ×0.77, ×¼ → ×0.67, ×0 → ×0.5 (no full immunities, so every fight can be won).
-- Crits: 1 in 16 (Shadow Claw: 1 in 4).
 - Categories: Melee (no movement, short reach), Dash (charges at target), Projectile (travels, dodgeable), Beam (locked direction, fixed range, ticks, user nearly frozen), Stream (short spray, slowly follows, ticks).
 - New monster checklist: name (6–7 letters), class, 1–2 types, 3 moves (new moves get a Moves row), original look, animations (front/back/side; idle ×2, walk ×2, hurt, faint, cheer, sleep, wind-up + attack pose per move), keeps-distance value.
 - Do not tune numbers around specific matchups; monsters fit their class.
@@ -87,6 +86,6 @@ Rules: one status at a time (new replaces, same refreshes); chance rolled once p
 | Snore | Patlax | 8.5 | 1 | 8.5 | 11.1 | 12.8 |
 | Rest | Patlax | heals 49 HP (35%) over 3 s | — | — | — | — |
 | Shadow Ball | Grimble | 16.7 | 1 | 16.7 | 21.7 | 25.1 |
-| Shadow Claw | Grimble | 17.8 | 1 | 17.8 | 23.1 | 26.7 |
+| Lick | Grimble | 10.5 | 1 | 10.5 | 13.7 | 15.8 |
 | Hypnosis | Grimble | no damage; sleep 2.5 s | — | — | — | — |
 Damage per hit = power × 1.1 if the move matches a user type × class damage (Nimble 0.95, Average 1, Tank 1.1). Real hits also roll 85–100%.

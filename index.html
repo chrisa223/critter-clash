@@ -456,7 +456,7 @@ const MOVES = {
                 look:{outer:'#c2410c', mid:'#ffb347', core:'#fff6d0', glow:'#ffe0a0', w:9}, poseWind:'charge', poseAct:['beam','beam2']},
   shadowBall:  {name:'SHADOW BALL', type:'GHOST',   cd:3.0, power:16, kind:'orb',    wind:0.25, spd:175, aiRange:200, poseWind:'charge', poseAct:['cast','cast2']},
   hypnosis:    {name:'HYPNOSIS',    type:'PSYCHIC', cd:9.0, power:0,  kind:'hypno',  wind:0.35, spd:70, range:150, aiRange:150, status:{k:'sleep', dur:2.5}, poseWind:'hypno1', poseAct:['hypno2','hypno1']},
-  shadowClaw:  {name:'SHADOW CLAW', type:'GHOST',   cd:2.6, power:17, kind:'slash',  wind:0.12, reach:32, crit:.25, aiRange:38, poseWind:'slashWind', poseAct:['slash']},
+  lick:        {name:'LICK',        type:'GHOST',   cd:1.3, power:10, kind:'lick',   wind:0.10, reach:32, aiRange:38, poseWind:'lickWind', poseAct:['lick']},
   rest:        {name:'REST',        type:'PSYCHIC', cd:14,  power:0,  kind:'rest',   wind:0.3, sleep:3, heal:0.35, alt:'snore', aiRange:999, poseWind:'yawn', poseAct:['yawn']},
   snore:       {name:'SNORE',       type:'NORMAL',  cd:1.2, power:7,  kind:'snore',  wind:0.1, spd:150, range:110, aiRange:110},
 };
@@ -481,7 +481,7 @@ const SPECIES = {
     blurb:'Slow, heavy and hard to move. Brutal up close.'},
   patlax:{name:'PATLAX', types:['NORMAL'], role:'bulky', pref:52, moves:['bodySlam','hyperBeam','rest'],
     blurb:'A huge, sleepy glutton. Naps to heal, then flattens foes.'},
-  grimble:{name:'GRIMBLE', types:['GHOST','POISON'], role:'agile', pref:70, moves:['shadowBall','hypnosis','shadowClaw'],
+  grimble:{name:'GRIMBLE', types:['GHOST','POISON'], role:'agile', pref:70, moves:['shadowBall','hypnosis','lick'],
     blurb:'A grinning shadow prankster. Lulls foes to sleep, then strikes.'},
 };
 for(const k in SPECIES){ const sp = SPECIES[k], ro = ROLES[sp.role], tn = sp.tune || {}; sp.hp = ro.hp + (tn.hp||0); sp.speed = ro.speed + (tn.speed||0); }
@@ -965,6 +965,7 @@ function drawZ(x, y, s, col){
 }
 /* ---- GRIMBLE: an original floating shadow imp. Round indigo body, two curved horns tipped with pink ghost-flames,
    lime eyes, a huge toothy grin, little white claws and a wispy tail instead of feet. ---- */
+const GTG='#ff6ab0', GTS='#c2307a';
 const GB='#4a3a78', GBS='#2f2552', GBH='#6f5ca8', GBL='#8f7cc8', GEY='#c8ff5a', GFL='#ff7ad9', GFH='#ffd1f0', GPK='#ff8fd0', GOR='#2a1748', GOH='#b8a4ff';
 const GPOSE = {
   idle0:     {},
@@ -976,8 +977,8 @@ const GPOSE = {
   cast2:     {hd:1, arms:'out', eyes:'fierce', mouth:'open', orb:2},
   hypno1:    {arms:'up', eyes:'swirl', sw:0, mouth:'o'},
   hypno2:    {hd:1, arms:'wave', eyes:'swirl', sw:1, mouth:'o', tail:1},
-  slashWind: {hd:-1, arms:'raise', eyes:'fierce', mouth:'grin'},
-  slash:     {hd:1, arms:'swipe', eyes:'fierce', mouth:'open', tail:-1},
+  lickWind:  {hd:-1, eyes:'fierce', mouth:'tongueTip', arms:'up'},
+  lick:      {hd:1, eyes:'happy', mouth:'tongue', arms:'out', tail:1},
   hurt:      {hd:1, eyes:'squeeze', mouth:'open', ears:'droop'},
   ko:        {hd:3, eyes:'x', mouth:'open', ears:'droop'},
   cheer:     {hd:-1, eyes:'happy', mouth:'open', arms:'up', tail:1},
@@ -1006,8 +1007,6 @@ function grimbleDraw(g, view, o){
   if(arms==='up'){ g.ell(5,8+hd,2.2,2.8,GB,GBS,null,K); g.ell(27,8+hd,2.2,2.8,GB,GBS,null,K); claw(4,5+hd); claw(26,5+hd); }
   if(arms==='out'){ g.ell(9,19+hd,2.6,2.2,GB,GBS,null,K); g.ell(23,19+hd,2.6,2.2,GB,GBS,null,K); }
   if(arms==='wave'){ g.ell(3,11+hd,2.6,2.2,GB,GBS,null,K); g.ell(29,15+hd,2.6,2.2,GB,GBS,null,K); claw(1,10+hd); claw(29,17+hd); }
-  if(arms==='raise'){ g.ell(5,16+hd,2.2,2.8,GB,GBS,null,K); claw(4,19+hd); g.ell(27,6+hd,2.8,3.2,GB,GBS,null,K); after.push([26,2+hd,WH],[28,2+hd,WH],[30,3+hd,WH],[27,2+hd,WH]); }
-  if(arms==='swipe'){ g.ell(5,16+hd,2.2,2.8,GB,GBS,null,K); claw(4,19+hd); g.ell(22,21+hd,3.2,2.6,GB,GBS,null,K); after.push([18,23+hd,WH],[19,24+hd,WH],[20,24+hd,WH],[22,24+hd,WH]); }
   if(front){
     g.ell(16,20+hd,5.5,2.2,GBL);
     const Ey = 9+hd, e = o.eyes||'open';
@@ -1030,6 +1029,17 @@ function grimbleDraw(g, view, o){
       g.rect(10,My+2,12,2,K); g.rect(14,My+3,4,1,GPK); g.rect(11,My+4,10,1,K);
     } else if(m==='small'){ g.rect(13,My+1,6,1,K); L(12,My); }
     else if(m==='o'){ g.rect(14,My,4,3,K); g.rect(15,My+1,2,1,GOR); }
+    else if(m==='tongueTip'){
+      g.rect(9,My,14,1,K); L(8,My-1); L(7,My-2);
+      for(let x=10; x<=21; x++) g.set(x,My+1, (x===10||x===21) ? K : WH);
+      g.rect(11,My+2,10,1,K);
+      for(const [x,y,c] of [[19,2,GTG],[20,2,GTG],[19,3,GTG],[20,3,GTS],[18,2,K],[21,2,K],[18,3,K],[21,3,K],[19,4,K],[20,4,K]]) after.push([x,My+y,c]);
+    } else if(m==='tongue'){
+      g.rect(9,My,14,1,K); L(8,My-1); L(7,My-2);
+      for(let x=10; x<=21; x++) g.set(x,My+1, (x===10||x===21) ? K : WH);
+      g.rect(10,My+2,12,2,K);
+      for(let y=2; y<=8; y++) for(let x=13; x<=18; x++){ const edge = x===13 || x===18 || y===8; if(y===8 && (x===13||x===18)) continue; after.push([x, My+y, edge ? K : (x===15||x===16) && y<7 ? GTS : GTG]); }
+    }
     if(o.orbUp){ for(const [x,y,c] of [[15,2,GOH],[16,2,GOH],[14,3,GOR],[15,3,GOR],[16,3,GOR],[17,3,GOR],[15,4,GOR],[16,4,GOR],[13,3,K],[18,3,K],[15,1,K],[16,1,K],[15,5,K],[16,5,K]]) after.push([x,y+hd,c]); }
     if(o.orb){ const r = o.orb===2 ? 1 : 0;
       for(let y=-2-r; y<=2+r; y++) for(let x=-2-r; x<=2+r; x++){ const d = x*x+y*y; if(d > (2.6+r)*(2.6+r)) continue; after.push([16+x, 22+hd+y, d > (1.7+r)*(1.7+r) ? GOH : (x<0&&y<0 ? '#6f5aa5' : GOR)]); }
@@ -1356,6 +1366,7 @@ const sfx = {
   bite:()=>{ tone(900,250,.09,'square',.05); noise(.06,.06,2400); },
   pump:()=>{ noise(.45,.11,800,.6); tone(380,180,.35,'triangle',.05); },
   splash:()=>{ noise(.25,.09,1300,.8); },
+  lick:()=>{ tone(320,760,.12,'sine',.05); noise(.12,.035,2600,1.2,.05); },
   shadow:()=>{ tone(260,90,.3,'square',.04); noise(.22,.045,480,.6); },
   hypno:()=>{ tone(520,780,.3,'sine',.05); tone(780,460,.4,'sine',.035,.18); },
   hyper:()=>{ tone(180,900,.35,'sawtooth',.05); noise(.5,.08,600,.5); },
@@ -1498,7 +1509,8 @@ function windFx(f, a){
     for(let n=0;n<2;n++){ const an=rand(0,6.28), r=rand(10,17);
       parts.push({k:'spark',x:cx+Math.cos(an)*r,y:cy+Math.sin(an)*r,vx:-Math.cos(an)*45,vy:-Math.sin(an)*45,t:0,life:.2,s:1,col}); }
   }
-  if(k==='orb' || k==='slash'){ const col = Math.random()<.5 ? '#2a1748' : '#b8a4ff';
+  if(k==='lick' && Math.random()<.5) parts.push({k:'spark', x:cx+a.dir.x*5+rand(-2,2), y:cy-2+a.dir.y*5, vx:rand(-6,6), vy:rand(10,25), t:0, life:.3, s:1, col:'#ff8fd0'});
+  if(k==='orb'){ const col = Math.random()<.5 ? '#2a1748' : '#b8a4ff';
     for(let n=0;n<(k==='orb'?2:1);n++){ const an=rand(0,6.28), r=rand(10,17); parts.push({k:'spark',x:cx+Math.cos(an)*r,y:cy+Math.sin(an)*r,vx:-Math.cos(an)*45,vy:-Math.sin(an)*45,t:0,life:.2,s:Math.random()<.5?2:1,col}); } }
   if(k==='hypno' && Math.random()<.6){ const an=rand(0,6.28), r=rand(8,14); parts.push({k:'spark',x:cx+Math.cos(an)*r,y:cy-6+Math.sin(an)*r,vx:-Math.sin(an)*30,vy:Math.cos(an)*30,t:0,life:.3,s:1,col:Math.random()<.5?'#ff8fd0':'#e0c8ff'}); }
   if(k==='stream' && Math.random()<.7) parts.push({k:'ember',x:cx+a.dir.x*8,y:cy-2+a.dir.y*8,vx:rand(-10,10),vy:rand(-25,-10),t:0,life:.3,s:1});
@@ -1578,16 +1590,17 @@ function updateAct(f, dt){
       break;
     }
     case 'bolt': case 'gust': case 'orb': case 'hypno': if(a.t >= .12) endAct(f); break;
-    case 'slash': {
+    case 'lick': {
       if(!a.hit){
         a.hit = true;
-        const inReach = hyp(t.x-f.x,t.y-f.y) <= m.reach + t.r, ang = Math.atan2(a.dir.y,a.dir.x);
-        const jx = inReach ? t.x : f.x+a.dir.x*(m.reach-6), jy = inReach ? t.y-12 : f.y-12+a.dir.y*(m.reach-6);
-        if(inReach){ const d = aim(f); hitF(f,t,m,d.x*110,d.y*110); }
-        fx.push({k:'claw',x:jx,y:jy,ang,t:0,d:.34,c1:'#2a1748',c2:'#c9b8ff'}); netEvent({k:'cl',x:r1(jx),y:r1(jy),a:+ang.toFixed(2),c:1});
-        sfx.swing();
+        const inReach = hyp(t.x-f.x,t.y-f.y) <= m.reach + t.r;
+        const ox = f.x+a.dir.x*4, oy = f.y-15+a.dir.y*4;
+        const ex = inReach ? t.x - a.dir.x*3 : f.x+a.dir.x*(m.reach+4), ey = inReach ? t.y-13 - a.dir.y*3 : f.y-13+a.dir.y*(m.reach+4);
+        fx.push({k:'tongue', f, fx0:f.x, fy0:f.y, ex, ey, ox, oy, t:0, d:.3, hit:inReach}); netEvent({k:'lk', ox:r1(ox), oy:r1(oy), x:r1(ex), y:r1(ey), h:inReach?1:0});
+        sfx.lick();
+        if(inReach){ const d = aim(f); hitF(f,t,m,d.x*70,d.y*70); slobber(t.x, t.y-14); }
       }
-      if(a.t >= .22) endAct(f);
+      if(a.t >= .3) endAct(f);
       break;
     }
     case 'rest': if(a.t >= .05) endAct(f); break;
@@ -1653,6 +1666,8 @@ function knockOut(f){
   state = 'ko'; koT = 0; sfx.ko();
   setControls(false);
 }
+// Ghostly slobber after a Lick: pink-lavender drops that fall and fade.
+function slobber(x, y){ for(let n=0;n<9;n++) parts.push({k:'spark', x:x+rand(-5,5), y:y+rand(-4,4), vx:rand(-30,30), vy:rand(-40,10), t:0, life:rand(.3,.5), s:Math.random()<.5?2:1, col:Math.random()<.6?'#ff8fd0':'#e8d8ff', drag:1.5, g:140}); }
 function dust(x,y){ parts.push({k:'dust',x:x+rand(-6,6),y:y+rand(-2,1),vx:rand(-14,14),vy:rand(-14,-4),t:0,life:rand(.25,.4),s:Math.random()<.5?2:1,drag:3}); }
 
 /* ================= AI ================= */
@@ -1726,7 +1741,7 @@ function moveFighter(f, ix, iy, dt){
   const dashing = a && (a.m.kind==='dash'||a.m.kind==='claw') && a.phase==='active';
   if(!dashing){
     let mult = 1;
-    if(a){ if(a.phase==='wind') mult=.4; else if(a.m.kind==='stream') mult=.35; else if(a.m.kind==='swing' || a.m.kind==='bite') mult=.5; else if(a.m.kind==='beam') mult=.08; if(a.m.kind==='beam' && a.phase==='wind') mult=.3; }
+    if(a){ if(a.phase==='wind') mult=.4; else if(a.m.kind==='stream') mult=.35; else if(a.m.kind==='swing' || a.m.kind==='bite' || a.m.kind==='lick') mult=.5; else if(a.m.kind==='beam') mult=.08; if(a.m.kind==='beam' && a.phase==='wind') mult=.3; }
     const sp = f.sp.speed*mult*(f.isPlayer ? 1 : DIFF.spd);
     f.vx = ix*sp; f.vy = iy*sp;
     f.x += ix*sp*dt; f.y += iy*sp*dt;
@@ -2057,6 +2072,28 @@ function drawFx(e, layer){
         px(x-1,e.y+gap+4,3,1,'#1a1020'); px(x-1,e.y+gap+3,3,1,'#ffffff'); px(x,e.y+gap+1,1,2,'#ffffff'); }
       ctx.globalAlpha = 1; break; }
     case 'glint': { const r = Math.sin(p*Math.PI)*5; star4(e.x,e.y,r,'#ffffff'); break; }
+    case 'tongue': {
+      const T = e.t, ext = T < .08 ? T/.08 : T < .17 ? 1 : Math.max(0, 1 - (T-.17)/.11);
+      if(ext <= 0) break;
+      const ox = e.f ? e.f.x + (e.ox - e.fx0) : e.ox, oy = e.f ? e.f.y + (e.oy - e.fy0) : e.oy;
+      const dx = e.ex - e.ox, dy = e.ey - e.oy, len = Math.hypot(dx,dy) || 1, ux = dx/len, uy = dy/len, nx = -uy, ny = ux;
+      const L = len*ext, N = Math.max(2, Math.round(L/2));
+      let px0 = ox, py0 = oy;
+      for(let i=1;i<=N;i++){
+        const k = i/N, w = Math.sin(k*Math.PI*2.5 - T*40) * 1.6 * Math.sin(k*Math.PI);
+        const x = ox + ux*L*k + nx*w, y = oy + uy*L*k + ny*w;
+        pline(px0, py0, x, y, '#7a1d4f', 5); px0 = x; py0 = y;
+      }
+      px0 = ox; py0 = oy;
+      for(let i=1;i<=N;i++){
+        const k = i/N, w = Math.sin(k*Math.PI*2.5 - T*40) * 1.6 * Math.sin(k*Math.PI);
+        const x = ox + ux*L*k + nx*w, y = oy + uy*L*k + ny*w;
+        pline(px0, py0, x, y, '#ff6ab0', 3); pline(px0, py0, x, y, k > .15 && k < .9 ? '#ffb3da' : '#ff6ab0', 1); px0 = x; py0 = y;
+      }
+      const tx = px0, ty = py0;
+      px(tx-3, ty-3, 6, 6, '#7a1d4f'); px(tx-2, ty-2, 4, 4, '#ff6ab0'); px(tx-1, ty-2, 2, 1, '#ffd1ea');
+      if(e.hit && T > .07 && T < .2) star4(tx, ty, 3, '#ffe3f2');
+      break; }
     case 'claw': {
       const base = e.ang + 1.0, fade = 1 - clamp((e.t-.18)/(e.d-.18),0,1);
       const bx = Math.cos(base), by = Math.sin(base), qx = -by, qy = bx;
@@ -2902,6 +2939,7 @@ function guestEvent(e){
     case 'st': fx.push({k:'star',x:X,y:Y,t:0,d:.26}); break;
     case 'cl': fx.push(Object.assign({k:'claw',x:X,y:Y,ang:(e.a||0)+Math.PI,t:0,d:.34}, e.c ? {c1:'#2a1748',c2:'#c9b8ff'} : {})); if(e.c) sfx.swing(); break;
     case 'sb': fx.push({k:'ring',x:X,y:Y,t:0,d:.32,col:'#2a1748'}); break;
+    case 'lk': fx.push({k:'tongue', ox:mirX(e.ox), oy:mirPY(e.oy), ex:X, ey:Y, t:0, d:.3, hit:!!e.h}); sfx.lick(); if(e.h) slobber(X, Y-1); break;
     case 'hy': fx.push({k:'ring',x:X,y:Y-12,t:0,d:.4,col:'#ff8fd0'}); sfx.yawn(); break;
     case 'pz': for(let n=0;n<10;n++){ const an=rand(0,6.28); parts.push({k:'spark', x:X, y:Y-14, vx:Math.cos(an)*rand(30,70), vy:Math.sin(an)*rand(30,70), t:0, life:rand(.18,.3), s:Math.random()<.5?2:1, col:Math.random()<.6?'#ffe04a':'#ffffff', drag:5}); } sfx.zap(); break;
     case 'hl': floats.push({x:X+rand(-4,4), y:Y-22, t:0, txt:'+'+(e.v|0), col:'#7be07b', size:7}); break;
@@ -3008,7 +3046,7 @@ function worldRect(x,y,w,h){ return {world:true, left:(OX + x*S)/DPR, top:(OY + 
 const KIND_STYLE = {dash:'dashes at the foe', claw:'short dash with a slash', bolt:'a shot that flies across', gust:'blades that fly across',
   swing:'hits up close', bite:'hits up close', beam:'a straight beam (you freeze)', stream:'a spray that follows the foe',
   rest:'naps to heal; the button becomes SNORE', snore:'a weak shot you can use while asleep',
-  orb:'a dark ball that flies across', hypno:'a slow wave that puts the foe to sleep', slash:'slashes up close'};
+  orb:'a dark ball that flies across', hypno:'a slow wave that puts the foe to sleep', lick:'a quick tongue lash up close'};
 function tutMoveStyles(){
   return '<b>Your moves:</b><br>' + P.sp.moves.map(k => `<b>${MOVES[k].name}</b>: ${KIND_STYLE[MOVES[k].kind] || 'special'}`).join('<br>') +
     '<br>Close moves hit harder. Ranged ones are safer.';
