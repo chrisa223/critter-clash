@@ -440,13 +440,13 @@ const MOVES = {
   bodySlam:    {name:'BODY SLAM',   type:'NORMAL',  cd:2.6, power:16, kind:'dash',   slam:true, wind:0.14, dist:50, spd:260, aiRange:52, status:{k:'par'}},
   hyperBeam:   {name:'HYPER BEAM',  type:'NORMAL',  cd:7.5, power:4.5, kind:'beam',  wind:0.5, dur:1.1, range:90, tick:0.1375, aiRange:95, halfW:6, sfx:'hyper', spray:'spark', shake:1.2,
                 look:{outer:'#c2410c', mid:'#ffb347', core:'#fff6d0', glow:'#ffe0a0', w:9}, poseWind:'charge', poseAct:['beam','beam2']},
-  shadowBall:  {name:'SHADOW BALL', type:'GHOST',   cd:3.0, power:16, kind:'orb',    wind:0.25, spd:175, aiRange:200, poseWind:'charge', poseAct:['cast','cast2']},
-  hypnosis:    {name:'HYPNOSIS',    type:'PSYCHIC', cd:9.0, power:0,  kind:'hypno',  wind:0.35, spd:70, range:150, aiRange:150, status:{k:'sleep', dur:2.5}, poseWind:'hypno1', poseAct:['hypno2','hypno1']},
+  shadowBall:  {name:'SHADOW BALL', type:'GHOST',   cd:2.8, power:18, kind:'orb',    wind:0.22, spd:195, aiRange:200, poseWind:'charge', poseAct:['cast','cast2']},
+  hypnosis:    {name:'HYPNOSIS',    type:'PSYCHIC', cd:7.0, power:0,  kind:'hypno',  wind:0.3, spd:82, range:150, aiRange:150, status:{k:'sleep', dur:3}, poseWind:'hypno1', poseAct:['hypno2','hypno1']},
   lick:        {name:'LICK',        type:'GHOST',   cd:1.3, power:10, kind:'lick',   wind:0.10, reach:32, aiRange:38, status:{k:'par'}, poseWind:'lickWind', poseAct:['lick']},
   steelWing:   {name:'STEEL WING',  type:'STEEL',   cd:2.4, power:14, kind:'claw',   wind:0.12, dist:60, spd:280, aiRange:64, tint:{c1:'#3b4660', c2:'#ffffff', spark:'#c8d3e2', spark2:'#ffffff'}, poseWind:'wingBack', poseAct:['wingSlash']},
   airCutter:   {name:'AIR CUTTER',  type:'FLYING',  cd:2.6, power:6,  kind:'gust',   wind:0.18, spd:200, aiRange:180, inv:0.04, shots:3, spread:.22, poseWind:'flapUp', poseAct:['flapDown']},
   spikes:      {name:'SPIKES',      type:'GROUND',  cd:4.0, power:12, kind:'spikes', wind:0.25, range:110, life:8, maxTraps:2, aiRange:120, poseWind:'toss1', poseAct:['toss2']},
-  earthquake:  {name:'EARTHQUAKE',  type:'GROUND',  cd:6.5, power:24, kind:'quake',  wind:0.45, radius:72, aiRange:62, poseWind:'stomp1', poseAct:['stomp2']},
+  earthquake:  {name:'EARTHQUAKE',  type:'GROUND',  cd:8.0, power:20, kind:'quake',  wind:0.6, radius:62, edge:.5, aiRange:52, poseWind:'stomp1', poseAct:['stomp2']},
   rockSlide:   {name:'ROCK SLIDE',  type:'ROCK',    cd:3.2, power:4,  kind:'gust',   proj:'rock', shots:5, spread:.42, wind:0.22, spd:170, aiRange:150, inv:0.04, poseWind:'rockWind', poseAct:['rockThrow']},
   rest:        {name:'REST',        type:'PSYCHIC', cd:14,  power:0,  kind:'rest',   wind:0.3, sleep:3, heal:0.35, alt:'snore', aiRange:999, poseWind:'yawn', poseAct:['yawn']},
   snore:       {name:'SNORE',       type:'NORMAL',  cd:1.2, power:7,  kind:'snore',  wind:0.1, spd:150, range:110, aiRange:110},
@@ -472,8 +472,8 @@ const SPECIES = {
     blurb:'Slow, heavy and hard to move. Brutal up close.'},
   patlax:{name:'PATLAX', types:['NORMAL'], role:'bulky', pref:52, moves:['bodySlam','hyperBeam','rest'],
     blurb:'A huge, sleepy glutton. Naps to heal, then flattens foes.'},
-  grimble:{name:'GRIMBLE', types:['GHOST','POISON'], role:'agile', tune:{speed:6}, pref:70, moves:['shadowBall','hypnosis','lick'],
-    blurb:'A grinning shadow prankster. Lulls foes to sleep, then strikes.'},
+  grimble:{name:'GRIMBLE', types:['GHOST','POISON'], role:'agile', tune:{speed:6}, nightmare:1.5, pref:70, moves:['shadowBall','hypnosis','lick'],
+    blurb:'A grinning shadow prankster. Its hits on a sleeping foe are nightmares.'},
   armaven:{name:'ARMAVEN', types:['STEEL','FLYING'], role:'balanced', pref:64, moves:['steelWing','airCutter','spikes'],
     blurb:'An armored raven. Lays spikes, then cuts foes up from the air.'},
   kragoth:{name:'KRAGOTH', types:['ROCK','DARK'], role:'bulky', pref:50, moves:['earthquake','rockSlide','bite'],
@@ -1938,7 +1938,7 @@ function onActive(f, a){
   if(m.kind==='quake'){
     const seed = Math.random()*1e9|0; quakeFx(f.x, f.y, m.radius, seed); netEvent({k:'eq', x:r1(f.x), y:r1(f.y), s:seed});
     const t = opp(f);
-    if(t && !t.ko){ const dx = t.x-f.x, dy = t.y-f.y, d = hyp(dx,dy) || 1; if(d <= m.radius + t.r) hitF(f, t, m, dx/d*170, dy/d*170); }
+    if(t && !t.ko){ const dx = t.x-f.x, dy = t.y-f.y, d = hyp(dx,dy) || 1; if(d <= m.radius + t.r) hitF(f, t, m, dx/d*170, dy/d*170, {scale: 1 - (1 - m.edge) * clamp(d / (m.radius + t.r), 0, 1)}); }   // full damage at the stomp, half at the edge
   }
   if(m.kind==='spikes'){
     const t = opp(f), dx = t.x - f.x, dy = t.y - f.y, d = hyp(dx,dy) || 1, go = Math.min(d, m.range);
@@ -2051,6 +2051,8 @@ function hitF(att, tgt, m, kx, ky, o={}){
   const {e:eff, mult} = multOf(m, att.sp, tgt.sp);
   let dmg = m.power * rand(.85, 1) * mult * roleOf(att).pow * (att.isPlayer ? 1 : DIFF.dmg), crit = false;
   if(!o.tick && Math.random() < (m.crit || .0625)){ dmg *= 1.5; crit = true; }
+  if(o.scale) dmg *= o.scale;
+  const nightmare = !!(att.sp.nightmare && isAsleep(tgt) && !o.tick); if(nightmare) dmg *= att.sp.nightmare;
   dmg = Math.max(1, Math.round(dmg));
   tgt.hp = Math.max(0, tgt.hp - dmg);
   if(tut.practice && !tut.data.allowKO) tgt.hp = Math.max(1, tgt.hp);
@@ -2066,6 +2068,7 @@ function hitF(att, tgt, m, kx, ky, o={}){
   netEvent({k:'h', x:r1(tgt.x), y:r1(tgt.y-12), c:col, tk:o.tick?1:0, txt:ftxt, fc:fcol, fs:fsize});
   for(let n=0;n<(o.tick?2:8);n++){ const an=rand(0,6.28); parts.push({k:'spark',x:tgt.x,y:tgt.y-12,vx:Math.cos(an)*rand(40,90),vy:Math.sin(an)*rand(40,90),t:0,life:rand(.2,.35),s:Math.random()<.4?2:1,col,drag:6}); }
   if(!o.tick) fx.push({k:'ring',x:tgt.x,y:tgt.y-12,t:0,d:.22,col});
+  if(nightmare) sayF('% is caught in a nightmare!', tgt);
   if(crit) say('A critical hit!');
   if(eff >= 4) say("It's super effective!");
   else if(eff > 1) say("It's effective!");

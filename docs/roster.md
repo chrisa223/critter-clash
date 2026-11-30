@@ -30,13 +30,13 @@ Game: https://claude.ai/artifact/VaSFwBDpQsvGoipojGmAuh (source: critter-clash.h
 | Hyper Beam | Normal | Beam | 4.5 | 8 | 36 | 0.50 | 7.5 | 1.10 | 90, twice Hydro Pump's width | instant | tiny/tick | 8% (30% wind-up) | locked when fired |
 | Rest | Psychic | Support | — | — | heals 35% | 0.30 | 14 | sleeps 3 s | self | — | — | can't move while asleep | — |
 | Snore | Normal | Projectile | 7 | 1 | 7 | 0.10 | 1.2 | — | 110 then fades | 150 | light | asleep | once at start |
-| Shadow Ball | Ghost | Projectile | 16 | 1 | 16 | 0.25 | 3.0 | — | to wall | 175 | normal | 40% charging | once at start |
-| Hypnosis | Psychic | Projectile | — | — | sleep 2.5 s | 0.35 | 9.0 | — | 150 then fades | 70 (slow), tiny hitbox | — | 40% casting | once at start |
+| Shadow Ball | Ghost | Projectile | 18 | 1 | 18 | 0.22 | 2.8 | — | to wall | 195 | normal | 40% charging | once at start |
+| Hypnosis | Psychic | Projectile | — | — | sleep 3 s | 0.30 | 7.0 | — | 150 then fades | 82 (slow), tiny hitbox | — | 40% casting | once at start |
 | Lick | Ghost | Melee | 10 | 1 | 10 | 0.10 | 1.3 | 0.30 | reach 32 (tongue) | — | light (20% paralysis) | 50% | once at start |
 | Steel Wing | Steel | Dash | 14 | 1 | 14 | 0.12 | 2.4 | — | dash 60 | 280 | normal | locked | once at start |
 | Air Cutter | Flying | Projectile | 6 | 3 | 18 | 0.18 | 2.6 | — | to wall (3-blade fan) | 200 | light | 40% flapping | once at start |
 | Spikes | Ground | Trap | 12 | 1 | 12 | 0.25 | 4.0 | lasts 8 s | thrown ≤110 at the foe's spot | — | light | 40% throwing | arms 0.5 s after landing; 1 hit then breaks; max 2 |
-| Earthquake | Ground | Area | 24 | 1 | 24 | 0.45 | 6.5 | — | radius 72 around the user | — | heavy, outward | 40% (foot raised) | hits everything in range |
+| Earthquake | Ground | Area | 20 | 1 | 20 | 0.60 | 8.0 | — | radius 62; 100% at the stomp → 50% at the edge | — | heavy, outward | 40% (foot raised) | hits everything in range |
 | Rock Slide | Rock | Projectile | 4 | 5 | 20 | 0.22 | 3.2 | — | to wall (5-rock fan) | 170 | light | 40% lifting | once at start |
 Rest puts the user to sleep (can't be woken early). While asleep the Rest button becomes Snore with its own cooldown; the other moves are greyed out.
 
@@ -74,7 +74,7 @@ Rest puts the user to sleep (can't be woken early). While asleep the Rest button
 | Poison | −3% max HP per second | 4 s | Poison, Steel | purple bubbles |
 | Chill | 60% speed, cooldowns 30% slower | 2.5 s | Ice | frost tint, snowflakes |
 | Stun | can't move or attack | 0.6 s | — | spinning stars |
-| Sleep | can't act, wakes when hit, then can't be slept again for 4 s; Tanks 25% shorter. From Hypnosis. Rest's sleep: 3 s, can't be woken | 2.5 s | — | Zzz, eyes closed (every critter has a sleep pose); SLP badge |
+| Sleep | can't act, wakes when hit, then can't be slept again for 4 s; Tanks 25% shorter. From Hypnosis. Rest's sleep: 3 s, can't be woken. Grimble's hits on a sleeping foe ×1.5 (Nightmare) | 3 s | — | Zzz, eyes closed (every critter has a sleep pose); SLP badge |
 | Confusion | movement randomly scrambled | 2.5 s | — | swirling stars, wobble |
 Rules: one status at a time (new replaces, same refreshes); chance rolled once per move use; Tanks take 25% shorter Stun/Sleep. Moves tab has Status effect / chance / duration columns.
 
@@ -94,13 +94,13 @@ Rules: one status at a time (new replaces, same refreshes); chance rolled once p
 | Hyper Beam | Patlax | 5.4 | 8 | 43.2 | 56.2 | 64.8 |
 | Snore | Patlax | 8.5 | 1 | 8.5 | 11.1 | 12.8 |
 | Rest | Patlax | heals 49 HP (35%) over 3 s | — | — | — | — |
-| Shadow Ball | Grimble | 16.7 | 1 | 16.7 | 21.7 | 25.1 |
+| Shadow Ball | Grimble | 18.8 | 1 | 18.8 | 24.5 | 28.2 |
 | Lick | Grimble | 10.5 | 1 | 10.5 | 13.7 | 15.8 |
 | Steel Wing | Armaven | 15.4 | 1 | 15.4 | 20.0 | 23.1 |
 | Air Cutter | Armaven | 6.6 | 3 | 19.8 | 25.7 | 29.7 |
 | Spikes | Armaven | 12.0 | 1 | 12.0 | 15.6 | 18.0 |
-| Earthquake | Kragoth | 26.4 | 1 | 26.4 | 34.3 | 39.6 |
+| Earthquake | Kragoth | 22.0 (center) → 11.0 (edge) | 1 | 22.0 | 28.6 | 33.0 |
 | Rock Slide | Kragoth | 4.8 | 5 | 24.0 | 31.2 | 36.0 |
 | Bite | Kragoth | 12.1 | 1 | 12.1 | 15.7 | 18.2 |
-| Hypnosis | Grimble | no damage; sleep 2.5 s | — | — | — | — |
+| Hypnosis | Grimble | no damage; sleep 3 s. Grimble's next hit on the sleeping foe ×1.5 (Nightmare) | — | — | — | — |
 Damage per hit = power × 1.1 if the move matches a user type × class damage (Nimble 0.95, Average 1, Tank 1.1). Real hits also roll 85–100%.
