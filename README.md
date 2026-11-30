@@ -12,6 +12,9 @@ the three move buttons on the left to attack.
   No accounts needed.
 - 18 arenas, one for each type, plus a random option
 - Full type chart, same-type bonus and three critter classes (Nimble, Average, Tank)
+- Original chiptune soundtrack made in code: a title theme, a menu theme, a different battle theme for each of the
+  18 arenas, and victory and defeat jingles. Every move, critter and button has its own sound. Music and Sound can be
+  turned off separately in Settings
 
 ## Files
 | File | What it is |
