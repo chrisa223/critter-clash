@@ -49,6 +49,7 @@ button{border:0;border-radius:0}
 .mv .ty{font-family:var(--body);font-weight:700;font-size:12.5px;letter-spacing:.06em;position:relative;z-index:1}
 .mv .cdn{position:absolute;right:8px;bottom:7px;z-index:2;font-size:11px;color:var(--cream);text-shadow:1px 1px 0 var(--ink)}
 .mv.ready .cdn{display:none}
+.mv.off{filter:grayscale(1) brightness(.6)}
 .mv.flash{animation:ready .35s steps(2) 1}
 @keyframes ready{50%{filter:brightness(1.6)}}
 
@@ -108,6 +109,17 @@ button{border:0;border-radius:0}
 .card li b{width:8px;height:8px;margin-left:2px;background:var(--tc);box-shadow:0 0 0 2px var(--ink);flex:none}
 .blurb{font-size:12.5px;line-height:1.3;color:#4a4060;margin:0}
 .card.compact .blurb{display:none}
+.cards.many{gap:16px 8px;padding:6px 4px 12px}
+.cards.many .card{padding:8px 5px 22px;gap:4px}
+.cards.many .art{margin:9px 4px 5px;padding:3px 0 9px}
+.cards.many .art img{width:50px;height:50px}
+.cards.many .card ul,.cards.many .blurb{display:none}
+.cards.many .chip{font-size:10px;padding:0 2px}
+.cards.many .stat{grid-template-columns:22px 1fr;font-size:10.5px;gap:2px}
+.cards.many .card .cn{font-size:7.5px;padding:4px 3px 3px}
+.cards.many .pips{gap:4px}
+.cards.many .pip{width:9px;height:9px}
+.cards.many .corner{font-size:7px}
 .card .role{align-self:center;font-family:var(--display);font-size:8px;letter-spacing:.1em;color:#5a4f70}
 .cards.tight .card .role{font-size:7px}
 .cards{grid-template-columns:repeat(var(--n,2),minmax(0,1fr))}
@@ -286,6 +298,7 @@ button{border:0;border-radius:0}
     <p class="step">STEP 1 OF 3</p>
     <h2 class="panel-title">CHOOSE YOUR OPPONENT</h2>
     <div class="cards" id="foeCards"></div>
+    <p class="hint" id="foeInfo" hidden></p>
     <div class="diff" role="group" aria-label="Difficulty" id="diffRow"></div>
     <p class="hint" id="diffHint"></p>
     <button class="btn" id="foeNextBtn">NEXT</button>
@@ -422,8 +435,13 @@ const MOVES = {
   dragonClaw:  {name:'DRAGON CLAW', type:'DRAGON',  cd:2.4, power:15, kind:'claw',   wind:0.10, dist:44, spd:250, aiRange:56},
   wingAttack:  {name:'WING ATTACK', type:'FLYING',  cd:2.0, power:7,  kind:'gust',   wind:0.15, spd:165, aiRange:190, inv:0.04},
   bite:        {name:'BITE',        type:'DARK',    cd:1.5, power:10, kind:'bite',   wind:0.12, reach:24, aiRange:30},
-  hydroPump:   {name:'HYDRO PUMP',  type:'WATER',   cd:5.5, power:3.5, kind:'beam',  wind:0.42, dur:1.1, range:75, tick:0.1375, aiRange:80},
+  hydroPump:   {name:'HYDRO PUMP',  type:'WATER',   cd:5.5, power:3.5, kind:'beam',  wind:0.42, dur:1.1, range:75, tick:0.1375, aiRange:80, halfW:3, sfx:'pump', spray:'drop', look:{outer:'#1f6fb8', mid:'#5ab8f0', core:'#ffffff', glow:'#9be3ff', w:5}, poseWind:'inhale', poseAct:['pump','pump2']},
   dragonRush:  {name:'DRAGON RUSH', type:'DRAGON',  cd:5.0, power:23, kind:'dash',   rush:true, wind:0.28, dist:96, spd:310, aiRange:100},
+  bodySlam:    {name:'BODY SLAM',   type:'NORMAL',  cd:2.6, power:16, kind:'dash',   slam:true, wind:0.14, dist:50, spd:260, aiRange:52},
+  hyperBeam:   {name:'HYPER BEAM',  type:'NORMAL',  cd:7.5, power:4.5, kind:'beam',  wind:0.5, dur:1.1, range:90, tick:0.1375, aiRange:95, halfW:6, sfx:'hyper', spray:'spark', shake:1.2,
+                look:{outer:'#c2410c', mid:'#ffb347', core:'#fff6d0', glow:'#ffe0a0', w:9}, poseWind:'charge', poseAct:['beam','beam2']},
+  rest:        {name:'REST',        type:'PSYCHIC', cd:14,  power:0,  kind:'rest',   wind:0.3, sleep:3, heal:0.35, alt:'snore', aiRange:999, poseWind:'yawn', poseAct:['yawn']},
+  snore:       {name:'SNORE',       type:'NORMAL',  cd:1.2, power:7,  kind:'snore',  wind:0.1, spd:150, range:110, aiRange:110},
 };
 /* ROSTER: the master table of every critter, move and class lives at https://claude.ai/artifact/L7xTSUrGg88dZvozzvBGHY
    (classes there: Nimble = agile, Average = balanced, Tank = bulky). Keep it and this file in step.
@@ -444,6 +462,8 @@ const SPECIES = {
     blurb:'Well-rounded. Burns anything that gets close.'},
   tydrak:{name:'TYDRAK', types:['WATER','FLYING'], role:'bulky', pref:62, moves:['bite','hydroPump','dragonRush'],
     blurb:'Slow, heavy and hard to move. Brutal up close.'},
+  patlax:{name:'PATLAX', types:['NORMAL'], role:'bulky', pref:52, moves:['bodySlam','hyperBeam','rest'],
+    blurb:'A huge, sleepy glutton. Naps to heal, then flattens foes.'},
 };
 for(const k in SPECIES){ const sp = SPECIES[k], ro = ROLES[sp.role], tn = sp.tune || {}; sp.hp = ro.hp + (tn.hp||0); sp.speed = ro.speed + (tn.speed||0); }
 const roleOf = f => ROLES[f.sp.role];
@@ -509,6 +529,7 @@ const VPOSE = {
   hurt:  {hd:1, ears:'back', eyes:'squeeze', mouth:'open', arms:'tuck'},
   ko:    {hd:2, bodyRy:6.2, bodyDy:1, ears:'droop', eyes:'x', mouth:'open'},
   cheer: {hd:-1, eyes:'happy', mouth:'open', arms:'up', feet:[-1,-1]},
+  sleep: {hd:1, bodyRy:6.6, eyes:'sleep', mouth:'smile', ears:'droop', arms:'tuck'},
 };
 const VPOSE_ORDER = Object.keys(VPOSE);
 function voltixEars(g, mode, hd){
@@ -561,6 +582,7 @@ function voltixDraw(g, view, o){
     else if(e==='fierce'){ g.rect(11,Ey+1,2,2,K); g.rect(19,Ey+1,2,2,K); g.set(11,Ey+1,WH); g.set(19,Ey+1,WH); L(10,Ey-1); L(11,Ey-1); L(12,Ey); L(13,Ey); }
     else if(e==='closed'||e==='happy'){ L(10,Ey+2); L(11,Ey+1); L(12,Ey+1); L(13,Ey+2); }
     else if(e==='squeeze'){ L(11,Ey); L(12,Ey+1); L(11,Ey+2); }
+    else if(e==='sleep'){ L(11,Ey+2); L(12,Ey+2); }
     else if(e==='x'){ L(10,Ey); L(12,Ey); L(11,Ey+1); L(10,Ey+2); L(12,Ey+2); }
     const ck = o.cheeks==='glow' ? ['#9fdcff',WH] : o.cheeks==='glow2' ? [WH,'#ffe95c'] : [BL,BL];
     for(const[x,y]of[[8,14],[9,15],[10,14]]) L(x,y+hd,ck[0]);
@@ -602,6 +624,7 @@ const PPOSE = {
   hurt:      {hd:1, eyes:'squeeze', mouth:'open', wings:'down', arms:'tuck'},
   ko:        {hd:2, bodyDy:1, eyes:'x', mouth:'open', wings:'fold', flame:'small'},
   cheer:     {hd:-1, eyes:'happy', mouth:'grin', arms:'up', wings:'up', flame:'big', feet:[-1,-1]},
+  sleep:     {hd:2, eyes:'closed', mouth:'closed', wings:'fold', flame:'small', arms:'tuck'},
 };
 const PWING = {
   front:{ rest:[[11,14],[4,2],[2,6],[0,13],[1,19],[5,17],[9,20]], up:[[11,13],[5,-1],[2,1],[0,7],[1,13],[5,12],[9,17]],
@@ -760,6 +783,7 @@ const TPOSE = {
   hurt:    {hd:1, eyes:'squeeze', mouth:'open', fins:'droop'},
   ko:      {hd:3, eyes:'x', mouth:'open', fins:'droop', coil:11},
   cheer:   {hd:-1, eyes:'happy', mouth:'open', fins:'flare'},
+  sleep:   {hd:2, eyes:'closed', mouth:'closed', fins:'droop', coil:10.8},
 };
 const TFIN = { rest:[[-6,8],[-13,5],[-10,9],[-13,13],[-6,11]], flare:[[-6,8],[-14,2],[-11,8],[-15,12],[-6,11]],
                back:[[-6,8],[-12,8],[-10,10],[-11,14],[-6,11]], droop:[[-6,9],[-12,11],[-10,12],[-11,16],[-6,12]] };
@@ -824,6 +848,102 @@ function serpSide(g, view, o){
   if(o.mouth==='open'){ g.rect(24,11+hd,5,2,K); g.set(24,11+hd,WH); g.set(28,11+hd,WH); g.set(26,12+hd,TN); }
   else { for(let x=23;x<=29;x++) g.set(x,12+hd,K); g.set(27,13+hd,WH); }
 }
+/* ---- PATLAX: an original round, sleepy plum heavyweight with floppy ears, a leaf sprout and a stitched belly patch ---- */
+const PB='#7d5ba6', PBS='#573d7e', PBH='#a689c9', PBE='#f4d9b8', PBES='#d8b088', PLF='#6cbf55', PLFS='#3f8a3a', PCH='#f28aa8', PST='#a0705a';
+const BEAM_HOT = '#ffb347', BEAM_CORE = '#fff6d0';
+const XPOSE = {
+  idle0:  {},
+  idle1:  {hd:1, bry:10.6},
+  walk0:  {feet:[-1,0]},
+  walk1:  {feet:[0,-1]},
+  wind:   {hd:2, bry:10, bdy:1, arms:'up', eyes:'fierce', mouth:'grit'},
+  tackle: {hd:1, arms:'out', eyes:'fierce', mouth:'open'},
+  charge: {eyes:'fierce', mouth:'closed', arms:'tuck', glow:true},
+  beam:   {hd:1, eyes:'fierce', mouth:'wide', arms:'out', beam:1},
+  beam2:  {hd:1, eyes:'fierce', mouth:'wide', arms:'out', beam:2},
+  yawn:   {hd:-1, eyes:'closed', mouth:'yawn', arms:'up'},
+  sleep:  {hd:2, bdy:1, eyes:'closed', mouth:'small', ears:'droop', arms:'tuck'},
+  snore:  {hd:1, bdy:1, eyes:'closed', mouth:'yawn', ears:'droop', arms:'tuck'},
+  hurt:   {hd:1, eyes:'squeeze', mouth:'open', ears:'droop'},
+  ko:     {hd:3, bdy:1, eyes:'x', mouth:'open', ears:'droop'},
+  cheer:  {hd:-1, eyes:'happy', mouth:'open', arms:'up', feet:[-1,-1]},
+};
+function patlaxDraw(g, view, o){
+  const front = view==='front', hd = o.hd||0, ft = o.feet||[0,0], bry = o.bry||11, bdy = o.bdy||0, arms = o.arms||'down';
+  const L = (x,y,c=K) => { g.set(x,y,c); g.set(MP(x),y,c); };
+  const after = g.after = [];
+  // ears (behind the head)
+  if(o.ears==='droop'){ g.ell(5.5,11+hd,3.6,2.2,PB,PBS,null,K); g.ell(26.5,11+hd,3.6,2.2,PB,PBS,null,K); }
+  else { g.ell(7,5.5+hd,2.5,3.5,PB,PBS,null,K); g.ell(25,5.5+hd,2.5,3.5,PB,PBS,null,K); if(front){ g.ell(7,6+hd,1.2,2,PCH); g.ell(25,6+hd,1.2,2,PCH); } }
+  // big feet
+  g.ell(9.5,29+ft[0],4,2.4,PBE,PBES,null,K); g.ell(22.5,29+ft[1],4,2.4,PBE,PBES,null,K);
+  if(front) for(const x of [8,10]){ g.set(x,30+ft[0],PBES); g.set(MP(x),30+ft[1],PBES); }
+  // round body
+  g.ell(16,20.5+bdy,13,bry,PB,PBS,PBH,K);
+  if(front){
+    g.ell(16,22.5+bdy,9,bry-3,PBE,PBES);
+    for(const [x,y] of [[18,20],[20,20],[19,21],[18,22],[20,22]]) g.set(x,y+bdy,PST);   // stitched patch
+  } else {
+    for(const [x,y] of [[11,18],[20,19],[15,23]]){ g.set(x,y+bdy,PBS); g.set(x+1,y+bdy,PBS); }
+  }
+  // arms held low or tucked (in front of the body)
+  if(arms==='down'){ g.ell(4.5,20+bdy,2.6,4,PB,PBS,null,K); g.ell(27.5,20+bdy,2.6,4,PB,PBS,null,K); L(4,24+bdy,PBE); }
+  if(arms==='tuck' && front){ g.ell(8,21+bdy,2.4,3,PB,PBS,null,K); g.ell(24,21+bdy,2.4,3,PB,PBS,null,K); }
+  if(arms==='out'){ g.ell(3,17+bdy,3.2,2.4,PB,PBS,null,K); g.ell(29,17+bdy,3.2,2.4,PB,PBS,null,K); L(1,17+bdy,PBE); }
+  // head
+  g.ell(16,10.5+hd,9.5,7,PB,PBS,PBH,K);
+  if(front) g.ell(16,13.2+hd,5,3,PBE,PBES);
+  // leaf sprout
+  g.poly([[16,4.5+hd],[11.5,-0.5+hd],[15,2+hd]],PLF,PLFS); g.poly([[16,4.5+hd],[20.5,-0.5+hd],[17,2+hd]],PLF,PLFS); g.set(15,4+hd,PLFS); g.set(16,4+hd,PLFS);
+  if(front){
+    const Ey = 9+hd, e = o.eyes||'open';
+    if(e==='open'){ L(11,Ey); L(12,Ey); L(13,Ey); L(12,Ey+1,WH); L(13,Ey+1); }
+    else if(e==='fierce'){ L(10,Ey-1); L(11,Ey-1); L(12,Ey); L(13,Ey); L(12,Ey+1,WH); L(13,Ey+1); }
+    else if(e==='closed'){ L(11,Ey+1); L(12,Ey+2); L(13,Ey+2); L(14,Ey+1); }
+    else if(e==='happy'){ L(11,Ey+2); L(12,Ey+1); L(13,Ey+1); L(14,Ey+2); }
+    else if(e==='squeeze'){ L(11,Ey); L(12,Ey+1); L(11,Ey+2); }
+    else if(e==='x'){ L(11,Ey); L(13,Ey); L(12,Ey+1); L(11,Ey+2); L(13,Ey+2); }
+    L(9,12+hd,PCH); L(10,12+hd,PCH);
+    const m = o.mouth||'closed', My = 14+hd;
+    if(m==='closed'){ L(14,My); g.rect(15,My+1,2,1,K); }
+    else if(m==='small'){ g.rect(15,My,2,1,K); }
+    else if(m==='open'){ g.rect(14,My,4,2,K); g.rect(15,My+1,2,1,TN); }
+    else if(m==='grit'){ g.rect(13,My,6,1,K); L(14,My,WH); }
+    else if(m==='yawn'){ g.rect(14,My-1,4,4,K); g.rect(15,My,2,2,TN); }
+    else if(m==='wide'){ g.rect(13,My-1,6,4,K); g.rect(14,My,4,2,BEAM_HOT); g.rect(15,My,2,1,BEAM_CORE); }
+    if(o.glow){ for(const [x,y,c] of [[12,-1,BEAM_HOT],[19,-1,BEAM_HOT],[11,0,BEAM_HOT],[20,0,BEAM_HOT],[15,0,BEAM_CORE],[16,0,BEAM_CORE]]) after.push([x,My+y,c]); }
+    if(o.beam){
+      const sp = o.beam===2 ? 1 : 0;
+      for(const [x,y,c] of [[0,3,BEAM_CORE],[-1,3,BEAM_HOT],[1,3,BEAM_HOT],[0,4,BEAM_CORE],[-1,4,BEAM_CORE],[-2,4,BEAM_HOT],[1,4,BEAM_HOT],[-1,5,BEAM_HOT],[0,5,BEAM_HOT]])
+        after.push([16+x + (x<-1 ? -sp : x>0 ? sp : 0), My+y, c]);
+    }
+  } else {
+    if(o.glow) after.push([6,13+hd,BEAM_HOT],[25,13+hd,BEAM_HOT]);
+    if(o.beam){ const up = o.beam===2 ? 1 : 0; for(const [x,y,c] of [[15,2,BEAM_CORE],[16,2,BEAM_CORE],[15,1,BEAM_HOT],[16,1,BEAM_CORE],[14,0,BEAM_HOT],[17,0,BEAM_HOT]]) after.push([x, y+hd-up, c]); }
+  }
+  if(arms==='up'){ g.ell(5,10+hd,2.4,3.8,PB,PBS,null,K); g.ell(27,10+hd,2.4,3.8,PB,PBS,null,K); L(4,7+hd,PBE); }
+}
+function patlaxSide(g, view, o){
+  const hd = o.hd||0, st = o.step||0;
+  g.ell(10.5-st, 29-(st>0?1:0), 3.8,2.2, PBE,PBES,null,K); g.ell(20+st, 29-(st<0?1:0), 3.8,2.2, PBE,PBES,null,K);
+  g.ell(15,20.5,11.5,10,PB,PBS,PBH,K);
+  g.ell(20.5,22.5,5.5,7,PBE,PBES);
+  g.set(21,20,PST); g.set(22,21,PST); g.set(21,22,PST);
+  g.ell(22.5,19,2.4,3.4,PB,PBS,null,K);
+  if(o.ears==='back'){ g.ell(13,8+hd,3.4,2.2,PB,PBS,null,K); } else { g.ell(14,5+hd,2.4,3.4,PB,PBS,null,K); g.ell(17.5,4+hd,2.2,3,PB,PBS,null,K); }
+  g.ell(19,10.5+hd,7.5,6.5,PB,PBS,PBH,K);
+  g.ell(24,13+hd,3.6,2.6,PBE,PBES);
+  g.poly([[19,4.5+hd],[15,0+hd],[18,2.5+hd]],PLF,PLFS); g.poly([[19,4.5+hd],[23,0+hd],[20,2.5+hd]],PLF,PLFS);
+  if(o.eyes==='squeeze'){ g.set(22,9+hd,K); g.set(23,10+hd,K); g.set(22,11+hd,K); }
+  else { g.set(21,9+hd,K); g.set(22,9+hd,K); g.set(23,9+hd,K); g.set(22,10+hd,WH); g.set(23,10+hd,K); }
+  g.set(21,12+hd,PCH); g.set(22,12+hd,PCH);
+  if(o.mouth==='open'){ g.rect(24,14+hd,3,2,K); g.set(25,15+hd,TN); } else { g.set(25,14+hd,K); g.set(26,14+hd,K); }
+}
+function drawZ(x, y, s, col){
+  x = Math.round(x); y = Math.round(y);
+  px(x+1,y+1,s,1,K); for(let i=1;i<s-1;i++) px(x+s-i,y+i+1,1,1,K); px(x+1,y+s,s,1,K);
+  px(x,y,s,1,col); for(let i=1;i<s-1;i++) px(x+s-1-i,y+i,1,1,col); px(x,y+s-1,s,1,col);
+}
 function tint(c,col,a){const t=document.createElement('canvas');t.width=c.width;t.height=c.height;const x=t.getContext('2d');
   x.drawImage(c,0,0);x.globalCompositeOperation='source-atop';x.globalAlpha=a;x.fillStyle=col;x.fillRect(0,0,t.width,t.height);return t;}
 function mkSprite(fn){const g=new Grid(32,32);fn(g);g.outline(K);if(g.after)for(const [x,y,c] of g.after)g.set(x,y,c);const img=g.toCanvas();return{img,red:tint(img,'#ff2424',.78),white:tint(img,'#ffffff',.85)};}
@@ -835,6 +955,7 @@ const SPR = {
   voltix:{front:framesOf(voltixDraw,'front',VPOSE), back:framesOf(voltixDraw,'back',VPOSE), side:framesOf(voltixSide,'side',SIDEPOSE)},
   pyrrak:{front:framesOf(pyrrakDraw,'front',PPOSE), back:framesOf(pyrrakDraw,'back',PPOSE), side:framesOf(pyrrakSide,'side',SIDEPOSE)},
   tydrak:{front:framesOf(serpDraw,'front',TPOSE), back:framesOf(serpDraw,'back',TPOSE), side:framesOf(serpSide,'side',SIDEPOSE)},
+  patlax:{front:framesOf(patlaxDraw,'front',XPOSE), back:framesOf(patlaxDraw,'back',XPOSE), side:framesOf(patlaxSide,'side',SIDEPOSE)},
 };
 
 /* ================= WORLD / ARENA ================= */
@@ -1123,6 +1244,9 @@ const sfx = {
   bite:()=>{ tone(900,250,.09,'square',.05); noise(.06,.06,2400); },
   pump:()=>{ noise(.45,.11,800,.6); tone(380,180,.35,'triangle',.05); },
   splash:()=>{ noise(.25,.09,1300,.8); },
+  hyper:()=>{ tone(180,900,.35,'sawtooth',.05); noise(.5,.08,600,.5); },
+  yawn:()=>{ tone(520,180,.6,'triangle',.06); },
+  snore:()=>{ noise(.35,.07,220,.9); tone(90,70,.3,'square',.03); },
   win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,f,.15,'square',.045,i*.12)),
   lose:()=>[392,330,262].forEach((f,i)=>tone(f,f*.98,.22,'triangle',.06,i*.2)),
   count:()=>tone(440,440,.1,'square',.04),
@@ -1150,7 +1274,7 @@ function makeFighter(key, isPlayer){
   const sp = SPECIES[key];
   return {key, sp, name:sp.name, isPlayer, hp:sp.hp, maxHp:sp.hp, dispHp:sp.hp,
     x:A.x+A.w/2, y:isPlayer ? A.y+A.h-30 : A.y+54, r:ROLES[sp.role].r,
-    kx:0, ky:0, face:1, view:isPlayer?'back':'front', lastFB:isPlayer?'back':'front', moving:false, walk:0, flash:0, inv:0, tick:0, act:null, cd:[0,0,0], ko:false, koT:0, ghostT:0, ambT:rand(0,.5),
+    kx:0, ky:0, face:1, view:isPlayer?'back':'front', lastFB:isPlayer?'back':'front', moving:false, walk:0, flash:0, inv:0, tick:0, act:null, cd:[0,0,0], cd2:[0,0,0], status:null, zT:0, healAcc:0, ko:false, koT:0, ghostT:0, ambT:rand(0,.5),
     ai:{t:0, mode:'strafe', dir:1, atk:1.1, dodge:0, dx:0, dy:0, melee:false}};
 }
 const opp = f => f === P ? E : P;
@@ -1169,10 +1293,27 @@ function say(t){ sayLocal(t); netEvent({k:'s', t}); }
 function sayF(tpl, f){ sayLocal(tpl.replace('%', prefix(f)+f.name)); netEvent({k:'s', t:tpl, w: f===P ? 'h' : 'g'}); }
 
 /* ================= MOVES ================= */
+function isAsleep(f){ return !!(f && f.status && f.status.k==='sleep'); }
+function moveKeyOf(f, i){ const k = f.sp.moves[i]; return (isAsleep(f) && MOVES[k].alt) ? MOVES[k].alt : k; }
+// Sleep: can't move or use moves except a move's sleep version (Snore). Shows Z's; Rest heals over its duration.
+function statusTick(f, dt){
+  if(!isAsleep(f) || f.ko) return;
+  f.zT -= dt; if(f.zT <= 0){ f.zT = .45; parts.push({k:'z', x:f.x+4+rand(-1,1), y:f.y-32, vx:rand(6,12), vy:-16, t:0, life:1.5}); }
+  if(net.flip || state!=='fight') return;
+  const st = f.status; st.t += dt;
+  if(st.heal){
+    const amt = Math.min(st.heal*dt/st.dur, f.maxHp - f.hp); f.hp += amt; f.healAcc += amt;
+    if(f.healAcc >= 12 || (f.healAcc > .5 && st.t + dt >= st.dur)){ floats.push({x:f.x+rand(-4,4), y:f.y-34, t:0, txt:'+'+Math.round(f.healAcc), col:'#7be07b', size:7}); netEvent({k:'hl', x:r1(f.x), y:r1(f.y-12), v:Math.round(f.healAcc)}); f.healAcc = 0; }
+  }
+  if(st.t >= st.dur){ f.status = null; sayF('% woke up!', f); }
+}
 function startMove(f, i){
-  if(state!=='fight' || f.ko || f.act || f.cd[i] > 0) return false;
-  const key = f.sp.moves[i], m = MOVES[key];
-  f.cd[i] = cdOf(f, i);
+  if(state!=='fight' || f.ko || f.act) return false;
+  const base = f.sp.moves[i], asleep = isAsleep(f);
+  if(asleep && !MOVES[base].alt) return false;
+  const key = moveKeyOf(f, i), m = MOVES[key], alt = key !== base;
+  if((alt ? f.cd2[i] : f.cd[i]) > 0) return false;
+  if(alt) f.cd2[i] = m.cd * roleOf(f).cd; else f.cd[i] = cdOf(f, i);
   f.act = {m, key, t:0, phase:'wind', dir:aim(f), hit:false, trav:0, emit:0};
   sayF(`% used ${m.name}!`, f);
   if(f===P) tutEvent('move');
@@ -1182,7 +1323,7 @@ function endAct(f){ f.act = null; }
 function windFx(f, a){
   const k = a.m.kind, cx = f.x, cy = f.y-12;
   if(k==='beam' || (k==='dash' && a.m.rush)){
-    const col = k==='beam' ? (Math.random()<.5?'#9be3ff':'#ffffff') : (Math.random()<.5?'#9a80ff':'#5ac8ff');
+    const col = k==='beam' ? (Math.random()<.5?a.m.look.glow:'#ffffff') : (Math.random()<.5?'#9a80ff':'#5ac8ff');
     for(let n=0;n<2;n++){ const an=rand(0,6.28), r=rand(10,17); parts.push({k:'spark',x:cx+Math.cos(an)*r,y:cy+Math.sin(an)*r,vx:-Math.cos(an)*45,vy:-Math.sin(an)*45,t:0,life:.2,s:1,col}); }
   }
   if(k==='bolt' || k==='claw'){
@@ -1198,7 +1339,9 @@ function onActive(f, a){
   const m = a.m, cx = f.x, cy = f.y-12, ang = Math.atan2(a.dir.y,a.dir.x);
   if(m.kind==='dash' || m.kind==='claw'){ a.trav = 0; sfx.whoosh(); }
   if(m.kind==='bite') sfx.bite();
-  if(m.kind==='beam'){ a.tickT = 0; a.sndT = 0; sfx.pump(); }
+  if(m.kind==='beam'){ a.tickT = 0; a.sndT = 0; (sfx[m.sfx] || sfx.pump)(); }
+  if(m.kind==='rest'){ f.status = {k:'sleep', t:0, dur:m.sleep, heal:f.maxHp*m.heal, wake:false}; f.healAcc = 0; f.zT = 0; sayF('% fell asleep!', f); sfx.yawn(); }
+  if(m.kind==='snore'){ projs.push({k:'snore',o:f,m,x:cx+a.dir.x*10,y:cy+a.dir.y*10,vx:a.dir.x*m.spd,vy:a.dir.y*m.spd,r:7,t:0,maxT:m.range/m.spd}); sfx.snore(); }
   if(m.kind==='bolt'){ projs.push({k:'bolt',o:f,m,x:cx+a.dir.x*10,y:cy+a.dir.y*10,vx:a.dir.x*m.spd,vy:a.dir.y*m.spd,r:5,t:0}); sfx.zap(); }
   if(m.kind==='gust'){ for(const off of [-.24,.24]){ const an=ang+off; projs.push({k:'gust',o:f,m,x:cx+Math.cos(an)*12,y:cy+Math.sin(an)*12,vx:Math.cos(an)*m.spd,vy:Math.sin(an)*m.spd,r:7,t:0}); }
     for(let n=0;n<10;n++){ const an2=ang+rand(-.8,.8); parts.push({k:'wind',x:cx,y:cy,vx:Math.cos(an2)*rand(60,110),vy:Math.sin(an2)*rand(60,110),t:0,life:.25,s:1,drag:4}); }
@@ -1227,7 +1370,8 @@ function updateAct(f, dt){
       if(m.kind==='claw' && Math.random()<.6) parts.push({k:'spark',x:f.x+rand(-6,6),y:f.y-12+rand(-8,8),vx:0,vy:-10,t:0,life:.2,s:1,col:'#8a6bff'});
       if(!a.hit && hyp(t.x-f.x,t.y-f.y) < f.r+t.r+(m.kind==='claw'?9:2)){
         a.hit = true;
-        hitF(f,t,m,a.dir.x*(m.rush?190:130),a.dir.y*(m.rush?190:130));
+        hitF(f,t,m,a.dir.x*(m.rush?190:m.slam?170:130),a.dir.y*(m.rush?190:m.slam?170:130));
+        if(m.slam){ for(let n=0;n<8;n++) dust(t.x,t.y); shake = Math.max(shake,4); }
         if(m.rush){ fx.push({k:'ring',x:t.x,y:t.y-12,t:0,d:.3,col:'#9a80ff'}); shake = Math.max(shake,5); }
         if(m.kind==='dash'){ fx.push({k:'star',x:(f.x+t.x)/2,y:(f.y+t.y)/2-12,t:0,d:.26}); netEvent({k:'st',x:r1((f.x+t.x)/2),y:r1((f.y+t.y)/2-12)}); f.kx=-a.dir.x*90; f.ky=-a.dir.y*90; }
         else { fx.push({k:'claw',x:t.x,y:t.y-12,ang:Math.atan2(a.dir.y,a.dir.x),t:0,d:.34}); netEvent({k:'cl',x:r1(t.x),y:r1(t.y-12),a:+Math.atan2(a.dir.y,a.dir.x).toFixed(2)}); }
@@ -1262,9 +1406,12 @@ function updateAct(f, dt){
       break;
     }
     case 'bolt': case 'gust': if(a.t >= .12) endAct(f); break;
+    case 'rest': if(a.t >= .05) endAct(f); break;
+    case 'snore': if(a.t >= .12) endAct(f); break;
     case 'beam': {
       // the direction is locked the moment the beam fires
       const bg = beamGeom(f, a);
+      if(m.shake) shake = Math.max(shake, REDUCED ? 0 : m.shake);
       a.tickT -= dt;
       if(bg.hit && a.tickT <= 0){ a.tickT = m.tick; hitF(f, t, m, a.dir.x*25, a.dir.y*25, {tick:true}); }
       beamSpray(bg, a);
@@ -1302,6 +1449,7 @@ function hitF(att, tgt, m, kx, ky, o={}){
   tgt.flash = .42;
   if(!o.tick) tgt.inv = m.inv ?? .28;
   tgt.kx += kx*roleOf(tgt).weight; tgt.ky += ky*roleOf(tgt).weight;
+  if(isAsleep(tgt) && tgt.status.wake && !o.tick){ tgt.status = null; sayF('% woke up!', tgt); }
   const ftxt = String(dmg)+(eff>1?'!':''), fcol = crit ? '#ffd23f' : eff>1 ? '#ff9b3d' : eff<1 ? '#c9c3d6' : '#ffffff', fsize = eff>=4 ? 10 : eff>1 ? 9 : eff<1 ? 6 : 7;
   floats.push({x:tgt.x+rand(-5,5), y:tgt.y-34, t:0, txt:ftxt, col:fcol, size:fsize});
   shake = Math.max(shake, o.tick ? 1 : eff>1 ? 4.5 : 3);
@@ -1366,9 +1514,14 @@ function aiUpdate(f, dt){
   moveFighter(f, mx*.9, my*.9, dt);
   ai.atk -= dt;
   if(ai.atk <= 0 && !f.act){
-    const opts = [];
-    f.sp.moves.forEach((k,i)=>{ if(f.cd[i]<=0 && d<=MOVES[k].aiRange) opts.push(i); });
-    const wts = opts.map(i => multOf(MOVES[f.sp.moves[i]], f.sp, t.sp).mult ** 3);
+    const opts = [], wts = [], asleep = isAsleep(f);
+    f.sp.moves.forEach((k,i)=>{
+      let mk = k, cdv = f.cd[i];
+      if(asleep){ if(!MOVES[k].alt) return; mk = MOVES[k].alt; cdv = f.cd2[i]; }
+      const mv = MOVES[mk]; if(cdv > 0) return;
+      if(mv.kind==='rest'){ if(f.hp/f.maxHp < .5){ opts.push(i); wts.push(4); } return; }
+      if(d <= mv.aiRange){ opts.push(i); wts.push(multOf(mv, f.sp, t.sp).mult ** 3); }
+    });
     const tot = wts.reduce((a,b)=>a+b,0);
     if(opts.length && tot > 0){
       let r = Math.random()*tot, pickI = opts[0];
@@ -1381,6 +1534,7 @@ function aiUpdate(f, dt){
 
 /* ================= SIM ================= */
 function moveFighter(f, ix, iy, dt){
+  if(isAsleep(f)){ ix = 0; iy = 0; }
   const a = f.act;
   const dashing = a && (a.m.kind==='dash'||a.m.kind==='claw') && a.phase==='active';
   if(!dashing){
@@ -1411,6 +1565,8 @@ function update(dt){
     f.flash = Math.max(0,f.flash-dt); f.inv = Math.max(0,f.inv-dt); f.tick = Math.max(0,f.tick-dt);
     f.dispHp += (f.hp-f.dispHp)*Math.min(1,dt*5);
     if(state==='fight') for(let i=0;i<3;i++) f.cd[i] = Math.max(0,f.cd[i]-dt);
+    if(state==='fight') for(let i=0;i<3;i++) f.cd2[i] = Math.max(0,f.cd2[i]-dt);
+    statusTick(f, dt);
     ambient(f, dt);
   }
   if(net.flip && ['count','fight','ko'].includes(state)){
@@ -1480,7 +1636,7 @@ function updateProjs(dt){
         if(p.k==='bolt'){ fx.push({k:'strike',x:t.x,y:t.y-12,t:0,d:.3,re:0}); netEvent({k:'z',x:r1(t.x),y:r1(t.y-12)}); flashA = REDUCED ? .12 : .38; flashCol = '#fff7b0'; shake = Math.max(shake,4); sfx.thunder(); }
       }
     }
-    if(p.x < A.x-4 || p.x > A.x+A.w+4 || p.y < A.y-4 || p.y > A.y+A.h+4 || p.t > 3){
+    if(p.x < A.x-4 || p.x > A.x+A.w+4 || p.y < A.y-4 || p.y > A.y+A.h+4 || p.t > (p.maxT || 3)){
       p.dead = true;
       for(let n=0;n<5;n++) parts.push({k:p.k==='gust'?'wind':'spark',x:clamp(p.x,A.x,A.x+A.w),y:clamp(p.y,A.y,A.y+A.h),vx:rand(-40,40),vy:rand(-40,40),t:0,life:.2,s:1,col:p.k==='water'?'#9be3ff':'#ffe95c',drag:5});
     }
@@ -1531,13 +1687,14 @@ function poseOf(f){
   const o = opp(f);
   if((state==='ko' || state==='result') && o && o.ko) return 'cheer';
   const a = f.act;
+  if(isAsleep(f)) return a && a.m.kind==='snore' ? 'snore' : 'sleep';
   if(a){
     const k = a.m.kind;
+    if(a.m.poseWind || a.m.poseAct){ if(a.phase==='wind') return a.m.poseWind || 'idle0'; const pa = a.m.poseAct || ['idle0']; return pa[Math.floor(a.t*16) % pa.length]; }
     if(k==='dash' || k==='claw') return a.phase==='wind' ? 'wind' : 'tackle';
     if(k==='bolt') return a.phase==='wind' ? (Math.floor(a.t*24)%2 ? 'cast2' : 'cast') : 'cast2';
     if(k==='swing') return a.phase==='wind' ? 'tail' : 'tail2';
     if(k==='bite') return a.phase==='wind' ? 'jawOpen' : 'chomp';
-    if(k==='beam') return a.phase==='wind' ? 'inhale' : (Math.floor(a.t*16)%2 ? 'pump2' : 'pump');
     if(k==='stream') return a.phase==='wind' ? 'breath' : (Math.floor(a.t*14)%2 ? 'flame2' : 'flame');
     if(k==='gust') return a.phase==='wind' ? (Math.floor(a.t*22)%2 ? 'flapDown' : 'flapUp') : 'flapDown';
   }
@@ -1591,22 +1748,22 @@ function beamGeom(f, a){
   let ex = ox + a.dir.x*L, ey = oy + a.dir.y*L, hit = false;
   if(t && !t.ko){
     const cx = t.x - ox, cy = (t.y-12) - oy, proj = cx*a.dir.x + cy*a.dir.y;
-    if(proj > 0 && proj < L && Math.abs(cx*a.dir.y - cy*a.dir.x) < t.r + 3){ hit = true; ex = ox + a.dir.x*proj; ey = oy + a.dir.y*proj; }
+    if(proj > 0 && proj < L && Math.abs(cx*a.dir.y - cy*a.dir.x) < t.r + (a.m.halfW||3)){ hit = true; ex = ox + a.dir.x*proj; ey = oy + a.dir.y*proj; }
   }
   const grow = Math.min(1, a.t/.08);
   return {ox, oy, ex: ox + (ex-ox)*grow, ey: oy + (ey-oy)*grow, hit};
 }
 function beamSpray(bg, a){
-  if(Math.random() < .9) parts.push({k:'drop', x:bg.ex+rand(-3,3), y:bg.ey+rand(-3,3), vx:rand(-50,50), vy:rand(-60,10), t:0, life:rand(.25,.45), s:Math.random()<.5?2:1, g:160, drag:2});
+  if(Math.random() < .9){ if(a.m.spray==='spark') parts.push({k:'spark', x:bg.ex+rand(-4,4), y:bg.ey+rand(-4,4), vx:rand(-70,70), vy:rand(-70,70), t:0, life:rand(.18,.32), s:Math.random()<.5?2:1, col:Math.random()<.5?a.m.look.mid:a.m.look.core, drag:4}); else parts.push({k:'drop', x:bg.ex+rand(-3,3), y:bg.ey+rand(-3,3), vx:rand(-50,50), vy:rand(-60,10), t:0, life:rand(.25,.45), s:Math.random()<.5?2:1, g:160, drag:2}); }
   a.sndT = (a.sndT||0) - 1/60; if(a.sndT <= 0){ a.sndT = .12; noise(.12,.05,900,.6); }
 }
 function drawBeam(f, a){
-  const bg = beamGeom(f, a), w = Math.sin(time*50) > 0 ? 1 : 0;
-  pline(bg.ox, bg.oy, bg.ex, bg.ey, '#1f6fb8', 5 + w);
-  pline(bg.ox, bg.oy, bg.ex, bg.ey, '#5ab8f0', 3);
-  pline(bg.ox, bg.oy, bg.ex, bg.ey, '#ffffff', 1);
-  px(bg.ex-3, bg.ey-3, 6, 6, '#9be3ff'); px(bg.ex-2, bg.ey-2, 4, 4, '#ffffff');
-  px(bg.ox-2, bg.oy-2, 4, 4, '#9be3ff');
+  const bg = beamGeom(f, a), w = Math.sin(time*50) > 0 ? 1 : 0, lk = a.m.look, bw = lk.w;
+  pline(bg.ox, bg.oy, bg.ex, bg.ey, lk.outer, bw + w);
+  pline(bg.ox, bg.oy, bg.ex, bg.ey, lk.mid, Math.max(1, bw-2));
+  pline(bg.ox, bg.oy, bg.ex, bg.ey, lk.core, Math.max(1, bw-4));
+  const e = Math.round(bw*.7)+2; px(bg.ex-e/2, bg.ey-e/2, e, e, lk.glow); px(bg.ex-e/4, bg.ey-e/4, e/2, e/2, lk.core);
+  px(bg.ox-2, bg.oy-2, 4, 4, lk.glow);
 }
 function splash(x,y){
   fx.push({k:'ring',x,y,t:0,d:.28,col:'#9be3ff'});
@@ -1614,6 +1771,14 @@ function splash(x,y){
   sfx.splash();
 }
 function drawProj(p){
+  if(p.k==='snore'){
+    const ang = Math.atan2(p.vy,p.vx), fade = p.maxT ? Math.max(0, 1 - Math.max(0, p.t - p.maxT*.6)/(p.maxT*.4)) : 1;
+    const bx = p.x - Math.cos(ang)*6, by = p.y - Math.sin(ang)*6;
+    ctx.globalAlpha = fade;
+    for(const R of [4,7]){ const rr = R*(1 + p.t*.8); for(let ph=-.9; ph<=.9; ph+=.12) px(bx + Math.cos(ang+ph)*rr, by + Math.sin(ang+ph)*rr, 1, 1, R===4 ? '#ffffff' : '#d8ccff'); }
+    drawZ(p.x-2, p.y-3, 3, '#e8e0ff');
+    ctx.globalAlpha = 1; return;
+  }
   if(p.k==='water'){
     const ang = Math.atan2(p.vy,p.vx);
     for(let i=3;i>=1;i--){ const s = 6-i*1.4; px(p.x-Math.cos(ang)*i*2.4-s/2, p.y-Math.sin(ang)*i*2.4-s/2, Math.round(s), Math.round(s), '#5ab8f0'); }
@@ -1644,6 +1809,7 @@ function drawParts(){
     else if(p.k==='spark'){ px(p.x,p.y,p.s,p.s,p.col); }
     else if(p.k==='dust'){ ctx.globalAlpha = 1-k; px(p.x,p.y,p.s,p.s,'#e3d9b6'); ctx.globalAlpha = 1; }
     else if(p.k==='wind'){ ctx.globalAlpha = 1-k; px(p.x,p.y,1,1,'#e9f6ff'); ctx.globalAlpha = 1; }
+    else if(p.k==='z'){ ctx.globalAlpha = Math.max(0, Math.min(1, (1-k)*2)); drawZ(p.x, p.y, k < .3 ? 4 : 6, '#f8f3e3'); ctx.globalAlpha = 1; }
     else if(p.k==='drop'){ ctx.globalAlpha = 1-k*.6; px(p.x,p.y,p.s,p.s,k<.3?'#ffffff':'#9be3ff'); ctx.globalAlpha = 1; }
     else if(p.k==='amb'){
       let a = Math.max(0, Math.min(1, p.t*4, (p.life-p.t)*3)) * .85;
@@ -1791,16 +1957,20 @@ function openSettings(from){ settingsFrom = from; applySettings(); show('setting
 const movesEl = $('#moves'), pauseBtn = $('#pause');
 let moveBtns = [];
 function setControls(on){ movesEl.hidden = !on; pauseBtn.hidden = !on; if(!on) releaseJoy(); }
+function fillMoveButton(b, key){
+  const m = MOVES[key], ty = TYPES[m.type];
+  b.style.setProperty('--tc', ty.c); b.style.setProperty('--tx', ty.t);
+  const tag = m.power > 0 ? effTag(multOf(m, P.sp, E.sp).mult) : '';
+  b.innerHTML = `<span class="nm">${m.name}</span><span class="ty">${m.type}${tag ? ' <em>'+tag+'</em>' : ''}</span><span class="cdn"></span>`;
+  b.setAttribute('aria-label', `${m.name}, ${m.type} move`);
+  b._key = key;
+}
 function buildMoveButtons(){
   movesEl.innerHTML = '';
   moveBtns = P.sp.moves.map((k,i)=>{
-    const m = MOVES[k], ty = TYPES[m.type];
     const b = document.createElement('button');
     b.className = 'mv ready'; b.type = 'button';
-    b.style.setProperty('--tc', ty.c); b.style.setProperty('--tx', ty.t);
-    const tag = effTag(multOf(m, P.sp, E.sp).mult);
-    b.innerHTML = `<span class="nm">${m.name}</span><span class="ty">${m.type}${tag ? ' <em>'+tag+'</em>' : ''}</span><span class="cdn"></span>`;
-    b.setAttribute('aria-label', `${m.name}, ${m.type} move`);
+    fillMoveButton(b, k);
     b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); b.classList.add('pressed'); pressMove(i); });
     const up = () => b.classList.remove('pressed');
     b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('pointerleave', up);
@@ -1813,8 +1983,12 @@ function buildMoveButtons(){
 function syncMoveButtons(){
   if(!P || movesEl.hidden) return;
   moveBtns.forEach((b,i)=>{
-    const m = MOVES[P.sp.moves[i]], cd = P.cd[i];
-    b.style.setProperty('--cd', (cd/cdOf(P,i)).toFixed(3));
+    const key = moveKeyOf(P, i), alt = key !== P.sp.moves[i];
+    if(b._key !== key){ fillMoveButton(b, key); b.classList.remove('flash'); void b.offsetWidth; b.classList.add('flash'); }
+    const off = isAsleep(P) && !alt;
+    b.classList.toggle('off', off); b.setAttribute('aria-disabled', String(off));
+    const cd = alt ? P.cd2[i] : P.cd[i], full = alt ? MOVES[key].cd*roleOf(P).cd : cdOf(P,i);
+    b.style.setProperty('--cd', (cd/full).toFixed(3));
     const ready = cd <= 0;
     if(ready && !b._wasReady){ b.classList.remove('flash'); void b.offsetWidth; b.classList.add('flash'); }
     b._wasReady = ready;
@@ -1845,7 +2019,7 @@ let cardsBuilt = false;
 function buildCards(){
   if(cardsBuilt) return; cardsBuilt = true;
   const n = Object.keys(SPECIES).length;
-  for(const id of ['#foeCards','#cards']){ const el = $(id); el.style.setProperty('--n', Math.min(n,4)); el.classList.toggle('tight', n>=3); }
+  for(const id of ['#foeCards','#cards']){ const el = $(id); el.style.setProperty('--n', Math.min(n,4)); el.classList.toggle('tight', n>=3); el.classList.toggle('many', n>=4); }
   for(const key of Object.keys(SPECIES)){ $('#foeCards').appendChild(makeCard(key,'foe')); $('#cards').appendChild(makeCard(key,'me')); }
   for(const d of DIFF_KEYS){
     const b = document.createElement('button'); b.type = 'button'; b.className = 'dbtn'; b.dataset.d = d;
@@ -1874,14 +2048,16 @@ function syncCards(){
   $('#diffHint').textContent = !todo ? `${foe.name} is beaten on every difficulty.`
     : todo==='hard' ? `Beat ${foe.name} on HARD to fill the last circle.`
     : `Beat ${foe.name} on ${DIFFS[todo].label} to unlock ${DIFFS[DIFF_KEYS[DIFF_KEYS.indexOf(todo)+1]].label}.`;
-  const list = me.moves.map(k => { const r = multOf(MOVES[k], me, foe); return `${MOVES[k].name} ×${+r.mult.toFixed(2)}${r.stab ? ' (STAB)' : ''}`; }).join(', ');
+  const list = me.moves.map(k => { if(!MOVES[k].power) return `${MOVES[k].name} (heals)`; const r = multOf(MOVES[k], me, foe); return `${MOVES[k].name} ×${+r.mult.toFixed(2)}${r.stab ? ' (STAB)' : ''}`; }).join(', ');
   $('#vsLine').textContent = `Opponent: ${foe.name} (${foe.types.join('/')}) on ${DIFFS[diff].label}. Your damage: ${list}.`;
   $('#recSel').textContent = $('#recFoe').textContent = recText();
+  { const many = Object.keys(SPECIES).length >= 4, fi = $('#foeInfo'); fi.hidden = !many;
+    if(many){ const sp = SPECIES[foePick]; fi.textContent = `${sp.name} (${sp.types.join('/')}, ${ROLES[sp.role].label}): ${sp.moves.map(k => MOVES[k].name).join(', ')}. ${sp.blurb}`; } }
   if(net.on){
     const o = net.other || {}, foeK = SPECIES[o.team] ? o.team : null, mapK = net.role==='host' ? net.map : o.map;
     let line = foeK ? `Friend's critter: ${SPECIES[foeK].name} (${SPECIES[foeK].types.join('/')}).` : 'Your friend is still choosing a critter.';
     line += mapK && MAPS[mapK] ? ` Arena: ${MAPS[mapK].name}.` : ' Arena: the host is choosing.';
-    if(foeK){ const foe = SPECIES[foeK]; line += ' Your damage: ' + me.moves.map(k => `${MOVES[k].name} \u00d7${+multOf(MOVES[k], me, foe).mult.toFixed(2)}`).join(', ') + '.'; }
+    if(foeK){ const foe = SPECIES[foeK]; line += ' Your damage: ' + me.moves.map(k => MOVES[k].power ? `${MOVES[k].name} \u00d7${+multOf(MOVES[k], me, foe).mult.toFixed(2)}` : `${MOVES[k].name} (heals)`).join(', ') + '.'; }
     $('#vsLine').textContent = line;
     $('#recSel').textContent = 'VS ONLINE \u00b7 CODE ' + net.code;
   }
@@ -2397,7 +2573,11 @@ function friendLeft(){
 function restoreResultButtons(){ $('#rematchBtn').textContent = 'REMATCH'; $('#rematchBtn').hidden = false; $('#changeBtn').hidden = false; $('#changeBtn').textContent = 'CHANGE CRITTERS'; }
 function pressMove(i){
   if(net.on && net.role==='guest'){
-    if(state==='fight' && P && !P.ko && !P.act && P.cd[i] <= 0){ net.myMv[i]++; P.cd[i] = cdOf(P, i); }
+    if(state==='fight' && P && !P.ko && !P.act){
+      const base = P.sp.moves[i], key = moveKeyOf(P, i), alt = key !== base;
+      if(isAsleep(P) && !alt) return;
+      if((alt ? P.cd2[i] : P.cd[i]) <= 0){ net.myMv[i]++; if(alt) P.cd2[i] = MOVES[key].cd*roleOf(P).cd; else P.cd[i] = cdOf(P, i); }
+    }
     return;
   }
   if(P) startMove(P, i);
@@ -2432,11 +2612,11 @@ function netControlE(dt){
 function packF(f){
   return {k:f.key, x:r1(f.x), y:r1(f.y), hp:f.hp, fl:+f.flash.toFixed(2), fa:f.face, ko:f.ko?1:0, kt:+f.koT.toFixed(2), mv:f.moving?1:0, lk:isLocked(f)?1:0,
     a: f.act ? [f.act.key, f.act.phase==='wind'?0:1, +f.act.t.toFixed(2), +f.act.dir.x.toFixed(2), +f.act.dir.y.toFixed(2)] : 0,
-    cd: f.cd.map(c => +c.toFixed(1))};
+    cd: f.cd.map(c => +c.toFixed(1)), c2: f.cd2.map(c => +c.toFixed(1)), sl: isAsleep(f) ? +(f.status.dur - f.status.t).toFixed(2) : 0};
 }
 function netSendState(){
   const g = {s: state, ct: +countT.toFixed(2), P: packF(P), E: packF(E),
-    pr: projs.slice(0,8).map(p => [p.k==='gust'?1:p.k==='water'?2:0, r1(p.x), r1(p.y), Math.round(p.vx), Math.round(p.vy), +p.t.toFixed(2)]),
+    pr: projs.slice(0,8).map(p => [Math.max(0, ['bolt','gust','water','snore'].indexOf(p.k)), r1(p.x), r1(p.y), Math.round(p.vx), Math.round(p.vy), +p.t.toFixed(2)]),
     ev: net.ev.map(({at, ...e}) => e)};
   presFast({g});
 }
@@ -2444,7 +2624,7 @@ function netSendState(){
 /* ---- guest side ---- */
 function takeSnapshot(g){
   net.hostState = g;
-  projs = (g.pr||[]).map(([k,x,y,vx,vy,t]) => ({k: ['bolt','gust','water'][k]||'bolt', x: mirX(x), y: mirPY(y), vx: -vx, vy: -vy, r: k ? 7 : 5, t, aiSeen: true}));
+  projs = (g.pr||[]).map(([k,x,y,vx,vy,t]) => ({k: ['bolt','gust','water','snore'][k]||'bolt', x: mirX(x), y: mirPY(y), vx: -vx, vy: -vy, r: k ? 7 : 5, t, aiSeen: true}));
   for(const e of (g.ev||[])){ if(e.id > net.lastEv){ net.lastEv = e.id; guestEvent(e); } }
 }
 function guestEvent(e){
@@ -2459,6 +2639,7 @@ function guestEvent(e){
     case 'z': fx.push({k:'strike',x:X,y:Y,t:0,d:.3,re:0}); flashA = REDUCED ? .12 : .38; flashCol = '#fff7b0'; shake = Math.max(shake,4); sfx.thunder(); break;
     case 'st': fx.push({k:'star',x:X,y:Y,t:0,d:.26}); break;
     case 'cl': fx.push({k:'claw',x:X,y:Y,ang:(e.a||0)+Math.PI,t:0,d:.34}); break;
+    case 'hl': floats.push({x:X+rand(-4,4), y:Y-22, t:0, txt:'+'+(e.v|0), col:'#7be07b', size:7}); break;
     case 'bt': fx.push({k:'jaws',x:X,y:Y,t:0,d:.3}); break;
     case 'sp': splash(X,Y); break;
   }
@@ -2471,13 +2652,17 @@ function onGuestActive(f, a){
   else if(k==='swing'){ fx.push({k:'arc',f,a0:Math.atan2(a.dir.y,a.dir.x)-2.2,sweep:4.4,t:0,d:a.m.dur+.08}); sfx.swing(); }
   else if(k==='stream') a.emit = 0;
   else if(k==='bite') sfx.bite();
-  else if(k==='beam'){ a.sndT = 0; sfx.pump(); }
+  else if(k==='beam'){ a.sndT = 0; (sfx[a.m.sfx] || sfx.pump)(); }
+  else if(k==='rest') sfx.yawn();
+  else if(k==='snore') sfx.snore();
 }
 function applyF(f, s, mine, dt){
   f.hp = s.hp;
   if(s.fl > f.flash + .05) f.flash = s.fl;
   const wasKo = f.ko; f.ko = !!s.ko; if(f.ko) f.koT = s.kt; if(f.ko && !wasKo) sfx.ko();
   if(!mine || !Array.isArray(s.cd)) {} else f.cd = f.cd.map((c,i) => s.cd[i] > c + .3 || s.cd[i] < c - .3 ? s.cd[i] : c);
+  if(mine && Array.isArray(s.c2)) f.cd2 = s.c2.slice();
+  f.status = s.sl > 0 ? {k:'sleep', t:0, dur:s.sl} : null;
   if(!s.a){ f.act = null; }
   else {
     const [key, ph, t, dx, dy] = s.a, m = MOVES[key];
@@ -2554,13 +2739,14 @@ function tutMarkSeen(kind){ tutSeen[kind] = true; try{ localStorage.setItem('cri
 const tutEl = {root:$('#coach'), card:$('#coachCard'), spot:$('#coachSpot'), step:$('#coachStep'), text:$('#coachText'), next:$('#coachNext'), wait:$('#coachWait'), blk:[...document.querySelectorAll('#coach .blk')]};
 function worldRect(x,y,w,h){ return {world:true, left:(OX + x*S)/DPR, top:(OY + y*S)/DPR, width:w*S/DPR, height:h*S/DPR}; }
 const KIND_STYLE = {dash:'dashes at the foe', claw:'short dash with a slash', bolt:'a shot that flies across', gust:'blades that fly across',
-  swing:'hits up close', bite:'hits up close', beam:'a straight beam (you freeze)', stream:'a spray that follows the foe'};
+  swing:'hits up close', bite:'hits up close', beam:'a straight beam (you freeze)', stream:'a spray that follows the foe',
+  rest:'naps to heal; the button becomes SNORE', snore:'a weak shot you can use while asleep'};
 function tutMoveStyles(){
   return '<b>Your moves:</b><br>' + P.sp.moves.map(k => `<b>${MOVES[k].name}</b>: ${KIND_STYLE[MOVES[k].kind] || 'special'}`).join('<br>') +
     '<br>Close moves hit harder. Ranged ones are safer.';
 }
 function tutMatchups(){
-  const foe = E.sp, list = P.sp.moves.map(k => ({k, r: multOf(MOVES[k], P.sp, foe)}));
+  const foe = E.sp, list = P.sp.moves.filter(k => MOVES[k].power > 0).map(k => ({k, r: multOf(MOVES[k], P.sp, foe)}));
   const best = list.slice().sort((a,b) => b.r.mult - a.r.mult)[0];
   return `<b>Matchups</b> show on each button: <b>×1.3</b> or <b>×1.5</b> is effective, <b>×0.77</b> or less is resisted. Moves that match your type get <b>×1.1</b>.` +
     `<br>Best vs ${foe.name}: <b>${MOVES[best.k].name}</b> (×${+best.r.mult.toFixed(2)}).`;
@@ -2568,7 +2754,7 @@ function tutMatchups(){
 function spSteps(){
   const R = ROLES;
   return [
-    {screen:'selectFoe', target:()=>$('#foeCards'), wait:'card-foe', place:'bottom', text:'<b>Pick your opponent.</b> Cards show types, class, HP, speed and moves. <b>Tap one.</b>'},
+    {screen:'selectFoe', target:()=>$('#foeCards'), wait:'card-foe', place:'bottom', text:'<b>Pick your opponent.</b> Cards show types, class, HP and speed. <b>Tap one.</b>'},
     {screen:'selectFoe', target:()=>document.querySelector('#foeCards .card[aria-pressed="true"] .pips'), place:'bottom', text:'These boxes fill in as you beat it on <b>Easy</b>, <b>Medium</b> and <b>Hard</b>.'},
     {screen:'selectFoe', target:()=>$('#diffRow'), place:'top', text:'Pick a difficulty. Win to unlock the next one.'},
     {screen:'selectFoe', target:()=>$('#foeNextBtn'), wait:'foeNext', place:'top', text:'<b>Tap NEXT.</b>'},

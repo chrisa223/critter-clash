@@ -9,6 +9,7 @@ Game: https://claude.ai/artifact/VaSFwBDpQsvGoipojGmAuh (source: critter-clash.h
 | Voltix | Nimble | Electric | — | Tackle | Thunderbolt | Iron Tail | 90 | 82 | Ground ×1.3 | Electric, Flying, Steel ×0.77 | — | 78 | Small yellow critter, blue-tipped ears, blue spark cheeks, fluffy blue-tipped tail |
 | Pyrrak | Average | Fire | Flying | Flamethrower | Dragon Claw | Wing Attack | 115 | 66 | Rock ×1.5; Water, Electric ×1.3 | Grass, Bug ×0.67; Fire, Steel, Fairy, Fighting ×0.77 | Ground | 58 | Crimson dragon, purple bat wings, ivory horns, flame tail |
 | Tydrak | Tank | Water | Flying | Bite | Hydro Pump | Dragon Rush | 140 | 52 | Electric ×1.5; Rock ×1.3 | Fire, Water, Steel, Fighting, Bug ×0.77 | Ground | 62 | Teal sea serpent, coral fins, crest sail, gold eyes |
+| Patlax | Tank | Normal | — | Body Slam | Hyper Beam | Rest | 140 | 52 | Fighting ×1.3 | — | Ghost | 52 | Big round plum-purple glutton, floppy ears, leaf sprout, stitched cream belly, huge feet |
 
 ## Moves
 | Move | Type | Category | Power/hit | Hits | Total | Wind-up | Cooldown | Active | Range | Speed | Knockback | User speed | Aim |
@@ -22,6 +23,11 @@ Game: https://claude.ai/artifact/VaSFwBDpQsvGoipojGmAuh (source: critter-clash.h
 | Bite | Dark | Melee | 10 | 1 | 10 | 0.12 | 1.5 | 0.20 | reach 24 | — | light | 50% | once at start |
 | Hydro Pump | Water | Beam | 3.5 | 8 | 28 | 0.42 | 5.5 | 1.10 | 75 (~¼ arena) | instant | tiny/tick | 8% (30% wind-up) | locked when fired |
 | Dragon Rush | Dragon | Dash | 23 | 1 | 23 | 0.28 | 5.0 | — | dash 96 | 310 | heavy | locked | once at start |
+| Body Slam | Normal | Dash | 16 | 1 | 16 | 0.14 | 2.6 | — | dash 50 | 260 | heavy | locked | once at start |
+| Hyper Beam | Normal | Beam | 4.5 | 8 | 36 | 0.50 | 7.5 | 1.10 | 90, twice Hydro Pump's width | instant | tiny/tick | 8% (30% wind-up) | locked when fired |
+| Rest | Psychic | Support | — | — | heals 35% | 0.30 | 14 | sleeps 3 s | self | — | — | can't move while asleep | — |
+| Snore | Normal | Projectile | 7 | 1 | 7 | 0.10 | 1.2 | — | 110 then fades | 150 | light | asleep | once at start |
+Rest puts the user to sleep (can't be woken early). While asleep the Rest button becomes Snore with its own cooldown; the other moves are greyed out.
 
 ## Classes
 | Class | HP | Speed | Damage × | Cooldown × | Knockback taken × | Hitbox | In-game label |
@@ -34,7 +40,7 @@ Game: https://claude.ai/artifact/VaSFwBDpQsvGoipojGmAuh (source: critter-clash.h
 - Damage = power × type multiplier × same-type bonus (1.1) × class damage × random 85–100%. Crit 1/16 ×1.5 (not on repeated-hit moves).
 - Type tiers: chart ×4 → ×1.5, ×2 → ×1.3, ×1 → ×1, ×½ → ×0.77, ×¼ → ×0.67, ×0 → no effect.
 - Categories: Melee (no movement, short reach), Dash (charges at target), Projectile (travels, dodgeable), Beam (locked direction, fixed range, ticks, user nearly frozen), Stream (short spray, slowly follows, ticks).
-- New monster checklist: name (6–7 letters), class, 1–2 types, 3 moves (new moves get a Moves row), original look, animations (front/back/side; idle ×2, walk ×2, hurt, faint, cheer, wind-up + attack pose per move), keeps-distance value.
+- New monster checklist: name (6–7 letters), class, 1–2 types, 3 moves (new moves get a Moves row), original look, animations (front/back/side; idle ×2, walk ×2, hurt, faint, cheer, sleep, wind-up + attack pose per move), keeps-distance value.
 - Do not tune numbers around specific matchups; monsters fit their class.
 
 ## Move types (recipes)
@@ -43,10 +49,11 @@ Game: https://claude.ai/artifact/VaSFwBDpQsvGoipojGmAuh (source: critter-clash.h
 | Melee | Short wind-up, one strike right in front, user doesn't move | power, reach, wind-up, active time, knockback | power 10–22, reach 24–30, wind-up 0.10–0.20, active 0.2, cd 1.5–4.5 | 40% wind-up, 50% striking | once, when it lands | one hit if within reach | within reach + 6 | biggest damage per hit; more power = longer cd |
 | Dash | Crouch, then charge straight at target; stops on hit/wall/full distance | power, distance, speed, wind-up, knockback | power 9–25, distance 40–100, speed 250–320, wind-up 0.07–0.30, cd 1.4–5 | 40% wind-up, can't steer while dashing | once at start | one hit on contact, small bounce back | within dash distance | longer/stronger = longer wind-up and cd; heavy dashes add knockback + shake |
 | Projectile | Fires 1–3 objects that fly straight until hit/wall | power per shot, shots, spread, speed, size, wind-up | power 7–18/shot, speed 160–240, wind-up 0.15–0.30, cd 2–3.5 | 40% wind-up | once when fired | each shot hits once, dodgeable | range ~190–210 | weaker per hit than melee; faster/bigger = longer cd |
-| Beam | Long wind-up, locked-direction jet ~1 s, ticks while touching | power/hit, interval, duration, range, wind-up | total 25–30, duration 0.8–1.2, range ~75 (¼ arena), tick ~0.14, wind-up ~0.4, cd 5–6 | 30% wind-up, 8% firing | locked when fired | ticks; beam stops at target | within range | highest total, paid for by being frozen; long cd |
+| Beam | Long wind-up, locked-direction jet ~1 s, ticks while touching | power/hit, interval, duration, range, width, wind-up | total 25–36, duration 0.8–1.2, range 75–90, tick ~0.14, wind-up 0.4–0.5, cd 5–7.5 | 30% wind-up, 8% firing | locked when fired | ticks; beam stops at target | within range | highest total, paid for by being frozen; long cd |
 | Stream | Short spray ~1 s that slowly tracks | power/hit, interval, duration, turn speed, reach | total ~20, duration ~1, reach ~85, tick ~0.13, cd ~4 | 40% wind-up, 35% spraying | slowly follows | particles tick at most once per interval | within reach | lower total than beam because it tracks |
+| Support | No damage; changes the user (Rest: sleep to heal, button becomes Snore) | duration, heal, cooldown, alt move | sleep 3 s, heal 35%, cd ~14 | 0.3 yawn; asleep can't move | — | doesn't hit | HP under half | long cd; user is a sitting target |
 
-## Status effects (planned, not in game yet)
+## Status effects (Sleep is in the game through Rest; the others are planned)
 | Status | Effect | Duration | Immune | Looks like |
 |---|---|---|---|---|
 | Burn | −2% max HP every 0.5 s, −15% damage dealt | 3 s | Fire | flames, red tint |
@@ -54,7 +61,7 @@ Game: https://claude.ai/artifact/VaSFwBDpQsvGoipojGmAuh (source: critter-clash.h
 | Poison | −3% max HP per second | 4 s | Poison, Steel | purple bubbles |
 | Chill | 60% speed, cooldowns 30% slower | 2.5 s | Ice | frost tint, snowflakes |
 | Stun | can't move or attack | 0.6 s | — | spinning stars |
-| Sleep | can't act, wakes when hit | 2 s | — | Zzz, eyes closed |
+| Sleep | can't act, wakes when hit (Rest's sleep: 3 s, can't be woken) | 2 s | — | Zzz, eyes closed (every critter has a sleep pose) |
 | Confusion | movement randomly scrambled | 2.5 s | — | swirling stars, wobble |
 Rules: one status at a time (new replaces, same refreshes); chance rolled once per move use; Tanks take 25% shorter Stun/Sleep. Moves tab has Status effect / chance / duration columns.
 
@@ -70,4 +77,8 @@ Rules: one status at a time (new replaces, same refreshes); chance rolled once p
 | Bite | Tydrak | 11.0 | 1 | 11.0 | 14.3 | 16.5 |
 | Hydro Pump | Tydrak | 4.2 | 8 | 33.6 | 43.7 | 50.4 |
 | Dragon Rush | Tydrak | 25.3 | 1 | 25.3 | 32.9 | 38.0 |
+| Body Slam | Patlax | 19.4 | 1 | 19.4 | 25.2 | 29.1 |
+| Hyper Beam | Patlax | 5.4 | 8 | 43.2 | 56.2 | 64.8 |
+| Snore | Patlax | 8.5 | 1 | 8.5 | 11.1 | 12.8 |
+| Rest | Patlax | heals 49 HP (35%) over 3 s | — | — | — | — |
 Damage per hit = power × 1.1 if the move matches a user type × class damage (Nimble 0.95, Average 1, Tank 1.1). Real hits also roll 85–100%.
