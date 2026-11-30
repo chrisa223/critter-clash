@@ -23,7 +23,7 @@ Game: https://claude.ai/artifact/VaSFwBDpQsvGoipojGmAuh (source: critter-clash.h
 | Bite | Dark | Melee | 10 | 1 | 10 | 0.12 | 1.5 | 0.20 | reach 24 | — | light | 50% | once at start |
 | Hydro Pump | Water | Beam | 3.5 | 8 | 28 | 0.42 | 5.5 | 1.10 | 75 (~¼ arena) | instant | tiny/tick | 8% (30% wind-up) | locked when fired |
 | Dragon Rush | Dragon | Dash | 23 | 1 | 23 | 0.28 | 5.0 | — | dash 96 | 310 | heavy | locked | once at start |
-| Body Slam | Normal | Dash | 16 | 1 | 16 | 0.14 | 2.6 | — | dash 50 | 260 | heavy | locked | once at start |
+| Body Slam | Normal | Dash | 16 | 1 | 16 | 0.14 | 2.6 | — | dash 50 | 260 | heavy (20% paralysis) | locked | once at start |
 | Hyper Beam | Normal | Beam | 4.5 | 8 | 36 | 0.50 | 7.5 | 1.10 | 90, twice Hydro Pump's width | instant | tiny/tick | 8% (30% wind-up) | locked when fired |
 | Rest | Psychic | Support | — | — | heals 35% | 0.30 | 14 | sleeps 3 s | self | — | — | can't move while asleep | — |
 | Snore | Normal | Projectile | 7 | 1 | 7 | 0.10 | 1.2 | — | 110 then fades | 150 | light | asleep | once at start |
@@ -53,11 +53,11 @@ Rest puts the user to sleep (can't be woken early). While asleep the Rest button
 | Stream | Short spray ~1 s that slowly tracks | power/hit, interval, duration, turn speed, reach | total ~20, duration ~1, reach ~85, tick ~0.13, cd ~4 | 40% wind-up, 35% spraying | slowly follows | particles tick at most once per interval | within reach | lower total than beam because it tracks |
 | Support | No damage; changes the user (Rest: sleep to heal, button becomes Snore) | duration, heal, cooldown, alt move | sleep 3 s, heal 35%, cd ~14 | 0.3 yawn; asleep can't move | — | doesn't hit | HP under half | long cd; user is a sitting target |
 
-## Status effects (Sleep is in the game through Rest; the others are planned)
+## Status effects (Sleep and Paralysis are in the game; the others are planned)
 | Status | Effect | Duration | Immune | Looks like |
 |---|---|---|---|---|
 | Burn | −2% max HP every 0.5 s, −15% damage dealt | 3 s | Fire | flames, red tint |
-| Paralysis | half speed, 20% of attacks fizzle | 3 s | Electric | yellow sparks |
+| Paralysis | after 0.5 s of moving, locks up for 0.9 s (can still use non-dash moves); standing still avoids it. From Body Slam (20%). Rest cures it | 4 s | Electric | yellow sparks; shakes, flickers yellow, stiff pose; PAR badge |
 | Poison | −3% max HP per second | 4 s | Poison, Steel | purple bubbles |
 | Chill | 60% speed, cooldowns 30% slower | 2.5 s | Ice | frost tint, snowflakes |
 | Stun | can't move or attack | 0.6 s | — | spinning stars |
