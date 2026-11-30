@@ -6,7 +6,8 @@ the three move buttons on the left to attack.
 **Play:** https://chrisa223.github.io/critter-clash/
 
 ## Features
-- Single player against the computer on Easy, Medium and Hard (beat each one to unlock the next)
+- Single player: pick your critter, then an opponent and a difficulty (Easy, Medium, Hard). Beating one
+  difficulty unlocks the next, separately for each critter against each opponent
 - Online VS: one player taps **Host** and shares a 5-character code, the other taps **Join** and types it.
   No accounts needed.
 - 18 arenas, one for each type, plus a random option

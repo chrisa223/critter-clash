@@ -292,28 +292,31 @@ button{border:0;border-radius:0}
     <button class="btn" id="setDone" type="button">DONE</button>
   </section>
 
-  <section id="selectFoe" class="screen" hidden>
-    <p class="step">STEP 1 OF 3</p>
-    <h2 class="panel-title">CHOOSE YOUR OPPONENT</h2>
-    <div class="cards" id="foeCards"></div>
-    <p class="hint" id="foeInfo" hidden></p>
-    <div class="diff" role="group" aria-label="Difficulty" id="diffRow"></div>
-    <p class="hint" id="diffHint"></p>
-    <button class="btn" id="foeNextBtn">NEXT</button>
-    <div class="rec" id="recFoe"></div>
-  </section>
-
   <section id="select" class="screen" hidden>
-    <p class="step" id="stepMe">STEP 2 OF 3</p>
+    <p class="step" id="stepMe">STEP 1 OF 3</p>
     <h2 class="panel-title">CHOOSE YOUR CRITTER</h2>
     <div class="cards" id="cards"></div>
     <p class="hint" id="vsLine"></p>
     <div class="row">
-      <button class="btn alt" id="backBtn">BACK</button>
+      <button class="btn alt" id="backBtn">MENU</button>
       <button class="btn alt" id="arenaBtn" hidden>CHANGE ARENA</button>
       <button class="btn" id="meNextBtn">NEXT</button>
     </div>
     <div class="rec" id="recSel"></div>
+  </section>
+
+  <section id="selectFoe" class="screen" hidden>
+    <p class="step">STEP 2 OF 3</p>
+    <h2 class="panel-title">CHOOSE YOUR OPPONENT</h2>
+    <div class="cards" id="foeCards"></div>
+    <p class="hint" id="foeInfo"></p>
+    <div class="diff" role="group" aria-label="Difficulty" id="diffRow"></div>
+    <p class="hint" id="diffHint"></p>
+    <div class="row">
+      <button class="btn alt" id="foeBackBtn">BACK</button>
+      <button class="btn" id="foeNextBtn">NEXT</button>
+    </div>
+    <div class="rec" id="recFoe"></div>
   </section>
 
   <section id="selectMap" class="screen" hidden>
@@ -1372,9 +1375,11 @@ let shake = 0, flashA = 0, flashCol = '#fff', time = 0, countT = 0, koT = 0, goT
 let msg = {text:'', t:0, age:0}, msgQ = [];
 let pick = 'voltix', foePick = 'pyrrak', diff = 'easy';
 let progress = {};
-try{ const s = JSON.parse(localStorage.getItem('critterclash.progress')||'null'); if(s && typeof s==='object') progress = s; }catch(e){}
-function saveProgress(){ try{ localStorage.setItem('critterclash.progress', JSON.stringify(progress)); }catch(e){} }
-const beaten = (k,d) => !!(progress[k] && progress[k][d]);
+// Progress is per pairing: progress[your critter][opponent] = {easy, medium, hard}. Unlocking HARD against Pyrrak with
+// Voltix doesn't unlock it with Patlax. (The old per-opponent save can't say which critter won, so it starts over.)
+try{ const s = JSON.parse(localStorage.getItem('critterclash.progress2')||'null'); if(s && typeof s==='object') progress = s; localStorage.removeItem('critterclash.progress'); }catch(e){}
+function saveProgress(){ try{ localStorage.setItem('critterclash.progress2', JSON.stringify(progress)); }catch(e){} }
+const beaten = (k,d,me=pick) => !!(progress[me] && progress[me][k] && progress[me][k][d]);
 const unlocked = (k,d) => { const i = DIFF_KEYS.indexOf(d); return i===0 || beaten(k, DIFF_KEYS[i-1]); };
 const other = k => k === 'voltix' ? 'pyrrak' : 'voltix';
 let record = {w:0, l:0};
@@ -2278,7 +2283,7 @@ function makeCard(key, role){
     <span class="stat">HP<span class="bar"><i style="width:${Math.round(sp.hp/150*100)}%;--c:#58d26b"></i></span></span>
     <span class="stat">SPD<span class="bar"><i style="width:${Math.round(sp.speed/MAX_SPD*100)}%;--c:#4fa3f7"></i></span></span>
     <ul>${mv}</ul><p class="blurb">${sp.blurb}</p>`;
-  c.addEventListener('click', () => { if(role==='foe'){ foePick = key; clampDiff(); } else { if(net.on && net.me.ready) return; pick = key; if(net.on) pres({team:key}); } sfx.blip(); syncCards(); if(!net.on) demoScene(); tutEvent('card-' + role); });
+  c.addEventListener('click', () => { if(role==='foe'){ foePick = key; clampDiff(); } else { if(net.on && net.me.ready) return; pick = key; clampDiff(); if(net.on) pres({team:key}); } sfx.blip(); syncCards(); if(!net.on) demoScene(); tutEvent('card-' + role); });
   return c;
 }
 let cardsBuilt = false;
@@ -2316,8 +2321,8 @@ function syncCards(){
   document.querySelectorAll('#foeCards .card').forEach(c => {
     const k = c.dataset.key;
     c.setAttribute('aria-pressed', String(k===foePick));
-    c.querySelectorAll('.pip').forEach(p => { const on = beaten(k, p.dataset.d); p.classList.toggle('on', on); p.title = `${DIFFS[p.dataset.d].label}: ${on ? 'beaten' : 'not beaten yet'}`; });
-    c.setAttribute('aria-label', `${SPECIES[k].name}, beaten on ${DIFF_KEYS.filter(d=>beaten(k,d)).length} of 3 difficulties`);
+    c.querySelectorAll('.pip').forEach(p => { const on = beaten(k, p.dataset.d); p.classList.toggle('on', on); p.title = `${DIFFS[p.dataset.d].label}: ${on ? 'beaten' : 'not beaten yet'} with ${SPECIES[pick].name}`; });
+    c.setAttribute('aria-label', `${SPECIES[k].name}, beaten on ${DIFF_KEYS.filter(d=>beaten(k,d)).length} of 3 difficulties with ${SPECIES[pick].name}`);
   });
   document.querySelectorAll('#cards .card').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.key===pick)));
   document.querySelectorAll('#diffRow .dbtn').forEach(b => {
@@ -2327,14 +2332,13 @@ function syncCards(){
   });
   const me = SPECIES[pick], foe = SPECIES[foePick];
   const todo = DIFF_KEYS.find(d => !beaten(foePick,d));
-  $('#diffHint').textContent = !todo ? `${foe.name} is beaten on every difficulty.`
-    : todo==='hard' ? `Beat ${foe.name} on HARD to fill the last circle.`
-    : `Beat ${foe.name} on ${DIFFS[todo].label} to unlock ${DIFFS[DIFF_KEYS[DIFF_KEYS.indexOf(todo)+1]].label}.`;
+  $('#diffHint').textContent = !todo ? `${me.name} has beaten ${foe.name} on every difficulty.`
+    : todo==='hard' ? `Beat ${foe.name} on HARD with ${me.name} to fill the last circle.`
+    : `Beat ${foe.name} on ${DIFFS[todo].label} with ${me.name} to unlock ${DIFFS[DIFF_KEYS[DIFF_KEYS.indexOf(todo)+1]].label}.`;
   const list = me.moves.map(k => { if(!MOVES[k].power) return `${MOVES[k].name} (${moveNote(MOVES[k])})`; const r = multOf(MOVES[k], me, foe); return `${MOVES[k].name} ×${+r.mult.toFixed(2)}${r.stab ? ' (STAB)' : ''}`; }).join(', ');
-  $('#vsLine').textContent = `Opponent: ${foe.name} (${foe.types.join('/')}) on ${DIFFS[diff].label}. Your damage: ${list}.`;
+  $('#vsLine').textContent = `${me.name} (${me.types.join('/')}, ${ROLES[me.role].label}): ${me.moves.map(k => MOVES[k].name).join(', ')}. ${me.blurb}`;
   $('#recSel').textContent = $('#recFoe').textContent = recText();
-  { const fi = $('#foeInfo'); fi.hidden = false;
-    { const sp = SPECIES[foePick]; fi.textContent = `${sp.name}: ${sp.moves.map(k => MOVES[k].name).join(', ')}.`; } }
+  $('#foeInfo').textContent = `${foe.name} uses ${foe.moves.map(k => MOVES[k].name).join(', ')}. Your ${me.name}'s damage: ${list}.`;
   if(net.on){
     const o = net.other || {}, foeK = SPECIES[o.team] ? o.team : null, mapK = net.role==='host' ? net.map : o.map;
     let line = foeK ? `Friend's critter: ${SPECIES[foeK].name} (${SPECIES[foeK].types.join('/')}).` : 'Your friend is still choosing a critter.';
@@ -2365,10 +2369,11 @@ function showResult(){
   saveRecord();
   let extra = '', nextD = null;
   if(win){
-    const first = !beaten(E.key, diff);
-    progress[E.key] = Object.assign({}, progress[E.key], {[diff]:true}); saveProgress();
+    const first = !beaten(E.key, diff, P.key);
+    progress[P.key] = progress[P.key] || {};
+    progress[P.key][E.key] = Object.assign({}, progress[P.key][E.key], {[diff]:true}); saveProgress();
     nextD = DIFF_KEYS[DIFF_KEYS.indexOf(diff)+1] || null;
-    if(first) extra = nextD ? ` ${DIFFS[nextD].label} is now unlocked.` : ` All three circles for ${E.name} are filled!`;
+    if(first) extra = nextD ? ` ${DIFFS[nextD].label} vs ${E.name} is now unlocked for ${P.name}.` : ` All three circles vs ${E.name} are filled for ${P.name}!`;
   }
   $('#rematchBtn').hidden = false; $('#changeBtn').textContent = 'CHANGE CRITTERS';
   const t = $('#resTitle'); t.textContent = win ? 'YOU WIN!' : 'YOU LOST'; t.classList.toggle('lose', !win);
@@ -2423,7 +2428,7 @@ function resumeGame(){
   if(net.on && net.pauseOpen){ net.pauseOpen = false; show(null); if(['count','fight'].includes(state)) setControls(true); return; }
   if(state!=='paused') return; state = prevState; show(null); setControls(true);
 }
-function toSelect(){ state = 'select'; fx=[]; parts=[]; projs=[]; floats=[]; msgQ=[]; msg.t=0; clampDiff(); syncCards(); demoScene(); show('selectFoe'); }
+function toSelect(){ state = 'select'; fx=[]; parts=[]; projs=[]; floats=[]; msgQ=[]; msg.t=0; clampDiff(); syncCards(); demoScene(); show('select'); }
 
 $('#spBtn').addEventListener('click', () => { ac(); sfx.blip(); buildCards(); toSelect(); if(!tutSeen.sp) tutStart('sp'); });
 $('#howBtn').addEventListener('click', () => { ac(); sfx.blip(); buildCards(); toSelect(); tutStart('sp'); });
@@ -2440,10 +2445,11 @@ $('#copyBtn').addEventListener('click', e => {
   const fallback = () => { const r = document.createRange(); r.selectNodeContents($('#myCode')); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); b.textContent = 'SELECTED'; };
   try{ navigator.clipboard.writeText(code).then(done, fallback); }catch(_){ fallback(); }
 });
-$('#foeNextBtn').addEventListener('click', () => { sfx.blip(); syncCards(); show('select'); tutEvent('foeNext'); });
-$('#backBtn').addEventListener('click', () => { sfx.blip(); show('selectFoe'); });
-$('#meNextBtn').addEventListener('click', () => { if(net.on){ toggleReady(); return; } sfx.blip(); buildMapTiles(); syncMaps(); show('selectMap'); tutEvent('meNext'); });
-$('#mapBackBtn').addEventListener('click', () => { sfx.blip(); show('select'); });
+$('#meNextBtn').addEventListener('click', () => { if(net.on){ toggleReady(); return; } sfx.blip(); clampDiff(); syncCards(); show('selectFoe'); tutEvent('meNext'); });
+$('#backBtn').addEventListener('click', () => { sfx.blip(); if(tut.on) tutEnd(); fx=[]; parts=[]; projs=[]; floats=[]; msgQ=[]; msg.t=0; demoScene(); setControls(false); state = 'title'; show('title'); });
+$('#foeBackBtn').addEventListener('click', () => { sfx.blip(); show('select'); });
+$('#foeNextBtn').addEventListener('click', () => { sfx.blip(); buildMapTiles(); syncMaps(); show('selectMap'); tutEvent('foeNext'); });
+$('#mapBackBtn').addEventListener('click', () => { sfx.blip(); show('selectFoe'); });
 $('#arenaBtn').addEventListener('click', () => { if(!(net.on && net.role==='host')) return; sfx.blip(); pres({st:'map', ready:false}); syncReadyBtn(); syncMaps(); show('selectMap'); });
 $('#fightBtn').addEventListener('click', () => {
   ac(); if(net.on){ sfx.blip(); confirmArena(); return; }
@@ -2761,7 +2767,7 @@ function updateNetbar(){
 function setScreenMode(){
   const on = net.on;
   $('#backBtn').hidden = on; $('#mapBackBtn').hidden = on; $('#arenaBtn').hidden = !(on && net.role==='host');
-  $('#stepMe').textContent = !on ? 'STEP 2 OF 3' : net.role==='host' ? 'STEP 2 OF 3 · VS ONLINE' : 'STEP 1 OF 2 · VS ONLINE';
+  $('#stepMe').textContent = !on ? 'STEP 1 OF 3' : net.role==='host' ? 'STEP 2 OF 3 · VS ONLINE' : 'STEP 1 OF 2 · VS ONLINE';
   $('#stepMap').textContent = !on ? 'STEP 3 OF 3' : 'STEP 1 OF 3 · VS ONLINE';
   $('#fightBtn').textContent = on ? 'CONFIRM ARENA' : 'FIGHT!';
   syncReadyBtn();
@@ -3047,13 +3053,13 @@ function tutMatchups(){
 function spSteps(){
   const R = ROLES;
   return [
-    {screen:'selectFoe', target:()=>$('#foeCards'), wait:'card-foe', place:'bottom', text:'<b>Pick your opponent.</b> Cards show types, class, HP and speed. <b>Tap one.</b>'},
-    {screen:'selectFoe', target:()=>document.querySelector('#foeCards .card[aria-pressed="true"] .pips'), place:'bottom', text:'These boxes fill in as you beat it on <b>Easy</b>, <b>Medium</b> and <b>Hard</b>.'},
+    {screen:'select', target:()=>$('#cards'), wait:'card-me', place:'bottom', text:`<b>Pick your critter.</b> Cards show types, class, HP and speed. <b>${R.agile.label}</b>: fast but fragile. <b>${R.balanced.label}</b>: in between. <b>${R.bulky.label}</b>: slow, tough, hits hard. <b>Tap one.</b>`},
+    {screen:'select', target:()=>$('#meNextBtn'), wait:'meNext', place:'top', text:'<b>Tap NEXT.</b>'},
+    {screen:'selectFoe', target:()=>$('#foeCards'), wait:'card-foe', place:'bottom', text:'<b>Pick your opponent.</b> <b>Tap one.</b>'},
+    {screen:'selectFoe', target:()=>document.querySelector('#foeCards .card[aria-pressed="true"] .pips'), place:'bottom', text:()=>`These boxes fill in as <b>${SPECIES[pick].name}</b> beats it on <b>Easy</b>, <b>Medium</b> and <b>Hard</b>. Each critter has its own.`},
+    {screen:'selectFoe', target:()=>$('#foeInfo'), place:'top', text:()=>`How hard your moves hit <b>${SPECIES[foePick].name}</b>. Over ×1 is strong, under ×1 is weak.`},
     {screen:'selectFoe', target:()=>$('#diffRow'), place:'top', text:'Pick a difficulty. Win to unlock the next one.'},
     {screen:'selectFoe', target:()=>$('#foeNextBtn'), wait:'foeNext', place:'top', text:'<b>Tap NEXT.</b>'},
-    {screen:'select', target:()=>$('#cards'), wait:'card-me', place:'bottom', text:`<b>Pick your critter.</b> <b>${R.agile.label}</b>: fast but fragile. <b>${R.balanced.label}</b>: in between. <b>${R.bulky.label}</b>: slow, tough, hits hard. <b>Tap one.</b>`},
-    {screen:'select', target:()=>$('#vsLine'), place:'top', text:()=>`How hard your moves hit <b>${SPECIES[foePick].name}</b>. Over ×1 is strong, under ×1 is weak.`},
-    {screen:'select', target:()=>$('#meNextBtn'), wait:'meNext', place:'top', text:'<b>Tap NEXT.</b>'},
     {screen:'selectMap', target:()=>$('#mapGrid'), place:'bottom', text:'<b>Pick an arena.</b> They\'re just for looks. <b>RANDOM</b> changes every fight.'},
     {screen:'selectMap', target:()=>$('#fightBtn'), wait:'fight', place:'top', text:'Tap <b>FIGHT!</b> for a <b>practice battle</b>. It won\'t count.'},
     {battle:true, until:()=>state==='fight', noNext:true, place:'top', text:'Get ready...'},
