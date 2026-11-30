@@ -472,8 +472,9 @@ const SPECIES = {
     blurb:'Slow, heavy and hard to move. Brutal up close.'},
   patlax:{name:'PATLAX', types:['NORMAL'], role:'bulky', pref:52, moves:['bodySlam','hyperBeam','rest'],
     blurb:'A huge, sleepy glutton. Naps to heal, then flattens foes.'},
-  grimble:{name:'GRIMBLE', types:['GHOST','POISON'], role:'agile', tune:{speed:6}, nightmare:1.5, pref:70, moves:['shadowBall','hypnosis','lick'],
-    blurb:'A grinning shadow prankster. Its hits on a sleeping foe are nightmares.'},
+  grimble:{name:'GRIMBLE', types:['GHOST','POISON'], role:'agile', tune:{speed:6}, pref:70, moves:['shadowBall','hypnosis','lick'],
+    passive:{key:'nightmare', name:'NIGHTMARE', desc:'its hits on a sleeping foe do x1.5 damage', mult:1.5},
+    blurb:'A grinning shadow prankster. Lulls foes to sleep, then strikes.'},
   armaven:{name:'ARMAVEN', types:['STEEL','FLYING'], role:'balanced', pref:64, moves:['steelWing','airCutter','spikes'],
     blurb:'An armored raven. Lays spikes, then cuts foes up from the air.'},
   kragoth:{name:'KRAGOTH', types:['ROCK','DARK'], role:'bulky', pref:50, moves:['earthquake','rockSlide','bite'],
@@ -2052,7 +2053,8 @@ function hitF(att, tgt, m, kx, ky, o={}){
   let dmg = m.power * rand(.85, 1) * mult * roleOf(att).pow * (att.isPlayer ? 1 : DIFF.dmg), crit = false;
   if(!o.tick && Math.random() < (m.crit || .0625)){ dmg *= 1.5; crit = true; }
   if(o.scale) dmg *= o.scale;
-  const nightmare = !!(att.sp.nightmare && isAsleep(tgt) && !o.tick); if(nightmare) dmg *= att.sp.nightmare;
+  // passives: each monster can have one always-on bonus (SPECIES[...].passive)
+  const pas = att.sp.passive, nightmare = !!(pas && pas.key==='nightmare' && isAsleep(tgt) && !o.tick); if(nightmare) dmg *= pas.mult;
   dmg = Math.max(1, Math.round(dmg));
   tgt.hp = Math.max(0, tgt.hp - dmg);
   if(tut.practice && !tut.data.allowKO) tgt.hp = Math.max(1, tgt.hp);
@@ -2767,6 +2769,7 @@ function syncMoveButtons(){
   });
 }
 const moveNote = m => m.heal ? 'heals' : m.status && m.status.k==='sleep' ? 'sleep' : 'no damage';
+const passiveLine = sp => sp.passive ? ` Passive ${sp.passive.name}: ${sp.passive.desc}.` : '';
 function recText(){ return `RECORD  W ${record.w}  ·  L ${record.l}`; }
 
 function makeCard(key, role){
@@ -2836,9 +2839,9 @@ function syncCards(){
     : todo==='hard' ? `Beat ${foe.name} on HARD with ${me.name} to fill the last circle.`
     : `Beat ${foe.name} on ${DIFFS[todo].label} with ${me.name} to unlock ${DIFFS[DIFF_KEYS[DIFF_KEYS.indexOf(todo)+1]].label}.`;
   const list = me.moves.map(k => { if(!MOVES[k].power) return `${MOVES[k].name} (${moveNote(MOVES[k])})`; const r = multOf(MOVES[k], me, foe); return `${MOVES[k].name} ×${+r.mult.toFixed(2)}${r.stab ? ' (STAB)' : ''}`; }).join(', ');
-  $('#vsLine').textContent = `${me.name} (${me.types.join('/')}, ${ROLES[me.role].label}): ${me.moves.map(k => MOVES[k].name).join(', ')}. ${me.blurb}`;
+  $('#vsLine').textContent = `${me.name} (${me.types.join('/')}, ${ROLES[me.role].label}): ${me.moves.map(k => MOVES[k].name).join(', ')}.${passiveLine(me)} ${me.blurb}`;
   $('#recSel').textContent = $('#recFoe').textContent = recText();
-  $('#foeInfo').textContent = `${foe.name} uses ${foe.moves.map(k => MOVES[k].name).join(', ')}. Your ${me.name}'s damage: ${list}.`;
+  $('#foeInfo').textContent = `${foe.name} uses ${foe.moves.map(k => MOVES[k].name).join(', ')}.${passiveLine(foe)} Your ${me.name}'s damage: ${list}.`;
   if(net.on){
     const o = net.other || {}, foeK = SPECIES[o.team] ? o.team : null, mapK = net.role==='host' ? net.map : o.map;
     let line = foeK ? `Friend's critter: ${SPECIES[foeK].name} (${SPECIES[foeK].types.join('/')}).` : 'Your friend is still choosing a critter.';
