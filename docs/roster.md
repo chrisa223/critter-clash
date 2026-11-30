@@ -30,7 +30,7 @@ Game: https://claude.ai/artifact/VaSFwBDpQsvGoipojGmAuh (source: critter-clash.h
 | Snore | Normal | Projectile | 7 | 1 | 7 | 0.10 | 1.2 | — | 110 then fades | 150 | light | asleep | once at start |
 | Shadow Ball | Ghost | Projectile | 16 | 1 | 16 | 0.25 | 3.0 | — | to wall | 175 | normal | 40% charging | once at start |
 | Hypnosis | Psychic | Projectile | — | — | sleep 2.5 s | 0.35 | 9.0 | — | 150 then fades | 70 (slow), tiny hitbox | — | 40% casting | once at start |
-| Lick | Ghost | Melee | 10 | 1 | 10 | 0.10 | 1.3 | 0.30 | reach 32 (tongue) | — | light | 50% | once at start |
+| Lick | Ghost | Melee | 10 | 1 | 10 | 0.10 | 1.3 | 0.30 | reach 32 (tongue) | — | light (20% paralysis) | 50% | once at start |
 Rest puts the user to sleep (can't be woken early). While asleep the Rest button becomes Snore with its own cooldown; the other moves are greyed out.
 
 ## Classes
@@ -61,7 +61,7 @@ Rest puts the user to sleep (can't be woken early). While asleep the Rest button
 | Status | Effect | Duration | Immune | Looks like |
 |---|---|---|---|---|
 | Burn | −2% max HP every 0.5 s, −15% damage dealt | 3 s | Fire | flames, red tint |
-| Paralysis | after 0.5 s of walking, locks up for 0.9 s (no moving, no moves); standing still or attacking avoids it. From Body Slam (20%). Rest cures it | 4 s | Electric | yellow sparks; shakes, flickers yellow, stiff pose; PAR badge; move buttons show PAR / PARALYZED |
+| Paralysis | after 0.5 s of walking, locks up for 0.9 s (no moving, no moves); standing still or attacking avoids it. From Body Slam and Lick (20% each; every paralyzing move shares these rules). Rest cures it | 4 s | Electric | yellow sparks; shakes, flickers yellow, stiff pose; PAR badge; move buttons show PAR / PARALYZED |
 | Poison | −3% max HP per second | 4 s | Poison, Steel | purple bubbles |
 | Chill | 60% speed, cooldowns 30% slower | 2.5 s | Ice | frost tint, snowflakes |
 | Stun | can't move or attack | 0.6 s | — | spinning stars |
