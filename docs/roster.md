@@ -6,11 +6,11 @@ Game: https://claude.ai/artifact/VaSFwBDpQsvGoipojGmAuh (source: critter-clash.h
 ## Monsters
 | Name | Class | Type 1 | Type 2 | Move 1 | Move 2 | Move 3 | HP | Speed | Weak to | Resists | Nearly immune (×0.5) | Keeps distance | Look |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Voltix | Nimble | Electric | — | Tackle | Thunderbolt | Iron Tail | 90 | 82 | Ground ×1.3 | Electric, Flying, Steel ×0.77 | — | 78 | Small yellow critter, blue-tipped ears, blue spark cheeks, fluffy blue-tipped tail |
+| Voltix | Nimble | Electric | — | Tackle | Thunderbolt | Iron Tail | 90 | 88 (class 82 +6) | Ground ×1.3 | Electric, Flying, Steel ×0.77 | — | 78 | Small yellow critter, blue-tipped ears, blue spark cheeks, fluffy blue-tipped tail |
 | Pyrrak | Average | Fire | Flying | Flamethrower | Dragon Claw | Wing Attack | 115 | 66 | Rock ×1.5; Water, Electric ×1.3 | Grass, Bug ×0.67; Fire, Steel, Fairy, Fighting ×0.77 | Ground | 58 | Crimson dragon, purple bat wings, ivory horns, flame tail |
 | Tydrak | Tank | Water | Flying | Bite | Hydro Pump | Dragon Rush | 140 | 52 | Electric ×1.5; Rock ×1.3 | Fire, Water, Steel, Fighting, Bug ×0.77 | Ground | 62 | Teal sea serpent, coral fins, crest sail, gold eyes |
 | Patlax | Tank | Normal | — | Body Slam | Hyper Beam | Rest | 140 | 52 | Fighting ×1.3 | — | Ghost | 52 | Big round plum-purple glutton, floppy ears, leaf sprout, stitched cream belly, huge feet |
-| Grimble | Nimble | Ghost | Poison | Shadow Ball | Hypnosis | Lick | 90 | 82 | Ground, Psychic, Ghost, Dark ×1.3 | Poison, Bug ×0.67; Grass, Fairy ×0.77 | Normal, Fighting | 70 | Floating indigo shadow imp, flame-tipped horns, lime eyes, toothy grin, white claws, wispy tail |
+| Grimble | Nimble | Ghost | Poison | Shadow Ball | Hypnosis | Lick | 90 | 88 (class 82 +6) | Ground, Psychic, Ghost, Dark ×1.3 | Poison, Bug ×0.67; Grass, Fairy ×0.77 | Normal, Fighting | 70 | Floating indigo shadow imp, flame-tipped horns, lime eyes, toothy grin, white claws, wispy tail |
 
 ## Moves
 | Move | Type | Category | Power/hit | Hits | Total | Wind-up | Cooldown | Active | Range | Speed | Knockback | User speed | Aim |

@@ -458,7 +458,7 @@ const ROLES = {
   bulky:   {label:'BULKY',    hp:140, speed:52, pow:1.1, cd:1.15, weight:.55, r:11},
 };
 const SPECIES = {
-  voltix:{name:'VOLTIX', types:['ELECTRIC'], role:'agile', pref:78, moves:['tackle','thunderbolt','ironTail'],
+  voltix:{name:'VOLTIX', types:['ELECTRIC'], role:'agile', tune:{speed:6}, pref:78, moves:['tackle','thunderbolt','ironTail'],
     blurb:'Fast and fragile. Zaps from range, then darts away.'},
   pyrrak:{name:'PYRRAK', types:['FIRE','FLYING'], role:'balanced', pref:58, moves:['flamethrower','dragonClaw','wingAttack'],
     blurb:'Well-rounded. Burns anything that gets close.'},
@@ -466,10 +466,11 @@ const SPECIES = {
     blurb:'Slow, heavy and hard to move. Brutal up close.'},
   patlax:{name:'PATLAX', types:['NORMAL'], role:'bulky', pref:52, moves:['bodySlam','hyperBeam','rest'],
     blurb:'A huge, sleepy glutton. Naps to heal, then flattens foes.'},
-  grimble:{name:'GRIMBLE', types:['GHOST','POISON'], role:'agile', pref:70, moves:['shadowBall','hypnosis','lick'],
+  grimble:{name:'GRIMBLE', types:['GHOST','POISON'], role:'agile', tune:{speed:6}, pref:70, moves:['shadowBall','hypnosis','lick'],
     blurb:'A grinning shadow prankster. Lulls foes to sleep, then strikes.'},
 };
 for(const k in SPECIES){ const sp = SPECIES[k], ro = ROLES[sp.role], tn = sp.tune || {}; sp.hp = ro.hp + (tn.hp||0); sp.speed = ro.speed + (tn.speed||0); }
+const MAX_SPD = Math.max(...Object.values(SPECIES).map(sp => sp.speed));   // speed bars on the cards are relative to the fastest critter
 const roleOf = f => ROLES[f.sp.role];
 const cdOf = (f, i) => MOVES[f.sp.moves[i]].cd * roleOf(f).cd;
 const DIFFS = {
@@ -2275,7 +2276,7 @@ function makeCard(key, role){
   const corner = cls => `<span class="corner ${cls}" aria-hidden="true">${sp.name[0]}${suits}</span>`;
   c.innerHTML = `${corner('tl')}${corner('br')}<span class="art"><img alt="" src="${SPR[key].front.img.toDataURL()}">${pips}</span><span class="cn">${sp.name}</span><span class="chips">${chips}</span><span class="role">${ROLES[sp.role].label}</span>
     <span class="stat">HP<span class="bar"><i style="width:${Math.round(sp.hp/150*100)}%;--c:#58d26b"></i></span></span>
-    <span class="stat">SPD<span class="bar"><i style="width:${Math.round(sp.speed/82*100)}%;--c:#4fa3f7"></i></span></span>
+    <span class="stat">SPD<span class="bar"><i style="width:${Math.round(sp.speed/MAX_SPD*100)}%;--c:#4fa3f7"></i></span></span>
     <ul>${mv}</ul><p class="blurb">${sp.blurb}</p>`;
   c.addEventListener('click', () => { if(role==='foe'){ foePick = key; clampDiff(); } else { if(net.on && net.me.ready) return; pick = key; if(net.on) pres({team:key}); } sfx.blip(); syncCards(); if(!net.on) demoScene(); tutEvent('card-' + role); });
   return c;
