@@ -28,7 +28,7 @@ Game: https://claude.ai/artifact/VaSFwBDpQsvGoipojGmAuh (source: critter-clash.h
 | Dragon Rush | Dragon | Dash | 23 | 1 | 23 | 0.28 | 5.0 | — | dash 96 | 310 | heavy | locked | once at start |
 | Body Slam | Normal | Dash | 16 | 1 | 16 | 0.14 | 2.6 | — | dash 50 | 260 | heavy (20% paralysis) | locked | once at start |
 | Hyper Beam | Normal | Beam | 4.5 | 8 | 36 | 0.50 | 7.5 | 1.10 | 90, twice Hydro Pump's width | instant | tiny/tick | 8% (30% wind-up) | locked when fired |
-| Rest | Psychic | Support | — | — | heals 35% | 0.30 | 14 | sleeps 3 s | self | — | — | can't move while asleep | — |
+| Rest | Psychic | Support | — | — | heals 25% | 0.30 | 16 | sleeps 3 s | self | — | — | can't move while asleep | — |
 | Snore | Normal | Projectile | 7 | 1 | 7 | 0.10 | 1.2 | — | 110 then fades | 150 | light | asleep | once at start |
 | Shadow Ball | Ghost | Projectile | 18 | 1 | 18 | 0.22 | 2.8 | — | to wall | 195 | normal | 40% charging | once at start |
 | Hypnosis | Psychic | Projectile | — | — | sleep 3 s | 0.30 | 7.0 | — | 150 then fades | 82 (slow), tiny hitbox | — | 40% casting | once at start |
@@ -64,7 +64,7 @@ Rest puts the user to sleep (can't be woken early). While asleep the Rest button
 | Trap | Thrown onto the floor near the foe; hurts once when stepped on, then breaks | power, range, life, max at once, arm delay | power ~12, range ~110, lasts ~8 s, max 2, arms 0.5 s, cd ~4 | 40% wind-up | thrown at the foe's spot | one hit when stepped on | foe in range and under the max | controls space instead of hitting hard |
 | Area | Centered on the user; hits everything within a radius at once | power, radius, wind-up | power ~24, radius ~72, wind-up ~0.45, cd ~6.5 | 40% wind-up | none (circle) | one hit if inside the radius | foe inside the radius | high power, paid for by a readable wind-up and long cd |
 | Stream | Short spray ~1 s that slowly tracks | power/hit, interval, duration, turn speed, reach | total ~20, duration ~1, reach ~85, tick ~0.13, cd ~4 | 40% wind-up, 35% spraying | slowly follows | particles tick at most once per interval | within reach | lower total than beam because it tracks |
-| Support | No damage; changes the user (Rest: sleep to heal, button becomes Snore) | duration, heal, cooldown, alt move | sleep 3 s, heal 35%, cd ~14 | 0.3 yawn; asleep can't move | — | doesn't hit | HP under half | long cd; user is a sitting target |
+| Support | No damage; changes the user (Rest: sleep to heal, button becomes Snore) | duration, heal, cooldown, alt move | sleep 3 s, heal 25%, cd ~16 | 0.3 yawn; asleep can't move | — | doesn't hit | HP under half | long cd; user is a sitting target |
 
 ## Status effects (Sleep and Paralysis are in the game; the others are planned)
 | Status | Effect | Duration | Immune | Looks like |
@@ -93,7 +93,7 @@ Rules: one status at a time (new replaces, same refreshes); chance rolled once p
 | Body Slam | Patlax | 19.4 | 1 | 19.4 | 25.2 | 29.1 |
 | Hyper Beam | Patlax | 5.4 | 8 | 43.2 | 56.2 | 64.8 |
 | Snore | Patlax | 8.5 | 1 | 8.5 | 11.1 | 12.8 |
-| Rest | Patlax | heals 49 HP (35%) over 3 s | — | — | — | — |
+| Rest | Patlax | heals 35 HP (25%) over 3 s | — | — | — | — |
 | Shadow Ball | Grimble | 18.8 | 1 | 18.8 | 24.5 | 28.2 |
 | Lick | Grimble | 10.5 | 1 | 10.5 | 13.7 | 15.8 |
 | Steel Wing | Armaven | 15.4 | 1 | 15.4 | 20.0 | 23.1 |
