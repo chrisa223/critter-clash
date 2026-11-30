@@ -50,6 +50,15 @@ button{border:0;border-radius:0}
 .mv .cdn{position:absolute;right:8px;bottom:7px;z-index:2;font-size:11px;color:var(--cream);text-shadow:1px 1px 0 var(--ink)}
 .mv.ready .cdn{display:none}
 .mv.off{filter:grayscale(1) brightness(.6)}
+.mv .pz{display:none;position:absolute;z-index:3;pointer-events:none;background:#ffe04a;color:var(--ink);font-size:7px;line-height:1;padding:3px 4px 2px;box-shadow:0 0 0 2px var(--ink)}
+.mv.parz{box-shadow:inset 0 0 0 3px #ffe04a,var(--pb)}
+.mv.parz .pz{display:block;right:6px;top:-7px}
+.mv.lock{background:#5d566c;color:#2b2538;animation:parbuzz .12s steps(2) infinite}
+.mv.lock .nm,.mv.lock .ty,.mv.lock .cdn{opacity:.4}
+.mv.lock .pz{display:block;left:50%;top:50%;translate:-50% -50%;font-size:9px;padding:5px 6px 4px}
+@keyframes parbuzz{50%{translate:1px 0}}
+@media (prefers-reduced-motion:reduce){.mv.lock{animation:none}}
+:root.reduced .mv.lock{animation:none}
 .mv.flash{animation:ready .35s steps(2) 1}
 @keyframes ready{50%{filter:brightness(1.6)}}
 
@@ -1294,8 +1303,7 @@ function sayF(tpl, f){ sayLocal(tpl.replace('%', prefix(f)+f.name)); netEvent({k
 
 /* ================= MOVES ================= */
 function isAsleep(f){ return !!(f && f.status && f.status.k==='sleep'); }
-// Paralysis: after moving for PAR.moveFor seconds the critter locks up for PAR.freeze seconds (it can still use
-// non-dash moves). Lasts PAR.dur seconds. Electric types can't be paralyzed; a sleeping critter can't be either.
+// Paralysis: after moving for PAR.moveFor seconds the critter locks up for PAR.freeze seconds (no moving, no moves). Lasts PAR.dur seconds. Electric types can't be paralyzed; a sleeping critter can't be either.
 const PAR = {dur:4, moveFor:.5, freeze:.9, immune:['ELECTRIC']};
 function isPar(f){ return !!(f && f.status && f.status.k==='par'); }
 function isSeized(f){ return isPar(f) && f.status.seize > 0; }
@@ -1347,7 +1355,7 @@ function startMove(f, i){
   if(asleep && !MOVES[base].alt) return false;
   const key = moveKeyOf(f, i), m = MOVES[key], alt = key !== base;
   if((alt ? f.cd2[i] : f.cd[i]) > 0) return false;
-  if(isSeized(f) && (m.kind==='dash' || m.kind==='claw')) return false;
+  if(isSeized(f)) return false;
   if(alt) f.cd2[i] = m.cd * roleOf(f).cd; else f.cd[i] = cdOf(f, i);
   f.act = {m, key, t:0, phase:'wind', dir:aim(f), hit:false, trav:0, emit:0};
   sayF(`% used ${m.name}!`, f);
@@ -1555,7 +1563,7 @@ function aiUpdate(f, dt){
       let mk = k, cdv = f.cd[i];
       if(asleep){ if(!MOVES[k].alt) return; mk = MOVES[k].alt; cdv = f.cd2[i]; }
       const mv = MOVES[mk]; if(cdv > 0) return;
-      if(isSeized(f) && (mv.kind==='dash' || mv.kind==='claw')) return;
+      if(isSeized(f)) return;
       if(mv.kind==='rest'){ if(f.hp/f.maxHp < .5){ opts.push(i); wts.push(4); } return; }
       if(d <= mv.aiRange){ opts.push(i); wts.push(multOf(mv, f.sp, t.sp).mult ** 3); }
     });
@@ -1575,7 +1583,7 @@ function moveFighter(f, ix, iy, dt){
   if(isPar(f)){
     const st = f.status;
     if(st.seize > 0){ ix = 0; iy = 0; }
-    else if(Math.abs(ix)+Math.abs(iy) > .1) parStep(f, dt);
+    else if(Math.abs(ix)+Math.abs(iy) > .1 && !f.act) parStep(f, dt);
   }
   const a = f.act;
   const dashing = a && (a.m.kind==='dash'||a.m.kind==='claw') && a.phase==='active';
@@ -1966,10 +1974,9 @@ function render(){
   if(state!=='title' && state!=='select' && state!=='online' && P && E){
     { const hr = hudRects(), k = hudK(); infoBox(hr.foe[0], hr.foe[1], E, k, false); infoBox(hr.me[0], hr.me[1], P, k, true); }
     if(msg.t>0 && msg.text){
-      let sz = settings.text==='large' ? 7 : 6; ctx.font = `${sz}px "Press Start 2P", monospace`; let w = ctx.measureText(msg.text).width;
-      while(w > 166 && sz > 4){ sz -= .5; ctx.font = `${sz}px "Press Start 2P", monospace`; w = ctx.measureText(msg.text).width; }
+      const sz = settings.text==='large' ? 7 : 6, lines = wrapText(msg.text, sz, A.w - 12);
       ctx.globalAlpha = Math.min(1, msg.t*4);
-      text(msg.text, W/2, A.y+8, sz, '#f8f3e3', 'center', K);
+      lines.forEach((ln, i) => text(ln, W/2, A.y+8 + i*(sz+4), sz, '#f8f3e3', 'center', K));
       ctx.globalAlpha = 1;
     }
     const midY = A.y + A.h/2;
@@ -1989,10 +1996,23 @@ function show(name){
 }
 function srSay(t){ const el = $('#sr'); el.textContent = ''; setTimeout(() => { el.textContent = t; }, 30); }
 const hudK = () => settings.text==='large' ? 1.12 : 1;
+// Splits a message into lines that fit maxW at this font size (a word longer than a line is split by letters).
+function wrapText(str, sz, maxW){
+  ctx.font = `${sz}px "Press Start 2P", monospace`;
+  const fits = t => ctx.measureText(t).width <= maxW, out = [];
+  let line = '';
+  for(let word of str.split(' ')){
+    while(!fits(word)){ let n = word.length - 1; while(n > 1 && !fits(word.slice(0, n))) n--; if(line){ out.push(line); line = ''; } out.push(word.slice(0, n)); word = word.slice(n); }
+    const tryL = line ? line + ' ' + word : word;
+    if(fits(tryL)) line = tryL; else { out.push(line); line = word; }
+  }
+  if(line) out.push(line);
+  return out;
+}
 function hudRects(){ const k = hudK(); return {foe:[A.x-2, 3, 100*k, 26*k], me:[A.x+A.w+2-100*k, H-3-26*k, 100*k, 26*k]}; }
 function saveSettings(){ try{ localStorage.setItem('critterclash.settings', JSON.stringify(settings)); }catch(e){} }
 function applySettings(){
-  SND.on = !!settings.sound; REDUCED = settings.motion==='off';
+  SND.on = !!settings.sound; REDUCED = settings.motion==='off'; document.documentElement.classList.toggle('reduced', REDUCED);
   $('#app').classList.toggle('large', settings.text==='large');
   const set = (id, on, label) => { const b = $(id); b.setAttribute('aria-pressed', String(on)); b.querySelector('span').textContent = label; };
   set('#setText', settings.text==='large', settings.text==='large' ? 'LARGE' : 'NORMAL');
@@ -2010,8 +2030,9 @@ function fillMoveButton(b, key){
   const m = MOVES[key], ty = TYPES[m.type];
   b.style.setProperty('--tc', ty.c); b.style.setProperty('--tx', ty.t);
   const tag = m.power > 0 ? effTag(multOf(m, P.sp, E.sp).mult) : '';
-  b.innerHTML = `<span class="nm">${m.name}</span><span class="ty">${m.type}${tag ? ' <em>'+tag+'</em>' : ''}</span><span class="cdn"></span>`;
+  b.innerHTML = `<span class="nm">${m.name}</span><span class="ty">${m.type}${tag ? ' <em>'+tag+'</em>' : ''}</span><span class="pz" aria-hidden="true"></span><span class="cdn"></span>`;
   b.setAttribute('aria-label', `${m.name}, ${m.type} move`);
+  b._lab = `${m.name}, ${m.type} move`;
   b._key = key;
 }
 function buildMoveButtons(){
@@ -2034,8 +2055,11 @@ function syncMoveButtons(){
   moveBtns.forEach((b,i)=>{
     const key = moveKeyOf(P, i), alt = key !== P.sp.moves[i];
     if(b._key !== key){ fillMoveButton(b, key); b.classList.remove('flash'); void b.offsetWidth; b.classList.add('flash'); }
-    const off = isAsleep(P) && !alt;
-    b.classList.toggle('off', off); b.setAttribute('aria-disabled', String(off));
+    const off = isAsleep(P) && !alt, par = isPar(P) && !P.ko, lock = isSeized(P) && !P.ko;
+    b.classList.toggle('off', off); b.classList.toggle('parz', par && !lock); b.classList.toggle('lock', lock);
+    b.setAttribute('aria-disabled', String(off || lock));
+    const pzt = lock ? 'PARALYZED' : par ? 'PAR' : '';
+    if(b._pz !== pzt){ b._pz = pzt; b.querySelector('.pz').textContent = pzt; b.setAttribute('aria-label', b._lab + (lock ? ' (paralyzed, can\'t attack)' : par ? ' (paralyzed)' : '')); }
     const cd = alt ? P.cd2[i] : P.cd[i], full = alt ? MOVES[key].cd*roleOf(P).cd : cdOf(P,i);
     b.style.setProperty('--cd', (cd/full).toFixed(3));
     const ready = cd <= 0;
@@ -2625,7 +2649,7 @@ function pressMove(i){
     if(state==='fight' && P && !P.ko && !P.act){
       const base = P.sp.moves[i], key = moveKeyOf(P, i), alt = key !== base;
       if(isAsleep(P) && !alt) return;
-      if(isSeized(P) && ['dash','claw'].includes(MOVES[key].kind)) return;
+      if(isSeized(P)) return;
       if((alt ? P.cd2[i] : P.cd[i]) <= 0){ net.myMv[i]++; if(alt) P.cd2[i] = MOVES[key].cd*roleOf(P).cd; else P.cd[i] = cdOf(P, i); }
     }
     return;
@@ -2653,7 +2677,7 @@ function netControlE(dt){
     const tx = clamp(mirX(gi.x), A.x+11, A.x+A.w-11), ty = clamp(mirFY(gi.y), A.y+30, A.y+A.h-4);
     const dx = tx-E.x, dy = ty-E.y, k = Math.min(1, dt*20);
     E.moving = hyp(dx,dy) > .4;
-    if(E.moving) parStep(E, dt);
+    if(E.moving && !E.act) parStep(E, dt);
     if(E.moving) setFacing(E, dx, dy);
     if(E.moving){ E.walk += dt*12; if(Math.random()<dt*6) dust(E.x,E.y); }
     E.vx = dx/Math.max(dt,.001)*k; E.vy = dy/Math.max(dt,.001)*k;

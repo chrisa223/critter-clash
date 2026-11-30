@@ -57,7 +57,7 @@ Rest puts the user to sleep (can't be woken early). While asleep the Rest button
 | Status | Effect | Duration | Immune | Looks like |
 |---|---|---|---|---|
 | Burn | −2% max HP every 0.5 s, −15% damage dealt | 3 s | Fire | flames, red tint |
-| Paralysis | after 0.5 s of moving, locks up for 0.9 s (can still use non-dash moves); standing still avoids it. From Body Slam (20%). Rest cures it | 4 s | Electric | yellow sparks; shakes, flickers yellow, stiff pose; PAR badge |
+| Paralysis | after 0.5 s of walking, locks up for 0.9 s (no moving, no moves); standing still or attacking avoids it. From Body Slam (20%). Rest cures it | 4 s | Electric | yellow sparks; shakes, flickers yellow, stiff pose; PAR badge; move buttons show PAR / PARALYZED |
 | Poison | −3% max HP per second | 4 s | Poison, Steel | purple bubbles |
 | Chill | 60% speed, cooldowns 30% slower | 2.5 s | Ice | frost tint, snowflakes |
 | Stun | can't move or attack | 0.6 s | — | spinning stars |
