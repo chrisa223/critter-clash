@@ -17,11 +17,11 @@ Game: https://claude.ai/artifact/VaSFwBDpQsvGoipojGmAuh (source: critter-clash.h
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Tackle | Normal | Dash | 9 | 1 | 9 | 0.07 | 1.4 | — | dash 64 | 290 | normal | locked | once at start |
 | Thunderbolt | Electric | Projectile | 17 | 1 | 17 | 0.30 | 3.2 | — | to wall | 185 | normal | 40% charging | once at start |
-| Iron Tail | Steel | Melee | 21 | 1 | 21 | 0.16 | 4.5 | 0.20 | reach 24 | — | strong | 50% | once at start |
+| Iron Tail | Steel | Melee | 21 | 1 | 21 | 0.16 | 4.5 | 0.20 | reach 30 | — | strong | 50% | once at start |
 | Flamethrower | Fire | Stream | 3 | ~7 | ~21 | 0.14 | 4.2 | 0.95 | ~85 | ~170 | light/tick | 35% | slowly follows |
 | Dragon Claw | Dragon | Dash | 15 | 1 | 15 | 0.10 | 2.4 | — | dash 44 | 250 | normal | locked | once at start |
 | Wing Attack | Flying | Projectile | 7 | 2 | 14 | 0.15 | 2.0 | — | to wall | 165 | light | 40% flapping | once at start |
-| Bite | Dark | Melee | 10 | 1 | 10 | 0.12 | 1.5 | 0.20 | reach 24 | — | light | 50% | once at start |
+| Bite | Dark | Melee | 10 | 1 | 10 | 0.12 | 1.5 | 0.20 | reach 30 | — | light | 50% | once at start |
 | Hydro Pump | Water | Beam | 3.5 | 8 | 28 | 0.42 | 5.5 | 1.10 | 75 (~¼ arena) | instant | tiny/tick | 8% (30% wind-up) | locked when fired |
 | Dragon Rush | Dragon | Dash | 23 | 1 | 23 | 0.28 | 5.0 | — | dash 96 | 310 | heavy | locked | once at start |
 | Body Slam | Normal | Dash | 16 | 1 | 16 | 0.14 | 2.6 | — | dash 50 | 260 | heavy (20% paralysis) | locked | once at start |
@@ -30,7 +30,7 @@ Game: https://claude.ai/artifact/VaSFwBDpQsvGoipojGmAuh (source: critter-clash.h
 | Snore | Normal | Projectile | 7 | 1 | 7 | 0.10 | 1.2 | — | 110 then fades | 150 | light | asleep | once at start |
 | Shadow Ball | Ghost | Projectile | 16 | 1 | 16 | 0.25 | 3.0 | — | to wall | 175 | normal | 40% charging | once at start |
 | Hypnosis | Psychic | Projectile | — | — | sleep 2.5 s | 0.35 | 9.0 | — | 150 then fades | 70 (slow), tiny hitbox | — | 40% casting | once at start |
-| Shadow Claw | Ghost | Melee | 17 | 1 | 17 | 0.12 | 2.6 | 0.22 | reach 26 | — | normal | 50% | once at start (crit 1 in 4) |
+| Shadow Claw | Ghost | Melee | 17 | 1 | 17 | 0.12 | 2.6 | 0.22 | reach 32 | — | normal | 50% | once at start (crit 1 in 4) |
 Rest puts the user to sleep (can't be woken early). While asleep the Rest button becomes Snore with its own cooldown; the other moves are greyed out.
 
 ## Classes
@@ -51,7 +51,7 @@ Rest puts the user to sleep (can't be woken early). While asleep the Rest button
 ## Move types (recipes)
 | Category | How it works | Numbers it needs | Typical values | Wind-up / user speed | Aim | How it hits | Computer uses it | Balance rule |
 |---|---|---|---|---|---|---|---|---|
-| Melee | Short wind-up, one strike right in front, user doesn't move | power, reach, wind-up, active time, knockback | power 10–22, reach 24–30, wind-up 0.10–0.20, active 0.2, cd 1.5–4.5 | 40% wind-up, 50% striking | once, when it lands | one hit if within reach | within reach + 6 | biggest damage per hit; more power = longer cd |
+| Melee | Short wind-up, one strike right in front, user doesn't move | power, reach, wind-up, active time, knockback | power 10–22, reach 30–32, wind-up 0.10–0.20, active 0.2, cd 1.5–4.5 | 40% wind-up, 50% striking | once, when it lands | one hit if within reach | within reach + 6 | biggest damage per hit; more power = longer cd |
 | Dash | Crouch, then charge straight at target; stops on hit/wall/full distance | power, distance, speed, wind-up, knockback | power 9–25, distance 40–100, speed 250–320, wind-up 0.07–0.30, cd 1.4–5 | 40% wind-up, can't steer while dashing | once at start | one hit on contact, small bounce back | within dash distance | longer/stronger = longer wind-up and cd; heavy dashes add knockback + shake |
 | Projectile | Fires 1–3 objects that fly straight until hit/wall | power per shot, shots, spread, speed, size, wind-up | power 7–18/shot, speed 160–240, wind-up 0.15–0.30, cd 2–3.5 | 40% wind-up | once when fired | each shot hits once, dodgeable | range ~190–210 | weaker per hit than melee; faster/bigger = longer cd |
 | Beam | Long wind-up, locked-direction jet ~1 s, ticks while touching | power/hit, interval, duration, range, width, wind-up | total 25–36, duration 0.8–1.2, range 75–90, tick ~0.14, wind-up 0.4–0.5, cd 5–7.5 | 30% wind-up, 8% firing | locked when fired | ticks; beam stops at target | within range | highest total, paid for by being frozen; long cd |
