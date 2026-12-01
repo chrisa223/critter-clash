@@ -596,6 +596,7 @@ const SPECIES = {
   armaven:{name:'ARMAVEN', size:1.05, types:['STEEL','FLYING'], role:'balanced', pref:64, moves:['steelWing','airCutter','spikes'],
     blurb:'An armored raven. Lays spikes, then cuts foes up from the air.'},
   kragoth:{name:'KRAGOTH', size:1.2, types:['ROCK','DARK'], role:'bulky', pref:50, moves:['earthquake','rockSlide','bite'],
+    passive:{key:'aftershock', name:'AFTERSHOCK', desc:'standing still for 1 second grows a stone shell that halves the next hit. When the shell shatters, it moves 12% faster and hits 10% harder until a new shell grows (at least 6 s later)', still:1, block:.5, speed:1.12, pow:1.1, recharge:6},
     blurb:'A walking mountain. One stomp cracks the whole arena.'},
 };
 for(const k in SPECIES){ const sp = SPECIES[k], ro = ROLES[sp.role], tn = sp.tune || {}; sp.hp = ro.hp + (tn.hp||0); sp.speed = ro.speed + (tn.speed||0); }
@@ -1643,6 +1644,9 @@ const sfx = {
   swapOut:()=>{ tone(900,280,.22,'triangle',.05); },
   rushOn:()=>{ tone(500,2200,.14,'square',.028); noise(.12,.035,3800,.9); tone(1800,2600,.06,'triangle',.02,.1); },
   crackle:()=>{ noise(.035,.012,4800,1.2); },
+  rumble:()=>{ tone(70,50,.35,'sawtooth',.04); noise(.3,.05,260,.6); },
+  shatter:()=>{ noise(.22,.09,2600,.8); tone(900,200,.18,'square',.03); noise(.3,.06,500,.5,.05); },
+  nightmare:()=>{ tone(320,110,.6,'sine',.045); tone(480,160,.55,'triangle',.025,.06); noise(.4,.025,300,.5); },
   roar:()=>{ tone(160,60,.6,'sawtooth',.05); noise(.5,.07,500,.5); tone(320,110,.45,'square',.02,.08); },
   growl:()=>{ tone(120,70,.38,'sawtooth',.035); noise(.32,.03,320,.6); },
   dodge:()=>{ tone(2400,900,.1,'triangle',.04); noise(.07,.03,4200,1); },
@@ -2204,6 +2208,11 @@ function hitF(att, tgt, m, kx, ky, o={}){
   if(!o.tick && Math.random() < (m.crit || .0625)){ dmg *= 1.5; crit = true; }
   if(o.scale) dmg *= o.scale;
   if(att.weak && att.weak.t > 0) dmg *= att.weak.pow;
+  if(att.after) dmg *= att.sp.passive.pow;
+  if(tgt.shell || (o.tick && tgt.shellAct && tgt.shellAct === att.act)){
+    const pa = tgt.sp.passive; dmg *= pa.block; kx *= .5; ky *= .5;
+    if(tgt.shell){ tgt.shell = false; tgt.after = true; tgt.shellCd = pa.recharge; tgt.stillT = 0; tgt.shellAct = o.tick ? att.act : null; }
+  }
   // passives: each monster can have one always-on bonus (SPECIES[...].passive)
   const pas = att.sp.passive, nightmare = !!(pas && pas.key==='nightmare' && isAsleep(tgt) && !o.tick); if(nightmare) dmg *= pas.mult;
   dmg = Math.max(1, Math.round(dmg));
@@ -2221,7 +2230,7 @@ function hitF(att, tgt, m, kx, ky, o={}){
   netEvent({k:'h', x:r1(tgt.x), y:r1(tgt.y-12), c:col, tk:o.tick?1:0, txt:ftxt, fc:fcol, fs:fsize});
   for(let n=0;n<(o.tick?2:8);n++){ const an=rand(0,6.28); parts.push({k:'spark',x:tgt.x,y:tgt.y-12,vx:Math.cos(an)*rand(40,90),vy:Math.sin(an)*rand(40,90),t:0,life:rand(.2,.35),s:Math.random()<.4?2:1,col,drag:6}); }
   if(!o.tick) fx.push({k:'ring',x:tgt.x,y:tgt.y-12,t:0,d:.22,col});
-  if(nightmare) sayF('% is caught in a nightmare!', tgt);
+  if(nightmare){ sayF('% is caught in a nightmare!', tgt); nightmareFx(tgt.x, tgt.y - 30*szOf(tgt) - 4); netEvent({k:'nm', x:r1(tgt.x), y:r1(tgt.y), z:szOf(tgt)}); }
   if(crit) say('A critical hit!');
   if(eff >= 4) say("It's super effective!");
   else if(eff > 1) say("It's effective!");
@@ -2249,7 +2258,7 @@ function setupTeams(pk, ek){
 }
 const aliveBench = side => team ? team[side].list.map((f,i) => ({f, i})).filter(o => !o.f.ko && o.i !== team[side].i) : [];
 const BALL_FLY = .42, ENTER_T = .7;   // ball flight time; time until it pops open and the critter can act
-function placeIn(old, nf){ Object.assign(nf, {x:old.x, y:old.y, view:old.view, face:old.face, lastFB:old.lastFB, act:null, kx:0, ky:0, flash:0, dropT:0, enterT:ENTER_T, popT:0, moving:false, ko:false}); }
+function placeIn(old, nf){ Object.assign(nf, {x:old.x, y:old.y, view:old.view, face:old.face, lastFB:old.lastFB, act:null, kx:0, ky:0, flash:0, dropT:0, enterT:ENTER_T, popT:0, moving:false, ko:false, shell:false, after:false, _sh:false, shellCd:0, stillT:0, shellAct:null}); }
 // Mine comes from the right side of the screen; the foe's from the top-left corner.
 function throwBall(f, mine){
   const ex = f.x, ey = f.y - 4;
@@ -2492,6 +2501,40 @@ function wrathTick(f, dt){
   f.wrathOn = on;
   if(on && state==='fight' && Math.random() < dt*10){ const z = szOf(f); parts.push({k:'spark', x:f.x+rand(-8,8)*z, y:f.y-rand(10,26)*z, vx:rand(-5,5), vy:rand(-28,-16), t:0, life:rand(.45,.7), s:2, col:Math.random()<.8 ? '#dfe7ef' : '#ff5a4a', drag:1}); }
 }
+/* AFTERSHOCK (passive): stand still 1 s -> a stone shell that halves the next hit (a whole beam/flame if that's what
+   breaks it). When it shatters: faster and harder-hitting until a new shell grows (6 s recharge, then stand still again).
+   The host decides; the other screen gets the shell/aftershock flags in the snapshot and only draws the changes. */
+function shellTick(f, dt){
+  const pa = f.sp.passive; if(!pa || pa.key!=='aftershock') return;
+  if(!net.flip){
+    f.shellCd = Math.max(0, (f.shellCd||0) - dt);
+    const still = state==='fight' && !f.moving && !f.ko && !(f.enterT > 0);
+    if(!f.shell && f.shellCd <= 0 && state==='fight'){ f.stillT = still ? (f.stillT||0) + dt : 0; if(f.stillT >= pa.still){ f.shell = true; f.after = false; f.stillT = 0; } }
+  }
+  if(f.shell && !f._sh){   // shell grows: plates rise with a rumble
+    f.shellGrowT = .25; sfx.rumble(); fx.push({k:'ring', x:f.x, y:f.y-2, t:0, d:.35, col:'#9a9384'});
+    for(let n=0;n<10;n++){ const an = n/10*6.28; dust(f.x + Math.cos(an)*12, f.y + Math.sin(an)*6); }
+  }
+  if(!f.shell && f._sh && !f.ko){   // shatter
+    sfx.shatter(); shake = Math.max(shake, 3); fx.push({k:'ring', x:f.x, y:f.y-14, t:0, d:.3, col:'#ffb347'});
+    for(let n=0;n<16;n++){ const an = rand(0,6.28); parts.push({k:'spark', x:f.x+rand(-6,6), y:f.y-rand(6,26)*szOf(f), vx:Math.cos(an)*rand(50,110), vy:Math.sin(an)*rand(50,110)-40, t:0, life:rand(.35,.55), s:2, col:n%3 ? '#8d8577' : '#ffb347', drag:2, g:220}); }
+  }
+  f._sh = !!f.shell;
+  if(f.shellGrowT > 0) f.shellGrowT = Math.max(0, f.shellGrowT - dt);
+  if(f.after && f.moving && state==='fight' && Math.random() < dt*10) dust(f.x, f.y);
+}
+function drawShellPlates(f){
+  if(!f.shell || f.ko) return;
+  const z = szOf(f), g = 1 - (f.shellGrowT||0)/.25;
+  [[-12,5],[-6,8],[0,9],[6,8],[12,5]].forEach(([ox,h]) => { const x = Math.round(f.x + ox*z), hh = Math.max(1, Math.round(h*z*g)), y = Math.round(f.y + 2 - hh);
+    px(x-3, y-1, 6, hh+1, K); px(x-2, y, 4, hh, '#8d8577'); px(x-2, y, 4, 1, '#b8afa0'); px(x+1, y+1, 1, Math.max(0, hh-1), '#5e574c'); });
+}
+// NIGHTMARE (Grimble): a ghostly face over the sleeper, purple smoke and a dark flash when the bonus lands
+function nightmareFx(x, y){
+  fx.push({k:'nightmare', x, y, t:0, d:.9});
+  for(let n=0;n<12;n++) parts.push({k:'spark', x:x+rand(-8,8), y:y+rand(-4,6), vx:rand(-25,25), vy:rand(-32,-6), t:0, life:rand(.45,.7), s:2, col:['#3b1a5a','#6b3fa0','#9b6fd0'][n%3], drag:2});
+  flashA = REDUCED ? .08 : .22; flashCol = '#3b1a5a'; sfx.nightmare();
+}
 function dodgeFx(x, y){
   floats.push({x, y:y-34, t:0, txt:'DODGE!', col:'#ffe04a', size:7});
   for(let n=0;n<8;n++){ const an = rand(0,6.28); parts.push({k:'spark', x:x+rand(-4,4), y:y-12, vx:Math.cos(an)*rand(40,80), vy:Math.sin(an)*rand(40,80), t:0, life:.22, s:1, col:'#ffe04a', drag:5}); }
@@ -2511,7 +2554,7 @@ function moveFighter(f, ix, iy, dt){
   if(!dashing){
     let mult = 1;
     if(a){ if(a.phase==='wind') mult=.4; else if(a.m.kind==='stream') mult=.35; else if(a.m.kind==='swing' || a.m.kind==='bite' || a.m.kind==='lick') mult=.5; else if(a.m.kind==='beam') mult=.08; if(a.m.kind==='beam' && a.phase==='wind') mult=.3; if(a.m.kind==='beam' && isWrath(f)) mult=1; }
-    const sp = f.sp.speed*mult*(f.isPlayer ? 1 : DIFF.spd)*(f.rush && !a ? f.sp.passive.speed : 1)*(inDread(f) ? opp(f).sp.passive.slow : 1)*(f.weak && f.weak.t > 0 ? f.weak.spd : 1);
+    const sp = f.sp.speed*mult*(f.isPlayer ? 1 : DIFF.spd)*(f.rush && !a ? f.sp.passive.speed : 1)*(inDread(f) ? opp(f).sp.passive.slow : 1)*(f.weak && f.weak.t > 0 ? f.weak.spd : 1)*(f.after ? f.sp.passive.speed : 1);
     f.vx = ix*sp; f.vy = iy*sp;
     f.x += ix*sp*dt; f.y += iy*sp*dt;
     f.moving = Math.abs(ix)+Math.abs(iy) > .1;
@@ -2538,7 +2581,7 @@ function update(dt){
       fx.push({k:'ring', x:f.x, y:f.y-12, t:0, d:.35, col:'#ffffff'});
       for(let n=0;n<12;n++){ const an = n/12*6.28; parts.push({k:'spark', x:f.x, y:f.y-12, vx:Math.cos(an)*70, vy:Math.sin(an)*70, t:0, life:.3, s:n%2?1:2, col:n%3 ? '#ffffff' : '#ffe04a', drag:5}); } } }
     if(f.popT > 0) f.popT = Math.max(0, f.popT - dt);
-    rushTick(f, dt); dreadTick(f, dt); wrathTick(f, dt);
+    rushTick(f, dt); dreadTick(f, dt); wrathTick(f, dt); shellTick(f, dt);
     if(f.dropT > 0){ f.dropT -= dt; if(f.dropT <= 0){ f.dropT = 0; for(let n=0;n<8;n++) dust(f.x, f.y); shake = Math.max(shake, 2); } }
     f.dispHp += (f.hp-f.dispHp)*Math.min(1,dt*5);
     if(state==='fight') for(let i=0;i<3;i++) f.cd[i] = Math.max(0,f.cd[i]-dt);
@@ -2772,6 +2815,8 @@ function drawFighter(f){
   if(f.ko){ ctx.beginPath(); ctx.rect(f.x-22*z, f.y-40*z, 44*z, 40*z+2); ctx.clip(); ctx.globalAlpha = Math.max(0,1-f.koT*.7); }
   ctx.translate(Math.round(f.x+jx), Math.round(f.y+bob+(f.ko?Math.min(34,f.koT*40):0) - (f.dropT||0)*100));
   ctx.scale(sx*flipOf(f)*z, sy*z);
+  if(f.shell && !f.ko){ ctx.globalAlpha = .6; for(const [ox,oy] of [[-1,0],[1,0],[0,-1],[0,1]]) ctx.drawImage(spr.white, -16+ox, -30+oy); ctx.globalAlpha = 1; }
+  else if(f.after && !f.ko){ ctx.globalAlpha = .45 + .3*Math.sin(time*10); for(const [ox,oy] of [[-1,0],[1,0],[0,-1],[0,1]]) ctx.drawImage(spr.yel, -16+ox, -30+oy); ctx.globalAlpha = 1; }
   if(f.wrathOn && !f.ko){ ctx.globalAlpha = .6 + .35*Math.sin(time*9); for(const [ox,oy] of [[-1,0],[1,0],[0,-1],[0,1]]) ctx.drawImage(spr.red, -16+ox, -30+oy); ctx.globalAlpha = 1; }   // raging: pulsing red outline
   ctx.drawImage(img, -16, -30);
   ctx.restore();
@@ -2933,6 +2978,16 @@ function drawFx(e, layer){
       px(x-2,y+2,5,1,'#cbbfa6'); px(x-3,y+2,1,1,K); px(x+2,y+2,1,1,K); px(x-1,y+3,3,1,K);
       if(open > 0 && open < 1){ ctx.globalAlpha = 1 - open; px(x-1,y-12,3,12,'#ffffff'); px(x-6,y-4,13,2,'#ffffff'); }
       ctx.globalAlpha = 1; break; }
+    case 'nightmare': {
+      // a ghostly face rises over the sleeper: dark head, lime eyes, jagged grin
+      const k = p, x = Math.round(e.x), y = Math.round(e.y - 16 - k*10);   // above the damage number
+      ctx.globalAlpha = k < .15 ? k/.15 : Math.max(0, 1 - (k-.15)/.85);
+      for(let dy=-7; dy<=7; dy++){ const w = Math.round(9*Math.sqrt(Math.max(0, 1 - (dy/7.5)**2))); px(x-w-1, y+dy, 2*w+3, 1, K); }
+      for(let dy=-6; dy<=6; dy++){ const w = Math.round(8*Math.sqrt(Math.max(0, 1 - (dy/7)**2))); px(x-w, y+dy, 2*w+1, 1, dy < 0 ? '#4a2470' : '#3b1a5a'); }
+      px(x-7, y-9, 2, 3, '#4a2470'); px(x+5, y-9, 2, 3, '#4a2470');   // little horns
+      px(x-5, y-3, 3, 2, '#c8ff5a'); px(x+2, y-3, 3, 2, '#c8ff5a');
+      for(let i=-5;i<=5;i++) px(x+i, y+3 + (i%2 ? 1 : 0), 1, 1, '#ffffff');
+      ctx.globalAlpha = 1; break; }
     case 'recall': {
       const k = Math.min(1, e.t/e.d); ctx.save(); ctx.globalAlpha = 1-k; ctx.translate(Math.round(e.x), Math.round(e.y - k*10));
       ctx.scale(e.face*(1-k*.85)*(e.z||1), (1-k*.85)*(e.z||1)); ctx.drawImage(e.s.white, -16, -30); ctx.restore(); break; }
@@ -3042,7 +3097,7 @@ function render(){
   for(const e of fx) drawFx(e,'under');
   for(const f of [P,E]) if(f) drawDread(f);
   const fs = [P,E].filter(Boolean).sort((a,b)=>a.y-b.y);
-  for(const f of fs) drawFighter(f);
+  for(const f of fs){ drawFighter(f); drawShellPlates(f); }
   for(const f of fs){ const a = f.act, t = opp(f);
     if(!a || a.m.kind!=='beam' || !isWrath(f) || !t || t.ko) continue;
     const z = szOf(t), cx = Math.round(t.x), cy = Math.round(t.y - 13*z), r = Math.round((a.phase==='wind' ? 14 - 5*Math.min(1, a.t/a.m.wind) : 9 + Math.sin(time*14)) * z), c = Math.floor(time*10)%2 ? '#ff3b3b' : '#ffd0c8';
@@ -3949,7 +4004,7 @@ function netControlE(dt){
   }
 }
 function packF(f){
-  return {k:f.key, x:r1(f.x), y:r1(f.y), hp:f.hp, fl:+f.flash.toFixed(2), fa:f.face, ko:f.ko?1:0, kt:+f.koT.toFixed(2), mv:f.moving?1:0, ru:f.rush?1:0, wk:f.weak && f.weak.t > 0 ? +f.weak.t.toFixed(2) : 0, lk:isLocked(f)?1:0,
+  return {k:f.key, x:r1(f.x), y:r1(f.y), hp:f.hp, fl:+f.flash.toFixed(2), fa:f.face, ko:f.ko?1:0, kt:+f.koT.toFixed(2), mv:f.moving?1:0, ru:f.rush?1:0, sh:f.shell?1:0, af:f.after?1:0, wk:f.weak && f.weak.t > 0 ? +f.weak.t.toFixed(2) : 0, lk:isLocked(f)?1:0,
     a: f.act ? [f.act.key, f.act.phase==='wind'?0:1, +f.act.t.toFixed(2), +f.act.dir.x.toFixed(2), +f.act.dir.y.toFixed(2)] : 0,
     cd: f.cd.map(c => +c.toFixed(1)), c2: f.cd2.map(c => +c.toFixed(1)), sl: isAsleep(f) ? +(f.status.dur - f.status.t).toFixed(2) : 0, pz: isPar(f) ? [+(f.status.dur - f.status.t).toFixed(2), +f.status.seize.toFixed(2)] : 0};
 }
@@ -3986,6 +4041,7 @@ function guestEvent(e){
     case 'cl': fx.push(Object.assign({k:'claw',x:X,y:Y,ang:(e.a||0)+Math.PI,t:0,d:.34}, e.c===2 ? {c1:'#3b4660',c2:'#ffffff'} : e.c ? {c1:'#2a1748',c2:'#c9b8ff'} : {})); if(e.c===2) sfx.clang(); else if(e.c) sfx.swing(); break;
     case 'sb': fx.push({k:'ring',x:X,y:Y,t:0,d:.32,col:'#2a1748'}); break;
     case 'dg': dodgeFx(X, mirFY(e.y||0)); break;
+    case 'nm': nightmareFx(X, mirFY(e.y||0) - 30*(e.z||1) - 4); break;
     case 'eq': quakeFx(X, mirFY(e.y||0), MOVES.earthquake.radius, e.s|0); break;
     case 'tb': { const ty = mirFY(e.y||0); for(let n=0;n<10;n++){ const an=rand(0,6.28); parts.push({k:'spark',x:X,y:ty-2,vx:Math.cos(an)*rand(40,80),vy:Math.sin(an)*rand(40,80)-30,t:0,life:.3,s:Math.random()<.5?2:1,col:Math.random()<.5?'#c8d3e2':'#ffffff',drag:5}); } sfx.spike(); break; }
     case 'lk': fx.push({k:'tongue', ox:mirX(e.ox), oy:mirPY(e.oy), ex:X, ey:Y, t:0, d:.3, hit:!!e.h}); if(e.h) slobber(X, Y-1); break;
@@ -4027,6 +4083,7 @@ function applyF(f, s, mine, dt){
     }
   }
   if(!mine) f.netRush = !!s.ru;
+  f.shell = !!s.sh; f.after = !!s.af;
   if(s.wk > 0){ const w = (SPECIES.tydrak.passive||{}).weak || {spd:1, pow:1}; f.weak = {t:s.wk, spd:w.spd, pow:w.pow}; } else f.weak = null;
   const free = mine && state==='fight' && !s.lk && !f.ko;
   if(!free){

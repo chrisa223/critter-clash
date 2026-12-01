@@ -22,11 +22,12 @@ Game: https://claude.ai/artifact/VaSFwBDpQsvGoipojGmAuh (source: critter-clash.h
 ## Passives (one always-on bonus per monster; more coming)
 | Monster | Passive | Effect |
 |---|---|---|
-| Grimble | NIGHTMARE | Its hits on a sleeping foe do ×1.5 damage (the hit still wakes them) |
+| Grimble | NIGHTMARE | Its hits on a sleeping foe do ×1.5 damage (the hit still wakes them). When it triggers, a ghostly face with lime eyes rises over the sleeper, with purple smoke and a dark flash |
 | Voltix | LIGHTNING STEP | After 1 s of running without stopping or attacking (pushing into a wall doesn't count): moves ×1.2 faster and has a 25% chance to dodge each attack (not damage over time). Attacking or stopping for 0.15 s ends it. Shown by yellow and white afterimages and sparks; a dodge shows DODGE! |
 | Pyrrak | DRAGON'S DREAD | Foes inside an oval around it (46 px across the ground) move ×0.8 speed (walking only; dashes and lunges are full speed). Off while Pyrrak sleeps or is still in its ball. A faint dotted ring shows the zone; it turns bold and spins, the foe gives off heat wisps, and Pyrrak growls when a foe is caught |
 | Tydrak | LEVIATHAN'S WRATH | Below half HP it flies into a rage: Dragon Rush cooldown ×0.65 (and any wait already running shrinks the same way), Hydro Pump no longer slows it while firing and locks on (the beam turns toward the foe at up to 3 radians/s, enough to follow walking or running, not a dash or lunge; a red reticle marks the target), and each Bite weakens the foe for 1.2 s (walks ×0.88, its hits do ×0.88). To pay for it, Dragon Rush's base cooldown is 5.5 s (was 5). Shown by a pulsing red outline and steam; a weakened foe has a blue down-arrow and blue drips |
-| Patlax, Armaven, Kragoth | — | none yet |
+| Kragoth | AFTERSHOCK | Standing still (not walking; attacking is fine) for 1 s grows a stone shell. The shell halves the next hit and its knockback (if a beam or flame breaks it, that whole attack is halved). When it shatters: moves ×1.12 and hits ×1.1 until a new shell grows; a new one can't grow for 6 s, then needs 1 s standing still (which ends the buff). Visuals: stone plates at its feet and a pale outline while shelled; shards and a crack when it breaks; a pulsing amber outline and dust while in aftershock |
+| Patlax, Armaven | — | none yet |
 
 ## Moves
 | Move | Type | Category | Power/hit | Hits | Total | Wind-up | Cooldown | Active | Range | Speed | Knockback | User speed | Aim |
