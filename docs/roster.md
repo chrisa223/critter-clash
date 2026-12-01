@@ -18,7 +18,8 @@ Game: https://claude.ai/artifact/VaSFwBDpQsvGoipojGmAuh (source: critter-clash.h
 | Monster | Passive | Effect |
 |---|---|---|
 | Grimble | NIGHTMARE | Its hits on a sleeping foe do ×1.5 damage (the hit still wakes them) |
-| Voltix, Pyrrak, Tydrak, Patlax, Armaven, Kragoth | — | none yet |
+| Voltix | LIGHTNING STEP | After 1 s of running without stopping or attacking (pushing into a wall doesn't count): moves ×1.2 faster and has a 25% chance to dodge each attack (not damage over time). Attacking or stopping for 0.15 s ends it. Shown by yellow and white afterimages and sparks; a dodge shows DODGE! |
+| Pyrrak, Tydrak, Patlax, Armaven, Kragoth | — | none yet |
 
 ## Moves
 | Move | Type | Category | Power/hit | Hits | Total | Wind-up | Cooldown | Active | Range | Speed | Knockback | User speed | Aim |

@@ -565,6 +565,7 @@ const ROLES = {
 };
 const SPECIES = {
   voltix:{name:'VOLTIX', types:['ELECTRIC'], role:'agile', tune:{speed:6}, pref:78, moves:['tackle','thunderbolt','ironTail'],
+    passive:{key:'lstep', name:'LIGHTNING STEP', desc:'after running for 1 second without stopping or attacking, it moves 20% faster and has a 25% chance to dodge attacks', after:1, speed:1.2, dodge:.25},
     blurb:'Fast and fragile. Zaps from range, then darts away.'},
   pyrrak:{name:'PYRRAK', types:['FIRE','FLYING'], role:'balanced', pref:58, moves:['flamethrower','dragonClaw','wingAttack'],
     blurb:'Well-rounded. Burns anything that gets close.'},
@@ -1623,7 +1624,10 @@ const sfx = {
   fire:()=>noise(.09,.035,650,.5),
   ko:()=>tone(620,70,.7,'square',.055),
   swapOut:()=>{ tone(900,280,.22,'triangle',.05); },
-  toss:()=>{ noise(.2,.05,1500,.7); tone(700,1100,.12,'triangle',.03); tone(1800,1500,.04,'square',.03,BALL_FLY); tone(1700,1400,.03,'square',.02,BALL_FLY+.14); },
+  rushOn:()=>{ tone(500,2200,.14,'square',.028); noise(.12,.035,3800,.9); tone(1800,2600,.06,'triangle',.02,.1); },
+  crackle:()=>{ noise(.035,.012,4800,1.2); },
+  dodge:()=>{ tone(2400,900,.1,'triangle',.04); noise(.07,.03,4200,1); },
+  ballToss:()=>{ noise(.2,.05,1500,.7); tone(700,1100,.12,'triangle',.03); tone(1800,1500,.04,'square',.03,BALL_FLY); tone(1700,1400,.03,'square',.02,BALL_FLY+.14); },
   swapIn:()=>{ tone(280,950,.18,'square',.03); noise(.1,.04,2400,.9,.12); },
   bite:()=>{ tone(900,250,.09,'square',.05); noise(.06,.06,2400); },
   pump:()=>{ noise(.45,.11,800,.6); tone(380,180,.35,'triangle',.05); },
@@ -2164,6 +2168,7 @@ function updateAct(f, dt){
 function hitF(att, tgt, m, kx, ky, o={}){
   if(tgt.ko || state!=='fight' || net.flip) return false;
   if(!o.tick && tgt.inv > 0) return false;
+  if(!o.tick && tgt.rush && Math.random() < tgt.sp.passive.dodge){ tgt.inv = .3; dodgeFx(tgt.x, tgt.y); netEvent({k:'dg', x:r1(tgt.x), y:r1(tgt.y)}); return false; }
   const {e:eff, mult} = multOf(m, att.sp, tgt.sp);
   let dmg = m.power * rand(.85, 1) * mult * roleOf(att).pow * (att.isPlayer ? 1 : DIFF.dmg), crit = false;
   if(!o.tick && Math.random() < (m.crit || .0625)){ dmg *= 1.5; crit = true; }
@@ -2218,7 +2223,7 @@ function throwBall(f, mine){
   const ex = f.x, ey = f.y - 4;
   const sx = mine ? A.x + A.w + 6 : A.x - 6, sy = mine ? Math.max(A.y + 10, ey - 70) : A.y - 8;
   fx.push({k:'ball', sx, sy, ex, ey, mine, t:0, d:ENTER_T + .3});
-  sfx.toss();
+  sfx.ballToss();
 }
 function switchIn(side, idx, forced){
   const T = team[side], old = T.list[T.i], nf = T.list[idx];
@@ -2391,6 +2396,39 @@ function aiUpdate(f, dt){
   }
 }
 
+/* LIGHTNING STEP (passive): keep running for a second without stopping or attacking to charge up: faster, can dodge.
+   Each game works it out for its own critter; the other player's comes over the network as a flag. */
+function rushTick(f, dt){
+  const pas = f.sp.passive;
+  if(!pas || pas.key!=='lstep'){ f.rush = false; return; }
+  const was = !!f.rush;
+  if(net.on && f===E) f.rush = !!f.netRush && state==='fight' && !f.ko;
+  else {
+    // it has to actually cover ground: pushing into a wall doesn't count
+    const moved = f.lastPos ? hyp(f.x - f.lastPos[0], f.y - f.lastPos[1]) : 0; f.lastPos = [f.x, f.y];
+    const go = state==='fight' && f.moving && moved > f.sp.speed*dt*.4 && !f.act && !f.ko && !(f.enterT > 0) && !isAsleep(f) && !isSeized(f);
+    if(go){ f.runT = (f.runT||0) + dt; f.stopT = 0; }
+    else { f.stopT = (f.stopT||0) + dt; if(f.act || f.ko || state!=='fight' || f.stopT > .15) f.runT = 0; }
+    f.rush = f.runT >= pas.after;
+  }
+  if(f.rush && !was){   // charged: a crackle of light
+    fx.push({k:'ring', x:f.x, y:f.y-12, t:0, d:.3, col:'#ffe04a'});
+    for(let n=0;n<10;n++){ const an = rand(0,6.28); parts.push({k:'spark', x:f.x, y:f.y-12, vx:Math.cos(an)*rand(50,90), vy:Math.sin(an)*rand(50,90), t:0, life:.25, s:n%3?1:2, col:n%2?'#ffe04a':'#ffffff', drag:5}); }
+    sfx.rushOn();
+  }
+  if(!f.rush) return;
+  // afterimages trailing behind, and sparks flying off
+  f.trailT = (f.trailT||0) - dt;
+  if(f.trailT <= 0){ f.trailT = .085; f.trailN = (f.trailN||0) + 1; fx.push({k:'trail', x:f.x, y:f.y, s:sprOf(f), face:flipOf(f), w:f.trailN%2, t:0, d:.3}); }
+  if(Math.random() < dt*40){ const an = rand(0,6.28); parts.push({k:'spark', x:f.x+rand(-6,6), y:f.y-rand(6,22), vx:Math.cos(an)*rand(30,70) - (f.vx||0)*.4, vy:Math.sin(an)*rand(30,70) - (f.vy||0)*.4, t:0, life:rand(.15,.28), s:Math.random()<.3?2:1, col:Math.random()<.6?'#ffe04a':'#ffffff', drag:4}); }
+  if(Math.random() < dt*3) sfx.crackle();
+}
+function dodgeFx(x, y){
+  floats.push({x, y:y-34, t:0, txt:'DODGE!', col:'#ffe04a', size:7});
+  for(let n=0;n<8;n++){ const an = rand(0,6.28); parts.push({k:'spark', x:x+rand(-4,4), y:y-12, vx:Math.cos(an)*rand(40,80), vy:Math.sin(an)*rand(40,80), t:0, life:.22, s:1, col:'#ffe04a', drag:5}); }
+  sfx.dodge();
+}
+
 /* ================= SIM ================= */
 function moveFighter(f, ix, iy, dt){
   if(isAsleep(f) || f.enterT > 0){ ix = 0; iy = 0; }
@@ -2404,7 +2442,7 @@ function moveFighter(f, ix, iy, dt){
   if(!dashing){
     let mult = 1;
     if(a){ if(a.phase==='wind') mult=.4; else if(a.m.kind==='stream') mult=.35; else if(a.m.kind==='swing' || a.m.kind==='bite' || a.m.kind==='lick') mult=.5; else if(a.m.kind==='beam') mult=.08; if(a.m.kind==='beam' && a.phase==='wind') mult=.3; }
-    const sp = f.sp.speed*mult*(f.isPlayer ? 1 : DIFF.spd);
+    const sp = f.sp.speed*mult*(f.isPlayer ? 1 : DIFF.spd)*(f.rush && !a ? f.sp.passive.speed : 1);
     f.vx = ix*sp; f.vy = iy*sp;
     f.x += ix*sp*dt; f.y += iy*sp*dt;
     f.moving = Math.abs(ix)+Math.abs(iy) > .1;
@@ -2431,6 +2469,7 @@ function update(dt){
       fx.push({k:'ring', x:f.x, y:f.y-12, t:0, d:.35, col:'#ffffff'});
       for(let n=0;n<12;n++){ const an = n/12*6.28; parts.push({k:'spark', x:f.x, y:f.y-12, vx:Math.cos(an)*70, vy:Math.sin(an)*70, t:0, life:.3, s:n%2?1:2, col:n%3 ? '#ffffff' : '#ffe04a', drag:5}); } } }
     if(f.popT > 0) f.popT = Math.max(0, f.popT - dt);
+    rushTick(f, dt);
     if(f.dropT > 0){ f.dropT -= dt; if(f.dropT <= 0){ f.dropT = 0; for(let n=0;n<8;n++) dust(f.x, f.y); shake = Math.max(shake, 2); } }
     f.dispHp += (f.hp-f.dispHp)*Math.min(1,dt*5);
     if(state==='fight') for(let i=0;i<3;i++) f.cd[i] = Math.max(0,f.cd[i]-dt);
@@ -2783,6 +2822,7 @@ function drawFx(e, layer){
       }
       ctx.restore(); return;
     }
+    if(e.k==='trail'){ ctx.save(); ctx.globalAlpha = .75*(1-p); ctx.translate(Math.round(e.x), Math.round(e.y)); ctx.scale(e.face,1); ctx.drawImage(e.w ? e.s.white : e.s.yel, -16, -30); ctx.restore(); return; }
     if(e.k==='ghost'){ ctx.save(); ctx.globalAlpha = .45*(1-p); ctx.translate(Math.round(e.x), Math.round(e.y)); ctx.scale(e.face,1); ctx.drawImage(e.white ? e.s.white : e.s.img, -16, -30); ctx.restore(); }
     return;
   }
@@ -3813,6 +3853,7 @@ function netControlE(dt){
   const gi = net.guestIn;
   moveFighter(E, 0, 0, dt);
   if(!gi) return;
+  E.netRush = !!gi.ru;
   if(state !== 'fight'){ if(gi.mv) net.seenMv = gi.mv.slice(); return; }
   if(Array.isArray(gi.mv)) for(let i=0;i<3;i++){ if((gi.mv[i]|0) > net.seenMv[i]){ net.seenMv[i] = gi.mv[i]|0; startMove(E, i); } }
   hostGuestSwitch();
@@ -3828,7 +3869,7 @@ function netControlE(dt){
   }
 }
 function packF(f){
-  return {k:f.key, x:r1(f.x), y:r1(f.y), hp:f.hp, fl:+f.flash.toFixed(2), fa:f.face, ko:f.ko?1:0, kt:+f.koT.toFixed(2), mv:f.moving?1:0, lk:isLocked(f)?1:0,
+  return {k:f.key, x:r1(f.x), y:r1(f.y), hp:f.hp, fl:+f.flash.toFixed(2), fa:f.face, ko:f.ko?1:0, kt:+f.koT.toFixed(2), mv:f.moving?1:0, ru:f.rush?1:0, lk:isLocked(f)?1:0,
     a: f.act ? [f.act.key, f.act.phase==='wind'?0:1, +f.act.t.toFixed(2), +f.act.dir.x.toFixed(2), +f.act.dir.y.toFixed(2)] : 0,
     cd: f.cd.map(c => +c.toFixed(1)), c2: f.cd2.map(c => +c.toFixed(1)), sl: isAsleep(f) ? +(f.status.dur - f.status.t).toFixed(2) : 0, pz: isPar(f) ? [+(f.status.dur - f.status.t).toFixed(2), +f.status.seize.toFixed(2)] : 0};
 }
@@ -3864,6 +3905,7 @@ function guestEvent(e){
     case 'st': fx.push({k:'star',x:X,y:Y,t:0,d:.26}); break;
     case 'cl': fx.push(Object.assign({k:'claw',x:X,y:Y,ang:(e.a||0)+Math.PI,t:0,d:.34}, e.c===2 ? {c1:'#3b4660',c2:'#ffffff'} : e.c ? {c1:'#2a1748',c2:'#c9b8ff'} : {})); if(e.c===2) sfx.clang(); else if(e.c) sfx.swing(); break;
     case 'sb': fx.push({k:'ring',x:X,y:Y,t:0,d:.32,col:'#2a1748'}); break;
+    case 'dg': dodgeFx(X, mirFY(e.y||0)); break;
     case 'eq': quakeFx(X, mirFY(e.y||0), MOVES.earthquake.radius, e.s|0); break;
     case 'tb': { const ty = mirFY(e.y||0); for(let n=0;n<10;n++){ const an=rand(0,6.28); parts.push({k:'spark',x:X,y:ty-2,vx:Math.cos(an)*rand(40,80),vy:Math.sin(an)*rand(40,80)-30,t:0,life:.3,s:Math.random()<.5?2:1,col:Math.random()<.5?'#c8d3e2':'#ffffff',drag:5}); } sfx.spike(); break; }
     case 'lk': fx.push({k:'tongue', ox:mirX(e.ox), oy:mirPY(e.oy), ex:X, ey:Y, t:0, d:.3, hit:!!e.h}); if(e.h) slobber(X, Y-1); break;
@@ -3904,6 +3946,7 @@ function applyF(f, s, mine, dt){
       }
     }
   }
+  if(!mine) f.netRush = !!s.ru;
   const free = mine && state==='fight' && !s.lk && !f.ko;
   if(!free){
     const tx = mirX(s.x), ty = mirFY(s.y);
@@ -3973,7 +4016,7 @@ function guestTick(dt){
 function netFrame(){
   if(!net.on || !net.inMatch || !P) return;
   if(net.role==='host' && ['count','fight','ko','swap'].includes(state)) netSendState();
-  else if(net.role==='guest' && ['count','fight','swap'].includes(state)) presFast({in:{x:r1(P.x), y:r1(P.y), mv:net.myMv.slice(), sw:net.mySw || null}});
+  else if(net.role==='guest' && ['count','fight','swap'].includes(state)) presFast({in:{x:r1(P.x), y:r1(P.y), mv:net.myMv.slice(), sw:net.mySw || null, ru:P.rush?1:0}});
 }
 
 /* ================= TUTORIALS =================
@@ -4009,7 +4052,7 @@ function spSteps(){
     {screen:'selectMode', target:()=>$('#mode1Btn'), place:'bottom', text:'<b>1V1</b>: one critter each. A classic duel.'},
     {screen:'selectMode', target:()=>$('#mode3Btn'), place:'top', text:'<b>3V3</b>: a team battle. Pick three and switch between them.'},
     {screen:'selectMode', free:true, wait:'mode-1v1', place:'top', enter:()=>{ $('#mode3Btn').disabled = true; }, text:`<b>Your turn:</b> ${tapW()} <b>1V1</b> to learn the basics.`},
-    {screen:'select', target:()=>$('#cards'), place:'bottom', enter:()=>{ $('#mode3Btn').disabled = false; }, text:'<b>Choose your critter.</b> Cards show types, class, HP and speed.'},
+    {screen:'select', target:()=>$('#cards'), place:'bottom', enter:()=>{ $('#mode3Btn').disabled = false; }, text:'<b>Choose your critter.</b> Cards show types, class, HP and speed. Some critters also have a <b>passive</b>: an always-on bonus, described below the cards.'},
     {screen:'select', target:()=>$('#cards'), place:'bottom', text:`<b>${R.agile.label}</b>: fast but fragile. <b>${R.balanced.label}</b>: in between. <b>${R.bulky.label}</b>: slow, tough, hits hard.`},
     {screen:'select', target:()=>$('#vsLine'), place:'top', text:'This line shows the picked critter\'s moves. <b>RANDOM</b> picks one for you.'},
     {screen:'select', free:true, wait:'meNext', place:'top', text:`<b>Your turn:</b> pick a critter, then ${tapW()} <b>NEXT</b>.`},
