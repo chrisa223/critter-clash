@@ -11,7 +11,7 @@ Game: https://claude.ai/artifact/VaSFwBDpQsvGoipojGmAuh (source: critter-clash.h
 | Tydrak | Tank | Water | Flying | Bite | Hydro Pump | Dragon Rush | 140 | 52 | Electric ×1.5; Rock ×1.3 | Fire, Water, Steel, Fighting, Bug ×0.77 | Ground | 62 | Teal sea serpent, coral fins, crest sail, gold eyes |
 | Patlax | Tank | Normal | — | Body Slam | Hyper Beam | Rest | 140 | 52 | Fighting ×1.3 | — | Ghost | 52 | Big round plum-purple glutton, floppy ears, leaf sprout, stitched cream belly, huge feet |
 | Grimble | Nimble | Ghost | Poison | Shadow Ball | Hypnosis | Lick | 90 | 88 (class 82 +6) | Ground, Psychic, Ghost, Dark ×1.3 | Poison, Bug ×0.67; Grass, Fairy ×0.77 | Normal, Fighting | 70 | Floating indigo shadow imp, flame-tipped horns, lime eyes, toothy grin, white claws, wispy tail |
-| Armaven | Average | Steel | Flying | Steel Wing | Air Cutter | Spikes | 115 | 66 | Fire, Electric ×1.3 | Grass, Bug ×0.67; Normal, Flying, Psychic, Dragon, Steel, Fairy ×0.77 | Poison, Ground | 64 | Armored blue-steel raven, blade-feather wings, three-blade crest, gold hooked beak, amber eyes |
+| Armaven | Average | Steel | Flying | Steel Wing | Air Cutter | Stealth Rock | 115 | 66 | Fire, Electric ×1.3 | Grass, Bug ×0.67; Normal, Flying, Psychic, Dragon, Steel, Fairy ×0.77 | Poison, Ground | 64 | Armored blue-steel raven, blade-feather wings, three-blade crest, gold hooked beak, amber eyes |
 | Kragoth | Tank | Rock | Dark | Earthquake | Rock Slide | Bite | 140 | 52 | Fighting ×1.5; Water, Grass, Ground, Bug, Steel, Fairy ×1.3 | Normal, Fire, Poison, Flying, Ghost, Dark ×0.77 | Psychic | 50 | Charcoal basalt kaiju, sand belly plates, amber crystal spikes, amber eyes, fanged cream jaw, stone-club tail |
 
 ## Battle size (how big each critter is drawn in battle; looks only, hitboxes come from the class)
@@ -27,7 +27,7 @@ Game: https://claude.ai/artifact/VaSFwBDpQsvGoipojGmAuh (source: critter-clash.h
 | Pyrrak | DRAGON'S DREAD | Foes inside an oval around it (46 px across the ground) move ×0.8 speed (walking only; dashes and lunges are full speed). Off while Pyrrak sleeps or is still in its ball. A faint dotted ring shows the zone; it turns bold and spins, the foe gives off heat wisps, and Pyrrak growls when a foe is caught |
 | Tydrak | LEVIATHAN'S WRATH | Below half HP it flies into a rage: Dragon Rush cooldown ×0.65 (and any wait already running shrinks the same way), Hydro Pump no longer slows it while firing and locks on (the beam turns toward the foe at up to 3 radians/s, enough to follow walking or running, not a dash or lunge; a red reticle marks the target), and each Bite weakens the foe for 1.2 s (walks ×0.88, its hits do ×0.88). To pay for it, Dragon Rush's base cooldown is 5.5 s (was 5). Shown by a pulsing red outline and steam; a weakened foe has a blue down-arrow and blue drips |
 | Kragoth | AFTERSHOCK | Standing still (not walking; attacking is fine) for 1 s grows a stone shell. The shell halves the next hit and its knockback (if a beam or flame breaks it, that whole attack is halved). When it shatters: moves ×1.12 and hits ×1.1 until a new shell grows; a new one can't grow for 6 s, then needs 1 s standing still (which ends the buff). Visuals: stone plates at its feet and a pale outline while shelled; shards and a crack when it breaks; a pulsing amber outline and dust while in aftershock |
-| Armaven | SKY HUNTER | A foe that steps on its Spikes is snared: walks ×0.7 for 1 s and is marked for 2 s. Air Cutter blades fired while the mark lasts home in on it (turning up to 4.5 radians/s for their first 0.8 s, so a dash can still lose them). Visuals: SNARED!, a steel ring at the foe's feet, a teal mark over its head, Air Cutter's button glows, and homing blades leave teal trails |
+| Armaven | SKY HUNTER | A foe that steps on its Stealth Rock is snared: walks ×0.7 for 1 s and is marked for 2 s. Air Cutter blades fired while the mark lasts home in on it (turning up to 4.5 radians/s for their first 0.8 s, so a dash can still lose them). Visuals: SNARED!, a steel ring at the foe's feet, a teal mark over its head, Air Cutter's button glows, and homing blades leave teal trails |
 | Patlax | — | none yet |
 
 ## Moves
@@ -51,7 +51,7 @@ Game: https://claude.ai/artifact/VaSFwBDpQsvGoipojGmAuh (source: critter-clash.h
 | Lick | Ghost | Melee | 10 | 1 | 10 | 0.10 | 1.3 | 0.30 | reach 32 (tongue) | — | light (20% paralysis) | 50% | once at start |
 | Steel Wing | Steel | Dash | 16 | 1 | 16 | 0.12 | 2.4 | — | dash 60 | 280 | normal | locked | once at start |
 | Air Cutter | Flying | Projectile | 6 | 3 | 18 | 0.18 | 2.6 | — | to wall (3-blade fan) | 200 | light | 40% flapping | once at start |
-| Spikes | Ground | Trap | 12 | 1 | 12 | 0.25 | 4.0 | lasts 8 s | thrown ≤110 at the foe's spot | — | light | 40% throwing | arms 0.5 s after landing; 1 hit then breaks; max 2 |
+| Stealth Rock | Rock | Trap | 12 | 1 | 12 | 0.25 | 4.0 | lasts 8 s | thrown ≤110 toward where the foe is heading (0.5 s ahead) | — | light | 40% throwing | scatters a cluster of 3 stones; arms 0.2 s after landing; trigger zone about 1.25× wider than before; stepping on any stone hits once and the rest crumble; max 2 clusters. The computer ignores stones on Easy, notices them only up close on Medium, avoids them on Hard |
 | Earthquake | Ground | Area | 20 | 1 | 20 | 0.60 | 8.0 | — | radius 62; 100% at the stomp → 50% at the edge | — | heavy, outward | 40% (foot raised) | hits everything in range |
 | Rock Slide | Rock | Projectile | 4 | 5 | 20 | 0.22 | 3.2 | — | to wall (5-rock fan) | 170 | light | 40% lifting | once at start |
 Rest puts the user to sleep (can't be woken early). While asleep the Rest button becomes Snore with its own cooldown; the other moves are greyed out.
@@ -114,7 +114,7 @@ Rules: one status at a time (new replaces, same refreshes); chance rolled once p
 | Lick | Grimble | 10.5 | 1 | 10.5 | 13.7 | 15.8 |
 | Steel Wing | Armaven | 17.6 | 1 | 17.6 | 22.9 | 26.4 |
 | Air Cutter | Armaven | 6.6 | 3 | 19.8 | 25.7 | 29.7 |
-| Spikes | Armaven | 12.0 | 1 | 12.0 | 15.6 | 18.0 |
+| Stealth Rock | Armaven | 12.0 | 1 | 12.0 | 15.6 | 18.0 |
 | Earthquake | Kragoth | 22.0 (center) → 11.0 (edge) | 1 | 22.0 | 28.6 | 33.0 |
 | Rock Slide | Kragoth | 4.8 | 5 | 24.0 | 31.2 | 36.0 |
 | Bite | Kragoth | 12.1 | 1 | 12.1 | 15.7 | 18.2 |

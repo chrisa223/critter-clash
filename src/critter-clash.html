@@ -550,7 +550,7 @@ const MOVES = {
   lick:        {name:'LICK',        type:'GHOST',   cd:1.3, power:10, kind:'lick',   wind:0.10, reach:32, aiRange:38, status:{k:'par'}, poseWind:'lickWind', poseAct:['lick']},
   steelWing:   {name:'STEEL WING',  type:'STEEL',   cd:2.4, power:16, kind:'claw',   wind:0.12, dist:60, spd:280, aiRange:64, tint:{c1:'#3b4660', c2:'#ffffff', spark:'#c8d3e2', spark2:'#ffffff'}, poseWind:'wingBack', poseAct:['wingSlash']},
   airCutter:   {name:'AIR CUTTER',  type:'FLYING',  cd:2.6, power:6,  kind:'gust',   wind:0.18, spd:200, aiRange:180, inv:0.04, shots:3, spread:.22, poseWind:'flapUp', poseAct:['flapDown']},
-  spikes:      {name:'SPIKES',      type:'GROUND',  cd:4.0, power:12, kind:'spikes', wind:0.25, range:110, life:8, maxTraps:2, aiRange:120, poseWind:'toss1', poseAct:['toss2']},
+  spikes:      {name:'STEALTH ROCK', type:'ROCK',     cd:4.0, power:12, kind:'spikes', wind:0.25, range:110, life:8, maxTraps:2, aiRange:120, poseWind:'toss1', poseAct:['toss2']},
   earthquake:  {name:'EARTHQUAKE',  type:'GROUND',  cd:8.0, power:20, kind:'quake',  wind:0.6, radius:62, edge:.5, aiRange:52, poseWind:'stomp1', poseAct:['stomp2']},
   rockSlide:   {name:'ROCK SLIDE',  type:'ROCK',    cd:3.2, power:4,  kind:'gust',   proj:'rock', shots:5, spread:.42, wind:0.22, spd:170, aiRange:150, inv:0.04, poseWind:'rockWind', poseAct:['rockThrow']},
   rest:        {name:'REST',        type:'PSYCHIC', cd:16,  power:0,  kind:'rest',   wind:0.3, sleep:3, heal:0.25, alt:'snore', aiRange:999, poseWind:'yawn', poseAct:['yawn']},
@@ -584,7 +584,7 @@ const SPECIES = {
     passive:{key:'nightmare', name:'NIGHTMARE', desc:'its hits on a sleeping foe do x1.5 damage', mult:1.5},
     blurb:'A grinning shadow prankster. Lulls foes to sleep, then strikes.'},
   armaven:{name:'ARMAVEN', size:1.05, types:['STEEL','FLYING'], role:'balanced', pref:64, moves:['steelWing','airCutter','spikes'],
-    passive:{key:'hunter', name:'SKY HUNTER', desc:'a foe that steps on its Spikes is snared: slowed for 1 s, and for 2 s its Air Cutter blades home in on them', slow:.7, slowT:1, markT:2, turn:4.5, homeFor:.8},
+    passive:{key:'hunter', name:'SKY HUNTER', desc:'a foe that steps on its Stealth Rock is snared: slowed for 1 s, and for 2 s its Air Cutter blades home in on them', slow:.7, slowT:1, markT:2, turn:4.5, homeFor:.8},
     blurb:'An armored raven. Lays spikes, then cuts foes up from the air.'},
   kragoth:{name:'KRAGOTH', size:1.2, types:['ROCK','DARK'], role:'bulky', pref:50, moves:['earthquake','rockSlide','bite'],
     passive:{key:'aftershock', name:'AFTERSHOCK', desc:'standing still for 1 second grows a stone shell that halves the next hit. When the shell shatters, it moves 12% faster and hits 10% harder until a new shell grows (at least 6 s later)', still:1, block:.5, speed:1.12, pow:1.1, recharge:6},
@@ -1650,7 +1650,7 @@ const sfx = {
   splash:()=>{ noise(.25,.09,1300,.8); },
   clang:()=>{ tone(1400,900,.18,'square',.03); tone(2100,1800,.22,'triangle',.025,.02); },
   toss:()=>{ noise(.12,.05,2200,.8); tone(700,1000,.1,'triangle',.03); },
-  spike:()=>{ tone(1700,500,.14,'square',.04); noise(.1,.05,3000,.9); },
+  spike:()=>{ noise(.14,.09,1100,.9); tone(480,140,.15,'square',.035); },
   lick:()=>{ tone(320,760,.12,'sine',.05); noise(.12,.035,2600,1.2,.05); },
   shadow:()=>{ tone(260,90,.3,'square',.04); noise(.22,.045,480,.6); },
   hypno:()=>{ tone(520,780,.3,'sine',.05); tone(780,460,.4,'sine',.035,.18); },
@@ -1872,7 +1872,7 @@ const MOVE_SFX = {
   airCutter:   () => { [0,.06,.12].forEach((d,i) => tone(1700+i*250, 2500+i*250, .08, 'triangle', .03, d)); },
   earthquake:  () => { tone(70,28,.75,'sawtooth',.06); noise(.85,.13,180,.5); noise(.22,.09,1300,.7,.04); tone(45,30,.6,'sine',.12,.05); },
   rockSlide:   () => { [0,.05,.11,.16,.22].forEach((d,i) => noise(.07,.06,700+i*180,1,d)); tone(180,90,.22,'square',.03); },
-  spikes:      () => { noise(.12,.05,2200,.8); tone(700,1000,.1,'triangle',.03); tone(1400,1300,.08,'square',.015,.1); },
+  spikes:      () => { noise(.16,.06,900,.7); tone(320,180,.1,'square',.03); [0,.05,.1].forEach(d => noise(.05,.04,1500,1,.3+d)); },
 };
 function playMoveSfx(key){ (MOVE_SFX[key] || sfx.whoosh)(); }
 const CRY = {
@@ -2083,10 +2083,14 @@ function onActive(f, a){
     if(t && !t.ko){ const dx = t.x-f.x, dy = t.y-f.y, d = hyp(dx,dy) || 1; if(d <= m.radius + t.r) hitF(f, t, m, dx/d*170, dy/d*170, {scale: 1 - (1 - m.edge) * clamp(d / (m.radius + t.r), 0, 1)}); }   // full damage at the stomp, half at the edge
   }
   if(m.kind==='spikes'){
-    const t = opp(f), dx = t.x - f.x, dy = t.y - f.y, d = hyp(dx,dy) || 1, go = Math.min(d, m.range);
-    const tx = clamp(f.x + dx/d*go + rand(-6,6), A.x+12, A.x+A.w-12), ty = clamp(f.y + dy/d*go + rand(-6,6), A.y+30, A.y+A.h-6);
-    const mine = traps.filter(q => q.o === f); if(mine.length >= m.maxTraps) traps.splice(traps.indexOf(mine[0]), 1);
-    traps.push({o:f, m, x:tx, y:ty, ox:f.x, oy:f.y-14, t:0, land:.35, life:m.life, seed:Math.random()*6});
+    const t = opp(f), lx = t.x + (t.vx||0)*.5, ly = t.y + (t.vy||0)*.5, dx = lx - f.x, dy = ly - f.y, d = hyp(dx,dy) || 1, go = Math.min(d, m.range);
+    const cx = f.x + dx/d*go, cy = f.y + dy/d*go;
+    // up to maxTraps clusters at once: throwing another clears the oldest cluster
+    const sets = [...new Set(traps.filter(q => q.o === f).map(q => q.set))];
+    if(sets.length >= m.maxTraps) traps = traps.filter(q => !(q.o === f && q.set === sets[0]));
+    const set = (trapSetN = (trapSetN||0) + 1), rot = rand(0, 6.28);
+    for(let i=0;i<3;i++){ const an = rot + i*2.094, tx = clamp(cx + Math.cos(an)*11, A.x+10, A.x+A.w-10), ty = clamp(cy + Math.sin(an)*9, A.y+28, A.y+A.h-5);
+      traps.push({o:f, m, x:tx, y:ty, ox:f.x, oy:f.y-14, t:0, land:.32 + i*.04, life:m.life, seed:Math.random()*6, set}); }
   }
   if(m.kind==='swing'){ fx.push({k:'arc',f,a0:ang-2.2,sweep:4.4,t:0,d:m.dur+.08,reach:m.reach}); }
   if(m.kind==='stream'){ a.emit = 0; }
@@ -2317,7 +2321,7 @@ function hostGuestSwitch(){
   else if(state==='fight' && team.E.swCd <= 0 && !isLocked(E)) switchIn('E', idx, false);
 }
 // the tray that lists your benched critters
-let trayForced = false;
+let trayForced = false, trapSetN = 0;
 function openSwapTray(forced){
   if(!team) return;
   trayForced = forced; const box = $('#swCards'); box.innerHTML = '';
@@ -2403,7 +2407,8 @@ function aiUpdate(f, dt){
       }
     }
   }
-  for(const q of traps){ if(q.o === f || q.t < q.land) continue; const rx = f.x-q.x, ry = f.y-q.y, rd = hyp(rx,ry); if(rd < 30 && rd > .01){ mx += rx/rd*1.4*(1-rd/30); my += ry/rd*1.4*(1-rd/30); } }
+  const avR = diff==='easy' ? 0 : diff==='medium' ? 18 : 30;   // Easy ignores traps, Medium only notices them up close
+  if(avR) for(const q of traps){ if(q.o === f || q.t < q.land) continue; const rx = f.x-q.x, ry = f.y-q.y, rd = hyp(rx,ry); if(rd < avR && rd > .01){ mx += rx/rd*1.4*(1-rd/avR); my += ry/rd*1.4*(1-rd/avR); } }
   const mg = 22;
   if(f.x < A.x+mg) mx += .9; if(f.x > A.x+A.w-mg) mx -= .9;
   if(f.y < A.y+36) my += .9; if(f.y > A.y+A.h-mg) my -= .9;
@@ -2418,7 +2423,7 @@ function aiUpdate(f, dt){
       const mv = MOVES[mk]; if(cdv > 0) return;
       if(isSeized(f) || f.enterT > 0) return;
       if(mv.kind==='rest'){ if(f.hp/f.maxHp < .5){ opts.push(i); wts.push(4); } return; }
-      if(mv.kind==='spikes'){ if(d <= mv.aiRange && traps.filter(q => q.o===f).length < mv.maxTraps){ opts.push(i); wts.push(1.5 * multOf(mv, f.sp, t.sp).mult ** 3); } return; }
+      if(mv.kind==='spikes'){ if(d <= mv.aiRange && new Set(traps.filter(q => q.o===f).map(q => q.set)).size < mv.maxTraps){ opts.push(i); wts.push(1.5 * multOf(mv, f.sp, t.sp).mult ** 3); } return; }
       if(!mv.power && mv.status){ if(!isAsleep(t) && !(t.sleepCool > 0) && effOf(mv.type, t.sp.types) !== 0 && d <= mv.aiRange){ opts.push(i); wts.push(2); } return; }
       if(d <= mv.aiRange){ opts.push(i); wts.push(multOf(mv, f.sp, t.sp).mult ** 3 * (mk==='airCutter' && t.markT > 0 && f.sp.passive && f.sp.passive.key==='hunter' ? 4 : 1)); }
     });
@@ -2675,17 +2680,27 @@ function ambient(f, dt){
 function updateTraps(dt){
   for(const q of traps){
     q.t += dt;
-    if(net.flip || q.t < q.land + .5 || state!=='fight') continue;   // a short moment after landing to step off
+    if(net.flip || q.dead || q.t < q.land + .2 || state!=='fight') continue;   // a short moment after landing to step off
     if(q.t > q.land + q.life){ q.dead = true; continue; }
     const t = opp(q.o);
-    if(t && !t.ko && hyp(t.x - q.x, (t.y - q.y)*1.4) < 12){
+    if(t && !t.ko && hyp(t.x - q.x, (t.y - q.y)*1.4) < 15){
+      for(const o of traps) if(o !== q && o.o === q.o && o.set === q.set && !o.dead){ o.dead = true; for(let n=0;n<4;n++) dust(o.x, o.y); }
       q.dead = true;
       if(hitF(q.o, t, q.m, (t.x-q.x)*2, (t.y-q.y)*2)) snareFoe(q.o, t);
-      for(let n=0;n<10;n++){ const an=rand(0,6.28); parts.push({k:'spark',x:q.x,y:q.y-2,vx:Math.cos(an)*rand(40,80),vy:Math.sin(an)*rand(40,80)-30,t:0,life:.3,s:Math.random()<.5?2:1,col:Math.random()<.5?'#c8d3e2':'#ffffff',drag:5}); }
+      for(let n=0;n<10;n++){ const an=rand(0,6.28); parts.push({k:'spark',x:q.x,y:q.y-2,vx:Math.cos(an)*rand(40,80),vy:Math.sin(an)*rand(40,80)-30,t:0,life:.3,s:Math.random()<.5?2:1,col:Math.random()<.5?'#8d8577':'#b8afa0',drag:5}); }
       netEvent({k:'tb', x:r1(q.x), y:r1(q.y)}); sfx.spike();
     }
   }
   traps = traps.filter(q => !q.dead);
+}
+function drawStone(x, y, glint, small){
+  x = Math.round(x); y = Math.round(y);
+  if(small){ px(x-2,y-2,4,3,K); px(x-1,y-1,2,1,'#8d8577'); px(x-1,y-2,1,1,'#b8afa0'); return; }
+  ctx.globalAlpha = .4; px(x-3,y+2,7,1,'#10280e'); ctx.globalAlpha = 1;
+  px(x-3,y-1,7,3,K); px(x-2,y-3,5,2,K); px(x-1,y-5,3,2,K);
+  px(x-2,y-1,5,2,'#8d8577'); px(x-1,y-3,3,2,'#8d8577'); px(x,y-4,1,1,'#b8afa0');
+  px(x-1,y-2,1,2,'#b8afa0'); px(x+1,y-1,1,2,'#5e574c'); px(x+1,y-3,1,1,'#5e574c');
+  if(glint) px(x,y-4,1,1,'#ffffff');
 }
 function drawCaltrop(x, y, glint){
   x = Math.round(x); y = Math.round(y);
@@ -2693,15 +2708,11 @@ function drawCaltrop(x, y, glint){
 }
 function drawTraps(){
   for(const q of traps){
-    const k = Math.min(1, q.t / q.land), spots = [[-5,1],[4,2],[0,-3],[-1,4]];
-    if(k < 1){
-      const x = q.ox + (q.x - q.ox)*k, y = q.oy + (q.y - q.oy)*k - Math.sin(k*Math.PI)*18;
-      for(const [sx,sy] of spots) drawCaltrop(x + sx*.5, y + sy*.5, false);
-      continue;
-    }
+    const k = Math.min(1, q.t / q.land);
+    if(k < 1){ drawStone(q.ox + (q.x - q.ox)*k, q.oy + (q.y - q.oy)*k - Math.sin(k*Math.PI)*18, false, true); continue; }
     const left = q.land + q.life - q.t, blink = left < 1.5 && Math.floor(left*8) % 2 === 0;
     if(blink) continue;
-    for(const [sx,sy] of spots) drawCaltrop(q.x + sx, q.y + sy, Math.floor(time*3 + q.seed + sx) % 7 === 0);
+    drawStone(q.x, q.y, Math.floor(time*3 + q.seed) % 7 === 0);
   }
 }
 function updateProjs(dt){
@@ -4044,7 +4055,7 @@ const PROJ_KINDS = ['bolt','gust','water','snore','shadow','hypno','rock'];
 function netSendState(){
   const g = {s: state, ct: +countT.toFixed(2), P: packF(P), E: packF(E),
     pr: projs.slice(0,8).map(p => [Math.max(0, PROJ_KINDS.indexOf(p.k)), r1(p.x), r1(p.y), Math.round(p.vx), Math.round(p.vy), +p.t.toFixed(2), p.hm ? 1 : 0]),
-    tr: traps.slice(0,6).map(q => [r1(q.x), r1(q.y), r1(q.ox), r1(q.oy), +q.t.toFixed(2), +(q.land + q.life - q.t).toFixed(1)]),
+    tr: traps.slice(0,12).map(q => [r1(q.x), r1(q.y), r1(q.ox), r1(q.oy), +q.t.toFixed(2), +(q.land + q.life - q.t).toFixed(1)]),
     tm: team ? {h:[team.P.i, +team.P.swCd.toFixed(1), team.P.list.map(f => [Math.ceil(f.hp), f.ko?1:0])], g:[team.E.i, +team.E.swCd.toFixed(1), team.E.list.map(f => [Math.ceil(f.hp), f.ko?1:0])]} : 0,
     sw: swap ? [swap.side==='P' ? 'h' : 'g', +(swap.max - swap.t).toFixed(1)] : 0,
     ev: net.ev.map(({at, ...e}) => e)};
@@ -4076,7 +4087,7 @@ function guestEvent(e){
     case 'sn': snareFx(X, mirFY(e.y||0)); break;
     case 'nm': nightmareFx(X, mirFY(e.y||0) - 30*(e.z||1) - 4); break;
     case 'eq': quakeFx(X, mirFY(e.y||0), MOVES.earthquake.radius, e.s|0); break;
-    case 'tb': { const ty = mirFY(e.y||0); for(let n=0;n<10;n++){ const an=rand(0,6.28); parts.push({k:'spark',x:X,y:ty-2,vx:Math.cos(an)*rand(40,80),vy:Math.sin(an)*rand(40,80)-30,t:0,life:.3,s:Math.random()<.5?2:1,col:Math.random()<.5?'#c8d3e2':'#ffffff',drag:5}); } sfx.spike(); break; }
+    case 'tb': { const ty = mirFY(e.y||0); for(let n=0;n<10;n++){ const an=rand(0,6.28); parts.push({k:'spark',x:X,y:ty-2,vx:Math.cos(an)*rand(40,80),vy:Math.sin(an)*rand(40,80)-30,t:0,life:.3,s:Math.random()<.5?2:1,col:Math.random()<.5?'#8d8577':'#b8afa0',drag:5}); } sfx.spike(); break; }
     case 'lk': fx.push({k:'tongue', ox:mirX(e.ox), oy:mirPY(e.oy), ex:X, ey:Y, t:0, d:.3, hit:!!e.h}); if(e.h) slobber(X, Y-1); break;
     case 'hy': fx.push({k:'ring',x:X,y:Y-12,t:0,d:.4,col:'#ff8fd0'}); sfx.yawn(); break;
     case 'pz': for(let n=0;n<10;n++){ const an=rand(0,6.28); parts.push({k:'spark', x:X, y:Y-14, vx:Math.cos(an)*rand(30,70), vy:Math.sin(an)*rand(30,70), t:0, life:rand(.18,.3), s:Math.random()<.5?2:1, col:Math.random()<.6?'#ffe04a':'#ffffff', drag:5}); } sfx.zap(); break;
@@ -4202,7 +4213,7 @@ function worldRect(x,y,w,h){ return {world:true, left:(OX + x*S)/DPR, top:(OY + 
 const KIND_STYLE = {dash:'dashes at the foe', claw:'short dash with a slash', bolt:'a shot that flies across', gust:'blades that fly across',
   swing:'hits up close', bite:'hits up close', beam:'a straight beam (you freeze)', stream:'a spray that follows the foe',
   rest:'naps to heal; the button becomes SNORE', snore:'a weak shot you can use while asleep',
-  orb:'a dark ball that flies across', hypno:'a slow wave that puts the foe to sleep', lick:'a quick tongue lash up close', spikes:'throws spikes that hurt the foe when stepped on', quake:'stomps to hit everything around you'};
+  orb:'a dark ball that flies across', hypno:'a slow wave that puts the foe to sleep', lick:'a quick tongue lash up close', spikes:'scatters sharp stones that hurt the foe when stepped on', quake:'stomps to hit everything around you'};
 function tutMoveStyles(){
   return '<b>Your moves:</b><br>' + P.sp.moves.map(k => `<b>${MOVES[k].name}</b>: ${KIND_STYLE[MOVES[k].kind] || 'special'}`).join('<br>') +
     '<br>Close moves hit harder. Ranged ones are safer.';
