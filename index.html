@@ -3925,8 +3925,9 @@ const joyEl = $('#joy'), knob = $('#knob'), touchEl = $('#touch');
 const joy = {id:null, ox:0, oy:0, R:38};
 function releaseJoy(){ joy.id = null; joyEl.hidden = true; input.jx = 0; input.jy = 0; knob.style.transform = ''; }
 touchEl.addEventListener('pointerdown', e => {
-  if(joy.id !== null || !(state==='fight' || state==='count')) return;
+  if(!(state==='fight' || state==='count')) return;
   e.preventDefault();
+  if(joy.id !== null) releaseJoy();   // a new touch always takes over (an old one may never have reported lifting)
   joy.id = e.pointerId; try{ touchEl.setPointerCapture(e.pointerId); }catch(_){}
   const r = app.getBoundingClientRect();
   joy.ox = clamp(e.clientX-r.left, 48, r.width-48); joy.oy = clamp(e.clientY-r.top, 48, r.height-48);
@@ -3945,6 +3946,14 @@ function moveJoy(e){
 touchEl.addEventListener('pointermove', e => { if(e.pointerId === joy.id) moveJoy(e); });
 const endJoy = e => { if(e.pointerId === joy.id) releaseJoy(); };
 touchEl.addEventListener('pointerup', endJoy); touchEl.addEventListener('pointercancel', endJoy);
+/* Never leave the stick stuck: the lift can be reported elsewhere (or not at all) when the phone takes the touch for a
+   system gesture, a menu pops up mid-drag, or the app is switched. Catch every way a touch can end. */
+touchEl.addEventListener('lostpointercapture', endJoy);
+window.addEventListener('pointerup', endJoy, true); window.addEventListener('pointercancel', endJoy, true);
+for(const ev of ['touchend','touchcancel']) document.addEventListener(ev, e => { if(e.touches.length === 0 && joy.id !== null) releaseJoy(); }, {capture:true, passive:true});
+const dropInput = () => { if(joy.id !== null) releaseJoy(); keys.clear(); };
+window.addEventListener('blur', dropInput); window.addEventListener('pagehide', dropInput);
+document.addEventListener('visibilitychange', () => { if(document.hidden) dropInput(); });
 app.addEventListener('contextmenu', e => e.preventDefault());
 
 window.addEventListener('keydown', e => {
