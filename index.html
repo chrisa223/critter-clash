@@ -3564,16 +3564,18 @@ function syncBench(){
     b.classList.toggle('ko', f.ko); b.classList.toggle('ready', ready); b.classList.toggle('pick', forced && !f.ko);
     b.style.setProperty('--cd', forced || f.ko ? 0 : (cd/SWITCH_CD).toFixed(3));
     b.querySelector('.cdn').textContent = f.ko ? 'X' : (!ready ? cd.toFixed(1) : '');
-    const key = TOUCH ? '' : ` (${j===0 ? 'Q' : 'E'})`;
+    const key = TOUCH ? '' : ` (key ${j+1})`;
     b.setAttribute('aria-label', f.ko ? `${f.name}, fainted` : forced ? `Send in ${f.name}${key}` : ready ? `Switch to ${f.name}${key}` : `Switch to ${f.name}, ready in ${cd.toFixed(0)} seconds`);
     b.setAttribute('aria-disabled', String(!ready));
   });
   const hint = $('#benchHint'); hint.hidden = !forced;
   if(forced){ const left = net.flip ? (net.swLeft||0) : swap ? swap.max - swap.t : 0; $('#benchTimer').textContent = left > 0 ? Math.ceil(left) : ''; }
   // middle of the left edge of the arena
-  const wr = worldRect(A.x, A.y + A.h/2, 1, 1);
-  benchEl.style.left = Math.max(6, wr.left + 2) + 'px'; benchEl.style.right = '';
-  benchEl.style.top = Math.round(wr.top - benchEl.offsetHeight/2) + 'px'; benchEl.style.bottom = '';
+  // (measured inside its container, so it lands in the same spot on a phone or a wide desktop window)
+  const wr = worldRect(A.x, A.y + A.h/2, 1, 1), host = benchEl.offsetParent ? benchEl.offsetParent.getBoundingClientRect() : {left:0, top:0}, ar = app.getBoundingClientRect();
+  const lx = wr.left + ar.left - host.left, ty = wr.top + ar.top - host.top;
+  benchEl.style.left = Math.max(6, lx + 2) + 'px'; benchEl.style.right = '';
+  benchEl.style.top = Math.round(ty - benchEl.offsetHeight/2) + 'px'; benchEl.style.bottom = '';
 }
 function benchPress(j){
   const idx = benchSlots()[j], f = team && team.P.list[idx]; if(!f || f.ko) return;
@@ -3986,8 +3988,9 @@ window.addEventListener('keydown', e => {
   const tray = !$('#swapTray').hidden;
   if(tray && (e.code==='Digit1' || e.code==='Digit2')){ const bs = [...document.querySelectorAll('#swCards .swc')], b = bs[e.code==='Digit1' ? 0 : 1]; if(b && !b.disabled) b.click(); return; }
   if(tray && e.code==='Escape' && !trayForced){ closeSwapTray(); return; }
-  if((e.code==='KeyQ' || e.code==='KeyE') && team && (state==='fight' || choosingNext())){ benchPress(e.code==='KeyQ' ? 0 : 1); return; }
-  const idx = {KeyJ:0,KeyK:1,KeyL:2,Digit1:0,Digit2:1,Digit3:2}[e.code];
+  const sw = {Digit1:0, Numpad1:0, Digit2:1, Numpad2:1}[e.code];   // 1 / 2: switch to the first / second teammate
+  if(sw !== undefined){ if(team && (state==='fight' || choosingNext())) benchPress(sw); return; }
+  const idx = {KeyJ:0,KeyK:1,KeyL:2}[e.code];
   if(idx !== undefined && P && state==='fight') pressMove(idx);
   if(e.code==='KeyP' || e.code==='Escape'){ state==='paused' ? resumeGame() : pauseGame(); }
 });
@@ -4622,13 +4625,13 @@ function teamSteps(){
   return [
     {screen:'select', place:'bottom', text:'<b>3V3 team battle:</b> each side brings three critters. Every difficulty is open from the start.'},
     {screen:'select', target:()=>$('#cards'), place:'bottom', text:`Pick <b>3 critters in order</b>. The first one leads. ${tapW(true)} a picked one again to remove it. <b>RANDOM</b> picks a whole team.`},
-    {screen:'select', place:'bottom', text: TOUCH ? 'In battle, your teammates\' icons sit on the <b>left</b>. <b>Tap one</b> to switch it in. Then both icons cool down for <b>6 seconds</b>. HP carries over; status effects wear off.' : 'In battle, press <b>Q</b> or <b>E</b> to switch in the teammate shown on the left. Then both cool down for <b>6 seconds</b>. HP carries over; status effects wear off.'},
-    {screen:'select', place:'bottom', nextLabel:'GOT IT', text: TOUCH ? 'When a critter faints, the icons light up: <b>tap who comes in next</b> (5 seconds). Faint all three foes to win.' : 'When a critter faints, the icons light up: press <b>Q</b> or <b>E</b> for who comes in next (5 seconds). Faint all three foes to win.'},
+    {screen:'select', place:'bottom', text: TOUCH ? 'In battle, your teammates\' icons sit on the <b>left</b>. <b>Tap one</b> to switch it in. Then both icons cool down for <b>6 seconds</b>. HP carries over; status effects wear off.' : 'In battle, press <b>1</b> or <b>2</b> to switch in the first or second teammate shown on the left. Then both cool down for <b>6 seconds</b>. HP carries over; status effects wear off.'},
+    {screen:'select', place:'bottom', nextLabel:'GOT IT', text: TOUCH ? 'When a critter faints, the icons light up: <b>tap who comes in next</b> (5 seconds). Faint all three foes to win.' : 'When a critter faints, the icons light up: press <b>1</b> or <b>2</b> for who comes in next (5 seconds). Faint all three foes to win.'},
   ];
 }
 function tutStart(kind){
   Object.assign(tut, {on:true, kind, i:0, steps: kind==='sp' ? spSteps() : kind==='team' ? teamSteps() : mpSteps(), practice:false, data:{moved:0}});
-  $('#coachSkip').hidden = kind==='team';   // the 3V3 tutorial must be finished
+  $('#coachSkip').hidden = kind==='team' && TOUCH;   // the 3V3 tutorial must be finished on phones; desktop players can skip it
   tutEl.root.hidden = false; tutShow();
 }
 function tutShow(){
@@ -4667,7 +4670,7 @@ function tutEvent(name){ if(!tut.on) return; const s = tut.steps[tut.i]; if(s &&
 function tutEnd(toMenus){
   if(!tut.on) return;
   const wasPractice = tut.practice, kind = tut.kind, finished = tut.i >= tut.steps.length;
-  tut.on = false; tut.practice = false; tutEl.root.hidden = true; tutMarkSeen(kind); if(kind==='team' && finished) tutMarkSeen('teamDone'); app.classList.remove('tutpad'); $('#mode3Btn').disabled = false;
+  tut.on = false; tut.practice = false; tutEl.root.hidden = true; tutMarkSeen(kind); if(kind==='team' && (finished || (!TOUCH && toMenus===true))) tutMarkSeen('teamDone'); app.classList.remove('tutpad'); $('#mode3Btn').disabled = false;
   if(wasPractice && toMenus){ setControls(false); fx=[]; parts=[]; projs=[]; toSelect(); }
 }
 function tutTick(){
