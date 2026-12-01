@@ -20,7 +20,7 @@ Game: https://claude.ai/artifact/VaSFwBDpQsvGoipojGmAuh (source: critter-clash.h
 |---|---|---|---|---|---|---|---|
 | ×0.8 | ×0.95 | ×1.05 | ×1.1 | ×1.15 | ×1.2 | ×1.2 | ×1.2 |
 
-## Passives (one always-on bonus per monster; more coming)
+## Passives (one always-on bonus per monster)
 | Monster | Passive | Effect |
 |---|---|---|
 | Grimble | NIGHTMARE | Its hits on a sleeping foe do ×1.5 damage (the hit still wakes them). When it triggers, a ghostly face with lime eyes rises over the sleeper, with purple smoke and a dark flash |
@@ -30,7 +30,7 @@ Game: https://claude.ai/artifact/VaSFwBDpQsvGoipojGmAuh (source: critter-clash.h
 | Kragoth | AFTERSHOCK | Standing still (not walking; attacking is fine) for 1 s grows a stone shell. The shell halves the next hit and its knockback (if a beam or flame breaks it, that whole attack is halved). When it shatters: moves ×1.12 and hits ×1.1 until a new shell grows; a new one can't grow for 6 s, then needs 1 s standing still (which ends the buff). Visuals: stone plates at its feet and a pale outline while shelled; shards and a crack when it breaks; a pulsing amber outline and dust while in aftershock |
 | Armaven | SKY HUNTER | A foe that steps on its Stealth Rock is snared: walks ×0.7 for 1 s and is marked for 2 s. Air Cutter blades fired while the mark lasts home in on it (turning up to 3.5 radians/s for their first 0.8 s, so a dash can still lose them). Visuals: SNARED!, a steel ring at the foe's feet, a teal mark over its head, Air Cutter's button glows, and homing blades leave teal trails |
 | Melochamp | RELENTLESS | Every attack that lands adds a stack, up to 5, each worth +4% damage (max +20%). A move counts once per use (all of Thrash's punches = 1 stack); each later hit from it keeps the timer alive. 3 s without landing a hit loses every stack. Visuals: 5 pips over its head (yellow → red as they fill, blinking when about to run out), fighting-spirit flames that grow and get hotter, a rising chime per stack, a burning red outline at 5 |
-| Patlax | — | none yet |
+| Patlax | HANGRY | Damage scales with missing HP: ×0.70 at full HP, ×0.95 at half, up to ×1.20 when nearly fainted (×0.70 + 0.50 × fraction of HP lost). Rest heals it but calms it down. Visuals: red anger marks over its head (1 below 70% HP, 2 below 40%, 3 below 20%, throbbing faster), steam puffs, and a grumble each time it gets angrier |
 
 ## Moves
 | Move | Type | Category | Power/hit | Hits | Total | Wind-up | Cooldown | Active | Range | Speed | Knockback | User speed | Aim |
@@ -62,7 +62,7 @@ Game: https://claude.ai/artifact/VaSFwBDpQsvGoipojGmAuh (source: critter-clash.h
 Rest puts the user to sleep (can't be woken early). While asleep the Rest button becomes Snore with its own cooldown; the other moves are greyed out.
 
 ## Balance check (AI vs AI simulation, both sides on the same AI)
-After the balance pass, every critter wins 41–57% of its battles overall (45–55% with a sharper AI). Re-run it after adding a critter or changing numbers.
+After the balance pass and Patlax's HANGRY, every critter wins 41–59% of its battles overall (43–58% with a sharper AI). Re-run it after adding a critter or changing numbers.
 
 ## Classes
 | Class | HP | Speed | Damage × | Cooldown × | Knockback taken × | Hitbox | In-game label |

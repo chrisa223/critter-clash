@@ -597,6 +597,7 @@ const SPECIES = {
     passive:{key:'wrath', name:"LEVIATHAN'S WRATH", desc:'below half HP it flies into a rage: Dragon Rush recharges faster, Hydro Pump locks on to the foe and no longer slows it down, and its Bite briefly leaves the foe slower and weaker', below:.5, rushCd:.65, lockTurn:3, weak:{dur:1.2, spd:.88, pow:.88}},
     blurb:'Slow, heavy and hard to move. Brutal up close.'},
   patlax:{name:'PATLAX', size:1.2, types:['NORMAL'], role:'bulky', pref:52, moves:['bodySlam','hyperBeam','rest'],
+    passive:{key:'hangry', name:'HANGRY', desc:'the more HP it has lost, the harder it hits: 30% weaker at full HP, even at half, up to 20% stronger when nearly fainted. Resting calms it down', base:.7, bonus:.5},
     blurb:'A huge, sleepy glutton. Naps to heal, then flattens foes.'},
   grimble:{name:'GRIMBLE', size:0.95, types:['GHOST','POISON'], role:'agile', tune:{speed:6}, pref:70, moves:['shadowBall','hypnosis','lick'],
     passive:{key:'nightmare', name:'NIGHTMARE', desc:'its hits on a sleeping foe do x1.5 damage', mult:1.5},
@@ -1752,6 +1753,7 @@ const sfx = {
   crackle:()=>{ noise(.035,.012,4800,1.2); },
   snare:()=>{ tone(1300,520,.14,'square',.03); noise(.1,.05,3400,1.1); tone(2600,2400,.08,'triangle',.02,.06); },
   lockOn:()=>{ tone(1500,1500,.05,'square',.025); tone(2000,2000,.05,'square',.025,.07); },
+  grumble:(n)=>{ tone(110 - n*10, 70, .35, 'sawtooth', .04); noise(.3, .04, 260, .6); },
   combo:(n)=>{ tone(420 + n*130, 620 + n*160, .08, 'square', .03); if(n >= 5) tone(900, 1400, .18, 'triangle', .03, .06); },
   dig:()=>{ noise(.3,.08,500,.6); tone(110,70,.25,'sawtooth',.035); },
   slab:()=>{ noise(.3,.1,700,.6); tone(160,60,.3,'square',.045); },
@@ -2348,6 +2350,7 @@ function hitF(att, tgt, m, kx, ky, o={}){
   if(att.weak && att.weak.t > 0) dmg *= att.weak.pow;
   if(att.after) dmg *= att.sp.passive.pow;
   if(att.combo > 0) dmg *= 1 + att.combo*att.sp.passive.per;
+  dmg *= hangryMult(att);
   if(tgt.shell || (o.tick && tgt.shellAct && tgt.shellAct === att.act)){
     const pa = tgt.sp.passive; dmg *= pa.block; kx *= .5; ky *= .5;
     if(tgt.shell){ tgt.shell = false; tgt.after = true; tgt.shellCd = pa.recharge; tgt.stillT = 0; tgt.shellAct = o.tick ? att.act : null; }
@@ -2767,6 +2770,30 @@ function drawComboPips(f){
   for(let i=0;i<pa.max;i++){ const x = x0 + i*4, on = i < lvl;
     px(x-1, y-1, 4, 4, K); px(x, y, 2, 2, on ? ['#ffe04a','#ffc23d','#ff9b3d','#ff6a3d','#ff3b3b'][lvl-1] : '#5b5466'); if(on) px(x, y, 1, 1, '#ffffff'); }
 }
+/* HANGRY (Patlax): damage scales with missing HP (weaker than average when healthy, much stronger when nearly down).
+   It's worked out from HP, so both screens agree without sending anything extra. */
+function hangryMult(f){ const pa = f.sp.passive; if(!pa || pa.key!=='hangry') return 1; return pa.base + pa.bonus*(1 - clamp(f.hp/f.maxHp, 0, 1)); }
+function hangryLevel(f){ const m = hangryMult(f); return m >= 1.1 ? 3 : m >= 1 ? 2 : m >= .85 ? 1 : 0; }   // marks below 70% / 40% / 20% HP
+function hangryTick(f, dt){
+  const pa = f.sp.passive; if(!pa || pa.key!=='hangry') return;
+  const lvl = f.ko ? 0 : hangryLevel(f);
+  if(lvl > (f._hg||0) && state==='fight'){ sfx.grumble(lvl); for(let n=0;n<4+lvl*2;n++) parts.push({k:'spark', x:f.x+rand(-8,8), y:f.y-30*szOf(f)+rand(-3,3), vx:rand(-30,30), vy:rand(-40,-15), t:0, life:.35, s:2, col:'#ff4a3d', drag:3}); }
+  f._hg = lvl;
+  // steam puffing off its head, more the angrier it is
+  if(lvl > 0 && state==='fight' && Math.random() < dt*lvl*3){ const z = szOf(f); parts.push({k:'spark', x:f.x+rand(-6,6)*z, y:f.y-30*z, vx:rand(-8,8), vy:rand(-26,-14), t:0, life:rand(.4,.6), s:2, col:Math.random()<.7 ? '#f0ecf4' : '#c9c3d6', drag:1}); }
+}
+function drawAnger(f){
+  if(f.ko || !f.sp.passive || f.sp.passive.key!=='hangry') return;
+  const lvl = hangryLevel(f); if(!lvl) return;
+  const z = szOf(f), pulse = Math.floor(time*(2 + lvl*2)) % 2;
+  // comic anger marks (four little red brackets around a point), one per level; they throb faster the angrier it is
+  const cells = [[-2,-3],[2,-3],[-3,-2],[-2,-2],[2,-2],[3,-2],[-3,2],[-2,2],[2,2],[3,2],[-2,3],[2,3]];
+  [[10,-31],[-11,-29],[0,-37]].slice(0, lvl).forEach(([ox,oy]) => { const x = Math.round(f.x + ox*z), y = Math.round(f.y + oy*z);
+    const sp = (c) => c + Math.sign(c)*pulse;
+    for(const [cx,cy] of cells) px(x+sp(cx)-1, y+sp(cy)-1, 3, 3, K);
+    for(const [cx,cy] of cells) px(x+sp(cx), y+sp(cy), 1, 1, '#ff3b3b');
+  });
+}
 function dodgeFx(x, y){
   floats.push({x, y:y-34, t:0, txt:'DODGE!', col:'#ffe04a', size:7});
   for(let n=0;n<8;n++){ const an = rand(0,6.28); parts.push({k:'spark', x:x+rand(-4,4), y:y-12, vx:Math.cos(an)*rand(40,80), vy:Math.sin(an)*rand(40,80), t:0, life:.22, s:1, col:'#ffe04a', drag:5}); }
@@ -2813,7 +2840,7 @@ function update(dt){
       fx.push({k:'ring', x:f.x, y:f.y-12, t:0, d:.35, col:'#ffffff'});
       for(let n=0;n<12;n++){ const an = n/12*6.28; parts.push({k:'spark', x:f.x, y:f.y-12, vx:Math.cos(an)*70, vy:Math.sin(an)*70, t:0, life:.3, s:n%2?1:2, col:n%3 ? '#ffffff' : '#ffe04a', drag:5}); } } }
     if(f.popT > 0) f.popT = Math.max(0, f.popT - dt);
-    rushTick(f, dt); dreadTick(f, dt); wrathTick(f, dt); shellTick(f, dt); hunterTick(f, dt); comboTick(f, dt);
+    rushTick(f, dt); dreadTick(f, dt); wrathTick(f, dt); shellTick(f, dt); hunterTick(f, dt); comboTick(f, dt); hangryTick(f, dt);
     if(f.dropT > 0){ f.dropT -= dt; if(f.dropT <= 0){ f.dropT = 0; for(let n=0;n<8;n++) dust(f.x, f.y); shake = Math.max(shake, 2); } }
     f.dispHp += (f.hp-f.dispHp)*Math.min(1,dt*5);
     if(state==='fight') for(let i=0;i<3;i++) f.cd[i] = Math.max(0,f.cd[i]-dt);
@@ -3368,7 +3395,7 @@ function render(){
   for(const f of [P,E]) if(f) drawDread(f);
   const fs = [P,E].filter(Boolean).sort((a,b)=>a.y-b.y);
   for(const f of fs){ drawFighter(f); drawShellPlates(f); }
-  for(const f of fs){ drawHuntMarks(f); drawComboPips(f);
+  for(const f of fs){ drawHuntMarks(f); drawComboPips(f); drawAnger(f);
     const a = f.act; if(a && a.m.proj==='slab' && a.phase==='wind' && !f.ko){ const k = Math.min(1, a.t/a.m.wind); drawSlab(f.x, f.y - 30*szOf(f) - 5 - k*4, 0); } }
   for(const f of fs){ const a = f.act, t = opp(f);
     if(!a || a.m.kind!=='beam' || !isWrath(f) || !t || t.ko) continue;
