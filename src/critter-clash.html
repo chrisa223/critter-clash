@@ -564,21 +564,21 @@ const ROLES = {
   bulky:   {label:'BULKY',    hp:140, speed:52, pow:1.1, cd:1.15, weight:.55, r:11},
 };
 const SPECIES = {
-  voltix:{name:'VOLTIX', types:['ELECTRIC'], role:'agile', tune:{speed:6}, pref:78, moves:['tackle','thunderbolt','ironTail'],
+  voltix:{name:'VOLTIX', size:0.8, types:['ELECTRIC'], role:'agile', tune:{speed:6}, pref:78, moves:['tackle','thunderbolt','ironTail'],
     passive:{key:'lstep', name:'LIGHTNING STEP', desc:'after running for 1 second without stopping or attacking, it moves 20% faster and has a 25% chance to dodge attacks', after:1, speed:1.2, dodge:.25},
     blurb:'Fast and fragile. Zaps from range, then darts away.'},
-  pyrrak:{name:'PYRRAK', types:['FIRE','FLYING'], role:'balanced', pref:58, moves:['flamethrower','dragonClaw','wingAttack'],
+  pyrrak:{name:'PYRRAK', size:1.1, types:['FIRE','FLYING'], role:'balanced', pref:58, moves:['flamethrower','dragonClaw','wingAttack'],
     blurb:'Well-rounded. Burns anything that gets close.'},
-  tydrak:{name:'TYDRAK', types:['WATER','FLYING'], role:'bulky', pref:62, moves:['bite','hydroPump','dragonRush'],
+  tydrak:{name:'TYDRAK', size:1.2, types:['WATER','FLYING'], role:'bulky', pref:62, moves:['bite','hydroPump','dragonRush'],
     blurb:'Slow, heavy and hard to move. Brutal up close.'},
-  patlax:{name:'PATLAX', types:['NORMAL'], role:'bulky', pref:52, moves:['bodySlam','hyperBeam','rest'],
+  patlax:{name:'PATLAX', size:1.2, types:['NORMAL'], role:'bulky', pref:52, moves:['bodySlam','hyperBeam','rest'],
     blurb:'A huge, sleepy glutton. Naps to heal, then flattens foes.'},
-  grimble:{name:'GRIMBLE', types:['GHOST','POISON'], role:'agile', tune:{speed:6}, pref:70, moves:['shadowBall','hypnosis','lick'],
+  grimble:{name:'GRIMBLE', size:0.95, types:['GHOST','POISON'], role:'agile', tune:{speed:6}, pref:70, moves:['shadowBall','hypnosis','lick'],
     passive:{key:'nightmare', name:'NIGHTMARE', desc:'its hits on a sleeping foe do x1.5 damage', mult:1.5},
     blurb:'A grinning shadow prankster. Lulls foes to sleep, then strikes.'},
-  armaven:{name:'ARMAVEN', types:['STEEL','FLYING'], role:'balanced', pref:64, moves:['steelWing','airCutter','spikes'],
+  armaven:{name:'ARMAVEN', size:1.05, types:['STEEL','FLYING'], role:'balanced', pref:64, moves:['steelWing','airCutter','spikes'],
     blurb:'An armored raven. Lays spikes, then cuts foes up from the air.'},
-  kragoth:{name:'KRAGOTH', types:['ROCK','DARK'], role:'bulky', pref:50, moves:['earthquake','rockSlide','bite'],
+  kragoth:{name:'KRAGOTH', size:1.2, types:['ROCK','DARK'], role:'bulky', pref:50, moves:['earthquake','rockSlide','bite'],
     blurb:'A walking mountain. One stomp cracks the whole arena.'},
 };
 for(const k in SPECIES){ const sp = SPECIES[k], ro = ROLES[sp.role], tn = sp.tune || {}; sp.hp = ro.hp + (tn.hp||0); sp.speed = ro.speed + (tn.speed||0); }
@@ -1926,6 +1926,7 @@ function makeFighter(key, isPlayer){
     ai:{t:0, mode:'strafe', dir:1, atk:1.1, dodge:0, dx:0, dy:0, melee:false}};
 }
 const opp = f => f === P ? E : P;
+const szOf = f => (f && f.sp && f.sp.size) || 1;   // how big it's drawn in battle (looks only)
 const prefix = f => f.isPlayer ? '' : 'Foe ';
 function clampF(f){ f.x = clamp(f.x, A.x+11, A.x+A.w-11); f.y = clamp(f.y, A.y+30, A.y+A.h-4); }
 function aim(f){
@@ -1999,12 +2000,12 @@ function statusTick(f, dt){
     return;
   }
   if(!isAsleep(f)) return;
-  f.zT -= dt; if(f.zT <= 0){ f.zT = .45; parts.push({k:'z', x:f.x+4+rand(-1,1), y:f.y-32, vx:rand(6,12), vy:-16, t:0, life:1.5}); }
+  f.zT -= dt; if(f.zT <= 0){ f.zT = .45; parts.push({k:'z', x:f.x+4*szOf(f)+rand(-1,1), y:f.y-32*szOf(f), vx:rand(6,12), vy:-16, t:0, life:1.5}); }
   if(net.flip || state!=='fight') return;
   const st = f.status; st.t += dt;
   if(st.heal){
     const amt = Math.min(st.heal*dt/st.dur, f.maxHp - f.hp); f.hp += amt; f.healAcc += amt;
-    if(f.healAcc >= 12 || (f.healAcc > .5 && st.t + dt >= st.dur)){ floats.push({x:f.x+rand(-4,4), y:f.y-34, t:0, txt:'+'+Math.round(f.healAcc), col:'#7be07b', size:7}); netEvent({k:'hl', x:r1(f.x), y:r1(f.y-12), v:Math.round(f.healAcc)}); f.healAcc = 0; }
+    if(f.healAcc >= 12 || (f.healAcc > .5 && st.t + dt >= st.dur)){ floats.push({x:f.x+rand(-4,4), y:f.y-4-30*szOf(f), t:0, txt:'+'+Math.round(f.healAcc), col:'#7be07b', size:7}); netEvent({k:'hl', x:r1(f.x), y:r1(f.y-12), v:Math.round(f.healAcc)}); f.healAcc = 0; }
   }
   if(st.t >= st.dur){ if(st.wake) f.sleepCool = SLEEP_COOL; f.status = null; sayF('% woke up!', f); }
 }
@@ -2084,7 +2085,7 @@ function updateAct(f, dt){
       f.x=bx; f.y=by; a.trav+=step; clampF(f);
       const blocked = Math.abs(bx-f.x)>.01 || Math.abs(by-f.y)>.01;
       f.ghostT -= dt;
-      if(f.ghostT<=0){ f.ghostT=.03; fx.push({k:'ghost',s:sprOf(f),face:flipOf(f),x:f.x,y:f.y,t:0,d:.18,white:m.kind==='dash'}); }
+      if(f.ghostT<=0){ f.ghostT=.03; fx.push({k:'ghost',s:sprOf(f),face:flipOf(f),z:szOf(f),x:f.x,y:f.y,t:0,d:.18,white:m.kind==='dash'}); }
       if(m.kind==='dash' && Math.random()<.5) dust(f.x,f.y);
       if(m.rush && Math.random()<.8) parts.push({k:'spark',x:f.x+rand(-8,8),y:f.y-12+rand(-9,9),vx:-a.dir.x*40,vy:-a.dir.y*40,t:0,life:.25,s:2,col:Math.random()<.5?'#9a80ff':'#5ac8ff'});
       if(m.kind==='claw' && Math.random()<.6) parts.push({k:'spark',x:f.x+rand(-6,6),y:f.y-12+rand(-8,8),vx:0,vy:-10,t:0,life:.2,s:1,col:m.tint ? (Math.random()<.5 ? m.tint.spark : m.tint.spark2) : '#8a6bff'});
@@ -2184,7 +2185,7 @@ function hitF(att, tgt, m, kx, ky, o={}){
   tgt.kx += kx*roleOf(tgt).weight; tgt.ky += ky*roleOf(tgt).weight;
   if(isAsleep(tgt) && tgt.status.wake && !o.tick){ tgt.status = null; tgt.sleepCool = SLEEP_COOL; sayF('% woke up!', tgt); }
   const ftxt = String(dmg)+(eff>1?'!':''), fcol = crit ? '#ffd23f' : eff>1 ? '#ff9b3d' : eff<1 ? '#c9c3d6' : '#ffffff', fsize = eff>=4 ? 10 : eff>1 ? 9 : eff<1 ? 6 : 7;
-  floats.push({x:tgt.x+rand(-5,5), y:tgt.y-34, t:0, txt:ftxt, col:fcol, size:fsize});
+  floats.push({x:tgt.x+rand(-5,5), y:tgt.y-4-30*szOf(tgt), t:0, txt:ftxt, col:fcol, size:fsize});
   shake = Math.max(shake, o.tick ? 1 : eff>1 ? 4.5 : 3);
   const col = TYPES[m.type].fx;
   netEvent({k:'h', x:r1(tgt.x), y:r1(tgt.y-12), c:col, tk:o.tick?1:0, txt:ftxt, fc:fcol, fs:fsize});
@@ -2228,7 +2229,7 @@ function throwBall(f, mine){
 function switchIn(side, idx, forced){
   const T = team[side], old = T.list[T.i], nf = T.list[idx];
   if(!nf || idx===T.i || nf.ko) return false;
-  if(!forced){ fx.push({k:'recall', x:old.x, y:old.y, s:sprOf(old), face:flipOf(old), t:0, d:.3}); sayF('% comes back!', old); sfx.swapOut(); }
+  if(!forced){ fx.push({k:'recall', x:old.x, y:old.y, s:sprOf(old), face:flipOf(old), z:szOf(old), t:0, d:.3}); sayF('% comes back!', old); sfx.swapOut(); }
   old.status = null; old.act = null; old.kx = old.ky = 0; old.flash = 0;
   placeIn(old, nf); nf.cd = [0,0,0]; nf.cd2 = [0,0,0]; nf.status = null; nf.inv = ENTER_T + .5; throwBall(nf, side==='P');
   for(const arr of [projs, traps, parts]) for(const q of arr) if(q.o === old) q.o = nf;   // its shots keep belonging to its side
@@ -2419,7 +2420,7 @@ function rushTick(f, dt){
   if(!f.rush) return;
   // afterimages trailing behind, and sparks flying off
   f.trailT = (f.trailT||0) - dt;
-  if(f.trailT <= 0){ f.trailT = .085; f.trailN = (f.trailN||0) + 1; fx.push({k:'trail', x:f.x, y:f.y, s:sprOf(f), face:flipOf(f), w:f.trailN%2, t:0, d:.3}); }
+  if(f.trailT <= 0){ f.trailT = .085; f.trailN = (f.trailN||0) + 1; fx.push({k:'trail', x:f.x, y:f.y, s:sprOf(f), face:flipOf(f), z:szOf(f), w:f.trailN%2, t:0, d:.3}); }
   if(Math.random() < dt*40){ const an = rand(0,6.28); parts.push({k:'spark', x:f.x+rand(-6,6), y:f.y-rand(6,22), vx:Math.cos(an)*rand(30,70) - (f.vx||0)*.4, vy:Math.sin(an)*rand(30,70) - (f.vy||0)*.4, t:0, life:rand(.15,.28), s:Math.random()<.3?2:1, col:Math.random()<.6?'#ffe04a':'#ffffff', drag:4}); }
   if(Math.random() < dt*3) sfx.crackle();
 }
@@ -2684,7 +2685,8 @@ function drawFighter(f){
   if(f.enterT > 0) return;
   const spr = sprOf(f);
   ctx.fillStyle = 'rgba(16,40,14,.38)';
-  ctx.fillRect(Math.round(f.x-8),Math.round(f.y-2),16,1); ctx.fillRect(Math.round(f.x-10),Math.round(f.y-1),20,2); ctx.fillRect(Math.round(f.x-8),Math.round(f.y+1),16,1);
+  const z = szOf(f), sw = Math.round(8*z), sw2 = Math.round(10*z);
+  ctx.fillRect(Math.round(f.x-sw),Math.round(f.y-2),sw*2,1); ctx.fillRect(Math.round(f.x-sw2),Math.round(f.y-1),sw2*2,2); ctx.fillRect(Math.round(f.x-sw),Math.round(f.y+1),sw*2,1);
   let bob = 0, sx = 1, sy = 1, jx = 0;
   if(!f.ko){ bob = f.moving ? -Math.round(Math.abs(Math.sin(f.walk))*2) : Math.round(Math.sin(time*3.2+(f.isPlayer?0:1.7))*.6); }
   const a = f.act;
@@ -2699,9 +2701,9 @@ function drawFighter(f){
   if(!blink && isSeized(f) && !f.ko && Math.floor(time*(REDUCED ? 4 : 14))%2===0) img = spr.yel;
   if(f.popT > 0){ img = f.popT > .08 ? spr.white : img; const g = 1 - f.popT/.22*.7; sx *= g; sy *= g; }
   ctx.save();
-  if(f.ko){ ctx.beginPath(); ctx.rect(f.x-22, f.y-40, 44, 42); ctx.clip(); ctx.globalAlpha = Math.max(0,1-f.koT*.7); }
+  if(f.ko){ ctx.beginPath(); ctx.rect(f.x-22*z, f.y-40*z, 44*z, 40*z+2); ctx.clip(); ctx.globalAlpha = Math.max(0,1-f.koT*.7); }
   ctx.translate(Math.round(f.x+jx), Math.round(f.y+bob+(f.ko?Math.min(34,f.koT*40):0) - (f.dropT||0)*100));
-  ctx.scale(sx*flipOf(f), sy);
+  ctx.scale(sx*flipOf(f)*z, sy*z);
   ctx.drawImage(img, -16, -30);
   ctx.restore();
 }
@@ -2822,8 +2824,8 @@ function drawFx(e, layer){
       }
       ctx.restore(); return;
     }
-    if(e.k==='trail'){ ctx.save(); ctx.globalAlpha = .75*(1-p); ctx.translate(Math.round(e.x), Math.round(e.y)); ctx.scale(e.face,1); ctx.drawImage(e.w ? e.s.white : e.s.yel, -16, -30); ctx.restore(); return; }
-    if(e.k==='ghost'){ ctx.save(); ctx.globalAlpha = .45*(1-p); ctx.translate(Math.round(e.x), Math.round(e.y)); ctx.scale(e.face,1); ctx.drawImage(e.white ? e.s.white : e.s.img, -16, -30); ctx.restore(); }
+    if(e.k==='trail'){ ctx.save(); ctx.globalAlpha = .75*(1-p); ctx.translate(Math.round(e.x), Math.round(e.y)); ctx.scale(e.face*(e.z||1), e.z||1); ctx.drawImage(e.w ? e.s.white : e.s.yel, -16, -30); ctx.restore(); return; }
+    if(e.k==='ghost'){ ctx.save(); ctx.globalAlpha = .45*(1-p); ctx.translate(Math.round(e.x), Math.round(e.y)); ctx.scale(e.face*(e.z||1), e.z||1); ctx.drawImage(e.white ? e.s.white : e.s.img, -16, -30); ctx.restore(); }
     return;
   }
   switch(e.k){
@@ -2864,7 +2866,7 @@ function drawFx(e, layer){
       ctx.globalAlpha = 1; break; }
     case 'recall': {
       const k = Math.min(1, e.t/e.d); ctx.save(); ctx.globalAlpha = 1-k; ctx.translate(Math.round(e.x), Math.round(e.y - k*10));
-      ctx.scale(e.face*(1-k*.85), 1-k*.85); ctx.drawImage(e.s.white, -16, -30); ctx.restore(); break; }
+      ctx.scale(e.face*(1-k*.85)*(e.z||1), (1-k*.85)*(e.z||1)); ctx.drawImage(e.s.white, -16, -30); ctx.restore(); break; }
     case 'tongue': {
       const T = e.t, ext = T < .08 ? T/.08 : T < .17 ? 1 : Math.max(0, 1 - (T-.17)/.11);
       if(ext <= 0) break;
@@ -3963,7 +3965,7 @@ function guestActFx(f, dt){
   const k = a.m.kind;
   if(k==='dash' || k==='claw'){
     f.ghostT -= dt;
-    if(f.ghostT <= 0){ f.ghostT = .03; fx.push({k:'ghost', s:sprOf(f), face:flipOf(f), x:f.x, y:f.y, t:0, d:.18, white:k==='dash'}); }
+    if(f.ghostT <= 0){ f.ghostT = .03; fx.push({k:'ghost', s:sprOf(f), face:flipOf(f), z:szOf(f), x:f.x, y:f.y, t:0, d:.18, white:k==='dash'}); }
     if(k==='dash' && Math.random()<.5) dust(f.x,f.y);
     if(a.m.rush && Math.random()<.8) parts.push({k:'spark',x:f.x+rand(-8,8),y:f.y-12+rand(-9,9),vx:-a.dir.x*40,vy:-a.dir.y*40,t:0,life:.25,s:2,col:Math.random()<.5?'#9a80ff':'#5ac8ff'});
   } else if(k==='beam' && a.t < a.m.dur){
@@ -3983,7 +3985,7 @@ function guestTeamSync(g){
     T.swCd = d[1];
     if(d[0] !== T.i && T.list[d[0]]){
       const old = T.list[T.i], nf = T.list[d[0]];
-      if(!old.ko){ fx.push({k:'recall', x:old.x, y:old.y, s:sprOf(old), face:flipOf(old), t:0, d:.3}); sfx.swapOut(); }
+      if(!old.ko){ fx.push({k:'recall', x:old.x, y:old.y, s:sprOf(old), face:flipOf(old), z:szOf(old), t:0, d:.3}); sfx.swapOut(); }
       placeIn(old, nf); T.i = d[0]; if(side==='P') P = nf; else E = nf;
       throwBall(nf, side==='P'); buildMoveButtons();
     }

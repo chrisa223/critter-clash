@@ -14,6 +14,11 @@ Game: https://claude.ai/artifact/VaSFwBDpQsvGoipojGmAuh (source: critter-clash.h
 | Armaven | Average | Steel | Flying | Steel Wing | Air Cutter | Spikes | 115 | 66 | Fire, Electric ×1.3 | Grass, Bug ×0.67; Normal, Flying, Psychic, Dragon, Steel, Fairy ×0.77 | Poison, Ground | 64 | Armored blue-steel raven, blade-feather wings, three-blade crest, gold hooked beak, amber eyes |
 | Kragoth | Tank | Rock | Dark | Earthquake | Rock Slide | Bite | 140 | 52 | Fighting ×1.5; Water, Grass, Ground, Bug, Steel, Fairy ×1.3 | Normal, Fire, Poison, Flying, Ghost, Dark ×0.77 | Psychic | 50 | Charcoal basalt kaiju, sand belly plates, amber crystal spikes, amber eyes, fanged cream jaw, stone-club tail |
 
+## Battle size (how big each critter is drawn in battle; looks only, hitboxes come from the class)
+| Voltix | Grimble | Armaven | Pyrrak | Tydrak | Patlax | Kragoth |
+|---|---|---|---|---|---|---|
+| ×0.8 | ×0.95 | ×1.05 | ×1.1 | ×1.2 | ×1.2 | ×1.2 |
+
 ## Passives (one always-on bonus per monster; more coming)
 | Monster | Passive | Effect |
 |---|---|---|
