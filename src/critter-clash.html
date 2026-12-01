@@ -2679,7 +2679,7 @@ function shellTick(f, dt){
     if(!f.shell && f.shellCd <= 0 && state==='fight'){ f.stillT = still ? (f.stillT||0) + dt : 0; if(f.stillT >= pa.still){ f.shell = true; f.after = false; f.stillT = 0; } }
   }
   if(f.shell && !f._sh){   // shell grows: plates rise with a rumble
-    f.shellGrowT = .25; sfx.rumble(); fx.push({k:'ring', x:f.x, y:f.y-2, t:0, d:.35, col:'#9a9384'});
+    f.shellGrowT = .4; sfx.rumble(); fx.push({k:'ring', x:f.x, y:f.y-2, t:0, d:.35, col:'#9a9384'});
     for(let n=0;n<10;n++){ const an = n/10*6.28; dust(f.x + Math.cos(an)*12, f.y + Math.sin(an)*6); }
   }
   if(!f.shell && f._sh && !f.ko){   // shatter
@@ -2689,12 +2689,6 @@ function shellTick(f, dt){
   f._sh = !!f.shell;
   if(f.shellGrowT > 0) f.shellGrowT = Math.max(0, f.shellGrowT - dt);
   if(f.after && f.moving && state==='fight' && Math.random() < dt*10) dust(f.x, f.y);
-}
-function drawShellPlates(f){
-  if(!f.shell || f.ko) return;
-  const z = szOf(f), g = 1 - (f.shellGrowT||0)/.25;
-  [[-12,5],[-6,8],[0,9],[6,8],[12,5]].forEach(([ox,h]) => { const x = Math.round(f.x + ox*z), hh = Math.max(1, Math.round(h*z*g)), y = Math.round(f.y + 2 - hh);
-    px(x-3, y-1, 6, hh+1, K); px(x-2, y, 4, hh, '#8d8577'); px(x-2, y, 4, 1, '#b8afa0'); px(x+1, y+1, 1, Math.max(0, hh-1), '#5e574c'); });
 }
 // NIGHTMARE (Grimble): a ghostly face over the sleeper, purple smoke and a dark flash when the bonus lands
 function nightmareFx(x, y){
@@ -3101,11 +3095,40 @@ function drawFighter(f){
   ctx.translate(Math.round(f.x+jx), Math.round(f.y+bob+(f.ko?Math.min(34,f.koT*40):0) - (f.dropT||0)*100));
   ctx.scale(sx*flipOf(f)*z, sy*z);
   if((f.combo||0) >= ((f.sp.passive||{}).max||99) && !f.ko){ ctx.globalAlpha = .55 + .35*Math.sin(time*14); for(const [ox,oy] of [[-1,0],[1,0],[0,-1],[0,1]]) ctx.drawImage(spr.red, -16+ox, -30+oy); ctx.globalAlpha = 1; }
-  if(f.shell && !f.ko){ ctx.globalAlpha = .6; for(const [ox,oy] of [[-1,0],[1,0],[0,-1],[0,1]]) ctx.drawImage(spr.white, -16+ox, -30+oy); ctx.globalAlpha = 1; }
+  if(f.shell && !f.ko){ const rim = armorOf(spr).rim; for(const [ox,oy] of [[-1,0],[1,0],[0,-1],[0,1]]) ctx.drawImage(rim, -16+ox, -30+oy); }
   else if(f.after && !f.ko){ ctx.globalAlpha = .45 + .3*Math.sin(time*10); for(const [ox,oy] of [[-1,0],[1,0],[0,-1],[0,1]]) ctx.drawImage(spr.yel, -16+ox, -30+oy); ctx.globalAlpha = 1; }
   if(f.wrathOn && !f.ko){ ctx.globalAlpha = .6 + .35*Math.sin(time*9); for(const [ox,oy] of [[-1,0],[1,0],[0,-1],[0,1]]) ctx.drawImage(spr.red, -16+ox, -30+oy); ctx.globalAlpha = 1; }   // raging: pulsing red outline
   ctx.drawImage(img, -16, -30);
+  if(f.shell && !f.ko){
+    const ar = armorOf(spr), grow = 1 - (f.shellGrowT||0)/.4, h = Math.max(1, Math.round(32*grow)), y0 = 32 - h;
+    ctx.drawImage(ar.plate, 0, y0, 32, h, -16, -30+y0, 32, h);
+    const gx = ((time*0.6) % 2.4) * 32 - 20;   // a glint that passes over every couple of seconds
+    if(gx > -8 && gx < 40 && grow >= 1){ ctx.save(); ctx.beginPath(); ctx.rect(-16 + gx, -30, 3, 32); ctx.clip(); ctx.globalAlpha = .55; ctx.drawImage(ar.shine, -16, -30); ctx.restore(); }
+  }
   ctx.restore();
+}
+/* AFTERSHOCK armor: rugged cobbled stone plates over the critter's exact shape (made once per sprite frame).
+   Its crystals and eyes poke through, so it still reads as itself inside the armor. */
+function armorOf(spr){
+  if(spr.armor) return spr.armor;
+  const mk = () => { const c = document.createElement('canvas'); c.width = 32; c.height = 32; return c; };
+  const src = spr.img.getContext('2d').getImageData(0, 0, 32, 32).data;
+  // stone cells: each pixel belongs to the nearest of a fixed set of points (same pattern on every frame)
+  const rnd = mulberry(7331), pts = []; for(let i=0;i<22;i++) pts.push([rnd()*32, rnd()*32, rnd()]);
+  const cell = (x, y) => { let b = 0, bd = 1e9; for(let i=0;i<pts.length;i++){ const dx = x+.5-pts[i][0], dy = (y+.5-pts[i][1])*1.3, d = dx*dx+dy*dy; if(d < bd){ bd = d; b = i; } } return b; };
+  const shades = ['#6f685d','#7d766a','#8d8577','#958c7d'];
+  const keep = c => { const [r,g,b] = c; return (r > 150 && g > 90 && b < 110 && r - b > 90) || (r > 230 && g > 200 && b < 140); };   // amber crystals, gold eyes
+  const plate = mk(), g = plate.getContext('2d');
+  for(let y=0;y<32;y++) for(let x=0;x<32;x++){
+    const k = (y*32 + x)*4; if(src[k+3] < 10) continue;
+    const c = [src[k], src[k+1], src[k+2]]; if(keep(c)) continue;
+    const id = cell(x, y), edge = (x < 31 && cell(x+1, y) !== id) || (y < 31 && cell(x, y+1) !== id), top = y > 0 && cell(x, y-1) !== id;
+    const dark = c[0] + c[1] + c[2] < 90;   // the sprite's own outline stays as the armor's rim
+    g.fillStyle = dark ? '#2b2822' : edge ? '#4d4840' : top ? '#b8afa0' : shades[Math.floor(pts[id][2]*shades.length)];
+    g.fillRect(x, y, 1, 1);
+  }
+  const shine = mk(), sg = shine.getContext('2d'); sg.drawImage(plate, 0, 0); sg.globalCompositeOperation = 'source-in'; sg.fillStyle = '#ffffff'; sg.fillRect(0, 0, 32, 32);
+  return spr.armor = {plate, rim: tint(spr.img, '#3a362f', 1), shine};
 }
 // Hydro Pump beam: from the mouth along the aim, stopping where it meets the target.
 function beamGeom(f, a){
@@ -3406,7 +3429,7 @@ function render(){
   for(const e of fx) drawFx(e,'under');
   for(const f of [P,E]) if(f) drawDread(f);
   const fs = [P,E].filter(Boolean).sort((a,b)=>a.y-b.y);
-  for(const f of fs){ drawFighter(f); drawShellPlates(f); }
+  for(const f of fs) drawFighter(f);
   for(const f of fs){ drawHuntMarks(f); drawComboPips(f); drawAnger(f);
     const a = f.act; if(a && a.m.proj==='slab' && a.phase==='wind' && !f.ko){ const k = Math.min(1, a.t/a.m.wind); drawSlab(f.x, f.y - 30*szOf(f) - 5 - k*4, 0); } }
   for(const f of fs){ const a = f.act, t = opp(f);
