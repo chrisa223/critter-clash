@@ -6,11 +6,11 @@ Game: https://claude.ai/artifact/VaSFwBDpQsvGoipojGmAuh (source: critter-clash.h
 ## Monsters
 | Name | Class | Type 1 | Type 2 | Move 1 | Move 2 | Move 3 | HP | Speed | Weak to | Resists | Nearly immune (×0.5) | Keeps distance | Look |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Voltix | Nimble | Electric | — | Tackle | Thunderbolt | Iron Tail | 90 | 88 (class 82 +6) | Ground ×1.3 | Electric, Flying, Steel ×0.77 | — | 78 | Small yellow critter, blue-tipped ears, blue spark cheeks, fluffy blue-tipped tail |
+| Voltix | Nimble | Electric | — | Tackle | Thunderbolt | Iron Tail | 100 | 88 (class 82 +6) | Ground ×1.3 | Electric, Flying, Steel ×0.77 | — | 78 | Small yellow critter, blue-tipped ears, blue spark cheeks, fluffy blue-tipped tail |
 | Pyrrak | Average | Fire | Flying | Flamethrower | Dragon Claw | Wing Attack | 115 | 66 | Rock ×1.5; Water, Electric ×1.3 | Grass, Bug ×0.67; Fire, Steel, Fairy, Fighting ×0.77 | Ground | 58 | Crimson dragon, purple bat wings, ivory horns, flame tail |
 | Tydrak | Tank | Water | Flying | Bite | Hydro Pump | Dragon Rush | 140 | 52 | Electric ×1.5; Rock ×1.3 | Fire, Water, Steel, Fighting, Bug ×0.77 | Ground | 62 | Teal sea serpent, coral fins, crest sail, gold eyes |
 | Patlax | Tank | Normal | — | Body Slam | Hyper Beam | Rest | 140 | 52 | Fighting ×1.3 | — | Ghost | 52 | Big round plum-purple glutton, floppy ears, leaf sprout, stitched cream belly, huge feet |
-| Grimble | Nimble | Ghost | Poison | Shadow Ball | Hypnosis | Lick | 90 | 88 (class 82 +6) | Ground, Psychic, Ghost, Dark ×1.3 | Poison, Bug ×0.67; Grass, Fairy ×0.77 | Normal, Fighting | 70 | Floating indigo shadow imp, flame-tipped horns, lime eyes, toothy grin, white claws, wispy tail |
+| Grimble | Nimble | Ghost | Poison | Shadow Ball | Hypnosis | Lick | 100 | 88 (class 82 +6) | Ground, Psychic, Ghost, Dark ×1.3 | Poison, Bug ×0.67; Grass, Fairy ×0.77 | Normal, Fighting | 70 | Floating indigo shadow imp, flame-tipped horns, lime eyes, toothy grin, white claws, wispy tail |
 | Armaven | Average | Steel | Flying | Steel Wing | Air Cutter | Stealth Rock | 115 | 66 | Fire, Electric ×1.3 | Grass, Bug ×0.67; Normal, Flying, Psychic, Dragon, Steel, Fairy ×0.77 | Poison, Ground | 64 | Armored blue-steel raven, blade-feather wings, three-blade crest, gold hooked beak, amber eyes |
 | Kragoth | Tank | Rock | Dark | Earthquake | Rock Slide | Bite | 140 | 52 | Fighting ×1.5; Water, Grass, Ground, Bug, Steel, Fairy ×1.3 | Normal, Fire, Poison, Flying, Ghost, Dark ×0.77 | Psychic | 50 | Charcoal basalt kaiju, sand belly plates, amber crystal spikes, amber eyes, fanged cream jaw, stone-club tail |
 | Melochamp | Average | Fighting | — | Mach Punch | Thrash | Rock Blast | 125 (class 115 +10) | 70 (class 66 +4) | Flying, Psychic, Fairy ×1.3 | Bug, Rock, Dark ×0.77 | — | 30 | Original four-armed brawler: clay-red skin, cream headband with trailing tails, black topknot, wrapped fists, black trunks with a gold champion's belt |
@@ -28,43 +28,46 @@ Game: https://claude.ai/artifact/VaSFwBDpQsvGoipojGmAuh (source: critter-clash.h
 | Pyrrak | DRAGON'S DREAD | Foes inside an oval around it (46 px across the ground) move ×0.8 speed (walking only; dashes and lunges are full speed). Off while Pyrrak sleeps or is still in its ball. A faint dotted ring shows the zone; it turns bold and spins, the foe gives off heat wisps, and Pyrrak growls when a foe is caught |
 | Tydrak | LEVIATHAN'S WRATH | Below half HP it flies into a rage: Dragon Rush cooldown ×0.65 (and any wait already running shrinks the same way), Hydro Pump no longer slows it while firing and locks on (the beam turns toward the foe at up to 3 radians/s, enough to follow walking or running, not a dash or lunge; a red reticle marks the target), and each Bite weakens the foe for 1.2 s (walks ×0.88, its hits do ×0.88). To pay for it, Dragon Rush's base cooldown is 5.5 s (was 5). Shown by a pulsing red outline and steam; a weakened foe has a blue down-arrow and blue drips |
 | Kragoth | AFTERSHOCK | Standing still (not walking; attacking is fine) for 1 s grows a stone shell. The shell halves the next hit and its knockback (if a beam or flame breaks it, that whole attack is halved). When it shatters: moves ×1.12 and hits ×1.1 until a new shell grows; a new one can't grow for 6 s, then needs 1 s standing still (which ends the buff). Visuals: stone plates at its feet and a pale outline while shelled; shards and a crack when it breaks; a pulsing amber outline and dust while in aftershock |
-| Armaven | SKY HUNTER | A foe that steps on its Stealth Rock is snared: walks ×0.7 for 1 s and is marked for 2 s. Air Cutter blades fired while the mark lasts home in on it (turning up to 4.5 radians/s for their first 0.8 s, so a dash can still lose them). Visuals: SNARED!, a steel ring at the foe's feet, a teal mark over its head, Air Cutter's button glows, and homing blades leave teal trails |
-| Melochamp | RELENTLESS | Every attack that lands adds a stack, up to 5, each worth +5% damage (max +25%). A move counts once per use (all of Thrash's punches = 1 stack); each later hit from it keeps the timer alive. 3 s without landing a hit loses every stack. Visuals: 5 pips over its head (yellow → red as they fill, blinking when about to run out), fighting-spirit flames that grow and get hotter, a rising chime per stack, a burning red outline at 5 |
+| Armaven | SKY HUNTER | A foe that steps on its Stealth Rock is snared: walks ×0.7 for 1 s and is marked for 2 s. Air Cutter blades fired while the mark lasts home in on it (turning up to 3.5 radians/s for their first 0.8 s, so a dash can still lose them). Visuals: SNARED!, a steel ring at the foe's feet, a teal mark over its head, Air Cutter's button glows, and homing blades leave teal trails |
+| Melochamp | RELENTLESS | Every attack that lands adds a stack, up to 5, each worth +4% damage (max +20%). A move counts once per use (all of Thrash's punches = 1 stack); each later hit from it keeps the timer alive. 3 s without landing a hit loses every stack. Visuals: 5 pips over its head (yellow → red as they fill, blinking when about to run out), fighting-spirit flames that grow and get hotter, a rising chime per stack, a burning red outline at 5 |
 | Patlax | — | none yet |
 
 ## Moves
 | Move | Type | Category | Power/hit | Hits | Total | Wind-up | Cooldown | Active | Range | Speed | Knockback | User speed | Aim |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Tackle | Normal | Dash | 9 | 1 | 9 | 0.07 | 1.4 | — | dash 64 | 290 | normal | locked | once at start |
-| Thunderbolt | Electric | Projectile | 17 | 1 | 17 | 0.30 | 3.2 | — | to wall | 185 | normal | 40% charging | once at start |
+| Tackle | Normal | Dash | 11 | 1 | 11 | 0.07 | 1.4 | — | dash 64 | 290 | normal | locked | once at start |
+| Thunderbolt | Electric | Projectile | 18 | 1 | 18 | 0.30 | 3.0 | — | to wall | 185 | normal | 40% charging | once at start |
 | Iron Tail | Steel | Melee | 21 | 1 | 21 | 0.16 | 4.5 | 0.20 | reach 30 | — | strong | 50% | once at start |
 | Flamethrower | Fire | Stream | 3 | ~7 | ~21 | 0.14 | 4.2 | 0.95 | ~85 | ~170 | light/tick | 35% | slowly follows |
 | Dragon Claw | Dragon | Dash | 15 | 1 | 15 | 0.10 | 2.4 | — | dash 44 | 250 | normal | locked | once at start |
 | Wing Attack | Flying | Projectile | 7 | 2 | 14 | 0.15 | 2.0 | — | to wall | 165 | light | 40% flapping | once at start |
 | Bite | Dark | Melee | 10 | 1 | 10 | 0.12 | 1.5 | 0.20 | reach 30 | — | light | 50% | once at start |
-| Hydro Pump | Water | Beam | 3.5 | 8 | 28 | 0.42 | 5.5 | 1.10 | 75 (~¼ arena) | instant | tiny/tick | 8% (30% wind-up) | locked when fired |
-| Dragon Rush | Dragon | Dash | 23 | 1 | 23 | 0.28 | 5.5 | — | dash 96 | 310 | heavy | locked | once at start |
+| Hydro Pump | Water | Beam | 3.0 | 8 | 24 | 0.42 | 5.5 | 1.10 | 75 (~¼ arena) | instant | tiny/tick | 8% (30% wind-up) | locked when fired |
+| Dragon Rush | Dragon | Dash | 21 | 1 | 21 | 0.28 | 5.5 | — | dash 96 | 310 | heavy | locked | once at start |
 | Body Slam | Normal | Dash | 16 | 1 | 16 | 0.14 | 2.6 | — | dash 50 | 260 | heavy (20% paralysis) | locked | once at start |
-| Hyper Beam | Normal | Beam | 4.5 | 8 | 36 | 0.50 | 7.5 | 1.10 | 90, twice Hydro Pump's width | instant | tiny/tick | 8% (30% wind-up) | locked when fired |
+| Hyper Beam | Normal | Beam | 4.0 | 8 | 32 | 0.50 | 7.5 | 1.10 | 90, twice Hydro Pump's width | instant | tiny/tick | 8% (30% wind-up) | locked when fired |
 | Rest | Psychic | Support | — | — | heals 25% | 0.30 | 16 | sleeps 3 s | self | — | — | can't move while asleep | — |
 | Snore | Normal | Projectile | 7 | 1 | 7 | 0.10 | 1.2 | — | 110 then fades | 150 | light | asleep | once at start |
-| Shadow Ball | Ghost | Projectile | 18 | 1 | 18 | 0.22 | 2.8 | — | to wall | 195 | normal | 40% charging | once at start |
+| Shadow Ball | Ghost | Projectile | 18 | 1 | 18 | 0.22 | 2.5 | — | to wall | 195 | normal | 40% charging | once at start |
 | Hypnosis | Psychic | Projectile | — | — | sleep 3 s | 0.30 | 7.0 | — | 150 then fades | 82 (slow), tiny hitbox | — | 40% casting | once at start |
 | Lick | Ghost | Melee | 10 | 1 | 10 | 0.10 | 1.3 | 0.30 | reach 32 (tongue) | — | light (20% paralysis) | 50% | once at start |
 | Steel Wing | Steel | Dash | 16 | 1 | 16 | 0.12 | 2.4 | — | dash 60 | 280 | normal | locked | once at start |
-| Air Cutter | Flying | Projectile | 6 | 3 | 18 | 0.18 | 2.6 | — | to wall (3-blade fan) | 200 | light | 40% flapping | once at start |
-| Stealth Rock | Rock | Trap | 12 | 1 | 12 | 0.25 | 4.0 | lasts 8 s | thrown ≤110 toward where the foe is heading (0.5 s ahead) | — | light | 40% throwing | scatters a cluster of 3 stones; arms 0.2 s after landing; trigger zone about 1.25× wider than before; stepping on any stone hits once and the rest crumble; max 2 clusters. The computer ignores stones on Easy, notices them only up close on Medium, avoids them on Hard |
+| Air Cutter | Flying | Projectile | 5 | 3 | 15 | 0.18 | 2.6 | — | to wall (3-blade fan) | 200 | light | 40% flapping | once at start |
+| Stealth Rock | Rock | Trap | 8 | 1 | 8 | 0.25 | 4.0 | lasts 8 s | thrown ≤110 toward where the foe is heading (0.5 s ahead) | — | light | 40% throwing | scatters a cluster of 3 stones; arms 0.2 s after landing; trigger zone about 1.25× wider than before; stepping on any stone hits once and the rest crumble; max 2 clusters. The computer ignores stones on Easy, notices them only up close on Medium, avoids them on Hard |
 | Earthquake | Ground | Area | 20 | 1 | 20 | 0.60 | 8.0 | — | radius 62; 100% at the stomp → 50% at the edge | — | heavy, outward | 40% (foot raised) | hits everything in range |
 | Rock Slide | Rock | Projectile | 4 | 5 | 20 | 0.22 | 3.2 | — | to wall (5-rock fan) | 170 | light | 40% lifting | once at start |
 | Mach Punch | Fighting | Dash | 11 | 1 | 11 | 0.06 | 2.6 | — | dash 80 | 380 | normal (user doesn't bounce back) | locked | once at start |
-| Thrash | Normal | Barrage | 2.4 | ~11 | ~26 | 0.12 | 4.2 | 0.9 s | up close, ~30 in front | — | tiny, each punch | 80% (keeps chasing) | keeps turning to face the foe; hits every 0.08 s while in reach |
-| Rock Blast | Rock | Projectile | 16 | 1 | 16 | 0.38 | 3.6 | — | to wall (one big slab) | 190 | normal | 40% lifting | once at start; digs a crater at its feet first |
+| Thrash | Normal | Barrage | 2.2 | ~11 | ~24 | 0.12 | 4.2 | 0.9 s | up close, ~30 in front | — | tiny, each punch | 80% (keeps chasing) | keeps turning to face the foe; hits every 0.08 s while in reach |
+| Rock Blast | Rock | Projectile | 16 | 1 | 16 | 0.38 | 4.4 | — | to wall (one big slab) | 190 | normal | 40% lifting | once at start; digs a crater at its feet first |
 Rest puts the user to sleep (can't be woken early). While asleep the Rest button becomes Snore with its own cooldown; the other moves are greyed out.
+
+## Balance check (AI vs AI simulation, both sides on the same AI)
+After the balance pass, every critter wins 41–57% of its battles overall (45–55% with a sharper AI). Re-run it after adding a critter or changing numbers.
 
 ## Classes
 | Class | HP | Speed | Damage × | Cooldown × | Knockback taken × | Hitbox | In-game label |
 |---|---|---|---|---|---|---|---|
-| Nimble | 90 | 82 | 0.95 | 0.85 | 1.25 | small (9) | agile |
+| Nimble | 100 | 82 | 0.95 | 0.85 | 1.25 | small (9) | agile |
 | Average | 115 | 66 | 1.00 | 1.00 | 1.00 | normal (10) | balanced |
 | Tank | 140 | 52 | 1.10 | 1.15 | 0.55 | big (11) | bulky |
 
@@ -103,28 +106,28 @@ Rules: one status at a time (new replaces, same refreshes); chance rolled once p
 ## Move damage (neutral matchup; includes same-type bonus and the user's class)
 | Move | User | Damage per hit | Hits | Total damage | If effective (×1.3) | If super effective (×1.5) |
 |---|---|---|---|---|---|---|
-| Tackle | Voltix | 8.6 | 1 | 8.6 | 11.2 | 12.9 |
-| Thunderbolt | Voltix | 17.8 | 1 | 17.8 | 23.1 | 26.7 |
+| Tackle | Voltix | 10.5 | 1 | 10.5 | 13.7 | 15.8 |
+| Thunderbolt | Voltix | 18.8 | 1 | 18.8 | 24.4 | 28.2 |
 | Iron Tail | Voltix | 20.0 | 1 | 20.0 | 26.0 | 30.0 |
 | Flamethrower | Pyrrak | 3.3 | 7 | 23.1 | 30.0 | 34.7 |
 | Dragon Claw | Pyrrak | 15.0 | 1 | 15.0 | 19.5 | 22.5 |
 | Wing Attack | Pyrrak | 7.7 | 2 | 15.4 | 20.0 | 23.1 |
 | Bite | Tydrak | 11.0 | 1 | 11.0 | 14.3 | 16.5 |
-| Hydro Pump | Tydrak | 4.2 | 8 | 33.6 | 43.7 | 50.4 |
-| Dragon Rush | Tydrak | 25.3 | 1 | 25.3 | 32.9 | 38.0 |
+| Hydro Pump | Tydrak | 3.6 | 8 | 28.8 | 37.4 | 43.2 |
+| Dragon Rush | Tydrak | 25.4 | 1 | 25.4 | 33.0 | 38.1 |
 | Body Slam | Patlax | 19.4 | 1 | 19.4 | 25.2 | 29.1 |
-| Hyper Beam | Patlax | 5.4 | 8 | 43.2 | 56.2 | 64.8 |
+| Hyper Beam | Patlax | 4.8 | 8 | 38.4 | 49.9 | 57.6 |
 | Snore | Patlax | 8.5 | 1 | 8.5 | 11.1 | 12.8 |
 | Rest | Patlax | heals 35 HP (25%) over 3 s | — | — | — | — |
 | Shadow Ball | Grimble | 18.8 | 1 | 18.8 | 24.5 | 28.2 |
 | Lick | Grimble | 10.5 | 1 | 10.5 | 13.7 | 15.8 |
 | Steel Wing | Armaven | 17.6 | 1 | 17.6 | 22.9 | 26.4 |
-| Air Cutter | Armaven | 6.6 | 3 | 19.8 | 25.7 | 29.7 |
-| Stealth Rock | Armaven | 12.0 | 1 | 12.0 | 15.6 | 18.0 |
+| Air Cutter | Armaven | 5.5 | 3 | 16.5 | 21.5 | 24.8 |
+| Stealth Rock | Armaven | 8.0 | 1 | 8.0 | 10.4 | 12.0 |
 | Earthquake | Kragoth | 22.0 (center) → 11.0 (edge) | 1 | 22.0 | 28.6 | 33.0 |
 | Rock Slide | Kragoth | 4.8 | 5 | 24.0 | 31.2 | 36.0 |
 | Mach Punch | Melochamp | 12.1 | 1 | 12.1 | 15.7 | 18.2 |
-| Thrash | Melochamp | 2.4 | ~11 | 26.4 | 34.3 | 39.6 |
+| Thrash | Melochamp | 2.2 | ~11 | 24.2 | 31.5 | 36.3 |
 | Rock Blast | Melochamp | 16.0 | 1 | 16.0 | 20.8 | 24.0 |
 | Bite | Kragoth | 12.1 | 1 | 12.1 | 15.7 | 18.2 |
 | Hypnosis | Grimble | no damage; sleep 3 s. Grimble's next hit on the sleeping foe ×1.5 (Nightmare) | — | — | — | — |
