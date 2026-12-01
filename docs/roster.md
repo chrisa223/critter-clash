@@ -27,7 +27,8 @@ Game: https://claude.ai/artifact/VaSFwBDpQsvGoipojGmAuh (source: critter-clash.h
 | Pyrrak | DRAGON'S DREAD | Foes inside an oval around it (46 px across the ground) move ×0.8 speed (walking only; dashes and lunges are full speed). Off while Pyrrak sleeps or is still in its ball. A faint dotted ring shows the zone; it turns bold and spins, the foe gives off heat wisps, and Pyrrak growls when a foe is caught |
 | Tydrak | LEVIATHAN'S WRATH | Below half HP it flies into a rage: Dragon Rush cooldown ×0.65 (and any wait already running shrinks the same way), Hydro Pump no longer slows it while firing and locks on (the beam turns toward the foe at up to 3 radians/s, enough to follow walking or running, not a dash or lunge; a red reticle marks the target), and each Bite weakens the foe for 1.2 s (walks ×0.88, its hits do ×0.88). To pay for it, Dragon Rush's base cooldown is 5.5 s (was 5). Shown by a pulsing red outline and steam; a weakened foe has a blue down-arrow and blue drips |
 | Kragoth | AFTERSHOCK | Standing still (not walking; attacking is fine) for 1 s grows a stone shell. The shell halves the next hit and its knockback (if a beam or flame breaks it, that whole attack is halved). When it shatters: moves ×1.12 and hits ×1.1 until a new shell grows; a new one can't grow for 6 s, then needs 1 s standing still (which ends the buff). Visuals: stone plates at its feet and a pale outline while shelled; shards and a crack when it breaks; a pulsing amber outline and dust while in aftershock |
-| Patlax, Armaven | — | none yet |
+| Armaven | SKY HUNTER | A foe that steps on its Spikes is snared: walks ×0.7 for 1 s and is marked for 2 s. Air Cutter blades fired while the mark lasts home in on it (turning up to 4.5 radians/s for their first 0.8 s, so a dash can still lose them). Visuals: SNARED!, a steel ring at the foe's feet, a teal mark over its head, Air Cutter's button glows, and homing blades leave teal trails |
+| Patlax | — | none yet |
 
 ## Moves
 | Move | Type | Category | Power/hit | Hits | Total | Wind-up | Cooldown | Active | Range | Speed | Knockback | User speed | Aim |
@@ -48,7 +49,7 @@ Game: https://claude.ai/artifact/VaSFwBDpQsvGoipojGmAuh (source: critter-clash.h
 | Shadow Ball | Ghost | Projectile | 18 | 1 | 18 | 0.22 | 2.8 | — | to wall | 195 | normal | 40% charging | once at start |
 | Hypnosis | Psychic | Projectile | — | — | sleep 3 s | 0.30 | 7.0 | — | 150 then fades | 82 (slow), tiny hitbox | — | 40% casting | once at start |
 | Lick | Ghost | Melee | 10 | 1 | 10 | 0.10 | 1.3 | 0.30 | reach 32 (tongue) | — | light (20% paralysis) | 50% | once at start |
-| Steel Wing | Steel | Dash | 14 | 1 | 14 | 0.12 | 2.4 | — | dash 60 | 280 | normal | locked | once at start |
+| Steel Wing | Steel | Dash | 16 | 1 | 16 | 0.12 | 2.4 | — | dash 60 | 280 | normal | locked | once at start |
 | Air Cutter | Flying | Projectile | 6 | 3 | 18 | 0.18 | 2.6 | — | to wall (3-blade fan) | 200 | light | 40% flapping | once at start |
 | Spikes | Ground | Trap | 12 | 1 | 12 | 0.25 | 4.0 | lasts 8 s | thrown ≤110 at the foe's spot | — | light | 40% throwing | arms 0.5 s after landing; 1 hit then breaks; max 2 |
 | Earthquake | Ground | Area | 20 | 1 | 20 | 0.60 | 8.0 | — | radius 62; 100% at the stomp → 50% at the edge | — | heavy, outward | 40% (foot raised) | hits everything in range |
@@ -111,7 +112,7 @@ Rules: one status at a time (new replaces, same refreshes); chance rolled once p
 | Rest | Patlax | heals 35 HP (25%) over 3 s | — | — | — | — |
 | Shadow Ball | Grimble | 18.8 | 1 | 18.8 | 24.5 | 28.2 |
 | Lick | Grimble | 10.5 | 1 | 10.5 | 13.7 | 15.8 |
-| Steel Wing | Armaven | 15.4 | 1 | 15.4 | 20.0 | 23.1 |
+| Steel Wing | Armaven | 17.6 | 1 | 17.6 | 22.9 | 26.4 |
 | Air Cutter | Armaven | 6.6 | 3 | 19.8 | 25.7 | 29.7 |
 | Spikes | Armaven | 12.0 | 1 | 12.0 | 15.6 | 18.0 |
 | Earthquake | Kragoth | 22.0 (center) → 11.0 (edge) | 1 | 22.0 | 28.6 | 33.0 |

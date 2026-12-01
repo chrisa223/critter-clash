@@ -290,6 +290,11 @@ button{border:0;border-radius:0}
 @media (prefers-reduced-motion:reduce){.bn.pick{animation:none}}
 :root.reduced .bn.pick{animation:none}
 #benchHint{position:absolute;left:0;bottom:calc(100% + 8px);white-space:nowrap;font-family:var(--label);font-size:15px;letter-spacing:.06em;background:#ff6a3d;color:var(--ink);padding:4px 8px 3px;box-shadow:0 0 0 2px var(--ink)}
+/* Sky Hunter: Air Cutter glows while its blades would home in */
+.mv.hunt{box-shadow:inset 0 0 0 3px #7fe3d4,var(--pb),0 0 0 2px #7fe3d4;animation:huntPulse .4s steps(2) infinite}
+@keyframes huntPulse{50%{filter:brightness(1.25)}}
+@media (prefers-reduced-motion:reduce){.mv.hunt{animation:none}}
+:root.reduced .mv.hunt{animation:none}
 </style>
 
 <div id="app">
@@ -543,7 +548,7 @@ const MOVES = {
   shadowBall:  {name:'SHADOW BALL', type:'GHOST',   cd:2.8, power:18, kind:'orb',    wind:0.22, spd:195, aiRange:200, poseWind:'charge', poseAct:['cast','cast2']},
   hypnosis:    {name:'HYPNOSIS',    type:'PSYCHIC', cd:7.0, power:0,  kind:'hypno',  wind:0.3, spd:82, range:150, aiRange:150, status:{k:'sleep', dur:3}, poseWind:'hypno1', poseAct:['hypno2','hypno1']},
   lick:        {name:'LICK',        type:'GHOST',   cd:1.3, power:10, kind:'lick',   wind:0.10, reach:32, aiRange:38, status:{k:'par'}, poseWind:'lickWind', poseAct:['lick']},
-  steelWing:   {name:'STEEL WING',  type:'STEEL',   cd:2.4, power:14, kind:'claw',   wind:0.12, dist:60, spd:280, aiRange:64, tint:{c1:'#3b4660', c2:'#ffffff', spark:'#c8d3e2', spark2:'#ffffff'}, poseWind:'wingBack', poseAct:['wingSlash']},
+  steelWing:   {name:'STEEL WING',  type:'STEEL',   cd:2.4, power:16, kind:'claw',   wind:0.12, dist:60, spd:280, aiRange:64, tint:{c1:'#3b4660', c2:'#ffffff', spark:'#c8d3e2', spark2:'#ffffff'}, poseWind:'wingBack', poseAct:['wingSlash']},
   airCutter:   {name:'AIR CUTTER',  type:'FLYING',  cd:2.6, power:6,  kind:'gust',   wind:0.18, spd:200, aiRange:180, inv:0.04, shots:3, spread:.22, poseWind:'flapUp', poseAct:['flapDown']},
   spikes:      {name:'SPIKES',      type:'GROUND',  cd:4.0, power:12, kind:'spikes', wind:0.25, range:110, life:8, maxTraps:2, aiRange:120, poseWind:'toss1', poseAct:['toss2']},
   earthquake:  {name:'EARTHQUAKE',  type:'GROUND',  cd:8.0, power:20, kind:'quake',  wind:0.6, radius:62, edge:.5, aiRange:52, poseWind:'stomp1', poseAct:['stomp2']},
@@ -579,6 +584,7 @@ const SPECIES = {
     passive:{key:'nightmare', name:'NIGHTMARE', desc:'its hits on a sleeping foe do x1.5 damage', mult:1.5},
     blurb:'A grinning shadow prankster. Lulls foes to sleep, then strikes.'},
   armaven:{name:'ARMAVEN', size:1.05, types:['STEEL','FLYING'], role:'balanced', pref:64, moves:['steelWing','airCutter','spikes'],
+    passive:{key:'hunter', name:'SKY HUNTER', desc:'a foe that steps on its Spikes is snared: slowed for 1 s, and for 2 s its Air Cutter blades home in on them', slow:.7, slowT:1, markT:2, turn:4.5, homeFor:.8},
     blurb:'An armored raven. Lays spikes, then cuts foes up from the air.'},
   kragoth:{name:'KRAGOTH', size:1.2, types:['ROCK','DARK'], role:'bulky', pref:50, moves:['earthquake','rockSlide','bite'],
     passive:{key:'aftershock', name:'AFTERSHOCK', desc:'standing still for 1 second grows a stone shell that halves the next hit. When the shell shatters, it moves 12% faster and hits 10% harder until a new shell grows (at least 6 s later)', still:1, block:.5, speed:1.12, pow:1.1, recharge:6},
@@ -1629,6 +1635,8 @@ const sfx = {
   swapOut:()=>{ tone(900,280,.22,'triangle',.05); },
   rushOn:()=>{ tone(500,2200,.14,'square',.028); noise(.12,.035,3800,.9); tone(1800,2600,.06,'triangle',.02,.1); },
   crackle:()=>{ noise(.035,.012,4800,1.2); },
+  snare:()=>{ tone(1300,520,.14,'square',.03); noise(.1,.05,3400,1.1); tone(2600,2400,.08,'triangle',.02,.06); },
+  lockOn:()=>{ tone(1500,1500,.05,'square',.025); tone(2000,2000,.05,'square',.025,.07); },
   rumble:()=>{ tone(70,50,.35,'sawtooth',.04); noise(.3,.05,260,.6); },
   shatter:()=>{ noise(.22,.09,2600,.8); tone(900,200,.18,'square',.03); noise(.3,.06,500,.5,.05); },
   nightmare:()=>{ tone(320,110,.6,'sine',.045); tone(480,160,.55,'triangle',.025,.06); noise(.4,.025,300,.5); },
@@ -2063,7 +2071,9 @@ function onActive(f, a){
   if(m.kind==='orb'){ projs.push({k:'shadow',o:f,m,x:cx+a.dir.x*10,y:cy+a.dir.y*10,vx:a.dir.x*m.spd,vy:a.dir.y*m.spd,r:6,t:0}); }
   if(m.kind==='hypno'){ projs.push({k:'hypno',o:f,m,x:cx+a.dir.x*10,y:cy+a.dir.y*10,vx:a.dir.x*m.spd,vy:a.dir.y*m.spd,r:2,t:0,maxT:m.range/m.spd}); }
   if(m.kind==='bolt'){ projs.push({k:'bolt',o:f,m,x:cx+a.dir.x*10,y:cy+a.dir.y*10,vx:a.dir.x*m.spd,vy:a.dir.y*m.spd,r:5,t:0}); }
-  if(m.kind==='gust'){ const sp = m.spread || .24, n = m.shots||2, offs = Array.from({length:n}, (_,i) => n===1 ? 0 : -sp + 2*sp*i/(n-1)); for(const off of offs){ const an=ang+off*(m.proj==='rock' ? rand(.85,1.15) : 1); projs.push({k:m.proj||'gust',o:f,m,x:cx+Math.cos(an)*12,y:cy+Math.sin(an)*12,vx:Math.cos(an)*m.spd,vy:Math.sin(an)*m.spd,r:7,t:0}); }
+  if(m.kind==='gust'){ const sp = m.spread || .24, n = m.shots||2, offs = Array.from({length:n}, (_,i) => n===1 ? 0 : -sp + 2*sp*i/(n-1)); const tg = opp(f), home = !m.proj && f.sp.passive && f.sp.passive.key==='hunter' && tg && !tg.ko && tg.markT > 0 ? tg : null;
+    for(const off of offs){ const an=ang+off*(m.proj==='rock' ? rand(.85,1.15) : 1); projs.push({k:m.proj||'gust',o:f,m,x:cx+Math.cos(an)*12,y:cy+Math.sin(an)*12,vx:Math.cos(an)*m.spd,vy:Math.sin(an)*m.spd,r:7,t:0, home, hm: home ? 1 : 0}); }
+    if(home) sfx.lockOn();
     if(m.proj==='rock'){ for(let n=0;n<6;n++) dust(f.x+a.dir.x*8, f.y+a.dir.y*8); }
     else for(let n=0;n<10;n++){ const an2=ang+rand(-.8,.8); parts.push({k:'wind',x:cx,y:cy,vx:Math.cos(an2)*rand(60,110),vy:Math.sin(an2)*rand(60,110),t:0,life:.25,s:1,drag:4}); }
     }
@@ -2410,7 +2420,7 @@ function aiUpdate(f, dt){
       if(mv.kind==='rest'){ if(f.hp/f.maxHp < .5){ opts.push(i); wts.push(4); } return; }
       if(mv.kind==='spikes'){ if(d <= mv.aiRange && traps.filter(q => q.o===f).length < mv.maxTraps){ opts.push(i); wts.push(1.5 * multOf(mv, f.sp, t.sp).mult ** 3); } return; }
       if(!mv.power && mv.status){ if(!isAsleep(t) && !(t.sleepCool > 0) && effOf(mv.type, t.sp.types) !== 0 && d <= mv.aiRange){ opts.push(i); wts.push(2); } return; }
-      if(d <= mv.aiRange){ opts.push(i); wts.push(multOf(mv, f.sp, t.sp).mult ** 3); }
+      if(d <= mv.aiRange){ opts.push(i); wts.push(multOf(mv, f.sp, t.sp).mult ** 3 * (mk==='airCutter' && t.markT > 0 && f.sp.passive && f.sp.passive.key==='hunter' ? 4 : 1)); }
     });
     const tot = wts.reduce((a,b)=>a+b,0);
     if(opts.length && tot > 0){
@@ -2520,6 +2530,35 @@ function nightmareFx(x, y){
   for(let n=0;n<12;n++) parts.push({k:'spark', x:x+rand(-8,8), y:y+rand(-4,6), vx:rand(-25,25), vy:rand(-32,-6), t:0, life:rand(.45,.7), s:2, col:['#3b1a5a','#6b3fa0','#9b6fd0'][n%3], drag:2});
   flashA = REDUCED ? .08 : .22; flashCol = '#3b1a5a'; sfx.nightmare();
 }
+/* SKY HUNTER (Armaven): stepping on its Spikes snares the foe (slowed for a moment) and marks it; Air Cutter blades
+   fired while the mark lasts curve toward it (for their first 0.8 s, turning at a limited rate, so a dash can still lose them). */
+function snareFoe(o, t){
+  const pa = o.sp.passive; if(!pa || pa.key!=='hunter' || t.ko) return;
+  t.snareT = pa.slowT; t.markT = pa.markT;
+  snareFx(t.x, t.y); netEvent({k:'sn', x:r1(t.x), y:r1(t.y)});
+}
+function snareFx(x, y){
+  floats.push({x, y:y-44, t:0, txt:'SNARED!', col:'#9fe8ff', size:7});
+  fx.push({k:'ring', x, y:y-2, t:0, d:.35, col:'#c8d3e2'});
+  for(let n=0;n<10;n++){ const an = rand(0,6.28); parts.push({k:'spark', x:x+Math.cos(an)*9, y:y+Math.sin(an)*5, vx:Math.cos(an)*30, vy:Math.sin(an)*18-20, t:0, life:.3, s:1, col:n%2 ? '#c8d3e2' : '#9fe8ff', drag:3}); }
+  sfx.snare();
+}
+function hunterTick(f, dt){
+  if(f.snareT > 0){ f.snareT = Math.max(0, f.snareT - dt); if(Math.random() < dt*12){ const an = rand(0,6.28); parts.push({k:'spark', x:f.x+Math.cos(an)*9, y:f.y+Math.sin(an)*4, vx:0, vy:-10, t:0, life:.25, s:1, col:'#c8d3e2'}); } }
+  if(f.markT > 0) f.markT = Math.max(0, f.markT - dt);
+}
+function drawHuntMarks(f){
+  if(f.ko) return;
+  if(f.snareT > 0){   // steel snare ring around its feet
+    ctx.globalAlpha = .85; const N = 20;
+    for(let i=0;i<N;i++){ const an = i/N*Math.PI*2 + time*2; px(Math.round(f.x + Math.cos(an)*10*szOf(f)), Math.round(f.y + Math.sin(an)*4), 1, 1, i%2 ? '#c8d3e2' : '#5c6b84'); }
+    ctx.globalAlpha = 1;
+  }
+  if(f.markT > 0 && (f.markT > .5 || Math.floor(time*12)%2)){   // a teal hunter's mark over its head (blinks as it runs out)
+    const x = Math.round(f.x), y = Math.round(f.y - 34*szOf(f) - 4), c = '#7fe3d4';
+    px(x-4,y,9,1,c); px(x,y-4,1,9,c); px(x-2,y-2,5,5,K); px(x-1,y-1,3,3,c); px(x,y,1,1,'#ffffff');
+  }
+}
 function dodgeFx(x, y){
   floats.push({x, y:y-34, t:0, txt:'DODGE!', col:'#ffe04a', size:7});
   for(let n=0;n<8;n++){ const an = rand(0,6.28); parts.push({k:'spark', x:x+rand(-4,4), y:y-12, vx:Math.cos(an)*rand(40,80), vy:Math.sin(an)*rand(40,80), t:0, life:.22, s:1, col:'#ffe04a', drag:5}); }
@@ -2539,7 +2578,7 @@ function moveFighter(f, ix, iy, dt){
   if(!dashing){
     let mult = 1;
     if(a){ if(a.phase==='wind') mult=.4; else if(a.m.kind==='stream') mult=.35; else if(a.m.kind==='swing' || a.m.kind==='bite' || a.m.kind==='lick') mult=.5; else if(a.m.kind==='beam') mult=.08; if(a.m.kind==='beam' && a.phase==='wind') mult=.3; if(a.m.kind==='beam' && isWrath(f)) mult=1; }
-    const sp = f.sp.speed*mult*(f.isPlayer ? 1 : DIFF.spd)*(f.rush && !a ? f.sp.passive.speed : 1)*(inDread(f) ? opp(f).sp.passive.slow : 1)*(f.weak && f.weak.t > 0 ? f.weak.spd : 1)*(f.after ? f.sp.passive.speed : 1);
+    const sp = f.sp.speed*mult*(f.isPlayer ? 1 : DIFF.spd)*(f.rush && !a ? f.sp.passive.speed : 1)*(inDread(f) ? opp(f).sp.passive.slow : 1)*(f.weak && f.weak.t > 0 ? f.weak.spd : 1)*(f.after ? f.sp.passive.speed : 1)*(f.snareT > 0 ? SPECIES.armaven.passive.slow : 1);
     f.vx = ix*sp; f.vy = iy*sp;
     f.x += ix*sp*dt; f.y += iy*sp*dt;
     f.moving = Math.abs(ix)+Math.abs(iy) > .1;
@@ -2566,7 +2605,7 @@ function update(dt){
       fx.push({k:'ring', x:f.x, y:f.y-12, t:0, d:.35, col:'#ffffff'});
       for(let n=0;n<12;n++){ const an = n/12*6.28; parts.push({k:'spark', x:f.x, y:f.y-12, vx:Math.cos(an)*70, vy:Math.sin(an)*70, t:0, life:.3, s:n%2?1:2, col:n%3 ? '#ffffff' : '#ffe04a', drag:5}); } } }
     if(f.popT > 0) f.popT = Math.max(0, f.popT - dt);
-    rushTick(f, dt); dreadTick(f, dt); wrathTick(f, dt); shellTick(f, dt);
+    rushTick(f, dt); dreadTick(f, dt); wrathTick(f, dt); shellTick(f, dt); hunterTick(f, dt);
     if(f.dropT > 0){ f.dropT -= dt; if(f.dropT <= 0){ f.dropT = 0; for(let n=0;n<8;n++) dust(f.x, f.y); shake = Math.max(shake, 2); } }
     f.dispHp += (f.hp-f.dispHp)*Math.min(1,dt*5);
     if(state==='fight') for(let i=0;i<3;i++) f.cd[i] = Math.max(0,f.cd[i]-dt);
@@ -2641,7 +2680,7 @@ function updateTraps(dt){
     const t = opp(q.o);
     if(t && !t.ko && hyp(t.x - q.x, (t.y - q.y)*1.4) < 12){
       q.dead = true;
-      hitF(q.o, t, q.m, (t.x-q.x)*2, (t.y-q.y)*2);
+      if(hitF(q.o, t, q.m, (t.x-q.x)*2, (t.y-q.y)*2)) snareFoe(q.o, t);
       for(let n=0;n<10;n++){ const an=rand(0,6.28); parts.push({k:'spark',x:q.x,y:q.y-2,vx:Math.cos(an)*rand(40,80),vy:Math.sin(an)*rand(40,80)-30,t:0,life:.3,s:Math.random()<.5?2:1,col:Math.random()<.5?'#c8d3e2':'#ffffff',drag:5}); }
       netEvent({k:'tb', x:r1(q.x), y:r1(q.y)}); sfx.spike();
     }
@@ -2667,6 +2706,12 @@ function drawTraps(){
 }
 function updateProjs(dt){
   for(const p of projs){
+    if(p.home && !net.flip && !p.home.ko && p.t < SPECIES.armaven.passive.homeFor){   // guided blade: turn toward the marked foe
+      const cur = Math.atan2(p.vy, p.vx), want = Math.atan2(p.home.y - 12 - p.y, p.home.x - p.x), sp = hyp(p.vx, p.vy);
+      let d = want - cur; while(d > Math.PI) d -= Math.PI*2; while(d < -Math.PI) d += Math.PI*2;
+      const st = SPECIES.armaven.passive.turn*dt, an = cur + Math.max(-st, Math.min(st, d)); p.vx = Math.cos(an)*sp; p.vy = Math.sin(an)*sp;
+    }
+    if(p.hm && Math.random() < .8) parts.push({k:'spark', x:p.x+rand(-1,1), y:p.y+rand(-1,1), vx:-p.vx*.1, vy:-p.vy*.1, t:0, life:.22, s:1, col:Math.random()<.5 ? '#7fe3d4' : '#ffffff'});
     p.t += dt; p.x += p.vx*dt; p.y += p.vy*dt;
     if(p.k==='bolt'){ if(Math.random()<.9) parts.push({k:'spark',x:p.x+rand(-2,2),y:p.y+rand(-2,2),vx:rand(-20,20)-p.vx*.1,vy:rand(-20,20)-p.vy*.1,t:0,life:.18,s:1,col:Math.random()<.5?'#ffe95c':'#ffffff'}); }
     else if(p.k==='shadow'){ if(Math.random()<.9) parts.push({k:'spark',x:p.x+rand(-3,3),y:p.y+rand(-3,3),vx:rand(-15,15)-p.vx*.15,vy:rand(-15,15)-p.vy*.15,t:0,life:.26,s:Math.random()<.5?2:1,col:Math.random()<.55?'#2a1748':'#8f7cc8'}); }
@@ -3083,6 +3128,7 @@ function render(){
   for(const f of [P,E]) if(f) drawDread(f);
   const fs = [P,E].filter(Boolean).sort((a,b)=>a.y-b.y);
   for(const f of fs){ drawFighter(f); drawShellPlates(f); }
+  for(const f of fs) drawHuntMarks(f);
   for(const f of fs){ const a = f.act, t = opp(f);
     if(!a || a.m.kind!=='beam' || !isWrath(f) || !t || t.ko) continue;
     const z = szOf(t), cx = Math.round(t.x), cy = Math.round(t.y - 13*z), r = Math.round((a.phase==='wind' ? 14 - 5*Math.min(1, a.t/a.m.wind) : 9 + Math.sin(time*14)) * z), c = Math.floor(time*10)%2 ? '#ff3b3b' : '#ffd0c8';
@@ -3232,6 +3278,7 @@ function syncMoveButtons(){
     if(b._key !== key){ fillMoveButton(b, key); b.classList.remove('flash'); void b.offsetWidth; b.classList.add('flash'); }
     const off = isAsleep(P) && !alt, par = isPar(P) && !P.ko, lock = isSeized(P) && !P.ko;
     b.classList.toggle('off', off); b.classList.toggle('parz', par && !lock); b.classList.toggle('lock', lock);
+    b.classList.toggle('hunt', key==='airCutter' && !!P.sp.passive && P.sp.passive.key==='hunter' && !!E && E.markT > 0 && !lock && !off);
     b.setAttribute('aria-disabled', String(off || lock));
     const pzt = lock ? 'PARALYZED' : par ? 'PAR' : '';
     if(b._pz !== pzt){ b._pz = pzt; b.querySelector('.pz').textContent = pzt; b.setAttribute('aria-label', b._lab + (lock ? ' (paralyzed, can\'t attack)' : par ? ' (paralyzed)' : '')); }
@@ -3989,14 +4036,14 @@ function netControlE(dt){
   }
 }
 function packF(f){
-  return {k:f.key, x:r1(f.x), y:r1(f.y), hp:f.hp, fl:+f.flash.toFixed(2), fa:f.face, ko:f.ko?1:0, kt:+f.koT.toFixed(2), mv:f.moving?1:0, ru:f.rush?1:0, sh:f.shell?1:0, af:f.after?1:0, wk:f.weak && f.weak.t > 0 ? +f.weak.t.toFixed(2) : 0, lk:isLocked(f)?1:0,
+  return {k:f.key, x:r1(f.x), y:r1(f.y), hp:f.hp, fl:+f.flash.toFixed(2), fa:f.face, ko:f.ko?1:0, kt:+f.koT.toFixed(2), mv:f.moving?1:0, ru:f.rush?1:0, sh:f.shell?1:0, af:f.after?1:0, sn:+(f.snareT||0).toFixed(2), mk:+(f.markT||0).toFixed(2), wk:f.weak && f.weak.t > 0 ? +f.weak.t.toFixed(2) : 0, lk:isLocked(f)?1:0,
     a: f.act ? [f.act.key, f.act.phase==='wind'?0:1, +f.act.t.toFixed(2), +f.act.dir.x.toFixed(2), +f.act.dir.y.toFixed(2)] : 0,
     cd: f.cd.map(c => +c.toFixed(1)), c2: f.cd2.map(c => +c.toFixed(1)), sl: isAsleep(f) ? +(f.status.dur - f.status.t).toFixed(2) : 0, pz: isPar(f) ? [+(f.status.dur - f.status.t).toFixed(2), +f.status.seize.toFixed(2)] : 0};
 }
 const PROJ_KINDS = ['bolt','gust','water','snore','shadow','hypno','rock'];
 function netSendState(){
   const g = {s: state, ct: +countT.toFixed(2), P: packF(P), E: packF(E),
-    pr: projs.slice(0,8).map(p => [Math.max(0, PROJ_KINDS.indexOf(p.k)), r1(p.x), r1(p.y), Math.round(p.vx), Math.round(p.vy), +p.t.toFixed(2)]),
+    pr: projs.slice(0,8).map(p => [Math.max(0, PROJ_KINDS.indexOf(p.k)), r1(p.x), r1(p.y), Math.round(p.vx), Math.round(p.vy), +p.t.toFixed(2), p.hm ? 1 : 0]),
     tr: traps.slice(0,6).map(q => [r1(q.x), r1(q.y), r1(q.ox), r1(q.oy), +q.t.toFixed(2), +(q.land + q.life - q.t).toFixed(1)]),
     tm: team ? {h:[team.P.i, +team.P.swCd.toFixed(1), team.P.list.map(f => [Math.ceil(f.hp), f.ko?1:0])], g:[team.E.i, +team.E.swCd.toFixed(1), team.E.list.map(f => [Math.ceil(f.hp), f.ko?1:0])]} : 0,
     sw: swap ? [swap.side==='P' ? 'h' : 'g', +(swap.max - swap.t).toFixed(1)] : 0,
@@ -4007,7 +4054,7 @@ function netSendState(){
 /* ---- guest side ---- */
 function takeSnapshot(g){
   net.hostState = g;
-  projs = (g.pr||[]).map(([k,x,y,vx,vy,t]) => { const kk = PROJ_KINDS[k]||'bolt'; return {k: kk, x: mirX(x), y: mirPY(y), vx: -vx, vy: -vy, r: kk==='rock' ? 5 : k ? 7 : 5, t, aiSeen: true,
+  projs = (g.pr||[]).map(([k,x,y,vx,vy,t,hm]) => { const kk = PROJ_KINDS[k]||'bolt'; return {k: kk, x: mirX(x), y: mirPY(y), vx: -vx, vy: -vy, r: kk==='rock' ? 5 : k ? 7 : 5, t, aiSeen: true, hm: hm ? 1 : 0,
     maxT: kk==='snore' ? MOVES.snore.range/MOVES.snore.spd : kk==='hypno' ? MOVES.hypnosis.range/MOVES.hypnosis.spd : 0}; });
   traps = (g.tr||[]).map(([x,y,ox,oy,t,left], i) => ({x: mirX(x), y: mirFY(y), ox: mirX(ox), oy: mirPY(oy), t, land:.35, life: t - .35 + left, seed: i*1.7}));
   for(const e of (g.ev||[])){ if(e.id > net.lastEv){ net.lastEv = e.id; guestEvent(e); } }
@@ -4026,6 +4073,7 @@ function guestEvent(e){
     case 'cl': fx.push(Object.assign({k:'claw',x:X,y:Y,ang:(e.a||0)+Math.PI,t:0,d:.34}, e.c===2 ? {c1:'#3b4660',c2:'#ffffff'} : e.c ? {c1:'#2a1748',c2:'#c9b8ff'} : {})); if(e.c===2) sfx.clang(); else if(e.c) sfx.swing(); break;
     case 'sb': fx.push({k:'ring',x:X,y:Y,t:0,d:.32,col:'#2a1748'}); break;
     case 'dg': dodgeFx(X, mirFY(e.y||0)); break;
+    case 'sn': snareFx(X, mirFY(e.y||0)); break;
     case 'nm': nightmareFx(X, mirFY(e.y||0) - 30*(e.z||1) - 4); break;
     case 'eq': quakeFx(X, mirFY(e.y||0), MOVES.earthquake.radius, e.s|0); break;
     case 'tb': { const ty = mirFY(e.y||0); for(let n=0;n<10;n++){ const an=rand(0,6.28); parts.push({k:'spark',x:X,y:ty-2,vx:Math.cos(an)*rand(40,80),vy:Math.sin(an)*rand(40,80)-30,t:0,life:.3,s:Math.random()<.5?2:1,col:Math.random()<.5?'#c8d3e2':'#ffffff',drag:5}); } sfx.spike(); break; }
@@ -4068,7 +4116,7 @@ function applyF(f, s, mine, dt){
     }
   }
   if(!mine) f.netRush = !!s.ru;
-  f.shell = !!s.sh; f.after = !!s.af;
+  f.shell = !!s.sh; f.after = !!s.af; f.snareT = s.sn || 0; f.markT = s.mk || 0;
   if(s.wk > 0){ const w = (SPECIES.tydrak.passive||{}).weak || {spd:1, pow:1}; f.weak = {t:s.wk, spd:w.spd, pow:w.pow}; } else f.weak = null;
   const free = mine && state==='fight' && !s.lk && !f.ko;
   if(!free){
