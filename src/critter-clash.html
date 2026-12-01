@@ -1709,8 +1709,12 @@ function resize(){
 
 /* ================= SOUND ================= */
 const SND = {on:true, ac:null, nb:null};
-function ac(){ if(!SND.ac){ try{ SND.ac = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return null; } }
-  if(SND.ac.state==='suspended') SND.ac.resume(); return SND.ac; }
+function ac(){
+  if(!SND.ac){ try{ SND.ac = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return null; }
+    const a = SND.ac; a.onstatechange = () => { if(a === SND.ac && a.state === 'running' && settings.music && MUS.want && !MUS.track) musicPlay(MUS.want); }; }
+  // iPhone/iPad: the silent switch, a call or Siri leaves audio 'interrupted' (not just 'suspended'): resume either way
+  if(SND.ac.state==='suspended' || SND.ac.state==='interrupted'){ try{ SND.ac.resume().catch(()=>{}); }catch(e){} }
+  return SND.ac; }
 function tone(f0,f1,dur,type='square',vol=.05,delay=0){
   if(!SND.on) return; const a=ac(); if(!a) return; const t=a.currentTime+delay;
   const o=a.createOscillator(), g=a.createGain(); o.type=type; o.frequency.setValueAtTime(f0,t); o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+dur);
@@ -1950,7 +1954,30 @@ function musicForScreen(name){
   else if(['select','selectFoe','selectMap','selectMode','online'].includes(name) || (name==='settings' && !['count','fight','paused','ko'].includes(state))) musicPlay('menu');
   if(name==='pause') musicDuck(.35); else if(name===null || name==='result') musicDuck(1);
 }
-document.addEventListener('visibilitychange', () => { if(!SND.ac) return; if(document.hidden) SND.ac.suspend(); else SND.ac.resume(); });
+document.addEventListener('visibilitychange', () => { if(!SND.ac) return; if(document.hidden) SND.ac.suspend(); else audioRevive(); });
+/* Getting sound back after an interruption (silent switch, a call, another app): try to resume on every touch, key and
+   return to the page. Some iPhones come back saying 'running' but stay silent; if the audio clock isn't moving a moment
+   later, start over with a fresh audio engine and restart the music. */
+function audioRevive(){
+  const a = SND.ac; if(!a || document.hidden) return;
+  ac();
+  const t0 = a.currentTime;
+  clearTimeout(SND.chk);
+  SND.chk = setTimeout(() => {
+    if(SND.ac !== a || document.hidden) return;
+    const stuck = a.state === 'interrupted' || (a.state === 'running' && a.currentTime <= t0 + .05);
+    if(stuck) audioRebuild();
+    else if(a.state === 'running' && settings.music && MUS.want && !MUS.track) musicPlay(MUS.want);
+  }, 600);
+}
+function audioRebuild(){
+  const old = SND.ac; SND.ac = null; BUS.sfx = BUS.mus = null; SND.nb = null; for(const k in PULSE) delete PULSE[k];
+  MUS.g = null; MUS.track = null; MUS.id = null;
+  try{ if(old) old.close().catch(()=>{}); }catch(e){}
+  ac(); audioBus('sfx'); if(settings.music && MUS.want) musicPlay(MUS.want);
+}
+for(const ev of ['pointerdown','keydown']) document.addEventListener(ev, audioRevive, {capture:true, passive:true});
+window.addEventListener('pageshow', audioRevive); window.addEventListener('focus', audioRevive);
 // browsers only allow sound after the player touches the page: start the wanted music on the first touch or key
 function audioUnlock(){ ac(); audioBus('sfx'); if(MUS.want) musicPlay(MUS.want); }
 document.addEventListener('pointerdown', audioUnlock, {once:true, capture:true});
