@@ -555,6 +555,7 @@ const MOVES = {
   rockSlide:   {name:'ROCK SLIDE',  type:'ROCK',    cd:3.2, power:4,  kind:'gust',   proj:'rock', shots:5, spread:.42, wind:0.22, spd:170, aiRange:150, inv:0.04, poseWind:'rockWind', poseAct:['rockThrow']},
   machPunch:   {name:'MACH PUNCH',  type:'FIGHTING', cd:2.6, power:11, kind:'dash', fist:true, wind:0.06, dist:80, spd:380, aiRange:92, poseWind:'punchWind', poseAct:['punchAct']},
   thrash:      {name:'THRASH',      type:'NORMAL',   cd:4.2, power:2.4, kind:'barrage', wind:0.12, dur:0.9, reach:16, tick:0.08, aiRange:34, poseWind:'flurryWind', poseAct:['flurry1','flurry2','flurry3','flurry2']},
+  rockBlast:   {name:'ROCK BLAST',  type:'ROCK',     cd:3.6, power:16, kind:'gust', proj:'slab', shots:1, spread:0, wind:0.38, spd:190, aiRange:170, inv:0.04, poseWind:'slabWind', poseAct:['slabThrow']},
   rest:        {name:'REST',        type:'PSYCHIC', cd:16,  power:0,  kind:'rest',   wind:0.3, sleep:3, heal:0.25, alt:'snore', aiRange:999, poseWind:'yawn', poseAct:['yawn']},
   snore:       {name:'SNORE',       type:'NORMAL',  cd:1.2, power:7,  kind:'snore',  wind:0.1, spd:150, range:110, aiRange:110},
 };
@@ -591,7 +592,8 @@ const SPECIES = {
   kragoth:{name:'KRAGOTH', size:1.2, types:['ROCK','DARK'], role:'bulky', pref:50, moves:['earthquake','rockSlide','bite'],
     passive:{key:'aftershock', name:'AFTERSHOCK', desc:'standing still for 1 second grows a stone shell that halves the next hit. When the shell shatters, it moves 12% faster and hits 10% harder until a new shell grows (at least 6 s later)', still:1, block:.5, speed:1.12, pow:1.1, recharge:6},
     blurb:'A walking mountain. One stomp cracks the whole arena.'},
-  melochamp:{name:'MELOCHAMP', size:1.15, types:['FIGHTING'], role:'balanced', tune:{hp:10, speed:4}, pref:30, moves:['machPunch','thrash','rockSlide'],
+  melochamp:{name:'MELOCHAMP', size:1.15, types:['FIGHTING'], role:'balanced', tune:{hp:10, speed:4}, pref:30, moves:['machPunch','thrash','rockBlast'],
+    passive:{key:'relentless', name:'RELENTLESS', desc:'every attack that lands adds a stack (up to 5), each worth +5% damage; go 3 s without landing a hit and they are all lost', per:.05, max:5, keep:3},
     blurb:'A four-armed brawler. Closes in fast and never stops swinging.'},
 };
 for(const k in SPECIES){ const sp = SPECIES[k], ro = ROLES[sp.role], tn = sp.tune || {}; sp.hp = ro.hp + (tn.hp||0); sp.speed = ro.speed + (tn.speed||0); }
@@ -1351,8 +1353,8 @@ const MPOSE = {
   flurry1:    {eyes:'fierce', mouth:'shout', fists:[[11,13,3],[22,10,2.6],[9,19,2.8],[25,17,2.4]], lines:true},
   flurry2:    {eyes:'fierce', mouth:'shout', fists:[[10,10,2.6],[21,14,3],[7,17,2.4],[23,19,2.8]], lines:true},
   flurry3:    {eyes:'fierce', mouth:'shout', fists:[[13,11,3],[19,12,3],[8,18,2.6],[24,18,2.6]], lines:true},
-  rockWind:   {hd:1, eyes:'fierce', mouth:'grit', boulder:true, fists:[[11,3,2.3],[21,3,2.3],[4,18,2.3],[28,18,2.3]]},
-  rockThrow:  {hd:-1, eyes:'fierce', mouth:'shout', fists:[[11,11,2.6],[21,11,2.6],[4,19,2.3],[28,19,2.3]]},
+  slabWind:   {hd:1, eyes:'fierce', mouth:'grit', slab:true, fists:[[9,2,2.3],[23,2,2.3],[6,4,2.3],[26,4,2.3]]},
+  slabThrow:  {hd:-1, eyes:'fierce', mouth:'shout', fists:[[11,10,2.6],[21,10,2.6],[8,15,2.4],[24,15,2.4]], lines:true},
   hurt:       {hd:1, eyes:'squeeze', mouth:'shout', fists:[[5,6,2.3],[27,6,2.3],[3,21,2.2],[29,21,2.2]]},
   ko:         {hd:3, eyes:'x', mouth:'shout', fists:[[6,18,2.2],[26,18,2.2],[5,24,2.2],[27,24,2.2]]},
   cheer:      {hd:-1, eyes:'happy', mouth:'shout', fists:[[7,1,2.4],[25,1,2.4],[3,13,2.4],[29,13,2.4]]},
@@ -1403,7 +1405,6 @@ function melochampDraw(g, view, o){
     g.rect(15,3+hd,2,2,MBANDS); g.set(14,5+hd,MBANDS); g.set(17,5+hd,MBANDS);              // headband knot
     for(const x of [14,16,18]) g.set(x,8+hd,MSS);                                         // neck muscles
   }
-  if(o.boulder){ g.ell(16,0.5+hd,6,3,'#8d8577','#5e574c','#b8afa0',K); }
   // four arms: shoulders -> upper fists, ribs -> lower fists
   const joints = [[7,11+cr],[25,11+cr],[9,17+cr],[23,17+cr]];
   // outlined arms: a dark pass, then the skin on top (lower pair first, the shoulder pair over it)
@@ -1736,6 +1737,9 @@ const sfx = {
   crackle:()=>{ noise(.035,.012,4800,1.2); },
   snare:()=>{ tone(1300,520,.14,'square',.03); noise(.1,.05,3400,1.1); tone(2600,2400,.08,'triangle',.02,.06); },
   lockOn:()=>{ tone(1500,1500,.05,'square',.025); tone(2000,2000,.05,'square',.025,.07); },
+  combo:(n)=>{ tone(420 + n*130, 620 + n*160, .08, 'square', .03); if(n >= 5) tone(900, 1400, .18, 'triangle', .03, .06); },
+  dig:()=>{ noise(.3,.08,500,.6); tone(110,70,.25,'sawtooth',.035); },
+  slab:()=>{ noise(.3,.1,700,.6); tone(160,60,.3,'square',.045); },
   jab:()=>{ noise(.04,.05,1400,1.2); tone(260,160,.04,'square',.02); },
   punch:()=>{ noise(.12,.1,900,.8); tone(300,90,.14,'square',.045); },
   rumble:()=>{ tone(70,50,.35,'sawtooth',.04); noise(.3,.05,260,.6); },
@@ -1972,6 +1976,7 @@ const MOVE_SFX = {
   steelWing:   () => { tone(2200,1200,.15,'square',.03); noise(.12,.05,4000,1); tone(500,900,.1,'triangle',.04); },
   airCutter:   () => { [0,.06,.12].forEach((d,i) => tone(1700+i*250, 2500+i*250, .08, 'triangle', .03, d)); },
   earthquake:  () => { tone(70,28,.75,'sawtooth',.06); noise(.85,.13,180,.5); noise(.22,.09,1300,.7,.04); tone(45,30,.6,'sine',.12,.05); },
+  rockBlast:   () => { noise(.12,.06,600,.7); tone(260,120,.14,'sawtooth',.035); },
   machPunch:   () => { noise(.1,.06,1800,.8); tone(400,900,.08,'square',.03); },
   thrash:      () => { tone(220,140,.12,'sawtooth',.04); noise(.1,.05,900,.7); },
   rockSlide:   () => { [0,.05,.11,.16,.22].forEach((d,i) => noise(.07,.06,700+i*180,1,d)); tone(180,90,.22,'square',.03); },
@@ -2148,6 +2153,10 @@ function startMove(f, i){
 function endAct(f){ f.act = null; }
 function windFx(f, a){
   const k = a.m.kind, cx = f.x, cy = f.y-12;
+  if(a.m.proj==='slab' && !a.dug){ a.dug = true;
+    fx.push({k:'crater', x:f.x, y:f.y+1, t:0, d:1.8, z:szOf(f)}); shake = Math.max(shake, 2); sfx.dig();
+    for(let n=0;n<10;n++){ const an = rand(3.4, 6.0); parts.push({k:'spark', x:f.x+rand(-8,8), y:f.y, vx:Math.cos(an)*rand(30,70), vy:Math.sin(an)*rand(40,80), t:0, life:.4, s:2, col:Math.random()<.5 ? '#7a5232' : '#a0764a', drag:2, g:200}); }
+  }
   if(k==='beam' || (k==='dash' && a.m.rush)){
     const col = k==='beam' ? (Math.random()<.5?a.m.look.glow:'#ffffff') : (Math.random()<.5?'#9a80ff':'#5ac8ff');
     for(let n=0;n<2;n++){ const an=rand(0,6.28), r=rand(10,17); parts.push({k:'spark',x:cx+Math.cos(an)*r,y:cy+Math.sin(an)*r,vx:-Math.cos(an)*45,vy:-Math.sin(an)*45,t:0,life:.2,s:1,col}); }
@@ -2177,9 +2186,9 @@ function onActive(f, a){
   if(m.kind==='hypno'){ projs.push({k:'hypno',o:f,m,x:cx+a.dir.x*10,y:cy+a.dir.y*10,vx:a.dir.x*m.spd,vy:a.dir.y*m.spd,r:2,t:0,maxT:m.range/m.spd}); }
   if(m.kind==='bolt'){ projs.push({k:'bolt',o:f,m,x:cx+a.dir.x*10,y:cy+a.dir.y*10,vx:a.dir.x*m.spd,vy:a.dir.y*m.spd,r:5,t:0}); }
   if(m.kind==='gust'){ const sp = m.spread || .24, n = m.shots||2, offs = Array.from({length:n}, (_,i) => n===1 ? 0 : -sp + 2*sp*i/(n-1)); const tg = opp(f), home = !m.proj && f.sp.passive && f.sp.passive.key==='hunter' && tg && !tg.ko && tg.markT > 0 ? tg : null;
-    for(const off of offs){ const an=ang+off*(m.proj==='rock' ? rand(.85,1.15) : 1); projs.push({k:m.proj||'gust',o:f,m,x:cx+Math.cos(an)*12,y:cy+Math.sin(an)*12,vx:Math.cos(an)*m.spd,vy:Math.sin(an)*m.spd,r:7,t:0, home, hm: home ? 1 : 0}); }
+    for(const off of offs){ const an=ang+off*(m.proj==='rock' ? rand(.85,1.15) : 1); projs.push({k:m.proj||'gust',o:f,m,x:cx+Math.cos(an)*12,y:cy+Math.sin(an)*12,vx:Math.cos(an)*m.spd,vy:Math.sin(an)*m.spd,r:m.proj==='slab' ? 10 : 7,t:0, home, hm: home ? 1 : 0}); }
     if(home) sfx.lockOn();
-    if(m.proj==='rock'){ for(let n=0;n<6;n++) dust(f.x+a.dir.x*8, f.y+a.dir.y*8); }
+    if(m.proj==='rock' || m.proj==='slab'){ for(let n=0;n<6;n++) dust(f.x+a.dir.x*8, f.y+a.dir.y*8); }
     else for(let n=0;n<10;n++){ const an2=ang+rand(-.8,.8); parts.push({k:'wind',x:cx,y:cy,vx:Math.cos(an2)*rand(60,110),vy:Math.sin(an2)*rand(60,110),t:0,life:.25,s:1,drag:4}); }
     }
   if(m.kind==='quake'){
@@ -2323,6 +2332,7 @@ function hitF(att, tgt, m, kx, ky, o={}){
   if(o.scale) dmg *= o.scale;
   if(att.weak && att.weak.t > 0) dmg *= att.weak.pow;
   if(att.after) dmg *= att.sp.passive.pow;
+  if(att.combo > 0) dmg *= 1 + att.combo*att.sp.passive.per;
   if(tgt.shell || (o.tick && tgt.shellAct && tgt.shellAct === att.act)){
     const pa = tgt.sp.passive; dmg *= pa.block; kx *= .5; ky *= .5;
     if(tgt.shell){ tgt.shell = false; tgt.after = true; tgt.shellCd = pa.recharge; tgt.stillT = 0; tgt.shellAct = o.tick ? att.act : null; }
@@ -2354,6 +2364,7 @@ function hitF(att, tgt, m, kx, ky, o={}){
   if(tgt.hp <= 0) knockOut(tgt);
   else if(m.status && m.status.k==='par' && !o.tick && Math.random() < PAR.chance) applyStatus(tgt, m.status);
   if(m.kind==='bite' && !o.tick && isWrath(att) && !tgt.ko) weaken(tgt, att.sp.passive.weak);
+  comboHit(att);
   return true;
 }
 function knockOut(f){
@@ -2372,7 +2383,7 @@ function setupTeams(pk, ek){
 }
 const aliveBench = side => team ? team[side].list.map((f,i) => ({f, i})).filter(o => !o.f.ko && o.i !== team[side].i) : [];
 const BALL_FLY = .42, ENTER_T = .7;   // ball flight time; time until it pops open and the critter can act
-function placeIn(old, nf){ Object.assign(nf, {x:old.x, y:old.y, view:old.view, face:old.face, lastFB:old.lastFB, act:null, kx:0, ky:0, flash:0, dropT:0, enterT:ENTER_T, popT:0, moving:false, ko:false, shell:false, after:false, _sh:false, shellCd:0, stillT:0, shellAct:null}); }
+function placeIn(old, nf){ Object.assign(nf, {x:old.x, y:old.y, view:old.view, face:old.face, lastFB:old.lastFB, act:null, kx:0, ky:0, flash:0, dropT:0, enterT:ENTER_T, popT:0, moving:false, ko:false, shell:false, after:false, _sh:false, shellCd:0, stillT:0, shellAct:null, combo:0, comboT:0, comboAct:null, _cb:0}); }
 // Mine comes from the right side of the screen; the foe's from the top-left corner.
 function throwBall(f, mine){
   const ex = f.x, ey = f.y - 4;
@@ -2693,6 +2704,43 @@ function punchFx(x, y, ang){
   fx.push({k:'fist', x, y, ang, t:0, d:.2, big:true}); fx.push({k:'star', x, y, t:0, d:.26}); fx.push({k:'ring', x, y, t:0, d:.25, col:'#ffb347'});
   shake = Math.max(shake, 4); sfx.punch();
 }
+function slabCrash(x, y){
+  for(let n=0;n<14;n++){ const an = rand(0,6.28); parts.push({k:'spark', x, y:y-12, vx:Math.cos(an)*rand(50,110), vy:Math.sin(an)*rand(50,110)-30, t:0, life:.45, s:2, col:Math.random()<.5 ? '#7a5232' : '#a0764a', drag:2, g:220}); }
+  for(let n=0;n<6;n++) dust(x+rand(-8,8), y+rand(-3,3));
+  shake = Math.max(shake, 4); sfx.slab();
+}
+/* RELENTLESS (Melochamp): landed attacks stack up to +25% damage; 3 s without landing one and the stacks are gone.
+   The host counts; the other screen gets the stacks and the time left in the snapshot. */
+function comboHit(att){
+  const pa = att.sp.passive; if(!pa || pa.key!=='relentless' || net.flip) return;
+  if(att.act && att.act === att.comboAct){ att.comboT = pa.keep; return; }   // the same move hitting again keeps it alive
+  att.comboAct = att.act || null;
+  att.combo = Math.min(pa.max, (att.combo||0) + 1); att.comboT = pa.keep;
+  comboUpFx(att);
+}
+function comboUpFx(f){
+  const lvl = f.combo||0, col = ['#ffe04a','#ffc23d','#ff9b3d','#ff6a3d','#ff3b3b'][Math.max(0, lvl-1)];
+  for(let n=0;n<6+lvl*2;n++){ const an = rand(0,6.28); parts.push({k:'spark', x:f.x, y:f.y-16*szOf(f), vx:Math.cos(an)*rand(30,60), vy:Math.sin(an)*rand(30,60)-20, t:0, life:.3, s:lvl >= 3 ? 2 : 1, col, drag:4}); }
+  if(lvl >= (f.sp.passive||{}).max) fx.push({k:'ring', x:f.x, y:f.y-16, t:0, d:.35, col:'#ff3b3b'});
+  sfx.combo(lvl);
+}
+function comboTick(f, dt){
+  const pa = f.sp.passive; if(!pa || pa.key!=='relentless') return;
+  if(!net.flip && f.combo > 0 && state==='fight'){ f.comboT -= dt; if(f.comboT <= 0){ f.combo = 0; f.comboAct = null; for(let n=0;n<6;n++) dust(f.x+rand(-6,6), f.y-rand(4,20)); } }
+  if(net.flip && f.combo > (f._cb||0)) comboUpFx(f);   // the other screen: show each new stack too
+  f._cb = f.combo||0;
+  // fighting spirit: flames rising off it, more and hotter with each stack
+  const lvl = f.combo||0;
+  if(lvl > 0 && !f.ko && Math.random() < dt*lvl*5){ const z = szOf(f);
+    parts.push({k:'spark', x:f.x+rand(-9,9)*z, y:f.y-rand(2,24)*z, vx:rand(-5,5), vy:rand(-40,-22), t:0, life:rand(.3,.5), s:lvl >= 3 ? 2 : 1, col:['#ffe04a','#ffc23d','#ff9b3d','#ff6a3d','#ff3b3b'][lvl-1], drag:1}); }
+}
+function drawComboPips(f){
+  const lvl = f.combo||0, pa = f.sp.passive; if(!pa || pa.key!=='relentless' || lvl <= 0 || f.ko) return;
+  if(f.comboT < .8 && Math.floor(time*12) % 2) return;   // about to run out: blink
+  const y = Math.round(f.y - 34*szOf(f) - 5), x0 = Math.round(f.x) - 2*pa.max - 1;
+  for(let i=0;i<pa.max;i++){ const x = x0 + i*4, on = i < lvl;
+    px(x-1, y-1, 4, 4, K); px(x, y, 2, 2, on ? ['#ffe04a','#ffc23d','#ff9b3d','#ff6a3d','#ff3b3b'][lvl-1] : '#5b5466'); if(on) px(x, y, 1, 1, '#ffffff'); }
+}
 function dodgeFx(x, y){
   floats.push({x, y:y-34, t:0, txt:'DODGE!', col:'#ffe04a', size:7});
   for(let n=0;n<8;n++){ const an = rand(0,6.28); parts.push({k:'spark', x:x+rand(-4,4), y:y-12, vx:Math.cos(an)*rand(40,80), vy:Math.sin(an)*rand(40,80), t:0, life:.22, s:1, col:'#ffe04a', drag:5}); }
@@ -2739,7 +2787,7 @@ function update(dt){
       fx.push({k:'ring', x:f.x, y:f.y-12, t:0, d:.35, col:'#ffffff'});
       for(let n=0;n<12;n++){ const an = n/12*6.28; parts.push({k:'spark', x:f.x, y:f.y-12, vx:Math.cos(an)*70, vy:Math.sin(an)*70, t:0, life:.3, s:n%2?1:2, col:n%3 ? '#ffffff' : '#ffe04a', drag:5}); } } }
     if(f.popT > 0) f.popT = Math.max(0, f.popT - dt);
-    rushTick(f, dt); dreadTick(f, dt); wrathTick(f, dt); shellTick(f, dt); hunterTick(f, dt);
+    rushTick(f, dt); dreadTick(f, dt); wrathTick(f, dt); shellTick(f, dt); hunterTick(f, dt); comboTick(f, dt);
     if(f.dropT > 0){ f.dropT -= dt; if(f.dropT <= 0){ f.dropT = 0; for(let n=0;n<8;n++) dust(f.x, f.y); shake = Math.max(shake, 2); } }
     f.dispHp += (f.hp-f.dispHp)*Math.min(1,dt*5);
     if(state==='fight') for(let i=0;i<3;i++) f.cd[i] = Math.max(0,f.cd[i]-dt);
@@ -2856,6 +2904,7 @@ function updateProjs(dt){
     if(p.k==='bolt'){ if(Math.random()<.9) parts.push({k:'spark',x:p.x+rand(-2,2),y:p.y+rand(-2,2),vx:rand(-20,20)-p.vx*.1,vy:rand(-20,20)-p.vy*.1,t:0,life:.18,s:1,col:Math.random()<.5?'#ffe95c':'#ffffff'}); }
     else if(p.k==='shadow'){ if(Math.random()<.9) parts.push({k:'spark',x:p.x+rand(-3,3),y:p.y+rand(-3,3),vx:rand(-15,15)-p.vx*.15,vy:rand(-15,15)-p.vy*.15,t:0,life:.26,s:Math.random()<.5?2:1,col:Math.random()<.55?'#2a1748':'#8f7cc8'}); }
     else if(p.k==='hypno'){ if(Math.random()<.35) parts.push({k:'spark',x:p.x+rand(-5,5),y:p.y+rand(-5,5),vx:rand(-8,8),vy:rand(-8,8),t:0,life:.35,s:1,col:Math.random()<.5?'#ff8fd0':'#e0c8ff'}); }
+    else if(p.k==='slab'){ if(Math.random()<.6) parts.push({k:'dust',x:p.x+rand(-4,4),y:p.y+rand(-3,3),vx:rand(-10,10)-p.vx*.1,vy:rand(-10,10)-p.vy*.1,t:0,life:.3,s:2,drag:3}); }
     else if(p.k==='rock'){ if(Math.random()<.25) parts.push({k:'dust',x:p.x+rand(-2,2),y:p.y+rand(-2,2),vx:rand(-8,8),vy:rand(-8,8),t:0,life:.25,s:1,drag:3}); }
     else if(p.k==='water'){ if(Math.random()<.9) parts.push({k:'drop',x:p.x+rand(-3,3),y:p.y+rand(-3,3),vx:-p.vx*.15+rand(-15,15),vy:-p.vy*.15+rand(-15,15),t:0,life:.3,s:Math.random()<.4?2:1,g:60}); }
     else if(Math.random()<.6) parts.push({k:'wind',x:p.x+rand(-4,4),y:p.y+rand(-4,4),vx:-p.vx*.15,vy:-p.vy*.15,t:0,life:.2,s:1});
@@ -2867,6 +2916,7 @@ function updateProjs(dt){
     }
     if(t && !t.ko && hyp(p.x-t.x, p.y-(t.y-12)) < p.r+t.r){
       if(hitF(p.o, t, p.m, p.vx*.6, p.vy*.6)){
+        if(p.k==='slab'){ slabCrash(t.x, t.y); }
         if(p.k==='rock'){ for(let n=0;n<7;n++){ const an=rand(0,6.28); parts.push({k:'spark',x:t.x,y:t.y-12,vx:Math.cos(an)*rand(40,80),vy:Math.sin(an)*rand(40,80),t:0,life:.3,s:2,col:Math.random()<.5?'#8d8577':'#5e574c',drag:5,g:120}); } }
         if(p.k==='shadow'){ fx.push({k:'ring',x:t.x,y:t.y-12,t:0,d:.32,col:'#2a1748'}); netEvent({k:'sb',x:r1(t.x),y:r1(t.y-12)}); for(let n=0;n<10;n++){ const an=rand(0,6.28); parts.push({k:'spark',x:t.x,y:t.y-12,vx:Math.cos(an)*rand(40,90),vy:Math.sin(an)*rand(40,90),t:0,life:.3,s:2,col:Math.random()<.5?'#2a1748':'#b8a4ff',drag:5}); } }
         p.dead = true;
@@ -2876,7 +2926,7 @@ function updateProjs(dt){
     }
     if(p.x < A.x-4 || p.x > A.x+A.w+4 || p.y < A.y-4 || p.y > A.y+A.h+4 || p.t > (p.maxT || 3)){
       p.dead = true;
-      for(let n=0;n<5;n++) parts.push({k:p.k==='gust'?'wind':'spark',x:clamp(p.x,A.x,A.x+A.w),y:clamp(p.y,A.y,A.y+A.h),vx:rand(-40,40),vy:rand(-40,40),t:0,life:.2,s:1,col:p.k==='water'?'#9be3ff':p.k==='rock'?'#8d8577':p.k==='shadow'?'#8f7cc8':p.k==='hypno'?'#ff8fd0':'#ffe95c',drag:5});
+      for(let n=0;n<5;n++) parts.push({k:p.k==='gust'?'wind':'spark',x:clamp(p.x,A.x,A.x+A.w),y:clamp(p.y,A.y,A.y+A.h),vx:rand(-40,40),vy:rand(-40,40),t:0,life:.2,s:1,col:p.k==='water'?'#9be3ff':p.k==='rock'||p.k==='slab'?'#8d8577':p.k==='shadow'?'#8f7cc8':p.k==='hypno'?'#ff8fd0':'#ffe95c',drag:5});
     }
   }
   projs = projs.filter(p => !p.dead);
@@ -2985,6 +3035,7 @@ function drawFighter(f){
   if(f.ko){ ctx.beginPath(); ctx.rect(f.x-22*z, f.y-40*z, 44*z, 40*z+2); ctx.clip(); ctx.globalAlpha = Math.max(0,1-f.koT*.7); }
   ctx.translate(Math.round(f.x+jx), Math.round(f.y+bob+(f.ko?Math.min(34,f.koT*40):0) - (f.dropT||0)*100));
   ctx.scale(sx*flipOf(f)*z, sy*z);
+  if((f.combo||0) >= ((f.sp.passive||{}).max||99) && !f.ko){ ctx.globalAlpha = .55 + .35*Math.sin(time*14); for(const [ox,oy] of [[-1,0],[1,0],[0,-1],[0,1]]) ctx.drawImage(spr.red, -16+ox, -30+oy); ctx.globalAlpha = 1; }
   if(f.shell && !f.ko){ ctx.globalAlpha = .6; for(const [ox,oy] of [[-1,0],[1,0],[0,-1],[0,1]]) ctx.drawImage(spr.white, -16+ox, -30+oy); ctx.globalAlpha = 1; }
   else if(f.after && !f.ko){ ctx.globalAlpha = .45 + .3*Math.sin(time*10); for(const [ox,oy] of [[-1,0],[1,0],[0,-1],[0,1]]) ctx.drawImage(spr.yel, -16+ox, -30+oy); ctx.globalAlpha = 1; }
   if(f.wrathOn && !f.ko){ ctx.globalAlpha = .6 + .35*Math.sin(time*9); for(const [ox,oy] of [[-1,0],[1,0],[0,-1],[0,1]]) ctx.drawImage(spr.red, -16+ox, -30+oy); ctx.globalAlpha = 1; }   // raging: pulsing red outline
@@ -3019,7 +3070,17 @@ function splash(x,y){
   for(let n=0;n<12;n++){ const an=rand(0,6.28), sp=rand(40,100); parts.push({k:'drop',x,y,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp-30,t:0,life:rand(.3,.5),s:Math.random()<.5?2:1,g:160,drag:2}); }
   sfx.splash();
 }
+// a chunk of the arena floor: earth with a grassy top (thrown by Rock Blast, or held overhead before the throw)
+function drawSlab(x0, y0, t){
+  ctx.save(); ctx.translate(Math.round(x0), Math.round(y0)); ctx.scale(1.4, 1.4); const x = 0, y = 0, f = Math.floor(t*8) % 2;
+  px(x-7,y-4,14,9,K); px(x-6,y-5,12,1,K);
+  px(x-6,y-4,12,7,'#7a5232'); px(x-6,y+2,12,1,'#5a3a22'); px(x-6,y-4,12,1,'#a0764a');
+  for(const gx of [-5,-1,3]) px(x+gx+f,y-5,1,1,'#5aa14a');
+  px(x-3,y-1,1,1,'#5a3a22'); px(x+2,y,2,1,'#5a3a22'); px(x-1,y+1,1,1,'#a0764a');
+  ctx.restore();
+}
 function drawProj(p){
+  if(p.k==='slab'){ drawSlab(p.x, p.y, p.t); return; }
   if(p.k==='rock'){
     const rot = Math.floor(p.t*12) % 4, x = Math.round(p.x), y = Math.round(p.y);
     px(x-3,y-2,6,5,'#1a1020'); px(x-2,y-3,4,7,'#1a1020');
@@ -3108,6 +3169,12 @@ function drawFx(e, layer){
       }
       ctx.restore(); return;
     }
+    if(e.k==='crater'){   // the hole left where the slab was torn up
+      const z = e.z||1, fade = e.t > e.d-.4 ? Math.max(0, (e.d-e.t)/.4) : 1, rx = Math.round(10*z), ry = Math.round(4*z);
+      ctx.globalAlpha = .85*fade;
+      for(let dy=-ry; dy<=ry; dy++){ const w = Math.round(rx*Math.sqrt(1 - (dy/(ry+.5))**2)); px(e.x-w-1, e.y+dy, 2*w+3, 1, '#5a3a22'); px(e.x-w+1, e.y+dy, 2*w-1, 1, dy < 0 ? '#2b1a10' : '#3d2616'); }
+      for(const [ox,oy,l] of [[-rx-1,0,-5],[rx+1,1,5],[-4,-ry-1,-3],[5,ry+1,4]]) pline(e.x+ox, e.y+oy, e.x+ox+l, e.y+oy+Math.sign(l)*(oy?2:-1), '#1a1020');
+      ctx.globalAlpha = 1; return; }
     if(e.k==='trail'){ ctx.save(); ctx.globalAlpha = .75*(1-p); ctx.translate(Math.round(e.x), Math.round(e.y)); ctx.scale(e.face*(e.z||1), e.z||1); ctx.drawImage(e.w ? e.s.white : e.s.yel, -16, -30); ctx.restore(); return; }
     if(e.k==='ghost'){ ctx.save(); ctx.globalAlpha = .45*(1-p); ctx.translate(Math.round(e.x), Math.round(e.y)); ctx.scale(e.face*(e.z||1), e.z||1); ctx.drawImage(e.white ? e.s.white : e.s.img, -16, -30); ctx.restore(); }
     return;
@@ -3275,7 +3342,8 @@ function render(){
   for(const f of [P,E]) if(f) drawDread(f);
   const fs = [P,E].filter(Boolean).sort((a,b)=>a.y-b.y);
   for(const f of fs){ drawFighter(f); drawShellPlates(f); }
-  for(const f of fs) drawHuntMarks(f);
+  for(const f of fs){ drawHuntMarks(f); drawComboPips(f);
+    const a = f.act; if(a && a.m.proj==='slab' && a.phase==='wind' && !f.ko){ const k = Math.min(1, a.t/a.m.wind); drawSlab(f.x, f.y - 30*szOf(f) - 5 - k*4, 0); } }
   for(const f of fs){ const a = f.act, t = opp(f);
     if(!a || a.m.kind!=='beam' || !isWrath(f) || !t || t.ko) continue;
     const z = szOf(t), cx = Math.round(t.x), cy = Math.round(t.y - 13*z), r = Math.round((a.phase==='wind' ? 14 - 5*Math.min(1, a.t/a.m.wind) : 9 + Math.sin(time*14)) * z), c = Math.floor(time*10)%2 ? '#ff3b3b' : '#ffd0c8';
@@ -4183,11 +4251,11 @@ function netControlE(dt){
   }
 }
 function packF(f){
-  return {k:f.key, x:r1(f.x), y:r1(f.y), hp:f.hp, fl:+f.flash.toFixed(2), fa:f.face, ko:f.ko?1:0, kt:+f.koT.toFixed(2), mv:f.moving?1:0, ru:f.rush?1:0, sh:f.shell?1:0, af:f.after?1:0, sn:+(f.snareT||0).toFixed(2), mk:+(f.markT||0).toFixed(2), wk:f.weak && f.weak.t > 0 ? +f.weak.t.toFixed(2) : 0, lk:isLocked(f)?1:0,
+  return {k:f.key, x:r1(f.x), y:r1(f.y), hp:f.hp, fl:+f.flash.toFixed(2), fa:f.face, ko:f.ko?1:0, kt:+f.koT.toFixed(2), mv:f.moving?1:0, ru:f.rush?1:0, sh:f.shell?1:0, af:f.after?1:0, sn:+(f.snareT||0).toFixed(2), mk:+(f.markT||0).toFixed(2), cb:f.combo||0, ct:+(f.comboT||0).toFixed(2), wk:f.weak && f.weak.t > 0 ? +f.weak.t.toFixed(2) : 0, lk:isLocked(f)?1:0,
     a: f.act ? [f.act.key, f.act.phase==='wind'?0:1, +f.act.t.toFixed(2), +f.act.dir.x.toFixed(2), +f.act.dir.y.toFixed(2)] : 0,
     cd: f.cd.map(c => +c.toFixed(1)), c2: f.cd2.map(c => +c.toFixed(1)), sl: isAsleep(f) ? +(f.status.dur - f.status.t).toFixed(2) : 0, pz: isPar(f) ? [+(f.status.dur - f.status.t).toFixed(2), +f.status.seize.toFixed(2)] : 0};
 }
-const PROJ_KINDS = ['bolt','gust','water','snore','shadow','hypno','rock'];
+const PROJ_KINDS = ['bolt','gust','water','snore','shadow','hypno','rock','slab'];
 function netSendState(){
   const g = {s: state, ct: +countT.toFixed(2), P: packF(P), E: packF(E),
     pr: projs.slice(0,8).map(p => [Math.max(0, PROJ_KINDS.indexOf(p.k)), r1(p.x), r1(p.y), Math.round(p.vx), Math.round(p.vy), +p.t.toFixed(2), p.hm ? 1 : 0]),
@@ -4201,7 +4269,7 @@ function netSendState(){
 /* ---- guest side ---- */
 function takeSnapshot(g){
   net.hostState = g;
-  projs = (g.pr||[]).map(([k,x,y,vx,vy,t,hm]) => { const kk = PROJ_KINDS[k]||'bolt'; return {k: kk, x: mirX(x), y: mirPY(y), vx: -vx, vy: -vy, r: kk==='rock' ? 5 : k ? 7 : 5, t, aiSeen: true, hm: hm ? 1 : 0,
+  projs = (g.pr||[]).map(([k,x,y,vx,vy,t,hm]) => { const kk = PROJ_KINDS[k]||'bolt'; return {k: kk, x: mirX(x), y: mirPY(y), vx: -vx, vy: -vy, r: kk==='rock' ? 5 : kk==='slab' ? 10 : k ? 7 : 5, t, aiSeen: true, hm: hm ? 1 : 0,
     maxT: kk==='snore' ? MOVES.snore.range/MOVES.snore.spd : kk==='hypno' ? MOVES.hypnosis.range/MOVES.hypnosis.spd : 0}; });
   traps = (g.tr||[]).map(([x,y,ox,oy,t,left], i) => ({x: mirX(x), y: mirFY(y), ox: mirX(ox), oy: mirPY(oy), t, land:.35, life: t - .35 + left, seed: i*1.7}));
   for(const e of (g.ev||[])){ if(e.id > net.lastEv){ net.lastEv = e.id; guestEvent(e); } }
@@ -4264,7 +4332,7 @@ function applyF(f, s, mine, dt){
     }
   }
   if(!mine) f.netRush = !!s.ru;
-  f.shell = !!s.sh; f.after = !!s.af; f.snareT = s.sn || 0; f.markT = s.mk || 0;
+  f.shell = !!s.sh; f.after = !!s.af; f.snareT = s.sn || 0; f.markT = s.mk || 0; f.combo = s.cb || 0; f.comboT = s.ct || 0;
   if(s.wk > 0){ const w = (SPECIES.tydrak.passive||{}).weak || {spd:1, pow:1}; f.weak = {t:s.wk, spd:w.spd, pow:w.pow}; } else f.weak = null;
   const free = mine && state==='fight' && !s.lk && !f.ko;
   if(!free){
