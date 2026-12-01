@@ -571,7 +571,7 @@ const SPECIES = {
     passive:{key:'dread', name:"DRAGON'S DREAD", desc:'foes close to it move 20% slower (not while it sleeps)', radius:46, slow:.8},
     blurb:'Well-rounded. Burns anything that gets close.'},
   tydrak:{name:'TYDRAK', size:1.2, types:['WATER','FLYING'], role:'bulky', pref:62, moves:['bite','hydroPump','dragonRush'],
-    passive:{key:'wrath', name:"LEVIATHAN'S WRATH", desc:'below half HP it flies into a rage: Dragon Rush recharges faster, Hydro Pump no longer slows it down, and its Bite briefly leaves the foe slower and weaker', below:.5, rushCd:.65, weak:{dur:1.2, spd:.88, pow:.88}},
+    passive:{key:'wrath', name:"LEVIATHAN'S WRATH", desc:'below half HP it flies into a rage: Dragon Rush recharges faster, Hydro Pump locks on to the foe and no longer slows it down, and its Bite briefly leaves the foe slower and weaker', below:.5, rushCd:.65, lockTurn:3, weak:{dur:1.2, spd:.88, pow:.88}},
     blurb:'Slow, heavy and hard to move. Brutal up close.'},
   patlax:{name:'PATLAX', size:1.2, types:['NORMAL'], role:'bulky', pref:52, moves:['bodySlam','hyperBeam','rest'],
     blurb:'A huge, sleepy glutton. Naps to heal, then flattens foes.'},
@@ -2151,7 +2151,14 @@ function updateAct(f, dt){
     case 'rest': if(a.t >= .05) endAct(f); break;
     case 'snore': if(a.t >= .12) endAct(f); break;
     case 'beam': {
-      // the direction is locked the moment the beam fires
+      // the direction is locked the moment the beam fires; a raging TYDRAK's beam turns to follow the foe
+      // (at a limited speed: walking can't escape it, a dash or lunge sideways can)
+      if(isWrath(f) && t && !t.ko){
+        const cur = Math.atan2(a.dir.y, a.dir.x), want = Math.atan2(t.y - f.y, t.x - f.x);
+        let d = want - cur; while(d > Math.PI) d -= Math.PI*2; while(d < -Math.PI) d += Math.PI*2;
+        const step = f.sp.passive.lockTurn * dt, an = cur + Math.max(-step, Math.min(step, d));
+        a.dir = {x:Math.cos(an), y:Math.sin(an)};
+      }
       const bg = beamGeom(f, a);
       if(m.shake) shake = Math.max(shake, REDUCED ? 0 : m.shake);
       a.tickT -= dt;
@@ -3021,6 +3028,12 @@ function render(){
   for(const f of [P,E]) if(f) drawDread(f);
   const fs = [P,E].filter(Boolean).sort((a,b)=>a.y-b.y);
   for(const f of fs) drawFighter(f);
+  for(const f of fs){ const a = f.act, t = opp(f);
+    if(!a || a.m.kind!=='beam' || !isWrath(f) || !t || t.ko) continue;
+    const z = szOf(t), cx = Math.round(t.x), cy = Math.round(t.y - 13*z), r = Math.round((a.phase==='wind' ? 14 - 5*Math.min(1, a.t/a.m.wind) : 9 + Math.sin(time*14)) * z), c = Math.floor(time*10)%2 ? '#ff3b3b' : '#ffd0c8';
+    for(const [sx,sy] of [[-1,-1],[1,-1],[-1,1],[1,1]]){ const x = cx + sx*r, y = cy + sy*r; px(sx<0 ? x : x-3, y, 4, 1, c); px(x, sy<0 ? y : y-3, 1, 4, c); }
+    px(cx, cy, 1, 1, c);
+  }
   for(const f of fs) if(f.weak && f.weak.t > 0 && !f.ko){ const x = Math.round(f.x), y = Math.round(f.y - 34*szOf(f) - 3 + Math.sin(time*8)*1.5);
     px(x-3,y,7,1,K); px(x-2,y+1,5,1,K); px(x-1,y+2,3,1,K); px(x,y+3,1,1,K); px(x-2,y,5,1,'#7fb2ff'); px(x-1,y+1,3,1,'#7fb2ff'); px(x,y+2,1,1,'#7fb2ff'); }
   drawParts();
