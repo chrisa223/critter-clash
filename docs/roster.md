@@ -25,7 +25,8 @@ Game: https://claude.ai/artifact/VaSFwBDpQsvGoipojGmAuh (source: critter-clash.h
 | Grimble | NIGHTMARE | Its hits on a sleeping foe do ×1.5 damage (the hit still wakes them) |
 | Voltix | LIGHTNING STEP | After 1 s of running without stopping or attacking (pushing into a wall doesn't count): moves ×1.2 faster and has a 25% chance to dodge each attack (not damage over time). Attacking or stopping for 0.15 s ends it. Shown by yellow and white afterimages and sparks; a dodge shows DODGE! |
 | Pyrrak | DRAGON'S DREAD | Foes inside an oval around it (46 px across the ground) move ×0.8 speed (walking only; dashes and lunges are full speed). Off while Pyrrak sleeps or is still in its ball. A faint dotted ring shows the zone; it turns bold and spins, the foe gives off heat wisps, and Pyrrak growls when a foe is caught |
-| Tydrak, Patlax, Armaven, Kragoth | — | none yet |
+| Tydrak | LEVIATHAN'S WRATH | Below half HP it flies into a rage: Dragon Rush cooldown ×0.65 (and any wait already running shrinks the same way), Hydro Pump no longer slows it while firing, and each Bite weakens the foe for 1.2 s (walks ×0.88, its hits do ×0.88). To pay for it, Dragon Rush's base cooldown is 5.5 s (was 5). Shown by a pulsing red outline and steam; a weakened foe has a blue down-arrow and blue drips |
+| Patlax, Armaven, Kragoth | — | none yet |
 
 ## Moves
 | Move | Type | Category | Power/hit | Hits | Total | Wind-up | Cooldown | Active | Range | Speed | Knockback | User speed | Aim |
@@ -38,7 +39,7 @@ Game: https://claude.ai/artifact/VaSFwBDpQsvGoipojGmAuh (source: critter-clash.h
 | Wing Attack | Flying | Projectile | 7 | 2 | 14 | 0.15 | 2.0 | — | to wall | 165 | light | 40% flapping | once at start |
 | Bite | Dark | Melee | 10 | 1 | 10 | 0.12 | 1.5 | 0.20 | reach 30 | — | light | 50% | once at start |
 | Hydro Pump | Water | Beam | 3.5 | 8 | 28 | 0.42 | 5.5 | 1.10 | 75 (~¼ arena) | instant | tiny/tick | 8% (30% wind-up) | locked when fired |
-| Dragon Rush | Dragon | Dash | 23 | 1 | 23 | 0.28 | 5.0 | — | dash 96 | 310 | heavy | locked | once at start |
+| Dragon Rush | Dragon | Dash | 23 | 1 | 23 | 0.28 | 5.5 | — | dash 96 | 310 | heavy | locked | once at start |
 | Body Slam | Normal | Dash | 16 | 1 | 16 | 0.14 | 2.6 | — | dash 50 | 260 | heavy (20% paralysis) | locked | once at start |
 | Hyper Beam | Normal | Beam | 4.5 | 8 | 36 | 0.50 | 7.5 | 1.10 | 90, twice Hydro Pump's width | instant | tiny/tick | 8% (30% wind-up) | locked when fired |
 | Rest | Psychic | Support | — | — | heals 25% | 0.30 | 16 | sleeps 3 s | self | — | — | can't move while asleep | — |

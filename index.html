@@ -551,7 +551,7 @@ const MOVES = {
   wingAttack:  {name:'WING ATTACK', type:'FLYING',  cd:2.0, power:7,  kind:'gust',   wind:0.15, spd:165, aiRange:190, inv:0.04},
   bite:        {name:'BITE',        type:'DARK',    cd:1.5, power:10, kind:'bite',   wind:0.12, reach:30, aiRange:36},
   hydroPump:   {name:'HYDRO PUMP',  type:'WATER',   cd:5.5, power:3.5, kind:'beam',  wind:0.42, dur:1.1, range:75, tick:0.1375, aiRange:80, halfW:3, sfx:'pump', spray:'drop', look:{outer:'#1f6fb8', mid:'#5ab8f0', core:'#ffffff', glow:'#9be3ff', w:5}, poseWind:'inhale', poseAct:['pump','pump2']},
-  dragonRush:  {name:'DRAGON RUSH', type:'DRAGON',  cd:5.0, power:23, kind:'dash',   rush:true, wind:0.28, dist:96, spd:310, aiRange:100},
+  dragonRush:  {name:'DRAGON RUSH', type:'DRAGON',  cd:5.5, power:23, kind:'dash',   rush:true, wind:0.28, dist:96, spd:310, aiRange:100},
   bodySlam:    {name:'BODY SLAM',   type:'NORMAL',  cd:2.6, power:16, kind:'dash',   slam:true, wind:0.14, dist:50, spd:260, aiRange:52, status:{k:'par'}},
   hyperBeam:   {name:'HYPER BEAM',  type:'NORMAL',  cd:7.5, power:4.5, kind:'beam',  wind:0.5, dur:1.1, range:90, tick:0.1375, aiRange:95, halfW:6, sfx:'hyper', spray:'spark', shake:1.2,
                 look:{outer:'#c2410c', mid:'#ffb347', core:'#fff6d0', glow:'#ffe0a0', w:9}, poseWind:'charge', poseAct:['beam','beam2']},
@@ -586,6 +586,7 @@ const SPECIES = {
     passive:{key:'dread', name:"DRAGON'S DREAD", desc:'foes close to it move 20% slower (not while it sleeps)', radius:46, slow:.8},
     blurb:'Well-rounded. Burns anything that gets close.'},
   tydrak:{name:'TYDRAK', size:1.2, types:['WATER','FLYING'], role:'bulky', pref:62, moves:['bite','hydroPump','dragonRush'],
+    passive:{key:'wrath', name:"LEVIATHAN'S WRATH", desc:'below half HP it flies into a rage: Dragon Rush recharges faster, Hydro Pump no longer slows it down, and its Bite briefly leaves the foe slower and weaker', below:.5, rushCd:.65, weak:{dur:1.2, spd:.88, pow:.88}},
     blurb:'Slow, heavy and hard to move. Brutal up close.'},
   patlax:{name:'PATLAX', size:1.2, types:['NORMAL'], role:'bulky', pref:52, moves:['bodySlam','hyperBeam','rest'],
     blurb:'A huge, sleepy glutton. Naps to heal, then flattens foes.'},
@@ -600,7 +601,7 @@ const SPECIES = {
 for(const k in SPECIES){ const sp = SPECIES[k], ro = ROLES[sp.role], tn = sp.tune || {}; sp.hp = ro.hp + (tn.hp||0); sp.speed = ro.speed + (tn.speed||0); }
 const MAX_SPD = Math.max(...Object.values(SPECIES).map(sp => sp.speed));   // speed bars on the cards are relative to the fastest critter
 const roleOf = f => ROLES[f.sp.role];
-const cdOf = (f, i) => MOVES[f.sp.moves[i]].cd * roleOf(f).cd;
+const cdOf = (f, i) => MOVES[f.sp.moves[i]].cd * roleOf(f).cd * (f.sp.moves[i]==='dragonRush' && isWrath(f) ? f.sp.passive.rushCd : 1);
 const DIFFS = {
   easy:  {label:'EASY',   dodge:.12, atkMin:1.0,  atkMax:2.0,  spd:.85, dmg:.8,   lead:0},
   medium:{label:'MEDIUM', dodge:.45, atkMin:.55,  atkMax:1.3,  spd:1,   dmg:1,    lead:0},
@@ -1642,6 +1643,7 @@ const sfx = {
   swapOut:()=>{ tone(900,280,.22,'triangle',.05); },
   rushOn:()=>{ tone(500,2200,.14,'square',.028); noise(.12,.035,3800,.9); tone(1800,2600,.06,'triangle',.02,.1); },
   crackle:()=>{ noise(.035,.012,4800,1.2); },
+  roar:()=>{ tone(160,60,.6,'sawtooth',.05); noise(.5,.07,500,.5); tone(320,110,.45,'square',.02,.08); },
   growl:()=>{ tone(120,70,.38,'sawtooth',.035); noise(.32,.03,320,.6); },
   dodge:()=>{ tone(2400,900,.1,'triangle',.04); noise(.07,.03,4200,1); },
   ballToss:()=>{ noise(.2,.05,1500,.7); tone(700,1100,.12,'triangle',.03); tone(1800,1500,.04,'square',.03,BALL_FLY); tone(1700,1400,.03,'square',.02,BALL_FLY+.14); },
@@ -1959,6 +1961,9 @@ function say(t){ sayLocal(t); netEvent({k:'s', t}); }
 function sayF(tpl, f){ sayLocal(tpl.replace('%', prefix(f)+f.name)); netEvent({k:'s', t:tpl, w: f===P ? 'h' : 'g'}); }
 
 /* ================= MOVES ================= */
+// LEVIATHAN'S WRATH (passive): below half HP, the serpent rages.
+function isWrath(f){ const pa = f && f.sp.passive; return !!(pa && pa.key==='wrath' && !f.ko && f.hp > 0 && f.hp <= f.maxHp*pa.below); }
+function weaken(t, w){ t.weak = {t:w.dur, spd:w.spd, pow:w.pow}; if(!net.flip) for(let n=0;n<5;n++) parts.push({k:'spark', x:t.x+rand(-6,6), y:t.y-rand(10,24)*szOf(t), vx:rand(-10,10), vy:rand(10,30), t:0, life:.4, s:1, col:'#7fb2ff', drag:1}); }
 function isAsleep(f){ return !!(f && f.status && f.status.k==='sleep'); }
 // Paralysis: after moving for PAR.moveFor seconds the critter locks up for PAR.freeze seconds (no moving, no moves). Lasts PAR.dur seconds. Electric types can't be paralyzed; a sleeping critter can't be either.
 // Shared by every move that can paralyze (Body Slam, Lick): same chance, length, lock-ups and immunity.
@@ -2191,6 +2196,7 @@ function hitF(att, tgt, m, kx, ky, o={}){
   let dmg = m.power * rand(.85, 1) * mult * roleOf(att).pow * (att.isPlayer ? 1 : DIFF.dmg), crit = false;
   if(!o.tick && Math.random() < (m.crit || .0625)){ dmg *= 1.5; crit = true; }
   if(o.scale) dmg *= o.scale;
+  if(att.weak && att.weak.t > 0) dmg *= att.weak.pow;
   // passives: each monster can have one always-on bonus (SPECIES[...].passive)
   const pas = att.sp.passive, nightmare = !!(pas && pas.key==='nightmare' && isAsleep(tgt) && !o.tick); if(nightmare) dmg *= pas.mult;
   dmg = Math.max(1, Math.round(dmg));
@@ -2217,6 +2223,7 @@ function hitF(att, tgt, m, kx, ky, o={}){
   sfx.hit(o.tick);
   if(tgt.hp <= 0) knockOut(tgt);
   else if(m.status && m.status.k==='par' && !o.tick && Math.random() < PAR.chance) applyStatus(tgt, m.status);
+  if(m.kind==='bite' && !o.tick && isWrath(att) && !tgt.ko) weaken(tgt, att.sp.passive.weak);
   return true;
 }
 function knockOut(f){
@@ -2466,6 +2473,18 @@ function drawDread(f){
   if(on){ ctx.globalAlpha = .22 + .08*Math.sin(time*9); for(let i=0;i<N;i++){ const an = i/N*Math.PI*2 - spin*.6; px(Math.round(f.x + Math.cos(an)*R*.6), Math.round(f.y + Math.sin(an)*R*.6*.85), 1, 1, '#ff8a3d'); } }
   ctx.globalAlpha = 1;
 }
+function wrathTick(f, dt){
+  if(f.weak && f.weak.t > 0){ f.weak.t -= dt; if(Math.random() < dt*8) parts.push({k:'spark', x:f.x+rand(-6,6), y:f.y-rand(8,22)*szOf(f), vx:rand(-4,4), vy:rand(14,26), t:0, life:.35, s:1, col:'#7fb2ff', drag:1}); if(f.weak.t <= 0) f.weak = null; }
+  const pa = f.sp.passive; if(!pa || pa.key!=='wrath') return;
+  const on = isWrath(f) && ['fight','swap','ko'].includes(state);
+  if(on && !f.wrathOn){
+    if(!net.flip){ sayF('% flies into a rage!', f); const i = f.sp.moves.indexOf('dragonRush'); if(i >= 0) f.cd[i] *= pa.rushCd; }
+    fx.push({k:'ring', x:f.x, y:f.y-14, t:0, d:.4, col:'#ff3b3b'}); shake = Math.max(shake, 3); sfx.roar();
+    for(let n=0;n<14;n++){ const an = rand(0,6.28); parts.push({k:'spark', x:f.x, y:f.y-16, vx:Math.cos(an)*rand(40,90), vy:Math.sin(an)*rand(40,90), t:0, life:.35, s:2, col:n%2 ? '#ff3b3b' : '#e8eef5', drag:4}); }
+  }
+  f.wrathOn = on;
+  if(on && state==='fight' && Math.random() < dt*10){ const z = szOf(f); parts.push({k:'spark', x:f.x+rand(-8,8)*z, y:f.y-rand(10,26)*z, vx:rand(-5,5), vy:rand(-28,-16), t:0, life:rand(.45,.7), s:2, col:Math.random()<.8 ? '#dfe7ef' : '#ff5a4a', drag:1}); }
+}
 function dodgeFx(x, y){
   floats.push({x, y:y-34, t:0, txt:'DODGE!', col:'#ffe04a', size:7});
   for(let n=0;n<8;n++){ const an = rand(0,6.28); parts.push({k:'spark', x:x+rand(-4,4), y:y-12, vx:Math.cos(an)*rand(40,80), vy:Math.sin(an)*rand(40,80), t:0, life:.22, s:1, col:'#ffe04a', drag:5}); }
@@ -2484,8 +2503,8 @@ function moveFighter(f, ix, iy, dt){
   const dashing = a && (a.m.kind==='dash'||a.m.kind==='claw') && a.phase==='active';
   if(!dashing){
     let mult = 1;
-    if(a){ if(a.phase==='wind') mult=.4; else if(a.m.kind==='stream') mult=.35; else if(a.m.kind==='swing' || a.m.kind==='bite' || a.m.kind==='lick') mult=.5; else if(a.m.kind==='beam') mult=.08; if(a.m.kind==='beam' && a.phase==='wind') mult=.3; }
-    const sp = f.sp.speed*mult*(f.isPlayer ? 1 : DIFF.spd)*(f.rush && !a ? f.sp.passive.speed : 1)*(inDread(f) ? opp(f).sp.passive.slow : 1);
+    if(a){ if(a.phase==='wind') mult=.4; else if(a.m.kind==='stream') mult=.35; else if(a.m.kind==='swing' || a.m.kind==='bite' || a.m.kind==='lick') mult=.5; else if(a.m.kind==='beam') mult=.08; if(a.m.kind==='beam' && a.phase==='wind') mult=.3; if(a.m.kind==='beam' && isWrath(f)) mult=1; }
+    const sp = f.sp.speed*mult*(f.isPlayer ? 1 : DIFF.spd)*(f.rush && !a ? f.sp.passive.speed : 1)*(inDread(f) ? opp(f).sp.passive.slow : 1)*(f.weak && f.weak.t > 0 ? f.weak.spd : 1);
     f.vx = ix*sp; f.vy = iy*sp;
     f.x += ix*sp*dt; f.y += iy*sp*dt;
     f.moving = Math.abs(ix)+Math.abs(iy) > .1;
@@ -2512,7 +2531,7 @@ function update(dt){
       fx.push({k:'ring', x:f.x, y:f.y-12, t:0, d:.35, col:'#ffffff'});
       for(let n=0;n<12;n++){ const an = n/12*6.28; parts.push({k:'spark', x:f.x, y:f.y-12, vx:Math.cos(an)*70, vy:Math.sin(an)*70, t:0, life:.3, s:n%2?1:2, col:n%3 ? '#ffffff' : '#ffe04a', drag:5}); } } }
     if(f.popT > 0) f.popT = Math.max(0, f.popT - dt);
-    rushTick(f, dt); dreadTick(f, dt);
+    rushTick(f, dt); dreadTick(f, dt); wrathTick(f, dt);
     if(f.dropT > 0){ f.dropT -= dt; if(f.dropT <= 0){ f.dropT = 0; for(let n=0;n<8;n++) dust(f.x, f.y); shake = Math.max(shake, 2); } }
     f.dispHp += (f.hp-f.dispHp)*Math.min(1,dt*5);
     if(state==='fight') for(let i=0;i<3;i++) f.cd[i] = Math.max(0,f.cd[i]-dt);
@@ -2746,6 +2765,7 @@ function drawFighter(f){
   if(f.ko){ ctx.beginPath(); ctx.rect(f.x-22*z, f.y-40*z, 44*z, 40*z+2); ctx.clip(); ctx.globalAlpha = Math.max(0,1-f.koT*.7); }
   ctx.translate(Math.round(f.x+jx), Math.round(f.y+bob+(f.ko?Math.min(34,f.koT*40):0) - (f.dropT||0)*100));
   ctx.scale(sx*flipOf(f)*z, sy*z);
+  if(f.wrathOn && !f.ko){ ctx.globalAlpha = .6 + .35*Math.sin(time*9); for(const [ox,oy] of [[-1,0],[1,0],[0,-1],[0,1]]) ctx.drawImage(spr.red, -16+ox, -30+oy); ctx.globalAlpha = 1; }   // raging: pulsing red outline
   ctx.drawImage(img, -16, -30);
   ctx.restore();
 }
@@ -3016,6 +3036,8 @@ function render(){
   for(const f of [P,E]) if(f) drawDread(f);
   const fs = [P,E].filter(Boolean).sort((a,b)=>a.y-b.y);
   for(const f of fs) drawFighter(f);
+  for(const f of fs) if(f.weak && f.weak.t > 0 && !f.ko){ const x = Math.round(f.x), y = Math.round(f.y - 34*szOf(f) - 3 + Math.sin(time*8)*1.5);
+    px(x-3,y,7,1,K); px(x-2,y+1,5,1,K); px(x-1,y+2,3,1,K); px(x,y+3,1,1,K); px(x-2,y,5,1,'#7fb2ff'); px(x-1,y+1,3,1,'#7fb2ff'); px(x,y+2,1,1,'#7fb2ff'); }
   drawParts();
   for(const p of projs) drawProj(p);
   for(const f of [P,E]) if(f && !f.ko && f.act && f.act.m.kind==='beam' && f.act.phase==='active') drawBeam(f, f.act);
@@ -3914,7 +3936,7 @@ function netControlE(dt){
   }
 }
 function packF(f){
-  return {k:f.key, x:r1(f.x), y:r1(f.y), hp:f.hp, fl:+f.flash.toFixed(2), fa:f.face, ko:f.ko?1:0, kt:+f.koT.toFixed(2), mv:f.moving?1:0, ru:f.rush?1:0, lk:isLocked(f)?1:0,
+  return {k:f.key, x:r1(f.x), y:r1(f.y), hp:f.hp, fl:+f.flash.toFixed(2), fa:f.face, ko:f.ko?1:0, kt:+f.koT.toFixed(2), mv:f.moving?1:0, ru:f.rush?1:0, wk:f.weak && f.weak.t > 0 ? +f.weak.t.toFixed(2) : 0, lk:isLocked(f)?1:0,
     a: f.act ? [f.act.key, f.act.phase==='wind'?0:1, +f.act.t.toFixed(2), +f.act.dir.x.toFixed(2), +f.act.dir.y.toFixed(2)] : 0,
     cd: f.cd.map(c => +c.toFixed(1)), c2: f.cd2.map(c => +c.toFixed(1)), sl: isAsleep(f) ? +(f.status.dur - f.status.t).toFixed(2) : 0, pz: isPar(f) ? [+(f.status.dur - f.status.t).toFixed(2), +f.status.seize.toFixed(2)] : 0};
 }
@@ -3992,6 +4014,7 @@ function applyF(f, s, mine, dt){
     }
   }
   if(!mine) f.netRush = !!s.ru;
+  if(s.wk > 0){ const w = (SPECIES.tydrak.passive||{}).weak || {spd:1, pow:1}; f.weak = {t:s.wk, spd:w.spd, pow:w.pow}; } else f.weak = null;
   const free = mine && state==='fight' && !s.lk && !f.ko;
   if(!free){
     const tx = mirX(s.x), ty = mirFY(s.y);
