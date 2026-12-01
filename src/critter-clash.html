@@ -553,6 +553,8 @@ const MOVES = {
   spikes:      {name:'STEALTH ROCK', type:'ROCK',     cd:4.0, power:12, kind:'spikes', wind:0.25, range:110, life:8, maxTraps:2, aiRange:120, poseWind:'toss1', poseAct:['toss2']},
   earthquake:  {name:'EARTHQUAKE',  type:'GROUND',  cd:8.0, power:20, kind:'quake',  wind:0.6, radius:62, edge:.5, aiRange:52, poseWind:'stomp1', poseAct:['stomp2']},
   rockSlide:   {name:'ROCK SLIDE',  type:'ROCK',    cd:3.2, power:4,  kind:'gust',   proj:'rock', shots:5, spread:.42, wind:0.22, spd:170, aiRange:150, inv:0.04, poseWind:'rockWind', poseAct:['rockThrow']},
+  machPunch:   {name:'MACH PUNCH',  type:'FIGHTING', cd:2.6, power:11, kind:'dash', fist:true, wind:0.06, dist:80, spd:380, aiRange:92, poseWind:'punchWind', poseAct:['punchAct']},
+  thrash:      {name:'THRASH',      type:'NORMAL',   cd:4.2, power:2.4, kind:'barrage', wind:0.12, dur:0.9, reach:16, tick:0.08, aiRange:34, poseWind:'flurryWind', poseAct:['flurry1','flurry2','flurry3','flurry2']},
   rest:        {name:'REST',        type:'PSYCHIC', cd:16,  power:0,  kind:'rest',   wind:0.3, sleep:3, heal:0.25, alt:'snore', aiRange:999, poseWind:'yawn', poseAct:['yawn']},
   snore:       {name:'SNORE',       type:'NORMAL',  cd:1.2, power:7,  kind:'snore',  wind:0.1, spd:150, range:110, aiRange:110},
 };
@@ -589,6 +591,8 @@ const SPECIES = {
   kragoth:{name:'KRAGOTH', size:1.2, types:['ROCK','DARK'], role:'bulky', pref:50, moves:['earthquake','rockSlide','bite'],
     passive:{key:'aftershock', name:'AFTERSHOCK', desc:'standing still for 1 second grows a stone shell that halves the next hit. When the shell shatters, it moves 12% faster and hits 10% harder until a new shell grows (at least 6 s later)', still:1, block:.5, speed:1.12, pow:1.1, recharge:6},
     blurb:'A walking mountain. One stomp cracks the whole arena.'},
+  melochamp:{name:'MELOCHAMP', size:1.15, types:['FIGHTING'], role:'balanced', tune:{hp:10, speed:4}, pref:30, moves:['machPunch','thrash','rockSlide'],
+    blurb:'A four-armed brawler. Closes in fast and never stops swinging.'},
 };
 for(const k in SPECIES){ const sp = SPECIES[k], ro = ROLES[sp.role], tn = sp.tune || {}; sp.hp = ro.hp + (tn.hp||0); sp.speed = ro.speed + (tn.speed||0); }
 const MAX_SPD = Math.max(...Object.values(SPECIES).map(sp => sp.speed));   // speed bars on the cards are relative to the fastest critter
@@ -1332,6 +1336,100 @@ function kragothSide(g, view, o){
   g.set(20,8+hd,K); g.set(21,8+hd,K); g.set(22,8+hd,K);
   if(o.eyes==='squeeze'){ g.set(22,9+hd,K); g.set(23,10+hd,K); } else { g.set(22,9+hd,KEY); g.set(23,9+hd,K); }
 }
+/* ---- MELOCHAMP: an original four-armed brawler. Clay-red skin, a cream headband with trailing tails, a black topknot,
+   wrapped fists, black trunks with a gold champion's belt. Two pairs of arms: shoulders and ribs. ---- */
+const MS='#c8714d', MSS='#94492f', MSH='#eaa07a', MBAND='#f4ecd8', MBANDS='#c9bfa6', MTR='#2b2236', MGOLD='#e0a040', MGOLDS='#a86d24', MWRAP='#efe6cf', MWRAPS='#c9bfa6';
+// fists: [upper-left, upper-right, lower-left, lower-right] as [x, y, size]
+const MPOSE = {
+  idle0:      {fists:[[9,7,2.4],[23,7,2.4],[4,19,2.3],[28,19,2.3]]},
+  idle1:      {hd:1, fists:[[9,8,2.4],[23,8,2.4],[4,20,2.3],[28,20,2.3]]},
+  walk0:      {feet:[-1,0], fists:[[9,8,2.4],[23,7,2.4],[4,18,2.3],[28,20,2.3]]},
+  walk1:      {feet:[0,-1], fists:[[9,7,2.4],[23,8,2.4],[4,20,2.3],[28,18,2.3]]},
+  punchWind:  {hd:1, crouch:1, eyes:'fierce', mouth:'grit', fists:[[8,9,2.4],[27,11,2.6],[4,20,2.3],[28,20,2.3]]},
+  punchAct:   {hd:-1, eyes:'fierce', mouth:'shout', fists:[[9,9,2.4],[17,15,3.6],[4,19,2.3],[28,19,2.3]], lines:true},
+  flurryWind: {crouch:1, eyes:'fierce', mouth:'grit', fists:[[6,11,2.4],[26,11,2.4],[5,20,2.3],[27,20,2.3]]},
+  flurry1:    {eyes:'fierce', mouth:'shout', fists:[[11,13,3],[22,10,2.6],[9,19,2.8],[25,17,2.4]], lines:true},
+  flurry2:    {eyes:'fierce', mouth:'shout', fists:[[10,10,2.6],[21,14,3],[7,17,2.4],[23,19,2.8]], lines:true},
+  flurry3:    {eyes:'fierce', mouth:'shout', fists:[[13,11,3],[19,12,3],[8,18,2.6],[24,18,2.6]], lines:true},
+  rockWind:   {hd:1, eyes:'fierce', mouth:'grit', boulder:true, fists:[[11,3,2.3],[21,3,2.3],[4,18,2.3],[28,18,2.3]]},
+  rockThrow:  {hd:-1, eyes:'fierce', mouth:'shout', fists:[[11,11,2.6],[21,11,2.6],[4,19,2.3],[28,19,2.3]]},
+  hurt:       {hd:1, eyes:'squeeze', mouth:'shout', fists:[[5,6,2.3],[27,6,2.3],[3,21,2.2],[29,21,2.2]]},
+  ko:         {hd:3, eyes:'x', mouth:'shout', fists:[[6,18,2.2],[26,18,2.2],[5,24,2.2],[27,24,2.2]]},
+  cheer:      {hd:-1, eyes:'happy', mouth:'shout', fists:[[7,1,2.4],[25,1,2.4],[3,13,2.4],[29,13,2.4]]},
+  sleep:      {hd:2, eyes:'closed', mouth:'shut', fists:[[8,17,2.2],[24,17,2.2],[6,23,2.2],[26,23,2.2]]},
+};
+function melochampDraw(g, view, o){
+  const front = view==='front', hd = (o.hd||0) + (o.crouch||0), ft = o.feet||[0,0], cr = o.crouch||0;
+  const L = (x,y,c=K) => { g.set(x,y,c); g.set(MP(x),y,c); };
+  const after = g.after = [];
+  // headband tails (behind, they stream out to one side)
+  g.poly([[20,4+hd],[27,2+hd],[28,4+hd],[21,6+hd]], MBAND, MBANDS); g.poly([[20,5+hd],[26,7+hd],[25,8+hd],[20,7+hd]], MBAND, MBANDS);
+  // legs
+  g.ell(11.5,27+ft[0],3.6,3.2,MS,MSS,MSH,K); g.ell(20.5,27+ft[1],3.6,3.2,MS,MSS,MSH,K);
+  // trunks and gold belt
+  g.poly([[9,20+cr],[23,20+cr],[24,25],[17,25],[16,23],[15,25],[8,25]], MTR);
+  g.rect(9,19+cr,14,2,MGOLD); g.rect(9,20+cr,14,1,MGOLDS);
+  if(front){ g.rect(14,18+cr,4,4,MGOLD); g.rect(15,19+cr,2,2,'#fff1b8'); }
+  // torso: a broad wedge, wide at the shoulders
+  g.poly([[6,9+cr],[26,9+cr],[23,20+cr],[9,20+cr]], MS, MSS);
+  g.ell(7,11+cr,3.6,3.2,MS,MSS,MSH,K); g.ell(25,11+cr,3.6,3.2,MS,MSS,MSH,K);   // shoulders
+  if(front){
+    for(let x=10;x<=22;x++) if(x!==16) g.set(x, 14 + cr + (Math.abs(x-16)>4 ? -1 : 0), MSS);   // pecs
+    for(let y=15;y<=18;y++) g.set(16,y+cr,MSS);                                         // centre line
+    for(const y of [16,18]) for(const x of [13,14,18,19]) g.set(x,y+cr,MSS);                // abs
+    L(11,11+cr,MSH); L(12,11+cr,MSH);
+  } else {
+    for(let y=11;y<=18;y++) g.set(16,y+cr,MSS);                                         // spine
+    for(const [x,y] of [[11,13],[12,14],[13,15]]){ L(x,y+cr,MSS); }                     // shoulder blades
+  }
+  // head
+  g.ell(16,6.5+hd,4.6,4.4,MS,MSS,MSH,K);
+  g.ell(16,2.2+hd,2.4,1.6,MTR);                                                          // topknot
+  g.rect(11,3+hd,10,2,MBAND); g.rect(11,4+hd,10,1,MBANDS);                               // headband
+  if(front){
+    const Ey = 6+hd, e = o.eyes||'open';
+    L(13,Ey-1); L(14,Ey-1);                                                                // brows
+    if(e==='open'){ L(14,Ey,WH); g.set(14,Ey,K); g.set(MP(14),Ey,K); L(13,Ey,WH); }
+    else if(e==='fierce'){ L(13,Ey,WH); L(14,Ey,K); L(15,Ey-1); }
+    else if(e==='closed'){ L(13,Ey+1); L(14,Ey+1); }
+    else if(e==='happy'){ L(13,Ey+1); L(14,Ey); }
+    else if(e==='squeeze'){ L(13,Ey); L(14,Ey+1); }
+    else if(e==='x'){ L(13,Ey-1,MS); L(13,Ey); L(15,Ey); L(14,Ey+1); L(13,Ey+2); L(15,Ey+2); }
+    const My = 9+hd, m = o.mouth||'grit';
+    if(m==='grit'){ g.rect(14,My,4,1,K); g.set(15,My,WH); g.set(16,My,WH); }
+    else if(m==='shut'){ g.rect(14,My,4,1,MSS); }
+    else if(m==='shout'){ g.rect(14,My,4,2,K); g.rect(15,My+1,2,1,'#b8323a'); g.rect(14,My,4,1,WH); }
+  } else {
+    g.rect(15,3+hd,2,2,MBANDS); g.set(14,5+hd,MBANDS); g.set(17,5+hd,MBANDS);              // headband knot
+    for(const x of [14,16,18]) g.set(x,8+hd,MSS);                                         // neck muscles
+  }
+  if(o.boulder){ g.ell(16,0.5+hd,6,3,'#8d8577','#5e574c','#b8afa0',K); }
+  // four arms: shoulders -> upper fists, ribs -> lower fists
+  const joints = [[7,11+cr],[25,11+cr],[9,17+cr],[23,17+cr]];
+  // outlined arms: a dark pass, then the skin on top (lower pair first, the shoulder pair over it)
+  const limb = (x0,y0,x1,y1,r,c) => { const n = Math.max(2, Math.ceil(hyp(x1-x0,y1-y0)*1.5)); for(let i=0;i<=n;i++){ const k=i/n; g.ell(x0+(x1-x0)*k, y0+(y1-y0)*k, r, r, c); } };
+  for(const pair of [[2,3],[0,1]]){
+    for(const i of pair){ const [x,y] = o.fists[i]; limb(joints[i][0], joints[i][1], x, y, 3.1, K); }
+    for(const i of pair){ const [x,y] = o.fists[i]; limb(joints[i][0], joints[i][1], x, y, 2.1, i < 2 ? MS : MSS); }
+  }
+  o.fists.forEach(([x,y,s]) => { g.ell(x,y,s,s,MWRAP,MWRAPS,null,K); for(let i=-1;i<=1;i++) after.push([Math.round(x)+i,Math.round(y+s*.35),MWRAPS]); after.push([Math.round(x-s*.4),Math.round(y-s*.4),'#ffffff']); });
+  if(o.lines && front) for(const [x,y] of o.fists){ if(y < 16) continue; after.push([Math.round(x)-4,Math.round(y),'#ffffff'], [Math.round(x)+4,Math.round(y)+1,'#ffffff']); }
+}
+function melochampSide(g, view, o){
+  const hd = o.hd||0, st = o.step||0;
+  g.poly([[13,4+hd],[6,2+hd],[5,4+hd],[12,6+hd]], MBAND, MBANDS);                         // headband tails
+  g.ell(13-st*1.4,27-(st>0?1:0),3.3,3,MS,MSS,MSH,K); g.ell(19+st*1.4,27-(st<0?1:0),3.3,3,MS,MSS,MSH,K);
+  g.poly([[10,20],[22,20],[22,25],[10,25]], MTR); g.rect(10,19,12,2,MGOLD); g.rect(10,20,12,1,MGOLDS);
+  g.ell(10,15,2.4,2.4,MSS,null,null,K); g.ell(9,19,2.2,2.2,MWRAPS,null,null,K);           // far arms (behind)
+  g.poly([[9,9],[22,9],[21,20],[11,20]], MS, MSS);                                       // torso
+  g.ell(15,11,5,3.4,MS,MSS,MSH,K);                                                         // shoulder mass
+  g.ell(18,6+hd,4.4,4.2,MS,MSS,MSH,K);                                                     // head
+  g.ell(16,2.4+hd,2.2,1.5,MTR); g.rect(13,3+hd,9,2,MBAND); g.rect(13,4+hd,9,1,MBANDS);
+  if(o.eyes==='squeeze'){ g.set(20,6+hd,K); g.set(21,7+hd,K); } else { g.set(20,5+hd,K); g.set(21,5+hd,K); g.set(20,6+hd,WH); g.set(21,6+hd,K); }
+  g.rect(20,9+hd,3,1,K); g.set(21,9+hd,WH);
+  // near arms: guard up front
+  for(const [jx,jy,fx,fy] of [[17,11,24,8+hd],[16,16,25,16]]){ const n = 8; for(let i=0;i<=n;i++){ const k=i/n; g.ell(jx+(fx-jx)*k, jy+(fy-jy)*k, 1.9, 1.9, MS); } g.ell(fx,fy,2.4,2.4,MWRAP,MWRAPS,null,K); }
+}
 function tint(c,col,a){const t=document.createElement('canvas');t.width=c.width;t.height=c.height;const x=t.getContext('2d');
   x.drawImage(c,0,0);x.globalCompositeOperation='source-atop';x.globalAlpha=a;x.fillStyle=col;x.fillRect(0,0,t.width,t.height);return t;}
 function mkSprite(fn){const g=new Grid(32,32);fn(g);g.outline(K);if(g.after)for(const [x,y,c] of g.after)g.set(x,y,c);const img=g.toCanvas();return{img,red:tint(img,'#ff2424',.78),white:tint(img,'#ffffff',.85),yel:tint(img,'#ffe04a',.6)};}
@@ -1346,6 +1444,7 @@ const SPR = {
   patlax:{front:framesOf(patlaxDraw,'front',XPOSE), back:framesOf(patlaxDraw,'back',XPOSE), side:framesOf(patlaxSide,'side',SIDEPOSE)},
   kragoth:{front:framesOf(kragothDraw,'front',KPOSE), back:framesOf(kragothDraw,'back',KPOSE), side:framesOf(kragothSide,'side',SIDEPOSE)},
   armaven:{front:framesOf(armavenDraw,'front',APOSE), back:framesOf(armavenDraw,'back',APOSE), side:framesOf(armavenSide,'side',SIDEPOSE)},
+  melochamp:{front:framesOf(melochampDraw,'front',MPOSE), back:framesOf(melochampDraw,'back',MPOSE), side:framesOf(melochampSide,'side',SIDEPOSE)},
   grimble:{front:framesOf(grimbleDraw,'front',GPOSE), back:framesOf(grimbleDraw,'back',GPOSE), side:framesOf(grimbleSide,'side',SIDEPOSE)},
 };
 
@@ -1637,6 +1736,8 @@ const sfx = {
   crackle:()=>{ noise(.035,.012,4800,1.2); },
   snare:()=>{ tone(1300,520,.14,'square',.03); noise(.1,.05,3400,1.1); tone(2600,2400,.08,'triangle',.02,.06); },
   lockOn:()=>{ tone(1500,1500,.05,'square',.025); tone(2000,2000,.05,'square',.025,.07); },
+  jab:()=>{ noise(.04,.05,1400,1.2); tone(260,160,.04,'square',.02); },
+  punch:()=>{ noise(.12,.1,900,.8); tone(300,90,.14,'square',.045); },
   rumble:()=>{ tone(70,50,.35,'sawtooth',.04); noise(.3,.05,260,.6); },
   shatter:()=>{ noise(.22,.09,2600,.8); tone(900,200,.18,'square',.03); noise(.3,.06,500,.5,.05); },
   nightmare:()=>{ tone(320,110,.6,'sine',.045); tone(480,160,.55,'triangle',.025,.06); noise(.4,.025,300,.5); },
@@ -1871,6 +1972,8 @@ const MOVE_SFX = {
   steelWing:   () => { tone(2200,1200,.15,'square',.03); noise(.12,.05,4000,1); tone(500,900,.1,'triangle',.04); },
   airCutter:   () => { [0,.06,.12].forEach((d,i) => tone(1700+i*250, 2500+i*250, .08, 'triangle', .03, d)); },
   earthquake:  () => { tone(70,28,.75,'sawtooth',.06); noise(.85,.13,180,.5); noise(.22,.09,1300,.7,.04); tone(45,30,.6,'sine',.12,.05); },
+  machPunch:   () => { noise(.1,.06,1800,.8); tone(400,900,.08,'square',.03); },
+  thrash:      () => { tone(220,140,.12,'sawtooth',.04); noise(.1,.05,900,.7); },
   rockSlide:   () => { [0,.05,.11,.16,.22].forEach((d,i) => noise(.07,.06,700+i*180,1,d)); tone(180,90,.22,'square',.03); },
   spikes:      () => { noise(.16,.06,900,.7); tone(320,180,.1,'square',.03); [0,.05,.1].forEach(d => noise(.05,.04,1500,1,.3+d)); },
 };
@@ -1881,6 +1984,7 @@ const CRY = {
   tydrak:  () => { tone(300,520,.12,'triangle',.07); tone(520,240,.18,'triangle',.06,.1); },
   patlax:  () => { tone(260,160,.36,'triangle',.08); tone(140,120,.2,'sine',.05,.25); },
   grimble: () => { [900,760,640].forEach((f,i) => tone(f, f*.9, .07, 'square', .03, i*.07)); },
+  melochamp: () => { tone(260,180,.18,'sawtooth',.05); tone(330,220,.2,'square',.035,.14); noise(.25,.05,700,.6,.05); },
   kragoth: () => { tone(150,80,.42,'sawtooth',.05); noise(.38,.06,380,.5); tone(75,60,.4,'square',.03,.05); },
   armaven: () => { tone(900,620,.18,'sawtooth',.035); noise(.15,.04,2500,.9); },
 };
@@ -2066,6 +2170,7 @@ function onActive(f, a){
   const m = a.m, cx = f.x, cy = f.y-12, ang = Math.atan2(a.dir.y,a.dir.x);
   if(m.kind==='dash' || m.kind==='claw'){ a.trav = 0; }
   if(m.kind==='beam'){ a.tickT = 0; a.sndT = 0; }
+  if(m.kind==='barrage'){ a.tickT = 0; a.fistT = 0; }
   if(m.kind==='rest'){ f.status = {k:'sleep', t:0, dur:m.sleep, heal:f.maxHp*m.heal, wake:false}; f.healAcc = 0; f.zT = 0; sayF('% fell asleep!', f); }
   if(m.kind==='snore'){ projs.push({k:'snore',o:f,m,x:cx+a.dir.x*10,y:cy+a.dir.y*10,vx:a.dir.x*m.spd,vy:a.dir.y*m.spd,r:7,t:0,maxT:m.range/m.spd}); }
   if(m.kind==='orb'){ projs.push({k:'shadow',o:f,m,x:cx+a.dir.x*10,y:cy+a.dir.y*10,vx:a.dir.x*m.spd,vy:a.dir.y*m.spd,r:6,t:0}); }
@@ -2119,7 +2224,8 @@ function updateAct(f, dt){
         hitF(f,t,m,a.dir.x*(m.rush?190:m.slam?170:130),a.dir.y*(m.rush?190:m.slam?170:130));
         if(m.slam){ for(let n=0;n<8;n++) dust(t.x,t.y); shake = Math.max(shake,4); }
         if(m.rush){ fx.push({k:'ring',x:t.x,y:t.y-12,t:0,d:.3,col:'#9a80ff'}); shake = Math.max(shake,5); }
-        if(m.kind==='dash'){ fx.push({k:'star',x:(f.x+t.x)/2,y:(f.y+t.y)/2-12,t:0,d:.26}); netEvent({k:'st',x:r1((f.x+t.x)/2),y:r1((f.y+t.y)/2-12)}); f.kx=-a.dir.x*90; f.ky=-a.dir.y*90; }
+        if(m.kind==='dash' && m.fist){ punchFx((f.x+t.x)/2, (f.y+t.y)/2-12, Math.atan2(a.dir.y,a.dir.x)); netEvent({k:'pf',x:r1((f.x+t.x)/2),y:r1((f.y+t.y)/2-12),a:+Math.atan2(-a.dir.y,-a.dir.x).toFixed(2)}); f.kx=-a.dir.x*20; f.ky=-a.dir.y*20; }
+        else if(m.kind==='dash'){ fx.push({k:'star',x:(f.x+t.x)/2,y:(f.y+t.y)/2-12,t:0,d:.26}); netEvent({k:'st',x:r1((f.x+t.x)/2),y:r1((f.y+t.y)/2-12)}); f.kx=-a.dir.x*90; f.ky=-a.dir.y*90; }
         else { fx.push(Object.assign({k:'claw',x:t.x,y:t.y-12,ang:Math.atan2(a.dir.y,a.dir.x),t:0,d:.34}, m.tint ? {c1:m.tint.c1, c2:m.tint.c2} : {})); netEvent({k:'cl',x:r1(t.x),y:r1(t.y-12),a:+Math.atan2(a.dir.y,a.dir.x).toFixed(2),c:m.tint?2:0});
           if(m.tint){ sfx.clang(); for(let n=0;n<8;n++){ const an=rand(0,6.28); parts.push({k:'spark',x:t.x,y:t.y-12,vx:Math.cos(an)*rand(50,100),vy:Math.sin(an)*rand(50,100),t:0,life:.25,s:1,col:Math.random()<.5?'#ffffff':'#ffd46b',drag:6}); } } }
         endAct(f); return;
@@ -2168,6 +2274,15 @@ function updateAct(f, dt){
     }
     case 'rest': if(a.t >= .05) endAct(f); break;
     case 'snore': if(a.t >= .12) endAct(f); break;
+    case 'barrage': {
+      if(t && !t.ko) a.dir = aim(f);
+      barrageFx(f, a, dt);
+      const px0 = f.x + a.dir.x*14, py0 = f.y + a.dir.y*14;
+      a.tickT -= dt;
+      if(t && !t.ko && a.tickT <= 0 && hyp(t.x - px0, t.y - py0) < m.reach + t.r + 6){ a.tickT = m.tick; hitF(f, t, m, a.dir.x*10, a.dir.y*10, {tick:true}); if(Math.random() < .6) fx.push({k:'star', x:t.x+rand(-7,7), y:t.y-12+rand(-9,6), t:0, d:.16}); }
+      if(a.t >= m.dur) endAct(f);
+      break;
+    }
     case 'beam': {
       // the direction is locked the moment the beam fires; a raging TYDRAK's beam turns to follow the foe
       // (at a limited speed: walking can't escape it, a dash or lunge sideways can)
@@ -2564,6 +2679,20 @@ function drawHuntMarks(f){
     px(x-4,y,9,1,c); px(x,y-4,1,9,c); px(x-2,y-2,5,5,K); px(x-1,y-1,3,3,c); px(x,y,1,1,'#ffffff');
   }
 }
+// fists flying out in front during a barrage (same on both screens)
+function barrageFx(f, a, dt){
+  a.fistT = (a.fistT||0) - dt;
+  while(a.fistT <= 0){ a.fistT += .02;
+    const ang = Math.atan2(a.dir.y, a.dir.x), nx = -a.dir.y, ny = a.dir.x, side = rand(-11,11), reach = rand(10,26);
+    fx.push({k:'fist', x:f.x + a.dir.x*reach + nx*side, y:f.y - 13 + a.dir.y*reach + ny*side*.7, ang, t:0, d:.14, big:Math.random() < .55});
+  }
+  a.sndT = (a.sndT||0) - dt; if(a.sndT <= 0){ a.sndT = .07; sfx.jab(); }
+  if(Math.random() < dt*20) parts.push({k:'wind', x:f.x + a.dir.x*18 + rand(-8,8), y:f.y - 13 + a.dir.y*18 + rand(-6,6), vx:a.dir.x*120, vy:a.dir.y*120, t:0, life:.15, s:1, drag:3});
+}
+function punchFx(x, y, ang){
+  fx.push({k:'fist', x, y, ang, t:0, d:.2, big:true}); fx.push({k:'star', x, y, t:0, d:.26}); fx.push({k:'ring', x, y, t:0, d:.25, col:'#ffb347'});
+  shake = Math.max(shake, 4); sfx.punch();
+}
 function dodgeFx(x, y){
   floats.push({x, y:y-34, t:0, txt:'DODGE!', col:'#ffe04a', size:7});
   for(let n=0;n<8;n++){ const an = rand(0,6.28); parts.push({k:'spark', x:x+rand(-4,4), y:y-12, vx:Math.cos(an)*rand(40,80), vy:Math.sin(an)*rand(40,80), t:0, life:.22, s:1, col:'#ffe04a', drag:5}); }
@@ -2582,7 +2711,7 @@ function moveFighter(f, ix, iy, dt){
   const dashing = a && (a.m.kind==='dash'||a.m.kind==='claw') && a.phase==='active';
   if(!dashing){
     let mult = 1;
-    if(a){ if(a.phase==='wind') mult=.4; else if(a.m.kind==='stream') mult=.35; else if(a.m.kind==='swing' || a.m.kind==='bite' || a.m.kind==='lick') mult=.5; else if(a.m.kind==='beam') mult=.08; if(a.m.kind==='beam' && a.phase==='wind') mult=.3; if(a.m.kind==='beam' && isWrath(f)) mult=1; }
+    if(a){ if(a.phase==='wind') mult=.4; else if(a.m.kind==='stream') mult=.35; else if(a.m.kind==='swing' || a.m.kind==='bite' || a.m.kind==='lick') mult=.5; else if(a.m.kind==='barrage') mult=.8; else if(a.m.kind==='beam') mult=.08; if(a.m.kind==='beam' && a.phase==='wind') mult=.3; if(a.m.kind==='beam' && isWrath(f)) mult=1; }
     const sp = f.sp.speed*mult*(f.isPlayer ? 1 : DIFF.spd)*(f.rush && !a ? f.sp.passive.speed : 1)*(inDread(f) ? opp(f).sp.passive.slow : 1)*(f.weak && f.weak.t > 0 ? f.weak.spd : 1)*(f.after ? f.sp.passive.speed : 1)*(f.snareT > 0 ? SPECIES.armaven.passive.slow : 1);
     f.vx = ix*sp; f.vy = iy*sp;
     f.x += ix*sp*dt; f.y += iy*sp*dt;
@@ -3028,6 +3157,13 @@ function drawFx(e, layer){
       px(x-7, y-9, 2, 3, '#4a2470'); px(x+5, y-9, 2, 3, '#4a2470');   // little horns
       px(x-5, y-3, 3, 2, '#c8ff5a'); px(x+2, y-3, 3, 2, '#c8ff5a');
       for(let i=-5;i<=5;i++) px(x+i, y+3 + (i%2 ? 1 : 0), 1, 1, '#ffffff');
+      ctx.globalAlpha = 1; break; }
+    case 'fist': {
+      // a wrapped fist with speed lines behind it
+      const s = e.big ? 2 : 1, k = p, back = 6*s, x = Math.round(e.x), y = Math.round(e.y), cx = Math.cos(e.ang), cy = Math.sin(e.ang);
+      ctx.globalAlpha = k < .6 ? 1 : 1 - (k-.6)/.4;
+      for(let i=1;i<=3;i++) pline(x - cx*(back+i*2), y - cy*(back+i*2) + (i-2)*2, x - cx*(back+i*2+4*s), y - cy*(back+i*2+4*s) + (i-2)*2, '#ffffff');
+      px(x-2*s-1, y-2*s-1, 4*s+2, 4*s+2, K); px(x-2*s, y-2*s, 4*s, 4*s, '#efe6cf'); px(x-2*s, y+s, 4*s, s, '#c9bfa6'); px(x-2*s, y-2*s, s, s, '#ffffff');
       ctx.globalAlpha = 1; break; }
     case 'recall': {
       const k = Math.min(1, e.t/e.d); ctx.save(); ctx.globalAlpha = 1-k; ctx.translate(Math.round(e.x), Math.round(e.y - k*10));
@@ -4084,6 +4220,7 @@ function guestEvent(e){
     case 'cl': fx.push(Object.assign({k:'claw',x:X,y:Y,ang:(e.a||0)+Math.PI,t:0,d:.34}, e.c===2 ? {c1:'#3b4660',c2:'#ffffff'} : e.c ? {c1:'#2a1748',c2:'#c9b8ff'} : {})); if(e.c===2) sfx.clang(); else if(e.c) sfx.swing(); break;
     case 'sb': fx.push({k:'ring',x:X,y:Y,t:0,d:.32,col:'#2a1748'}); break;
     case 'dg': dodgeFx(X, mirFY(e.y||0)); break;
+    case 'pf': punchFx(X, Y, e.a||0); break;
     case 'sn': snareFx(X, mirFY(e.y||0)); break;
     case 'nm': nightmareFx(X, mirFY(e.y||0) - 30*(e.z||1) - 4); break;
     case 'eq': quakeFx(X, mirFY(e.y||0), MOVES.earthquake.radius, e.s|0); break;
@@ -4148,6 +4285,8 @@ function guestActFx(f, dt){
     if(f.ghostT <= 0){ f.ghostT = .03; fx.push({k:'ghost', s:sprOf(f), face:flipOf(f), z:szOf(f), x:f.x, y:f.y, t:0, d:.18, white:k==='dash'}); }
     if(k==='dash' && Math.random()<.5) dust(f.x,f.y);
     if(a.m.rush && Math.random()<.8) parts.push({k:'spark',x:f.x+rand(-8,8),y:f.y-12+rand(-9,9),vx:-a.dir.x*40,vy:-a.dir.y*40,t:0,life:.25,s:2,col:Math.random()<.5?'#9a80ff':'#5ac8ff'});
+  } else if(k==='barrage' && a.t < a.m.dur){
+    barrageFx(f, a, dt);
   } else if(k==='beam' && a.t < a.m.dur){
     beamSpray(beamGeom(f, a), a);
   } else if(k==='stream' && a.t < a.m.dur){
@@ -4213,7 +4352,7 @@ function worldRect(x,y,w,h){ return {world:true, left:(OX + x*S)/DPR, top:(OY + 
 const KIND_STYLE = {dash:'dashes at the foe', claw:'short dash with a slash', bolt:'a shot that flies across', gust:'blades that fly across',
   swing:'hits up close', bite:'hits up close', beam:'a straight beam (you freeze)', stream:'a spray that follows the foe',
   rest:'naps to heal; the button becomes SNORE', snore:'a weak shot you can use while asleep',
-  orb:'a dark ball that flies across', hypno:'a slow wave that puts the foe to sleep', lick:'a quick tongue lash up close', spikes:'scatters sharp stones that hurt the foe when stepped on', quake:'stomps to hit everything around you'};
+  orb:'a dark ball that flies across', hypno:'a slow wave that puts the foe to sleep', lick:'a quick tongue lash up close', spikes:'scatters sharp stones that hurt the foe when stepped on', quake:'stomps to hit everything around you', barrage:'a flurry of punches up close (keeps hitting while the foe is in reach)'};
 function tutMoveStyles(){
   return '<b>Your moves:</b><br>' + P.sp.moves.map(k => `<b>${MOVES[k].name}</b>: ${KIND_STYLE[MOVES[k].kind] || 'special'}`).join('<br>') +
     '<br>Close moves hit harder. Ranged ones are safer.';

@@ -13,11 +13,12 @@ Game: https://claude.ai/artifact/VaSFwBDpQsvGoipojGmAuh (source: critter-clash.h
 | Grimble | Nimble | Ghost | Poison | Shadow Ball | Hypnosis | Lick | 90 | 88 (class 82 +6) | Ground, Psychic, Ghost, Dark ×1.3 | Poison, Bug ×0.67; Grass, Fairy ×0.77 | Normal, Fighting | 70 | Floating indigo shadow imp, flame-tipped horns, lime eyes, toothy grin, white claws, wispy tail |
 | Armaven | Average | Steel | Flying | Steel Wing | Air Cutter | Stealth Rock | 115 | 66 | Fire, Electric ×1.3 | Grass, Bug ×0.67; Normal, Flying, Psychic, Dragon, Steel, Fairy ×0.77 | Poison, Ground | 64 | Armored blue-steel raven, blade-feather wings, three-blade crest, gold hooked beak, amber eyes |
 | Kragoth | Tank | Rock | Dark | Earthquake | Rock Slide | Bite | 140 | 52 | Fighting ×1.5; Water, Grass, Ground, Bug, Steel, Fairy ×1.3 | Normal, Fire, Poison, Flying, Ghost, Dark ×0.77 | Psychic | 50 | Charcoal basalt kaiju, sand belly plates, amber crystal spikes, amber eyes, fanged cream jaw, stone-club tail |
+| Melochamp | Average | Fighting | — | Mach Punch | Thrash | Rock Slide (placeholder) | 125 (class 115 +10) | 70 (class 66 +4) | Flying, Psychic, Fairy ×1.3 | Bug, Rock, Dark ×0.77 | — | 30 | Original four-armed brawler: clay-red skin, cream headband with trailing tails, black topknot, wrapped fists, black trunks with a gold champion's belt |
 
 ## Battle size (how big each critter is drawn in battle; looks only, hitboxes come from the class)
-| Voltix | Grimble | Armaven | Pyrrak | Tydrak | Patlax | Kragoth |
-|---|---|---|---|---|---|---|
-| ×0.8 | ×0.95 | ×1.05 | ×1.1 | ×1.2 | ×1.2 | ×1.2 |
+| Voltix | Grimble | Armaven | Pyrrak | Melochamp | Tydrak | Patlax | Kragoth |
+|---|---|---|---|---|---|---|---|
+| ×0.8 | ×0.95 | ×1.05 | ×1.1 | ×1.15 | ×1.2 | ×1.2 | ×1.2 |
 
 ## Passives (one always-on bonus per monster; more coming)
 | Monster | Passive | Effect |
@@ -28,7 +29,7 @@ Game: https://claude.ai/artifact/VaSFwBDpQsvGoipojGmAuh (source: critter-clash.h
 | Tydrak | LEVIATHAN'S WRATH | Below half HP it flies into a rage: Dragon Rush cooldown ×0.65 (and any wait already running shrinks the same way), Hydro Pump no longer slows it while firing and locks on (the beam turns toward the foe at up to 3 radians/s, enough to follow walking or running, not a dash or lunge; a red reticle marks the target), and each Bite weakens the foe for 1.2 s (walks ×0.88, its hits do ×0.88). To pay for it, Dragon Rush's base cooldown is 5.5 s (was 5). Shown by a pulsing red outline and steam; a weakened foe has a blue down-arrow and blue drips |
 | Kragoth | AFTERSHOCK | Standing still (not walking; attacking is fine) for 1 s grows a stone shell. The shell halves the next hit and its knockback (if a beam or flame breaks it, that whole attack is halved). When it shatters: moves ×1.12 and hits ×1.1 until a new shell grows; a new one can't grow for 6 s, then needs 1 s standing still (which ends the buff). Visuals: stone plates at its feet and a pale outline while shelled; shards and a crack when it breaks; a pulsing amber outline and dust while in aftershock |
 | Armaven | SKY HUNTER | A foe that steps on its Stealth Rock is snared: walks ×0.7 for 1 s and is marked for 2 s. Air Cutter blades fired while the mark lasts home in on it (turning up to 4.5 radians/s for their first 0.8 s, so a dash can still lose them). Visuals: SNARED!, a steel ring at the foe's feet, a teal mark over its head, Air Cutter's button glows, and homing blades leave teal trails |
-| Patlax | — | none yet |
+| Patlax, Melochamp | — | none yet |
 
 ## Moves
 | Move | Type | Category | Power/hit | Hits | Total | Wind-up | Cooldown | Active | Range | Speed | Knockback | User speed | Aim |
@@ -54,6 +55,8 @@ Game: https://claude.ai/artifact/VaSFwBDpQsvGoipojGmAuh (source: critter-clash.h
 | Stealth Rock | Rock | Trap | 12 | 1 | 12 | 0.25 | 4.0 | lasts 8 s | thrown ≤110 toward where the foe is heading (0.5 s ahead) | — | light | 40% throwing | scatters a cluster of 3 stones; arms 0.2 s after landing; trigger zone about 1.25× wider than before; stepping on any stone hits once and the rest crumble; max 2 clusters. The computer ignores stones on Easy, notices them only up close on Medium, avoids them on Hard |
 | Earthquake | Ground | Area | 20 | 1 | 20 | 0.60 | 8.0 | — | radius 62; 100% at the stomp → 50% at the edge | — | heavy, outward | 40% (foot raised) | hits everything in range |
 | Rock Slide | Rock | Projectile | 4 | 5 | 20 | 0.22 | 3.2 | — | to wall (5-rock fan) | 170 | light | 40% lifting | once at start |
+| Mach Punch | Fighting | Dash | 11 | 1 | 11 | 0.06 | 2.6 | — | dash 80 | 380 | normal (user doesn't bounce back) | locked | once at start |
+| Thrash | Normal | Barrage | 2.4 | ~11 | ~26 | 0.12 | 4.2 | 0.9 s | up close, ~30 in front | — | tiny, each punch | 80% (keeps chasing) | keeps turning to face the foe; hits every 0.08 s while in reach |
 Rest puts the user to sleep (can't be woken early). While asleep the Rest button becomes Snore with its own cooldown; the other moves are greyed out.
 
 ## Classes
@@ -80,6 +83,7 @@ Rest puts the user to sleep (can't be woken early). While asleep the Rest button
 | Trap | Thrown onto the floor near the foe; hurts once when stepped on, then breaks | power, range, life, max at once, arm delay | power ~12, range ~110, lasts ~8 s, max 2, arms 0.5 s, cd ~4 | 40% wind-up | thrown at the foe's spot | one hit when stepped on | foe in range and under the max | controls space instead of hitting hard |
 | Area | Centered on the user; hits everything within a radius at once | power, radius, wind-up | power ~24, radius ~72, wind-up ~0.45, cd ~6.5 | 40% wind-up | none (circle) | one hit if inside the radius | foe inside the radius | high power, paid for by a readable wind-up and long cd |
 | Stream | Short spray ~1 s that slowly tracks | power/hit, interval, duration, turn speed, reach | total ~20, duration ~1, reach ~85, tick ~0.13, cd ~4 | 40% wind-up, 35% spraying | slowly follows | particles tick at most once per interval | within reach | lower total than beam because it tracks |
+| Barrage | A flurry of fists right in front for ~1 s; keeps re-aiming and lets the user keep walking | power/hit, hit interval, duration, reach, user speed | 2.4/hit every 0.08 s for 0.9 s (~26 total), reach ~30, cd ~4.2 | short wind-up; 80% speed while punching | follows the foe | every interval while the foe is in reach (tiny push each) | when the foe is close | a slow foe can't walk out of it; faster ones escape partway |
 | Support | No damage; changes the user (Rest: sleep to heal, button becomes Snore) | duration, heal, cooldown, alt move | sleep 3 s, heal 25%, cd ~16 | 0.3 yawn; asleep can't move | — | doesn't hit | HP under half | long cd; user is a sitting target |
 
 ## Status effects (Sleep and Paralysis are in the game; the others are planned)
@@ -117,6 +121,8 @@ Rules: one status at a time (new replaces, same refreshes); chance rolled once p
 | Stealth Rock | Armaven | 12.0 | 1 | 12.0 | 15.6 | 18.0 |
 | Earthquake | Kragoth | 22.0 (center) → 11.0 (edge) | 1 | 22.0 | 28.6 | 33.0 |
 | Rock Slide | Kragoth | 4.8 | 5 | 24.0 | 31.2 | 36.0 |
+| Mach Punch | Melochamp | 12.1 | 1 | 12.1 | 15.7 | 18.2 |
+| Thrash | Melochamp | 2.4 | ~11 | 26.4 | 34.3 | 39.6 |
 | Bite | Kragoth | 12.1 | 1 | 12.1 | 15.7 | 18.2 |
 | Hypnosis | Grimble | no damage; sleep 3 s. Grimble's next hit on the sleeping foe ×1.5 (Nightmare) | — | — | — | — |
 Damage per hit = power × 1.1 if the move matches a user type × class damage (Nimble 0.95, Average 1, Tank 1.1). Real hits also roll 85–100%.
