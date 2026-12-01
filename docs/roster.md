@@ -24,7 +24,8 @@ Game: https://claude.ai/artifact/VaSFwBDpQsvGoipojGmAuh (source: critter-clash.h
 |---|---|---|
 | Grimble | NIGHTMARE | Its hits on a sleeping foe do ×1.5 damage (the hit still wakes them) |
 | Voltix | LIGHTNING STEP | After 1 s of running without stopping or attacking (pushing into a wall doesn't count): moves ×1.2 faster and has a 25% chance to dodge each attack (not damage over time). Attacking or stopping for 0.15 s ends it. Shown by yellow and white afterimages and sparks; a dodge shows DODGE! |
-| Pyrrak, Tydrak, Patlax, Armaven, Kragoth | — | none yet |
+| Pyrrak | DRAGON'S DREAD | Foes inside an oval around it (46 px across the ground) move ×0.8 speed (walking only; dashes and lunges are full speed). Off while Pyrrak sleeps or is still in its ball. A faint dotted ring shows the zone; it turns bold and spins, the foe gives off heat wisps, and Pyrrak growls when a foe is caught |
+| Tydrak, Patlax, Armaven, Kragoth | — | none yet |
 
 ## Moves
 | Move | Type | Category | Power/hit | Hits | Total | Wind-up | Cooldown | Active | Range | Speed | Knockback | User speed | Aim |

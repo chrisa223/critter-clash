@@ -568,6 +568,7 @@ const SPECIES = {
     passive:{key:'lstep', name:'LIGHTNING STEP', desc:'after running for 1 second without stopping or attacking, it moves 20% faster and has a 25% chance to dodge attacks', after:1, speed:1.2, dodge:.25},
     blurb:'Fast and fragile. Zaps from range, then darts away.'},
   pyrrak:{name:'PYRRAK', size:1.1, types:['FIRE','FLYING'], role:'balanced', pref:58, moves:['flamethrower','dragonClaw','wingAttack'],
+    passive:{key:'dread', name:"DRAGON'S DREAD", desc:'foes close to it move 20% slower (not while it sleeps)', radius:46, slow:.8},
     blurb:'Well-rounded. Burns anything that gets close.'},
   tydrak:{name:'TYDRAK', size:1.2, types:['WATER','FLYING'], role:'bulky', pref:62, moves:['bite','hydroPump','dragonRush'],
     blurb:'Slow, heavy and hard to move. Brutal up close.'},
@@ -1626,6 +1627,7 @@ const sfx = {
   swapOut:()=>{ tone(900,280,.22,'triangle',.05); },
   rushOn:()=>{ tone(500,2200,.14,'square',.028); noise(.12,.035,3800,.9); tone(1800,2600,.06,'triangle',.02,.1); },
   crackle:()=>{ noise(.035,.012,4800,1.2); },
+  growl:()=>{ tone(120,70,.38,'sawtooth',.035); noise(.32,.03,320,.6); },
   dodge:()=>{ tone(2400,900,.1,'triangle',.04); noise(.07,.03,4200,1); },
   ballToss:()=>{ noise(.2,.05,1500,.7); tone(700,1100,.12,'triangle',.03); tone(1800,1500,.04,'square',.03,BALL_FLY); tone(1700,1400,.03,'square',.02,BALL_FLY+.14); },
   swapIn:()=>{ tone(280,950,.18,'square',.03); noise(.1,.04,2400,.9,.12); },
@@ -2424,6 +2426,31 @@ function rushTick(f, dt){
   if(Math.random() < dt*40){ const an = rand(0,6.28); parts.push({k:'spark', x:f.x+rand(-6,6), y:f.y-rand(6,22), vx:Math.cos(an)*rand(30,70) - (f.vx||0)*.4, vy:Math.sin(an)*rand(30,70) - (f.vy||0)*.4, t:0, life:rand(.15,.28), s:Math.random()<.3?2:1, col:Math.random()<.6?'#ffe04a':'#ffffff', drag:4}); }
   if(Math.random() < dt*3) sfx.crackle();
 }
+/* DRAGON'S DREAD (passive): foes inside the ring around it walk slower. Off while it sleeps or is still in its ball. */
+function dreadActive(o){ return !!(o && o.sp.passive && o.sp.passive.key==='dread' && !o.ko && !isAsleep(o) && !(o.enterT > 0) && state==='fight'); }
+function inDread(f){ const o = f && opp(f); return !!(o && !f.ko && dreadActive(o) && hyp(f.x - o.x, (f.y - o.y)/.85) <= o.sp.passive.radius); }
+function dreadTick(f, dt){
+  if(!f.sp.passive || f.sp.passive.key!=='dread') return;
+  const t = opp(f), on = !!t && inDread(t);
+  f.growlT = Math.max(0, (f.growlT||0) - dt);
+  if(on && !f.dreadOn && f.growlT <= 0){ sfx.growl(); f.growlT = 2.5; }
+  f.dreadOn = on;
+  // a caught foe gives off heat wisps
+  if(on && Math.random() < dt*14){ const z = szOf(t); parts.push({k:'spark', x:t.x+rand(-7,7)*z, y:t.y-rand(4,24)*z, vx:rand(-6,6), vy:rand(-32,-18), t:0, life:rand(.35,.55), s:1, col:Math.random()<.5?'#ff8a3d':'#ffcc66', drag:1}); }
+}
+function drawDread(f){
+  if(!dreadActive(f)) return;
+  const R = f.sp.passive.radius, on = f.dreadOn, N = 96, spin = time*(on ? 1.1 : .35);
+  ctx.globalAlpha = on ? .8 + .2*Math.sin(time*12) : .5;
+  for(let i=0;i<N;i++){
+    if(i%8 >= 5) continue;   // dashes
+    const an = i/N*Math.PI*2 + spin, x = Math.round(f.x + Math.cos(an)*R), y = Math.round(f.y + Math.sin(an)*R*.85);
+    if(on){ px(x, y, 2, 2, Math.floor(i/8)%2 ? '#ff6a3d' : '#ffd25c'); px(x, y+2, 2, 1, '#7a2a12'); }
+    else px(x, y, 1, 1, '#ff8a3d');
+  }
+  if(on){ ctx.globalAlpha = .22 + .08*Math.sin(time*9); for(let i=0;i<N;i++){ const an = i/N*Math.PI*2 - spin*.6; px(Math.round(f.x + Math.cos(an)*R*.6), Math.round(f.y + Math.sin(an)*R*.6*.85), 1, 1, '#ff8a3d'); } }
+  ctx.globalAlpha = 1;
+}
 function dodgeFx(x, y){
   floats.push({x, y:y-34, t:0, txt:'DODGE!', col:'#ffe04a', size:7});
   for(let n=0;n<8;n++){ const an = rand(0,6.28); parts.push({k:'spark', x:x+rand(-4,4), y:y-12, vx:Math.cos(an)*rand(40,80), vy:Math.sin(an)*rand(40,80), t:0, life:.22, s:1, col:'#ffe04a', drag:5}); }
@@ -2443,7 +2470,7 @@ function moveFighter(f, ix, iy, dt){
   if(!dashing){
     let mult = 1;
     if(a){ if(a.phase==='wind') mult=.4; else if(a.m.kind==='stream') mult=.35; else if(a.m.kind==='swing' || a.m.kind==='bite' || a.m.kind==='lick') mult=.5; else if(a.m.kind==='beam') mult=.08; if(a.m.kind==='beam' && a.phase==='wind') mult=.3; }
-    const sp = f.sp.speed*mult*(f.isPlayer ? 1 : DIFF.spd)*(f.rush && !a ? f.sp.passive.speed : 1);
+    const sp = f.sp.speed*mult*(f.isPlayer ? 1 : DIFF.spd)*(f.rush && !a ? f.sp.passive.speed : 1)*(inDread(f) ? opp(f).sp.passive.slow : 1);
     f.vx = ix*sp; f.vy = iy*sp;
     f.x += ix*sp*dt; f.y += iy*sp*dt;
     f.moving = Math.abs(ix)+Math.abs(iy) > .1;
@@ -2470,7 +2497,7 @@ function update(dt){
       fx.push({k:'ring', x:f.x, y:f.y-12, t:0, d:.35, col:'#ffffff'});
       for(let n=0;n<12;n++){ const an = n/12*6.28; parts.push({k:'spark', x:f.x, y:f.y-12, vx:Math.cos(an)*70, vy:Math.sin(an)*70, t:0, life:.3, s:n%2?1:2, col:n%3 ? '#ffffff' : '#ffe04a', drag:5}); } } }
     if(f.popT > 0) f.popT = Math.max(0, f.popT - dt);
-    rushTick(f, dt);
+    rushTick(f, dt); dreadTick(f, dt);
     if(f.dropT > 0){ f.dropT -= dt; if(f.dropT <= 0){ f.dropT = 0; for(let n=0;n<8;n++) dust(f.x, f.y); shake = Math.max(shake, 2); } }
     f.dispHp += (f.hp-f.dispHp)*Math.min(1,dt*5);
     if(state==='fight') for(let i=0;i<3;i++) f.cd[i] = Math.max(0,f.cd[i]-dt);
@@ -2971,6 +2998,7 @@ function render(){
   ctx.save(); ctx.beginPath(); ctx.rect(A.x-4,A.y-4,A.w+8,A.h+8); ctx.clip();
   drawTraps();
   for(const e of fx) drawFx(e,'under');
+  for(const f of [P,E]) if(f) drawDread(f);
   const fs = [P,E].filter(Boolean).sort((a,b)=>a.y-b.y);
   for(const f of fs) drawFighter(f);
   drawParts();
