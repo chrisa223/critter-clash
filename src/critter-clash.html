@@ -3938,6 +3938,27 @@ window.addEventListener('pointerup', endJoy, true); window.addEventListener('poi
 for(const ev of ['touchend','touchcancel']) document.addEventListener(ev, e => { if(e.touches.length === 0 && joy.id !== null) releaseJoy(); }, {capture:true, passive:true});
 const dropInput = () => { if(joy.id !== null) releaseJoy(); keys.clear(); };
 window.addEventListener('blur', dropInput); window.addEventListener('pagehide', dropInput);
+/* No accidental zooming on phones: block pinch and double-tap zoom over the game (iPhones don't always honor the CSS
+   for this), and if the page does end up zoomed in, snap it back to normal. Text-size options live in Settings. */
+const inGameArea = t => !!(t && t.closest && t.closest('#app') && !t.closest('input,textarea'));
+for(const ev of ['gesturestart','gesturechange','gestureend']) document.addEventListener(ev, e => { if(inGameArea(e.target)) e.preventDefault(); }, {passive:false});
+document.addEventListener('touchmove', e => { if(e.touches.length > 1 && typeof e.scale === 'number' && e.scale !== 1 && inGameArea(e.target)) e.preventDefault(); }, {passive:false});
+let lastTapEnd = 0;
+document.addEventListener('touchend', e => {   // a quick second tap on the battle controls would zoom: swallow it (the controls react on touch-down anyway)
+  const now = Date.now(), quick = now - lastTapEnd < 320; lastTapEnd = now;
+  if(quick && e.target && e.target.closest && e.target.closest('#moves,#bench,#touch,#game,#pause')) e.preventDefault();
+}, {passive:false});
+document.addEventListener('dblclick', e => { if(inGameArea(e.target)) e.preventDefault(); }, {passive:false});
+function unzoom(){
+  const vv = window.visualViewport; if(!vv || vv.scale <= 1.02) return;
+  let m = document.querySelector('meta[name="viewport"]'); const had = !!m;
+  if(!m){ m = document.createElement('meta'); m.name = 'viewport'; document.head.appendChild(m); }
+  const prev = m.getAttribute('content') || '';
+  m.setAttribute('content', 'width=device-width, initial-scale=1, maximum-scale=1' + (prev.includes('viewport-fit') ? ', viewport-fit=cover' : ''));
+  setTimeout(() => { if(had) m.setAttribute('content', prev); else m.remove(); }, 400);
+  window.scrollTo(0, 0);
+}
+if(window.visualViewport){ let zt = 0; visualViewport.addEventListener('resize', () => { clearTimeout(zt); zt = setTimeout(unzoom, 300); }); }
 document.addEventListener('visibilitychange', () => { if(document.hidden) dropInput(); });
 app.addEventListener('contextmenu', e => e.preventDefault());
 
