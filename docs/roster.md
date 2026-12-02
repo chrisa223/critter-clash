@@ -64,6 +64,14 @@ Rest puts the user to sleep (can't be woken early). While asleep the Rest button
 ## Balance check (AI vs AI simulation, both sides on the same AI)
 After the balance pass and Patlax's HANGRY, every critter wins 41–59% of its battles overall (43–58% with a sharper AI). Re-run it after adding a critter or changing numbers.
 
+## Levels (single player only; online ignores them)
+- Every critter starts at level 0, max level 20. Each level: +2% HP and +2% damage (level 10 = +20%, level 20 = +40%).
+- XP per battle: win Easy 50 / Medium 80 / Hard 120; a loss gives 40% of that. In 3V3 every critter on your team gets it.
+- XP to go from level L to L+1: 40 + 15 × L (level 1 after one win; about 3,650 XP in total to reach 20).
+- Foes: Easy = level 5 (the simple AI and its gentle damage handicap), Medium = level 12 (smart AI), Hard = level 20 (smart AI, more dodging, leads its aim). Hard's old ×1.15 damage bonus was removed since the level covers it.
+- Equal-skill simulation: 5 levels apart swings a fight by roughly 25–30 points; same level = about 50/50.
+- Shown on: the battle HUD (LV tag), the results (XP bars, LEVEL UP!), your cards (LV badge), the difficulty buttons (FOE LV) and each critter's MY MONSTERS page.
+
 ## Classes
 | Class | HP | Speed | Damage × | Cooldown × | Knockback taken × | Hitbox | In-game label |
 |---|---|---|---|---|---|---|---|

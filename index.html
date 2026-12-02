@@ -341,6 +341,23 @@ button{border:0;border-radius:0}
 .mon-info .mi-t{font-family:var(--label);font-size:19px;letter-spacing:.04em;color:var(--volt);margin:0 0 4px}
 .mon-info .mi-s{font-family:var(--label);font-size:15px;color:var(--muted);margin:0 0 6px;letter-spacing:.04em}
 .mon-info p{margin:0}
+/* level-up results and level badges */
+.xpbox{display:flex;flex-direction:column;gap:8px;width:100%;max-width:360px}
+.xprow{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;padding:8px 10px;background:var(--panel);box-shadow:0 0 0 3px var(--ink),0 0 0 5px #4a4066}
+.xprow .xpn{font-family:var(--label);font-size:17px;letter-spacing:.05em;color:var(--cream)}
+.xprow .xplv{font-family:var(--label);font-size:17px;color:var(--volt);text-align:right}
+.xprow .xpbar{grid-column:1/-1;height:8px;background:#3a3150;box-shadow:0 0 0 2px var(--ink)}
+.xprow .xpbar i{display:block;height:100%;width:0;background:#7fd6ff;transition:width .9s steps(12)}
+.xprow .xpg{grid-column:1/-1;font-family:var(--label);font-size:14px;color:var(--muted)}
+.xprow .xpup{grid-column:1/-1;font-family:var(--label);font-size:16px;color:#1a1020;background:var(--volt);padding:2px 6px;justify-self:start;animation:lvpop .5s steps(3) 1}
+@keyframes lvpop{0%{scale:.6}60%{scale:1.15}100%{scale:1}}
+@media (prefers-reduced-motion:reduce){.xprow .xpup{animation:none}.xprow .xpbar i{transition:none}}
+.card .lvb{position:absolute;right:6px;top:6px;z-index:2;font-family:var(--label);font-size:14px;line-height:1;background:var(--ink);color:var(--volt);padding:3px 5px 2px}
+.dbtn .dlv{display:block;font-style:normal;font-family:var(--label);font-size:13px;opacity:.8;margin-top:2px}
+.mon-lv{font-family:var(--label);font-size:16px;color:var(--volt);letter-spacing:.06em}
+.mon-xp{display:block;height:7px;background:#3a3150;box-shadow:0 0 0 2px var(--ink)}
+.mon-xp i{display:block;height:100%;background:#7fd6ff}
+.mon-xpt{font-family:var(--label);font-size:13px;color:var(--muted)}
 </style>
 
 <div id="app">
@@ -403,6 +420,9 @@ button{border:0;border-radius:0}
       <div class="mon-side">
         <span class="chips" id="monTypes"></span>
         <span class="mon-role" id="monRole"></span>
+        <span class="mon-lv" id="monLv"></span>
+        <span class="mon-xp"><i id="monXpBar"></i></span>
+        <span class="mon-xpt" id="monXpTxt"></span>
         <span class="stat">HP <b id="monHp"></b><span class="bar"><i id="monHpBar"></i></span></span>
         <span class="stat">SPD <b id="monSpd"></b><span class="bar"><i id="monSpdBar"></i></span></span>
       </div>
@@ -510,6 +530,7 @@ button{border:0;border-radius:0}
   <section id="result" class="screen" hidden>
     <h2 class="big" id="resTitle">YOU WIN!</h2>
     <p class="tag" id="resSub"></p>
+    <div class="xpbox" id="resXp" hidden></div>
     <div class="rec" id="recRes"></div>
     <div class="row">
       <button class="btn" id="nextBtn" hidden>TRY MEDIUM</button>
@@ -678,7 +699,7 @@ const cdOf = (f, i) => MOVES[f.sp.moves[i]].cd * roleOf(f).cd * (f.sp.moves[i]==
 const DIFFS = {
   easy:  {label:'EASY',   dodge:.12, atkMin:1.0,  atkMax:2.0,  spd:.85, dmg:.8,   lead:0},
   medium:{label:'MEDIUM', dodge:.45, atkMin:.55,  atkMax:1.3,  spd:1,   dmg:1,    lead:0},
-  hard:  {label:'HARD',   dodge:.75, atkMin:.35,  atkMax:.85,  spd:1.1, dmg:1.15, lead:.8},
+  hard:  {label:'HARD',   dodge:.75, atkMin:.35,  atkMax:.85,  spd:1.1, dmg:1,    lead:.8},
 };
 const DIFF_KEYS = ['easy','medium','hard'];
 let DIFF = DIFFS.medium;
@@ -2146,9 +2167,24 @@ let record = {w:0, l:0};
 try{ const s = JSON.parse(localStorage.getItem('critterclash.record')||'null'); if(s && typeof s.w==='number') record = s; }catch(e){}
 function saveRecord(){ try{ localStorage.setItem('critterclash.record', JSON.stringify(record)); }catch(e){} }
 
+/* LEVELS (single player only): every critter starts at level 0 and earns XP by battling. Each level adds 2% HP and 2%
+   damage. Foes come at a level set by the difficulty. Online battles ignore levels so they stay even. */
+const LEVEL = {max:20, per:.02, foe:{easy:5, medium:12, hard:20}, win:{easy:50, medium:80, hard:120}, lose:.4};
+let xpData = {};
+try{ const x = JSON.parse(localStorage.getItem('critterclash.xp') || '{}'); if(x && typeof x === 'object') xpData = x; }catch(e){}
+function saveXp(){ try{ localStorage.setItem('critterclash.xp', JSON.stringify(xpData)); }catch(e){} }
+const xpNeed = L => 40 + 15*L;                                  // XP to go from level L to L+1
+function levelInfo(xp){ let L = 0; xp = Math.max(0, xp|0); while(L < LEVEL.max && xp >= xpNeed(L)){ xp -= xpNeed(L); L++; } return {lv:L, into:xp, need: L < LEVEL.max ? xpNeed(L) : 0}; }
+const levelOf = key => levelInfo(xpData[key] || 0).lv;
+const lvMult = lv => 1 + LEVEL.per*lv;
+function fighterLevel(key, isPlayer){
+  if(net.on) return 0;
+  if(!isPlayer) return tut.on && tut.kind==='sp' ? 0 : (LEVEL.foe[diff] ?? 0);
+  return levelOf(key);
+}
 function makeFighter(key, isPlayer){
-  const sp = SPECIES[key];
-  return {key, sp, name:sp.name, isPlayer, hp:sp.hp, maxHp:sp.hp, dispHp:sp.hp,
+  const sp = SPECIES[key], lv = fighterLevel(key, isPlayer), mhp = Math.round(sp.hp * lvMult(lv));
+  return {key, sp, name:sp.name, isPlayer, lv, lvMult:lvMult(lv), hp:mhp, maxHp:mhp, dispHp:mhp,
     x:A.x+A.w/2, y:isPlayer ? A.y+A.h-30 : A.y+54, r:ROLES[sp.role].r,
     kx:0, ky:0, face:1, view:isPlayer?'back':'front', lastFB:isPlayer?'back':'front', moving:false, walk:0, flash:0, inv:0, tick:0, act:null, cd:[0,0,0], cd2:[0,0,0], status:null, zT:0, healAcc:0, sleepCool:0, ko:false, koT:0, ghostT:0, ambT:rand(0,.5),
     ai:{t:0, mode:'strafe', dir:1, atk:1.1, dodge:0, dx:0, dy:0, melee:false}};
@@ -2437,6 +2473,7 @@ function hitF(att, tgt, m, kx, ky, o={}){
   if(att.after) dmg *= att.sp.passive.pow;
   if(att.combo > 0) dmg *= 1 + att.combo*att.sp.passive.per;
   dmg *= hangryMult(att);
+  dmg *= att.lvMult || 1;   // level power (single player)
   if(tgt.shell || (o.tick && tgt.shellAct && tgt.shellAct === att.act)){
     const pa = tgt.sp.passive; dmg *= pa.block; kx *= .5; ky *= .5;
     if(tgt.shell){ tgt.shell = false; tgt.after = true; tgt.shellCd = pa.recharge; tgt.stillT = 0; tgt.shellAct = o.tick ? att.act : null; }
@@ -3488,6 +3525,7 @@ function infoBox(x,y,f,k,mine){
   const rr = clamp(f.dispHp/f.maxHp,0,1), fw = Math.round((bw-2)*rr);
   if(fw>0){ px(18,13,fw,4,hpCol(rr)); px(18,13,fw,1,'rgba(255,255,255,.45)'); }
   text(`${Math.ceil(f.hp)}/${f.maxHp}`, w-4, 18.6, 4.8, K, 'right');
+  if(!net.on) text(`LV ${f.lv||0}`, 4, 18.6, 4.8, '#6a5f80');
   ctx.restore();
 }
 function render(){
@@ -3545,7 +3583,7 @@ function show(name){
   for(const k in screens) screens[k].hidden = (k !== name);
   if(name) closeSwapTray();
   musicForScreen(name);
-  if(name==='selectFoe' || name==='select' || name==='collection') layoutCards();
+  if(name==='selectFoe' || name==='select' || name==='collection'){ refreshLevelBadges(); layoutCards(); }
   if(name !== 'monster') monAnimStop();
   if(name && screens[name]){ const h = screens[name].querySelector('h1,h2'); if(h){ h.tabIndex = -1; try{ h.focus({preventScroll:true}); }catch(e){} } }
 }
@@ -3686,7 +3724,8 @@ function makeCard(key, role){
   c.style.setProperty('--suit', TYPES[sp.types[0]].c);
   const suits = sp.types.map(t=>`<i style="--tc:${TYPES[t].c}"></i>`).join('');
   const corner = cls => `<span class="corner ${cls}" aria-hidden="true">${sp.name[0]}${suits}</span>`;
-  c.innerHTML = `${corner('tl')}${corner('br')}<span class="art"><img alt="" src="${SPR[key].front.img.toDataURL()}">${pips}</span><span class="cn">${sp.name}</span><span class="chips">${chips}</span><span class="role">${ROLES[sp.role].label}</span>
+  const lvBadge = role==='foe' ? '' : `<span class="lvb" data-lvk="${key}"></span>`;
+  c.innerHTML = `${lvBadge}${corner('tl')}${corner('br')}<span class="art"><img alt="" src="${SPR[key].front.img.toDataURL()}">${pips}</span><span class="cn">${sp.name}</span><span class="chips">${chips}</span><span class="role">${ROLES[sp.role].label}</span>
     <span class="stat">HP<span class="bar"><i style="width:${Math.round(sp.hp/150*100)}%;--c:#58d26b"></i></span></span>
     <span class="stat">SPD<span class="bar"><i style="width:${Math.round(sp.speed/MAX_SPD*100)}%;--c:#4fa3f7"></i></span></span>
     <ul>${mv}</ul><p class="blurb">${sp.blurb}</p>`;
@@ -3739,8 +3778,12 @@ function openMonster(key){
   $('#monArt').style.setProperty('--suit', TYPES[sp.types[0]].c); $('#monArt').classList.toggle('locked', !open); $('#monLock').hidden = open;
   $('#monTypes').innerHTML = sp.types.map(chipHtml).join('');
   $('#monRole').textContent = `${ro.label} CLASS`;
-  $('#monHp').textContent = sp.hp; $('#monSpd').textContent = sp.speed;
-  Object.assign($('#monHpBar').style, {width: Math.round(sp.hp/150*100) + '%', background:'#58d26b'});
+  const li = levelInfo(xpData[key] || 0), hpNow = Math.round(sp.hp * lvMult(li.lv));
+  $('#monLv').textContent = `LEVEL ${li.lv}${li.lv >= LEVEL.max ? ' (MAX)' : ''} \u00b7 +${Math.round(li.lv*LEVEL.per*100)}% HP & DAMAGE`;
+  $('#monXpBar').style.width = (li.lv >= LEVEL.max ? 100 : Math.round(li.into/li.need*100)) + '%';
+  $('#monXpTxt').textContent = li.lv >= LEVEL.max ? 'MAX LEVEL' : `XP ${li.into} / ${li.need} TO LEVEL ${li.lv+1}`;
+  $('#monHp').textContent = hpNow; $('#monSpd').textContent = sp.speed;
+  Object.assign($('#monHpBar').style, {width: Math.min(100, Math.round(hpNow/200*100)) + '%', background:'#58d26b'});
   Object.assign($('#monSpdBar').style, {width: Math.round(sp.speed/MAX_SPD*100) + '%', background:'#4fa3f7'});
   $('#monBlurb').textContent = sp.blurb;
   const mv = $('#monMoves'); mv.innerHTML = '';
@@ -3780,6 +3823,7 @@ $('#monArt').addEventListener('click', () => { if(!monKey) return; monCheer = 3;
 $('#colBtn').addEventListener('click', () => { ac(); buildCollection(); show('collection'); });
 $('#colBackBtn').addEventListener('click', () => { demoScene(); state = 'title'; show('title'); });
 $('#monBackBtn').addEventListener('click', () => { buildCollection(); show('collection'); });
+function refreshLevelBadges(){ document.querySelectorAll('.card .lvb').forEach(b => { b.textContent = 'LV ' + levelOf(b.dataset.lvk); }); }
 function chooseCard(role, key){
   if(isTeam()){
     if(role==='me' && net.on && net.me.ready) return;
@@ -3835,7 +3879,7 @@ function buildCards(){
   $('#foeCards').appendChild(makeRandomCard('foe')); $('#cards').appendChild(makeRandomCard('me'));
   for(const d of DIFF_KEYS){
     const b = document.createElement('button'); b.type = 'button'; b.className = 'dbtn'; b.dataset.d = d;
-    b.innerHTML = `<span>${DIFFS[d].label}</span><small></small>`;
+    b.innerHTML = `<span>${DIFFS[d].label}</span><small></small><em class="dlv">FOE LV ${LEVEL.foe[d]}</em>`;
     b.addEventListener('click', () => { if(!diffOpen(d)) return; diff = d; sfx.blip(); syncCards(); });
     $('#diffRow').appendChild(b);
   }
@@ -3952,6 +3996,7 @@ function showResult(){
     $('#resSub').textContent = (win ? `The foe team is out on ${DIFF.label}! ` : 'Your whole team fainted. ') + 'Your team: ' + teamSummary(team.P.list) + '.' + extra;
     const nb2 = $('#nextBtn'); nb2.hidden = !nextD; if(nextD){ nb2.textContent = `TRY ${DIFFS[nextD].label}`; nb2.dataset.d = nextD; }
     $('#recRes').textContent = recText(); closeSwapTray();
+    showXp(awardXp(pickTeam.slice(), win));
     state = 'result'; show('result'); setControls(false); musicJingle(win);
     return;
   }
@@ -3968,8 +4013,29 @@ function showResult(){
   const nb = $('#nextBtn'); nb.hidden = !nextD;
   if(nextD){ nb.textContent = `TRY ${DIFFS[nextD].label}`; nb.dataset.d = nextD; }
   $('#recRes').textContent = recText();
+  showXp(awardXp([P.key], win));
   state = 'result'; show('result'); setControls(false);
   musicJingle(win);
+}
+// XP after a single-player battle: the same amount to every critter that was on your side
+function awardXp(keys, win){
+  const gain = Math.round(LEVEL.win[diff] * (win ? 1 : LEVEL.lose));
+  const out = keys.map(k => { const before = levelInfo(xpData[k] || 0); xpData[k] = (xpData[k] || 0) + gain; const after = levelInfo(xpData[k]); return {k, gain, before, after}; });
+  saveXp(); return out;
+}
+function showXp(rows){
+  const box = $('#resXp'); box.hidden = !rows.length; box.innerHTML = '';
+  let ups = 0;
+  rows.forEach((r, n) => {
+    const up = r.after.lv > r.before.lv, maxed = r.after.lv >= LEVEL.max;
+    const row = document.createElement('div'); row.className = 'xprow' + (up ? ' up' : '');
+    const fromPct = up ? 0 : (r.before.need ? r.before.into / r.before.need * 100 : 100), toPct = maxed ? 100 : r.after.into / r.after.need * 100;
+    row.innerHTML = `<span class="xpn">${SPECIES[r.k].name}</span><span class="xplv">LV ${r.after.lv}${maxed ? ' MAX' : ''}</span><span class="xpbar"><i style="width:${fromPct}%"></i></span><span class="xpg">+${r.gain} XP</span>${up ? `<span class="xpup">LEVEL UP! +${(r.after.lv - r.before.lv)*LEVEL.per*100|0}% HP &amp; DAMAGE</span>` : ''}`;
+    box.appendChild(row);
+    const bar = row.querySelector('.xpbar i'); setTimeout(() => { bar.style.width = toPct + '%'; }, 250 + n*150);
+    if(up) ups++;
+  });
+  if(ups){ setTimeout(() => { if(SND.on){ [523,659,784,1047].forEach((f,i) => tone(f, f, .12, 'square', .04, i*.09)); } srSay('Level up!'); }, 650); }
 }
 let mapTilesBuilt = false;
 function drawRandomTile(cv2){
@@ -4716,7 +4782,7 @@ function spSteps(){
     {screen:'selectMode', target:()=>$('#mode1Btn'), place:'bottom', text:'<b>1V1</b>: one critter each. A classic duel.'},
     {screen:'selectMode', target:()=>$('#mode3Btn'), place:'top', text:'<b>3V3</b>: a team battle. Pick three and switch between them.'},
     {screen:'selectMode', free:true, wait:'mode-1v1', place:'top', enter:()=>{ $('#mode3Btn').disabled = true; }, text:`<b>Your turn:</b> ${tapW()} <b>1V1</b> to learn the basics.`},
-    {screen:'select', target:()=>$('#cards'), place:'bottom', enter:()=>{ $('#mode3Btn').disabled = false; }, text:'<b>Choose your critter.</b> Cards show types, class, HP and speed. Every critter also has a <b>passive</b>, an always-on bonus. See what moves and passives do in <b>MY MONSTERS</b> on the title screen.'},
+    {screen:'select', target:()=>$('#cards'), place:'bottom', enter:()=>{ $('#mode3Btn').disabled = false; }, text:'<b>Choose your critter.</b> Cards show types, class, HP and speed. Every critter also has a <b>passive</b>, an always-on bonus. In single player, critters earn <b>XP</b> and <b>level up</b>: each level adds HP and damage. Harder foes come at higher levels. See it all in <b>MY MONSTERS</b>.'},
     {screen:'select', target:()=>$('#cards'), place:'bottom', text:`<b>${R.agile.label}</b>: fast but fragile. <b>${R.balanced.label}</b>: in between. <b>${R.bulky.label}</b>: slow, tough, hits hard.`},
     {screen:'select', target:()=>$('#vsLine'), place:'top', text:'This line shows the picked critter\'s moves. <b>RANDOM</b> picks one for you.'},
     {screen:'select', free:true, wait:'meNext', place:'top', text:`<b>Your turn:</b> pick a critter, then ${tapW()} <b>NEXT</b>.`},
