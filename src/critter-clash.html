@@ -295,6 +295,35 @@ button{border:0;border-radius:0}
 @keyframes huntPulse{50%{filter:brightness(1.25)}}
 @media (prefers-reduced-motion:reduce){.mv.hunt{animation:none}}
 :root.reduced .mv.hunt{animation:none}
+/* MY MONSTERS: the collection (cards; locked ones grey) and each critter's own page */
+#collection > *,#monster > *{flex-shrink:0}   /* taller than the screen: scroll, don't squash */
+.card.locked{filter:grayscale(1) brightness(.8)}
+.card.locked .art::after{content:"LOCKED";position:absolute;left:50%;top:50%;translate:-50% -50%;font-family:var(--label);font-size:16px;letter-spacing:.08em;background:var(--ink);color:var(--cream);padding:4px 8px 3px}
+.mon-hero{display:flex;gap:16px;align-items:center;justify-content:center;width:100%;max-width:420px}
+.mon-art{--suit:#f7cf2e;position:relative;flex:none;width:156px;height:156px;padding:0;cursor:pointer;box-shadow:var(--pb2);touch-action:manipulation;
+  background:repeating-conic-gradient(color-mix(in srgb,var(--suit) 20%,#fff) 0 25%,color-mix(in srgb,var(--suit) 34%,#fff) 0 50%) 0 0/16px 16px}
+.mon-art canvas{display:block;width:144px;height:144px;margin:2px auto 0;image-rendering:pixelated}
+.mon-art.locked canvas{filter:grayscale(1) brightness(.75)}
+.mon-lock{position:absolute;left:50%;bottom:8px;translate:-50% 0;font-family:var(--label);font-size:14px;background:var(--ink);color:var(--cream);padding:3px 7px 2px}
+.mon-side{display:flex;flex-direction:column;gap:8px;min-width:0;flex:1;max-width:220px}
+.mon-side .chips{display:flex;gap:6px;flex-wrap:wrap}
+.mon-role{font-family:var(--label);font-size:16px;letter-spacing:.08em;color:var(--muted)}
+.mon-side .stat{display:grid;grid-template-columns:auto 34px 1fr;align-items:center;gap:6px;font-family:var(--label);font-size:15px}
+.mon-side .stat b{font-weight:400;text-align:right;color:var(--cream)}
+.mon-side .bar{height:8px;background:#3a3150;box-shadow:0 0 0 2px var(--ink)}
+.mon-side .bar i{display:block;height:100%}
+.mon-h{margin:4px 0 -6px;color:var(--muted)}
+.mon-list{display:flex;flex-direction:column;gap:8px;width:100%;max-width:420px}
+.mrow{--tc:#888;display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;background:var(--cream);color:var(--ink);text-align:left;cursor:pointer;
+  font-family:var(--label);font-size:18px;letter-spacing:.04em;box-shadow:inset 6px 0 0 var(--tc),var(--pb),var(--lip);touch-action:manipulation}
+.mrow .chip{margin-left:auto}
+.mrow[aria-expanded="true"]{background:#fff4c2;translate:0 -2px}
+.mrow.pas{--tc:#ff9b3d}
+.mon-info{width:100%;max-width:420px;min-height:72px;padding:12px 14px;background:var(--panel);box-shadow:0 0 0 3px var(--ink),0 0 0 5px #4a4066;
+  font-family:var(--body);font-size:15px;line-height:1.4;color:var(--cream)}
+.mon-info .mi-t{font-family:var(--label);font-size:19px;letter-spacing:.04em;color:var(--volt);margin:0 0 4px}
+.mon-info .mi-s{font-family:var(--label);font-size:15px;color:var(--muted);margin:0 0 6px;letter-spacing:.04em}
+.mon-info p{margin:0}
 </style>
 
 <div id="app">
@@ -335,11 +364,39 @@ button{border:0;border-radius:0}
     <div class="menu wide">
       <button class="btn" id="spBtn">SINGLE PLAYER</button>
       <button class="btn alt" id="mpBtn">MULTIPLAYER</button>
+      <button class="btn alt" id="colBtn" type="button">MY MONSTERS</button>
       <div class="row">
         <button class="btn alt small" id="howBtn" type="button">HOW TO PLAY</button>
         <button class="btn alt small" id="setBtn" type="button">SETTINGS</button>
       </div>
     </div>
+  </section>
+
+  <section id="collection" class="screen" hidden>
+    <h2 class="panel-title">MY MONSTERS</h2>
+    <p class="step" id="colCount"></p>
+    <div class="cards" id="colCards"></div>
+    <button class="btn alt" id="colBackBtn" type="button">BACK</button>
+  </section>
+
+  <section id="monster" class="screen" hidden>
+    <h2 class="panel-title" id="monName"></h2>
+    <div class="mon-hero">
+      <button class="mon-art" id="monArt" type="button" aria-label="Say hi"><canvas id="monCv" width="32" height="32"></canvas><span class="mon-lock" id="monLock" hidden>LOCKED</span></button>
+      <div class="mon-side">
+        <span class="chips" id="monTypes"></span>
+        <span class="mon-role" id="monRole"></span>
+        <span class="stat">HP <b id="monHp"></b><span class="bar"><i id="monHpBar"></i></span></span>
+        <span class="stat">SPD <b id="monSpd"></b><span class="bar"><i id="monSpdBar"></i></span></span>
+      </div>
+    </div>
+    <p class="hint" id="monBlurb"></p>
+    <p class="label mon-h">MOVES</p>
+    <div class="mon-list" id="monMoves" role="group" aria-label="Moves"></div>
+    <p class="label mon-h">PASSIVE</p>
+    <div class="mon-list" id="monPassive" role="group" aria-label="Passive"></div>
+    <div class="mon-info" id="monInfo" aria-live="polite"></div>
+    <button class="btn alt" id="monBackBtn" type="button">BACK</button>
   </section>
 
   <section id="online" class="screen" hidden>
@@ -1951,7 +2008,7 @@ function musicJingle(win){ musicDuck(1); musicPlay(win ? 'win' : 'lose', 'menu')
 // which music goes with each screen (battles pick their arena's track when they start)
 function musicForScreen(name){
   if(name==='title') musicPlay('title');
-  else if(['select','selectFoe','selectMap','selectMode','online'].includes(name) || (name==='settings' && !['count','fight','paused','ko'].includes(state))) musicPlay('menu');
+  else if(['select','selectFoe','selectMap','selectMode','online','collection','monster'].includes(name) || (name==='settings' && !['count','fight','paused','ko'].includes(state))) musicPlay('menu');
   if(name==='pause') musicDuck(.35); else if(name===null || name==='result') musicDuck(1);
 }
 document.addEventListener('visibilitychange', () => { if(!SND.ac) return; if(document.hidden) SND.ac.suspend(); else audioRevive(); });
@@ -3466,12 +3523,13 @@ function render(){
 }
 
 /* ================= DOM / UI ================= */
-const screens = {settings:$('#settings'), title:$('#title'), online:$('#online'), selectFoe:$('#selectFoe'), selectMode:$('#selectMode'), select:$('#select'), selectMap:$('#selectMap'), result:$('#result'), pause:$('#pausemenu')};
+const screens = {settings:$('#settings'), title:$('#title'), online:$('#online'), selectFoe:$('#selectFoe'), selectMode:$('#selectMode'), select:$('#select'), selectMap:$('#selectMap'), result:$('#result'), pause:$('#pausemenu'), collection:$('#collection'), monster:$('#monster')};
 function show(name){
   for(const k in screens) screens[k].hidden = (k !== name);
   if(name) closeSwapTray();
   musicForScreen(name);
-  if(name==='selectFoe' || name==='select') layoutCards();
+  if(name==='selectFoe' || name==='select' || name==='collection') layoutCards();
+  if(name !== 'monster') monAnimStop();
   if(name && screens[name]){ const h = screens[name].querySelector('h1,h2'); if(h){ h.tabIndex = -1; try{ h.focus({preventScroll:true}); }catch(e){} } }
 }
 function srSay(t){ const el = $('#sr'); el.textContent = ''; setTimeout(() => { el.textContent = t; }, 30); }
@@ -3597,7 +3655,7 @@ function syncMoveButtons(){
   });
 }
 const moveNote = m => m.heal ? 'heals' : m.status && m.status.k==='sleep' ? 'sleep' : 'no damage';
-const passiveLine = sp => sp.passive ? ` Passive ${sp.passive.name}: ${sp.passive.desc}.` : '';
+const passiveLine = sp => sp.passive ? ` Passive: ${sp.passive.name}.` : '';   // just the name; what it does is in MY MONSTERS
 const teamSummary = list => list.map(f => f.ko ? `${f.name} fainted` : `${f.name} ${Math.ceil(f.hp)} HP`).join(', ');
 function recText(){ return `RECORD  W ${record.w}  ·  L ${record.l}`; }
 
@@ -3615,9 +3673,96 @@ function makeCard(key, role){
     <span class="stat">HP<span class="bar"><i style="width:${Math.round(sp.hp/150*100)}%;--c:#58d26b"></i></span></span>
     <span class="stat">SPD<span class="bar"><i style="width:${Math.round(sp.speed/MAX_SPD*100)}%;--c:#4fa3f7"></i></span></span>
     <ul>${mv}</ul><p class="blurb">${sp.blurb}</p>`;
-  c.addEventListener('click', () => chooseCard(role, key));
+  c.addEventListener('click', () => role==='col' ? openMonster(key) : chooseCard(role, key));
   return c;
 }
+/* ---------- MY MONSTERS ---------- */
+// Which critters are unlocked. Everyone is for now; a saved list ('critterclash.unlocked') can limit it later.
+function isUnlocked(key){ try{ const u = JSON.parse(localStorage.getItem('critterclash.unlocked') || 'null'); return !Array.isArray(u) || u.includes(key); }catch(e){ return true; } }
+// What each move does: shown only on a critter's own page, when its move is tapped.
+const MOVE_INFO = {
+  tackle:      'A quick charge straight at the foe that knocks it back.',
+  thunderbolt: 'Hurls a bolt of lightning that flies across the arena.',
+  ironTail:    'A heavy steel tail swipe that hits whatever is right in front.',
+  flamethrower:'Sprays fire for about a second. The flames bend toward the foe and hit many times.',
+  dragonClaw:  'A short lunge that ends in a slash.',
+  wingAttack:  'Two wind blades that fly across the arena in a V.',
+  bite:        'Chomps whatever is right in front. Very quick to use again.',
+  hydroPump:   'A powerful jet of water for about a second. Hits many times, but the user stands almost still while firing.',
+  dragonRush:  'A long, fast charge wrapped in a dragon aura. The hit sends the foe flying.',
+  bodySlam:    'Throws its whole weight forward. 20% chance to paralyze the foe.',
+  hyperBeam:   'A huge beam for about a second. Hits many times, but the user stands almost still while firing.',
+  shadowBall:  'Launches a ball of shadow across the arena.',
+  hypnosis:    'A slow wave that puts the foe to sleep for 3 seconds. Does no damage.',
+  lick:        'A quick, long tongue lash up close. 20% chance to paralyze the foe.',
+  steelWing:   'A swooping wing charge that ends in a steel slash.',
+  airCutter:   'Three wind blades in a fan. Up close all three can hit.',
+  spikes:      'Scatters a cluster of three sharp stones toward where the foe is heading. Stepping on one hurts, once per cluster. Up to two clusters at a time; they last 8 seconds.',
+  earthquake:  'Stomps the ground and hits everything around. Full damage up close, half at the edge.',
+  rockSlide:   'Hurls a wide fan of five rocks. Up close most of them hit.',
+  machPunch:   'An almost instant lunge that closes the gap with a punch.',
+  thrash:      'A flurry of punches up close for about a second. It keeps chasing and hitting while the foe stays in reach.',
+  rockBlast:   'Tears a slab out of the ground and throws it at the foe.',
+  rest:        'Falls asleep for 3 seconds and heals 25% of its HP. While it sleeps, this button becomes SNORE.',
+  snore:       'Only while asleep: a weak shout that flies at the foe.',
+};
+const KIND_NAME = {dash:'Dash', claw:'Dash', bolt:'Projectile', gust:'Projectile', orb:'Projectile', snore:'Projectile', hypno:'Projectile', swing:'Melee', bite:'Melee', lick:'Melee',
+  barrage:'Melee flurry', beam:'Beam', stream:'Stream', spikes:'Trap', quake:'Area', rest:'Support'};
+let monKey = null, monFrame = 0, monTimer = 0, monCheer = 0;
+function buildCollection(){
+  const box = $('#colCards'); box.innerHTML = '';
+  const keys = Object.keys(SPECIES);
+  for(const key of keys){ const c = makeCard(key, 'col'); const open = isUnlocked(key); c.classList.toggle('locked', !open); c.setAttribute('aria-label', `${SPECIES[key].name}${open ? '' : ', locked'}`); box.appendChild(c); }
+  $('#colCount').textContent = `${keys.filter(isUnlocked).length} / ${keys.length} UNLOCKED`;
+}
+function chipHtml(t){ return `<span class="chip" style="--tc:${TYPES[t].c};--tx:${TYPES[t].t}">${t}</span>`; }
+function openMonster(key){
+  monKey = key; const sp = SPECIES[key], open = isUnlocked(key), ro = ROLES[sp.role];
+  $('#monName').textContent = sp.name;
+  $('#monArt').style.setProperty('--suit', TYPES[sp.types[0]].c); $('#monArt').classList.toggle('locked', !open); $('#monLock').hidden = open;
+  $('#monTypes').innerHTML = sp.types.map(chipHtml).join('');
+  $('#monRole').textContent = `${ro.label} CLASS`;
+  $('#monHp').textContent = sp.hp; $('#monSpd').textContent = sp.speed;
+  Object.assign($('#monHpBar').style, {width: Math.round(sp.hp/150*100) + '%', background:'#58d26b'});
+  Object.assign($('#monSpdBar').style, {width: Math.round(sp.speed/MAX_SPD*100) + '%', background:'#4fa3f7'});
+  $('#monBlurb').textContent = sp.blurb;
+  const mv = $('#monMoves'); mv.innerHTML = '';
+  sp.moves.forEach(k => { const m = MOVES[k], b = document.createElement('button'); b.type = 'button'; b.className = 'mrow'; b.style.setProperty('--tc', TYPES[m.type].c);
+    b.innerHTML = `<span>${m.name}</span>${chipHtml(m.type)}`; b.setAttribute('aria-expanded', 'false'); b.addEventListener('click', () => showMonInfo(b, 'move', k)); mv.appendChild(b); });
+  const pa = $('#monPassive'); pa.innerHTML = '';
+  if(sp.passive){ const b = document.createElement('button'); b.type = 'button'; b.className = 'mrow pas'; b.innerHTML = `<span>${sp.passive.name}</span>`;
+    b.setAttribute('aria-expanded', 'false'); b.addEventListener('click', () => showMonInfo(b, 'passive')); pa.appendChild(b); }
+  $('#monInfo').innerHTML = '<p>Tap a move or the passive to see what it does.</p>';
+  show('monster'); screens.monster.scrollTop = 0;
+  monFrame = 0; monCheer = 0; drawMon(); monAnimStart();
+}
+function showMonInfo(btn, what, k){
+  const sp = SPECIES[monKey], box = $('#monInfo');
+  document.querySelectorAll('#monster .mrow').forEach(b => b.setAttribute('aria-expanded', String(b === btn)));
+  if(what === 'passive'){
+    const d = sp.passive.desc; box.innerHTML = `<p class="mi-t">${sp.passive.name}</p><p class="mi-s">PASSIVE · ALWAYS ON</p><p>${d[0].toUpperCase() + d.slice(1)}.</p>`;
+  } else {
+    const m = MOVES[k], cd = +(m.cd * ROLES[sp.role].cd).toFixed(1), hits = m.shots > 1 ? ` × ${m.shots}` : '';
+    const pow = m.power ? `POWER ${+m.power.toFixed(1)}${hits}${['beam','stream','barrage'].includes(m.kind) ? ' PER HIT' : ''}` : 'NO DAMAGE';
+    let extra = ''; if(m.alt && MOVES[m.alt]) extra = `<p style="margin-top:6px"><b>${MOVES[m.alt].name}:</b> ${MOVE_INFO[m.alt] || ''}</p>`;
+    const nb = t => t.replace(/ /g, '\u00a0');   // keep each fact on one line
+    box.innerHTML = `<p class="mi-t">${m.name}</p><p class="mi-s">${[m.type, (KIND_NAME[m.kind]||'Special').toUpperCase(), pow, `COOLDOWN ${cd} S`].map(nb).join(' · ')}</p><p>${MOVE_INFO[k] || ''}</p>${extra}`;
+  }
+  try{ box.scrollIntoView({block:'nearest', behavior: REDUCED ? 'auto' : 'smooth'}); }catch(e){}
+}
+// the critter on its page: idle breathing; tap it to hear its cry and see it cheer
+function drawMon(){
+  const fr = SPR[monKey] && SPR[monKey].front; if(!fr) return;
+  const pose = monCheer > 0 ? 'cheer' : (monFrame % 2 ? 'idle1' : 'idle0');
+  const img = (fr.frames[pose] || fr).img, c = $('#monCv').getContext('2d');
+  c.clearRect(0, 0, 32, 32); c.drawImage(img, 0, 0);
+}
+function monAnimStart(){ monAnimStop(); monTimer = setInterval(() => { if(screens.monster.hidden){ monAnimStop(); return; } monFrame++; if(monCheer > 0) monCheer--; drawMon(); }, 450); }
+function monAnimStop(){ if(monTimer){ clearInterval(monTimer); monTimer = 0; } }
+$('#monArt').addEventListener('click', () => { if(!monKey) return; monCheer = 3; drawMon(); if(CRY[monKey] && SND.on) CRY[monKey](); });
+$('#colBtn').addEventListener('click', () => { ac(); buildCollection(); show('collection'); });
+$('#colBackBtn').addEventListener('click', () => { demoScene(); state = 'title'; show('title'); });
+$('#monBackBtn').addEventListener('click', () => { buildCollection(); show('collection'); });
 function chooseCard(role, key){
   if(isTeam()){
     if(role==='me' && net.on && net.me.ready) return;
@@ -3682,7 +3827,7 @@ function buildCards(){
 // Lays the cards out in rows of at most 3 (4 cards -> 2x2, 5-6 -> 3+2/3+3) and scales every card by the same
 // amount so they fill the width but still let the whole screen fit without scrolling. Shape never changes.
 function layoutCards(){
-  for(const el of [$('#foeCards'), $('#cards')]){
+  for(const el of [$('#foeCards'), $('#cards'), $('#colCards')]){
     const scr = el.closest('.screen'), n = el.children.length;
     if(!n || !scr || scr.hidden) continue;
     const BW = 160, BH = 224, GX = 14, avW = Math.min(scr.clientWidth - 32, 620) - 16;
@@ -4538,14 +4683,6 @@ try{ tutSeen = JSON.parse(localStorage.getItem('critterclash.tutorial')||'{}') |
 function tutMarkSeen(kind){ tutSeen[kind] = true; try{ localStorage.setItem('critterclash.tutorial', JSON.stringify(tutSeen)); }catch(e){} }
 const tutEl = {root:$('#coach'), card:$('#coachCard'), spot:$('#coachSpot'), step:$('#coachStep'), text:$('#coachText'), next:$('#coachNext'), wait:$('#coachWait'), blk:[...document.querySelectorAll('#coach .blk')]};
 function worldRect(x,y,w,h){ return {world:true, left:(OX + x*S)/DPR, top:(OY + y*S)/DPR, width:w*S/DPR, height:h*S/DPR}; }
-const KIND_STYLE = {dash:'dashes at the foe', claw:'short dash with a slash', bolt:'a shot that flies across', gust:'blades that fly across',
-  swing:'hits up close', bite:'hits up close', beam:'a straight beam (you freeze)', stream:'a spray that follows the foe',
-  rest:'naps to heal; the button becomes SNORE', snore:'a weak shot you can use while asleep',
-  orb:'a dark ball that flies across', hypno:'a slow wave that puts the foe to sleep', lick:'a quick tongue lash up close', spikes:'scatters sharp stones that hurt the foe when stepped on', quake:'stomps to hit everything around you', barrage:'a flurry of punches up close (keeps hitting while the foe is in reach)'};
-function tutMoveStyles(){
-  return '<b>Your moves:</b><br>' + P.sp.moves.map(k => `<b>${MOVES[k].name}</b>: ${KIND_STYLE[MOVES[k].kind] || 'special'}`).join('<br>') +
-    '<br>Close moves hit harder. Ranged ones are safer.';
-}
 function tutMatchups(){
   const foe = E.sp, list = P.sp.moves.filter(k => MOVES[k].power > 0).map(k => ({k, r: multOf(MOVES[k], P.sp, foe)}));
   const best = list.slice().sort((a,b) => b.r.mult - a.r.mult)[0];
@@ -4562,7 +4699,7 @@ function spSteps(){
     {screen:'selectMode', target:()=>$('#mode1Btn'), place:'bottom', text:'<b>1V1</b>: one critter each. A classic duel.'},
     {screen:'selectMode', target:()=>$('#mode3Btn'), place:'top', text:'<b>3V3</b>: a team battle. Pick three and switch between them.'},
     {screen:'selectMode', free:true, wait:'mode-1v1', place:'top', enter:()=>{ $('#mode3Btn').disabled = true; }, text:`<b>Your turn:</b> ${tapW()} <b>1V1</b> to learn the basics.`},
-    {screen:'select', target:()=>$('#cards'), place:'bottom', enter:()=>{ $('#mode3Btn').disabled = false; }, text:'<b>Choose your critter.</b> Cards show types, class, HP and speed. Some critters also have a <b>passive</b>: an always-on bonus, described below the cards.'},
+    {screen:'select', target:()=>$('#cards'), place:'bottom', enter:()=>{ $('#mode3Btn').disabled = false; }, text:'<b>Choose your critter.</b> Cards show types, class, HP and speed. Every critter also has a <b>passive</b>, an always-on bonus. See what moves and passives do in <b>MY MONSTERS</b> on the title screen.'},
     {screen:'select', target:()=>$('#cards'), place:'bottom', text:`<b>${R.agile.label}</b>: fast but fragile. <b>${R.balanced.label}</b>: in between. <b>${R.bulky.label}</b>: slow, tough, hits hard.`},
     {screen:'select', target:()=>$('#vsLine'), place:'top', text:'This line shows the picked critter\'s moves. <b>RANDOM</b> picks one for you.'},
     {screen:'select', free:true, wait:'meNext', place:'top', text:`<b>Your turn:</b> pick a critter, then ${tapW()} <b>NEXT</b>.`},
@@ -4581,7 +4718,7 @@ function spSteps(){
     {battle:true, place:'top', text:'Nice! Your critter faces the way it walks.'},
     {battle:true, target:()=>$('#moves'), wait:'move', place:'top', text: TOUCH ? '<b>To attack,</b> tap a move. It aims itself. <b>Try it!</b>' : '<b>To attack,</b> press <b>J</b>, <b>K</b> or <b>L</b> for your three moves. They aim themselves. <b>Try it!</b>'},
     {battle:true, target:()=>$('#moves'), place:'top', text:'Used moves go dark and refill. That\'s the <b>cooldown</b>.'},
-    {battle:true, target:()=>$('#moves'), place:'top', text:()=>tutMoveStyles()},
+    {battle:true, target:()=>$('#moves'), place:'top', text:'Want to know what each move does? Open <b>MY MONSTERS</b> on the title screen and tap a critter.'},
     {battle:true, wait:'hit', place:'top', text:'<b>Land a hit!</b> Get close, or line up a shot.'},
     {battle:true, target:()=>$('#moves'), place:'top', text:'<b>Types:</b> every move has one. It\'s shown on its button.'},
     {battle:true, target:()=>$('#moves'), place:'top', text:()=>tutMatchups()},
