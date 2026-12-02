@@ -688,9 +688,13 @@ const ROLES = {
   bulky:   {label:'BULKY',    hp:140, speed:52, pow:1.1, cd:1.15, weight:.55, r:11},
 };
 const SPECIES = {
+  voltlet:{name:'VOLTLET', placeholder:true, size:0.62, types:['ELECTRIC'], role:'agile', tune:{hp:-15, speed:10}, pref:78, moves:['tackle','thunderbolt','ironTail'],
+    blurb:'A tiny spark of a critter. Evolves into VOLTIX. (Placeholder art)'},
   voltix:{name:'VOLTIX', size:0.8, types:['ELECTRIC'], role:'agile', tune:{speed:6}, pref:78, moves:['tackle','thunderbolt','ironTail'],
     passive:{key:'lstep', name:'LIGHTNING STEP', desc:'after running for 1 second without stopping or attacking, it moves 20% faster and has a 25% chance to dodge attacks', after:1, speed:1.2, dodge:.25},
     blurb:'Fast and fragile. Zaps from range, then darts away.'},
+  voltraze:{name:'VOLTRAZE', placeholder:true, size:0.95, types:['ELECTRIC'], role:'agile', tune:{hp:20, speed:2}, pref:78, moves:['tackle','thunderbolt','ironTail'],
+    blurb:'VOLTIX, fully charged. Bigger, tougher and crackling with power. (Placeholder art)'},
   pyrrak:{name:'PYRRAK', size:1.1, types:['FIRE','FLYING'], role:'balanced', pref:58, moves:['flamethrower','dragonClaw','wingAttack'],
     passive:{key:'dread', name:"DRAGON'S DREAD", desc:'foes close to it move 20% slower (not while it sleeps)', radius:46, slow:.8},
     blurb:'Well-rounded. Burns anything that gets close.'},
@@ -713,6 +717,7 @@ const SPECIES = {
     passive:{key:'relentless', name:'RELENTLESS', desc:'every attack that lands adds a stack (up to 5), each worth +4% damage; go 3 s without landing a hit and they are all lost', per:.04, max:5, keep:3},
     blurb:'A four-armed brawler. Closes in fast and never stops swinging.'},
 };
+for(const k of ['voltlet','voltraze']) SPECIES[k].passive = SPECIES.voltix.passive;
 for(const k in SPECIES){ const sp = SPECIES[k], ro = ROLES[sp.role], tn = sp.tune || {}; sp.hp = ro.hp + (tn.hp||0); sp.speed = ro.speed + (tn.speed||0); }
 const MAX_SPD = Math.max(...Object.values(SPECIES).map(sp => sp.speed));   // speed bars on the cards are relative to the fastest critter
 const roleOf = f => ROLES[f.sp.role];
@@ -1565,6 +1570,12 @@ const SPR = {
   melochamp:{front:framesOf(melochampDraw,'front',MPOSE), back:framesOf(melochampDraw,'back',MPOSE), side:framesOf(melochampSide,'side',SIDEPOSE)},
   grimble:{front:framesOf(grimbleDraw,'front',GPOSE), back:framesOf(grimbleDraw,'back',GPOSE), side:framesOf(grimbleSide,'side',SIDEPOSE)},
 };
+// Placeholder art for forms that don't have their own sprite yet: another critter's frames, greyed out.
+function placeholderSpr(src){
+  const conv = set => { const frames = {}; for(const k in set.frames){ const img = tint(set.frames[k].img, '#a39bb5', .82); frames[k] = {img, red:tint(img,'#ff2424',.78), white:tint(img,'#ffffff',.85), yel:tint(img,'#ffe04a',.6)}; } return Object.assign({frames}, frames.idle0); };
+  return {front:conv(SPR[src].front), back:conv(SPR[src].back), side:conv(SPR[src].side)};
+}
+SPR.voltlet = placeholderSpr('voltix'); SPR.voltraze = placeholderSpr('voltix');
 
 /* ================= WORLD / ARENA ================= */
 const W = 180; let H = 360, S = 1, OX = 0, OY = 0, DPR = 1;
@@ -2130,6 +2141,8 @@ const MOVE_SFX = {
 function playMoveSfx(key){ (MOVE_SFX[key] || sfx.whoosh)(); }
 const CRY = {
   voltix:  () => { tone(1200,1800,.08,'square',.035); tone(1800,1350,.1,'square',.03,.08); },
+  voltlet: () => { tone(1700,2400,.06,'square',.03); tone(2400,1900,.08,'square',.025,.06); },
+  voltraze:() => { tone(700,1100,.12,'square',.04); tone(1100,600,.18,'sawtooth',.03,.1); noise(.15,.03,3000,.9,.05); },
   pyrrak:  () => { tone(230,140,.26,'sawtooth',.04); noise(.2,.04,600,.6); },
   tydrak:  () => { tone(300,520,.12,'triangle',.07); tone(520,240,.18,'triangle',.06,.1); },
   patlax:  () => { tone(260,160,.36,'triangle',.08); tone(140,120,.2,'sine',.05,.25); },
@@ -2194,6 +2207,9 @@ const LEVEL = {max:20, per:.02, foe:{easy:5, medium:12, hard:20}, win:{easy:50, 
 let xpData = {};
 try{ const x = JSON.parse(localStorage.getItem('critterclash.xp') || '{}'); if(x && typeof x === 'object') xpData = x; }catch(e){}
 function saveXp(){ try{ localStorage.setItem('critterclash.xp', JSON.stringify(xpData)); }catch(e){} }
+try{ if(!localStorage.getItem('critterclash.grant.voltixMax')){   // a one-time gift so VOLTIX's evolution can be seen right away
+  let tot = 0; for(let L=0; L<LEVEL.max; L++) tot += 40 + 15*L;
+  xpData.voltix = Math.max(xpData.voltix || 0, tot); saveXp(); localStorage.setItem('critterclash.grant.voltixMax', '1'); } }catch(e){}
 const xpNeed = L => 40 + 15*L;                                  // XP to go from level L to L+1
 function levelInfo(xp){ let L = 0; xp = Math.max(0, xp|0); while(L < LEVEL.max && xp >= xpNeed(L)){ xp -= xpNeed(L); L++; } return {lv:L, into:xp, need: L < LEVEL.max ? xpNeed(L) : 0}; }
 const levelOf = key => levelInfo(xpData[key] || 0).lv;
@@ -3774,7 +3790,7 @@ function loadoutOf(key){
 /* EVOLUTION: lines of 1, 2 or 3 stages, each step at its own level. null = a form that hasn't been made yet ("???").
    A critter evolves when it reaches the level and the next form exists; the new form keeps its level and XP. */
 const EVO_LINES = [
-  {stages:['voltix', null],         at:[10]},      // VOLTIX evolves into a new form at LV 10
+  {stages:['voltlet', 'voltix', 'voltraze'], at:[5, 12]},   // VOLTLET -> VOLTIX at LV 5 -> VOLTRAZE at LV 12
   {stages:[null, 'patlax'],         at:[8]},       // a baby form evolves into PATLAX at LV 8
   {stages:[null, null, 'kragoth'],  at:[6, 13]},   // three stages: LV 6, then LV 13
 ];
