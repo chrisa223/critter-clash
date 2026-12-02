@@ -77,7 +77,12 @@ button{border:0;border-radius:0}
 .mv.off{filter:grayscale(1) brightness(.6)}
 .mv .pz{display:none;position:absolute;z-index:3;pointer-events:none;background:#ffe04a;color:var(--ink);font-size:7px;line-height:1;padding:3px 4px 2px;box-shadow:0 0 0 2px var(--ink)}
 .mv.parz{box-shadow:inset 0 0 0 3px #ffe04a,var(--pb)}
-.mv.parz .pz{display:block;right:6px;top:-7px}
+.mv.parz .pz{display:block;left:6px;top:-7px}
+/* the damage this move does to the current foe right now (per hit for moves that hit many times) */
+.mv .dm{position:absolute;right:5px;top:-8px;z-index:3;pointer-events:none;background:var(--ink);color:var(--cream);line-height:1;padding:3px 4px 2px;box-shadow:0 0 0 2px var(--tc)}
+.mv .dm[hidden]{display:none}
+.mv .dm.up{color:#ffb35c}.mv .dm.dn{color:#a9a2b8}
+#frame.tight .mv .dm{top:-6px}
 .mv.lock{background:#5d566c;color:#2b2538;animation:parbuzz .12s steps(2) infinite}
 .mv.lock .nm,.mv.lock .ty,.mv.lock .cdn{opacity:.4}
 .mv.lock .pz{display:block;left:50%;top:50%;translate:-50% -50%;font-size:9px;padding:5px 6px 4px}
@@ -284,6 +289,7 @@ button{border:0;border-radius:0}
 .mv.sw .nm{font-size:14px}
 .mv .cdn{font-size:14px}
 .mv .pz{font-family:var(--label);font-size:11px}
+.mv .dm{font-family:var(--label);font-size:13px;letter-spacing:.02em}
 .mv.lock .pz{font-size:13px}
 .card .cn{font-family:var(--label);font-size:13px;letter-spacing:.04em;padding:2px 6px 1px;margin-top:2px}
 .card .role{font-family:var(--label);font-size:12px;letter-spacing:.08em}
@@ -3127,6 +3133,21 @@ function updateAct(f, dt){
     }
   }
 }
+// About how much one hit does right now: hitF's steady multipliers, at the middle of its random spread (no crits)
+function estDmg(att, tgt, m){
+  if(!att || !tgt || !(m.power > 0)) return 0;
+  let d = m.power * .925 * multOf(m, att.sp, tgt.sp).mult * roleOf(att).pow * (att.isPlayer ? 1 : DIFF.dmg);
+  if(att.weak && att.weak.t > 0) d *= att.weak.pow;
+  if(att.after) d *= att.sp.passive.pow;
+  if(att.combo > 0) d *= 1 + att.combo*att.sp.passive.per;
+  d *= hangryMult(att) * (att.lvMult || 1);
+  if(tgt.defDown && tgt.defDown.t > 0) d *= 1 + tgt.defDown.n*tgt.defDown.per;
+  if(m.kind==='eball') d *= eballMult(att, tgt, !!att.rush);
+  const pa = att.sp.passive; if(pa && pa.key==='nightmare' && isAsleep(tgt) && !['beam','stream','barrage'].includes(m.kind)) d *= pa.mult;
+  return Math.max(1, Math.round(d));
+}
+const TICK_KINDS = ['beam','stream','barrage'];
+function dmgText(m, n){ return !n ? '' : TICK_KINDS.includes(m.kind) ? `${n}/HIT` : m.shots > 1 ? `${n}\u00d7${m.shots}` : String(n); }
 function hitF(att, tgt, m, kx, ky, o={}){
   if(tgt.ko || state!=='fight' || net.flip) return false;
   if(!o.tick && tgt.inv > 0) return false;
@@ -4335,7 +4356,8 @@ function fillMoveButton(b, key){
   const m = MOVES[key], ty = TYPES[m.type];
   b.style.setProperty('--tc', ty.c); b.style.setProperty('--tx', ty.t);
   const tag = m.power > 0 ? effTag(multOf(m, P.sp, E.sp).mult) : '';
-  b.innerHTML = `<span class="nm">${m.name}</span><span class="ty">${m.type}${tag ? ' <em>'+tag+'</em>' : ''}</span><span class="pz" aria-hidden="true"></span><span class="cdn"></span>`;
+  b.innerHTML = `<span class="nm">${m.name}</span><span class="ty">${m.type}${tag ? ' <em>'+tag+'</em>' : ''}</span><span class="dm" aria-hidden="true" hidden></span><span class="pz" aria-hidden="true"></span><span class="cdn"></span>`;
+  b._dm = null;
   b.setAttribute('aria-label', `${m.name}, ${m.type} move`);
   b._lab = `${m.name}, ${m.type} move`;
   b._key = key;
@@ -4411,8 +4433,16 @@ function syncMoveButtons(){
     b.classList.toggle('off', off); b.classList.toggle('parz', par && !lock); b.classList.toggle('lock', lock);
     b.classList.toggle('hunt', key==='airCutter' && !!P.sp.passive && P.sp.passive.key==='hunter' && !!E && E.markT > 0 && !lock && !off);
     b.setAttribute('aria-disabled', String(off || lock));
+    const m = MOVES[key], n = E && !E.ko ? estDmg(P, E, m) : 0, dt = dmgText(m, n);
+    if(b._dm !== dt){
+      const el = b.querySelector('.dm'), base = b._dmBase;
+      el.hidden = !dt; el.textContent = dt;
+      if(dt && base !== undefined && b._dmFor === E){ el.classList.toggle('up', n > base); el.classList.toggle('dn', n < base); }   // lit up while something boosts it
+      if(b._dmFor !== E || b._dmKey !== key){ b._dmFor = E; b._dmKey = key; b._dmBase = n; el.classList.remove('up', 'dn'); }
+      b._dm = dt; b._pz = null;
+    }
     const pzt = lock ? 'PARALYZED' : par ? 'PAR' : '';
-    if(b._pz !== pzt){ b._pz = pzt; b.querySelector('.pz').textContent = pzt; b.setAttribute('aria-label', b._lab + (lock ? ' (paralyzed, can\'t attack)' : par ? ' (paralyzed)' : '')); }
+    if(b._pz !== pzt){ b._pz = pzt; b.querySelector('.pz').textContent = pzt; b.setAttribute('aria-label', b._lab + (dt ? `, about ${n} damage${TICK_KINDS.includes(m.kind) ? ' per hit' : m.shots > 1 ? `, ${m.shots} times` : ''}` : '') + (lock ? ' (paralyzed, can\'t attack)' : par ? ' (paralyzed)' : '')); }
     const cd = alt ? P.cd2[i] : P.cd[i], full = alt ? MOVES[key].cd*roleOf(P).cd : cdOf(P,i);
     b.style.setProperty('--cd', (cd/full).toFixed(3));
     const ready = cd <= 0;
@@ -5816,6 +5846,7 @@ function spSteps(){
     {battle:true, target:()=>$('#moves'), place:'top', text:'Want to know what each move does? Open <b>MY MONSTERS</b> on the title screen and tap a critter.'},
     {battle:true, wait:'hit', place:'top', text:'<b>Land a hit!</b> Get close, or line up a shot.'},
     {battle:true, target:()=>$('#moves'), place:'top', text:'<b>Types:</b> every move has one. It\'s shown on its button.'},
+    {battle:true, target:()=>$('#moves'), place:'top', text:'The <b>number</b> on a move is about how much damage it does to this foe right now.'},
     {battle:true, target:()=>$('#moves'), place:'top', text:()=>tutMatchups()},
     {battle:true, target:()=>worldRect(A.x, A.y+3, A.w, 16), place:'bottom', text:'Messages up here tell you what happened.'},
     {battle:true, enter:()=>{ tut.data.foeActive = true; E.ai.atk = 1.2; }, place:'top', text:'Now it <b>fights back!</b> Keep moving. Step sideways to dodge shots.'},
