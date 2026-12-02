@@ -72,7 +72,8 @@ After the balance pass and Patlax's HANGRY, every critter wins 41–59% of its b
 - Equal-skill simulation: 5 levels apart swings a fight by roughly 25–30 points; same level = about 50/50.
 - Learnable moves: each critter will learn 3 extra moves at levels 3, 8 and 14 (placeholders "???" for now). In MY MONSTERS you equip any 3 of its known moves; single-player battles use that loadout, online uses the default moves.
 - Evolution: lines of 1–3 stages, each step at its own level ("???" = form not made yet):
-  - Voltlet → Voltix (LV 5) → Voltraze (LV 12) (3 stages; Voltlet and Voltraze use greyed-out placeholder art and placeholder stats: Voltlet HP 85 / speed 92, Voltraze HP 120 / speed 84; all three share Voltix's moves and LIGHTNING STEP)
+  - Voltlet → Voltix (LV 5) → Voltraze (LV 12) (3 stages; the line starts at Voltlet). Voltlet: a Pichu-inspired baby (pale lemon, oversized head and ears with blue tips, tail stub), HP 85 / speed 92, size ×0.62. Voltraze: a Raichu-inspired evolution (deep amber, cream belly, tall ears with curled blue tips, long dark tail with a yellow bolt tip), HP 120 / speed 84, size ×0.95. Stats are placeholders; all three share Voltix's moves and LIGHTNING STEP.
+  - One card per line: your cards show the form you have; opponent cards show the form that line has at the difficulty's level (e.g. the Voltix line is Voltix on Easy, Voltraze on Medium and Hard). Progress vs opponents is saved per line, so it survives evolving.
   - ??? → Patlax at LV 8 (2 stages)
   - ??? → ??? (LV 6) → Kragoth (LV 13) (3 stages)
   - everyone else: single stage for now

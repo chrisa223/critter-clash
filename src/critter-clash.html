@@ -688,13 +688,13 @@ const ROLES = {
   bulky:   {label:'BULKY',    hp:140, speed:52, pow:1.1, cd:1.15, weight:.55, r:11},
 };
 const SPECIES = {
-  voltlet:{name:'VOLTLET', placeholder:true, size:0.62, types:['ELECTRIC'], role:'agile', tune:{hp:-15, speed:10}, pref:78, moves:['tackle','thunderbolt','ironTail'],
-    blurb:'A tiny spark of a critter. Evolves into VOLTIX. (Placeholder art)'},
+  voltlet:{name:'VOLTLET', size:0.62, types:['ELECTRIC'], role:'agile', tune:{hp:-15, speed:10}, pref:78, moves:['tackle','thunderbolt','ironTail'],
+    blurb:'A tiny spark of a critter. Its zaps fizzle as often as they hit.'},
   voltix:{name:'VOLTIX', size:0.8, types:['ELECTRIC'], role:'agile', tune:{speed:6}, pref:78, moves:['tackle','thunderbolt','ironTail'],
     passive:{key:'lstep', name:'LIGHTNING STEP', desc:'after running for 1 second without stopping or attacking, it moves 20% faster and has a 25% chance to dodge attacks', after:1, speed:1.2, dodge:.25},
     blurb:'Fast and fragile. Zaps from range, then darts away.'},
-  voltraze:{name:'VOLTRAZE', placeholder:true, size:0.95, types:['ELECTRIC'], role:'agile', tune:{hp:20, speed:2}, pref:78, moves:['tackle','thunderbolt','ironTail'],
-    blurb:'VOLTIX, fully charged. Bigger, tougher and crackling with power. (Placeholder art)'},
+  voltraze:{name:'VOLTRAZE', size:0.95, types:['ELECTRIC'], role:'agile', tune:{hp:20, speed:2}, pref:78, moves:['tackle','thunderbolt','ironTail'],
+    blurb:'Fully charged. Bigger, tougher and crackling with power.'},
   pyrrak:{name:'PYRRAK', size:1.1, types:['FIRE','FLYING'], role:'balanced', pref:58, moves:['flamethrower','dragonClaw','wingAttack'],
     passive:{key:'dread', name:"DRAGON'S DREAD", desc:'foes close to it move 20% slower (not while it sleeps)', radius:46, slow:.8},
     blurb:'Well-rounded. Burns anything that gets close.'},
@@ -1553,6 +1553,143 @@ function melochampSide(g, view, o){
   // near arms: guard up front
   for(const [jx,jy,fx,fy] of [[17,11,24,8+hd],[16,16,25,16]]){ const n = 8; for(let i=0;i<=n;i++){ const k=i/n; g.ell(jx+(fx-jx)*k, jy+(fy-jy)*k, 1.9, 1.9, MS); } g.ell(fx,fy,2.4,2.4,MWRAP,MWRAPS,null,K); }
 }
+/* ---- VOLTIX's family. VOLTLET: the baby (pale lemon, oversized head and ears, tiny body, tail stub).
+   VOLTRAZE: the evolved form (deep amber, cream belly, tall ears with curled blue tips, long dark tail with a bolt tip).
+   Both use VOLTIX's pose table (VPOSE), so they have every frame its moves need. ---- */
+const PY='#ffec85', PYS='#f0b03c', PYH='#fffbd6';
+function voltletDraw(g, view, o){
+  const front = view==='front', hd = o.hd||0, ft = o.feet||[0,0], ad = o.armDy||[0,0], bdy = o.bodyDy||0, tmode = o.tail||'idle';
+  const tc = o.steel ? [ST,STS,STH] : [PY,PYS,PYH];
+  const L = (x,y,c=K)=>{ g.set(x,y,c); g.set(MP(x),y,c); };
+  const tail = () => {
+    if(tmode==='idle'){ if(front){ g.ell(25,23,2.4,3,...tc,K); g.ell(26.6,19.6,1.8,2,...tc); g.set(27,18,BL); g.set(26,19,BL); }
+      else { g.ell(21.5,25,2.6,3,...tc,K); g.ell(23,21.4,1.8,2,...tc,K); g.set(23,20,BL); } }
+    else if(tmode==='raised'){ if(front){ g.ell(24,21,2.4,4,...tc,K); g.ell(23,15,2.4,2.6,...tc,K); g.set(22,14,STH); } else { g.ell(19,22,2.4,4,...tc,K); g.ell(19.5,15.5,2.4,2.6,...tc,K); g.set(19,15,STH); } }
+    else { if(front){ g.ell(9,26,5,2.2,...tc,K); g.ell(3.5,25.5,1.6,1.8,...tc); g.set(6,25,STH); g.set(9,24,STH); } else { g.ell(11,27,5,2.2,...tc,K); g.ell(5.5,26.5,1.6,1.8,...tc); } }
+  };
+  if(front && tmode!=='swung') tail();
+  // big ears with blue tips
+  const em = o.ears||'up', shapes = {up:[[9,11],[2,0],[12.5,7]], back:[[9,11.5],[0.5,5],[12,8]], droop:[[9.5,11],[0.5,12],[11.5,8.5]]};
+  const base = shapes[em].map(([x,y]) => [x, y+hd]), tip = base[1];
+  for(const side of [0,1]){ const pts = side ? mir(base) : base, tx = side ? M(tip[0]) : tip[0];
+    g.poly(pts, PY, PYS); g.poly(pts, BL, null, (x,y) => hyp(x+.5-tx, y+.5-tip[1]) < 4.5); }
+  // tiny body, feet and arms
+  g.ell(12.5,29.6+ft[0],2.4,1.5,PYS,null,null,K); g.ell(19.5,29.6+ft[1],2.4,1.5,PYS,null,null,K);
+  g.ell(16,25.2+bdy,6.2,4.6,PY,PYS,PYH,K);
+  if(front) g.ell(16,26.2+bdy,3.6,2.8,CR);
+  const arms = o.arms||'down';
+  if(arms==='down'){ g.ell(10.8,24.5+ad[0]+bdy,1.4,1.9,PY,PYS,null,K); g.ell(21.2,24.5+ad[1]+bdy,1.4,1.9,PY,PYS,null,K); }
+  if(arms==='tuck'){ g.ell(12.4,23.8+bdy,1.3,1.7,PY,PYS,null,K); g.ell(19.6,23.8+bdy,1.3,1.7,PY,PYS,null,K); }
+  // oversized head
+  g.ell(16,14.5+hd,9.4,7.4,PY,PYS,PYH,K);
+  if(front){
+    const Ey = 13+hd, e = o.eyes||'open';
+    if(e==='open'){ g.rect(10,Ey,3,3,K); g.rect(19,Ey,3,3,K); g.set(10,Ey,WH); g.set(19,Ey,WH); g.set(11,Ey+2,'#3a3a5a'); g.set(20,Ey+2,'#3a3a5a'); }
+    else if(e==='fierce'){ g.rect(10,Ey+1,3,2,K); g.rect(19,Ey+1,3,2,K); g.set(10,Ey+1,WH); g.set(19,Ey+1,WH); L(10,Ey); L(12,Ey); }
+    else if(e==='closed'||e==='happy'){ L(10,Ey+2); L(11,Ey+1); L(12,Ey+2); }
+    else if(e==='squeeze'){ L(10,Ey); L(11,Ey+1); L(10,Ey+2); }
+    else if(e==='sleep'){ L(10,Ey+2); L(11,Ey+2); L(12,Ey+2); }
+    else if(e==='x'){ L(10,Ey); L(12,Ey); L(11,Ey+1); L(10,Ey+2); L(12,Ey+2); }
+    const ck = o.cheeks==='glow' ? '#9fdcff' : o.cheeks==='glow2' ? WH : BL;
+    L(8,17+hd,ck); L(9,17+hd,ck); L(8,18+hd,ck);
+    g.set(15,17+hd,K); g.set(16,17+hd,K);
+    const m = o.mouth||'smile';
+    if(m==='smile'){ L(14,18+hd); }
+    else if(m==='open'){ g.rect(15,18+hd,2,1,K); g.rect(15,19+hd,2,1,TN); }
+    else if(m==='grit'){ g.rect(14,18+hd,4,1,K); }
+  } else {
+    g.set(15,10+hd,BL); g.set(16,10+hd,BL);
+  }
+  if(arms==='up'){ g.ell(7.2,19+hd,1.4,2.2,PY,PYS,null,K); g.ell(24.8,19+hd,1.4,2.2,PY,PYS,null,K); }
+  if(!front || tmode==='swung') tail();
+}
+function voltletSide(g, view, o){
+  const hd = o.hd||0, st = o.step||0;
+  g.ell(6.5,24,2.4,2.8,PY,PYS,PYH); g.ell(5,21,1.6,1.8,PY,PYS); g.set(5,20,BL);
+  const far = [[15,10+hd],[11,1+hd],[17,7+hd]]; g.poly(far,PYS); g.poly(far,BD,null,(x,y)=>hyp(x+.5-11,y+.5-(1+hd))<3.5);
+  g.ell(14,25.5,6,4.5,PY,PYS,PYH,K); g.ell(17,26.5,3,2.6,CR);
+  g.ell(11-st,29.6,2.2,1.4,PYS,null,null,K); g.ell(18+st,29.6,2.2,1.4,PYS,null,null,K);
+  g.ell(18.5,14.5+hd,8,7,PY,PYS,PYH,K);
+  const ear = o.ears==='back' ? [[16,10+hd],[8,4+hd],[19,8+hd]] : [[17,10+hd],[17.5,0+hd],[22,8+hd]], tip = ear[1];
+  g.poly(ear,PY,PYS); g.poly(ear,BL,null,(x,y)=>hyp(x+.5-tip[0],y+.5-tip[1])<4.5);
+  if(o.eyes==='squeeze'){ g.set(21,13+hd,K); g.set(22,14+hd,K); g.set(21,15+hd,K); } else { g.rect(21,12+hd,3,3,K); g.set(21,12+hd,WH); }
+  g.set(22,17+hd,BL); g.set(23,17+hd,BL); g.set(26,15+hd,K);
+  if(o.mouth==='open'){ g.set(24,18+hd,K); g.set(25,18+hd,TN); } else g.set(24,18+hd,K);
+}
+
+const RO='#f39a2e', ROS='#c4621a', ROH='#ffc766', RCR='#fff0cc', RT='#2b2a44', RTS='#1a1a2e', RBOLT='#ffe04a';
+function voltrazeDraw(g, view, o){
+  const front = view==='front', hd = o.hd||0, ft = o.feet||[0,0], ad = o.armDy||[0,0], bdy = o.bodyDy||0, bry = (o.bodyRy||6.8)*1.05, tdx = o.tdx||0, tmode = o.tail||'idle';
+  const L = (x,y,c=K)=>{ g.set(x,y,c); g.set(MP(x),y,c); };
+  const bolt = (x,y) => g.poly([[x-2,y-6],[x+3,y-5],[x+1,y-2],[x+4,y-1],[x-1,y+3],[x+0.5,y],[x-2.5,y-1]], RBOLT, '#e0a020');
+  const tail = () => {
+    if(tmode==='idle'){
+      if(front){ g.ell(25,25,1.5,2.8,RT,RTS,null,K); g.ell(27.2+tdx*.5,20.5,1.4,3,RT,RTS,null,K); bolt(27.4+tdx*.5,14.5); }
+      else { g.ell(18.5,25,1.6,3.4,RT,RTS,null,K); g.ell(21+tdx,18.5,1.5,4,RT,RTS,null,K); g.ell(22.5+tdx,11.5,1.4,3.4,RT,RTS,null,K); bolt(23+tdx,6.5); }
+    } else if(tmode==='raised'){
+      const sc = [ST,STS,STH];
+      if(front){ g.ell(24,18,1.6,5,...sc,K); g.ell(22.5,9.5,1.6,4,...sc,K); g.poly([[18,2],[24,3],[22,6],[25,7],[20,10],[21.5,7],[18.5,6]], STH, ST); }
+      else { g.ell(19,20,1.6,5,...sc,K); g.ell(19.5,11,1.6,4,...sc,K); g.poly([[16,2],[22,3],[20,6],[23,7],[18,10],[19.5,7],[16.5,6]], STH, ST); }
+    } else {
+      const sc = [ST,STS,STH];
+      if(front){ g.ell(9,22,7,1.8,...sc,K); g.poly([[0,19],[3,18],[2,21],[4,22],[0,25],[1,22],[0,21]], STH, ST); }
+      else { g.ell(11,26,7,1.8,...sc,K); g.poly([[2,23],[5,22],[4,25],[6,26],[2,29],[3,26],[2,25]], STH, ST); }
+    }
+  };
+  if(front && tmode!=='swung') tail();
+  // tall ears that curl at the tips (blue)
+  const em = o.ears||'up', shapes = {up:[[10,9],[5,0],[13.5,6]], back:[[10,9.5],[2,3],[13.5,7]], droop:[[10.5,9],[1.5,9],[12.5,7]]};
+  const base = shapes[em].map(([x,y]) => [x, y+hd]), tip = base[1];
+  for(const side of [0,1]){ const pts = side ? mir(base) : base, tx = side ? M(tip[0]) : tip[0], cx = side ? M(tip[0]-1.5) : tip[0]-1.5;
+    g.poly(pts, RO, ROS); g.poly(pts, BL, null, (x,y) => hyp(x+.5-tx, y+.5-tip[1]) < 3.5); g.ell(cx, tip[1]+1.5, 1.5, 1.5, BL, BD); }
+  const arms = o.arms||'down';
+  if(!front && arms!=='up'){ g.ell(8.5,21+ad[0]+bdy,2.1,2.8,RO,ROS,null,K); g.ell(23.5,21+ad[1]+bdy,2.1,2.8,RO,ROS,null,K); }
+  g.ell(11,29.5+ft[0],3.4,2,ROS,null,null,K); g.ell(21,29.5+ft[1],3.4,2,ROS,null,null,K);
+  g.ell(16,22+bdy,9,bry,RO,ROS,ROH,K);
+  if(front){
+    g.ell(16,24+bdy,5.6,4.6,RCR);
+    if(arms==='down'){ g.ell(8.8,21+ad[0]+bdy,2,3,RO,ROS,null,K); g.ell(23.2,21+ad[1]+bdy,2,3,RO,ROS,null,K); }
+    if(arms==='tuck'){ g.ell(11,20+bdy,1.8,2.4,RO,ROS,null,K); g.ell(21,20+bdy,1.8,2.4,RO,ROS,null,K); }
+  } else {
+    for(let x=11;x<=20;x++){ g.set(x,18+bdy+(x%2),ROS); g.set(x,22+bdy+(x%2),ROS); }
+  }
+  g.ell(16,11.5+hd,8.8,6.6,RO,ROS,ROH,K);
+  if(front){
+    const Ey = 9+hd, e = o.eyes||'open';
+    if(e==='open'){ g.rect(11,Ey,2,3,K); g.rect(19,Ey,2,3,K); g.set(11,Ey,WH); g.set(19,Ey,WH); L(10,Ey-1); }
+    else if(e==='fierce'){ g.rect(11,Ey+1,2,2,K); g.rect(19,Ey+1,2,2,K); g.set(11,Ey+1,WH); g.set(19,Ey+1,WH); L(10,Ey-1); L(11,Ey-1); L(12,Ey); L(13,Ey); }
+    else if(e==='closed'||e==='happy'){ L(10,Ey+2); L(11,Ey+1); L(12,Ey+1); L(13,Ey+2); }
+    else if(e==='squeeze'){ L(11,Ey); L(12,Ey+1); L(11,Ey+2); }
+    else if(e==='sleep'){ L(11,Ey+2); L(12,Ey+2); }
+    else if(e==='x'){ L(10,Ey); L(12,Ey); L(11,Ey+1); L(10,Ey+2); L(12,Ey+2); }
+    const ck = o.cheeks==='glow' ? ['#9fdcff',WH] : o.cheeks==='glow2' ? [WH,'#ffe95c'] : [BL,BD];
+    for(const[x,y]of[[7,13],[8,14],[9,13],[8,12]]) L(x,y+hd,ck[0]); L(8,13+hd,ck[1]);
+    g.set(15,13+hd,K); g.set(16,13+hd,K);
+    const m = o.mouth||'smile';
+    if(m==='smile'){ L(14,14+hd); L(15,15+hd); g.set(17,15+hd,WH); }
+    else if(m==='open'){ L(14,14+hd); g.rect(15,14+hd,2,2,K); g.rect(15,15+hd,2,1,TN); g.set(15,14+hd,WH); }
+    else if(m==='grit'){ g.rect(14,15+hd,4,1,K); g.set(15,15+hd,WH); }
+  } else {
+    g.set(15,7+hd,ROS); g.set(16,7+hd,ROS); g.set(15,8+hd,ROS);
+  }
+  if(arms==='up'){ g.ell(6.6,14+hd,2,3,RO,ROS,null,K); g.ell(25.4,14+hd,2,3,RO,ROS,null,K); }
+  if(!front || tmode==='swung') tail();
+}
+function voltrazeSide(g, view, o){
+  const hd = o.hd||0, st = o.step||0, tdx = o.tdx||0;
+  g.ell(6-tdx,21,1.5,4,RT,RTS,null,K); g.ell(4.5-tdx,13,1.4,4,RT,RTS,null,K);
+  g.poly([[2-tdx,1],[7-tdx,2],[5-tdx,5],[8-tdx,6],[3-tdx,10],[4.5-tdx,7],[1.5-tdx,6]], RBOLT, '#e0a020');
+  const far = [[15,8+hd],[11,0+hd],[18,5+hd]]; g.poly(far,ROS); g.poly(far,BD,null,(x,y)=>hyp(x+.5-11,y+.5-hd)<3);
+  g.ell(15,22,8.2,7,RO,ROS,ROH,K); g.ell(19,24,4.4,4.4,RCR);
+  g.ell(10.5-st*1.5,29.5-(st>0?1:0),3,2,ROS,null,null,K); g.ell(20+st*1.5,29.5-(st<0?1:0),3,2,ROS,null,null,K);
+  g.ell(21,20.5,1.9,2.8,RO,ROS,null,K);
+  g.ell(19.5,11.5+hd,7.8,6.2,RO,ROS,ROH,K); g.ell(25.5,13.5+hd,2.6,2,RO,ROS);
+  const ear = o.ears==='back' ? [[17,8+hd],[9,2+hd],[20,7+hd]] : [[17,8+hd],[18,-1+hd],[22,6+hd]], tip = ear[1];
+  g.poly(ear,RO,ROS); g.poly(ear,BL,null,(x,y)=>hyp(x+.5-tip[0],y+.5-tip[1])<3.5); g.ell(tip[0]-1, tip[1]+1.5, 1.5, 1.5, BL, BD);
+  if(o.eyes==='squeeze'){ g.set(22,10+hd,K); g.set(23,11+hd,K); g.set(22,12+hd,K); } else { g.rect(22,9+hd,2,3,K); g.set(22,9+hd,WH); }
+  g.set(22,14+hd,BL); g.set(23,15+hd,BL); g.set(24,14+hd,BL); g.set(27,12+hd,K);
+  if(o.mouth==='open'){ g.set(25,15+hd,K); g.set(26,15+hd,TN); } else { g.set(25,15+hd,K); g.set(26,15+hd,WH); }
+}
 function tint(c,col,a){const t=document.createElement('canvas');t.width=c.width;t.height=c.height;const x=t.getContext('2d');
   x.drawImage(c,0,0);x.globalCompositeOperation='source-atop';x.globalAlpha=a;x.fillStyle=col;x.fillRect(0,0,t.width,t.height);return t;}
 function mkSprite(fn){const g=new Grid(32,32);fn(g);g.outline(K);if(g.after)for(const [x,y,c] of g.after)g.set(x,y,c);const img=g.toCanvas();return{img,red:tint(img,'#ff2424',.78),white:tint(img,'#ffffff',.85),yel:tint(img,'#ffe04a',.6)};}
@@ -1575,7 +1712,8 @@ function placeholderSpr(src){
   const conv = set => { const frames = {}; for(const k in set.frames){ const img = tint(set.frames[k].img, '#a39bb5', .82); frames[k] = {img, red:tint(img,'#ff2424',.78), white:tint(img,'#ffffff',.85), yel:tint(img,'#ffe04a',.6)}; } return Object.assign({frames}, frames.idle0); };
   return {front:conv(SPR[src].front), back:conv(SPR[src].back), side:conv(SPR[src].side)};
 }
-SPR.voltlet = placeholderSpr('voltix'); SPR.voltraze = placeholderSpr('voltix');
+SPR.voltlet = {front:framesOf(voltletDraw,'front',VPOSE), back:framesOf(voltletDraw,'back',VPOSE), side:framesOf(voltletSide,'side',SIDEPOSE)};
+SPR.voltraze = {front:framesOf(voltrazeDraw,'front',VPOSE), back:framesOf(voltrazeDraw,'back',VPOSE), side:framesOf(voltrazeSide,'side',SIDEPOSE)};
 
 /* ================= WORLD / ARENA ================= */
 const W = 180; let H = 360, S = 1, OX = 0, OY = 0, DPR = 1;
@@ -2182,7 +2320,7 @@ let progress = {};
 // Voltix doesn't unlock it with Patlax. (The old per-opponent save can't say which critter won, so it starts over.)
 try{ const s = JSON.parse(localStorage.getItem('critterclash.progress2')||'null'); if(s && typeof s==='object') progress = s; localStorage.removeItem('critterclash.progress'); }catch(e){}
 function saveProgress(){ try{ localStorage.setItem('critterclash.progress2', JSON.stringify(progress)); }catch(e){} }
-const beaten = (k,d,me=pick) => !!(progress[me] && progress[me][k] && progress[me][k][d]);
+const beaten = (k,d,me=pick) => { me = lineIdOf(me); k = lineIdOf(k); return !!(progress[me] && progress[me][k] && progress[me][k][d]); };
 // Battle mode: '1v1' or 'team' (3 vs 3). Team picks are kept in order; the first one leads.
 let battleMode = '1v1', pickTeam = [], foeTeam = [], teamProg = {};
 try{ battleMode = localStorage.getItem('critterclash.mode')==='team' ? 'team' : '1v1'; const tp = JSON.parse(localStorage.getItem('critterclash.teamprog')||'null'); if(tp && typeof tp==='object') teamProg = tp; }catch(e){}
@@ -2207,9 +2345,11 @@ const LEVEL = {max:20, per:.02, foe:{easy:5, medium:12, hard:20}, win:{easy:50, 
 let xpData = {};
 try{ const x = JSON.parse(localStorage.getItem('critterclash.xp') || '{}'); if(x && typeof x === 'object') xpData = x; }catch(e){}
 function saveXp(){ try{ localStorage.setItem('critterclash.xp', JSON.stringify(xpData)); }catch(e){} }
-try{ if(!localStorage.getItem('critterclash.grant.voltixMax')){   // a one-time gift so VOLTIX's evolution can be seen right away
+try{ if(!localStorage.getItem('critterclash.grant.voltletMax')){   // one-time gift: the VOLTIX line starts at VOLTLET, maxed, to see it evolve twice
   let tot = 0; for(let L=0; L<LEVEL.max; L++) tot += 40 + 15*L;
-  xpData.voltix = Math.max(xpData.voltix || 0, tot); saveXp(); localStorage.setItem('critterclash.grant.voltixMax', '1'); } }catch(e){}
+  xpData.voltlet = tot; xpData.voltix = 0; xpData.voltraze = 0; saveXp();
+  localStorage.setItem('critterclash.forms', JSON.stringify(Object.assign(JSON.parse(localStorage.getItem('critterclash.forms') || '{}'), {voltix:'voltlet'})));
+  localStorage.setItem('critterclash.grant.voltletMax', '1'); } }catch(e){}
 const xpNeed = L => 40 + 15*L;                                  // XP to go from level L to L+1
 function levelInfo(xp){ let L = 0; xp = Math.max(0, xp|0); while(L < LEVEL.max && xp >= xpNeed(L)){ xp -= xpNeed(L); L++; } return {lv:L, into:xp, need: L < LEVEL.max ? xpNeed(L) : 0}; }
 const levelOf = key => levelInfo(xpData[key] || 0).lv;
@@ -3622,6 +3762,7 @@ function show(name){
   for(const k in screens) screens[k].hidden = (k !== name);
   if(name) closeSwapTray();
   musicForScreen(name);
+  if((name==='selectFoe' || name==='select') && cardsBuilt) buildCardGrids();
   if(name==='selectFoe' || name==='select' || name==='collection'){ refreshLevelBadges(); layoutCards(); }
   if(name !== 'monster') monAnimStop();
   if(name && screens[name]){ const h = screens[name].querySelector('h1,h2'); if(h){ h.tabIndex = -1; try{ h.focus({preventScroll:true}); }catch(e){} } }
@@ -3753,22 +3894,22 @@ const passiveLine = sp => sp.passive ? ` Passive: ${sp.passive.name}.` : '';   /
 const teamSummary = list => list.map(f => f.ko ? `${f.name} fainted` : `${f.name} ${Math.ceil(f.hp)} HP`).join(', ');
 function recText(){ return `RECORD  W ${record.w}  ·  L ${record.l}`; }
 
-function makeCard(key, role){
-  const sp = SPECIES[key];
+function makeCard(key, role, form = key){
+  const sp = SPECIES[form];
   const c = document.createElement('button');
-  c.type = 'button'; c.className = 'card' + (role==='foe' ? ' compact' : ''); c.dataset.key = key;
+  c.type = 'button'; c.className = 'card' + (role==='foe' ? ' compact' : ''); c.dataset.key = role==='foe' ? key : form;
   const chips = sp.types.map(t=>`<span class="chip" style="--tc:${TYPES[t].c};--tx:${TYPES[t].t}">${t}</span>`).join('');
   const mv = sp.moves.map(k=>`<li><b style="--tc:${TYPES[MOVES[k].type].c}"></b>${MOVES[k].name}</li>`).join('');
   const pips = role==='foe' ? `<span class="pips">${DIFF_KEYS.map(d=>`<i class="pip" data-d="${d}"></i>`).join('')}</span>` : '';
   c.style.setProperty('--suit', TYPES[sp.types[0]].c);
   const suits = sp.types.map(t=>`<i style="--tc:${TYPES[t].c}"></i>`).join('');
   const corner = cls => `<span class="corner ${cls}" aria-hidden="true">${sp.name[0]}${suits}</span>`;
-  const lvBadge = role==='foe' ? '' : `<span class="lvb" data-lvk="${key}"></span>`;
-  c.innerHTML = `${lvBadge}${corner('tl')}${corner('br')}<span class="art"><img alt="" src="${SPR[key].front.img.toDataURL()}">${pips}</span><span class="cn">${sp.name}</span><span class="chips">${chips}</span><span class="role">${ROLES[sp.role].label}</span>
+  const lvBadge = role==='foe' ? '' : `<span class="lvb" data-lvk="${form}"></span>`;
+  c.innerHTML = `${lvBadge}${corner('tl')}${corner('br')}<span class="art"><img alt="" src="${SPR[form].front.img.toDataURL()}">${pips}</span><span class="cn">${sp.name}</span><span class="chips">${chips}</span><span class="role">${ROLES[sp.role].label}</span>
     <span class="stat">HP<span class="bar"><i style="width:${Math.round(sp.hp/150*100)}%;--c:#58d26b"></i></span></span>
     <span class="stat">SPD<span class="bar"><i style="width:${Math.round(sp.speed/MAX_SPD*100)}%;--c:#4fa3f7"></i></span></span>
     <ul>${mv}</ul><p class="blurb">${sp.blurb}</p>`;
-  c.addEventListener('click', () => role==='col' ? openMonster(key) : chooseCard(role, key));
+  c.addEventListener('click', () => role==='col' ? openMonster(form) : chooseCard(role, role==='foe' ? key : form));
   return c;
 }
 /* ---------- MY MONSTERS ---------- */
@@ -3790,20 +3931,42 @@ function loadoutOf(key){
 /* EVOLUTION: lines of 1, 2 or 3 stages, each step at its own level. null = a form that hasn't been made yet ("???").
    A critter evolves when it reaches the level and the next form exists; the new form keeps its level and XP. */
 const EVO_LINES = [
-  {stages:['voltlet', 'voltix', 'voltraze'], at:[5, 12]},   // VOLTLET -> VOLTIX at LV 5 -> VOLTRAZE at LV 12
-  {stages:[null, 'patlax'],         at:[8]},       // a baby form evolves into PATLAX at LV 8
-  {stages:[null, null, 'kragoth'],  at:[6, 13]},   // three stages: LV 6, then LV 13
+  {id:'voltix', stages:['voltlet', 'voltix', 'voltraze'], at:[5, 12]},   // VOLTLET -> VOLTIX at LV 5 -> VOLTRAZE at LV 12
+  {id:'patlax', stages:[null, 'patlax'],         at:[8]},       // a baby form evolves into PATLAX at LV 8
+  {id:'kragoth', stages:[null, null, 'kragoth'],  at:[6, 13]},   // three stages: LV 6, then LV 13
 ];
+// One card per line: a line's id is the key its progress is saved under (an existing critter's key).
+function lineIdOf(key){ const e = evoLineOf(key); return e ? e.L.id : key; }
+const LINE_IDS = [...new Set(Object.keys(SPECIES).map(lineIdOf))];
+let forms = {};
+try{ const f = JSON.parse(localStorage.getItem('critterclash.forms') || '{}'); if(f && typeof f === 'object') forms = f; }catch(e){}
+function saveForms(){ try{ localStorage.setItem('critterclash.forms', JSON.stringify(forms)); }catch(e){} }
+const lineById = id => EVO_LINES.find(L => L.id === id);
+// the form you have in a line: the one you evolved to, else the furthest one with XP, else the first one that exists
+function curForm(x){
+  const id = lineIdOf(x), L = lineById(id); if(!L) return id;
+  const real = L.stages.filter(k => k && SPECIES[k]);
+  if(forms[id] && real.includes(forms[id])) return forms[id];
+  const withXp = real.filter(k => (xpData[k] || 0) > 0); return withXp.length ? withXp[withXp.length-1] : real[0];
+}
+// the form a foe of this line has at a given level (it has evolved as far as that level allows)
+function foeForm(x, lv){
+  const id = lineIdOf(x), L = lineById(id); if(!L) return id;
+  let i = L.stages.findIndex(k => k && SPECIES[k]);
+  while(i < L.stages.length - 1 && L.stages[i+1] && SPECIES[L.stages[i+1]] && lv >= L.at[i]) i++;
+  return L.stages[i];
+}
 function evoLineOf(key){ for(const L of EVO_LINES){ const i = L.stages.indexOf(key); if(i >= 0) return {L, i}; } return null; }
 function nextEvo(key){ const e = evoLineOf(key); if(!e || e.i >= e.L.stages.length - 1) return null; return {to: e.L.stages[e.i+1], lv: e.L.at[e.i]}; }
 function canEvolve(key){ const n = nextEvo(key); return !!(n && n.to && SPECIES[n.to] && levelOf(key) >= n.lv); }
 function evolveNow(key){
   const n = nextEvo(key); if(!canEvolve(key)) return null;
   xpData[n.to] = Math.max(xpData[n.to] || 0, xpData[key] || 0); xpData[key] = 0; saveXp();   // the new form keeps the level
+  forms[lineIdOf(key)] = n.to; saveForms();
   delete loadouts[n.to]; saveLoadouts();
   return n.to;
 }
-function isUnlocked(key){ try{ const u = JSON.parse(localStorage.getItem('critterclash.unlocked') || 'null'); return !Array.isArray(u) || u.includes(key); }catch(e){ return true; } }
+function isUnlocked(key){ try{ const u = JSON.parse(localStorage.getItem('critterclash.unlocked') || 'null'); return !Array.isArray(u) || u.includes(key) || u.includes(lineIdOf(key)); }catch(e){ return true; } }   // unlocking a line covers all its forms
 // What each move does: shown only on a critter's own page, when its move is tapped.
 const MOVE_INFO = {
   tackle:      'A quick charge straight at the foe that knocks it back.',
@@ -3842,7 +4005,7 @@ function equipInto(slot){
 }
 function buildCollection(){
   const box = $('#colCards'); box.innerHTML = '';
-  const keys = Object.keys(SPECIES);
+  const keys = LINE_IDS.map(curForm);
   for(const key of keys){ const c = makeCard(key, 'col'); const open = isUnlocked(key); c.classList.toggle('locked', !open); c.setAttribute('aria-label', `${SPECIES[key].name}${open ? '' : ', locked'}`); box.appendChild(c); }
   $('#colCount').textContent = `${keys.filter(isUnlocked).length} / ${keys.length} UNLOCKED`;
 }
@@ -3997,7 +4160,7 @@ function makeRandomCard(role){
   c.addEventListener('click', () => {
     if(shuffling || (role==='me' && net.on && net.me.ready)) return;
     if(isTeam()){   // a whole random team, revealed one by one
-      const arr = role==='foe' ? foeTeam : pickTeam, keys = Object.keys(SPECIES);
+      const arr = role==='foe' ? foeTeam : pickTeam, keys = LINE_IDS.map(id => role==='foe' ? id : curForm(id));
       let next; do { next = keys.slice().sort(() => Math.random() - .5).slice(0, 3); } while(next.join() === arr.join() && keys.length > 3);
       arr.length = 0; shuffling = true; syncCards();
       next.forEach((k, j) => setTimeout(() => {
@@ -4007,7 +4170,7 @@ function makeRandomCard(role){
       }, REDUCED ? 0 : 160 + j*170));
       return;
     }
-    const box = c.parentElement, cur = role==='foe' ? foePick : pick, keys = Object.keys(SPECIES);
+    const box = c.parentElement, cur = role==='foe' ? foePick : pick, keys = LINE_IDS.map(id => role==='foe' ? id : curForm(id));
     const choices = keys.filter(k => k !== cur), final = choices[Math.floor(Math.random()*choices.length)];
     const cards = [...box.querySelectorAll('.card:not(.rnd)')];
     if(REDUCED){ chooseCard(role, final); return; }
@@ -4023,14 +4186,21 @@ function makeRandomCard(role){
   return c;
 }
 let cardsBuilt = false;
+function buildCardGrids(){
+  pick = curForm(pick); for(let i=0;i<pickTeam.length;i++) pickTeam[i] = curForm(pickTeam[i]);
+  foePick = lineIdOf(foePick); for(let i=0;i<foeTeam.length;i++) foeTeam[i] = lineIdOf(foeTeam[i]);
+  const me = $('#cards'), foe = $('#foeCards'), flv = LEVEL.foe[diff] ?? 0; me.innerHTML = ''; foe.innerHTML = '';
+  for(const id of LINE_IDS){ me.appendChild(makeCard(id, 'me', curForm(id))); foe.appendChild(makeCard(id, 'foe', foeForm(id, flv))); }
+  foe.appendChild(makeRandomCard('foe')); me.appendChild(makeRandomCard('me'));
+  if(cardsBuilt){ syncCards(); refreshLevelBadges(); layoutCards(); }
+}
 function buildCards(){
-  if(cardsBuilt) return; cardsBuilt = true;
-  for(const key of Object.keys(SPECIES)){ $('#foeCards').appendChild(makeCard(key,'foe')); $('#cards').appendChild(makeCard(key,'me')); }
-  $('#foeCards').appendChild(makeRandomCard('foe')); $('#cards').appendChild(makeRandomCard('me'));
+  if(cardsBuilt) return;
+  buildCardGrids(); cardsBuilt = true;
   for(const d of DIFF_KEYS){
     const b = document.createElement('button'); b.type = 'button'; b.className = 'dbtn'; b.dataset.d = d;
     b.innerHTML = `<span>${DIFFS[d].label}</span><small></small><em class="dlv">FOE LV ${LEVEL.foe[d]}</em>`;
-    b.addEventListener('click', () => { if(!diffOpen(d)) return; diff = d; sfx.blip(); syncCards(); });
+    b.addEventListener('click', () => { if(!diffOpen(d)) return; const was = diff; diff = d; sfx.blip(); if(LEVEL.foe[was] !== LEVEL.foe[d]) buildCardGrids(); else syncCards(); });
     $('#diffRow').appendChild(b);
   }
   clampDiff(); syncCards(); layoutCards();
@@ -4088,7 +4258,7 @@ function syncCards(){
     b.disabled = !ok; b.setAttribute('aria-pressed', String(d===diff));
     b.querySelector('small').textContent = !ok ? 'LOCKED' : diffDone(d) ? 'CLEARED' : 'OPEN';
   });
-  const me = SPECIES[pick], foe = SPECIES[foePick];
+  const me = SPECIES[curForm(pick)], foe = SPECIES[foeForm(foePick, LEVEL.foe[diff] ?? 0)];
   const todo = DIFF_KEYS.find(d => !diffDone(d));
   $('#diffHint').textContent = tm ? (!todo ? 'You have won 3V3 on every difficulty.' : 'Every difficulty is open in 3V3. Win on each one to clear it.')
     : !todo ? `${me.name} has beaten ${foe.name} on every difficulty.`
@@ -4097,7 +4267,7 @@ function syncCards(){
   const list = me.moves.map(k => { if(!MOVES[k].power) return `${MOVES[k].name} (${moveNote(MOVES[k])})`; const r = multOf(MOVES[k], me, foe); return `${MOVES[k].name} ×${+r.mult.toFixed(2)}${r.stab ? ' (STAB)' : ''}`; }).join(', ');
   $('#vsLine').textContent = `${me.name} (${me.types.join('/')}, ${ROLES[me.role].label}): ${loadoutOf(pick).map(k => MOVES[k].name).join(', ')}.${passiveLine(me)} ${me.blurb}`;
   $('#recSel').textContent = $('#recFoe').textContent = recText();
-  $('#foeInfo').textContent = `${foe.name} uses ${foe.moves.map(k => MOVES[k].name).join(', ')}.${passiveLine(foe)} Your ${me.name}'s damage: ${list}.`;
+  $('#foeInfo').textContent = `${foe.name} (LV ${LEVEL.foe[diff] ?? 0}) uses ${foe.moves.map(k => MOVES[k].name).join(', ')}.${passiveLine(foe)} Your ${me.name}'s damage: ${list}.`;
   const teamTxt = (arr, who) => arr.length ? arr.map(k => SPECIES[k].name).join(' > ') + (arr.length < 3 ? ` (pick ${3-arr.length} more)` : '') : `Pick 3 ${who}.`;
   if(tm){
     $('#vsLine').textContent = `Your team: ${teamTxt(pickTeam, 'critters')}. The first one leads; tap a picked critter again to remove it.`;
@@ -4125,7 +4295,8 @@ function startBattle(){
   setMap(mapPick === 'RANDOM' ? MAP_ORDER[Math.random()*MAP_ORDER.length|0] : mapPick);
   musicDuck(1); musicPlay(curMap);
   const teamFight = battleMode==='team' && !tut.on && pickTeam.length===3 && foeTeam.length===3;
-  if(teamFight) setupTeams(pickTeam, foeTeam); else { team = null; P = makeFighter(pick, true); E = makeFighter(foePick, false); }
+  const flv = fighterLevel(foePick, false);
+  if(teamFight) setupTeams(pickTeam.map(curForm), foeTeam.map(k => foeForm(k, flv))); else { team = null; P = makeFighter(curForm(pick), true); E = makeFighter(foeForm(foePick, flv), false); }
   swap = null; closeSwapTray();
   fx = []; parts = []; projs = []; floats = []; traps = []; msg.t = 0; msgQ = [];
   buildMoveButtons(); show(null); setControls(true);
@@ -4152,8 +4323,9 @@ function showResult(){
   }
   if(win){
     const first = !beaten(E.key, diff, P.key);
-    progress[P.key] = progress[P.key] || {};
-    progress[P.key][E.key] = Object.assign({}, progress[P.key][E.key], {[diff]:true}); saveProgress();
+    const pl = lineIdOf(P.key), el = lineIdOf(E.key);
+    progress[pl] = progress[pl] || {};
+    progress[pl][el] = Object.assign({}, progress[pl][el], {[diff]:true}); saveProgress();
     nextD = DIFF_KEYS[DIFF_KEYS.indexOf(diff)+1] || null;
     if(first) extra = nextD ? ` ${DIFFS[nextD].label} vs ${E.name} is now unlocked for ${P.name}.` : ` All three circles vs ${E.name} are filled for ${P.name}!`;
   }
