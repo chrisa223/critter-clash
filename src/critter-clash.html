@@ -1879,43 +1879,74 @@ function kragpodDraw(g, view, o){
     else { g.rect(12,Ey+1,2,2,KEY); g.rect(19,Ey+1,2,2,KEY); if(e==='fierce'){ g.set(14,Ey+1,KEY); g.set(18,Ey+1,KEY); } }
   }
 }
-// MELOKID / MELOBRAWL: the two-armed earlier forms (fist positions come from MELOCHAMP's poses, upper pair only)
-const MSIL='#c8d3e2', MSILS='#7c89a0';
-function meloTwoArm(g, view, o, big){
-  const front = view==='front', hd = (o.hd||0) + (o.crouch||0), ft = o.feet||[0,0], cr = o.crouch||0, L = lineL(g), s = big ? 1 : .82;
-  const sy = y => Math.round(5 + (y - 5)*s), sx = x => 16 + (x - 16)*s;
-  // headband tails
-  g.poly([[20,big?4:7],[26,big?2:5],[27,big?4:7],[21,big?6:9]].map(([x,y]) => [x,y+hd]), MBAND, MBANDS);
-  const legY = big ? 27 : 27.5, bodyY = big ? 19 : 21;
-  g.ell(big?11.5:12.5,legY+ft[0],big?3.4:2.8,big?3:2.5,MS,MSS,MSH,K); g.ell(big?20.5:19.5,legY+ft[1],big?3.4:2.8,big?3:2.5,MS,MSS,MSH,K);
-  if(big){ g.poly([[9.5,20+cr],[22.5,20+cr],[23,25],[9,25]], MTR); g.rect(9,19+cr,14,2,MSIL); g.rect(9,20+cr,14,1,MSILS); if(front) g.rect(14.5,18.5+cr,3,3,MSIL); }
-  else g.poly([[11,23],[21,23],[21.5,26],[10.5,26]], MTR);
-  if(big){ g.poly([[7,9+cr],[25,9+cr],[22,20+cr],[10,20+cr]], MS, MSS); g.ell(8,11+cr,3,2.8,MS,MSS,MSH,K); g.ell(24,11+cr,3,2.8,MS,MSS,MSH,K);
-    if(front){ for(let x=11;x<=21;x++) if(x!==16) g.set(x,14+cr+(Math.abs(x-16)>4?-1:0),MSS); for(let y=15;y<=18;y++) g.set(16,y+cr,MSS); } }
-  else { g.ell(16,bodyY+cr,6,5,MS,MSS,MSH,K); if(front) g.ell(16,bodyY+1+cr,3.4,3,MSH); }
-  const headY = big ? 6.5 : 10.5, hr = big ? 4.6 : 5.4;
-  g.ell(16,headY+hd,hr,big?4.4:5,MS,MSS,MSH,K);
-  g.rect(big?11:10.5,headY-3.5+hd,big?10:11,2,MBAND); g.rect(big?11:10.5,headY-2.5+hd,big?10:11,1,MBANDS);
-  if(front){
-    const Ey = Math.round(headY - .5 + hd), e = o.eyes||'open';
-    if(e==='fierce'){ L(13,Ey,WH); L(14,Ey,K); L(13,Ey-1); L(14,Ey-1); L(15,Ey-1); }
-    else if(e==='closed'){ L(13,Ey+1); L(14,Ey+1); }
-    else if(e==='happy'){ L(13,Ey+1); L(14,Ey); }
-    else if(e==='squeeze'){ L(13,Ey); L(14,Ey+1); }
-    else if(e==='x'){ L(13,Ey); L(15,Ey); L(14,Ey+1); L(13,Ey+2); L(15,Ey+2); }
-    else { L(13,Ey,WH); L(14,Ey,K); L(13,Ey-1); L(14,Ey-1); }
-    const My = Ey + (big ? 3 : 3), m = o.mouth||'grit';
-    if(m==='shout'){ g.rect(14,My,4,2,K); g.rect(15,My+1,2,1,'#b8323a'); g.rect(14,My,4,1,WH); }
-    else if(m==='shut'){ g.rect(14,My,4,1,MSS); }
-    else { g.rect(14,My,4,1,K); g.set(15,My,WH); g.set(16,My,WH); }
+// MELOKID / MELOBRAWL: the two-armed earlier forms (fist positions come from MELOCHAMP's poses, upper pair only).
+// MELOKID: a stocky little brawler, big round head with three bony ridges, cream belly, stubby tail, big bare fists.
+// MELOBRAWL: tall and muscular, a single crest fin sweeping back, dark muscle stripes, black trunks and a silver belt.
+const MSIL='#c8d3e2', MSILS='#7c89a0', MSTR='#6e2a30';
+const meloLimb = (g,x0,y0,x1,y1,r,c) => { const n = Math.max(2, Math.ceil(hyp(x1-x0,y1-y0)*1.5)); for(let i=0;i<=n;i++){ const k=i/n; g.ell(x0+(x1-x0)*k, y0+(y1-y0)*k, r, r, c); } };
+function meloFace(g, L, Ey, o, big){
+  const e = o.eyes||'open';
+  if(e==='closed'){ L(12,Ey+1); L(13,Ey+1); }
+  else if(e==='happy'){ L(12,Ey+1); L(13,Ey); L(14,Ey+1); }
+  else if(e==='squeeze'){ L(12,Ey); L(13,Ey+1); L(12,Ey+2); }
+  else if(e==='x'){ L(12,Ey); L(14,Ey); L(13,Ey+1); L(12,Ey+2); L(14,Ey+2); }
+  else {
+    if(big){ L(12,Ey,WH); L(13,Ey,WH); L(14,Ey,K); L(11,Ey-1); L(12,Ey-1); L(13,Ey-1); L(14,Ey-1); if(e==='fierce') L(15,Ey); }   // heavy brow
+    else { L(12,Ey,WH); L(13,Ey,K); L(12,Ey+1,WH); L(13,Ey+1,K); L(11,Ey-1,MSS); L(12,Ey-1,K); L(13,Ey-1,K); if(e==='fierce') L(14,Ey); }      // big round eyes under a brow
   }
-  // two arms: shoulders to the upper pair of fists
-  const joints = big ? [[8,11+cr],[24,11+cr]] : [[11,18+cr],[21,18+cr]];
-  const fists = (o.fists||[[9,7,2.4],[23,7,2.4]]).slice(0,2).map(([x,y,r]) => big ? [x,y,r] : [sx(x), sy(y)+9, r*.85]);
-  const limb = (x0,y0,x1,y1,r,c) => { const n = Math.max(2, Math.ceil(hyp(x1-x0,y1-y0)*1.5)); for(let i=0;i<=n;i++){ const k=i/n; g.ell(x0+(x1-x0)*k, y0+(y1-y0)*k, r, r, c); } };
-  fists.forEach(([x,y], i) => limb(joints[i][0], joints[i][1], x, y, big?3.1:2.6, K));
-  fists.forEach(([x,y], i) => limb(joints[i][0], joints[i][1], x, y, big?2.1:1.7, MS));
-  fists.forEach(([x,y,r]) => g.ell(x,y,r,r,MWRAP,MWRAPS,null,K));
+  const My = Ey + (big ? 3 : 4), m = o.mouth||'grit';
+  if(m==='shout'){ g.rect(14,My,4,2,K); g.rect(15,My+1,2,1,'#b8323a'); g.rect(14,My,4,1,WH); }
+  else if(m==='shut'){ g.rect(15,My,2,1,K); }
+  else if(big){ g.rect(14,My,4,1,K); g.set(15,My,WH); g.set(16,My,WH); }
+  else { g.rect(14,My,4,1,K); g.set(14,My-1,K); g.set(17,My-1,K); }   // a determined little frown
+}
+function meloTwoArm(g, view, o, big){
+  const front = view==='front', hd = (o.hd||0) + (o.crouch||0), ft = o.feet||[0,0], cr = o.crouch||0, L = lineL(g);
+  if(!big){
+    const s = .82, sy = y => Math.round(5 + (y - 5)*s), sx = x => 16 + (x - 16)*s;
+    if(front) g.ell(22,26.5,1.9,1.5,MS,MSS,null,K);                                                // tail peeking out behind
+    g.ell(12.3,27.8+ft[0],3,2.4,MS,MSS,MSH,K); g.ell(19.7,27.8+ft[1],3,2.4,MS,MSS,MSH,K);          // stubby legs
+    g.ell(16,21.6+cr,6.6,5.4,MS,MSS,MSH,K);                                                        // round body
+    if(front){ g.ell(16,22.4+cr,4,3.8,MBAND,MBANDS); g.set(14,20+cr,'#fffaf0'); }                   // cream belly
+    else g.ell(16,25.6,2.2,1.8,MS,MSS,MSH,K);                                                      // tail
+    for(const [x,dy] of [[12.6,1],[16,0],[19.4,1]]) g.ell(x,5.6+dy+hd,1.8,2.2,MS,null,MSH);          // three bony ridges
+    for(const x of [14,17]){ g.set(x,5+hd,MSS); g.set(x,6+hd,MSS); }                                // grooves between them
+    g.ell(16,11+hd,6.2,5.4,MS,MSS,MSH,K);                                                          // big head
+    if(front) meloFace(g, L, Math.round(10+hd), o, false);
+    else { L(14,13+hd,MSS); L(15,14+hd,MSS); }
+    const joints = [[10.5,19+cr],[21.5,19+cr]];
+    const fists = (o.fists||[[9,7,2.4],[23,7,2.4]]).slice(0,2).map(([x,y,r]) => [sx(x), sy(y)+11, r*.95]);
+    fists.forEach(([x,y], i) => meloLimb(g, joints[i][0], joints[i][1], x, y, 2.6, K));
+    fists.forEach(([x,y], i) => meloLimb(g, joints[i][0], joints[i][1], x, y, 1.7, MS));
+    fists.forEach(([x,y,r]) => { g.ell(x,y,r,r,MS,MSS,MSH,K); g.set(Math.round(x)-1,Math.round(y+r*.4),MSS); g.set(Math.round(x),Math.round(y+r*.4),MSS); });
+    return;
+  }
+  // MELOBRAWL
+  g.poly([[14,4.5+hd],[14.2,1+hd],[15.6,-.6+hd],[17.8,-.2+hd],[18.4,1.6+hd],[18,4.5+hd]], MS, MSS);   // crest fin
+  g.ell(11.5,27+ft[0],3.4,3.2,MS,MSS,MSH,K); g.ell(20.5,27+ft[1],3.4,3.2,MS,MSS,MSH,K);
+  for(const [x,f] of [[10,ft[0]],[21,ft[1]]]){ g.set(x,26+f,MSTR); g.set(x+1,27+f,MSTR); }          // thigh stripes
+  g.poly([[9.5,20+cr],[22.5,20+cr],[23,25],[17,25],[16,23.5],[15,25],[9,25]], MTR);               // black trunks
+  g.rect(9,19+cr,14,2,MSIL); g.rect(9,20+cr,14,1,MSILS); if(front){ g.rect(14.5,18.5+cr,3,3,MSIL); g.set(15,19+cr,WH); }
+  g.poly([[6.5,9+cr],[25.5,9+cr],[22,20+cr],[10,20+cr]], MS, MSS);                                 // torso: a broad wedge
+  g.ell(7.5,11+cr,3.3,3,MS,MSS,MSH,K); g.ell(24.5,11+cr,3.3,3,MS,MSS,MSH,K);                       // shoulders
+  if(front){
+    for(let x=10;x<=22;x++) if(x!==16) g.set(x,14+cr+(Math.abs(x-16)>4?-1:0),MSS);               // pecs
+    for(let y=15;y<=18;y++) g.set(16,y+cr,MSS);
+    for(const y of [16,18]) for(const x of [14,18]) g.set(x,y+cr,MSS);                             // abs
+    L(11,11+cr,MSTR); L(12,12+cr,MSTR); L(13,12+cr,MSTR);                                         // chest stripes
+  } else {
+    for(let y=11;y<=18;y++) g.set(16,y+cr,MSS);
+    L(11,13+cr,MSTR); L(12,14+cr,MSTR); L(13,15+cr,MSTR);
+  }
+  g.ell(16,6.6+hd,4.6,4.4,MS,MSS,MSH,K);                                                          // head
+  g.rect(15,0+hd,1,4,MSH); g.rect(17,1+hd,1,3,MSS);                                              // the fin's shading
+  if(front) meloFace(g, L, Math.round(6+hd), o, true);
+  else for(const x of [14,16,18]) g.set(x,8+hd,MSS);
+  const joints = [[7.5,11+cr],[24.5,11+cr]], fists = (o.fists||[[9,7,2.4],[23,7,2.4]]).slice(0,2);
+  fists.forEach(([x,y], i) => meloLimb(g, joints[i][0], joints[i][1], x, y, 3.1, K));
+  fists.forEach(([x,y], i) => meloLimb(g, joints[i][0], joints[i][1], x, y, 2.1, MS));
+  fists.forEach(([x,y], i) => { const mx = Math.round((joints[i][0]+x)/2), my = Math.round((joints[i][1]+y)/2); g.set(mx,my,MSTR); g.set(mx+(i?-1:1),my,MSTR); });   // arm stripes
+  fists.forEach(([x,y,r]) => { g.ell(x,y,r*1.05,r*1.05,MS,MSS,MSH,K); for(let i=-1;i<=0;i++) g.set(Math.round(x)+i,Math.round(y+r*.45),MSS); });
 }
 const melokidDraw = (g, view, o) => meloTwoArm(g, view, o, false);
 const melobrawlDraw = (g, view, o) => meloTwoArm(g, view, o, true);
@@ -1984,24 +2015,29 @@ function kragpodSide(g, view, o){
 function meloTwoSide(g, view, o, big){
   const hd = o.hd||0, st = o.step||0;
   if(big){
-    g.poly([[13,4+hd],[6,2+hd],[5,4+hd],[12,6+hd]], MBAND, MBANDS);
+    g.poly([[20,2.6+hd],[18.4,-.4+hd],[15,-.2+hd],[12.6,1.6+hd],[13.4,4+hd],[17,2.4+hd]], MS, MSS);   // crest fin sweeping back over the skull
     g.ell(13-st*1.4,27-(st>0?1:0),3.2,3,MS,MSS,MSH,K); g.ell(19+st*1.4,27-(st<0?1:0),3.2,3,MS,MSS,MSH,K);
+    g.set(Math.round(19+st*1.4),26,MSTR); g.set(Math.round(20+st*1.4),27,MSTR);
     g.poly([[10,20],[22,20],[22,25],[10,25]], MTR); g.rect(10,19,12,2,MSIL); g.rect(10,20,12,1,MSILS);
     g.ell(10,15,2.4,2.4,MSS,null,null,K);
     g.poly([[10,9],[22,9],[21,20],[11,20]], MS, MSS); g.ell(15,11,4.6,3.2,MS,MSS,MSH,K);
-    g.ell(18,6+hd,4.4,4.2,MS,MSS,MSH,K); g.rect(13,3+hd,9,2,MBAND); g.rect(13,4+hd,9,1,MBANDS);
-    if(o.eyes==='squeeze'){ g.set(20,6+hd,K); g.set(21,7+hd,K); } else { g.set(20,5+hd,K); g.set(21,5+hd,K); g.set(20,6+hd,WH); g.set(21,6+hd,K); }
-    g.rect(20,9+hd,3,1,K); g.set(21,9+hd,WH);
-    const n = 8; for(let i=0;i<=n;i++){ const k=i/n; g.ell(17+(24-17)*k, 11+(9+hd-11)*k, 1.9, 1.9, MS); } g.ell(24,9+hd,2.4,2.4,MWRAP,MWRAPS,null,K);
+    g.set(16,13,MSTR); g.set(17,14,MSTR);
+    g.ell(18,6+hd,4.4,4.2,MS,MSS,MSH,K);
+    g.rect(19,4+hd,3,1,K);                                                                           // heavy brow
+    if(o.eyes==='squeeze'){ g.set(20,6+hd,K); g.set(21,6+hd,K); } else { g.set(20,5+hd,WH); g.set(21,5+hd,K); }
+    g.rect(20,8+hd,3,1,K); g.set(21,8+hd,WH);
+    const n = 8; for(let i=0;i<=n;i++){ const k=i/n; g.ell(17+(24-17)*k, 11+(9+hd-11)*k, 1.9, 1.9, MS); }
+    g.set(20,10,MSTR); g.ell(24,9+hd,2.5,2.5,MS,MSS,MSH,K);
   } else {
-    g.poly([[13,8+hd],[7,6+hd],[6,8+hd],[12,10+hd]], MBAND, MBANDS);
-    g.ell(13-st*1.2,27.5-(st>0?1:0),2.6,2.4,MS,MSS,MSH,K); g.ell(19+st*1.2,27.5-(st<0?1:0),2.6,2.4,MS,MSS,MSH,K);
-    g.poly([[11,23],[21,23],[21,26],[11,26]], MTR);
-    g.ell(16,21,5.6,4.8,MS,MSS,MSH,K);
-    g.ell(18,11+hd,5,4.8,MS,MSS,MSH,K); g.rect(13,7+hd,10,2,MBAND); g.rect(13,8+hd,10,1,MBANDS);
-    if(o.eyes==='squeeze'){ g.set(20,11+hd,K); g.set(21,12+hd,K); } else { g.set(20,10+hd,K); g.set(21,10+hd,K); g.set(20,11+hd,WH); g.set(21,11+hd,K); }
+    g.ell(9.5-st*.5,25,2,1.6,MS,MSS,MSH,K);                                                          // stubby tail
+    g.ell(13-st*1.2,27.6-(st>0?1:0),2.7,2.3,MS,MSS,MSH,K); g.ell(19+st*1.2,27.6-(st<0?1:0),2.7,2.3,MS,MSS,MSH,K);
+    g.ell(15.5,21.6,5.8,5,MS,MSS,MSH,K); g.ell(18.5,22.4,2.6,3.4,MBAND,MBANDS);                     // body, cream belly in front
+    for(const [x,y] of [[12.8,6.4],[15.8,5],[19,5]]) g.ell(x,y+hd,1.7,2.2,MS,null,MSH);              // three ridges, front to back
+    for(const x of [14,17]) g.set(x,5+hd,MSS);
+    g.ell(17.5,11+hd,5.6,5.2,MS,MSS,MSH,K);
+    if(o.eyes==='squeeze'){ g.set(20,10+hd,K); g.set(21,11+hd,K); } else { g.set(20,10+hd,WH); g.set(21,10+hd,K); g.set(20,11+hd,WH); g.set(21,11+hd,K); }
     g.rect(20,14+hd,3,1,K);
-    const n = 6; for(let i=0;i<=n;i++){ const k=i/n; g.ell(18+(23-18)*k, 19+(17-19)*k, 1.6, 1.6, MS); } g.ell(23.5,17,2.1,2.1,MWRAP,MWRAPS,null,K);
+    const n = 6; for(let i=0;i<=n;i++){ const k=i/n; g.ell(18+(23.5-18)*k, 19+(17-19)*k, 1.6, 1.6, MS); } g.ell(23.5,17,2.4,2.4,MS,MSS,MSH,K);
   }
 }
 const melokidSide = (g, view, o) => meloTwoSide(g, view, o, false);
