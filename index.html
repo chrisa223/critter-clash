@@ -712,6 +712,10 @@ const SPECIES = {
     blurb:'Fast and fragile. Zaps from range, then darts away.'},
   voltraze:{name:'VOLTRAZE', size:0.95, types:['ELECTRIC'], role:'agile', tune:{hp:20, speed:2}, pref:78, moves:['tackle','thunderbolt','ironTail'],
     blurb:'Fully charged. Bigger, tougher and crackling with power.'},
+  pyrkin:{name:'PYRKIN', size:0.7, types:['FIRE','FLYING'], role:'balanced', tune:{hp:-15, speed:6}, pref:58, moves:['flamethrower','dragonClaw','wingAttack'],
+    blurb:'A little fire lizard. The flame on its tail shows how it feels.'},
+  pyrazor:{name:'PYRAZOR', size:0.92, types:['FIRE','FLYING'], role:'balanced', tune:{hp:-5, speed:3}, pref:58, moves:['flamethrower','dragonClaw','wingAttack'],
+    blurb:'Hot-headed and sharp-clawed. Its wings are still too small to fly.'},
   pyrrak:{name:'PYRRAK', size:1.1, types:['FIRE','FLYING'], role:'balanced', pref:58, moves:['flamethrower','dragonClaw','wingAttack'],
     passive:{key:'dread', name:"DRAGON'S DREAD", desc:'foes close to it move 20% slower (not while it sleeps)', radius:46, slow:.8},
     blurb:'Well-rounded. Burns anything that gets close.'},
@@ -721,20 +725,34 @@ const SPECIES = {
   patlax:{name:'PATLAX', size:1.2, types:['NORMAL'], role:'bulky', pref:52, moves:['bodySlam','hyperBeam','rest'],
     passive:{key:'hangry', name:'HANGRY', desc:'the more HP it has lost, the harder it hits: 30% weaker at full HP, even at half, up to 20% stronger when nearly fainted. Resting calms it down', base:.7, bonus:.5},
     blurb:'A huge, sleepy glutton. Naps to heal, then flattens foes.'},
+  grimwisp:{name:'GRIMWISP', size:0.7, types:['GHOST','POISON'], role:'agile', tune:{hp:-15, speed:10}, pref:70, moves:['shadowBall','hypnosis','lick'],
+    blurb:'A giggling puff of gas. It drifts through walls to play tricks.'},
+  grimshade:{name:'GRIMSHADE', size:0.85, types:['GHOST','POISON'], role:'agile', tune:{hp:-5, speed:8}, pref:70, moves:['shadowBall','hypnosis','lick'],
+    blurb:'A floating head with hands that roam free. Loves a good scare.'},
   grimble:{name:'GRIMBLE', size:0.95, types:['GHOST','POISON'], role:'agile', tune:{speed:6}, pref:70, moves:['shadowBall','hypnosis','lick'],
     passive:{key:'nightmare', name:'NIGHTMARE', desc:'its hits on a sleeping foe do x1.5 damage', mult:1.5},
     blurb:'A grinning shadow prankster. Lulls foes to sleep, then strikes.'},
   armaven:{name:'ARMAVEN', size:1.05, types:['STEEL','FLYING'], role:'balanced', pref:64, moves:['steelWing','airCutter','spikes'],
     passive:{key:'hunter', name:'SKY HUNTER', desc:'a foe that steps on its Stealth Rock is snared: slowed for 1 s, and for 2 s its Air Cutter blades home in on them', slow:.7, slowT:1, markT:2, turn:3.5, homeFor:.8},
     blurb:'An armored raven. Lays spikes, then cuts foes up from the air.'},
+  kragling:{name:'KRAGLING', size:0.7, types:['ROCK','DARK'], role:'bulky', tune:{hp:-20, speed:6}, pref:50, moves:['earthquake','rockSlide','bite'],
+    blurb:'A stubby rock larva. It eats gravel and headbutts boulders for fun.'},
+  kragpod:{name:'KRAGPOD', size:0.95, types:['ROCK','DARK'], role:'bulky', tune:{hp:-5, speed:-4}, pref:50, moves:['earthquake','rockSlide','bite'],
+    blurb:'A sealed stone shell. It rockets around on bursts of pressure.'},
   kragoth:{name:'KRAGOTH', size:1.2, types:['ROCK','DARK'], role:'bulky', pref:50, moves:['earthquake','rockSlide','bite'],
     passive:{key:'aftershock', name:'AFTERSHOCK', desc:'standing still for 1 second grows a stone shell that halves the next hit. When the shell shatters, it moves 12% faster and hits 10% harder until a new shell grows (at least 6 s later)', still:1, block:.5, speed:1.12, pow:1.1, recharge:6},
     blurb:'A walking mountain. One stomp cracks the whole arena.'},
+  melokid:{name:'MELOKID', size:0.7, types:['FIGHTING'], role:'balanced', tune:{hp:-5, speed:8}, pref:30, moves:['machPunch','thrash','rockBlast'],
+    blurb:'A pint-sized fighter. Trains all day and never skips a meal.'},
+  melobrawl:{name:'MELOBRAWL', size:0.95, types:['FIGHTING'], role:'balanced', tune:{hp:5, speed:6}, pref:30, moves:['machPunch','thrash','rockBlast'],
+    blurb:'All muscle and grit. Its silver belt is its pride.'},
   melochamp:{name:'MELOCHAMP', size:1.15, types:['FIGHTING'], role:'balanced', tune:{hp:10, speed:4}, pref:30, moves:['machPunch','thrash','rockBlast'],
     passive:{key:'relentless', name:'RELENTLESS', desc:'every attack that lands adds a stack (up to 5), each worth +4% damage; go 3 s without landing a hit and they are all lost', per:.04, max:5, keep:3},
     blurb:'A four-armed brawler. Closes in fast and never stops swinging.'},
 };
-for(const k of ['voltlet','voltraze']) SPECIES[k].passive = SPECIES.voltix.passive;
+// earlier forms share their line's passive
+for(const [fin, ks] of [['voltix',['voltlet','voltraze']], ['pyrrak',['pyrkin','pyrazor']], ['grimble',['grimwisp','grimshade']], ['kragoth',['kragling','kragpod']], ['melochamp',['melokid','melobrawl']]])
+  for(const k of ks) SPECIES[k].passive = SPECIES[fin].passive;
 for(const k in SPECIES){ const sp = SPECIES[k], ro = ROLES[sp.role], tn = sp.tune || {}; sp.hp = ro.hp + (tn.hp||0); sp.speed = ro.speed + (tn.speed||0); }
 const MAX_SPD = Math.max(...Object.values(SPECIES).map(sp => sp.speed));   // speed bars on the cards are relative to the fastest critter
 const roleOf = f => ROLES[f.sp.role];
@@ -1707,6 +1725,259 @@ function voltrazeSide(g, view, o){
   g.set(22,14+hd,BL); g.set(23,15+hd,BL); g.set(24,14+hd,BL); g.set(27,12+hd,K);
   if(o.mouth==='open'){ g.set(25,15+hd,K); g.set(26,15+hd,TN); } else { g.set(25,15+hd,K); g.set(26,15+hd,WH); }
 }
+/* ---- Earlier forms of the PYRRAK, KRAGOTH, MELOCHAMP and GRIMBLE lines (original designs). Each reads its line's
+   pose table (PPOSE / KPOSE / MPOSE / GPOSE) so every move has a frame; poses it doesn't use fall back to idle. ---- */
+const lineL = g => (x,y,c=K) => { g.set(x,y,c); g.set(MP(x),y,c); };
+function smallFlame(g,x,y,s=1){ g.ell(x,y,2*s,2.8*s,F1); g.ell(x,y+.8*s,1.4*s,2*s,F2); g.ell(x,y+1.6*s,.8*s,1.2*s,F3); }
+function lizardFace(g, o, hd, Ey, cx=16, big=true){
+  const L = lineL(g), e = o.eyes||'open', m = o.mouth||'smile';
+  if(e==='open'){ g.rect(11,Ey,2,3,K); g.rect(19,Ey,2,3,K); g.set(11,Ey,WH); g.set(19,Ey,WH); }
+  else if(e==='fierce'){ g.rect(11,Ey+1,2,2,K); g.rect(19,Ey+1,2,2,K); g.set(11,Ey+1,EY); g.set(19,Ey+1,EY); L(10,Ey); L(11,Ey); L(12,Ey); }
+  else if(e==='closed'||e==='happy'){ L(10,Ey+2); L(11,Ey+1); L(12,Ey+2); }
+  else if(e==='squeeze'){ L(11,Ey); L(12,Ey+1); L(11,Ey+2); }
+  else if(e==='x'){ L(10,Ey); L(12,Ey); L(11,Ey+1); L(10,Ey+2); L(12,Ey+2); }
+  const My = Ey+5;
+  if(m==='smile'||m==='closed'){ L(14,My); L(15,My); }
+  else if(m==='open'||m==='grin'){ g.rect(14,My,4,2,K); g.rect(15,My+1,2,1,'#b8323a'); }
+  else if(m==='wide'){ g.rect(13,My,6,3,K); g.rect(14,My+1,4,2,'#ff8a1a'); }
+}
+// PYRKIN: a small crimson lizard with a big head and a flame-tipped tail
+function pyrkinDraw(g, view, o){
+  const front = view==='front', hd = o.hd||0, ft = o.feet||[0,0], bdy = o.bodyDy||0, arms = o.arms||'down', fl = o.flame==='big' ? 1.3 : o.flame==='small' ? .7 : 1;
+  const X = x => front ? x : 32 - x;
+  g.ell(X(23),26,3,1.8,R,RS,null,K); g.ell(X(26),23,1.6,2.2,R,RS,null,K); smallFlame(g,X(26.5),18.5,fl);
+  g.ell(12,28.5+ft[0],2.6,1.8,RS,null,null,K); g.ell(20,28.5+ft[1],2.6,1.8,RS,null,null,K);
+  g.ell(16,23+bdy,6.4,5.8,R,RS,RH,K);
+  if(front) g.ell(16,24.5+bdy,4,3.8,BE,BES);
+  const A = {down:[[10,22],[22,22]], tuck:[[11.5,21],[20.5,21]], clawUp:[[9,16],[23,16]], swipe:[[7.5,20],[24.5,18]], up:[[9,13],[23,13]]}[arms] || [[10,22],[22,22]];
+  for(const [x,y] of A){ g.ell(x,y+bdy,1.7,2.3,R,RS,null,K); }
+  if(arms==='clawUp'||arms==='swipe') for(const [x,y] of A) g.set(Math.round(x), Math.round(y-2), WH);
+  g.ell(16,12.5+hd,7.6,6.6,R,RS,RH,K);
+  if(front){ lizardFace(g, o, hd, 10+hd); if(o.chest==='puff') { g.ell(9,15+hd,2,1.6,RH); g.ell(23,15+hd,2,1.6,RH); } }
+  else { g.set(15,8+hd,RS); g.set(16,8+hd,RS); }
+}
+function pyrkinSide(g, view, o){
+  const hd = o.hd||0, st = o.step||0;
+  g.ell(6,25,3,1.8,R,RS,null,K); g.ell(3.5,22,1.6,2,R,RS,null,K); smallFlame(g,3.5,17.5);
+  g.ell(12-st,28.5,2.6,1.8,RS,null,null,K); g.ell(19+st,28.5,2.6,1.8,RS,null,null,K);
+  g.ell(15,23,6,5.6,R,RS,RH,K); g.ell(18,24.5,3,3.4,BE,BES); g.ell(20,21,1.6,2.2,R,RS,null,K);
+  g.ell(18.5,12.5+hd,7,6.2,R,RS,RH,K); g.ell(24.5,14+hd,2.6,2,R,RS);
+  if(o.eyes==='squeeze'){ g.set(21,11+hd,K); g.set(22,12+hd,K); } else { g.rect(21,10+hd,2,3,K); g.set(21,10+hd,WH); }
+  g.set(26,13+hd,K); g.rect(23,16+hd,3,1,K);
+}
+// PYRAZOR: taller, darker, a swept-back ivory horn, white claws, tiny wing buds and a bigger tail flame
+const RD = '#b02a34', RDS = '#7a1a26';
+function pyrazorDraw(g, view, o){
+  const front = view==='front', hd = o.hd||0, ft = o.feet||[0,0], bdy = o.bodyDy||0, arms = o.arms||'down', fl = o.flame==='big' ? 1.5 : o.flame==='small' ? .8 : 1.2, wdy = o.wdy||0;
+  const X = x => front ? x : 32 - x;
+  g.ell(X(23),26,3.6,2,RD,RDS,null,K); g.ell(X(26.5),21.5,1.8,3,RD,RDS,null,K); smallFlame(g,X(27),15.5,fl);
+  g.ell(11.5,28.6+ft[0],3,2,RDS,null,null,K); g.ell(20.5,28.6+ft[1],3,2,RDS,null,null,K);
+  g.ell(16,21.5+bdy,7,7.2,RD,RDS,R,K);
+  if(front) g.ell(16,23.5+bdy,4.6,4.8,BE,BES);
+  const A = {down:[[9,21],[23,21]], tuck:[[11,20],[21,20]], clawUp:[[8,14],[24,14]], swipe:[[6.5,19],[25.5,16]], up:[[8,11],[24,11]]}[arms] || [[9,21],[23,21]];
+  for(const [x,y] of A){ g.ell(x,y+bdy,1.9,2.6,RD,RDS,null,K); g.set(Math.round(x)-1, Math.round(y+bdy+2), WH); g.set(Math.round(x)+1, Math.round(y+bdy+2), WH); }
+  g.ell(16,10.5+hd,7,6,RD,RDS,R,K);
+  g.poly([[13.5,6+hd],[16,0+hd],[18.5,6+hd]], HN, HNS); g.set(16,1+hd,'#fff6e0');   // a horn on the crown
+  if(front) lizardFace(g, o, hd, 8+hd); else { g.set(15,6+hd,RDS); g.set(16,6+hd,RDS); }
+}
+function pyrazorSide(g, view, o){
+  const hd = o.hd||0, st = o.step||0;
+  g.ell(6,25,3.4,2,RD,RDS,null,K); g.ell(3,20.5,1.8,2.6,RD,RDS,null,K); smallFlame(g,3,15,1.2);
+  g.ell(12-st,28.6,2.8,2,RDS,null,null,K); g.ell(19+st,28.6,2.8,2,RDS,null,null,K);
+  g.ell(15,21.5,6.6,7,RD,RDS,R,K); g.ell(18.5,23.5,3,4.2,BE,BES); g.ell(20.5,19.5,1.8,2.4,RD,RDS,null,K); g.set(22,21,WH);
+  g.ell(18.5,10.5+hd,6.4,5.4,RD,RDS,R,K); g.ell(24.5,12+hd,3,2.2,RD,RDS);
+  g.poly([[15,6+hd],[10,0+hd],[17.5,5+hd]], HN, HNS);
+  if(o.eyes==='squeeze'){ g.set(21,9+hd,K); g.set(22,10+hd,K); } else { g.rect(21,8+hd,2,3,K); g.set(21,8+hd,EY); }
+  g.set(27,11+hd,K); g.rect(23,14+hd,4,1,K); g.set(24,14+hd,WH);
+}
+
+// KRAGLING: a stubby mossy rock larva with an amber horn and a dark diamond on its belly plate
+const KLG='#7d8f6e', KLGS='#586a4c', KLGH='#a3b592';
+function kraglingDraw(g, view, o){
+  const front = view==='front', hd = o.hd||0, ft = o.feet||[0,0], wx = o.wide ? 1 : 0, L = lineL(g);
+  g.ell(11-wx,27.5+ft[0],3.2,2.8,KLG,KLGS,KLGH,K); g.ell(21+wx,27.5+ft[1],3.2,2.8,KLG,KLGS,KLGH,K);
+  g.ell(16,21,7.6,6.8,KLG,KLGS,KLGH,K);
+  if(front){ g.ell(16,22.5,4.4,4.2,KP,KPS); g.poly([[16,20],[17.6,22.5],[16,25],[14.4,22.5]], KBS); }
+  else for(const [x,y] of [[12.5,21],[16,20],[19.5,21]]) g.poly([[x-1.5,y+2],[x,y-2],[x+1.5,y+2]], KC, KCS);
+  const arms = o.arms||'down', A = {down:[[9,21],[23,21]], up:[[8,14],[24,14]], out:[[7,19],[25,19]], lift:[[10,8],[22,8]]}[arms] || [[9,21],[23,21]];
+  for(const [x,y] of A) g.ell(x,y,1.8,1.8,KLG,KLGS,null,K);
+  if(o.boulder) g.ell(16,4+hd,5,3,'#8d8577','#5e574c','#b8afa0',K);
+  g.ell(16,11+hd,7,6,KLG,KLGS,KLGH,K);
+  if(!o.boulder){ g.poly([[14,6+hd],[16,0+hd],[18,6+hd]], KC, KCS); g.set(16,1+hd,'#ffe6a8'); }
+  if(front){
+    const Ey = 10+hd, e = o.eyes||'open';
+    if(e==='open'){ g.rect(11,Ey,2,2,K); g.rect(19,Ey,2,2,K); g.set(11,Ey,KEY); g.set(19,Ey,KEY); }
+    else if(e==='fierce'){ g.rect(11,Ey,2,2,K); g.rect(19,Ey,2,2,K); g.set(12,Ey+1,KEY); g.set(19,Ey+1,KEY); L(10,Ey-1); L(11,Ey-1); }
+    else if(e==='closed'||e==='happy'){ L(10,Ey+1); L(11,Ey); L(12,Ey+1); }
+    else if(e==='squeeze'){ L(11,Ey); L(12,Ey+1); }
+    else if(e==='x'){ L(10,Ey-1); L(12,Ey-1); L(11,Ey); L(10,Ey+1); L(12,Ey+1); }
+    const m = o.mouth||'shut', My = 14+hd;
+    if(m==='roar'){ g.rect(13,My,6,2,K); g.rect(14,My+1,4,1,'#b8323a'); L(13,My,WH); }
+    else if(m==='grit'){ g.rect(13,My,6,1,K); L(14,My,WH); }
+    else { g.rect(14,My,4,1,K); }
+  }
+}
+// KRAGPOD: an armored stone cocoon with an amber-eyed visor and glowing crystal vents; it hops instead of walking
+function kragpodDraw(g, view, o){
+  const front = view==='front', hd = o.hd||0, hop = o.feet ? Math.min(o.feet[0], o.feet[1]) : 0, y0 = hd*.6 + hop, glow = o.boulder || o.mouth==='roar';
+  g.ell(16,17+y0,8.6,11.6,KB,KBS,KBH,K);
+  for(const y of [11,17,23]) for(let x=9;x<=23;x++){ const c = g.get(x, Math.round(y+y0)); if(c===KB||c===KBS) g.set(x, Math.round(y+y0), KBS); }
+  for(const [x,y] of [[16,5],[9,12],[23,12]]) g.poly([[x-1.5,y+3+y0],[x,y-2+y0],[x+1.5,y+3+y0]], KC, KCS);
+  for(const [x,y] of [[8.5,20],[23.5,20],[12,27],[20,27]]) g.ell(x,y+y0,1.4,1.4, glow ? '#ffe6a8' : KC, KCS);
+  if(front){
+    const Ey = 13+y0; g.rect(10,Ey,12,4,K);
+    const e = o.eyes||'open';
+    if(e==='closed'||e==='happy'){ g.rect(12,Ey+2,3,1,KEY); g.rect(18,Ey+2,3,1,KEY); }
+    else if(e==='x'){ g.set(12,Ey+1,KEY); g.set(14,Ey+1,KEY); g.set(13,Ey+2,KEY); g.set(18,Ey+1,KEY); g.set(20,Ey+1,KEY); g.set(19,Ey+2,KEY); }
+    else if(e==='squeeze'){ g.rect(12,Ey+2,3,1,KEY); g.rect(18,Ey+1,3,1,KEY); }
+    else { g.rect(12,Ey+1,2,2,KEY); g.rect(19,Ey+1,2,2,KEY); if(e==='fierce'){ g.set(14,Ey+1,KEY); g.set(18,Ey+1,KEY); } }
+  }
+}
+// MELOKID / MELOBRAWL: the two-armed earlier forms (fist positions come from MELOCHAMP's poses, upper pair only)
+const MSIL='#c8d3e2', MSILS='#7c89a0';
+function meloTwoArm(g, view, o, big){
+  const front = view==='front', hd = (o.hd||0) + (o.crouch||0), ft = o.feet||[0,0], cr = o.crouch||0, L = lineL(g), s = big ? 1 : .82;
+  const sy = y => Math.round(5 + (y - 5)*s), sx = x => 16 + (x - 16)*s;
+  // headband tails
+  g.poly([[20,big?4:7],[26,big?2:5],[27,big?4:7],[21,big?6:9]].map(([x,y]) => [x,y+hd]), MBAND, MBANDS);
+  const legY = big ? 27 : 27.5, bodyY = big ? 19 : 21;
+  g.ell(big?11.5:12.5,legY+ft[0],big?3.4:2.8,big?3:2.5,MS,MSS,MSH,K); g.ell(big?20.5:19.5,legY+ft[1],big?3.4:2.8,big?3:2.5,MS,MSS,MSH,K);
+  if(big){ g.poly([[9.5,20+cr],[22.5,20+cr],[23,25],[9,25]], MTR); g.rect(9,19+cr,14,2,MSIL); g.rect(9,20+cr,14,1,MSILS); if(front) g.rect(14.5,18.5+cr,3,3,MSIL); }
+  else g.poly([[11,23],[21,23],[21.5,26],[10.5,26]], MTR);
+  if(big){ g.poly([[7,9+cr],[25,9+cr],[22,20+cr],[10,20+cr]], MS, MSS); g.ell(8,11+cr,3,2.8,MS,MSS,MSH,K); g.ell(24,11+cr,3,2.8,MS,MSS,MSH,K);
+    if(front){ for(let x=11;x<=21;x++) if(x!==16) g.set(x,14+cr+(Math.abs(x-16)>4?-1:0),MSS); for(let y=15;y<=18;y++) g.set(16,y+cr,MSS); } }
+  else { g.ell(16,bodyY+cr,6,5,MS,MSS,MSH,K); if(front) g.ell(16,bodyY+1+cr,3.4,3,MSH); }
+  const headY = big ? 6.5 : 10.5, hr = big ? 4.6 : 5.4;
+  g.ell(16,headY+hd,hr,big?4.4:5,MS,MSS,MSH,K);
+  g.rect(big?11:10.5,headY-3.5+hd,big?10:11,2,MBAND); g.rect(big?11:10.5,headY-2.5+hd,big?10:11,1,MBANDS);
+  if(front){
+    const Ey = Math.round(headY - .5 + hd), e = o.eyes||'open';
+    if(e==='fierce'){ L(13,Ey,WH); L(14,Ey,K); L(13,Ey-1); L(14,Ey-1); L(15,Ey-1); }
+    else if(e==='closed'){ L(13,Ey+1); L(14,Ey+1); }
+    else if(e==='happy'){ L(13,Ey+1); L(14,Ey); }
+    else if(e==='squeeze'){ L(13,Ey); L(14,Ey+1); }
+    else if(e==='x'){ L(13,Ey); L(15,Ey); L(14,Ey+1); L(13,Ey+2); L(15,Ey+2); }
+    else { L(13,Ey,WH); L(14,Ey,K); L(13,Ey-1); L(14,Ey-1); }
+    const My = Ey + (big ? 3 : 3), m = o.mouth||'grit';
+    if(m==='shout'){ g.rect(14,My,4,2,K); g.rect(15,My+1,2,1,'#b8323a'); g.rect(14,My,4,1,WH); }
+    else if(m==='shut'){ g.rect(14,My,4,1,MSS); }
+    else { g.rect(14,My,4,1,K); g.set(15,My,WH); g.set(16,My,WH); }
+  }
+  // two arms: shoulders to the upper pair of fists
+  const joints = big ? [[8,11+cr],[24,11+cr]] : [[11,18+cr],[21,18+cr]];
+  const fists = (o.fists||[[9,7,2.4],[23,7,2.4]]).slice(0,2).map(([x,y,r]) => big ? [x,y,r] : [sx(x), sy(y)+9, r*.85]);
+  const limb = (x0,y0,x1,y1,r,c) => { const n = Math.max(2, Math.ceil(hyp(x1-x0,y1-y0)*1.5)); for(let i=0;i<=n;i++){ const k=i/n; g.ell(x0+(x1-x0)*k, y0+(y1-y0)*k, r, r, c); } };
+  fists.forEach(([x,y], i) => limb(joints[i][0], joints[i][1], x, y, big?3.1:2.6, K));
+  fists.forEach(([x,y], i) => limb(joints[i][0], joints[i][1], x, y, big?2.1:1.7, MS));
+  fists.forEach(([x,y,r]) => g.ell(x,y,r,r,MWRAP,MWRAPS,null,K));
+}
+const melokidDraw = (g, view, o) => meloTwoArm(g, view, o, false);
+const melobrawlDraw = (g, view, o) => meloTwoArm(g, view, o, true);
+
+// GRIMWISP: a dark gas ball in a speckled fog, with lime eyes and a wide toothy grin
+function grimwispDraw(g, view, o){
+  const front = view==='front', hd = o.hd||0, cy = 15 + hd*.7, L = lineL(g);
+  for(let i=0;i<40;i++){ const an = i/40*Math.PI*2, r = 11 + (i%3)*.6; const x = Math.round(16 + Math.cos(an)*r), y = Math.round(cy + Math.sin(an)*r*.85); if((x+y)%2) g.set(x, y, i%2 ? GBL : GOH); }
+  g.ell(16,cy,8.6,8.2,GOR,'#1c0f33',GB,K);
+  if(front){
+    const e = o.eyes||'open', Ey = Math.round(cy - 3);
+    if(e==='swirl'){ for(const x of [10,18]){ g.rect(x,Ey,4,3,GEY); g.set(x+1+(o.sw||0),Ey+1,K); g.set(x+2,Ey+1,K); } }
+    else if(e==='closed'||e==='happy'){ L(10,Ey+2,GEY); L(11,Ey+1,GEY); L(12,Ey+1,GEY); L(13,Ey+2,GEY); }
+    else if(e==='squeeze'){ L(11,Ey,GEY); L(12,Ey+1,GEY); L(13,Ey+2,GEY); }
+    else if(e==='x'){ L(10,Ey,GEY); L(12,Ey,GEY); L(11,Ey+1,GEY); L(10,Ey+2,GEY); L(12,Ey+2,GEY); }
+    else { g.poly([[9.5,Ey],[14,Ey+1],[13.5,Ey+3],[10,Ey+2.5]], GEY); g.poly(mir([[9.5,Ey],[14,Ey+1],[13.5,Ey+3],[10,Ey+2.5]]), GEY); L(12,Ey+1,K); if(e==='fierce'){ L(9,Ey-1); L(10,Ey-1); } }
+    const m = o.mouth||'grin', My = Math.round(cy + 3);
+    if(m==='tongue'||m==='tongueTip'){ g.rect(11,My,10,2,K); g.ell(16,My+3,2,m==='tongue'?3:1.5,GTG,GTS); }
+    else if(m==='o'){ g.ell(16,My+1,2,1.8,K); }
+    else if(m==='small'){ g.rect(14,My,4,1,K); }
+    else { g.rect(10,My,12,3,K); for(let x=10;x<22;x+=2) g.set(x,My,WH); for(let x=11;x<22;x+=2) g.set(x,My+2,WH); }
+  }
+}
+// GRIMSHADE: a floating spiky-crowned head with a wispy tail and two detached, clawed hands
+function grimshadeDraw(g, view, o){
+  const front = view==='front', hd = o.hd||0, t = o.tail||0, L = lineL(g);
+  g.ell(16+t,24,4.5,3,GB,GBS,null,K); g.ell(17+t*1.5,28,2.6,2,GB,GBS,null,K); g.ell(18.5+t*2,30.5,1.4,1.2,GBS);
+  for(const p of [[[7,10],[2,3],[11,6]], mir([[7,10],[2,3],[11,6]]), [[13,6],[16,0],[19,6]]]) g.poly(p.map(([x,y]) => [x,y+hd]), GB, GBS);
+  g.ell(16,13+hd,9.4,8.6,GB,GBS,GBH,K);
+  if(front){
+    const e = o.eyes||'open', Ey = 10+hd;
+    if(e==='swirl'){ for(const x of [9,18]){ g.rect(x,Ey,5,3,GEY); g.set(x+1+(o.sw||0),Ey+1,K); g.set(x+3,Ey+1,K); } }
+    else if(e==='closed'||e==='happy'){ L(9,Ey+2,GEY); L(10,Ey+1,GEY); L(11,Ey+1,GEY); L(12,Ey+1,GEY); L(13,Ey+2,GEY); }
+    else if(e==='squeeze'){ L(10,Ey,GEY); L(11,Ey+1,GEY); L(12,Ey+2,GEY); }
+    else if(e==='x'){ L(10,Ey,GEY); L(12,Ey,GEY); L(11,Ey+1,GEY); L(10,Ey+2,GEY); L(12,Ey+2,GEY); }
+    else { g.poly([[8.5,Ey],[14,Ey+1.5],[13,Ey+3.5],[9,Ey+2.5]], GEY); g.poly(mir([[8.5,Ey],[14,Ey+1.5],[13,Ey+3.5],[9,Ey+2.5]]), GEY); L(11,Ey+2,K); if(e==='fierce'){ L(8,Ey-1); L(9,Ey-1); L(10,Ey); } }
+    const m = o.mouth||'grin', My = 16+hd;
+    if(m==='tongue'||m==='tongueTip'){ g.rect(10,My,12,2,K); g.ell(16,My+3.5,2.2,m==='tongue'?3.2:1.6,GTG,GTS); }
+    else if(m==='o'){ g.ell(16,My+1,2.2,2,K); }
+    else if(m==='small'){ g.rect(14,My,4,1,K); }
+    else { g.rect(9,My,14,3,K); for(let x=9;x<23;x+=2) g.set(x,My,WH); for(let x=10;x<23;x+=2) g.set(x,My+2,WH); }
+  }
+  // floating hands
+  const arms = o.arms||'down', H = {down:[[5,20],[27,20]], up:[[4,8],[28,8]], out:[[3,15],[29,15]], wave:[[5,10],[27,18]]}[arms] || [[5,20],[27,20]];
+  for(const [x,y] of H){ for(const dx of [-1.8,0,1.8]) g.ell(x+dx, y-2.6, .7, 1.5, GB); g.ell(x,y,2.6,2.4,GB,GBS,null,K); }
+}
+function kraglingSide(g, view, o){
+  const hd = o.hd||0, st = o.step||0;
+  for(const [x,y] of [[10,15],[13,14]]) g.poly([[x-1.5,y+2],[x,y-2],[x+1.5,y+2]], KC, KCS);
+  g.ell(12-st,27.5,3,2.6,KLG,KLGS,KLGH,K); g.ell(19+st,27.5,3,2.6,KLG,KLGS,KLGH,K);
+  g.ell(15,21,7,6.4,KLG,KLGS,KLGH,K); g.ell(18.5,22.5,3,4,KP,KPS); g.ell(21,21,1.7,1.7,KLG,KLGS,null,K);
+  g.ell(19,11+hd,6.4,5.6,KLG,KLGS,KLGH,K);
+  g.poly([[16,6+hd],[16,0+hd],[19,6+hd]], KC, KCS);
+  if(o.eyes==='squeeze'){ g.set(22,10+hd,K); g.set(23,11+hd,K); } else { g.rect(22,9+hd,2,2,K); g.set(22,9+hd,KEY); }
+  g.rect(22,14+hd,4,1,K);
+}
+function kragpodSide(g, view, o){
+  const hd = o.hd||0, y0 = (o.step ? -1 : 0) + hd*.6;
+  g.ell(16,17+y0,7.6,11.6,KB,KBS,KBH,K);
+  for(const y of [11,17,23]) for(let x=9;x<=23;x++){ const c = g.get(x, Math.round(y+y0)); if(c===KB||c===KBS) g.set(x, Math.round(y+y0), KBS); }
+  for(const [x,y] of [[15,5],[10,11]]) g.poly([[x-1.5,y+3+y0],[x,y-2+y0],[x+1.5,y+3+y0]], KC, KCS);
+  g.ell(11,22+y0,1.4,1.4,KC,KCS);
+  g.rect(18,13+y0,6,4,K);
+  if(o.eyes==='squeeze') g.rect(20,15+y0,3,1,KEY); else g.rect(20,14+y0,2,2,KEY);
+}
+function meloTwoSide(g, view, o, big){
+  const hd = o.hd||0, st = o.step||0;
+  if(big){
+    g.poly([[13,4+hd],[6,2+hd],[5,4+hd],[12,6+hd]], MBAND, MBANDS);
+    g.ell(13-st*1.4,27-(st>0?1:0),3.2,3,MS,MSS,MSH,K); g.ell(19+st*1.4,27-(st<0?1:0),3.2,3,MS,MSS,MSH,K);
+    g.poly([[10,20],[22,20],[22,25],[10,25]], MTR); g.rect(10,19,12,2,MSIL); g.rect(10,20,12,1,MSILS);
+    g.ell(10,15,2.4,2.4,MSS,null,null,K);
+    g.poly([[10,9],[22,9],[21,20],[11,20]], MS, MSS); g.ell(15,11,4.6,3.2,MS,MSS,MSH,K);
+    g.ell(18,6+hd,4.4,4.2,MS,MSS,MSH,K); g.rect(13,3+hd,9,2,MBAND); g.rect(13,4+hd,9,1,MBANDS);
+    if(o.eyes==='squeeze'){ g.set(20,6+hd,K); g.set(21,7+hd,K); } else { g.set(20,5+hd,K); g.set(21,5+hd,K); g.set(20,6+hd,WH); g.set(21,6+hd,K); }
+    g.rect(20,9+hd,3,1,K); g.set(21,9+hd,WH);
+    const n = 8; for(let i=0;i<=n;i++){ const k=i/n; g.ell(17+(24-17)*k, 11+(9+hd-11)*k, 1.9, 1.9, MS); } g.ell(24,9+hd,2.4,2.4,MWRAP,MWRAPS,null,K);
+  } else {
+    g.poly([[13,8+hd],[7,6+hd],[6,8+hd],[12,10+hd]], MBAND, MBANDS);
+    g.ell(13-st*1.2,27.5-(st>0?1:0),2.6,2.4,MS,MSS,MSH,K); g.ell(19+st*1.2,27.5-(st<0?1:0),2.6,2.4,MS,MSS,MSH,K);
+    g.poly([[11,23],[21,23],[21,26],[11,26]], MTR);
+    g.ell(16,21,5.6,4.8,MS,MSS,MSH,K);
+    g.ell(18,11+hd,5,4.8,MS,MSS,MSH,K); g.rect(13,7+hd,10,2,MBAND); g.rect(13,8+hd,10,1,MBANDS);
+    if(o.eyes==='squeeze'){ g.set(20,11+hd,K); g.set(21,12+hd,K); } else { g.set(20,10+hd,K); g.set(21,10+hd,K); g.set(20,11+hd,WH); g.set(21,11+hd,K); }
+    g.rect(20,14+hd,3,1,K);
+    const n = 6; for(let i=0;i<=n;i++){ const k=i/n; g.ell(18+(23-18)*k, 19+(17-19)*k, 1.6, 1.6, MS); } g.ell(23.5,17,2.1,2.1,MWRAP,MWRAPS,null,K);
+  }
+}
+const melokidSide = (g, view, o) => meloTwoSide(g, view, o, false);
+const melobrawlSide = (g, view, o) => meloTwoSide(g, view, o, true);
+function grimwispSide(g, view, o){
+  const hd = o.hd||0, st = o.step||0, cy = 15 + hd*.7;
+  for(let i=0;i<40;i++){ const an = i/40*Math.PI*2, r = 11 + (i%3)*.6; const x = Math.round(16 + Math.cos(an)*r - (Math.cos(an)<0 ? 2+st : 0)), y = Math.round(cy + Math.sin(an)*r*.85); if((x+y)%2) g.set(x, y, i%2 ? GBL : GOH); }
+  g.ell(16,cy,8.2,8.2,GOR,'#1c0f33',GB,K);
+  if(o.eyes==='squeeze'){ g.set(20,cy-3,GEY); g.set(21,cy-2,GEY); }
+  else { g.poly([[18.5,cy-4],[23,cy-3],[22.5,cy-1],[19,cy-1.5]], GEY); g.set(21,cy-3,K); }
+  g.rect(17,cy+3,7,2,K); for(let x=17;x<24;x+=2) g.set(x,Math.round(cy+3),WH);
+}
+function grimshadeSide(g, view, o){
+  const hd = o.hd||0, st = o.step||0;
+  g.ell(11-st,23,4,2.6,GB,GBS,null,K); g.ell(7-st*1.5,26,2.4,1.8,GB,GBS,null,K); g.ell(4-st*2,28,1.3,1.1,GBS);
+  g.poly([[8,10+hd],[3,3+hd],[12,6+hd]], GB, GBS); g.poly([[12,6+hd],[14,0+hd],[18,5+hd]], GB, GBS);
+  g.ell(16,13+hd,9,8.6,GB,GBS,GBH,K);
+  if(o.eyes==='squeeze'){ g.set(20,10+hd,GEY); g.set(21,11+hd,GEY); g.set(20,12+hd,GEY); }
+  else { g.poly([[18,9+hd],[24,10.5+hd],[23,12.5+hd],[18.5,12+hd]], GEY); g.set(21,11+hd,K); }
+  g.rect(17,16+hd,8,3,K); for(let x=17;x<25;x+=2) g.set(x,16+hd,WH); for(let x=18;x<25;x+=2) g.set(x,18+hd,WH);
+  for(const dy of [-1.8,0,1.8]) g.ell(28.6,19+st+dy,1.5,.7,GB); g.ell(26,19+st,2.6,2.4,GB,GBS,null,K);
+}
 function tint(c,col,a){const t=document.createElement('canvas');t.width=c.width;t.height=c.height;const x=t.getContext('2d');
   x.drawImage(c,0,0);x.globalCompositeOperation='source-atop';x.globalAlpha=a;x.fillStyle=col;x.fillRect(0,0,t.width,t.height);return t;}
 function mkSprite(fn){const g=new Grid(32,32);fn(g);g.outline(K);if(g.after)for(const [x,y,c] of g.after)g.set(x,y,c);const img=g.toCanvas();return{img,red:tint(img,'#ff2424',.78),white:tint(img,'#ffffff',.85),yel:tint(img,'#ffe04a',.6)};}
@@ -1731,6 +2002,14 @@ function placeholderSpr(src){
 }
 SPR.voltlet = {front:framesOf(voltletDraw,'front',VPOSE), back:framesOf(voltletDraw,'back',VPOSE), side:framesOf(voltletSide,'side',SIDEPOSE)};
 SPR.voltraze = {front:framesOf(voltrazeDraw,'front',VPOSE), back:framesOf(voltrazeDraw,'back',VPOSE), side:framesOf(voltrazeSide,'side',SIDEPOSE)};
+SPR.pyrkin = {front:framesOf(pyrkinDraw,'front',PPOSE), back:framesOf(pyrkinDraw,'back',PPOSE), side:framesOf(pyrkinSide,'side',SIDEPOSE)};
+SPR.pyrazor = {front:framesOf(pyrazorDraw,'front',PPOSE), back:framesOf(pyrazorDraw,'back',PPOSE), side:framesOf(pyrazorSide,'side',SIDEPOSE)};
+SPR.kragling = {front:framesOf(kraglingDraw,'front',KPOSE), back:framesOf(kraglingDraw,'back',KPOSE), side:framesOf(kraglingSide,'side',SIDEPOSE)};
+SPR.kragpod = {front:framesOf(kragpodDraw,'front',KPOSE), back:framesOf(kragpodDraw,'back',KPOSE), side:framesOf(kragpodSide,'side',SIDEPOSE)};
+SPR.melokid = {front:framesOf(melokidDraw,'front',MPOSE), back:framesOf(melokidDraw,'back',MPOSE), side:framesOf(melokidSide,'side',SIDEPOSE)};
+SPR.melobrawl = {front:framesOf(melobrawlDraw,'front',MPOSE), back:framesOf(melobrawlDraw,'back',MPOSE), side:framesOf(melobrawlSide,'side',SIDEPOSE)};
+SPR.grimwisp = {front:framesOf(grimwispDraw,'front',GPOSE), back:framesOf(grimwispDraw,'back',GPOSE), side:framesOf(grimwispSide,'side',SIDEPOSE)};
+SPR.grimshade = {front:framesOf(grimshadeDraw,'front',GPOSE), back:framesOf(grimshadeDraw,'back',GPOSE), side:framesOf(grimshadeSide,'side',SIDEPOSE)};
 
 /* ================= WORLD / ARENA ================= */
 const W = 180; let H = 360, S = 1, OX = 0, OY = 0, DPR = 1;
@@ -2298,11 +2577,19 @@ const CRY = {
   voltix:  () => { tone(1200,1800,.08,'square',.035); tone(1800,1350,.1,'square',.03,.08); },
   voltlet: () => { tone(1700,2400,.06,'square',.03); tone(2400,1900,.08,'square',.025,.06); },
   voltraze:() => { tone(700,1100,.12,'square',.04); tone(1100,600,.18,'sawtooth',.03,.1); noise(.15,.03,3000,.9,.05); },
+  pyrkin:  () => { tone(520,380,.12,'sawtooth',.03); noise(.08,.025,900,.6); },
+  pyrazor: () => { tone(340,210,.2,'sawtooth',.04); noise(.14,.035,700,.6); },
   pyrrak:  () => { tone(230,140,.26,'sawtooth',.04); noise(.2,.04,600,.6); },
   tydrak:  () => { tone(300,520,.12,'triangle',.07); tone(520,240,.18,'triangle',.06,.1); },
   patlax:  () => { tone(260,160,.36,'triangle',.08); tone(140,120,.2,'sine',.05,.25); },
+  grimwisp: () => { [1200,1050,900].forEach((f,i) => tone(f, f*.92, .05, 'square', .025, i*.05)); },
+  grimshade: () => { [1050,880,740,620].forEach((f,i) => tone(f, f*.9, .06, 'square', .028, i*.06)); },
   grimble: () => { [900,760,640].forEach((f,i) => tone(f, f*.9, .07, 'square', .03, i*.07)); },
+  melokid: () => { tone(420,300,.1,'square',.035); tone(520,380,.1,'square',.03,.09); },
+  melobrawl: () => { tone(320,220,.15,'sawtooth',.045); tone(400,280,.15,'square',.03,.12); noise(.15,.04,800,.6,.05); },
   melochamp: () => { tone(260,180,.18,'sawtooth',.05); tone(330,220,.2,'square',.035,.14); noise(.25,.05,700,.6,.05); },
+  kragling: () => { tone(300,200,.18,'sawtooth',.035); noise(.12,.03,600,.5); },
+  kragpod: () => { tone(200,120,.28,'square',.035); noise(.3,.05,400,.5); },
   kragoth: () => { tone(150,80,.42,'sawtooth',.05); noise(.38,.06,380,.5); tone(75,60,.4,'square',.03,.05); },
   armaven: () => { tone(900,620,.18,'sawtooth',.035); noise(.15,.04,2500,.9); },
 };
@@ -3208,9 +3495,9 @@ function ambient(f, dt){
   if(f.key==='tydrak'){
     f.ambT = rand(.25,.6);
     parts.push({k:'drop',x:f.x+rand(-8,8),y:f.y-rand(14,24),vx:rand(-6,6),vy:rand(-10,0),t:0,life:rand(.4,.7),s:1,g:70});
-  } else if(f.key==='pyrrak'){
+  } else if(lineIdOf(f.key)==='pyrrak'){
     f.ambT = .05;
-    const v = viewOf(f), tx = v==='side' ? f.x-13*f.face : f.x+12, ty = v==='back' ? f.y-7 : f.y-16;
+    const v = viewOf(f), z = szOf(f)/1.1, tx = v==='side' ? f.x-13*f.face*z : f.x+12*z, ty = v==='back' ? f.y-7*z : f.y-16*z;
     parts.push({k:'ember',x:tx+rand(-1,1),y:ty,vx:rand(-6,6),vy:rand(-28,-14),t:0,life:rand(.22,.36),s:1});
   } else {
     f.ambT = rand(.35,.8);
@@ -3950,7 +4237,10 @@ function loadoutOf(key){
 const EVO_LINES = [
   {id:'voltix', stages:['voltlet', 'voltix', 'voltraze'], at:[5, 12]},   // VOLTLET -> VOLTIX at LV 5 -> VOLTRAZE at LV 12
   {id:'patlax', stages:[null, 'patlax'],         at:[8]},       // a baby form evolves into PATLAX at LV 8
-  {id:'kragoth', stages:[null, null, 'kragoth'],  at:[6, 13]},   // three stages: LV 6, then LV 13
+  {id:'pyrrak', stages:['pyrkin', 'pyrazor', 'pyrrak'], at:[5, 12]},
+  {id:'grimble', stages:['grimwisp', 'grimshade', 'grimble'], at:[5, 12]},
+  {id:'kragoth', stages:['kragling', 'kragpod', 'kragoth'], at:[6, 13]},
+  {id:'melochamp', stages:['melokid', 'melobrawl', 'melochamp'], at:[5, 12]},
 ];
 // One card per line: a line's id is the key its progress is saved under (an existing critter's key).
 function lineIdOf(key){ const e = evoLineOf(key); return e ? e.L.id : key; }
