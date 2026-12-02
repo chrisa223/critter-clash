@@ -71,6 +71,12 @@ After the balance pass and Patlax's HANGRY, every critter wins 41–59% of its b
 - Foes: Easy = level 5 (the simple AI and its gentle damage handicap), Medium = level 12 (smart AI), Hard = level 20 (smart AI, more dodging, leads its aim). Hard's old ×1.15 damage bonus was removed since the level covers it.
 - Equal-skill simulation: 5 levels apart swings a fight by roughly 25–30 points; same level = about 50/50.
 - Learnable moves: each critter will learn 3 extra moves at levels 3, 8 and 14 (placeholders "???" for now). In MY MONSTERS you equip any 3 of its known moves; single-player battles use that loadout, online uses the default moves.
+- Evolution: lines of 1–3 stages, each step at its own level ("???" = form not made yet):
+  - Voltix → ??? at LV 10 (2 stages)
+  - ??? → Patlax at LV 8 (2 stages)
+  - ??? → ??? (LV 6) → Kragoth (LV 13) (3 stages)
+  - everyone else: single stage for now
+  When a critter reaches the level and the next form exists, it can evolve (from its MY MONSTERS page or the results screen; STOP cancels). The new form keeps the level and XP.
 - Shown on: the battle HUD (LV tag), the results (XP bars, LEVEL UP!), your cards (LV badge), the difficulty buttons (FOE LV) and each critter's MY MONSTERS page.
 
 ## Classes

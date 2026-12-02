@@ -351,6 +351,19 @@ button{border:0;border-radius:0}
 @keyframes pickPulse{50%{translate:0 -2px}}
 @media (prefers-reduced-motion:reduce){.mrow.pick{animation:none}}
 .mon-info .mi-btn{margin-top:10px}
+/* evolution: the chain on a critter's page and the evolving screen */
+.evo-chain{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;max-width:420px;flex-wrap:wrap}
+.evo-node{display:flex;flex-direction:column;align-items:center;gap:4px;width:84px;padding:6px 4px;background:var(--cream);color:var(--ink);cursor:pointer;
+  box-shadow:var(--pb),var(--lip);font-family:var(--label);font-size:14px;letter-spacing:.04em;touch-action:manipulation}
+.evo-node img,.evo-node .q{width:48px;height:48px;image-rendering:pixelated}
+.evo-node .q{display:flex;align-items:center;justify-content:center;background:#4a4258;color:#8f86a3;font-family:var(--display);font-size:18px}
+.evo-node.ph{background:#4a4258;color:#8f86a3}
+.evo-node.cur{box-shadow:0 0 0 3px var(--ink),0 0 0 6px var(--volt),var(--lip)}
+.evo-arrow{display:flex;flex-direction:column;align-items:center;font-family:var(--label);font-size:13px;color:var(--muted);line-height:1.1}
+.evo-arrow b{font-size:20px;color:var(--cream);font-weight:400}
+.evo-stage{width:200px;height:200px;display:flex;align-items:center;justify-content:center;box-shadow:var(--pb2);
+  background:radial-gradient(circle,#3a3150 0 40%,#1e1830 70%)}
+.evo-stage canvas{width:176px;height:176px;image-rendering:pixelated}
 </style>
 
 <div id="app">
@@ -427,6 +440,9 @@ button{border:0;border-radius:0}
     <div class="mon-list" id="monLearn" role="group" aria-label="Learnable moves"></div>
     <p class="label mon-h">PASSIVE</p>
     <div class="mon-list" id="monPassive" role="group" aria-label="Passive"></div>
+    <p class="label mon-h">EVOLUTION</p>
+    <div class="evo-chain" id="monEvo" role="group" aria-label="Evolution"></div>
+    <button class="btn" id="monEvoBtn" type="button" hidden>EVOLVE!</button>
     <div class="mon-info" id="monInfo" aria-live="polite"></div>
     <button class="btn alt" id="monBackBtn" type="button">BACK</button>
   </section>
@@ -522,10 +538,20 @@ button{border:0;border-radius:0}
     </div>
   </section>
 
+  <section id="evolve" class="screen" hidden>
+    <p class="panel-title" id="evoText"></p>
+    <div class="evo-stage"><canvas id="evoCv" width="32" height="32"></canvas></div>
+    <div class="row">
+      <button class="btn alt" id="evoStop" type="button">STOP</button>
+      <button class="btn" id="evoDone" type="button" hidden>NICE!</button>
+    </div>
+  </section>
+
   <section id="result" class="screen" hidden>
     <h2 class="big" id="resTitle">YOU WIN!</h2>
     <p class="tag" id="resSub"></p>
     <div class="xpbox" id="resXp" hidden></div>
+    <button class="btn" id="resEvoBtn" type="button" hidden>EVOLVE!</button>
     <div class="rec" id="recRes"></div>
     <div class="row">
       <button class="btn" id="nextBtn" hidden>TRY MEDIUM</button>
@@ -2041,7 +2067,7 @@ function musicJingle(win){ musicDuck(1); musicPlay(win ? 'win' : 'lose', 'menu')
 // which music goes with each screen (battles pick their arena's track when they start)
 function musicForScreen(name){
   if(name==='title') musicPlay('title');
-  else if(['select','selectFoe','selectMap','selectMode','online','collection','monster'].includes(name) || (name==='settings' && !['count','fight','paused','ko'].includes(state))) musicPlay('menu');
+  else if(['select','selectFoe','selectMap','selectMode','online','collection','monster','evolve'].includes(name) || (name==='settings' && !['count','fight','paused','ko'].includes(state))) musicPlay('menu');
   if(name==='pause') musicDuck(.35); else if(name===null || name==='result') musicDuck(1);
 }
 document.addEventListener('visibilitychange', () => { if(!SND.ac) return; if(document.hidden) SND.ac.suspend(); else audioRevive(); });
@@ -3575,7 +3601,7 @@ function render(){
 }
 
 /* ================= DOM / UI ================= */
-const screens = {settings:$('#settings'), title:$('#title'), online:$('#online'), selectFoe:$('#selectFoe'), selectMode:$('#selectMode'), select:$('#select'), selectMap:$('#selectMap'), result:$('#result'), pause:$('#pausemenu'), collection:$('#collection'), monster:$('#monster')};
+const screens = {settings:$('#settings'), title:$('#title'), online:$('#online'), selectFoe:$('#selectFoe'), selectMode:$('#selectMode'), select:$('#select'), selectMap:$('#selectMap'), result:$('#result'), pause:$('#pausemenu'), collection:$('#collection'), monster:$('#monster'), evolve:$('#evolve')};
 function show(name){
   for(const k in screens) screens[k].hidden = (k !== name);
   if(name) closeSwapTray();
@@ -3745,6 +3771,22 @@ function loadoutOf(key){
   if(!Array.isArray(l) || l.length !== 3 || new Set(l).size !== 3 || !l.every(m => known.includes(m))) return def.slice();
   return l.slice();
 }
+/* EVOLUTION: lines of 1, 2 or 3 stages, each step at its own level. null = a form that hasn't been made yet ("???").
+   A critter evolves when it reaches the level and the next form exists; the new form keeps its level and XP. */
+const EVO_LINES = [
+  {stages:['voltix', null],         at:[10]},      // VOLTIX evolves into a new form at LV 10
+  {stages:[null, 'patlax'],         at:[8]},       // a baby form evolves into PATLAX at LV 8
+  {stages:[null, null, 'kragoth'],  at:[6, 13]},   // three stages: LV 6, then LV 13
+];
+function evoLineOf(key){ for(const L of EVO_LINES){ const i = L.stages.indexOf(key); if(i >= 0) return {L, i}; } return null; }
+function nextEvo(key){ const e = evoLineOf(key); if(!e || e.i >= e.L.stages.length - 1) return null; return {to: e.L.stages[e.i+1], lv: e.L.at[e.i]}; }
+function canEvolve(key){ const n = nextEvo(key); return !!(n && n.to && SPECIES[n.to] && levelOf(key) >= n.lv); }
+function evolveNow(key){
+  const n = nextEvo(key); if(!canEvolve(key)) return null;
+  xpData[n.to] = Math.max(xpData[n.to] || 0, xpData[key] || 0); xpData[key] = 0; saveXp();   // the new form keeps the level
+  delete loadouts[n.to]; saveLoadouts();
+  return n.to;
+}
 function isUnlocked(key){ try{ const u = JSON.parse(localStorage.getItem('critterclash.unlocked') || 'null'); return !Array.isArray(u) || u.includes(key); }catch(e){ return true; } }
 // What each move does: shown only on a critter's own page, when its move is tapped.
 const MOVE_INFO = {
@@ -3815,10 +3857,70 @@ function openMonster(key){
   const pa = $('#monPassive'); pa.innerHTML = '';
   if(sp.passive){ const b = document.createElement('button'); b.type = 'button'; b.className = 'mrow pas'; b.innerHTML = `<span>${sp.passive.name}</span>`;
     b.setAttribute('aria-expanded', 'false'); b.addEventListener('click', () => showMonInfo(b, 'passive')); pa.appendChild(b); }
+  renderEvoChain(key);
   $('#monInfo').innerHTML = '<p>Tap a move or the passive to see what it does.</p>';
   show('monster'); screens.monster.scrollTop = 0;
   monFrame = 0; monCheer = 0; drawMon(); monAnimStart();
 }
+function renderEvoChain(key){
+  const box = $('#monEvo'), e = evoLineOf(key), lv = levelOf(key); box.innerHTML = '';
+  const stages = e ? e.L.stages : [key], at = e ? e.L.at : [];
+  stages.forEach((k, i) => {
+    if(i > 0){ const a = document.createElement('span'); a.className = 'evo-arrow'; a.innerHTML = `<b>\u2192</b>LV ${at[i-1]}`; box.appendChild(a); }
+    const n = document.createElement('button'); n.type = 'button'; const real = k && SPECIES[k];
+    n.className = 'evo-node' + (real ? '' : ' ph') + (k === key ? ' cur' : '');
+    n.innerHTML = real ? `<img alt="" src="${SPR[k].front.img.toDataURL()}"><span>${SPECIES[k].name}</span>` : '<span class="q">?</span><span>???</span>';
+    n.addEventListener('click', () => showEvoInfo(n, stages, at, i));
+    box.appendChild(n);
+  });
+  const btn = $('#monEvoBtn'); btn.hidden = !canEvolve(key);
+  if(!btn.hidden) btn.textContent = `EVOLVE INTO ${SPECIES[nextEvo(key).to].name}!`;
+}
+function showEvoInfo(node, stages, at, i){
+  document.querySelectorAll('#monster .mrow, #monEvo .evo-node').forEach(b => b.setAttribute('aria-expanded', String(b === node)));
+  const k = stages[i], real = k && SPECIES[k], name = real ? SPECIES[k].name : '???', box = $('#monInfo');
+  const label = stages.length === 1 ? 'DOES NOT EVOLVE' : `STAGE ${i+1} OF ${stages.length}`;
+  let txt;
+  if(stages.length === 1) txt = `${name} doesn't evolve.`;
+  else if(!real) txt = `${i < stages.indexOf(monKey) ? 'An earlier' : 'A later'} form in this line. ${i > 0 ? `It comes from evolving at <b>LV ${at[i-1]}</b>.` : ''} Coming soon!`;
+  else if(i === stages.length - 1) txt = `${name} is the final form${i > 0 ? `, reached at <b>LV ${at[i-1]}</b>` : ''}.`;
+  else { const lvNow = levelOf(k), need = at[i]; txt = `${name} evolves at <b>LV ${need}</b>.${stages[i+1] && SPECIES[stages[i+1]] ? '' : ' Its next form is coming soon.'}${k === monKey && lvNow < need ? ` ${need - lvNow} more level${need - lvNow > 1 ? 's' : ''} to go.` : ''}`; }
+  box.innerHTML = `<p class="mi-t">${name}</p><p class="mi-s">EVOLUTION \u00b7 ${label}</p><p>${txt}</p>`;
+}
+// the evolving screen: flashes between the two forms faster and faster; STOP cancels it
+let evoRun = null;
+function startEvolution(key, back){
+  const to = nextEvo(key).to, c = $('#evoCv').getContext('2d');
+  $('#evoText').textContent = `What? ${SPECIES[key].name} is evolving!`; $('#evoStop').hidden = false; $('#evoDone').hidden = true;
+  show('evolve'); musicDuck(.35);
+  const from = SPR[key].front.img, fromW = SPR[key].front.white, toImg = SPR[to].front.img, toW = SPR[to].front.white;
+  let t = 0, last = performance.now(), flip = 0, swaps = 0;
+  const draw = img => { c.clearRect(0, 0, 32, 32); c.drawImage(img, 0, 0); };
+  draw(from);
+  evoRun = {key, to, back, done:false};
+  const step = now => {
+    if(!evoRun || evoRun.done) return;
+    const dt = (now - last)/1000; last = now; t += dt;
+    const period = Math.max(.07, .5 - t*.06);   // faster and faster
+    flip += dt; if(flip >= period){ flip = 0; swaps++; draw(swaps % 2 ? toW : fromW); if(SND.on) tone(300 + swaps*25, 320 + swaps*25, .06, 'square', .025); }
+    if(t < 4.2) requestAnimationFrame(step); else finishEvolution();
+  };
+  requestAnimationFrame(step);
+}
+function finishEvolution(){
+  const r = evoRun; if(!r || r.done) return; r.done = true;
+  const to = evolveNow(r.key); if(!to) return;
+  const c = $('#evoCv').getContext('2d'); c.clearRect(0, 0, 32, 32); c.drawImage(SPR[to].front.img, 0, 0);
+  $('#evoText').textContent = `${SPECIES[r.key].name} evolved into ${SPECIES[to].name}!`; $('#evoStop').hidden = true; $('#evoDone').hidden = false;
+  if(SND.on){ [523,659,784,1047,1319].forEach((f,i) => tone(f, f, .14, 'square', .045, i*.1)); if(CRY[to]) setTimeout(() => CRY[to](), 650); }
+  srSay(`${SPECIES[r.key].name} evolved into ${SPECIES[to].name}!`);
+}
+$('#evoStop').addEventListener('click', () => { const r = evoRun; if(!r || r.done) return; r.done = true;
+  const c = $('#evoCv').getContext('2d'); c.clearRect(0, 0, 32, 32); c.drawImage(SPR[r.key].front.img, 0, 0);
+  $('#evoText').textContent = `${SPECIES[r.key].name} stopped evolving.`; $('#evoStop').hidden = true; $('#evoDone').hidden = false; r.to = r.key; });
+$('#evoDone').addEventListener('click', () => { const r = evoRun; evoRun = null; musicDuck(1); buildCollection(); openMonster(r ? r.to : monKey); });
+$('#monEvoBtn').addEventListener('click', () => { if(canEvolve(monKey)) startEvolution(monKey); });
+$('#resEvoBtn').addEventListener('click', () => { const k = $('#resEvoBtn').dataset.k; if(k && canEvolve(k)) startEvolution(k); });
 function showMonInfo(btn, what, k){
   const sp = SPECIES[monKey], box = $('#monInfo');
   monEquip = null; document.querySelectorAll('#monMoves .mrow').forEach(b => b.classList.remove('pick'));
@@ -4067,6 +4169,8 @@ function showXp(rows){
     const bar = row.querySelector('.xpbar i'); setTimeout(() => { bar.style.width = toPct + '%'; }, 250 + n*150);
     if(up) ups++;
   });
+  const ready = rows.map(r => r.k).find(canEvolve), eb = $('#resEvoBtn'); eb.hidden = !ready;
+  if(ready){ eb.dataset.k = ready; eb.textContent = `${SPECIES[ready].name} CAN EVOLVE!`; }
   if(ups){ setTimeout(() => { if(SND.on){ [523,659,784,1047].forEach((f,i) => tone(f, f, .12, 'square', .04, i*.09)); } srSay('Level up!'); }, 650); }
 }
 let mapTilesBuilt = false;
@@ -4814,7 +4918,7 @@ function spSteps(){
     {screen:'selectMode', target:()=>$('#mode1Btn'), place:'bottom', text:'<b>1V1</b>: one critter each. A classic duel.'},
     {screen:'selectMode', target:()=>$('#mode3Btn'), place:'top', text:'<b>3V3</b>: a team battle. Pick three and switch between them.'},
     {screen:'selectMode', free:true, wait:'mode-1v1', place:'top', enter:()=>{ $('#mode3Btn').disabled = true; }, text:`<b>Your turn:</b> ${tapW()} <b>1V1</b> to learn the basics.`},
-    {screen:'select', target:()=>$('#cards'), place:'bottom', enter:()=>{ $('#mode3Btn').disabled = false; }, text:'<b>Choose your critter.</b> Cards show types, class, HP and speed. Every critter also has a <b>passive</b>, an always-on bonus. In single player, critters earn <b>XP</b> and <b>level up</b>: each level adds HP and damage, and at certain levels they learn <b>new moves</b> you can swap in. Harder foes come at higher levels. See it all in <b>MY MONSTERS</b>.'},
+    {screen:'select', target:()=>$('#cards'), place:'bottom', enter:()=>{ $('#mode3Btn').disabled = false; }, text:'<b>Choose your critter.</b> Cards show types, class, HP and speed. Every critter also has a <b>passive</b>, an always-on bonus. In single player, critters earn <b>XP</b> and <b>level up</b>: each level adds HP and damage, and at certain levels they learn <b>new moves</b> you can swap in, and some <b>evolve</b>. Harder foes come at higher levels. See it all in <b>MY MONSTERS</b>.'},
     {screen:'select', target:()=>$('#cards'), place:'bottom', text:`<b>${R.agile.label}</b>: fast but fragile. <b>${R.balanced.label}</b>: in between. <b>${R.bulky.label}</b>: slow, tough, hits hard.`},
     {screen:'select', target:()=>$('#vsLine'), place:'top', text:'This line shows the picked critter\'s moves. <b>RANDOM</b> picks one for you.'},
     {screen:'select', free:true, wait:'meNext', place:'top', text:`<b>Your turn:</b> pick a critter, then ${tapW()} <b>NEXT</b>.`},
