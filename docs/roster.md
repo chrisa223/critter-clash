@@ -6,7 +6,7 @@ Game: https://claude.ai/artifact/VaSFwBDpQsvGoipojGmAuh (source: critter-clash.h
 ## Monsters
 | Name | Class | Type 1 | Type 2 | Move 1 | Move 2 | Move 3 | HP | Speed | Weak to | Resists | Nearly immune (×0.5) | Keeps distance | Look |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Voltix | Nimble | Electric | — | Tackle | Thunderbolt | Iron Tail | 100 | 88 (class 82 +6) | Ground ×1.3 | Electric, Flying, Steel ×0.77 | — | 78 | Small yellow critter, blue-tipped ears, blue spark cheeks, fluffy blue-tipped tail |
+| Voltix | Nimble | Electric | — | Quick Attack | Thunderbolt | Iron Tail | 100 | 88 (class 82 +6) | Ground ×1.3 | Electric, Flying, Steel ×0.77 | — | 78 | Small yellow critter, blue-tipped ears, blue spark cheeks, fluffy blue-tipped tail |
 | Pyrrak | Average | Fire | Flying | Flamethrower | Dragon Claw | Wing Attack | 115 | 66 | Rock ×1.5; Water, Electric ×1.3 | Grass, Bug ×0.67; Fire, Steel, Fairy, Fighting ×0.77 | Ground | 58 | Crimson dragon, purple bat wings, ivory horns, flame tail |
 | Tydrak | Tank | Water | Flying | Bite | Hydro Pump | Dragon Rush | 140 | 52 | Electric ×1.5; Rock ×1.3 | Fire, Water, Steel, Fighting, Bug ×0.77 | Ground | 62 | Teal sea serpent, coral fins, crest sail, gold eyes |
 | Patlax | Tank | Normal | — | Body Slam | Hyper Beam | Rest | 140 | 52 | Fighting ×1.3 | — | Ghost | 52 | Big round plum-purple glutton, floppy ears, leaf sprout, stitched cream belly, huge feet |
@@ -24,7 +24,7 @@ Game: https://claude.ai/artifact/VaSFwBDpQsvGoipojGmAuh (source: critter-clash.h
 | Monster | Passive | Effect |
 |---|---|---|
 | Grimble | NIGHTMARE | Its hits on a sleeping foe do ×1.5 damage (the hit still wakes them). When it triggers, a ghostly face with lime eyes rises over the sleeper, with purple smoke and a dark flash |
-| Voltix | LIGHTNING STEP | After 1 s of running without stopping or attacking (pushing into a wall doesn't count): moves ×1.2 faster and has a 25% chance to dodge each attack (not damage over time). Attacking or stopping for 0.15 s ends it. Shown by yellow and white afterimages and sparks; a dodge shows DODGE! |
+| Voltix | LIGHTNING STEP | After 1 s of running without stopping or attacking (pushing into a wall doesn't count): moves ×1.2 faster and has a 24% chance to dodge each attack (Voltraze ×1.25 / 30%, Voltlet ×1.15 / 18%) (not damage over time). Attacking or stopping for 0.15 s ends it. Shown by yellow and white afterimages and sparks; a dodge shows DODGE! |
 | Pyrrak | DRAGON'S DREAD | Foes inside an oval around it (46 px across the ground) move ×0.8 speed (walking only; dashes and lunges are full speed). Off while Pyrrak sleeps or is still in its ball. A faint dotted ring shows the zone; it turns bold and spins, the foe gives off heat wisps, and Pyrrak growls when a foe is caught |
 | Tydrak | LEVIATHAN'S WRATH | Below half HP it flies into a rage: Dragon Rush cooldown ×0.65 (and any wait already running shrinks the same way), Hydro Pump no longer slows it while firing and locks on (the beam turns toward the foe at up to 3 radians/s, enough to follow walking or running, not a dash or lunge; a red reticle marks the target), and each Bite weakens the foe for 1.2 s (walks ×0.88, its hits do ×0.88). To pay for it, Dragon Rush's base cooldown is 5.5 s (was 5). Shown by a pulsing red outline and steam; a weakened foe has a blue down-arrow and blue drips |
 | Kragoth | AFTERSHOCK | Standing still (not walking; attacking is fine) for 1 s grows a stone shell. The shell halves the next hit and its knockback (if a beam or flame breaks it, that whole attack is halved). When it shatters: moves ×1.12 and hits ×1.1 until a new shell grows; a new one can't grow for 6 s, then needs 1 s standing still (which ends the buff). Visuals: rugged stone armor encases its whole body while shelled (it creeps up from the feet as it forms; the amber crystals and eyes poke through; a glint sweeps across now and then); shards and a crack when it breaks; a pulsing amber outline and dust while in aftershock |
@@ -37,7 +37,7 @@ Game: https://claude.ai/artifact/VaSFwBDpQsvGoipojGmAuh (source: critter-clash.h
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Tackle | Normal | Dash | 11 | 1 | 11 | 0.07 | 1.4 | — | dash 64 | 290 | normal | locked | once at start |
 | Thunderbolt | Electric | Projectile | 18 | 1 | 18 | 0.30 | 3.0 | — | to wall | 185 | normal | 40% charging | once at start |
-| Iron Tail | Steel | Melee | 21 | 1 | 21 | 0.16 | 4.5 | 0.20 | reach 30 | — | strong | 50% | once at start |
+| Iron Tail | Steel | Melee | 21 | 1 | 21 | 0.16 | 4.5 | 0.20 | reach 38 | — | strong | 50% | once at start |
 | Flamethrower | Fire | Stream | 3 | ~7 | ~21 | 0.14 | 4.2 | 0.95 | ~85 | ~170 | light/tick | 35% | slowly follows |
 | Dragon Claw | Dragon | Dash | 15 | 1 | 15 | 0.10 | 2.4 | — | dash 44 | 250 | normal | locked | once at start |
 | Wing Attack | Flying | Projectile | 7 | 2 | 14 | 0.15 | 2.0 | — | to wall | 165 | light | 40% flapping | once at start |
@@ -59,6 +59,11 @@ Game: https://claude.ai/artifact/VaSFwBDpQsvGoipojGmAuh (source: critter-clash.h
 | Mach Punch | Fighting | Dash | 11 | 1 | 11 | 0.06 | 2.6 | — | dash 80 | 380 | normal (user doesn't bounce back) | locked | once at start |
 | Thrash | Normal | Barrage | 2.2 | ~11 | ~24 | 0.12 | 4.2 | 0.9 s | up close, ~30 in front | — | tiny, each punch | 80% (keeps chasing) | keeps turning to face the foe; hits every 0.08 s while in reach |
 | Rock Blast | Rock | Projectile | 16 | 1 | 16 | 0.38 | 4.4 | — | to wall (one big slab) | 190 | normal | 40% lifting | once at start; digs a crater at its feet first |
+| Tail Whip | Normal | Status | — | — | Defense down | 0.12 | 3.5 | 0.45 | reach 46 | — | — | 60% wagging | foe takes +12% damage from every hit for 6 s; each use adds a stack (max 3 = +36%) and refreshes the time; blue arrows by the foe show the stacks |
+| Quick Attack | Normal | Dash | 10 | 1 | 10 | 0.02 | 1.8 | — | dash 92 | 440 | normal | locked | once at start; almost no wind-up |
+| Thunder | Electric | Sky strike | 26 | 1 | 26 | 0.30 | 6.5 | strikes 0.8 s after the cloud appears | radius 15 around the shaded spot | — | — | 40% casting | a cloud appears over the foe and follows it (60/s) for 0.45 s, then stops; the bolt hits the spot at 0.8 s (20% paralysis); the computer steps out from under it as often as it dodges |
+| Zing Zap | Electric | Dash | 14 | 1 | 14 | 0.08 | 2.8 | — | dash 84, then 64 back | 380 | normal (user doesn't bounce) | locked | dashes in, then darts straight back out whether it hits or not |
+| Electro Ball | Electric | Projectile | 13 × 0.8–1.6 | 1 | 10–21 | 0.22 | 2.6 | — | to wall | 180 | normal | 40% charging | damage ×(0.5 + 0.5 × its speed ÷ foe's speed), kept between 0.8 and 1.6; LIGHTNING STEP speed counts if it was charged when the move started; ball grows with the bonus |
 Rest puts the user to sleep (can't be woken early). While asleep the Rest button becomes Snore with its own cooldown; the other moves are greyed out.
 
 ## Balance check (AI vs AI simulation, both sides on the same AI)
@@ -70,9 +75,11 @@ After the balance pass and Patlax's HANGRY, every critter wins 41–59% of its b
 - XP to go from level L to L+1: 40 + 15 × L (level 1 after one win; about 3,650 XP in total to reach 20).
 - Foes: Easy = level 5 (the simple AI and its gentle damage handicap), Medium = level 12 (smart AI), Hard = level 20 (smart AI, more dodging, leads its aim). Hard's old ×1.15 damage bonus was removed since the level covers it.
 - Equal-skill simulation: 5 levels apart swings a fight by roughly 25–30 points; same level = about 50/50.
-- Learnable moves: each critter will learn 3 extra moves at levels 3, 8 and 14 (placeholders "???" for now). In MY MONSTERS you equip any 3 of its known moves; single-player battles use that loadout, online uses the default moves.
+- Learnable moves: each critter will learn 3 extra moves at levels 3, 8 and 14 (placeholders "???" for now), except the Voltix line, which has its real learnset (below). In MY MONSTERS you equip any 3 of its known moves; single-player battles use that loadout, online uses the default moves.
 - Evolution: lines of 1–3 stages, each step at its own level ("???" = form not made yet):
-  - Voltlet → Voltix (LV 5) → Voltraze (LV 12) (3 stages; the line starts at Voltlet). Voltlet: a Pichu-inspired baby (pale lemon, oversized head and ears with blue tips, tail stub), HP 85 / speed 92, size ×0.62. Voltraze: a Raichu-inspired evolution (deep amber, cream belly, tall ears with curled blue tips, long dark tail with a yellow bolt tip), HP 120 / speed 84, size ×0.95. Stats are placeholders; all three share Voltix's moves and LIGHTNING STEP.
+  - Voltlet → Voltix (LV 5) → Voltraze (LV 12) (3 stages; the line starts at Voltlet). Voltlet: a Pichu-inspired baby (pale lemon, oversized head and ears with blue tips, tail stub), HP 85 / speed 92, size ×0.62. Voltraze: a Raichu-inspired evolution (deep amber, cream belly, tall ears with curled blue tips, long dark tail with a yellow bolt tip), HP 120 / speed 84, size ×0.95. Stats are placeholders.
+    - Moves: Voltlet starts with Tackle, Thunderbolt, Tail Whip. It learns Voltix's moves before evolving: Quick Attack at LV 2, Iron Tail at LV 4. Voltix comes equipped with Quick Attack, Thunderbolt, Iron Tail. It then learns Voltraze's: Electro Ball at LV 7, Zing Zap at LV 9, Thunder at LV 11. Voltraze comes equipped with Thunder, Zing Zap, Electro Ball. Every move learned stays known, so any 3 can be equipped. The results screen shows LEARNED <move>!
+- Passives grow with evolution: a line shares one passive; the first form has it at 60% power, the second at 80%, the final form at 100% (the MY MONSTERS passive info shows the %). What scales: LIGHTNING STEP speed bonus and dodge chance (Voltlet 15% / 18%, Voltix 20% / 24%, Voltraze 25% / 30%); DRAGON'S DREAD slow and ring size; NIGHTMARE damage bonus; AFTERSHOCK block, speed and damage; RELENTLESS damage per stack.
   - One card per line: your cards show the form you have; opponent cards show the form that line has at the difficulty's level (e.g. the Voltix line is Voltix on Easy, Voltraze on Medium and Hard). Progress vs opponents is saved per line, so it survives evolving.
   - ??? → Patlax at LV 8 (2 stages)
   - Pyrkin → Pyrazor (LV 5) → Pyrrak (LV 12). Pyrkin: a Charmander-inspired little crimson lizard with a big head, cream belly and flame-tipped tail; HP 100 / speed 72, size ×0.7. Pyrazor: Charmeleon-inspired, darker red, an ivory horn on the crown, white claws, a bigger tail flame; HP 110 / speed 69, size ×0.92.
