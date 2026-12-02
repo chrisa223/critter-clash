@@ -4614,7 +4614,7 @@ function teamSteps(){
 }
 function tutStart(kind){
   Object.assign(tut, {on:true, kind, i:0, steps: kind==='sp' ? spSteps() : kind==='team' ? teamSteps() : mpSteps(), practice:false, data:{moved:0}});
-  $('#coachSkip').hidden = kind==='team' && TOUCH;   // the 3V3 tutorial must be finished on phones; desktop players can skip it
+  $('#coachSkip').hidden = false;   // every tutorial can be skipped
   tutEl.root.hidden = false; tutShow();
 }
 function tutShow(){
@@ -4653,7 +4653,7 @@ function tutEvent(name){ if(!tut.on) return; const s = tut.steps[tut.i]; if(s &&
 function tutEnd(toMenus){
   if(!tut.on) return;
   const wasPractice = tut.practice, kind = tut.kind, finished = tut.i >= tut.steps.length;
-  tut.on = false; tut.practice = false; tutEl.root.hidden = true; tutMarkSeen(kind); if(kind==='team' && (finished || (!TOUCH && toMenus===true))) tutMarkSeen('teamDone'); app.classList.remove('tutpad'); $('#mode3Btn').disabled = false;
+  tut.on = false; tut.practice = false; tutEl.root.hidden = true; tutMarkSeen(kind); if(kind==='team' && (finished || toMenus===true)) tutMarkSeen('teamDone');   // finished or skipped: don't show it again app.classList.remove('tutpad'); $('#mode3Btn').disabled = false;
   if(wasPractice && toMenus){ setControls(false); fx=[]; parts=[]; projs=[]; toSelect(); }
 }
 function tutTick(){
