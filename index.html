@@ -358,6 +358,16 @@ button{border:0;border-radius:0}
 .mon-xp{display:block;height:7px;background:#3a3150;box-shadow:0 0 0 2px var(--ink)}
 .mon-xp i{display:block;height:100%;background:#7fd6ff}
 .mon-xpt{font-family:var(--label);font-size:13px;color:var(--muted)}
+/* learnable moves: locked ones grey with their level; equipping highlights the slots */
+.mrow.locked{background:#4a4258;color:#8f86a3;box-shadow:inset 6px 0 0 #5b5466,var(--pb),var(--lip)}
+.mrow.locked .lk{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:15px}
+.mrow.locked .lk i{position:relative;width:10px;height:8px;background:#8f86a3;margin-top:4px}
+.mrow.locked .lk i::before{content:"";position:absolute;left:2px;top:-6px;width:6px;height:6px;box-shadow:inset 0 0 0 2px #8f86a3}
+.mrow.locked[aria-expanded="true"]{background:#574e68;translate:0 -2px}
+.mrow.pick{animation:pickPulse .5s steps(2) infinite;box-shadow:inset 6px 0 0 var(--tc),0 0 0 3px var(--ink),0 0 0 6px var(--volt)}
+@keyframes pickPulse{50%{translate:0 -2px}}
+@media (prefers-reduced-motion:reduce){.mrow.pick{animation:none}}
+.mon-info .mi-btn{margin-top:10px}
 </style>
 
 <div id="app">
@@ -428,8 +438,10 @@ button{border:0;border-radius:0}
       </div>
     </div>
     <p class="hint" id="monBlurb"></p>
-    <p class="label mon-h">MOVES</p>
-    <div class="mon-list" id="monMoves" role="group" aria-label="Moves"></div>
+    <p class="label mon-h">EQUIPPED MOVES</p>
+    <div class="mon-list" id="monMoves" role="group" aria-label="Equipped moves"></div>
+    <p class="label mon-h">LEARNABLE MOVES</p>
+    <div class="mon-list" id="monLearn" role="group" aria-label="Learnable moves"></div>
     <p class="label mon-h">PASSIVE</p>
     <div class="mon-list" id="monPassive" role="group" aria-label="Passive"></div>
     <div class="mon-info" id="monInfo" aria-live="polite"></div>
@@ -2184,7 +2196,9 @@ function fighterLevel(key, isPlayer){
 }
 function makeFighter(key, isPlayer){
   const sp = SPECIES[key], lv = fighterLevel(key, isPlayer), mhp = Math.round(sp.hp * lvMult(lv));
-  return {key, sp, name:sp.name, isPlayer, lv, lvMult:lvMult(lv), hp:mhp, maxHp:mhp, dispHp:mhp,
+  const mv = isPlayer && !net.on ? loadoutOf(key) : sp.moves;
+  const spx = mv.join() === sp.moves.join() ? sp : Object.assign({}, sp, {moves: mv});   // same critter, with its equipped moves
+  return {key, sp:spx, name:sp.name, isPlayer, lv, lvMult:lvMult(lv), hp:mhp, maxHp:mhp, dispHp:mhp,
     x:A.x+A.w/2, y:isPlayer ? A.y+A.h-30 : A.y+54, r:ROLES[sp.role].r,
     kx:0, ky:0, face:1, view:isPlayer?'back':'front', lastFB:isPlayer?'back':'front', moving:false, walk:0, flash:0, inv:0, tick:0, act:null, cd:[0,0,0], cd2:[0,0,0], status:null, zT:0, healAcc:0, sleepCool:0, ko:false, koT:0, ghostT:0, ambT:rand(0,.5),
     ai:{t:0, mode:'strafe', dir:1, atk:1.1, dodge:0, dx:0, dy:0, melee:false}};
@@ -3734,6 +3748,20 @@ function makeCard(key, role){
 }
 /* ---------- MY MONSTERS ---------- */
 // Which critters are unlocked. Everyone is for now; a saved list ('critterclash.unlocked') can limit it later.
+/* MOVE LEARNING: each critter has extra moves it learns by leveling (placeholders until the real moves are made),
+   and a saved loadout of three moves used in single-player battles. */
+const LEARN_LEVELS = [3, 8, 14];
+const LEARNSET = {};   // e.g. LEARNSET.voltix = [{lv:3, move:'thunderWave'}, ...]; a missing move = a "???" placeholder
+const learnsetOf = key => LEARN_LEVELS.map((lv, i) => Object.assign({lv, move:null}, (LEARNSET[key]||[])[i] || {}));
+let loadouts = {};
+try{ const l = JSON.parse(localStorage.getItem('critterclash.loadout') || '{}'); if(l && typeof l === 'object') loadouts = l; }catch(e){}
+function saveLoadouts(){ try{ localStorage.setItem('critterclash.loadout', JSON.stringify(loadouts)); }catch(e){} }
+function knownMoves(key){ const lv = levelOf(key); return [...SPECIES[key].moves, ...learnsetOf(key).filter(e => e.move && MOVES[e.move] && lv >= e.lv).map(e => e.move)]; }
+function loadoutOf(key){
+  const def = SPECIES[key].moves, l = loadouts[key], known = knownMoves(key);
+  if(!Array.isArray(l) || l.length !== 3 || new Set(l).size !== 3 || !l.every(m => known.includes(m))) return def.slice();
+  return l.slice();
+}
 function isUnlocked(key){ try{ const u = JSON.parse(localStorage.getItem('critterclash.unlocked') || 'null'); return !Array.isArray(u) || u.includes(key); }catch(e){ return true; } }
 // What each move does: shown only on a critter's own page, when its move is tapped.
 const MOVE_INFO = {
@@ -3764,7 +3792,13 @@ const MOVE_INFO = {
 };
 const KIND_NAME = {dash:'Dash', claw:'Dash', bolt:'Projectile', gust:'Projectile', orb:'Projectile', snore:'Projectile', hypno:'Projectile', swing:'Melee', bite:'Melee', lick:'Melee',
   barrage:'Melee flurry', beam:'Beam', stream:'Stream', spikes:'Trap', quake:'Area', rest:'Support'};
-let monKey = null, monFrame = 0, monTimer = 0, monCheer = 0;
+let monKey = null, monFrame = 0, monTimer = 0, monCheer = 0, monEquip = null;
+function equipInto(slot){
+  const l = loadoutOf(monKey); if(!monEquip || l.includes(monEquip)) return;
+  const old = l[slot]; l[slot] = monEquip; loadouts[monKey] = l; saveLoadouts(); monEquip = null;
+  [523,784].forEach((f,i) => tone(f, f, .08, 'square', .035, i*.07));
+  openMonster(monKey); $('#monInfo').innerHTML = `<p class="mi-t">EQUIPPED!</p><p>${MOVES[l[slot]].name} replaced ${MOVES[old].name}.</p>`;
+}
 function buildCollection(){
   const box = $('#colCards'); box.innerHTML = '';
   const keys = Object.keys(SPECIES);
@@ -3787,8 +3821,14 @@ function openMonster(key){
   Object.assign($('#monSpdBar').style, {width: Math.round(sp.speed/MAX_SPD*100) + '%', background:'#4fa3f7'});
   $('#monBlurb').textContent = sp.blurb;
   const mv = $('#monMoves'); mv.innerHTML = '';
-  sp.moves.forEach(k => { const m = MOVES[k], b = document.createElement('button'); b.type = 'button'; b.className = 'mrow'; b.style.setProperty('--tc', TYPES[m.type].c);
-    b.innerHTML = `<span>${m.name}</span>${chipHtml(m.type)}`; b.setAttribute('aria-expanded', 'false'); b.addEventListener('click', () => showMonInfo(b, 'move', k)); mv.appendChild(b); });
+  loadoutOf(key).forEach((k, slot) => { const m = MOVES[k], b = document.createElement('button'); b.type = 'button'; b.className = 'mrow'; b.style.setProperty('--tc', TYPES[m.type].c); b.dataset.slot = slot;
+    b.innerHTML = `<span>${m.name}</span>${chipHtml(m.type)}`; b.setAttribute('aria-expanded', 'false'); b.addEventListener('click', () => { if(monEquip) equipInto(slot); else showMonInfo(b, 'move', k); }); mv.appendChild(b); });
+  const ln = $('#monLearn'); ln.innerHTML = '';
+  learnsetOf(key).forEach(e => { const b = document.createElement('button'); b.type = 'button'; const known = e.move && MOVES[e.move] && li.lv >= e.lv;
+    if(known){ const m = MOVES[e.move]; b.className = 'mrow'; b.style.setProperty('--tc', TYPES[m.type].c); b.innerHTML = `<span>${m.name}</span>${chipHtml(m.type)}`; b.addEventListener('click', () => showMonInfo(b, 'learn', e.move)); }
+    else { b.className = 'mrow locked'; b.innerHTML = `<span>${e.move && MOVES[e.move] ? MOVES[e.move].name : '???'}</span><span class="lk"><i aria-hidden="true"></i>LV ${e.lv}</span>`; b.setAttribute('aria-label', `Locked move, learns at level ${e.lv}`); b.addEventListener('click', () => showMonInfo(b, 'locked', e)); }
+    b.setAttribute('aria-expanded', 'false'); ln.appendChild(b); });
+  monEquip = null;
   const pa = $('#monPassive'); pa.innerHTML = '';
   if(sp.passive){ const b = document.createElement('button'); b.type = 'button'; b.className = 'mrow pas'; b.innerHTML = `<span>${sp.passive.name}</span>`;
     b.setAttribute('aria-expanded', 'false'); b.addEventListener('click', () => showMonInfo(b, 'passive')); pa.appendChild(b); }
@@ -3798,7 +3838,13 @@ function openMonster(key){
 }
 function showMonInfo(btn, what, k){
   const sp = SPECIES[monKey], box = $('#monInfo');
+  monEquip = null; document.querySelectorAll('#monMoves .mrow').forEach(b => b.classList.remove('pick'));
   document.querySelectorAll('#monster .mrow').forEach(b => b.setAttribute('aria-expanded', String(b === btn)));
+  if(what === 'locked'){
+    const lv = levelOf(monKey), left = k.lv - lv;
+    box.innerHTML = `<p class="mi-t">${k.move && MOVES[k.move] ? MOVES[k.move].name : '??? NEW MOVE'}</p><p class="mi-s">LOCKED \u00b7 LEARNS AT LEVEL ${k.lv}</p><p>A new move for ${sp.name}. ${left > 0 ? `Keep battling with it: ${left} more level${left > 1 ? 's' : ''} to go.` : 'Coming soon!'}</p>`;
+    return;
+  }
   if(what === 'passive'){
     const d = sp.passive.desc; box.innerHTML = `<p class="mi-t">${sp.passive.name}</p><p class="mi-s">PASSIVE · ALWAYS ON</p><p>${d[0].toUpperCase() + d.slice(1)}.</p>`;
   } else {
@@ -3807,6 +3853,9 @@ function showMonInfo(btn, what, k){
     let extra = ''; if(m.alt && MOVES[m.alt]) extra = `<p style="margin-top:6px"><b>${MOVES[m.alt].name}:</b> ${MOVE_INFO[m.alt] || ''}</p>`;
     const nb = t => t.replace(/ /g, '\u00a0');   // keep each fact on one line
     box.innerHTML = `<p class="mi-t">${m.name}</p><p class="mi-s">${[m.type, (KIND_NAME[m.kind]||'Special').toUpperCase(), pow, `COOLDOWN ${cd} S`].map(nb).join(' · ')}</p><p>${MOVE_INFO[k] || ''}</p>${extra}`;
+    if(what === 'learn' && !loadoutOf(monKey).includes(k)){ const eb = document.createElement('button'); eb.type = 'button'; eb.className = 'btn small mi-btn'; eb.textContent = 'EQUIP';
+      eb.addEventListener('click', () => { monEquip = k; document.querySelectorAll('#monMoves .mrow').forEach(b => b.classList.add('pick')); box.querySelector('.mi-btn').remove(); box.insertAdjacentHTML('beforeend', '<p class="mi-s" style="margin-top:8px">TAP THE EQUIPPED MOVE TO REPLACE</p>'); $('#monMoves').scrollIntoView({block:'nearest'}); });
+      box.appendChild(eb); }
   }
   try{ box.scrollIntoView({block:'nearest', behavior: REDUCED ? 'auto' : 'smooth'}); }catch(e){}
 }
@@ -3945,7 +3994,7 @@ function syncCards(){
     : todo==='hard' ? `Beat ${foe.name} on HARD with ${me.name} to fill the last circle.`
     : `Beat ${foe.name} on ${DIFFS[todo].label} with ${me.name} to unlock ${DIFFS[DIFF_KEYS[DIFF_KEYS.indexOf(todo)+1]].label}.`;
   const list = me.moves.map(k => { if(!MOVES[k].power) return `${MOVES[k].name} (${moveNote(MOVES[k])})`; const r = multOf(MOVES[k], me, foe); return `${MOVES[k].name} ×${+r.mult.toFixed(2)}${r.stab ? ' (STAB)' : ''}`; }).join(', ');
-  $('#vsLine').textContent = `${me.name} (${me.types.join('/')}, ${ROLES[me.role].label}): ${me.moves.map(k => MOVES[k].name).join(', ')}.${passiveLine(me)} ${me.blurb}`;
+  $('#vsLine').textContent = `${me.name} (${me.types.join('/')}, ${ROLES[me.role].label}): ${loadoutOf(pick).map(k => MOVES[k].name).join(', ')}.${passiveLine(me)} ${me.blurb}`;
   $('#recSel').textContent = $('#recFoe').textContent = recText();
   $('#foeInfo').textContent = `${foe.name} uses ${foe.moves.map(k => MOVES[k].name).join(', ')}.${passiveLine(foe)} Your ${me.name}'s damage: ${list}.`;
   const teamTxt = (arr, who) => arr.length ? arr.map(k => SPECIES[k].name).join(' > ') + (arr.length < 3 ? ` (pick ${3-arr.length} more)` : '') : `Pick 3 ${who}.`;
@@ -4782,7 +4831,7 @@ function spSteps(){
     {screen:'selectMode', target:()=>$('#mode1Btn'), place:'bottom', text:'<b>1V1</b>: one critter each. A classic duel.'},
     {screen:'selectMode', target:()=>$('#mode3Btn'), place:'top', text:'<b>3V3</b>: a team battle. Pick three and switch between them.'},
     {screen:'selectMode', free:true, wait:'mode-1v1', place:'top', enter:()=>{ $('#mode3Btn').disabled = true; }, text:`<b>Your turn:</b> ${tapW()} <b>1V1</b> to learn the basics.`},
-    {screen:'select', target:()=>$('#cards'), place:'bottom', enter:()=>{ $('#mode3Btn').disabled = false; }, text:'<b>Choose your critter.</b> Cards show types, class, HP and speed. Every critter also has a <b>passive</b>, an always-on bonus. In single player, critters earn <b>XP</b> and <b>level up</b>: each level adds HP and damage. Harder foes come at higher levels. See it all in <b>MY MONSTERS</b>.'},
+    {screen:'select', target:()=>$('#cards'), place:'bottom', enter:()=>{ $('#mode3Btn').disabled = false; }, text:'<b>Choose your critter.</b> Cards show types, class, HP and speed. Every critter also has a <b>passive</b>, an always-on bonus. In single player, critters earn <b>XP</b> and <b>level up</b>: each level adds HP and damage, and at certain levels they learn <b>new moves</b> you can swap in. Harder foes come at higher levels. See it all in <b>MY MONSTERS</b>.'},
     {screen:'select', target:()=>$('#cards'), place:'bottom', text:`<b>${R.agile.label}</b>: fast but fragile. <b>${R.balanced.label}</b>: in between. <b>${R.bulky.label}</b>: slow, tough, hits hard.`},
     {screen:'select', target:()=>$('#vsLine'), place:'top', text:'This line shows the picked critter\'s moves. <b>RANDOM</b> picks one for you.'},
     {screen:'select', free:true, wait:'meNext', place:'top', text:`<b>Your turn:</b> pick a critter, then ${tapW()} <b>NEXT</b>.`},

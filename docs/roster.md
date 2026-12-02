@@ -70,6 +70,7 @@ After the balance pass and Patlax's HANGRY, every critter wins 41–59% of its b
 - XP to go from level L to L+1: 40 + 15 × L (level 1 after one win; about 3,650 XP in total to reach 20).
 - Foes: Easy = level 5 (the simple AI and its gentle damage handicap), Medium = level 12 (smart AI), Hard = level 20 (smart AI, more dodging, leads its aim). Hard's old ×1.15 damage bonus was removed since the level covers it.
 - Equal-skill simulation: 5 levels apart swings a fight by roughly 25–30 points; same level = about 50/50.
+- Learnable moves: each critter will learn 3 extra moves at levels 3, 8 and 14 (placeholders "???" for now). In MY MONSTERS you equip any 3 of its known moves; single-player battles use that loadout, online uses the default moves.
 - Shown on: the battle HUD (LV tag), the results (XP bars, LEVEL UP!), your cards (LV badge), the difficulty buttons (FOE LV) and each critter's MY MONSTERS page.
 
 ## Classes
