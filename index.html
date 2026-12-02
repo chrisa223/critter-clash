@@ -331,8 +331,9 @@ button{border:0;border-radius:0}
 .mon-side .bar i{display:block;height:100%}
 .mon-h{margin:4px 0 -6px;color:var(--muted)}
 .mon-list{display:flex;flex-direction:column;gap:8px;width:100%;max-width:420px}
-.mrow{--tc:#888;display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;background:var(--cream);color:var(--ink);text-align:left;cursor:pointer;
-  font-family:var(--label);font-size:18px;letter-spacing:.04em;box-shadow:inset 6px 0 0 var(--tc),var(--pb),var(--lip);touch-action:manipulation}
+.mrow{--tc:#888;position:relative;display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;background:var(--cream);color:var(--ink);text-align:left;cursor:pointer;
+  font-family:var(--label);font-size:18px;letter-spacing:.04em;box-shadow:inset 6px 0 0 var(--tc),var(--pb),var(--lip);touch-action:manipulation;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .mrow .chip{margin-left:auto}
 .mrow[aria-expanded="true"]{background:#fff4c2;translate:0 -2px}
 .mrow.pas{--tc:#ff9b3d}
@@ -368,6 +369,27 @@ button{border:0;border-radius:0}
 @keyframes pickPulse{50%{translate:0 -2px}}
 @media (prefers-reduced-motion:reduce){.mrow.pick{animation:none}}
 .mon-info .mi-btn{margin-top:10px}
+.mon-tip{margin:-6px 0 -4px;font-size:14px}
+/* the move pool: moves already equipped are greyed out; hold one to pick it up (the border fills), then drag it onto a slot */
+.mrow.used{background:#7d7690;color:#3a3348;box-shadow:inset 6px 0 0 #5b5466,var(--pb),var(--lip)}
+.mrow.used .chip{filter:grayscale(1);opacity:.55}
+.mrow.used .eq{margin-left:auto;font-size:13px;letter-spacing:.06em;color:#2b2538}
+.mrow.used .eq + .chip{margin-left:0}
+.mrow.used[aria-expanded="true"]{background:#8a83a0}
+.mrow.holding::after{content:"";position:absolute;inset:-6px;padding:4px;pointer-events:none;
+  background:conic-gradient(var(--volt) calc(var(--hp,0) * 360deg),rgba(255,255,255,.12) 0);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.mrow.dragging{opacity:.35;outline:3px dashed var(--muted);outline-offset:-3px}
+.drag-ghost{position:fixed;z-index:200;pointer-events:none;margin:0;rotate:-3deg;opacity:.85;
+  box-shadow:inset 6px 0 0 var(--tc),0 0 0 3px var(--ink),0 0 0 6px var(--volt),6px 8px 0 rgba(0,0,0,.45)}
+#monMoves.drop-ok .mrow{box-shadow:inset 6px 0 0 var(--tc),0 0 0 3px var(--ink),0 0 0 5px #8a7fb0}
+#monMoves.drop-ok .mrow.drop-over{background:#fff4c2;translate:0 -2px;box-shadow:inset 6px 0 0 var(--tc),0 0 0 3px var(--ink),0 0 0 6px var(--volt)}
+.mrow.just{animation:justEq .45s steps(3) 1}
+@keyframes justEq{0%{background:var(--volt);scale:1.04}100%{scale:1}}
+@media (prefers-reduced-motion:reduce){.mrow.just{animation:none}.drag-ghost{rotate:none}}
+html.reduced .mrow.just{animation:none}
+html.reduced .drag-ghost{rotate:none}
 /* evolution: the chain on a critter's page and the evolving screen */
 .evo-chain{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;max-width:420px;flex-wrap:wrap}
 .evo-node{display:flex;flex-direction:column;align-items:center;gap:4px;width:84px;padding:6px 4px;background:var(--cream);color:var(--ink);cursor:pointer;
@@ -453,14 +475,15 @@ button{border:0;border-radius:0}
     <p class="hint" id="monBlurb"></p>
     <p class="label mon-h">EQUIPPED MOVES</p>
     <div class="mon-list" id="monMoves" role="group" aria-label="Equipped moves"></div>
-    <p class="label mon-h">LEARNABLE MOVES</p>
-    <div class="mon-list" id="monLearn" role="group" aria-label="Learnable moves"></div>
+    <p class="label mon-h">MOVE POOL</p>
+    <p class="hint mon-tip" id="monTip"></p>
+    <div class="mon-list" id="monLearn" role="group" aria-label="Move pool"></div>
     <p class="label mon-h">PASSIVE</p>
     <div class="mon-list" id="monPassive" role="group" aria-label="Passive"></div>
     <p class="label mon-h">EVOLUTION</p>
     <div class="evo-chain" id="monEvo" role="group" aria-label="Evolution"></div>
     <button class="btn" id="monEvoBtn" type="button" hidden>EVOLVE!</button>
-    <div class="mon-info" id="monInfo" aria-live="polite"></div>
+    <div class="mon-info" id="monInfo" aria-live="polite" hidden></div>
     <button class="btn alt" id="monBackBtn" type="button">BACK</button>
   </section>
 
@@ -4375,12 +4398,19 @@ const LEARNSET = {};   // e.g. LEARNSET.voltix = [{lv:3, move:'thunderWave'}, ..
 const LINE_LEARN = {
   voltix: [{lv:2, move:'quickAttack'}, {lv:4, move:'ironTail'}, {lv:7, move:'electroBall'}, {lv:9, move:'zingZap'}, {lv:11, move:'thunder'}],
 };
-function learnsetOf(key){
-  const e = evoLineOf(key), ll = e && LINE_LEARN[e.L.id];
-  if(!ll) return LEARN_LEVELS.map((lv, i) => Object.assign({lv, move:null}, (LEARNSET[key]||[])[i] || {}));
-  const own = SPECIES[key].moves, first = SPECIES[e.L.stages.find(k => k && SPECIES[k])].moves;
-  return [...first.map(move => ({lv:0, move})), ...ll].filter(x => !own.includes(x.move)).sort((a, b) => a.lv - b.lv);
+// Every move a critter can have, in the same order for every form of its line: its line's earlier forms' moves
+// (known from LV 0), then the line's learnset, then its own starting moves. Placeholders ("???") have move null.
+function poolOf(key){
+  const e = evoLineOf(key), ll = e && LINE_LEARN[e.L.id], out = [], seen = new Set();
+  const add = x => { if(x.move){ if(seen.has(x.move)) return; seen.add(x.move); } out.push(x); };
+  const forms = e ? e.L.stages.slice(0, e.i + 1).filter(k => k && SPECIES[k]) : [key];
+  const fromMoves = k => SPECIES[k].moves.forEach(move => add({lv:0, move}));
+  if(ll){ fromMoves(forms[0]); ll.slice().sort((a, b) => a.lv - b.lv).forEach(x => add(Object.assign({}, x))); fromMoves(key); }
+  else { forms.forEach(fromMoves); LEARN_LEVELS.forEach((lv, i) => add(Object.assign({lv, move:null}, (LEARNSET[key]||[])[i] || {}))); }
+  return out;
 }
+// the moves it doesn't start with
+function learnsetOf(key){ const own = SPECIES[key].moves; return poolOf(key).filter(x => !own.includes(x.move)); }
 let loadouts = {};
 try{ const l = JSON.parse(localStorage.getItem('critterclash.loadout') || '{}'); if(l && typeof l === 'object') loadouts = l; }catch(e){}
 function saveLoadouts(){ try{ localStorage.setItem('critterclash.loadout', JSON.stringify(loadouts)); }catch(e){} }
@@ -4426,9 +4456,10 @@ function nextEvo(key){ const e = evoLineOf(key); if(!e || e.i >= e.L.stages.leng
 function canEvolve(key){ const n = nextEvo(key); return !!(n && n.to && SPECIES[n.to] && levelOf(key) >= n.lv); }
 function evolveNow(key){
   const n = nextEvo(key); if(!canEvolve(key)) return null;
+  const keep = loadoutOf(key);   // evolving keeps the equipped moves
   xpData[n.to] = Math.max(xpData[n.to] || 0, xpData[key] || 0); xpData[key] = 0; saveXp();   // the new form keeps the level
   forms[lineIdOf(key)] = n.to; saveForms();
-  delete loadouts[n.to]; saveLoadouts();
+  loadouts[n.to] = keep; saveLoadouts();
   return n.to;
 }
 function isUnlocked(key){ try{ const u = JSON.parse(localStorage.getItem('critterclash.unlocked') || 'null'); return !Array.isArray(u) || u.includes(key) || u.includes(lineIdOf(key)); }catch(e){ return true; } }   // unlocking a line covers all its forms
@@ -4467,11 +4498,16 @@ const MOVE_INFO = {
 const KIND_NAME = {whip:'Status', thunder:'Sky strike', eball:'Projectile', dash:'Dash', claw:'Dash', bolt:'Projectile', gust:'Projectile', orb:'Projectile', snore:'Projectile', hypno:'Projectile', swing:'Melee', bite:'Melee', lick:'Melee',
   barrage:'Melee flurry', beam:'Beam', stream:'Stream', spikes:'Trap', quake:'Area', rest:'Support'};
 let monKey = null, monFrame = 0, monTimer = 0, monCheer = 0, monEquip = null;
-function equipInto(slot){
-  const l = loadoutOf(monKey); if(!monEquip || l.includes(monEquip)) return;
-  const old = l[slot]; l[slot] = monEquip; loadouts[monKey] = l; saveLoadouts(); monEquip = null;
+// put a move into an equipped slot; only the move lists are redrawn, so the page doesn't scroll
+function equipInto(slot, move){
+  move = move || monEquip; const l = loadoutOf(monKey); monEquip = null;
+  if(!move || l.includes(move) || !knownMoves(monKey).includes(move)) return;
+  const old = l[slot]; l[slot] = move; loadouts[monKey] = l; saveLoadouts();
   [523,784].forEach((f,i) => tone(f, f, .08, 'square', .035, i*.07));
-  openMonster(monKey); $('#monInfo').innerHTML = `<p class="mi-t">EQUIPPED!</p><p>${MOVES[l[slot]].name} replaced ${MOVES[old].name}.</p>`;
+  closeMonInfo(); renderMoveLists(monKey);
+  const row = $(`#monMoves .mrow[data-slot="${slot}"]`); if(row){ row.classList.add('just'); setTimeout(() => row.classList.remove('just'), 500); }
+  srSay(`Equipped ${MOVES[move].name} in place of ${MOVES[old].name}.`);
+  return row;
 }
 function buildCollection(){
   const box = $('#colCards'); box.innerHTML = '';
@@ -4481,7 +4517,7 @@ function buildCollection(){
 }
 function chipHtml(t){ return `<span class="chip" style="--tc:${TYPES[t].c};--tx:${TYPES[t].t}">${t}</span>`; }
 function openMonster(key){
-  monKey = key; const sp = SPECIES[key], open = isUnlocked(key), ro = ROLES[sp.role];
+  closeMonInfo(); monKey = key; const sp = SPECIES[key], open = isUnlocked(key), ro = ROLES[sp.role];
   $('#monName').textContent = sp.name;
   $('#monArt').style.setProperty('--suit', TYPES[sp.types[0]].c); $('#monArt').classList.toggle('locked', !open); $('#monLock').hidden = open;
   $('#monTypes').innerHTML = sp.types.map(chipHtml).join('');
@@ -4494,22 +4530,135 @@ function openMonster(key){
   Object.assign($('#monHpBar').style, {width: Math.min(100, Math.round(hpNow/200*100)) + '%', background:'#58d26b'});
   Object.assign($('#monSpdBar').style, {width: Math.round(sp.speed/MAX_SPD*100) + '%', background:'#4fa3f7'});
   $('#monBlurb').textContent = sp.blurb;
-  const mv = $('#monMoves'); mv.innerHTML = '';
-  loadoutOf(key).forEach((k, slot) => { const m = MOVES[k], b = document.createElement('button'); b.type = 'button'; b.className = 'mrow'; b.style.setProperty('--tc', TYPES[m.type].c); b.dataset.slot = slot;
-    b.innerHTML = `<span>${m.name}</span>${chipHtml(m.type)}`; b.setAttribute('aria-expanded', 'false'); b.addEventListener('click', () => { if(monEquip) equipInto(slot); else showMonInfo(b, 'move', k); }); mv.appendChild(b); });
-  const ln = $('#monLearn'); ln.innerHTML = '';
-  learnsetOf(key).forEach(e => { const b = document.createElement('button'); b.type = 'button'; const known = e.move && MOVES[e.move] && li.lv >= e.lv;
-    if(known){ const m = MOVES[e.move]; b.className = 'mrow'; b.style.setProperty('--tc', TYPES[m.type].c); b.innerHTML = `<span>${m.name}</span>${chipHtml(m.type)}`; b.addEventListener('click', () => showMonInfo(b, 'learn', e.move)); }
-    else { b.className = 'mrow locked'; b.innerHTML = `<span>${e.move && MOVES[e.move] ? MOVES[e.move].name : '???'}</span><span class="lk"><i aria-hidden="true"></i>LV ${e.lv}</span>`; b.setAttribute('aria-label', `Locked move, learns at level ${e.lv}`); b.addEventListener('click', () => showMonInfo(b, 'locked', e)); }
-    b.setAttribute('aria-expanded', 'false'); ln.appendChild(b); });
+  renderMoveLists(key);
   monEquip = null;
   const pa = $('#monPassive'); pa.innerHTML = '';
   if(sp.passive){ const b = document.createElement('button'); b.type = 'button'; b.className = 'mrow pas'; b.innerHTML = `<span>${sp.passive.name}</span>`;
     b.setAttribute('aria-expanded', 'false'); b.addEventListener('click', () => showMonInfo(b, 'passive')); pa.appendChild(b); }
   renderEvoChain(key);
-  $('#monInfo').innerHTML = '<p>Tap a move or the passive to see what it does.</p>';
+  closeMonInfo();
+  $('#monTip').textContent = `${TOUCH ? 'Tap' : 'Click'} a move to see what it does. Hold a move in the pool, then drag it onto an equipped move to swap it in.`;
   show('monster'); screens.monster.scrollTop = 0;
   monFrame = 0; monCheer = 0; drawMon(); monAnimStart();
+}
+function moveRow(k){
+  const m = MOVES[k], b = document.createElement('button'); b.type = 'button'; b.className = 'mrow'; b.style.setProperty('--tc', TYPES[m.type].c);
+  b.innerHTML = `<span>${m.name}</span>${chipHtml(m.type)}`; b.setAttribute('aria-expanded', 'false'); return b;
+}
+function renderMoveLists(key){
+  dragEnd(false); if($('#monInfo').closest('.mon-list')) closeMonInfo();   // the info box may sit inside a list that's about to be redrawn
+  const lv = levelOf(key), eq = loadoutOf(key), known = knownMoves(key);
+  const mv = $('#monMoves'); mv.innerHTML = '';
+  eq.forEach((k, slot) => { const b = moveRow(k); b.dataset.slot = slot;
+    b.addEventListener('click', ev => { if(clickBlocked()) return; if(monEquip) equipInto(slot); else showMonInfo(b, 'move', k); }); mv.appendChild(b); });
+  const ln = $('#monLearn'); ln.innerHTML = '';
+  poolOf(key).forEach(e => {
+    let b;
+    if(e.move && MOVES[e.move] && known.includes(e.move)){
+      b = moveRow(e.move); b.dataset.move = e.move;
+      if(eq.includes(e.move)){ b.classList.add('used'); b.querySelector('.chip').insertAdjacentHTML('beforebegin', '<span class="eq">EQUIPPED</span>'); b.setAttribute('aria-label', `${MOVES[e.move].name}, equipped`); }
+      else holdToDrag(b, e.move);
+      b.addEventListener('click', ev => { if(clickBlocked()) return; showMonInfo(b, eq.includes(e.move) ? 'move' : 'learn', e.move, ev.detail === 0); });
+    } else {
+      b = document.createElement('button'); b.type = 'button'; b.className = 'mrow locked';
+      b.innerHTML = `<span>${e.move && MOVES[e.move] ? MOVES[e.move].name : '???'}</span><span class="lk"><i aria-hidden="true"></i>LV ${e.lv}</span>`;
+      b.setAttribute('aria-label', `Locked move, learns at level ${e.lv}`); b.setAttribute('aria-expanded', 'false');
+      b.addEventListener('click', () => { if(clickBlocked()) return; showMonInfo(b, 'locked', e); });
+    }
+    ln.appendChild(b);
+  });
+}
+/* Hold-and-drag: hold a pool move for a moment (its border fills up), then drag it onto an equipped move.
+   Moving the finger before the border is full scrolls the page as usual. */
+const HOLD_MS = 450;
+let mdrag = null, noClickUntil = 0;
+const clickBlocked = () => performance.now() < noClickUntil;
+function holdToDrag(b, move){
+  b.addEventListener('contextmenu', ev => ev.preventDefault());
+  b.addEventListener('pointerdown', ev => {
+    if(mdrag || (ev.pointerType === 'mouse' && ev.button !== 0)) return;
+    mdrag = {b, move, id:ev.pointerId, x0:ev.clientX, y0:ev.clientY, x:ev.clientX, y:ev.clientY, t0:performance.now(), on:false};
+    b.classList.add('holding'); b.style.setProperty('--hp', 0);
+    const tick = now => {
+      const d = mdrag; if(!d || d.b !== b || d.on) return;
+      const t = Math.min(1, (now - d.t0) / HOLD_MS); b.style.setProperty('--hp', REDUCED ? (t < 1 ? 0 : 1) : t.toFixed(3));
+      if(t >= 1) dragStart(); else d.raf = requestAnimationFrame(tick);
+    };
+    mdrag.raf = requestAnimationFrame(tick);
+  });
+}
+function dragStart(){
+  const d = mdrag; d.on = true; noClickUntil = Infinity;
+  try{ d.b.setPointerCapture(d.id); }catch(e){}
+  const r = d.b.getBoundingClientRect(), z = parseFloat(getComputedStyle($('#monLearn')).zoom) || 1;
+  const g = d.b.cloneNode(true); g.classList.remove('holding'); g.classList.add('drag-ghost'); g.removeAttribute('aria-expanded'); g.setAttribute('aria-hidden', 'true');
+  g.style.zoom = z; g.style.width = (r.width / z) + 'px'; d.z = z; d.dx = d.x - r.left; d.dy = d.y - r.top; d.g = g;
+  document.body.appendChild(g); dragPlace();
+  d.b.classList.remove('holding'); d.b.classList.add('dragging'); $('#monMoves').classList.add('drop-ok');
+  if(navigator.vibrate) try{ navigator.vibrate(18); }catch(e){}
+  tone(440, 660, .07, 'square', .03);
+  const scroll = () => {   // near the top or bottom edge, the page scrolls so every slot can be reached
+    if(mdrag !== d) return;
+    if(!d.moved && Math.hypot(d.x - d.x0, d.y - d.y0) > 24) d.moved = true;   // only once it's being carried somewhere
+    const sc = screens.monster, sr = sc.getBoundingClientRect(), edge = 70;
+    const v = d.y < sr.top + edge ? -(sr.top + edge - d.y) : d.y > sr.bottom - edge ? (d.y - (sr.bottom - edge)) : 0;
+    if(v && d.moved){ sc.scrollTop += Math.max(-14, Math.min(14, v * .25)); dragOver(); }
+    d.raf = requestAnimationFrame(scroll);
+  };
+  d.raf = requestAnimationFrame(scroll);
+}
+function dragPlace(){ const d = mdrag; d.g.style.left = ((d.x - d.dx) / d.z) + 'px'; d.g.style.top = ((d.y - d.dy) / d.z) + 'px'; }
+function dragSlot(d){   // the equipped move under the finger (a little forgiving around each one)
+  let best = null, bd = 1e9;
+  document.querySelectorAll('#monMoves .mrow').forEach(s => { const r = s.getBoundingClientRect();
+    if(d.x < r.left - 24 || d.x > r.right + 24) return;
+    const dist = d.y < r.top ? r.top - d.y : d.y > r.bottom ? d.y - r.bottom : 0;
+    if(dist <= 6 && dist < bd){ bd = dist; best = s; } });
+  return best;
+}
+function dragOver(){ const s = dragSlot(mdrag); document.querySelectorAll('#monMoves .mrow').forEach(x => x.classList.toggle('drop-over', x === s)); }
+function dragEnd(drop){
+  const d = mdrag; if(!d) return; mdrag = null; cancelAnimationFrame(d.raf);
+  d.b.classList.remove('holding', 'dragging'); d.b.style.removeProperty('--hp');
+  if(!d.on) return;
+  noClickUntil = performance.now() + 350;   // the release isn't also a tap
+  const slot = drop ? dragSlot(d) : null;
+  if(d.g) d.g.remove();
+  $('#monMoves').classList.remove('drop-ok'); document.querySelectorAll('#monMoves .mrow').forEach(x => x.classList.remove('drop-over'));
+  if(slot) equipInto(+slot.dataset.slot, d.move);
+}
+window.addEventListener('pointermove', ev => {
+  const d = mdrag; if(!d || ev.pointerId !== d.id) return;
+  d.x = ev.clientX; d.y = ev.clientY;
+  if(!d.on){ if(Math.hypot(d.x - d.x0, d.y - d.y0) > 8) dragEnd(false); return; }   // moved before the hold finished: it's a scroll
+  ev.preventDefault(); dragPlace(); dragOver();
+}, {passive:false});
+window.addEventListener('pointerup', ev => { if(mdrag && ev.pointerId === mdrag.id) dragEnd(true); });
+window.addEventListener('pointercancel', ev => { if(mdrag && ev.pointerId === mdrag.id) dragEnd(false); });
+window.addEventListener('touchmove', ev => { if(mdrag && mdrag.on && ev.cancelable) ev.preventDefault(); }, {passive:false});   // no page scroll while carrying a move
+window.addEventListener('blur', () => dragEnd(false));
+// the info box opens right under the thing that was tapped, and the tapped thing stays where it is on screen
+function closeMonInfo(){
+  const box = $('#monInfo'); box.hidden = true; box.innerHTML = '';
+  $('#monEvoBtn').after(box);
+  document.querySelectorAll('#monster .mrow, #monEvo .evo-node').forEach(b => b.setAttribute('aria-expanded', 'false'));
+}
+function openMonInfo(anchor, html){
+  const box = $('#monInfo'), sc = screens.monster, y0 = anchor.getBoundingClientRect().top;
+  document.querySelectorAll('#monster .mrow, #monEvo .evo-node').forEach(b => b.setAttribute('aria-expanded', String(b === anchor)));
+  (anchor.classList.contains('evo-node') ? $('#monEvo') : anchor).after(box);
+  box.innerHTML = html; box.hidden = false;
+  sc.scrollTop += anchor.getBoundingClientRect().top - y0;
+  const sr = sc.getBoundingClientRect(), br = box.getBoundingClientRect(), ar = anchor.getBoundingClientRect();
+  const need = Math.min(br.bottom + 12 - sr.bottom, ar.top - sr.top - 12);   // show the box, never push the tapped thing off the top
+  if(need > 0) try{ sc.scrollBy({top:need, behavior: REDUCED ? 'auto' : 'smooth'}); }catch(e){ sc.scrollTop += need; }
+  return box;
+}
+// tapping the open one again closes it
+function toggledShut(anchor){
+  if(anchor.getAttribute('aria-expanded') !== 'true' || monEquip) return false;
+  const sc = screens.monster, y0 = anchor.getBoundingClientRect().top;
+  closeMonInfo(); sc.scrollTop += anchor.getBoundingClientRect().top - y0; return true;
 }
 function renderEvoChain(key){
   const box = $('#monEvo'), e = evoLineOf(key), lv = levelOf(key); box.innerHTML = '';
@@ -4526,15 +4675,15 @@ function renderEvoChain(key){
   if(!btn.hidden) btn.textContent = `EVOLVE INTO ${SPECIES[nextEvo(key).to].name}!`;
 }
 function showEvoInfo(node, stages, at, i){
-  document.querySelectorAll('#monster .mrow, #monEvo .evo-node').forEach(b => b.setAttribute('aria-expanded', String(b === node)));
-  const k = stages[i], real = k && SPECIES[k], name = real ? SPECIES[k].name : '???', box = $('#monInfo');
+  if(toggledShut(node)) return;
+  const k = stages[i], real = k && SPECIES[k], name = real ? SPECIES[k].name : '???';
   const label = stages.length === 1 ? 'DOES NOT EVOLVE' : `STAGE ${i+1} OF ${stages.length}`;
   let txt;
   if(stages.length === 1) txt = `${name} doesn't evolve.`;
   else if(!real) txt = `${i < stages.indexOf(monKey) ? 'An earlier' : 'A later'} form in this line. ${i > 0 ? `It comes from evolving at <b>LV ${at[i-1]}</b>.` : ''} Coming soon!`;
   else if(i === stages.length - 1) txt = `${name} is the final form${i > 0 ? `, reached at <b>LV ${at[i-1]}</b>` : ''}.`;
   else { const lvNow = levelOf(k), need = at[i]; txt = `${name} evolves at <b>LV ${need}</b>.${stages[i+1] && SPECIES[stages[i+1]] ? '' : ' Its next form is coming soon.'}${k === monKey && lvNow < need ? ` ${need - lvNow} more level${need - lvNow > 1 ? 's' : ''} to go.` : ''}`; }
-  box.innerHTML = `<p class="mi-t">${name}</p><p class="mi-s">EVOLUTION \u00b7 ${label}</p><p>${txt}</p>`;
+  openMonInfo(node, `<p class="mi-t">${name}</p><p class="mi-s">EVOLUTION \u00b7 ${label}</p><p>${txt}</p>`);
 }
 // the evolving screen: flashes between the two forms faster and faster; STOP cancels it
 let evoRun = null;
@@ -4570,29 +4719,33 @@ $('#evoStop').addEventListener('click', () => { const r = evoRun; if(!r || r.don
 $('#evoDone').addEventListener('click', () => { const r = evoRun; evoRun = null; musicDuck(1); buildCollection(); openMonster(r ? r.to : monKey); });
 $('#monEvoBtn').addEventListener('click', () => { if(canEvolve(monKey)) startEvolution(monKey); });
 $('#resEvoBtn').addEventListener('click', () => { const k = $('#resEvoBtn').dataset.k; if(k && canEvolve(k)) startEvolution(k); });
-function showMonInfo(btn, what, k){
-  const sp = SPECIES[monKey], box = $('#monInfo');
-  monEquip = null; document.querySelectorAll('#monMoves .mrow').forEach(b => b.classList.remove('pick'));
-  document.querySelectorAll('#monster .mrow').forEach(b => b.setAttribute('aria-expanded', String(b === btn)));
+function showMonInfo(btn, what, k, keyboard){
+  const sp = SPECIES[monKey];
+  if(monEquip){ monEquip = null; document.querySelectorAll('#monMoves .mrow').forEach(b => b.classList.remove('pick')); }
+  if(toggledShut(btn)) return;
+  let html;
   if(what === 'locked'){
     const lv = levelOf(monKey), left = k.lv - lv;
-    box.innerHTML = `<p class="mi-t">${k.move && MOVES[k.move] ? MOVES[k.move].name : '??? NEW MOVE'}</p><p class="mi-s">LOCKED \u00b7 LEARNS AT LEVEL ${k.lv}</p><p>A new move for ${sp.name}. ${left > 0 ? `Keep battling with it: ${left} more level${left > 1 ? 's' : ''} to go.` : 'Coming soon!'}</p>`;
-    return;
-  }
-  if(what === 'passive'){
+    html = `<p class="mi-t">${k.move && MOVES[k.move] ? MOVES[k.move].name : '??? NEW MOVE'}</p><p class="mi-s">LOCKED · LEARNS AT LEVEL ${k.lv}</p><p>A new move for ${sp.name}. ${left > 0 ? `Keep battling with it: ${left} more level${left > 1 ? 's' : ''} to go.` : 'Coming soon!'}</p>`;
+  } else if(what === 'passive'){
     const d = sp.passive.desc, pw = sp.passive.power, grows = pw !== undefined && pw < 1;
-    box.innerHTML = `<p class="mi-t">${sp.passive.name}</p><p class="mi-s">PASSIVE · ALWAYS ON${pw !== undefined ? ` · ${Math.round(pw*100)}% POWER` : ''}</p><p>${d[0].toUpperCase() + d.slice(1)}.</p>${grows ? '<p style="margin-top:6px">It gets stronger each time it evolves.</p>' : ''}`;
+    html = `<p class="mi-t">${sp.passive.name}</p><p class="mi-s">PASSIVE · ALWAYS ON${pw !== undefined ? ` · ${Math.round(pw*100)}% POWER` : ''}</p><p>${d[0].toUpperCase() + d.slice(1)}.</p>${grows ? '<p style="margin-top:6px">It gets stronger each time it evolves.</p>' : ''}`;
   } else {
     const m = MOVES[k], cd = +(m.cd * ROLES[sp.role].cd).toFixed(1), hits = m.shots > 1 ? ` × ${m.shots}` : '';
     const pow = m.power ? `POWER ${+m.power.toFixed(1)}${hits}${['beam','stream','barrage'].includes(m.kind) ? ' PER HIT' : ''}` : 'NO DAMAGE';
     let extra = ''; if(m.alt && MOVES[m.alt]) extra = `<p style="margin-top:6px"><b>${MOVES[m.alt].name}:</b> ${MOVE_INFO[m.alt] || ''}</p>`;
-    const nb = t => t.replace(/ /g, '\u00a0');   // keep each fact on one line
-    box.innerHTML = `<p class="mi-t">${m.name}</p><p class="mi-s">${[m.type, (KIND_NAME[m.kind]||'Special').toUpperCase(), pow, `COOLDOWN ${cd} S`].map(nb).join(' · ')}</p><p>${MOVE_INFO[k] || ''}</p>${extra}`;
-    if(what === 'learn' && !loadoutOf(monKey).includes(k)){ const eb = document.createElement('button'); eb.type = 'button'; eb.className = 'btn small mi-btn'; eb.textContent = 'EQUIP';
-      eb.addEventListener('click', () => { monEquip = k; document.querySelectorAll('#monMoves .mrow').forEach(b => b.classList.add('pick')); box.querySelector('.mi-btn').remove(); box.insertAdjacentHTML('beforeend', '<p class="mi-s" style="margin-top:8px">TAP THE EQUIPPED MOVE TO REPLACE</p>'); $('#monMoves').scrollIntoView({block:'nearest'}); });
-      box.appendChild(eb); }
+    const nb = t => t.replace(/ /g, ' ');   // keep each fact on one line
+    html = `<p class="mi-t">${m.name}</p><p class="mi-s">${[m.type, (KIND_NAME[m.kind]||'Special').toUpperCase(), pow, `COOLDOWN ${cd} S`].map(nb).join(' · ')}</p><p>${MOVE_INFO[k] || ''}</p>${extra}`;
   }
-  try{ box.scrollIntoView({block:'nearest', behavior: REDUCED ? 'auto' : 'smooth'}); }catch(e){}
+  const box = openMonInfo(btn, html);
+  // with a keyboard there's no dragging: EQUIP, then pick the slot
+  if(keyboard && what === 'learn' && !loadoutOf(monKey).includes(k)){
+    const eb = document.createElement('button'); eb.type = 'button'; eb.className = 'btn small mi-btn'; eb.textContent = 'EQUIP';
+    eb.addEventListener('click', () => { monEquip = k; document.querySelectorAll('#monMoves .mrow').forEach(b => b.classList.add('pick')); eb.remove();
+      box.insertAdjacentHTML('beforeend', '<p class="mi-s" style="margin-top:8px">CHOOSE THE EQUIPPED MOVE TO REPLACE</p>');
+      const first = $('#monMoves .mrow'); if(first) try{ first.focus(); }catch(e){} });
+    box.appendChild(eb);
+  }
 }
 // the critter on its page: idle breathing; tap it to hear its cry and see it cheer
 function drawMon(){
@@ -5583,7 +5736,7 @@ function spSteps(){
     {screen:'selectMode', target:()=>$('#mode1Btn'), place:'bottom', text:'<b>1V1</b>: one critter each. A classic duel.'},
     {screen:'selectMode', target:()=>$('#mode3Btn'), place:'top', text:'<b>3V3</b>: a team battle. Pick three and switch between them.'},
     {screen:'selectMode', free:true, wait:'mode-1v1', place:'top', enter:()=>{ $('#mode3Btn').disabled = true; }, text:`<b>Your turn:</b> ${tapW()} <b>1V1</b> to learn the basics.`},
-    {screen:'select', target:()=>$('#cards'), place:'bottom', enter:()=>{ $('#mode3Btn').disabled = false; }, text:'<b>Choose your critter.</b> Cards show types, class, HP and speed. Every critter also has a <b>passive</b>, an always-on bonus. In single player, critters earn <b>XP</b> and <b>level up</b>: each level adds HP and damage, and at certain levels they learn <b>new moves</b> you can swap in, and some <b>evolve</b>, which makes their passive stronger. Harder foes come at higher levels. See it all in <b>MY MONSTERS</b>.'},
+    {screen:'select', target:()=>$('#cards'), place:'bottom', enter:()=>{ $('#mode3Btn').disabled = false; }, text:'<b>Choose your critter.</b> Cards show types, class, HP and speed. Every critter also has a <b>passive</b>, an always-on bonus. In single player, critters earn <b>XP</b> and <b>level up</b>: each level adds HP and damage, and at certain levels they learn <b>new moves</b> you can swap in, and some <b>evolve</b>, which keeps their moves and makes their passive stronger. Harder foes come at higher levels. See it all in <b>MY MONSTERS</b>.'},
     {screen:'select', target:()=>$('#cards'), place:'bottom', text:`<b>${R.agile.label}</b>: fast but fragile. <b>${R.balanced.label}</b>: in between. <b>${R.bulky.label}</b>: slow, tough, hits hard.`},
     {screen:'select', target:()=>$('#vsLine'), place:'top', text:'This line shows the picked critter\'s moves. <b>RANDOM</b> picks one for you.'},
     {screen:'select', free:true, wait:'meNext', place:'top', text:`<b>Your turn:</b> pick a critter, then ${tapW()} <b>NEXT</b>.`},
