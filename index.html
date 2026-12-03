@@ -411,6 +411,12 @@ html.reduced .drag-ghost{rotate:none}
 .evo-node.cur{box-shadow:0 0 0 3px var(--ink),0 0 0 6px var(--volt),var(--lip)}
 .evo-arrow{display:flex;flex-direction:column;align-items:center;font-family:var(--label);font-size:13px;color:var(--muted);line-height:1.1}
 .evo-arrow b{font-size:20px;color:var(--cream);font-weight:400}
+/* four stages (armor): one row, nodes share the width */
+.evo-chain.four{flex-wrap:nowrap;gap:3px}
+.evo-chain.four .evo-node{width:auto;flex:1 1 0;min-width:0;max-width:76px;padding:5px 2px}
+.evo-chain.four .evo-node img{width:40px;height:40px}
+.evo-chain.four .evo-arrow{font-size:11px}
+.evo-chain.four .evo-arrow b{font-size:16px}
 .evo-stage{width:200px;height:200px;display:flex;align-items:center;justify-content:center;box-shadow:var(--pb2);
   background:radial-gradient(circle,#3a3150 0 40%,#1e1830 70%)}
 .evo-stage canvas{width:176px;height:176px;image-rendering:pixelated}
@@ -492,7 +498,7 @@ html.reduced .drag-ghost{rotate:none}
     <div class="mon-list" id="monLearn" role="group" aria-label="Move pool"></div>
     <p class="label mon-h">PASSIVE</p>
     <div class="mon-list" id="monPassive" role="group" aria-label="Passive"></div>
-    <p class="label mon-h">EVOLUTION</p>
+    <p class="label mon-h" id="monEvoH">EVOLUTION</p>
     <div class="evo-chain" id="monEvo" role="group" aria-label="Evolution"></div>
     <button class="btn" id="monEvoBtn" type="button" hidden>EVOLVE!</button>
     <div class="mon-info" id="monInfo" aria-live="polite" hidden></div>
@@ -817,6 +823,8 @@ const SPECIES = {
     blurb:'A grinning shadow prankster. Lulls foes to sleep, then strikes.'},
   armaven:{name:'ARMAVEN', size:1.05, types:['STEEL','FLYING'], role:'balanced', pref:64, moves:['steelWing','airCutter','spikes'], hardMoves:['drillPeck','airCutter','steelWing'],
     passive:{key:'feather', name:'RAZOR FEATHERS', desc:'', drop:.6, max:3, life:6, slow:.7, slowT:1, markT:2, turn:3.5, dashTurn:7, homeFor:.8},
+    // ARMOR: it doesn't evolve, its armor grows instead (stage 1 to 4, at LV 5, 10 and 20): HP / speed change, size, passive power
+    armor:{at:[5,10,20], hp:[-26,-20,-3,0], speed:[-5,-4,0,0], size:[.86,.92,.98,1.05], power:[.5,.6,.9,1]},
     blurb:'An armored raven. Sheds razor feathers that fence foes in, then swoops on them.'},
   kragling:{name:'KRAGLING', size:0.7, types:['ROCK','DARK'], role:'bulky', tune:{hp:-30, speed:0}, pref:50, moves:['bite','rockThrow','screech'],
     blurb:'A stubby rock larva. It eats gravel and headbutts boulders for fun.'},
@@ -858,6 +866,7 @@ function scalePassive(pa, s){
   else if(pa.key==='aftershock'){ q.block = up(pa.block); q.speed = up(pa.speed); q.pow = up(pa.pow); }
   else if(pa.key==='relentless'){ q.per = pa.per*s; }
   else if(pa.key==='hangry'){ q.base = up(pa.base); q.bonus = pa.bonus*s; }
+  else if(pa.key==='feather'){ q.slow = up(pa.slow); q.markT = +(pa.markT*s).toFixed(2); q.max = Math.max(1, Math.round(pa.max*s)); }
   else if(pa.key==='wrath'){ q.cdRate = up(pa.cdRate); q.roar = {dur:pa.roar.dur*s, spd:up(pa.roar.spd), pow:up(pa.roar.pow)}; }
   q.desc = passiveDesc(q) || pa.desc;
   return q;
@@ -1620,9 +1629,12 @@ function armavenDraw(g, view, o){
   const front = view==='front', hd = o.hd||0, ft = o.feet||[0,0], wing = o.wing||'fold', wdy = o.wdy||0;
   const L = (x,y,c=K) => { g.set(x,y,c); g.set(MP(x),y,c); };
   const after = g.after = [];
+  const stg = o.stage ?? 3;   // armor stage 0-3 (3 = full armor): the tail fan and crest grow, the chest plates come in
   // tail fan (behind)
-  g.poly([[13,24],[19,24],[22,30],[16,29],[10,30]], ASS, AW);
-  if(!front){ g.line(16,25,16,29,AWE); g.line(14,25,12,29,AWE); g.line(18,25,20,29,AWE); }
+  if(stg >= 2) g.poly([[13,24],[19,24],[22,30],[16,29],[10,30]], ASS, AW);
+  else if(stg === 1) g.poly([[13.5,24],[18.5,24],[20,28],[16,27.5],[12,28]], ASS, AW);
+  else g.poly([[14,24],[18,24],[18.5,26.5],[16,26],[13.5,26.5]], ASS, AW);
+  if(!front && stg >= 2){ g.line(16,25,16,29,AWE); g.line(14,25,12,29,AWE); g.line(18,25,20,29,AWE); }
   // legs and gold talons
   for(const [x,f] of [[13,ft[0]],[18,ft[1]]]){ g.rect(x,25+f,1,4,'#2a3247'); g.rect(x-1,29+f,3,1,ABK); g.set(x-1,30+f,ABS); g.set(x+1,30+f,ABS); }
   // wings behind the body when raised / spread
@@ -1630,12 +1642,15 @@ function armavenDraw(g, view, o){
   if(behind){ armWing(g,-1,wing,wdy); armWing(g,1,wing,wdy); }
   // body with armored chest plates
   g.ell(16,19.5,7.5,6.8,AS,ASS,ASH,K);
-  if(front){ g.ell(16,21,4.5,4,ASH,AS); for(const y of [19,22]) for(let x=13;x<=19;x++) if((x+y)%2) g.set(x,y,AS); }
+  if(front){ g.ell(16,21,4.5,4,ASH,AS); if(stg >= 1) for(const y of [19,22]) for(let x=13;x<=19;x++) if((x+y)%2) g.set(x,y,AS); }
   else { g.ell(16,19,5.5,4.5,ASS,AW); }
   if(!behind){ armWing(g,-1,wing,wdy); armWing(g,1,wing,wdy); }
   // crest of three metal blades
-  if(o.crest==='flat'){ g.poly([[12,7+hd],[6,6+hd],[13,5+hd]], ASS, AW); g.poly([[20,7+hd],[26,6+hd],[19,5+hd]], ASS, AW); }
-  else { g.poly([[13.5,7+hd],[11,0+hd],[15.5,5+hd]], ASS, AW); g.poly([[15,6+hd],[16,-1+hd],[17,6+hd]], AS, ASS); g.poly([[18.5,7+hd],[21,0+hd],[16.5,5+hd]], ASS, AW); after.push([16,0+hd,ASH],[11,1+hd,ASH],[21,1+hd,ASH]); }
+  // armor stages: no crest -> one blade -> three short blades -> the full crest
+  if(o.crest==='flat'){ if(stg >= 3){ g.poly([[12,7+hd],[6,6+hd],[13,5+hd]], ASS, AW); g.poly([[20,7+hd],[26,6+hd],[19,5+hd]], ASS, AW); } else if(stg === 2){ g.poly([[12,7+hd],[8,6.5+hd],[13,5+hd]], ASS, AW); g.poly([[20,7+hd],[24,6.5+hd],[19,5+hd]], ASS, AW); } }
+  else if(stg >= 3){ g.poly([[13.5,7+hd],[11,0+hd],[15.5,5+hd]], ASS, AW); g.poly([[15,6+hd],[16,-1+hd],[17,6+hd]], AS, ASS); g.poly([[18.5,7+hd],[21,0+hd],[16.5,5+hd]], ASS, AW); after.push([16,0+hd,ASH],[11,1+hd,ASH],[21,1+hd,ASH]); }
+  else if(stg === 2){ g.poly([[13.5,7+hd],[12,2+hd],[15.5,5+hd]], ASS, AW); g.poly([[15,6+hd],[16,1+hd],[17,6+hd]], AS, ASS); g.poly([[18.5,7+hd],[20,2+hd],[16.5,5+hd]], ASS, AW); }
+  else if(stg === 1) g.poly([[14.5,6+hd],[16,0.5+hd],[17.5,6+hd]], AS, ASS);
   // head
   g.ell(16,10+hd,5.5,5,AS,ASS,ASH,K);
   if(front){
@@ -1653,14 +1668,18 @@ function armavenDraw(g, view, o){
   if(o.spikes){ for(const [x,y] of [[8,3],[16,1],[24,3]]){ after.push([x,y,'#c8d3e0'],[x-1,y+1,'#5d6b82'],[x+1,y+1,'#5d6b82'],[x,y+1,'#ffffff'],[x,y+2,'#5d6b82']); } }
 }
 function armavenSide(g, view, o){
-  const hd = o.hd||0, st = o.step||0;
-  g.poly([[10,21],[1,25],[3,28],[11,25]], ASS, AW); g.line(9,22,2,26,AWE);
+  const hd = o.hd||0, st = o.step||0, stg = o.stage ?? 3;
+  if(stg >= 2){ g.poly([[10,21],[1,25],[3,28],[11,25]], ASS, AW); g.line(9,22,2,26,AWE); }
+  else if(stg === 1) g.poly([[10,21],[3.5,24.5],[5,27],[11,25]], ASS, AW);
+  else g.poly([[10,21],[6,23.5],[7,25.5],[11,25]], ASS, AW);
   for(const [x,s] of [[14,st],[18,-st]]){ g.rect(x,25-(s>0?1:0),1,4,'#2a3247'); g.rect(x,29-(s>0?1:0),3,1,ABK); }
   g.ell(15.5,19.5,7.5,6.5,AS,ASS,ASH,K);
   g.ell(18,21,3.5,3.5,ASH,AS);
   g.poly([[9,14],[21,16],[19,24],[8,25]], AW, '#2a3247'); g.line(10,15,19,17,AWE); g.line(9,19,18,21,AWE);
-  if(o.ears==='back'){ g.poly([[17,7+hd],[8,6+hd],[16,5+hd]], ASS, AW); }
-  else { g.poly([[17,7+hd],[11,1+hd],[18,5+hd]], ASS, AW); g.poly([[18,6+hd],[15,0+hd],[20,5+hd]], AS, ASS); }
+  if(o.ears==='back'){ if(stg >= 1) g.poly([[17,7+hd],[stg >= 3 ? 8 : stg === 2 ? 10 : 12,6+hd],[16,5+hd]], ASS, AW); }
+  else if(stg >= 3){ g.poly([[17,7+hd],[11,1+hd],[18,5+hd]], ASS, AW); g.poly([[18,6+hd],[15,0+hd],[20,5+hd]], AS, ASS); }
+  else if(stg === 2){ g.poly([[17,7+hd],[13,3+hd],[18,5+hd]], ASS, AW); g.poly([[18,6+hd],[16,2+hd],[20,5+hd]], AS, ASS); }
+  else if(stg === 1) g.poly([[18,6+hd],[16,1.5+hd],[20,5+hd]], AS, ASS);
   g.ell(20,10+hd,4.8,4.6,AS,ASS,ASH,K);
   if(o.mouth==='open'){ g.poly([[23,9+hd],[29,10+hd],[24,11+hd]], ABK, ABS); g.poly([[23,12+hd],[28,13+hd],[23,13+hd]], ABK, ABS); }
   else { g.poly([[23,9+hd],[29,11+hd],[27,13+hd],[23,12+hd]], ABK, ABS); g.set(28,12+hd,ABS); }
@@ -2297,6 +2316,19 @@ SPR.grimwisp = {front:framesOf(grimwispDraw,'front',GPOSE), back:framesOf(grimwi
 SPR.grimshade = {front:framesOf(grimshadeDraw,'front',GPOSE), back:framesOf(grimshadeDraw,'back',GPOSE), side:framesOf(grimshadeSide,'side',SIDEPOSE)};
 SPR.patbud = {front:framesOf(patbudDraw,'front',XPOSE), back:framesOf(patbudDraw,'back',XPOSE), side:framesOf(patbudSide,'side',SIDEPOSE)};
 SPR.tydfry = {front:framesOf(tydfryDraw,'front',TPOSE), back:framesOf(tydfryDraw,'back',TPOSE), side:framesOf(tydfrySide,'side',SIDEPOSE)};
+// ARMOR stages (critters that don't evolve): 'armaven#0' .. 'armaven#2'; the full armor is SPR.armaven
+// each stage also has its own colors: Armor 1 is a fluffy pale chick with no steel, Armor 2 grows steel wings on the
+// fluffy body, Armor 3 is all steel but dull, Armor 4 (SPR.armaven) is the full shining armor
+const DOWN = {[AS]:'#d6d1df', [ASS]:'#a29cb4', [ASH]:'#f6f4fa'};
+const ARMOR_PAL = [
+  {...DOWN, [AW]:'#9a93ae', [AWE]:'#e4e0ec'},
+  {...DOWN},
+  {[AS]:'#8a96a8', [ASS]:'#5a687d', [ASH]:'#c3ccd8', [AWE]:'#a4afbf'},
+];
+const recolor = (g, map) => new Proxy(g, {get(t, k){ const v = t[k]; return typeof v === 'function' ? (...a) => v.apply(t, a.map(x => typeof x === 'string' && map[x] ? map[x] : x)) : v; }});
+for(let st=0; st<3; st++){ const d = fn => (g, v, o) => fn(recolor(g, ARMOR_PAL[st]), v, Object.assign({}, o, {stage:st}));
+  SPR['armaven#'+st] = {front:framesOf(d(armavenDraw),'front',APOSE), back:framesOf(d(armavenDraw),'back',APOSE), side:framesOf(d(armavenSide),'side',SIDEPOSE)}; }
+const sprKey = f => f.skin || f.key;
 
 /* ================= WORLD / ARENA ================= */
 const W = 180; let H = 360, S = 1, OX = 0, OY = 0, DPR = 1;
@@ -2993,8 +3025,31 @@ function saveXp(){ try{ localStorage.setItem('critterclash.xp', JSON.stringify(x
    rest of the save (record, settings, tutorials). */
 const XP_RESET = '1';
 try{ if(localStorage.getItem('critterclash.xpReset') !== XP_RESET){
-  for(const k of ['critterclash.xp', 'critterclash.forms', 'critterclash.loadout', 'critterclash.grant.voltletMax']) localStorage.removeItem(k);
+  for(const k of ['critterclash.xp', 'critterclash.forms', 'critterclash.loadout', 'critterclash.armor', 'critterclash.grant.voltletMax']) localStorage.removeItem(k);
   xpData = {}; localStorage.setItem('critterclash.xpReset', XP_RESET); } }catch(e){}
+/* ARMOR: a critter that doesn't evolve grows its armor instead (SPECIES[key].armor). Each stage is a power spike like an
+   evolution: more HP, speed and size, a stronger passive and a more armored look. Players armor up from the results or
+   MY MONSTERS, like evolving; foes come at the stage their level allows; online each side brings its own stage. */
+let armorData = {};
+try{ const a = JSON.parse(localStorage.getItem('critterclash.armor') || '{}'); if(a && typeof a === 'object') armorData = a; }catch(e){}
+function saveArmor(){ try{ localStorage.setItem('critterclash.armor', JSON.stringify(armorData)); }catch(e){} }
+const armorDef = key => SPECIES[key] && SPECIES[key].armor;
+function armorStageAt(key, lv){ const a = armorDef(key); return a ? a.at.filter(x => lv >= x).length : 0; }
+function armorStage(key){ const a = armorDef(key); return a ? Math.min(armorData[key] || 0, armorStageAt(key, levelOf(key))) : 0; }
+function armorMap(){ const m = {}; for(const k in SPECIES) if(armorDef(k)) m[k] = armorStage(k); return m; }
+function armorStageFor(key, isPlayer, lv){
+  const a = armorDef(key); if(!a) return 0;
+  if(net.on){ const m = (isPlayer ? net.armP : net.armE) || {}; return Math.max(0, Math.min(a.at.length, m[key] | 0)); }
+  return isPlayer ? armorStage(key) : armorStageAt(key, lv);
+}
+function skinKey(key, st){ const a = armorDef(key); return a && st < a.at.length ? key + '#' + st : key; }
+const armorSpCache = {};
+function armorSp(key, st){
+  const sp = SPECIES[key], a = sp.armor; if(!a || st >= a.at.length) return sp;
+  return armorSpCache[key + '#' + st] ||= Object.assign({}, sp, {hp: sp.hp + a.hp[st], speed: sp.speed + a.speed[st], size: a.size[st], passive: scalePassive(sp.passive, a.power[st])});
+}
+const canArmorUp = key => !!armorDef(key) && armorStage(key) < armorStageAt(key, levelOf(key));
+function armorUp(key){ if(!canArmorUp(key)) return null; armorData[key] = armorStage(key) + 1; saveArmor(); return key; }
 const xpNeed = L => 40 + 15*L;                                  // XP to go from level L to L+1
 function levelInfo(xp){ let L = 0; xp = Math.max(0, xp|0); while(L < LEVEL.max && xp >= xpNeed(L)){ xp -= xpNeed(L); L++; } return {lv:L, into:xp, need: L < LEVEL.max ? xpNeed(L) : 0}; }
 const levelOf = key => levelInfo(xpData[key] || 0).lv;
@@ -3007,10 +3062,10 @@ function fighterLevel(key, isPlayer){
 // HARD foes fight with a stronger set from everything they know at LV 20 (each final form's hardMoves); other foes use their form's own moves
 const foeMoves = sp => (diff==='hard' && !net.on && sp.hardMoves) || sp.moves;
 function makeFighter(key, isPlayer){
-  const sp = SPECIES[key], lv = fighterLevel(key, isPlayer), mhp = Math.round(sp.hp * lvMult(lv));
+  const lv = fighterLevel(key, isPlayer), ast = armorStageFor(key, isPlayer, lv), sp = armorSp(key, ast), mhp = Math.round(sp.hp * lvMult(lv));
   const mv = isPlayer && !net.on ? loadoutOf(key) : !isPlayer && !(tut.on && tut.kind==='sp') ? foeMoves(sp) : sp.moves;
   const spx = mv.join() === sp.moves.join() ? sp : Object.assign({}, sp, {moves: mv});   // same critter, with its equipped moves
-  return {key, sp:spx, name:sp.name, isPlayer, lv, lvMult:lvMult(lv), hp:mhp, maxHp:mhp, dispHp:mhp,
+  return {key, sp:spx, skin:skinKey(key, ast), name:sp.name, isPlayer, lv, lvMult:lvMult(lv), hp:mhp, maxHp:mhp, dispHp:mhp,
     x:A.x+A.w/2, y:isPlayer ? A.y+A.h-30 : A.y+54, r:ROLES[sp.role].r,
     kx:0, ky:0, face:1, view:isPlayer?'back':'front', lastFB:isPlayer?'back':'front', moving:false, walk:0, flash:0, inv:0, tick:0, act:null, cd:[0,0,0], cd2:[0,0,0], status:null, zT:0, healAcc:0, sleepCool:0, ko:false, koT:0, ghostT:0, ambT:rand(0,.5),
     ai:{t:0, mode:'strafe', dir:1, atk:1.1, dodge:0, dx:0, dy:0, melee:false}};
@@ -3273,7 +3328,7 @@ function drawDefDown(f){
 function speedNow(f, rushed){
   if(!f) return 1;
   const pa = f.sp.passive;
-  return f.sp.speed * (rushed && pa && pa.key==='lstep' ? pa.speed : 1) * (inDread(f) ? opp(f).sp.passive.slow : 1) * (f.weak && f.weak.t > 0 ? f.weak.spd : 1) * (f.after ? pa.speed : 1) * (f.snareT > 0 ? SPECIES.armaven.passive.slow : 1);
+  return f.sp.speed * (rushed && pa && pa.key==='lstep' ? pa.speed : 1) * (inDread(f) ? opp(f).sp.passive.slow : 1) * (f.weak && f.weak.t > 0 ? f.weak.spd : 1) * (f.after ? pa.speed : 1) * (f.snareT > 0 ? (f.snareK || SPECIES.armaven.passive.slow) : 1);
 }
 // ELECTRO BALL: the faster it is than its foe, the harder it hits
 function eballMult(f, t, rushed){ const r = speedNow(f, rushed) / Math.max(1, speedNow(t, t && t.rush)); return clamp(.5 + .5*r, .8, 1.6); }
@@ -3610,7 +3665,7 @@ function openSwapTray(forced){
     const sp = f.sp, b = document.createElement('button'); b.type = 'button'; b.className = 'swc'; b.disabled = f.ko;
     const best = Math.max(...sp.moves.filter(k => MOVES[k].power).map(k => multOf(MOVES[k], sp, E.sp).mult));
     const chips = sp.types.map(t => `<span class="chip" style="--tc:${TYPES[t].c};--tx:${TYPES[t].t}">${t}</span>`).join('');
-    b.innerHTML = `<img alt="" src="${SPR[f.key].front.img.toDataURL()}"><span class="swn">${sp.name}</span><span class="chips">${chips}</span><span class="swhp"><i style="width:${Math.round(100*Math.max(0,f.hp)/f.maxHp)}%"></i></span><span class="swinfo">${f.ko ? 'FAINTED' : `${Math.ceil(f.hp)}/${f.maxHp} HP \u00b7 best \u00d7${+best.toFixed(2)}`}</span>`;
+    b.innerHTML = `<img alt="" src="${SPR[sprKey(f)].front.img.toDataURL()}"><span class="swn">${sp.name}</span><span class="chips">${chips}</span><span class="swhp"><i style="width:${Math.round(100*Math.max(0,f.hp)/f.maxHp)}%"></i></span><span class="swinfo">${f.ko ? 'FAINTED' : `${Math.ceil(f.hp)}/${f.maxHp} HP \u00b7 best \u00d7${+best.toFixed(2)}`}</span>`;
     b.setAttribute('aria-label', f.ko ? `${sp.name}, fainted` : `Send in ${sp.name}, ${Math.ceil(f.hp)} of ${f.maxHp} HP`);
     b.addEventListener('click', () => pickSwap(i));
     box.appendChild(b); if(!f.ko && !first) first = b;
@@ -3850,7 +3905,7 @@ function dropFeather(o, t){
 function huntTarget(f){ const pa = f.sp.passive, t = opp(f); return pa && pa.key==='feather' && t && !t.ko && t.markT > 0 ? t : null; }
 function snareFoe(o, t){
   const pa = o.sp.passive; if(!pa || pa.key!=='feather' || t.ko) return;
-  t.snareT = pa.slowT; t.markT = pa.markT;
+  t.snareT = pa.slowT; t.markT = pa.markT; t.snareK = pa.slow;
   snareFx(t.x, t.y); netEvent({k:'sn', x:r1(t.x), y:r1(t.y)});
 }
 function snareFx(x, y){
@@ -3969,7 +4024,7 @@ function moveFighter(f, ix, iy, dt){
   if(!dashing){
     let mult = 1;
     if(a){ if(a.phase==='wind') mult=.4; else if(a.m.kind==='stream') mult=.35; else if(a.m.kind==='swing' || a.m.kind==='bite' || a.m.kind==='lick') mult=.5; else if(a.m.kind==='whip') mult=.6; else if(a.m.kind==='barrage') mult=.8; else if(a.m.kind==='beam') mult=.08; if(a.m.kind==='beam' && a.phase==='wind') mult=.3; }
-    const sp = f.sp.speed*mult*(f.isPlayer ? 1 : DIFF.spd)*(f.rush && !a ? f.sp.passive.speed : 1)*(inDread(f) ? opp(f).sp.passive.slow : 1)*(f.weak && f.weak.t > 0 ? f.weak.spd : 1)*(f.after ? f.sp.passive.speed : 1)*(f.snareT > 0 ? SPECIES.armaven.passive.slow : 1)*(f.hasteT > 0 ? f.hasteK : 1);
+    const sp = f.sp.speed*mult*(f.isPlayer ? 1 : DIFF.spd)*(f.rush && !a ? f.sp.passive.speed : 1)*(inDread(f) ? opp(f).sp.passive.slow : 1)*(f.weak && f.weak.t > 0 ? f.weak.spd : 1)*(f.after ? f.sp.passive.speed : 1)*(f.snareT > 0 ? (f.snareK || SPECIES.armaven.passive.slow) : 1)*(f.hasteT > 0 ? f.hasteK : 1);
     f.vx = ix*sp; f.vy = iy*sp;
     f.x += ix*sp*dt; f.y += iy*sp*dt;
     f.moving = Math.abs(ix)+Math.abs(iy) > .1;
@@ -4294,8 +4349,8 @@ function viewOf(f){
 function flipOf(f){ return viewOf(f)==='side' ? f.face : 1; }
 function sprOf(f){
   const view = viewOf(f), pose = poseOf(f);
-  let set = SPR[f.key][view];
-  if(view==='side' && !(set && set.frames[pose])) set = SPR[f.key][f.lastFB];
+  let set = SPR[sprKey(f)][view];
+  if(view==='side' && !(set && set.frames[pose])) set = SPR[sprKey(f)][f.lastFB];
   return set.frames ? (set.frames[pose] || set) : set;
 }
 function drawFighter(f){
@@ -4665,7 +4720,7 @@ function infoBox(x,y,f,k,mine){
     T.list.forEach((t, i) => {
       const x = x0 + i*14, act = i===T.i;
       px(x, y0, 13, 13, K); px(x+1, y0+1, 11, 11, act ? '#ffe04a' : '#f8f3e3');
-      ctx.drawImage(SPR[t.key].front.img, 0, 0, 32, 32, x+1, y0+1, 11, 11);
+      ctx.drawImage(SPR[sprKey(t)].front.img, 0, 0, 32, 32, x+1, y0+1, 11, 11);
       if(t.ko){ ctx.globalAlpha = .6; px(x+1, y0+1, 11, 11, '#1a1020'); ctx.globalAlpha = 1; pline(x+2, y0+2, x+10, y0+10, '#ef4b3f', 1); pline(x+10, y0+2, x+2, y0+10, '#ef4b3f', 1); }
       else { const r = clamp(t.hp/t.maxHp, 0, 1); px(x+1, y0+11, 11, 1, '#5b5466'); px(x+1, y0+11, Math.max(1, Math.round(11*r)), 1, hpCol(r)); }
     });
@@ -4818,7 +4873,7 @@ function syncBench(){
   benchBtns.forEach((b, j) => {
     const idx = slots[j], f = team.P.list[idx];
     if(!f){ b.hidden = true; return; } b.hidden = false;
-    if(b._key !== f.key){ b._key = f.key; b.querySelector('img').src = spriteURL[f.key] ||= SPR[f.key].front.img.toDataURL(); }
+    if(b._key !== sprKey(f)){ b._key = sprKey(f); b.querySelector('img').src = spriteURL[sprKey(f)] ||= SPR[sprKey(f)].front.img.toDataURL(); }
     const r = clamp(f.hp/f.maxHp, 0, 1), ready = !f.ko && (forced || cd <= 0);
     b.querySelector('.hp i').style.width = Math.round(r*100) + '%'; b.querySelector('.hp i').style.background = hpCol(r);
     b.classList.toggle('ko', f.ko); b.classList.toggle('ready', ready); b.classList.toggle('pick', forced && !f.ko);
@@ -4880,7 +4935,7 @@ const teamSummary = list => list.map(f => f.ko ? `${f.name} fainted` : `${f.name
 function recText(){ return `RECORD  W ${record.w}  ·  L ${record.l}`; }
 
 function makeCard(key, role, form = key){
-  const sp = SPECIES[form];
+  const ast = armorDef(form) ? (role==='foe' ? armorStageAt(form, LEVEL.foe[diff] ?? 0) : armorStage(form)) : 0, sp = armorSp(form, ast);
   const c = document.createElement('button');
   c.type = 'button'; c.className = 'card' + (role==='foe' ? ' compact' : ''); c.dataset.key = role==='foe' ? key : form;
   const chips = sp.types.map(t=>`<span class="chip" style="--tc:${TYPES[t].c};--tx:${TYPES[t].t}">${t}</span>`).join('');
@@ -4890,7 +4945,7 @@ function makeCard(key, role, form = key){
   const suits = sp.types.map(t=>`<i style="--tc:${TYPES[t].c}"></i>`).join('');
   const corner = cls => `<span class="corner ${cls}" aria-hidden="true">${sp.name[0]}${suits}</span>`;
   const lvBadge = role==='foe' ? '' : `<span class="lvb" data-lvk="${form}"></span>`;
-  c.innerHTML = `${lvBadge}${corner('tl')}${corner('br')}<span class="art"><img alt="" src="${SPR[form].front.img.toDataURL()}">${pips}</span><span class="cn">${sp.name}</span><span class="chips">${chips}</span><span class="role">${ROLES[sp.role].label}</span>
+  c.innerHTML = `${lvBadge}${corner('tl')}${corner('br')}<span class="art"><img alt="" src="${SPR[skinKey(form, ast)].front.img.toDataURL()}">${pips}</span><span class="cn">${sp.name}</span><span class="chips">${chips}</span><span class="role">${ROLES[sp.role].label}</span>
     <span class="stat">HP<span class="bar"><i style="width:${Math.round(sp.hp/150*100)}%;--c:#58d26b"></i></span></span>
     <span class="stat">SPD<span class="bar"><i style="width:${Math.round(sp.speed/MAX_SPD*100)}%;--c:#4fa3f7"></i></span></span>
     <ul>${mv}</ul><p class="blurb">${sp.blurb}</p>`;
@@ -4971,7 +5026,7 @@ function foeForm(x, lv){
 }
 function evoLineOf(key){ for(const L of EVO_LINES){ const i = L.stages.indexOf(key); if(i >= 0) return {L, i}; } return null; }
 function nextEvo(key){ const e = evoLineOf(key); if(!e || e.i >= e.L.stages.length - 1) return null; return {to: e.L.stages[e.i+1], lv: e.L.at[e.i]}; }
-function canEvolve(key){ const n = nextEvo(key); return !!(n && n.to && SPECIES[n.to] && levelOf(key) >= n.lv); }
+function canEvolve(key){ if(armorDef(key)) return canArmorUp(key); const n = nextEvo(key); return !!(n && n.to && SPECIES[n.to] && levelOf(key) >= n.lv); }
 function evolveNow(key){
   const n = nextEvo(key); if(!canEvolve(key)) return null;
   const keep = loadoutOf(key);   // evolving keeps the equipped moves
@@ -5067,7 +5122,7 @@ function buildCollection(){
 }
 function chipHtml(t){ return `<span class="chip" style="--tc:${TYPES[t].c};--tx:${TYPES[t].t}">${t}</span>`; }
 function openMonster(key){
-  closeMonInfo(); monKey = key; const sp = SPECIES[key], open = isUnlocked(key), ro = ROLES[sp.role];
+  closeMonInfo(); monKey = key; const sp = armorSp(key, armorStage(key)), open = isUnlocked(key), ro = ROLES[sp.role];
   $('#monName').textContent = sp.name;
   $('#monArt').style.setProperty('--suit', TYPES[sp.types[0]].c); $('#monArt').classList.toggle('locked', !open); $('#monLock').hidden = open;
   $('#monTypes').innerHTML = sp.types.map(chipHtml).join('');
@@ -5223,6 +5278,20 @@ function toggledShut(anchor){
 }
 function renderEvoChain(key){
   const box = $('#monEvo'), e = evoLineOf(key), lv = levelOf(key); box.innerHTML = '';
+  const a = armorDef(key);
+  box.classList.toggle('four', !!a);
+  $('#monEvoH').textContent = a ? 'ARMOR' : 'EVOLUTION';
+  if(a){   // armor stages instead of forms
+    const cur = armorStage(key);
+    for(let i=0; i<=a.at.length; i++){
+      if(i > 0){ const ar = document.createElement('span'); ar.className = 'evo-arrow'; ar.innerHTML = `<b>\u2192</b>LV ${a.at[i-1]}`; box.appendChild(ar); }
+      const n = document.createElement('button'); n.type = 'button'; n.className = 'evo-node' + (i === cur ? ' cur' : '');
+      n.innerHTML = `<img alt="" src="${SPR[skinKey(key, i)].front.img.toDataURL()}"><span>ARMOR ${i+1}</span>`;
+      n.addEventListener('click', () => showArmorInfo(n, key, i)); box.appendChild(n);
+    }
+    const btn = $('#monEvoBtn'); btn.hidden = !canArmorUp(key); if(!btn.hidden) btn.textContent = 'ARMOR UP!';
+    return;
+  }
   const stages = e ? e.L.stages : [key], at = e ? e.L.at : [];
   stages.forEach((k, i) => {
     if(i > 0){ const a = document.createElement('span'); a.className = 'evo-arrow'; a.innerHTML = `<b>\u2192</b>LV ${at[i-1]}`; box.appendChild(a); }
@@ -5234,6 +5303,15 @@ function renderEvoChain(key){
   });
   const btn = $('#monEvoBtn'); btn.hidden = !canEvolve(key);
   if(!btn.hidden) btn.textContent = `EVOLVE INTO ${SPECIES[nextEvo(key).to].name}!`;
+}
+function showArmorInfo(node, key, i){
+  if(toggledShut(node)) return;
+  const a = armorDef(key), cur = armorStage(key), lv = levelOf(key), name = SPECIES[key].name;
+  let txt;
+  if(i === 0) txt = `${name}'s starting armor. It doesn't evolve: its armor grows instead.`;
+  else { const need = a.at[i-1]; txt = `Its armor grows at <b>LV ${need}</b>: more HP, speed and size, and a stronger passive.`;
+    txt += i <= cur ? ' Done!' : lv < need ? ` ${need - lv} more level${need - lv > 1 ? 's' : ''} to go.` : i === cur + 1 ? ' Ready: tap ARMOR UP!' : ''; }
+  openMonInfo(node, `<p class="mi-t">${name} \u00b7 ARMOR ${i+1}</p><p class="mi-s">ARMOR \u00b7 STAGE ${i+1} OF ${a.at.length+1}</p><p>${txt}</p>`);
 }
 function showEvoInfo(node, stages, at, i){
   if(toggledShut(node)) return;
@@ -5249,14 +5327,15 @@ function showEvoInfo(node, stages, at, i){
 // the evolving screen: flashes between the two forms faster and faster; STOP cancels it
 let evoRun = null;
 function startEvolution(key, back){
-  const to = nextEvo(key).to, c = $('#evoCv').getContext('2d');
-  $('#evoText').textContent = `What? ${SPECIES[key].name} is evolving!`; $('#evoStop').hidden = false; $('#evoDone').hidden = true;
+  const arm = !!armorDef(key), ast = arm ? armorStage(key) : 0, to = arm ? key : nextEvo(key).to, c = $('#evoCv').getContext('2d');
+  const fromK = arm ? skinKey(key, ast) : key, toK = arm ? skinKey(key, ast + 1) : to;
+  $('#evoText').textContent = arm ? `What? ${SPECIES[key].name}'s armor is changing!` : `What? ${SPECIES[key].name} is evolving!`; $('#evoStop').hidden = false; $('#evoDone').hidden = true;
   show('evolve'); musicDuck(.35);
-  const from = SPR[key].front.img, fromW = SPR[key].front.white, toImg = SPR[to].front.img, toW = SPR[to].front.white;
+  const from = SPR[fromK].front.img, fromW = SPR[fromK].front.white, toImg = SPR[toK].front.img, toW = SPR[toK].front.white;
   let t = 0, last = performance.now(), flip = 0, swaps = 0;
   const draw = img => { c.clearRect(0, 0, 32, 32); c.drawImage(img, 0, 0); };
   draw(from);
-  evoRun = {key, to, back, done:false};
+  evoRun = {key, to, back, done:false, arm, fromK, toK};
   const step = now => {
     if(!evoRun || evoRun.done) return;
     const dt = (now - last)/1000; last = now; t += dt;
@@ -5268,20 +5347,21 @@ function startEvolution(key, back){
 }
 function finishEvolution(){
   const r = evoRun; if(!r || r.done) return; r.done = true;
-  const to = evolveNow(r.key); if(!to) return;
-  const c = $('#evoCv').getContext('2d'); c.clearRect(0, 0, 32, 32); c.drawImage(SPR[to].front.img, 0, 0);
-  $('#evoText').textContent = `${SPECIES[r.key].name} evolved into ${SPECIES[to].name}!`; $('#evoStop').hidden = true; $('#evoDone').hidden = false;
+  const to = r.arm ? armorUp(r.key) : evolveNow(r.key); if(!to) return;
+  const c = $('#evoCv').getContext('2d'); c.clearRect(0, 0, 32, 32); c.drawImage(SPR[r.arm ? r.toK : to].front.img, 0, 0);
+  const done = r.arm ? `${SPECIES[r.key].name}'s armor grew stronger!` : `${SPECIES[r.key].name} evolved into ${SPECIES[to].name}!`;
+  $('#evoText').textContent = done; $('#evoStop').hidden = true; $('#evoDone').hidden = false;
   if(SND.on){ [523,659,784,1047,1319].forEach((f,i) => tone(f, f, .14, 'square', .045, i*.1)); if(CRY[to]) setTimeout(() => CRY[to](), 650); }
-  srSay(`${SPECIES[r.key].name} evolved into ${SPECIES[to].name}!`);
+  srSay(done);
 }
 $('#evoStop').addEventListener('click', () => { const r = evoRun; if(!r || r.done) return; r.done = true;
-  const c = $('#evoCv').getContext('2d'); c.clearRect(0, 0, 32, 32); c.drawImage(SPR[r.key].front.img, 0, 0);
-  $('#evoText').textContent = `${SPECIES[r.key].name} stopped evolving.`; $('#evoStop').hidden = true; $('#evoDone').hidden = false; r.to = r.key; });
+  const c = $('#evoCv').getContext('2d'); c.clearRect(0, 0, 32, 32); c.drawImage(SPR[r.fromK || r.key].front.img, 0, 0);
+  $('#evoText').textContent = r.arm ? `${SPECIES[r.key].name}'s armor stopped changing.` : `${SPECIES[r.key].name} stopped evolving.`; $('#evoStop').hidden = true; $('#evoDone').hidden = false; r.to = r.key; });
 $('#evoDone').addEventListener('click', () => { const r = evoRun; evoRun = null; musicDuck(1); buildCollection(); openMonster(r ? r.to : monKey); });
 $('#monEvoBtn').addEventListener('click', () => { if(canEvolve(monKey)) startEvolution(monKey); });
 $('#resEvoBtn').addEventListener('click', () => { const k = $('#resEvoBtn').dataset.k; if(k && canEvolve(k)) startEvolution(k); });
 function showMonInfo(btn, what, k, keyboard){
-  const sp = SPECIES[monKey];
+  const sp = armorSp(monKey, armorStage(monKey));
   if(monEquip){ monEquip = null; document.querySelectorAll('#monMoves .mrow').forEach(b => b.classList.remove('pick')); }
   if(toggledShut(btn)) return;
   let html;
@@ -5290,7 +5370,7 @@ function showMonInfo(btn, what, k, keyboard){
     html = `<p class="mi-t">${k.move && MOVES[k.move] ? MOVES[k.move].name : '??? NEW MOVE'}</p><p class="mi-s">LOCKED · LEARNS AT LEVEL ${k.lv}</p><p>A new move for ${sp.name}. ${left > 0 ? `Keep battling with it: ${left} more level${left > 1 ? 's' : ''} to go.` : 'Coming soon!'}</p>`;
   } else if(what === 'passive'){
     const d = sp.passive.desc, pw = sp.passive.power, grows = pw !== undefined && pw < 1;
-    html = `<p class="mi-t">${sp.passive.name}</p><p class="mi-s">PASSIVE · ALWAYS ON${pw !== undefined ? ` · ${Math.round(pw*100)}% POWER` : ''}</p><p>${d[0].toUpperCase() + d.slice(1)}.</p>${grows ? '<p style="margin-top:6px">It gets stronger each time it evolves.</p>' : ''}`;
+    html = `<p class="mi-t">${sp.passive.name}</p><p class="mi-s">PASSIVE · ALWAYS ON${pw !== undefined ? ` · ${Math.round(pw*100)}% POWER` : ''}</p><p>${d[0].toUpperCase() + d.slice(1)}.</p>${grows ? `<p style="margin-top:6px">It gets stronger each time ${armorDef(monKey) ? 'its armor grows' : 'it evolves'}.</p>` : ''}`;
   } else {
     const m = MOVES[k], cd = +(m.cd * ROLES[sp.role].cd).toFixed(1), hits = m.shots > 1 ? ` × ${m.shots}` : '';
     const dd = colDmg(monKey, k), pow = dd ? `DAMAGE ${dd.n}${hits}${['beam','stream','barrage'].includes(m.kind) ? ' PER HIT' : ''}` : 'NO DAMAGE';
@@ -5310,7 +5390,7 @@ function showMonInfo(btn, what, k, keyboard){
 }
 // the critter on its page: idle breathing; tap it to hear its cry and see it cheer
 function drawMon(){
-  const fr = SPR[monKey] && SPR[monKey].front; if(!fr) return;
+  const sk = SPR[skinKey(monKey, armorStage(monKey))], fr = sk && sk.front; if(!fr) return;
   const pose = monCheer > 0 ? 'cheer' : (monFrame % 2 ? 'idle1' : 'idle0');
   const img = (fr.frames[pose] || fr).img, c = $('#monCv').getContext('2d');
   c.clearRect(0, 0, 32, 32); c.drawImage(img, 0, 0);
@@ -5544,7 +5624,7 @@ function showXp(rows){
     if(up) ups++;
   });
   const ready = rows.map(r => r.k).find(canEvolve), eb = $('#resEvoBtn'); eb.hidden = !ready;
-  if(ready){ eb.dataset.k = ready; eb.textContent = `${SPECIES[ready].name} CAN EVOLVE!`; }
+  if(ready){ eb.dataset.k = ready; eb.textContent = `${SPECIES[ready].name} CAN ${armorDef(ready) ? 'ARMOR UP' : 'EVOLVE'}!`; }
   if(ups){ setTimeout(() => { if(SND.on){ [523,659,784,1047].forEach((f,i) => tone(f, f, .12, 'square', .04, i*.09)); } srSay('Level up!'); }, 650); }
 }
 let mapTilesBuilt = false;
@@ -5992,7 +6072,7 @@ function confirmArena(){
 function toggleReady(){
   const r = !net.me.ready;
   if(r && isTeam() && pickTeam.length < 3) return;
-  pres({ready:r, st: r ? 'ready' : 'team', team:pick, team3:pickTeam.slice()});
+  pres({ready:r, st: r ? 'ready' : 'team', team:pick, team3:pickTeam.slice(), arm:armorMap()});
   syncReadyBtn(); sfx.blip();
   tryStart();
 }
@@ -6001,7 +6081,7 @@ function tryStart(){
   const o = net.other || {};
   const tm = battleMode==='team', ot = Array.isArray(o.team3) ? o.team3.filter(k => SPECIES[k]) : [];
   if(net.me.ready && o.ready && o.st==='ready' && SPECIES[o.team] && net.map && state==='select' && (!tm || (pickTeam.length===3 && ot.length===3))){
-    const match = {id: Date.now().toString(36) + (Math.random()*1e4|0), map: net.map, h: H, ht: pick, gt: o.team, mode: battleMode, ht3: pickTeam.slice(), gt3: ot};
+    const match = {id: Date.now().toString(36) + (Math.random()*1e4|0), map: net.map, h: H, ht: pick, gt: o.team, mode: battleMode, ht3: pickTeam.slice(), gt3: ot, ha: armorMap(), ga: o.arm || {}};
     net.curMatch = match.id; net.ev = []; net.evId = 0;
     pres({st:'fight', ready:false, match, res:null, g:null});
     beginMatch(match);
@@ -6015,6 +6095,7 @@ function beginMatch(match){
   DIFF = NET_DIFF;
   const tm = match.mode==='team' && Array.isArray(match.ht3) && Array.isArray(match.gt3) && match.ht3.length===3 && match.gt3.length===3;
   swap = null; closeSwapTray(); net.swPending = false; net.swLeft = 0;
+  net.armP = (net.role==='host' ? match.ha : match.ga) || {}; net.armE = (net.role==='host' ? match.ga : match.ha) || {};
   if(net.role==='host'){ if(tm) setupTeams(match.ht3, match.gt3); else { team = null; P = makeFighter(match.ht, true); E = makeFighter(match.gt, false); } net.seenMv = (net.guestIn && net.guestIn.mv) ? net.guestIn.mv.slice() : [0,0,0]; net.seenSw = (net.guestIn && Array.isArray(net.guestIn.sw)) ? net.guestIn.sw[0] : 0; }
   else { if(tm) setupTeams(match.gt3, match.ht3); else { team = null; P = makeFighter(match.gt, true); E = makeFighter(match.ht, false); } net.flip = true; pres({st:'fight', ready:false}); }
   syncReadyBtn();
@@ -6301,7 +6382,7 @@ function spSteps(){
     {screen:'selectMode', target:()=>$('#mode1Btn'), place:'bottom', text:'<b>1V1</b>: one critter each. A classic duel.'},
     {screen:'selectMode', target:()=>$('#mode3Btn'), place:'top', text:'<b>3V3</b>: a team battle. Pick three and switch between them.'},
     {screen:'selectMode', free:true, wait:'mode-1v1', place:'top', enter:()=>{ $('#mode3Btn').disabled = true; }, text:`<b>Your turn:</b> ${tapW()} <b>1V1</b> to learn the basics.`},
-    {screen:'select', target:()=>$('#cards'), place:'bottom', enter:()=>{ $('#mode3Btn').disabled = false; }, text:'<b>Choose your critter.</b> Cards show types, class, HP and speed. Every critter also has a <b>passive</b>, an always-on bonus. In single player, critters earn <b>XP</b> and <b>level up</b>: each level adds HP and damage, and at certain levels they learn <b>new moves</b> you can swap in, and some <b>evolve</b>, which keeps their moves and makes their passive stronger. Harder foes come at higher levels. See it all in <b>MY MONSTERS</b>.'},
+    {screen:'select', target:()=>$('#cards'), place:'bottom', enter:()=>{ $('#mode3Btn').disabled = false; }, text:'<b>Choose your critter.</b> Cards show types, class, HP and speed. Every critter also has a <b>passive</b>, an always-on bonus. In single player, critters earn <b>XP</b> and <b>level up</b>: each level adds HP and damage, and at certain levels they learn <b>new moves</b> you can swap in, and some <b>evolve</b>, which keeps their moves and makes their passive stronger. Critters that never evolve power up at set levels instead. Harder foes come at higher levels. See it all in <b>MY MONSTERS</b>.'},
     {screen:'select', target:()=>$('#cards'), place:'bottom', text:`<b>${R.agile.label}</b>: fast but fragile. <b>${R.balanced.label}</b>: in between. <b>${R.bulky.label}</b>: slow, tough, hits hard.`},
     {screen:'select', target:()=>$('#vsLine'), place:'top', text:'This line shows the picked critter\'s moves. <b>RANDOM</b> picks one for you.'},
     {screen:'select', free:true, wait:'meNext', place:'top', text:`<b>Your turn:</b> pick a critter, then ${tapW()} <b>NEXT</b>.`},
