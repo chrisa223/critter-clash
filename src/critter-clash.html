@@ -4634,11 +4634,11 @@ const LEARNSET = {};   // e.g. LEARNSET.voltix = [{lv:3, move:'thunderWave'}, ..
 // A line with its own learnset: the moves a form doesn't start with, from its first form's moves (known from LV 0) and
 // the line's list. Each line learns its next form's moves in the levels before each evolution.
 const LINE_LEARN = {
-  voltix: [{lv:2, move:'quickAttack'}, {lv:4, move:'ironTail'}, {lv:7, move:'electroBall'}, {lv:9, move:'zingZap'}, {lv:11, move:'thunder'}],
-  pyrrak: [{lv:2, move:'fireFang'}, {lv:4, move:'slash'}, {lv:7, move:'wingAttack'}, {lv:9, move:'dragonClaw'}, {lv:11, move:'flamethrower'}],
-  grimble: [{lv:2, move:'shadowPunch'}, {lv:4, move:'hex'}, {lv:7, move:'shadowBall'}, {lv:9, move:'hypnosis'}, {lv:11, move:'dreamEater'}],
-  kragoth: [{lv:3, move:'sandstorm'}, {lv:5, move:'harden'}, {lv:8, move:'rockSlide'}, {lv:10, move:'earthquake'}, {lv:12, move:'crunch'}],
-  melochamp: [{lv:2, move:'revenge'}, {lv:4, move:'seismicToss'}, {lv:7, move:'machPunch'}, {lv:9, move:'thrash'}, {lv:11, move:'rockBlast'}],
+  voltix: [{lv:3, move:'quickAttack'}, {lv:6, move:'ironTail'}, {lv:11, move:'electroBall'}, {lv:14, move:'zingZap'}, {lv:17, move:'thunder'}],
+  pyrrak: [{lv:3, move:'fireFang'}, {lv:6, move:'slash'}, {lv:11, move:'wingAttack'}, {lv:14, move:'dragonClaw'}, {lv:17, move:'flamethrower'}],
+  grimble: [{lv:3, move:'shadowPunch'}, {lv:6, move:'hex'}, {lv:11, move:'shadowBall'}, {lv:14, move:'hypnosis'}, {lv:17, move:'dreamEater'}],
+  kragoth: [{lv:4, move:'sandstorm'}, {lv:7, move:'harden'}, {lv:12, move:'rockSlide'}, {lv:15, move:'earthquake'}, {lv:18, move:'crunch'}],
+  melochamp: [{lv:3, move:'revenge'}, {lv:6, move:'seismicToss'}, {lv:11, move:'machPunch'}, {lv:14, move:'thrash'}, {lv:17, move:'rockBlast'}],
 };
 // Every move a critter can have, in the same order for every form of its line: its line's earlier forms' moves
 // (known from LV 0), then the line's learnset, then its own starting moves. Placeholders ("???") have move null.
@@ -4665,12 +4665,12 @@ function loadoutOf(key){
 /* EVOLUTION: lines of 1, 2 or 3 stages, each step at its own level. null = a form that hasn't been made yet ("???").
    A critter evolves when it reaches the level and the next form exists; the new form keeps its level and XP. */
 const EVO_LINES = [
-  {id:'voltix', stages:['voltlet', 'voltix', 'voltraze'], at:[5, 12]},   // VOLTLET -> VOLTIX at LV 5 -> VOLTRAZE at LV 12
+  {id:'voltix', stages:['voltlet', 'voltix', 'voltraze'], at:[8, 20]},   // VOLTLET -> VOLTIX at LV 8 -> VOLTRAZE at LV 20 (the max level)
   {id:'patlax', stages:[null, 'patlax'],         at:[8]},       // a baby form evolves into PATLAX at LV 8
-  {id:'pyrrak', stages:['pyrkin', 'pyrazor', 'pyrrak'], at:[5, 12]},
-  {id:'grimble', stages:['grimwisp', 'grimshade', 'grimble'], at:[5, 12]},
-  {id:'kragoth', stages:['kragling', 'kragpod', 'kragoth'], at:[6, 13]},
-  {id:'melochamp', stages:['melokid', 'melobrawl', 'melochamp'], at:[5, 12]},
+  {id:'pyrrak', stages:['pyrkin', 'pyrazor', 'pyrrak'], at:[8, 20]},
+  {id:'grimble', stages:['grimwisp', 'grimshade', 'grimble'], at:[8, 20]},
+  {id:'kragoth', stages:['kragling', 'kragpod', 'kragoth'], at:[9, 20]},
+  {id:'melochamp', stages:['melokid', 'melobrawl', 'melochamp'], at:[8, 20]},
 ];
 // One card per line: a line's id is the key its progress is saved under (an existing critter's key).
 function lineIdOf(key){ const e = evoLineOf(key); return e ? e.L.id : key; }
