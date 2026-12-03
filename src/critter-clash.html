@@ -702,7 +702,7 @@ const MOVES = {
   ironTail:    {name:'IRON TAIL',   type:'STEEL',   cd:4.5, power:21, kind:'swing',  wind:0.16, dur:0.2, reach:38, aiRange:44},
   flamethrower:{name:'FLAMETHROWER',type:'FIRE',    cd:4.2, power:3.2,  kind:'stream', wind:0.14, dur:0.95, aiRange:86},
   dragonClaw:  {name:'DRAGON CLAW', type:'DRAGON',  cd:2.4, power:15, kind:'claw',   wind:0.10, dist:44, spd:250, aiRange:56},
-  wingAttack:  {name:'WING ATTACK', type:'FLYING',  cd:2.0, power:8,  kind:'gust',   wind:0.15, spd:165, aiRange:190, inv:0.04},
+  wingAttack:  {name:'WING ATTACK', type:'FLYING',  cd:2.0, power:14, kind:'claw',   wind:0.1, dist:56, spd:270, aiRange:60, tint:{soft:true, c1:'#d8ecff', c2:'#ffffff', spark:'#ffffff', spark2:'#bfe4ff'}},
   bite:        {name:'BITE',        type:'DARK',    cd:1.5, power:10, kind:'bite',   wind:0.12, reach:30, aiRange:36},
   hydroPump:   {name:'HYDRO PUMP',  type:'WATER',   cd:5.5, power:3.3, kind:'beam',  wind:0.42, dur:1.1, range:75, tick:0.1375, aiRange:80, halfW:3, sfx:'pump', spray:'drop', look:{outer:'#1f6fb8', mid:'#5ab8f0', core:'#ffffff', glow:'#9be3ff', w:5}, poseWind:'inhale', poseAct:['pump','pump2']},
   dragonRush:  {name:'DRAGON RUSH', type:'DRAGON',  cd:5.5, power:23, kind:'dash',   rush:true, wind:0.28, dist:96, spd:310, aiRange:100},
@@ -718,14 +718,15 @@ const MOVES = {
   earthquake:  {name:'EARTHQUAKE',  type:'GROUND',  cd:7.0, power:26, kind:'quake',  wind:0.6, radius:62, edge:.5, aiRange:52, poseWind:'stomp1', poseAct:['stomp2']},
   rockSlide:   {name:'ROCK SLIDE',  type:'ROCK',    cd:3.2, power:4,  kind:'gust',   proj:'rock', shots:5, spread:.42, wind:0.22, spd:170, aiRange:150, inv:0.04, poseWind:'rockWind', poseAct:['rockThrow']},
   machPunch:   {name:'MACH PUNCH',  type:'FIGHTING', cd:2.6, power:12, kind:'dash', fist:true, wind:0.06, dist:80, spd:380, aiRange:92, poseWind:'punchWind', poseAct:['punchAct']},
-  thrash:      {name:'THRASH',      type:'NORMAL',   cd:4.2, power:2.2, kind:'barrage', wind:0.12, dur:0.9, reach:16, tick:0.08, aiRange:34, poseWind:'flurryWind', poseAct:['flurry1','flurry2','flurry3','flurry2']},
+  closeCombat: {name:'CLOSE COMBAT',type:'FIGHTING', cd:4.2, power:2.2, kind:'barrage', selfDrop:{per:.12, max:3, dur:5}, wind:0.12, dur:0.9, reach:16, tick:0.08, aiRange:34, poseWind:'flurryWind', poseAct:['flurry1','flurry2','flurry3','flurry2']},
   rockBlast:   {name:'ROCK BLAST',  type:'ROCK',     cd:4.4, power:16, kind:'gust', proj:'slab', shots:1, spread:0, wind:0.38, spd:190, aiRange:170, inv:0.04, poseWind:'slabWind', poseAct:['slabThrow']},
   rest:        {name:'REST',        type:'PSYCHIC', cd:16,  power:0,  kind:'rest',   wind:0.3, sleep:3, heal:0.25, alt:'snore', aiRange:999, poseWind:'yawn', poseAct:['yawn']},
   snore:       {name:'SNORE',       type:'NORMAL',  cd:1.2, power:7,  kind:'snore',  wind:0.1, spd:150, range:110, aiRange:110},
   tailWhip:    {name:'TAIL WHIP',   type:'NORMAL',  cd:3.5, power:0,  kind:'whip',   wind:0.12, dur:0.45, reach:46, aiRange:50, debuff:{per:.12, max:3, dur:6}, poseWind:'wag1', poseAct:['wag2','wag1']},
   quickAttack: {name:'QUICK ATTACK',type:'NORMAL',  cd:1.8, power:10, kind:'dash',   quick:true, wind:0.02, dist:92, spd:440, aiRange:96},
   thunder:     {name:'THUNDER',     type:'ELECTRIC',cd:5.5, power:24, kind:'thunder', wind:0.3, track:0.45, follow:60, delay:0.8, radius:15, aiRange:200, status:{k:'par'}, poseWind:'cast', poseAct:['cast2']},
-  zingZap:     {name:'ZING ZAP',    type:'ELECTRIC',cd:2.8, power:10, kind:'dash',   zing:true, wind:0.08, dist:84, back:64, spd:380, aiRange:88},
+  voltTackle:  {name:'VOLT TACKLE', type:'ELECTRIC',cd:4.5, power:24, kind:'dash',   volt:true, recoil:1/3, wind:0.16, dist:96, spd:400, aiRange:100, status:{k:'par', chance:.1}},
+  nuzzle:      {name:'NUZZLE',      type:'ELECTRIC',cd:5.5, power:6,  kind:'dash',   volt:true, wind:0.06, dist:44, spd:280, aiRange:50, status:{k:'par', chance:1}},
   electroBall: {name:'ELECTRO BALL',type:'ELECTRIC',cd:2.6, power:10, kind:'eball',  wind:0.22, spd:180, aiRange:190, poseWind:'cast', poseAct:['cast2']},
   // PYRKIN line
   scratch:     {name:'SCRATCH',     type:'NORMAL',  cd:1.3, power:10,  kind:'claw',   wind:0.07, dist:34, spd:240, aiRange:44, tint:{c1:'#5c5566', c2:'#ffffff', spark:'#ffffff', spark2:'#d9d2e6', soft:true}, poseWind:'clawUp', poseAct:['clawSwipe']},
@@ -743,11 +744,12 @@ const MOVES = {
   rockThrow:   {name:'ROCK THROW',  type:'ROCK',    cd:2.4, power:12, kind:'gust',   proj:'rock', shots:1, spread:0, wind:0.2, spd:175, aiRange:170, poseWind:'rockWind', poseAct:['rockThrow']},
   screech:     {name:'SCREECH',     type:'NORMAL',  cd:4.5, power:0,  kind:'whip',   fx:'screech', wind:0.14, dur:0.5, reach:72, aiRange:74, debuff:{per:.2, max:2, dur:6}, poseWind:'jawOpen', poseAct:['jawOpen','chomp']},
   sandstorm:   {name:'SANDSTORM',   type:'ROCK',    cd:9.0, power:2.0, kind:'sand',  wind:0.3, dur:5, radius:44, tick:0.35, aiRange:60, poseWind:'stomp1', poseAct:['stomp2']},
-  harden:      {name:'HARDEN',      type:'NORMAL',  cd:8.0, power:0,  kind:'harden', wind:0.2, aiRange:999, poseWind:'stomp1', poseAct:['stomp2']},
+  ironDefense: {name:'IRON DEFENSE',type:'STEEL',   cd:8.0, power:0,  kind:'harden', wind:0.2, aiRange:999, poseWind:'stomp1', poseAct:['stomp2']},
   crunch:      {name:'CRUNCH',      type:'DARK',    cd:2.6, power:15, kind:'bite',   jaws:'dark', wind:0.16, reach:32, aiRange:38, defChance:.25, debuff:{per:.12, max:3, dur:6}},
   // MELOKID line
   karateChop:  {name:'KARATE CHOP', type:'FIGHTING', cd:1.8, power:11, kind:'swing', crit:.25, wind:0.08, dur:0.16, reach:28, aiRange:34, poseWind:'flurryWind', poseAct:['flurry3']},
-  lowKick:     {name:'LOW KICK',    type:'FIGHTING', cd:2.2, power:10, kind:'dash',  lowKick:true, wind:0.06, dist:46, spd:300, aiRange:54, poseWind:'punchWind', poseAct:['punchAct']},
+  lowKick:     {name:'LOW KICK',    type:'FIGHTING', cd:2.2, power:10, kind:'swing', lowKick:true, arc:['#ffffff','#e8c9a0','#a0643a'], wind:0.08, dur:0.18, reach:30, aiRange:36, poseWind:'punchWind', poseAct:['punchAct']},
+  bulletPunch: {name:'BULLET PUNCH',type:'STEEL',    cd:2.0, power:12, kind:'dash', fist:true, wind:0.03, dist:84, spd:460, aiRange:90, poseWind:'punchWind', poseAct:['punchAct']},
   leer:        {name:'LEER',        type:'NORMAL',   cd:3.5, power:0,  kind:'whip',  fx:'glare', wind:0.12, dur:0.4, reach:60, aiRange:62, debuff:{per:.12, max:3, dur:6}, poseWind:'punchWind', poseAct:['punchWind']},
   revenge:     {name:'REVENGE',     type:'FIGHTING', cd:2.6, power:9, kind:'dash',  fist:true, revenge:2, wind:0.1, dist:58, spd:320, aiRange:66, poseWind:'punchWind', poseAct:['punchAct']},
   seismicToss: {name:'SEISMIC TOSS',type:'FIGHTING', cd:4.0, power:15, fixed:true, kind:'dash', toss:true, wind:0.14, dist:40, spd:280, aiRange:48, poseWind:'slabWind', poseAct:['slabThrow']},
@@ -756,7 +758,7 @@ const MOVES = {
   rollout:     {name:'ROLLOUT',     type:'ROCK',     cd:1.8, power:8,  kind:'dash',  roll:{per:.25, max:4, keep:4, curl:1.5}, wind:0.12, dist:76, spd:270, aiRange:80, poseWind:'curl', poseAct:['curl']},
   heavySlam:   {name:'HEAVY SLAM',  type:'STEEL',    cd:3.8, power:15, kind:'dash',  slam:true, heavy:true, wind:0.22, dist:52, spd:250, aiRange:56},
   // TYDFRY line
-  splash:      {name:'SPLASH',      type:'WATER',    cd:4.5, power:0,  kind:'splash', hop:0.55, wind:0.06, aiRange:999, poseWind:'wind', poseAct:['hop']},
+  splash:      {name:'SPLASH',      type:'NORMAL',   cd:4.5, power:0,  kind:'splash', hop:0.55, wind:0.06, aiRange:999, poseWind:'wind', poseAct:['hop']},
   flail:       {name:'FLAIL',       type:'NORMAL',   cd:1.8, power:8,  kind:'dash',  flail:1.2, wind:0.08, dist:52, spd:280, aiRange:58},
   aquaTail:    {name:'AQUA TAIL',   type:'WATER',    cd:3.4, power:17, kind:'swing', arc:['#ffffff','#9be3ff','#2f8fd8'], wind:0.18, dur:0.2, reach:36, aiRange:42, poseWind:'wind', poseAct:['tackle']},
   // ARMAVEN (no evolution: it learns these by leveling)
@@ -780,11 +782,11 @@ const ROLES = {
   bulky:   {label:'BULKY',    hp:140, speed:52, pow:1.1, cd:1.15, weight:.55, r:11},
 };
 const SPECIES = {
-  voltlet:{name:'VOLTLET', size:0.62, types:['ELECTRIC'], role:'agile', tune:{hp:-10, speed:10}, pref:78, moves:['tackle','thunderbolt','tailWhip'],
+  voltlet:{name:'VOLTLET', size:0.62, types:['ELECTRIC'], role:'agile', tune:{hp:-10, speed:10}, pref:78, moves:['nuzzle','thunderbolt','tailWhip'],
     blurb:'A tiny spark of a critter. Its zaps fizzle as often as they hit.'},
   voltix:{name:'VOLTIX', size:0.8, types:['ELECTRIC'], role:'agile', tune:{speed:6}, pref:78, moves:['quickAttack','thunderbolt','ironTail'],
     blurb:'Fast and fragile. Zaps from range, then darts away.'},
-  voltraze:{name:'VOLTRAZE', size:0.95, types:['ELECTRIC'], role:'agile', pref:78, moves:['thunder','zingZap','electroBall'], hardMoves:['zingZap','thunderbolt','thunder'],
+  voltraze:{name:'VOLTRAZE', size:0.95, types:['ELECTRIC'], role:'agile', pref:78, moves:['thunder','voltTackle','electroBall'], hardMoves:['voltTackle','thunderbolt','thunder'],
     passive:{key:'lstep', name:'LIGHTNING STEP', desc:'', after:1, speed:1.25, dodge:.25},
     blurb:'Fully charged. Bigger, tougher and crackling with power.'},
   pyrkin:{name:'PYRKIN', size:0.7, types:['FIRE','FLYING'], role:'balanced', tune:{hp:0, speed:10}, pref:58, moves:['scratch','ember','growl'],
@@ -818,16 +820,16 @@ const SPECIES = {
     blurb:'An armored raven. Sheds razor feathers that fence foes in, then swoops on them.'},
   kragling:{name:'KRAGLING', size:0.7, types:['ROCK','DARK'], role:'bulky', tune:{hp:-30, speed:0}, pref:50, moves:['bite','rockThrow','screech'],
     blurb:'A stubby rock larva. It eats gravel and headbutts boulders for fun.'},
-  kragpod:{name:'KRAGPOD', size:0.95, types:['ROCK','DARK'], role:'bulky', tune:{hp:-5, speed:6}, pref:50, moves:['bite','rockThrow','harden'],
+  kragpod:{name:'KRAGPOD', size:0.95, types:['ROCK','DARK'], role:'bulky', tune:{hp:-5, speed:6}, pref:50, moves:['bite','rockThrow','ironDefense'],
     blurb:'A sealed stone shell. It rockets around on bursts of pressure.'},
   kragoth:{name:'KRAGOTH', size:1.2, types:['ROCK','DARK'], role:'bulky', pref:50, moves:['earthquake','rockSlide','bite'], hardMoves:['earthquake','rockSlide','crunch'],
     passive:{key:'aftershock', name:'AFTERSHOCK', desc:'standing still for 1 second grows a stone shell that halves the next hit. When the shell shatters, it moves 12% faster and hits 10% harder until a new shell grows (at least 6 s later)', still:1, block:.5, speed:1.12, pow:1.1, recharge:6},
     blurb:'A walking mountain. One stomp cracks the whole arena.'},
-  melokid:{name:'MELOKID', size:0.7, types:['FIGHTING'], role:'balanced', tune:{hp:-5, speed:8}, pref:30, moves:['karateChop','lowKick','leer'],
+  melokid:{name:'MELOKID', size:0.7, types:['FIGHTING'], role:'balanced', tune:{hp:0, speed:10}, pref:30, moves:['karateChop','bulletPunch','leer'],
     blurb:'A pint-sized fighter. Trains all day and never skips a meal.'},
   melobrawl:{name:'MELOBRAWL', size:0.95, types:['FIGHTING'], role:'balanced', tune:{hp:0, speed:4}, pref:30, moves:['revenge','seismicToss','karateChop'],
     blurb:'All muscle and grit. Its silver belt is its pride.'},
-  melochamp:{name:'MELOCHAMP', size:1.15, types:['FIGHTING'], role:'balanced', tune:{hp:10, speed:4}, pref:30, moves:['machPunch','thrash','rockBlast'], hardMoves:['thrash','machPunch','revenge'],
+  melochamp:{name:'MELOCHAMP', size:1.15, types:['FIGHTING'], role:'balanced', tune:{hp:10, speed:4}, pref:30, moves:['machPunch','closeCombat','rockBlast'], hardMoves:['closeCombat','machPunch','revenge'],
     passive:{key:'relentless', name:'RELENTLESS', desc:'every attack that lands adds a stack (up to 5), each worth +4% damage; go 3 s without landing a hit and they are all lost', per:.04, max:5, keep:3},
     blurb:'A four-armed brawler. Closes in fast and never stops swinging.'},
 };
@@ -2873,7 +2875,8 @@ const MOVE_SFX = {
   tailWhip:    () => { tone(900,1300,.08,'triangle',.03); tone(1300,900,.08,'triangle',.03,.09); tone(900,1300,.08,'triangle',.025,.18); },
   quickAttack: () => { noise(.1,.06,2400,1.1); tone(400,1500,.08,'square',.03); },
   thunder:     () => { noise(.45,.05,300,.6); tone(90,60,.4,'sawtooth',.03); },
-  zingZap:     () => { tone(800,2400,.1,'sawtooth',.035); noise(.12,.04,3600,1); tone(2400,900,.1,'square',.02,.14); },
+  voltTackle:  () => { tone(300,2400,.16,'sawtooth',.045); noise(.16,.06,3600,1); tone(2400,600,.14,'square',.03,.12); },
+  nuzzle:      () => { tone(900,1500,.06,'square',.03); noise(.08,.04,3800,1,.05); },
   electroBall: () => { tone(300,900,.18,'square',.035); tone(900,1600,.1,'sine',.03,.12); noise(.12,.03,3400,1,.05); },
   tackle:      () => { noise(.14,.07,900,.7); tone(210,90,.12,'square',.05); },
   thunderbolt: () => { tone(1500,300,.2,'sawtooth',.035); noise(.18,.04,3200); },
@@ -2896,7 +2899,7 @@ const MOVE_SFX = {
   earthquake:  () => { tone(70,28,.75,'sawtooth',.06); noise(.85,.13,180,.5); noise(.22,.09,1300,.7,.04); tone(45,30,.6,'sine',.12,.05); },
   rockBlast:   () => { noise(.12,.06,600,.7); tone(260,120,.14,'sawtooth',.035); },
   machPunch:   () => { noise(.1,.06,1800,.8); tone(400,900,.08,'square',.03); },
-  thrash:      () => { tone(220,140,.12,'sawtooth',.04); noise(.1,.05,900,.7); },
+  closeCombat: () => { tone(220,140,.12,'sawtooth',.04); noise(.1,.05,900,.7); },
   rockSlide:   () => { [0,.05,.11,.16,.22].forEach((d,i) => noise(.07,.06,700+i*180,1,d)); tone(180,90,.22,'square',.03); },
   scratch:     () => { noise(.07,.06,3000,1.2); tone(900,500,.06,'square',.025); },
   ember:       () => { noise(.18,.06,900,.6); tone(300,180,.14,'sawtooth',.025); },
@@ -2911,10 +2914,11 @@ const MOVE_SFX = {
   rockThrow:   () => { noise(.1,.06,700,.8); tone(220,110,.12,'square',.03); },
   screech:     () => { tone(2400,3000,.3,'sawtooth',.025); tone(2600,2200,.3,'square',.018,.04); },
   sandstorm:   () => { noise(.8,.06,1100,.5); noise(.6,.04,2400,.8,.15); },
-  harden:      () => { tone(220,330,.12,'square',.04); tone(1800,1600,.15,'triangle',.02,.08); },
+  ironDefense: () => { tone(220,330,.12,'square',.04); tone(1800,1600,.15,'triangle',.02,.08); },
   crunch:      () => { tone(700,160,.12,'square',.06); noise(.1,.08,1600); },
   karateChop:  () => { noise(.08,.07,2200,.9); tone(500,160,.1,'square',.045); },
   lowKick:     () => { noise(.12,.07,600,.7); tone(180,70,.12,'square',.05); },
+  bulletPunch: () => { tone(1600,2600,.05,'square',.03); noise(.08,.06,3000,.9); tone(2200,1800,.1,'triangle',.02,.05); },
   leer:        () => { tone(1800,2600,.08,'triangle',.03); tone(2600,2600,.12,'sine',.02,.08); },
   revenge:     () => { tone(160,420,.14,'sawtooth',.045); noise(.12,.06,1400,.8,.06); },
   seismicToss: () => { tone(120,260,.25,'square',.04); tone(260,50,.3,'square',.05,.25); noise(.3,.1,300,.5,.25); },
@@ -3253,7 +3257,7 @@ function onActive(f, a){
     projs.push({k:m.proj, o:f, m, x:cx+a.dir.x*10, y:cy+a.dir.y*10, vx:a.dir.x*m.spd, vy:a.dir.y*m.spd, r:m.r||5, t:0, maxT: m.range ? m.range/m.spd : 0, home:h || hu, hm: hu ? 1 : 0, turn: h ? m.homing.turn : hu ? pa.turn : 0, homeFor: h ? m.homing.for : hu ? pa.homeFor : 0});
     if(hu) sfx.lockOn(); }
   if(m.kind==='sand'){ f.sandT = m.dur; f.sandM = m; f.sandTk = 0; say('A sandstorm kicked up!'); for(let n=0;n<10;n++) dust(f.x + rand(-14,14), f.y + rand(-5,5)); }
-  if(m.kind==='harden'){ if(f.shell) sayF(m.curl ? '% is already curled up!' : '% is already hard as stone!', f); else { f.shell = true; f.curl = !!m.curl; f.after = false; sayF("%'s Defense rose!", f); } }
+  if(m.kind==='harden'){ if(f.shell) sayF(m.curl ? '% is already curled up!' : "%'s Defense won't go any higher!", f); else { f.shell = true; f.curl = !!m.curl; f.after = false; sayF(m.curl ? "%'s Defense rose!" : "%'s Defense sharply rose!", f); } }
   if(m.kind==='haste'){ const again = f.hasteT > 0; f.hasteT = m.haste.dur; f.hasteK = m.haste.spd; sayF(again ? "%'s Speed won't go any higher!" : "%'s Speed rose!", f);
     fx.push({k:'ring', x:f.x, y:f.y-12, t:0, d:.3, col:'#ffffff'}); for(let n=0;n<10;n++){ const an = n/10*6.28; parts.push({k:'wind', x:f.x, y:f.y-12, vx:Math.cos(an)*90, vy:Math.sin(an)*90, t:0, life:.22, s:1, drag:3}); } }
   if(m.kind==='splash'){ f.hop = m.hop; f.hopDur = m.hop; f.hopDodged = false; splash(f.x, f.y); }
@@ -3316,11 +3320,6 @@ function speedNow(f, rushed){
 }
 // ELECTRO BALL: the faster it is than its foe, the harder it hits
 function eballMult(f, t, rushed){ const r = speedNow(f, rushed) / Math.max(1, speedNow(t, t && t.rush)); return clamp(.5 + .5*r, .8, 1.6); }
-// ZING ZAP: after the hit (or at the end of the dash) it darts straight back out
-function zingBack(f, a){
-  a.back = true; a.hit = true; a.dir = {x:-a.dir.x, y:-a.dir.y}; a.trav = 0;
-  for(let n=0;n<8;n++){ const an=rand(0,6.28); parts.push({k:'spark', x:f.x, y:f.y-12, vx:Math.cos(an)*rand(40,90), vy:Math.sin(an)*rand(40,90), t:0, life:.25, s:n%3?1:2, col:n%2?'#ffe04a':'#ffffff', drag:5}); }
-}
 // how high the storm cloud hangs over the shaded spot: just above the head of the critter under it
 function cloudH(p){ let best = null, bd = 1e9; for(const f of [P,E]){ if(!f) continue; const d = hyp(f.x - p.x, f.y - 12 - p.y); if(d < bd){ bd = d; best = f; } } return 8 + 20*szOf(best); }
 // THUNDER: the storm cloud drifts after the foe, stops, then the bolt comes down on the shaded spot
@@ -3350,7 +3349,7 @@ function updateAct(f, dt){
   }
   switch(m.kind){
     case 'dash': case 'claw': {
-      if(a.hunt && !a.hit && !a.back && !a.hunt.ko){   // RAZOR FEATHERS: bend toward the marked foe
+      if(a.hunt && !a.hit && !a.hunt.ko){   // RAZOR FEATHERS: bend toward the marked foe
         const cur = Math.atan2(a.dir.y, a.dir.x), want = Math.atan2(a.hunt.y - f.y, a.hunt.x - f.x);
         let d = want - cur; while(d > Math.PI) d -= Math.PI*2; while(d < -Math.PI) d += Math.PI*2;
         const st = f.sp.passive.dashTurn*dt, an = cur + Math.max(-st, Math.min(st, d)); a.dir = {x:Math.cos(an), y:Math.sin(an)};
@@ -3366,27 +3365,25 @@ function updateAct(f, dt){
       if(m.drill){ const an = a.t*40; parts.push({k:'spark', x:f.x+a.dir.x*10 + Math.cos(an)*4, y:f.y-12+a.dir.y*10 + Math.sin(an)*4, vx:-a.dir.x*60, vy:-a.dir.y*60, t:0, life:.16, s:1, col:Math.random()<.5 ? '#ffffff' : '#c8d3e2', drag:3}); }
       if(m.brave && Math.random()<.9) parts.push({k:'spark', x:f.x+rand(-8,8), y:f.y-12+rand(-10,10), vx:-a.dir.x*50, vy:-a.dir.y*50, t:0, life:.28, s:2, col:Math.random()<.5 ? '#5ac8ff' : '#ffffff'});
       if(m.quick && Math.random()<.9) parts.push({k:'wind',x:f.x+rand(-7,7),y:f.y-12+rand(-9,9),vx:-a.dir.x*120,vy:-a.dir.y*120,t:0,life:.16,s:1,drag:2});
-      if(m.zing && Math.random()<.85) parts.push({k:'spark',x:f.x+rand(-7,7),y:f.y-12+rand(-9,9),vx:-a.dir.x*40+rand(-20,20),vy:-a.dir.y*40+rand(-20,20),t:0,life:.22,s:Math.random()<.4?2:1,col:Math.random()<.6?'#ffe04a':'#ffffff',drag:3});
+      if(m.volt && Math.random()<.85) parts.push({k:'spark',x:f.x+rand(-7,7),y:f.y-12+rand(-9,9),vx:-a.dir.x*40+rand(-20,20),vy:-a.dir.y*40+rand(-20,20),t:0,life:.22,s:Math.random()<.4?2:1,col:Math.random()<.6?'#ffe04a':'#ffffff',drag:3});
       if(m.rush && Math.random()<.8) parts.push({k:'spark',x:f.x+rand(-8,8),y:f.y-12+rand(-9,9),vx:-a.dir.x*40,vy:-a.dir.y*40,t:0,life:.25,s:2,col:Math.random()<.5?'#9a80ff':'#5ac8ff'});
       if(m.kind==='claw' && Math.random()<.6) parts.push({k:'spark',x:f.x+rand(-6,6),y:f.y-12+rand(-8,8),vx:0,vy:-10,t:0,life:.2,s:1,col:m.tint ? (Math.random()<.5 ? m.tint.spark : m.tint.spark2) : '#8a6bff'});
-      if(!a.hit && !a.back && hyp(t.x-f.x,t.y-f.y) < f.r+t.r+(m.kind==='claw'?9:2)){
+      if(!a.hit && hyp(t.x-f.x,t.y-f.y) < f.r+t.r+(m.kind==='claw'?9:2)){
         a.hit = true;
-        const kb = m.toss ? 300 : m.rush || m.brave ? 190 : m.slam ? 170 : 130;
+        const kb = m.toss ? 300 : m.rush || m.brave || (m.volt && m.recoil) ? 190 : m.slam ? 170 : 130;
         hitF(f,t,m,a.dir.x*kb,a.dir.y*kb);
         if(m.toss){ for(let n=0;n<10;n++) dust(t.x,t.y); shake = Math.max(shake,4); fx.push({k:'ring',x:t.x,y:t.y-12,t:0,d:.3,col:'#ffb347'}); }
         if(m.slam){ for(let n=0;n<8;n++) dust(t.x,t.y); shake = Math.max(shake,4); }
         if(m.rush){ fx.push({k:'ring',x:t.x,y:t.y-12,t:0,d:.3,col:'#9a80ff'}); shake = Math.max(shake,5); }
         if(m.brave){ fx.push({k:'ring',x:t.x,y:t.y-12,t:0,d:.32,col:'#5ac8ff'}); shake = Math.max(shake,5); }
+        if(m.volt){ fx.push({k:'ring',x:t.x,y:t.y-12,t:0,d:.28,col:'#ffe04a'}); if(m.recoil) shake = Math.max(shake,5); }
         if(m.kind==='dash' && m.fist){ punchFx((f.x+t.x)/2, (f.y+t.y)/2-12, Math.atan2(a.dir.y,a.dir.x)); netEvent({k:'pf',x:r1((f.x+t.x)/2),y:r1((f.y+t.y)/2-12),a:+Math.atan2(-a.dir.y,-a.dir.x).toFixed(2)}); f.kx=-a.dir.x*20; f.ky=-a.dir.y*20; }
-        else if(m.kind==='dash'){ fx.push({k:'star',x:(f.x+t.x)/2,y:(f.y+t.y)/2-12,t:0,d:.26}); netEvent({k:'st',x:r1((f.x+t.x)/2),y:r1((f.y+t.y)/2-12)}); if(!m.zing){ f.kx=-a.dir.x*90; f.ky=-a.dir.y*90; } }
+        else if(m.kind==='dash'){ fx.push({k:'star',x:(f.x+t.x)/2,y:(f.y+t.y)/2-12,t:0,d:.26}); netEvent({k:'st',x:r1((f.x+t.x)/2),y:r1((f.y+t.y)/2-12)}); f.kx=-a.dir.x*90; f.ky=-a.dir.y*90; }
         else { fx.push(Object.assign({k:'claw',x:t.x,y:t.y-12,ang:Math.atan2(a.dir.y,a.dir.x),t:0,d:.34}, m.tint ? {c1:m.tint.c1, c2:m.tint.c2} : {})); netEvent({k:'cl',x:r1(t.x),y:r1(t.y-12),a:+Math.atan2(a.dir.y,a.dir.x).toFixed(2),...clawNet(m)});
           if(m.tint && !m.tint.soft){ sfx.clang(); for(let n=0;n<8;n++){ const an=rand(0,6.28); parts.push({k:'spark',x:t.x,y:t.y-12,vx:Math.cos(an)*rand(50,100),vy:Math.sin(an)*rand(50,100),t:0,life:.25,s:1,col:Math.random()<.5?'#ffffff':'#ffd46b',drag:6}); } } }
-        if(m.zing){ zingBack(f, a); return; }
         endAct(f); return;
       }
-      if(a.back){ if(a.trav >= m.back || blocked) endAct(f); break; }
       if(a.trav>=m.dist || blocked){
-        if(m.zing){ zingBack(f, a); break; }
         if(m.roll && !net.flip) f.rollN = 0;
         if(m.kind==='claw'){ fx.push(Object.assign({k:'claw',x:f.x+a.dir.x*14,y:f.y-12+a.dir.y*14,ang:Math.atan2(a.dir.y,a.dir.x),t:0,d:.34}, m.tint ? {c1:m.tint.c1, c2:m.tint.c2} : {})); netEvent({k:'cl',x:r1(f.x+a.dir.x*14),y:r1(f.y-12+a.dir.y*14),a:+Math.atan2(a.dir.y,a.dir.x).toFixed(2),...clawNet(m)}); }
         endAct(f);
@@ -3441,8 +3438,8 @@ function updateAct(f, dt){
       barrageFx(f, a, dt);
       const px0 = f.x + a.dir.x*14, py0 = f.y + a.dir.y*14;
       a.tickT -= dt;
-      if(t && !t.ko && a.tickT <= 0 && hyp(t.x - px0, t.y - py0) < m.reach + t.r + 6){ a.tickT = m.tick; hitF(f, t, m, a.dir.x*10, a.dir.y*10, {tick:true}); if(Math.random() < .6) fx.push({k:'star', x:t.x+rand(-7,7), y:t.y-12+rand(-9,6), t:0, d:.16}); }
-      if(a.t >= m.dur) endAct(f);
+      if(t && !t.ko && a.tickT <= 0 && hyp(t.x - px0, t.y - py0) < m.reach + t.r + 6){ a.tickT = m.tick; if(hitF(f, t, m, a.dir.x*10, a.dir.y*10, {tick:true})) a.landed = true; if(Math.random() < .6) fx.push({k:'star', x:t.x+rand(-7,7), y:t.y-12+rand(-9,6), t:0, d:.16}); }
+      if(a.t >= m.dur){ if(m.selfDrop && a.landed && !f.ko) lowerDef(f, f, {debuff:m.selfDrop}); endAct(f); }   // Close Combat: lowers the user's own Defense
       break;
     }
     case 'beam': {
@@ -3550,7 +3547,7 @@ function hitF(att, tgt, m, kx, ky, o={}){
   else if(eff < 1) say("It's not very effective...");
   sfx.hit(o.tick);
   if(tgt.hp <= 0) knockOut(tgt);
-  else if(m.status && m.status.k==='par' && !o.tick && Math.random() < PAR.chance) applyStatus(tgt, m.status);
+  else if(m.status && m.status.k==='par' && !o.tick && Math.random() < (m.status.chance ?? PAR.chance)) applyStatus(tgt, m.status);
   else if(m.status && m.status.chance && !o.tick && !tgt.status && Math.random() < m.status.chance) applyStatus(tgt, m.status);   // Hurricane
   if(m.roll && !o.tick){ att.rollN = Math.min(m.roll.max, rollStack(att, m) + 1); att.rollAt = time; }
   if(m.defChance && !o.tick && !tgt.ko && Math.random() < m.defChance) lowerDef(att, tgt, m);   // Crunch
@@ -4945,14 +4942,14 @@ const LEARNSET = {};   // e.g. LEARNSET.voltix = [{lv:3, move:'thunderWave'}, ..
 // A line with its own learnset: the moves a form doesn't start with, from its first form's moves (known from LV 0) and
 // the line's list. Each line learns its next form's moves in the levels before each evolution.
 const LINE_LEARN = {
-  voltix: [{lv:3, move:'quickAttack'}, {lv:6, move:'ironTail'}, {lv:11, move:'electroBall'}, {lv:14, move:'zingZap'}, {lv:17, move:'thunder'}],
+  voltix: [{lv:3, move:'quickAttack'}, {lv:6, move:'ironTail'}, {lv:11, move:'electroBall'}, {lv:14, move:'voltTackle'}, {lv:17, move:'thunder'}],
   pyrrak: [{lv:3, move:'fireFang'}, {lv:6, move:'slash'}, {lv:11, move:'wingAttack'}, {lv:14, move:'dragonClaw'}, {lv:17, move:'flamethrower'}],
   grimble: [{lv:3, move:'shadowPunch'}, {lv:6, move:'hex'}, {lv:11, move:'shadowBall'}, {lv:14, move:'hypnosis'}, {lv:17, move:'dreamEater'}],
-  kragoth: [{lv:4, move:'sandstorm'}, {lv:7, move:'harden'}, {lv:12, move:'rockSlide'}, {lv:15, move:'earthquake'}, {lv:18, move:'crunch'}],
+  kragoth: [{lv:4, move:'sandstorm'}, {lv:7, move:'ironDefense'}, {lv:12, move:'rockSlide'}, {lv:15, move:'earthquake'}, {lv:18, move:'crunch'}],
   patlax: [{lv:3, move:'rollout'}, {lv:6, move:'bodySlam'}, {lv:9, move:'rest'}, {lv:12, move:'hyperBeam'}, {lv:18, move:'heavySlam'}],
   armaven: [{lv:3, move:'nightSlash'}, {lv:6, move:'agility'}, {lv:10, move:'airSlash'}, {lv:14, move:'drillPeck'}, {lv:18, move:'braveBird'}],   // no evolution
   tydrak: [{lv:3, move:'bite'}, {lv:6, move:'aquaTail'}, {lv:9, move:'dragonRush'}, {lv:12, move:'hydroPump'}, {lv:18, move:'hurricane'}],
-  melochamp: [{lv:3, move:'revenge'}, {lv:6, move:'seismicToss'}, {lv:11, move:'machPunch'}, {lv:14, move:'thrash'}, {lv:17, move:'rockBlast'}],
+  melochamp: [{lv:3, move:'lowKick'}, {lv:5, move:'revenge'}, {lv:7, move:'seismicToss'}, {lv:11, move:'machPunch'}, {lv:14, move:'closeCombat'}, {lv:17, move:'rockBlast'}],
 };
 // Every move a critter can have, in the same order for every form of its line: its line's earlier forms' moves
 // (known from LV 0), then the line's learnset, then its own starting moves. Placeholders ("???") have move null.
@@ -5028,11 +5025,12 @@ const MOVE_INFO = {
   tailWhip:    'Wags its tail cutely so a nearby foe drops its guard, lowering its Defense: for 6 s it takes 12% more damage from every hit. Use it again to lower it further, up to 3 times. Does no damage.',
   quickAttack: 'A lightning-fast dash that covers a long way almost instantly.',
   thunder:     'Summons a storm cloud over the foe. It drifts after them for a moment, then a huge bolt strikes the shaded spot, so keep moving to escape it. 20% chance to paralyze.',
-  zingZap:     'Zips into the foe with an electric jolt, then darts straight back out of reach.',
+  voltTackle:  'Electrifies itself and charges hard at the foe. Very strong, but the user is hurt by part of the damage it does. 10% chance to paralyze.',
+  nuzzle:      'Rubs its electrified cheeks against the foe up close. Always paralyzes it.',
   electroBall: 'Throws a ball of electricity that hits harder the faster it is than the foe, from x0.8 up to x1.6 damage. LIGHTNING STEP speed counts, so charge it up first.',
   flamethrower:'Sprays fire for about a second. The flames bend toward the foe and hit many times.',
   dragonClaw:  'A short lunge that ends in a slash.',
-  wingAttack:  'Two wind blades that fly across the arena in a V.',
+  wingAttack:  'Swoops at the foe and strikes it with wings spread wide.',
   bite:        'Chomps whatever is right in front. Very quick to use again.',
   hydroPump:   'A powerful jet of water for about a second. Hits many times, but the user stands almost still while firing.',
   dragonRush:  'A long, fast charge wrapped in a dragon aura. The hit sends the foe flying.',
@@ -5047,7 +5045,7 @@ const MOVE_INFO = {
   earthquake:  'Stomps the ground and hits everything around. Full damage up close, half at the edge.',
   rockSlide:   'Hurls a wide fan of five rocks. Up close most of them hit.',
   machPunch:   'An almost instant lunge that closes the gap with a punch.',
-  thrash:      'A flurry of punches up close for about a second. It keeps chasing and hitting while the foe stays in reach.',
+  closeCombat: 'An all-out flurry of punches up close for about a second. It keeps chasing and hitting while the foe stays in reach. If it lands, the user drops its guard: its own Defense falls for 5 s.',
   rockBlast:   'Tears a slab out of the ground and throws it at the foe.',
   rest:        'Falls asleep for 3 seconds and heals 25% of its HP. While it sleeps, this button becomes SNORE.',
   snore:       'Only while asleep: a weak shout that flies at the foe.',
@@ -5064,7 +5062,7 @@ const MOVE_INFO = {
   rockThrow:   'Hurls a single rock at the foe.',
   screech:     'A piercing screech that sharply lowers a nearby foe\'s Defense: for 6 s it takes 20% more damage from every hit. Use it again to lower it further, up to 2 times. Does no damage.',
   sandstorm:   'Whips up a sandstorm around the user for 5 seconds. A foe caught inside keeps taking small hits.',
-  harden:      'Hardens its body into a stone shell at once. The shell halves the next hit, then breaks.',
+  ironDefense: 'Hardens its body like iron at once, sharply raising its Defense. The shell halves the next hit, then breaks.',
   defenseCurl: 'Curls up tight at once. The next hit does half damage, then it uncurls. Rollout hits harder while it is curled up.',
   rollout:     'Curls into a ball and rolls at the foe. Every hit in a row makes the next Rollout stronger, up to twice as strong. A miss, or waiting too long, starts it over.',
   heavySlam:   'Slams its whole weight down on the foe. The lighter the foe is than the user, the more it hurts.',
@@ -5079,7 +5077,8 @@ const MOVE_INFO = {
   hurricane:   'Whips up a slow, spinning gale that flies at the foe. 30% chance to confuse it.',
   crunch:      'A powerful bite up close. 25% chance to lower the foe\'s Defense.',
   karateChop:  'A fast chop right in front. Lands critical hits far more often (25%).',
-  lowKick:     'A quick sweeping kick. The heavier the foe, the more it hurts: most to bulky foes, least to agile ones.',
+  bulletPunch: 'Fires off a punch as fast as a bullet, closing the gap almost instantly.',
+  lowKick:     'A low sweeping kick right in front. The heavier the foe, the more it hurts: most to bulky foes, least to agile ones.',
   leer:        'Glares at a nearby foe, lowering its Defense: for 6 s it takes 12% more damage from every hit. Use it again to lower it further, up to 3 times. Does no damage.',
   revenge:     'A punching charge. Does double damage if the user was hit in the last 2 seconds (the button glows).',
   seismicToss: 'Grabs the foe and hurls it far. Always does the same damage, whatever the types. Grows with the user\'s level.',
