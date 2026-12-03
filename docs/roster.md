@@ -7,10 +7,10 @@ Game: https://claude.ai/artifact/VaSFwBDpQsvGoipojGmAuh (source: critter-clash.h
 | Name | Class | Type 1 | Type 2 | Move 1 | Move 2 | Move 3 | HP | Speed | Weak to | Resists | Nearly immune (×0.5) | Keeps distance | Look |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Voltix | Nimble | Electric | — | Quick Attack | Thunderbolt | Iron Tail | 100 | 88 (class 82 +6) | Ground ×1.3 | Electric, Flying, Steel ×0.77 | — | 78 | Small yellow critter, blue-tipped ears, blue spark cheeks, fluffy blue-tipped tail |
-| Pyrrak | Average | Fire | Flying | Flamethrower | Dragon Claw | Wing Attack | 115 | 66 | Rock ×1.5; Water, Electric ×1.3 | Grass, Bug ×0.67; Fire, Steel, Fairy, Fighting ×0.77 | Ground | 58 | Crimson dragon, purple bat wings, ivory horns, flame tail |
+| Pyrrak | Average | Fire | Flying | Flamethrower | Dragon Claw | Wing Attack | 120 (class 115 +5) | 68 (class 66 +2) | Rock ×1.5; Water, Electric ×1.3 | Grass, Bug ×0.67; Fire, Steel, Fairy, Fighting ×0.77 | Ground | 58 | Crimson dragon, purple bat wings, ivory horns, flame tail |
 | Tydrak | Tank | Water | Flying | Bite | Hydro Pump | Dragon Rush | 140 | 52 | Electric ×1.5; Rock ×1.3 | Fire, Water, Steel, Fighting, Bug ×0.77 | Ground | 62 | Teal sea serpent, coral fins, crest sail, gold eyes |
 | Patlax | Tank | Normal | — | Body Slam | Hyper Beam | Rest | 140 | 52 | Fighting ×1.3 | — | Ghost | 52 | Big round plum-purple glutton, floppy ears, leaf sprout, stitched cream belly, huge feet |
-| Grimble | Nimble | Ghost | Poison | Shadow Ball | Hypnosis | Lick | 100 | 88 (class 82 +6) | Ground, Psychic, Ghost, Dark ×1.3 | Poison, Bug ×0.67; Grass, Fairy ×0.77 | Normal, Fighting | 70 | Floating indigo shadow imp, flame-tipped horns, lime eyes, toothy grin, white claws, wispy tail |
+| Grimble | Nimble | Ghost | Poison | Shadow Ball | Hypnosis | Night Shade | 100 | 88 (class 82 +6) | Ground, Psychic, Ghost, Dark ×1.3 | Poison, Bug ×0.67; Grass, Fairy ×0.77 | Normal, Fighting | 70 | Floating indigo shadow imp, flame-tipped horns, lime eyes, toothy grin, white claws, wispy tail |
 | Armaven | Average | Steel | Flying | Steel Wing | Air Cutter | Stealth Rock | 115 | 66 | Fire, Electric ×1.3 | Grass, Bug ×0.67; Normal, Flying, Psychic, Dragon, Steel, Fairy ×0.77 | Poison, Ground | 64 | Armored blue-steel raven, blade-feather wings, three-blade crest, gold hooked beak, amber eyes |
 | Kragoth | Tank | Rock | Dark | Earthquake | Rock Slide | Bite | 140 | 52 | Fighting ×1.5; Water, Grass, Ground, Bug, Steel, Fairy ×1.3 | Normal, Fire, Poison, Flying, Ghost, Dark ×0.77 | Psychic | 50 | Charcoal basalt kaiju, sand belly plates, amber crystal spikes, amber eyes, fanged cream jaw, stone-club tail |
 | Melochamp | Average | Fighting | — | Mach Punch | Thrash | Rock Blast | 125 (class 115 +10) | 70 (class 66 +4) | Flying, Psychic, Fairy ×1.3 | Bug, Rock, Dark ×0.77 | — | 30 | Original four-armed brawler: clay-red skin, cream headband with trailing tails, black topknot, wrapped fists, black trunks with a gold champion's belt |
@@ -24,7 +24,7 @@ Game: https://claude.ai/artifact/VaSFwBDpQsvGoipojGmAuh (source: critter-clash.h
 | Monster | Passive | Effect |
 |---|---|---|
 | Grimble | NIGHTMARE | Its hits on a sleeping foe do ×1.5 damage (the hit still wakes them). When it triggers, a ghostly face with lime eyes rises over the sleeper, with purple smoke and a dark flash |
-| Voltix | LIGHTNING STEP | After 1 s of running without stopping or attacking (pushing into a wall doesn't count): moves ×1.2 faster and has a 24% chance to dodge each attack (Voltraze ×1.25 / 30%, Voltlet ×1.15 / 18%) (not damage over time). Attacking or stopping for 0.15 s ends it. Shown by yellow and white afterimages and sparks; a dodge shows DODGE! |
+| Voltix | LIGHTNING STEP | After 1 s of running without stopping or attacking (pushing into a wall doesn't count): moves ×1.2 faster and has a 20% chance to dodge each attack (Voltraze ×1.25 / 25%, Voltlet ×1.15 / 15%) (not damage over time). Attacking or stopping for 0.15 s ends it. Shown by yellow and white afterimages and sparks; a dodge shows DODGE! |
 | Pyrrak | DRAGON'S DREAD | Foes inside an oval around it (46 px across the ground) move ×0.8 speed (walking only; dashes and lunges are full speed). Off while Pyrrak sleeps or is still in its ball. A faint dotted ring shows the zone; it turns bold and spins, the foe gives off heat wisps, and Pyrrak growls when a foe is caught |
 | Tydrak | LEVIATHAN'S WRATH | Below half HP it flies into a rage: Dragon Rush cooldown ×0.65 (and any wait already running shrinks the same way), Hydro Pump no longer slows it while firing and locks on (the beam turns toward the foe at up to 3 radians/s, enough to follow walking or running, not a dash or lunge; a red reticle marks the target), and each Bite weakens the foe for 1.2 s (walks ×0.88, its hits do ×0.88). To pay for it, Dragon Rush's base cooldown is 5.5 s (was 5). Shown by a pulsing red outline and steam; a weakened foe has a blue down-arrow and blue drips |
 | Kragoth | AFTERSHOCK | Standing still (not walking; attacking is fine) for 1 s grows a stone shell. The shell halves the next hit and its knockback (if a beam or flame breaks it, that whole attack is halved). When it shatters: moves ×1.12 and hits ×1.1 until a new shell grows; a new one can't grow for 6 s, then needs 1 s standing still (which ends the buff). Visuals: rugged stone armor encases its whole body while shelled (it creeps up from the feet as it forms; the amber crystals and eyes poke through; a glint sweeps across now and then); shards and a crack when it breaks; a pulsing amber outline and dust while in aftershock |
@@ -35,71 +35,78 @@ Game: https://claude.ai/artifact/VaSFwBDpQsvGoipojGmAuh (source: critter-clash.h
 ## Moves
 | Move | Type | Category | Power/hit | Hits | Total | Wind-up | Cooldown | Active | Range | Speed | Knockback | User speed | Aim |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Tackle | Normal | Dash | 11 | 1 | 11 | 0.07 | 1.4 | — | dash 64 | 290 | normal | locked | once at start |
+| Tackle | Normal | Dash | 11 | 1 | 11 | 0.07 | 1.6 | — | dash 64 | 290 | normal | locked | once at start |
 | Thunderbolt | Electric | Projectile | 18 | 1 | 18 | 0.30 | 3.0 | — | to wall | 185 | normal | 40% charging | once at start |
 | Iron Tail | Steel | Melee | 21 | 1 | 21 | 0.16 | 4.5 | 0.20 | reach 38 | — | strong | 50% | once at start |
-| Flamethrower | Fire | Stream | 3 | ~7 | ~21 | 0.14 | 4.2 | 0.95 | ~85 | ~170 | light/tick | 35% | slowly follows |
+| Flamethrower | Fire | Stream | 3.2 | ~7 | ~22 | 0.14 | 4.2 | 0.95 | ~85 | ~170 | light/tick | 35% | slowly follows |
 | Dragon Claw | Dragon | Dash | 15 | 1 | 15 | 0.10 | 2.4 | — | dash 44 | 250 | normal | locked | once at start |
-| Wing Attack | Flying | Projectile | 7 | 2 | 14 | 0.15 | 2.0 | — | to wall | 165 | light | 40% flapping | once at start |
+| Wing Attack | Flying | Projectile | 8 | 2 | 16 | 0.15 | 2.0 | — | to wall | 165 | light | 40% flapping | once at start |
 | Bite | Dark | Melee | 10 | 1 | 10 | 0.12 | 1.5 | 0.20 | reach 30 | — | light | 50% | once at start |
-| Hydro Pump | Water | Beam | 3.0 | 8 | 24 | 0.42 | 5.5 | 1.10 | 75 (~¼ arena) | instant | tiny/tick | 8% (30% wind-up) | locked when fired |
-| Dragon Rush | Dragon | Dash | 21 | 1 | 21 | 0.28 | 5.5 | — | dash 96 | 310 | heavy | locked | once at start |
-| Body Slam | Normal | Dash | 16 | 1 | 16 | 0.14 | 2.6 | — | dash 50 | 260 | heavy (20% paralysis) | locked | once at start |
-| Hyper Beam | Normal | Beam | 4.0 | 8 | 32 | 0.50 | 7.5 | 1.10 | 90, twice Hydro Pump's width | instant | tiny/tick | 8% (30% wind-up) | locked when fired |
+| Hydro Pump | Water | Beam | 3.3 | 8 | 26 | 0.42 | 5.5 | 1.10 | 75 (~¼ arena) | instant | tiny/tick | 8% (30% wind-up) | locked when fired |
+| Dragon Rush | Dragon | Dash | 23 | 1 | 23 | 0.28 | 5.5 | — | dash 96 | 310 | heavy | locked | once at start |
+| Body Slam | Normal | Dash | 18 | 1 | 18 | 0.14 | 2.6 | — | dash 50 | 260 | heavy (20% paralysis) | locked | once at start |
+| Hyper Beam | Normal | Beam | 5.0 | 8 | 40 | 0.50 | 7.5 | 1.10 | 90, twice Hydro Pump's width | instant | tiny/tick | 8% (30% wind-up) | locked when fired |
 | Rest | Psychic | Support | — | — | heals 25% | 0.30 | 16 | sleeps 3 s | self | — | — | can't move while asleep | — |
 | Snore | Normal | Projectile | 7 | 1 | 7 | 0.10 | 1.2 | — | 110 then fades | 150 | light | asleep | once at start |
-| Shadow Ball | Ghost | Projectile | 18 | 1 | 18 | 0.22 | 2.5 | — | to wall | 195 | normal | 40% charging | once at start |
-| Hypnosis | Psychic | Projectile | — | — | sleep 3 s | 0.30 | 7.0 | — | 150 then fades | 82 (slow), tiny hitbox | — | 40% casting | once at start |
-| Lick | Ghost | Melee | 10 | 1 | 10 | 0.10 | 1.3 | 0.30 | reach 32 (tongue) | — | light (20% paralysis) | 50% | once at start |
+| Shadow Ball | Ghost | Projectile | 17 | 1 | 17 | 0.22 | 2.5 | — | to wall | 195 | normal | 40% charging | once at start |
+| Hypnosis | Psychic | Projectile | — | — | sleep 3 s | 0.30 | 6.0 | — | 150 then fades | 120, tiny hitbox | — | 40% casting | once at start |
+| Lick | Ghost | Melee | 10 | 1 | 10 | 0.10 | 1.5 | 0.30 | reach 32 (tongue) | — | light (20% paralysis) | 50% | once at start |
 | Steel Wing | Steel | Dash | 16 | 1 | 16 | 0.12 | 2.4 | — | dash 60 | 280 | normal | locked | once at start |
-| Air Cutter | Flying | Projectile | 5 | 3 | 15 | 0.18 | 2.6 | — | to wall (3-blade fan) | 200 | light | 40% flapping | once at start |
-| Stealth Rock | Rock | Trap | 8 | 1 | 8 | 0.25 | 4.0 | lasts 8 s | thrown ≤110 toward where the foe is heading (0.5 s ahead) | — | light | 40% throwing | scatters a cluster of 3 stones; arms 0.2 s after landing; trigger zone about 1.25× wider than before; stepping on any stone hits once and the rest crumble; max 2 clusters. The computer ignores stones on Easy, notices them only up close on Medium, avoids them on Hard |
-| Earthquake | Ground | Area | 20 | 1 | 20 | 0.60 | 8.0 | — | radius 62; 100% at the stomp → 50% at the edge | — | heavy, outward | 40% (foot raised) | hits everything in range |
+| Air Cutter | Flying | Projectile | 5.5 | 3 | 16.5 | 0.18 | 2.6 | — | to wall (3-blade fan) | 200 | light | 40% flapping | once at start |
+| Stealth Rock | Rock | Trap | 10 | 1 | 10 | 0.25 | 4.0 | lasts 8 s | thrown ≤110 toward where the foe is heading (0.5 s ahead) | — | light | 40% throwing | scatters a cluster of 3 stones; arms 0.2 s after landing; trigger zone about 1.25× wider than before; stepping on any stone hits once and the rest crumble; max 2 clusters. The computer ignores stones on Easy, notices them only up close on Medium, avoids them on Hard |
+| Earthquake | Ground | Area | 26 | 1 | 26 | 0.60 | 7.0 | — | radius 62; 100% at the stomp → 50% at the edge | — | heavy, outward | 40% (foot raised) | hits everything in range |
 | Rock Slide | Rock | Projectile | 4 | 5 | 20 | 0.22 | 3.2 | — | to wall (5-rock fan) | 170 | light | 40% lifting | once at start |
-| Mach Punch | Fighting | Dash | 11 | 1 | 11 | 0.06 | 2.6 | — | dash 80 | 380 | normal (user doesn't bounce back) | locked | once at start |
+| Mach Punch | Fighting | Dash | 12 | 1 | 12 | 0.06 | 2.6 | — | dash 80 | 380 | normal (user doesn't bounce back) | locked | once at start |
 | Thrash | Normal | Barrage | 2.2 | ~11 | ~24 | 0.12 | 4.2 | 0.9 s | up close, ~30 in front | — | tiny, each punch | 80% (keeps chasing) | keeps turning to face the foe; hits every 0.08 s while in reach |
 | Rock Blast | Rock | Projectile | 16 | 1 | 16 | 0.38 | 4.4 | — | to wall (one big slab) | 190 | normal | 40% lifting | once at start; digs a crater at its feet first |
 | Tail Whip | Normal | Status | — | — | Defense down | 0.12 | 3.5 | 0.45 | reach 46 | — | — | 60% wagging | foe takes +12% damage from every hit for 6 s; each use adds a stack (max 3 = +36%) and refreshes the time; blue arrows by the foe show the stacks |
 | Quick Attack | Normal | Dash | 10 | 1 | 10 | 0.02 | 1.8 | — | dash 92 | 440 | normal | locked | once at start; almost no wind-up |
-| Thunder | Electric | Sky strike | 26 | 1 | 26 | 0.30 | 6.5 | strikes 0.8 s after the cloud appears | radius 15 around the shaded spot | — | — | 40% casting | a cloud appears over the foe and follows it (60/s) for 0.45 s, then stops; the bolt hits the spot at 0.8 s (20% paralysis); the computer steps out from under it as often as it dodges |
-| Zing Zap | Electric | Dash | 14 | 1 | 14 | 0.08 | 2.8 | — | dash 84, then 64 back | 380 | normal (user doesn't bounce) | locked | dashes in, then darts straight back out whether it hits or not |
-| Electro Ball | Electric | Projectile | 13 × 0.8–1.6 | 1 | 10–21 | 0.22 | 2.6 | — | to wall | 180 | normal | 40% charging | damage ×(0.5 + 0.5 × its speed ÷ foe's speed), kept between 0.8 and 1.6; LIGHTNING STEP speed counts if it was charged when the move started; ball grows with the bonus |
-| Scratch | Normal | Dash | 9 | 1 | 9 | 0.07 | 1.3 | — | dash 34 | 240 | normal | locked | once at start; white claw slash |
-| Ember | Fire | Projectile | 12 | 1 | 12 | 0.16 | 2.0 | — | to wall | 190 | normal | 40% | once at start; small fireball |
+| Thunder | Electric | Sky strike | 24 | 1 | 24 | 0.30 | 5.5 | strikes 0.8 s after the cloud appears | radius 15 around the shaded spot | — | — | 40% casting | a cloud appears over the foe and follows it (60/s) for 0.45 s, then stops; the bolt hits the spot at 0.8 s (20% paralysis); the computer steps out from under it as often as it dodges |
+| Zing Zap | Electric | Dash | 10 | 1 | 10 | 0.08 | 2.8 | — | dash 84, then 64 back | 380 | normal (user doesn't bounce) | locked | dashes in, then darts straight back out whether it hits or not |
+| Electro Ball | Electric | Projectile | 10 × 0.8–1.6 | 1 | 8–16 | 0.22 | 2.6 | — | to wall | 180 | normal | 40% charging | damage ×(0.5 + 0.5 × its speed ÷ foe's speed), kept between 0.8 and 1.6; LIGHTNING STEP speed counts if it was charged when the move started; ball grows with the bonus |
+| Scratch | Normal | Dash | 10 | 1 | 10 | 0.07 | 1.3 | — | dash 34 | 240 | normal | locked | once at start; white claw slash |
+| Ember | Fire | Projectile | 14 | 1 | 14 | 0.16 | 2.0 | — | to wall | 190 | normal | 40% | once at start; small fireball |
 | Growl | Normal | Status | — | — | Attack down | 0.14 | 4.0 | 0.45 | reach 64 | — | — | 60% | foe's hits do −20% damage for 6 s (doesn't stack; reuse restarts the timer) |
 | Fire Fang | Fire | Melee | 14 | 1 | 14 | 0.12 | 2.0 | 0.20 | reach 30 | — | light | 50% | once at start; fiery jaws |
 | Slash | Normal | Dash | 13 | 1 | 13 | 0.10 | 2.2 | — | dash 44 | 260 | normal | locked | once at start; 25% crit chance |
-| Night Shade | Ghost | Projectile | 12 fixed | 1 | 12 | 0.20 | 2.4 | — | to wall | 175 | normal | 40% | fixed damage: ignores types (except ×0.5 immunity), stats, crits and stat changes; × level power |
+| Night Shade | Ghost | Projectile | 10 fixed | 1 | 10 | 0.20 | 2.4 | — | to wall | 175 | normal | 40% | fixed damage: ignores types (except ×0.5 immunity), stats, crits and stat changes; × level power |
 | Confuse Ray | Ghost | Projectile | — | — | confusion 4 s | 0.25 | 6.0 | — | 170 then fades | 110, wobbles | — | 40% | confused: moves aim up to ±0.9 rad off; 25% of moves hurt itself for 6% max HP instead (never faints). Fails if the foe has a status |
-| Shadow Punch | Ghost | Projectile | 12 | 1 | 12 | 0.12 | 2.2 | — | to wall | 165 | normal | 40% | homes in on the foe for 1.6 s (turns 5 rad/s) |
-| Hex | Ghost | Projectile | 11 | 1 | 11 (22) | 0.20 | 2.6 | — | to wall | 170 | normal | 40% | ×2 damage if the foe has a status (sleep, paralysis, confusion) |
+| Shadow Punch | Ghost | Projectile | 10 | 1 | 10 | 0.12 | 2.2 | — | to wall | 165 | normal | 40% | homes in on the foe for 1.6 s (turns 5 rad/s) |
+| Hex | Ghost | Projectile | 10 | 1 | 10 (20) | 0.20 | 2.6 | — | to wall | 170 | normal | 40% | ×2 damage if the foe has a status (sleep, paralysis, confusion) |
 | Dream Eater | Psychic | Projectile | 24 | 1 | 24 | 0.25 | 4.5 | — | to wall | 170 | normal | 40% | only hurts a sleeping foe (fizzles on one that's awake); heals the user half the damage |
 | Rock Throw | Rock | Projectile | 12 | 1 | 12 | 0.20 | 2.4 | — | to wall | 175 | normal | 40% | one rock |
 | Screech | Normal | Status | — | — | Defense down | 0.14 | 4.5 | 0.50 | reach 72 | — | — | 60% | foe takes +20% damage per stack for 6 s, up to 2 stacks |
-| Sandstorm | Rock | Area | 1.5 | ~14 | ~21 | 0.30 | 9.0 | 5 s | radius 44 around the user | — | none | normal | a foe inside takes a hit every 0.35 s |
+| Sandstorm | Rock | Area | 2.0 | ~14 | ~28 | 0.30 | 9.0 | 5 s | radius 44 around the user | — | none | normal | a foe inside takes a hit every 0.35 s |
 | Harden | Normal | Support | — | — | shell | 0.20 | 8.0 | — | self | — | — | 40% | instant stone shell that halves the next hit (with AFTERSHOCK, breaking it still triggers the aftershock) |
-| Crunch | Dark | Melee | 18 | 1 | 18 | 0.16 | 2.6 | 0.20 | reach 32 | — | light | 50% | 25% chance to lower Defense (+12% damage taken for 6 s, stacks to 3) |
-| Karate Chop | Fighting | Melee | 12 | 1 | 12 | 0.08 | 1.8 | 0.16 | reach 28 | — | strong | 50% | 25% crit chance |
+| Crunch | Dark | Melee | 15 | 1 | 15 | 0.16 | 2.6 | 0.20 | reach 32 | — | light | 50% | 25% chance to lower Defense (+12% damage taken for 6 s, stacks to 3) |
+| Karate Chop | Fighting | Melee | 11 | 1 | 11 | 0.08 | 1.8 | 0.16 | reach 28 | — | strong | 50% | 25% crit chance |
 | Low Kick | Fighting | Dash | 10 | 1 | 10 | 0.06 | 2.2 | — | dash 46 | 300 | normal | locked | × (1 ÷ foe's knockback taken), 0.8–1.8: Tank ×1.8, Average ×1, Nimble ×0.8 |
 | Leer | Normal | Status | — | — | Defense down | 0.12 | 3.5 | 0.40 | reach 60 | — | — | 60% | same as Tail Whip: +12% damage taken for 6 s, stacks to 3 |
-| Revenge | Fighting | Dash | 10 | 1 | 10 (20) | 0.10 | 2.6 | — | dash 58 | 320 | normal (user doesn't bounce back) | locked | ×2 damage if the user was hit in the last 2 s (button glows) |
-| Seismic Toss | Fighting | Dash | 13 fixed | 1 | 13 | 0.14 | 4.0 | — | dash 40 | 280 | huge (300) | locked | fixed damage like Night Shade |
+| Revenge | Fighting | Dash | 9 | 1 | 9 (18) | 0.10 | 2.6 | — | dash 58 | 320 | normal (user doesn't bounce back) | locked | ×2 damage if the user was hit in the last 2 s (button glows) |
+| Seismic Toss | Fighting | Dash | 15 fixed | 1 | 15 | 0.14 | 4.0 | — | dash 40 | 280 | huge (300) | locked | fixed damage like Night Shade |
 | Defense Curl | Normal | Support | — | — | shell | 0.15 | 7.0 | — | self | — | — | — | curls up: the next hit does half damage (and half knockback), then it uncurls. Soft white glow, not stone. Rollout ×1.5 while curled |
 | Rollout | Rock | Dash | 8 | 1 | 8 (up to 16) | 0.12 | 1.8 | — | dash 76 | 270 | normal | locked | rolls as a spinning ball. Each hit in a row adds a stack (max 4, +25% each = ×2); a miss or 4 s without one resets it. A float shows the bonus at ×1.2 or more |
-| Heavy Slam | Steel | Dash | 13 | 1 | 13 (up to 23.4) | 0.22 | 3.8 | — | dash 52 | 250 | big (170) | locked | × (foe's knockback taken ÷ user's), between ×0.8 and ×1.8: a Tank user does ×1.8 to Nimble and Average foes, ×1 to Tanks |
+| Heavy Slam | Steel | Dash | 15 | 1 | 15 (up to 27) | 0.22 | 3.8 | — | dash 52 | 250 | big (170) | locked | × (foe's knockback taken ÷ user's), between ×0.8 and ×1.8: a Tank user does ×1.8 to Nimble and Average foes, ×1 to Tanks |
 | Splash | Water | Support | — | — | dodge | 0.06 | 4.5 | — | self | — | — | — | hops high for 0.55 s; nothing can hit it in the air (beams and sand pass under). Lands with a splash; "But nothing happened!" if it dodged nothing |
 | Flail | Normal | Dash | 8 | 1 | 8 (up to 17.6) | 0.08 | 1.8 | — | dash 52 | 280 | normal | locked | × (1 + 1.2 × fraction of HP lost): ×2.2 when nearly fainted |
 | Aqua Tail | Water | Melee | 17 | 1 | 17 | 0.18 | 3.4 | 0.20 | reach 36 | — | normal | locked | a sweeping arc in water colors with spray |
-| Hurricane | Flying | Projectile | 20 | 1 | 20 | 0.35 | 5.5 | — | big (r 8) | 135 | normal | locked | a slow spinning funnel of wind; 30% chance to confuse for 3 s (if the foe has no status) |
+| Hurricane | Flying | Projectile | 22 | 1 | 22 | 0.35 | 5.5 | — | big (r 8) | 135 | normal | locked | a slow spinning funnel of wind; 30% chance to confuse for 3 s (if the foe has no status) |
 | Night Slash | Dark | Dash | 13 | 1 | 13 | 0.10 | 2.2 | — | dash 50 | 270 | normal | locked | dark purple slash; 25% critical-hit chance (Armaven, LV 3) |
 | Agility | Psychic | Support | — | — | speed up | 0.10 | 9.0 | — | self | — | — | — | moves ×1.35 faster for 6 s; white speed lines trail it; using it again restarts the time (Armaven, LV 6) |
 | Air Slash | Flying | Projectile | 14 | 1 | 14 | 0.18 | 2.4 | — | ~190 | 215 | normal | locked | one big crescent blade of air (Armaven, LV 10) |
-| Drill Peck | Flying | Dash | 17 | 1 | 17 | 0.14 | 3.0 | — | dash 74 | 330 | normal | locked | spinning beak with a spiral of white sparks (Armaven, LV 14) |
-| Brave Bird | Flying | Dash | 27 | 1 | 27 | 0.30 | 5.5 | — | dash 100 | 340 | big (190) | locked | blue-aura dive; the user takes 1/3 of the damage dealt as recoil (never faints from it) (Armaven, LV 18, learn-only) |
+| Drill Peck | Flying | Dash | 16 | 1 | 16 | 0.14 | 3.0 | — | dash 74 | 330 | normal | locked | spinning beak with a spiral of white sparks (Armaven, LV 14) |
+| Brave Bird | Flying | Dash | 29 | 1 | 29 | 0.30 | 5.5 | — | dash 100 | 340 | big (190) | locked | blue-aura dive; the user takes 1/3 of the damage dealt as recoil (never faints from it) (Armaven, LV 18, learn-only) |
 Rest puts the user to sleep (can't be woken early). While asleep the Rest button becomes Snore with its own cooldown; the other moves are greyed out.
 
 ## Balance check (AI vs AI simulation, both sides on the same AI)
-After the balance pass and Patlax's HANGRY, every critter wins 41–59% of its battles overall (43–58% with a sharper AI). Re-run it after adding a critter or changing numbers.
+Both sides use the smart (Medium/Hard) AI with Hard-level dodging; each scenario is every pair, both sides, 40–60 battles each (2,000–3,400 battles per scenario, about 25,000 in the final check). Win rate = share of all its battles it won.
+- Final forms at LV 20 with their own moves: every critter 45–56%.
+- Final forms with the best loadouts players can build (each critter's top 3 of every 3-move combo it can learn, picked at random each battle): 38–63%. The ends come from the type chart (Grimble's Ghost type blanks Normal and Fighting hits; Pyrrak is weak to 3 of the other 7 finals), not from stats.
+- HARD sets vs the field's own moves: 55–74%, each one higher than that critter's own set (40–60%).
+- Middle forms at LV 15 (what Medium foes are): 43–53%; Tydrak and Patlax, already final at 15, 52–69%.
+- First forms at LV 5 (what Easy foes are): 40–57%; Armaven, which never evolves, wins about 80% at that level.
+- The last pass found Zing Zap's safe hit-and-run plus an all-Electric kit (nothing in the roster resists Electric, three finals are Flying) made Voltraze win 92%; slow late moves (Thunder, Earthquake, Hyper Beam, Seismic Toss, Hurricane) did much less damage per second than quick early ones (Tackle, Revenge, Karate Chop, Crunch); Kragpod's Harden and Grimble's Lick were dead slots for the computer. Numbers, a few kits and four HARD sets were changed to fix that.
+- Re-run it after adding a critter or changing numbers.
 
 ## Levels (single player only; online ignores them)
 - Every critter starts at level 0, max level 20. Each level: +2% HP and +2% damage (level 10 = +20%, level 20 = +40%).
@@ -107,29 +114,30 @@ After the balance pass and Patlax's HANGRY, every critter wins 41–59% of its b
 - XP to go from level L to L+1: 40 + 15 × L (level 1 after one win; about 3,650 XP in total to reach 20).
 - Foes: Easy = level 5 (the simple AI and its gentle damage handicap), Medium = level 15 (smart AI), Hard = level 20 (smart AI, more dodging, leads its aim, and a stronger HARD move set: see below). Hard's old ×1.15 damage bonus was removed since the level covers it.
 - HARD move sets (single player only; Easy and Medium foes use their form's own 3 moves, online uses each form's own moves). Each final form picks 3 moves from everything it knows at LV 20, shown on the foe card and info line when HARD is selected:
-  - Voltraze: Zing Zap, Thunder, Iron Tail · Pyrrak: Flamethrower, Dragon Claw, Growl · Tydrak: Hydro Pump, Dragon Rush, Hurricane · Patlax: Heavy Slam, Hyper Beam, Rest
-  - Grimble: Hypnosis, Dream Eater, Shadow Ball · Armaven: Brave Bird, Air Cutter, Stealth Rock · Kragoth: Earthquake, Rock Slide, Crunch · Melochamp: Thrash, Mach Punch, Revenge
+  - Voltraze: Zing Zap, Thunderbolt, Thunder · Pyrrak: Flamethrower, Wing Attack, Ember · Tydrak: Hydro Pump, Dragon Rush, Hurricane · Patlax: Body Slam, Heavy Slam, Hyper Beam
+  - Grimble: Hypnosis, Shadow Ball, Shadow Punch · Armaven: Drill Peck, Air Cutter, Steel Wing · Kragoth: Earthquake, Rock Slide, Crunch · Melochamp: Thrash, Mach Punch, Revenge
+  - Each HARD set was checked in the simulation to beat that critter's own default set against the field (about 55–75% vs 45–60%).
 - Equal-skill simulation: 5 levels apart swings a fight by roughly 25–30 points; same level = about 50/50.
 - In MY MONSTERS every damaging move shows a damage number on its row (and DAMAGE in its info): about what one hit does for that critter at its current level, against a foe its type is neutral to (middle of the random spread, no crit, own-type bonus included). Moves that hit many times show it per hit (e.g. 3/HIT), multi-shot moves per shot × shots (e.g. 5×3). Battle buttons don't show it.
 - Learnable moves: every critter has a real learnset of 5 moves. The evolving lines (Voltix, Pyrrak, Grimble, Kragoth, Melochamp, Patlax, Tydrak) are below. Armaven doesn't evolve: it starts with Steel Wing, Air Cutter, Stealth Rock and learns Night Slash at LV 3, Agility at LV 6, Air Slash at LV 10, Drill Peck at LV 14 and Brave Bird at LV 18 (Skarmory's moves, fitting a fast armored bird that cuts foes up from the air). (Unused fallback: a critter with no learnset would show 3 "???" placeholders at levels 3, 8 and 14.) In MY MONSTERS you equip any 3 of its known moves: the MOVE POOL lists every move in the line (equipped ones greyed out, locked ones with their level); hold a pool move until its border fills, then drag it onto an equipped move to swap it in (keyboard: EQUIP, then choose the slot). Tapping a move opens its info right under it. Single-player battles use that loadout, online uses the default moves.
 - Evolution: lines of 1–3 stages, each step at its own level ("???" = form not made yet):
   - Pacing for the 3-stage lines: learn 2 moves (LV 3 and 6), evolve at LV 8, learn 3 more (LV 11, 14, 17), then the final evolution at LV 20, the max level. The bulky Kragling line runs a level behind (moves at 4 and 7, evolve at 9, moves at 12, 15, 18, final evolution at 20). So foes on Easy (LV 5) are first forms, on Medium (LV 15) middle forms and on Hard (LV 20) final forms.
   - 2-stage lines (Patlax, Tydrak): the same 3 starting + 5 learned moves, every 3 levels: 3, 6, 9, 12, evolve at LV 15, then one learn-only move at 18. Their first form has the passive at 70%. Their foes are the baby on Easy and the final form on Medium and Hard.
-  - Voltlet → Voltix (LV 8) → Voltraze (LV 20, the max level) (3 stages; the line starts at Voltlet). Voltlet: a Pichu-inspired baby (pale lemon, oversized head and ears with blue tips, tail stub), HP 85 / speed 92, size ×0.62. Voltraze: a Raichu-inspired evolution (deep amber, cream belly, tall ears with curled blue tips, long dark tail with a yellow bolt tip), HP 120 / speed 84, size ×0.95. Stats are placeholders.
+  - Voltlet → Voltix (LV 8) → Voltraze (LV 20, the max level) (3 stages; the line starts at Voltlet). Voltlet: a Pichu-inspired baby (pale lemon, oversized head and ears with blue tips, tail stub), HP 90 / speed 92, size ×0.62. Voltraze: a Raichu-inspired evolution (deep amber, cream belly, tall ears with curled blue tips, long dark tail with a yellow bolt tip), HP 100 / speed 82, size ×0.95. Stats are placeholders.
     - Moves: Voltlet starts with Tackle, Thunderbolt, Tail Whip. It learns Voltix's moves before evolving: Quick Attack at LV 3, Iron Tail at LV 6. Voltix's own starting set is Quick Attack, Thunderbolt, Iron Tail. It then learns Voltraze's: Electro Ball at LV 11, Zing Zap at LV 14, Thunder at LV 17. Voltraze's own starting set is Thunder, Zing Zap, Electro Ball (used by opponents of that form). Every move learned stays known, so any 3 can be equipped. The results screen shows LEARNED <move>!
-- Passives grow with evolution: a line shares one passive; the first form has it at 60% power, the second at 80%, the final form at 100% (the MY MONSTERS passive info shows the %). What scales: LIGHTNING STEP speed bonus and dodge chance (Voltlet 15% / 18%, Voltix 20% / 24%, Voltraze 25% / 30%); DRAGON'S DREAD slow and ring size; NIGHTMARE damage bonus; AFTERSHOCK block, speed and damage; RELENTLESS damage per stack.
+- Passives grow with evolution: a line shares one passive; the first form has it at 60% power, the second at 80%, the final form at 100% (the MY MONSTERS passive info shows the %). What scales: LIGHTNING STEP speed bonus and dodge chance (Voltlet 15% / 15%, Voltix 20% / 20%, Voltraze 25% / 25%); DRAGON'S DREAD slow and ring size; NIGHTMARE damage bonus; AFTERSHOCK block, speed and damage; RELENTLESS damage per stack.
   - One card per line: your cards show the form you have; opponent cards show the form that line has at the difficulty's level (e.g. the Voltix line is Voltix on Easy, Voltraze on Medium and Hard). Progress vs opponents is saved per line, so it survives evolving.
-  - Patbud → Patlax (LV 15) (2 stages). Patbud: a Munchlax-inspired round little plum glutton with a big head, cream face and belly, small pointed ears, a single tiny leaf bud and big feet; HP 120 / speed 58, size ×0.75. Curls into a ball for Defense Curl and Rollout (Patlax has a curled pose too).
+  - Patbud → Patlax (LV 15) (2 stages). Patbud: a Munchlax-inspired round little plum glutton with a big head, cream face and belly, small pointed ears, a single tiny leaf bud and big feet; HP 135 / speed 58, size ×0.75. Curls into a ball for Defense Curl and Rollout (Patlax has a curled pose too).
     - Moves: Patbud starts with Tackle, Lick, Defense Curl. It learns Rollout at LV 3, then Patlax's moves: Body Slam at LV 6, Rest at LV 9, Hyper Beam at LV 12; evolves at LV 15; then Heavy Slam at LV 18 (learn-only). Patlax's own set stays Body Slam, Hyper Beam, Rest. HANGRY at 70% on Patbud (21% weaker at full HP, up to 14% stronger nearly fainted).
-  - Tydfry → Tydrak (LV 15) (2 stages). Tydfry: a Magikarp-inspired original goofy coral fish standing on its tail fin, big round blank eyes, pouty lips, two droopy whiskers, a spiky yellow crown fin with teal tips (a hint of Tydrak); pure Water (Tydrak gains Flying); HP 115 / speed 60, size ×0.72.
+  - Tydfry → Tydrak (LV 15) (2 stages). Tydfry: a Magikarp-inspired original goofy coral fish standing on its tail fin, big round blank eyes, pouty lips, two droopy whiskers, a spiky yellow crown fin with teal tips (a hint of Tydrak); pure Water (Tydrak gains Flying); HP 125 / speed 60, size ×0.72.
     - Moves: Tydfry starts with Splash, Tackle, Flail. It learns Bite at LV 3, Aqua Tail at LV 6, Dragon Rush at LV 9, Hydro Pump at LV 12; evolves at LV 15; then Hurricane at LV 18 (learn-only). Tydrak's own set stays Bite, Hydro Pump, Dragon Rush. LEVIATHAN'S WRATH at 70% on Tydfry.
-  - Pyrkin → Pyrazor (LV 8) → Pyrrak (LV 20). Pyrkin: a Charmander-inspired little crimson lizard with a big head, cream belly and flame-tipped tail; HP 100 / speed 72, size ×0.7. Pyrazor: Charmeleon-inspired, darker red, an ivory horn on the crown, white claws, a bigger tail flame; HP 110 / speed 69, size ×0.92.
+  - Pyrkin → Pyrazor (LV 8) → Pyrrak (LV 20). Pyrkin: a Charmander-inspired little crimson lizard with a big head, cream belly and flame-tipped tail; HP 115 / speed 76, size ×0.7. Pyrazor: Charmeleon-inspired, darker red, an ivory horn on the crown, white claws, a bigger tail flame; HP 120 / speed 69, size ×0.92.
     - Moves: Pyrkin starts with Scratch, Ember, Growl. It learns Pyrazor's moves before evolving: Fire Fang at LV 3, Slash at LV 6. Pyrazor's own starting set is Fire Fang, Slash, Ember. It then learns Pyrrak's: Wing Attack at LV 11, Dragon Claw at LV 14, Flamethrower at LV 17. Pyrrak's own set stays Flamethrower, Dragon Claw, Wing Attack.
-  - Grimwisp → Grimshade (LV 8) → Grimble (LV 20). Grimwisp: a Gastly-inspired dark gas ball in a speckled lilac haze, lime eyes, a wide toothy grin; HP 85 / speed 92, size ×0.7. Grimshade: Haunter-inspired, a floating spiky-crowned head with a wispy tail and two detached clawed hands; HP 95 / speed 90, size ×0.85.
-    - Moves: Grimwisp starts with Lick, Night Shade, Confuse Ray. It learns Shadow Punch at LV 3, Hex at LV 6 (Grimshade's starting set: Shadow Punch, Hex, Night Shade), then Shadow Ball at LV 11, Hypnosis at LV 14 and Dream Eater at LV 17 (a learn-only move that pairs with Hypnosis and Nightmare). Grimble's own set stays Shadow Ball, Hypnosis, Lick.
-  - Kragling → Kragpod (LV 9) → Kragoth (LV 20). Kragling: a Larvitar-inspired mossy rock larva with an amber horn and a dark diamond on its belly plate; HP 120 / speed 58, size ×0.7. Kragpod: Pupitar-inspired, a sealed stone cocoon with a black visor, amber eyes and glowing crystal vents (it hops); HP 135 / speed 48, size ×0.95.
-    - Moves: Kragling starts with Bite, Rock Throw, Screech. It learns Sandstorm at LV 4, Harden at LV 7 (Kragpod's starting set: Sandstorm, Harden, Rock Throw), then Rock Slide at LV 12, Earthquake at LV 15 and Crunch at LV 18 (learn-only). Kragoth's own set stays Earthquake, Rock Slide, Bite.
-  - Melokid → Melobrawl (LV 8) → Melochamp (LV 20). Melokid: Machop-inspired, a stocky little two-armed fighter with a big round head topped by three bony ridges, a cream belly, a stubby tail and big bare fists; HP 110 / speed 74, size ×0.7. Melobrawl: Machoke-inspired, tall and muscled, two arms, a crest fin sweeping back over its head, dark muscle stripes on its chest, arms and thighs, black trunks with a silver belt; HP 120 / speed 72, size ×0.95. (Melochamp then gains the headband, topknot and second pair of arms.)
+  - Grimwisp → Grimshade (LV 8) → Grimble (LV 20). Grimwisp: a Gastly-inspired dark gas ball in a speckled lilac haze, lime eyes, a wide toothy grin; HP 80 / speed 90, size ×0.7. Grimshade: Haunter-inspired, a floating spiky-crowned head with a wispy tail and two detached clawed hands; HP 85 / speed 86, size ×0.85.
+    - Moves: Grimwisp starts with Lick, Night Shade, Confuse Ray. It learns Shadow Punch at LV 3, Hex at LV 6 (Grimshade's starting set: Shadow Punch, Hex, Night Shade), then Shadow Ball at LV 11, Hypnosis at LV 14 and Dream Eater at LV 17 (a learn-only move that pairs with Hypnosis and Nightmare). Grimble's own set is Shadow Ball, Hypnosis, Night Shade (all ranged, to fit a Nimble critter).
+  - Kragling → Kragpod (LV 9) → Kragoth (LV 20). Kragling: a Larvitar-inspired mossy rock larva with an amber horn and a dark diamond on its belly plate; HP 110 / speed 52, size ×0.7. Kragpod: Pupitar-inspired, a sealed stone cocoon with a black visor, amber eyes and glowing crystal vents (it hops); HP 135 / speed 58, size ×0.95.
+    - Moves: Kragling starts with Bite, Rock Throw, Screech. It learns Sandstorm at LV 4, Harden at LV 7 (Kragpod's starting set: Bite, Rock Throw, Harden), then Rock Slide at LV 12, Earthquake at LV 15 and Crunch at LV 18 (learn-only). Kragoth's own set stays Earthquake, Rock Slide, Bite.
+  - Melokid → Melobrawl (LV 8) → Melochamp (LV 20). Melokid: Machop-inspired, a stocky little two-armed fighter with a big round head topped by three bony ridges, a cream belly, a stubby tail and big bare fists; HP 110 / speed 74, size ×0.7. Melobrawl: Machoke-inspired, tall and muscled, two arms, a crest fin sweeping back over its head, dark muscle stripes on its chest, arms and thighs, black trunks with a silver belt; HP 115 / speed 70, size ×0.95. (Melochamp then gains the headband, topknot and second pair of arms.)
     - Moves: Melokid starts with Karate Chop, Low Kick, Leer. It learns Revenge at LV 3, Seismic Toss at LV 6 (Melobrawl's starting set: Revenge, Seismic Toss, Karate Chop), then Mach Punch at LV 11, Thrash at LV 14 and Rock Blast at LV 17. Melochamp's own set stays Mach Punch, Thrash, Rock Blast.
   - Every line's moves come from the matching Pokémon's games and fit its class: Pyrkin (Average) mixes melee and range, Grimwisp (Nimble) fights from range with tricks, Kragling (Tank) holds ground with shells, sand and big bites, Melokid (Average) is up-close punches and kicks.
   - All new forms: stats are placeholders; each shares its final form's moves and passive.
@@ -179,29 +187,29 @@ Rules: one status at a time (new replaces, same refreshes); chance rolled once p
 ## Move damage (neutral matchup; includes same-type bonus and the user's class)
 | Move | User | Damage per hit | Hits | Total damage | If effective (×1.3) | If super effective (×1.5) |
 |---|---|---|---|---|---|---|
-| Tackle | Voltix | 10.5 | 1 | 10.5 | 13.7 | 15.8 |
+| Tackle | Voltix | 10.4 | 1 | 10.4 | 13.5 | 15.6 |
 | Thunderbolt | Voltix | 18.8 | 1 | 18.8 | 24.4 | 28.2 |
-| Iron Tail | Voltix | 20.0 | 1 | 20.0 | 26.0 | 30.0 |
-| Flamethrower | Pyrrak | 3.3 | 7 | 23.1 | 30.0 | 34.7 |
+| Iron Tail | Voltix | 19.9 | 1 | 19.9 | 25.9 | 29.8 |
+| Flamethrower | Pyrrak | 3.5 | 7 | 24.5 | 31.9 | 36.8 |
 | Dragon Claw | Pyrrak | 15.0 | 1 | 15.0 | 19.5 | 22.5 |
-| Wing Attack | Pyrrak | 7.7 | 2 | 15.4 | 20.0 | 23.1 |
+| Wing Attack | Pyrrak | 8.8 | 2 | 17.6 | 22.9 | 26.4 |
 | Bite | Tydrak | 11.0 | 1 | 11.0 | 14.3 | 16.5 |
-| Hydro Pump | Tydrak | 3.6 | 8 | 28.8 | 37.4 | 43.2 |
-| Dragon Rush | Tydrak | 25.4 | 1 | 25.4 | 33.0 | 38.1 |
-| Body Slam | Patlax | 19.4 | 1 | 19.4 | 25.2 | 29.1 |
-| Hyper Beam | Patlax | 4.8 | 8 | 38.4 | 49.9 | 57.6 |
+| Hydro Pump | Tydrak | 4.0 | 8 | 32.0 | 41.6 | 48.0 |
+| Dragon Rush | Tydrak | 25.3 | 1 | 25.3 | 32.9 | 38.0 |
+| Body Slam | Patlax | 21.8 | 1 | 21.8 | 28.3 | 32.7 |
+| Hyper Beam | Patlax | 6.1 | 8 | 48.8 | 63.4 | 73.2 |
 | Snore | Patlax | 8.5 | 1 | 8.5 | 11.1 | 12.8 |
 | Rest | Patlax | heals 35 HP (25%) over 3 s | — | — | — | — |
-| Shadow Ball | Grimble | 18.8 | 1 | 18.8 | 24.5 | 28.2 |
-| Lick | Grimble | 10.5 | 1 | 10.5 | 13.7 | 15.8 |
+| Shadow Ball | Grimble | 17.8 | 1 | 17.8 | 23.1 | 26.7 |
+| Night Shade | Grimble | 10.0 fixed | 1 | 10.0 | 10.0 (types don't change it) | 10.0 |
 | Steel Wing | Armaven | 17.6 | 1 | 17.6 | 22.9 | 26.4 |
-| Air Cutter | Armaven | 5.5 | 3 | 16.5 | 21.5 | 24.8 |
-| Stealth Rock | Armaven | 8.0 | 1 | 8.0 | 10.4 | 12.0 |
-| Earthquake | Kragoth | 22.0 (center) → 11.0 (edge) | 1 | 22.0 | 28.6 | 33.0 |
+| Air Cutter | Armaven | 6.1 | 3 | 18.3 | 23.8 | 27.4 |
+| Stealth Rock | Armaven | 10.0 | 1 | 10.0 | 13.0 | 15.0 |
+| Earthquake | Kragoth | 28.6 (center) → 14.3 (edge) | 1 | 28.6 | 37.2 | 42.9 |
 | Rock Slide | Kragoth | 4.8 | 5 | 24.0 | 31.2 | 36.0 |
-| Mach Punch | Melochamp | 12.1 | 1 | 12.1 | 15.7 | 18.2 |
+| Mach Punch | Melochamp | 13.2 | 1 | 13.2 | 17.2 | 19.8 |
 | Thrash | Melochamp | 2.2 | ~11 | 24.2 | 31.5 | 36.3 |
 | Rock Blast | Melochamp | 16.0 | 1 | 16.0 | 20.8 | 24.0 |
-| Bite | Kragoth | 12.1 | 1 | 12.1 | 15.7 | 18.2 |
+| Bite | Kragoth | 12.1 | 1 | 12.1 | 15.7 | 18.1 |
 | Hypnosis | Grimble | no damage; sleep 3 s. Grimble's next hit on the sleeping foe ×1.5 (Nightmare) | — | — | — | — |
-Damage per hit = power × 1.1 if the move matches a user type × class damage (Nimble 0.95, Average 1, Tank 1.1). Real hits also roll 85–100%.
+Damage per hit = power × 1.1 if the move matches a user type × class damage (Nimble 0.95, Average 1, Tank 1.1). Real hits also roll 85–100%. Fixed-damage moves (Night Shade, Seismic Toss) ignore types, class and the same-type bonus.
