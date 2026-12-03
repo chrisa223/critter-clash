@@ -630,6 +630,13 @@ try{
     localStorage.setItem('critterclash.saveVersion', SAVE_VERSION);
   }
 }catch(e){}
+/* PROGRESS RESET: bump this to wipe every player's progress once (XP, evolutions, armor, move picks, unlocked
+   difficulties, team progress, record and tutorials), keeping their settings, arena and battle mode. */
+const XP_RESET = '2';
+try{ if(localStorage.getItem('critterclash.xpReset') !== XP_RESET){
+  for(const k of ['critterclash.xp', 'critterclash.forms', 'critterclash.loadout', 'critterclash.armor', 'critterclash.grant.voltletMax',
+                  'critterclash.progress', 'critterclash.progress2', 'critterclash.teamprog', 'critterclash.record', 'critterclash.tutorial', 'critterclash.unlocked']) localStorage.removeItem(k);
+  localStorage.setItem('critterclash.xpReset', XP_RESET); } }catch(e){}
 const PREFERS_REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let REDUCED = PREFERS_REDUCED;
 let settings = {sound:true, music:true, text:'normal', motion: PREFERS_REDUCED ? 'off' : 'on'};
@@ -3004,12 +3011,6 @@ const LEVEL = {max:20, per:.02, foe:{easy:5, medium:15, hard:20}, win:{easy:50, 
 let xpData = {};
 try{ const x = JSON.parse(localStorage.getItem('critterclash.xp') || '{}'); if(x && typeof x === 'object') xpData = x; }catch(e){}
 function saveXp(){ try{ localStorage.setItem('critterclash.xp', JSON.stringify(xpData)); }catch(e){} }
-/* XP RESET: bump this to send every critter back to level 0 once (XP, evolved forms and saved move picks), keeping the
-   rest of the save (record, settings, tutorials). */
-const XP_RESET = '1';
-try{ if(localStorage.getItem('critterclash.xpReset') !== XP_RESET){
-  for(const k of ['critterclash.xp', 'critterclash.forms', 'critterclash.loadout', 'critterclash.armor', 'critterclash.grant.voltletMax']) localStorage.removeItem(k);
-  xpData = {}; localStorage.setItem('critterclash.xpReset', XP_RESET); } }catch(e){}
 /* ARMOR: a critter that doesn't evolve grows its armor instead (SPECIES[key].armor). Each stage is a power spike like an
    evolution: more HP, speed and size, a stronger passive and a more armored look. Players armor up from the results or
    MY MONSTERS, like evolving; foes come at the stage their level allows; online each side brings its own stage. */
