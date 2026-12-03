@@ -112,6 +112,7 @@ Both sides use the smart (Medium/Hard) AI with Hard-level dodging; each scenario
 
 ## Levels (single player only; online ignores them)
 - Every critter starts at level 0, max level 20. Each level: +2% HP and +2% damage (level 10 = +20%, level 20 = +40%).
+- XP reset: bumping XP_RESET in the code sends every player's critters back to level 0 once (XP, evolved forms and saved move picks); record, settings and tutorials are kept. Used once before the first GitHub release. The old one-time Voltlet max-level gift is gone.
 - XP per battle: win Easy 50 / Medium 80 / Hard 120; a loss gives 40% of that. In 3V3 every critter on your team gets it.
 - XP to go from level L to L+1: 40 + 15 × L (level 1 after one win; about 3,650 XP in total to reach 20).
 - Foes: Easy = level 5 (the simple AI and its gentle damage handicap), Medium = level 15 (smart AI), Hard = level 20 (smart AI, more dodging, leads its aim, and a stronger HARD move set: see below). Hard's old ×1.15 damage bonus was removed since the level covers it.

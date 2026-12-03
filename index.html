@@ -2989,11 +2989,12 @@ const LEVEL = {max:20, per:.02, foe:{easy:5, medium:15, hard:20}, win:{easy:50, 
 let xpData = {};
 try{ const x = JSON.parse(localStorage.getItem('critterclash.xp') || '{}'); if(x && typeof x === 'object') xpData = x; }catch(e){}
 function saveXp(){ try{ localStorage.setItem('critterclash.xp', JSON.stringify(xpData)); }catch(e){} }
-try{ if(!localStorage.getItem('critterclash.grant.voltletMax')){   // one-time gift: the VOLTIX line starts at VOLTLET, maxed, to see it evolve twice
-  let tot = 0; for(let L=0; L<LEVEL.max; L++) tot += 40 + 15*L;
-  xpData.voltlet = tot; xpData.voltix = 0; xpData.voltraze = 0; saveXp();
-  localStorage.setItem('critterclash.forms', JSON.stringify(Object.assign(JSON.parse(localStorage.getItem('critterclash.forms') || '{}'), {voltix:'voltlet'})));
-  localStorage.setItem('critterclash.grant.voltletMax', '1'); } }catch(e){}
+/* XP RESET: bump this to send every critter back to level 0 once (XP, evolved forms and saved move picks), keeping the
+   rest of the save (record, settings, tutorials). */
+const XP_RESET = '1';
+try{ if(localStorage.getItem('critterclash.xpReset') !== XP_RESET){
+  for(const k of ['critterclash.xp', 'critterclash.forms', 'critterclash.loadout', 'critterclash.grant.voltletMax']) localStorage.removeItem(k);
+  xpData = {}; localStorage.setItem('critterclash.xpReset', XP_RESET); } }catch(e){}
 const xpNeed = L => 40 + 15*L;                                  // XP to go from level L to L+1
 function levelInfo(xp){ let L = 0; xp = Math.max(0, xp|0); while(L < LEVEL.max && xp >= xpNeed(L)){ xp -= xpNeed(L); L++; } return {lv:L, into:xp, need: L < LEVEL.max ? xpNeed(L) : 0}; }
 const levelOf = key => levelInfo(xpData[key] || 0).lv;
