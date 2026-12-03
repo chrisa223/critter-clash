@@ -6407,9 +6407,9 @@ function spSteps(){
     {battle:true, target:()=>$('#moves'), place:'top', text:()=>tutMatchups()},
     {battle:true, target:()=>worldRect(A.x, A.y+3, A.w, 16), place:'bottom', text:'Messages up here tell you what happened.'},
     {battle:true, place:'top', text:'Some moves don\'t hurt: they <b>lower a stat</b>, give the foe a <b>status</b>, or <b>protect</b> the user. Arrows over a critter or a tag by its HP bar show stat and status changes. Some critters leave <b>traps</b> on the ground: step around them.'},
-    {battle:true, enter:()=>{ tut.data.foeActive = true; E.ai.atk = 1.2; }, place:'top', text:'Now it <b>fights back!</b> Keep moving. Step sideways to dodge shots.'},
     {battle:true, target:()=>pauseBtn, place:'bottom', text: TOUCH ? '<b>II</b> pauses the game.' : '<b>P</b> or <b>Esc</b> pauses the game.'},
-    {battle:true, enter:()=>{ tut.data.allowKO = true; }, nextLabel:'DONE', place:'top', text:`That's it! <b>Win this fight</b>, or ${tapW()} <b>DONE</b> to play for real. Replay anytime from <b>HOW TO PLAY</b>.`},
+    // the foe fights back and can faint from here on, so a player who just keeps fighting can finish the practice
+    {battle:true, enter:()=>{ tut.data.foeActive = true; tut.data.allowKO = true; E.ai.atk = 1.2; }, nextLabel:'DONE', place:'top', text:`Now it <b>fights back!</b> Keep moving and step sideways to dodge shots. <b>Win this fight</b>, or ${tapW()} <b>DONE</b> to play for real. Replay anytime from <b>HOW TO PLAY</b>.`},
   ];
 }
 function mpSteps(){
