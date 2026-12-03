@@ -738,6 +738,15 @@ const MOVES = {
   leer:        {name:'LEER',        type:'NORMAL',   cd:3.5, power:0,  kind:'whip',  fx:'glare', wind:0.12, dur:0.4, reach:60, aiRange:62, debuff:{per:.12, max:3, dur:6}, poseWind:'punchWind', poseAct:['punchWind']},
   revenge:     {name:'REVENGE',     type:'FIGHTING', cd:2.6, power:10, kind:'dash',  fist:true, revenge:2, wind:0.1, dist:58, spd:320, aiRange:66, poseWind:'punchWind', poseAct:['punchAct']},
   seismicToss: {name:'SEISMIC TOSS',type:'FIGHTING', cd:4.0, power:13, fixed:true, kind:'dash', toss:true, wind:0.14, dist:40, spd:280, aiRange:48, poseWind:'slabWind', poseAct:['slabThrow']},
+  // PATBUD line
+  defenseCurl: {name:'DEFENSE CURL',type:'NORMAL',   cd:7.0, power:0,  kind:'harden', curl:true, wind:0.15, aiRange:999, poseWind:'wind', poseAct:['curl']},
+  rollout:     {name:'ROLLOUT',     type:'ROCK',     cd:1.8, power:8,  kind:'dash',  roll:{per:.25, max:4, keep:4, curl:1.5}, wind:0.12, dist:76, spd:270, aiRange:80, poseWind:'curl', poseAct:['curl']},
+  heavySlam:   {name:'HEAVY SLAM',  type:'STEEL',    cd:3.8, power:13, kind:'dash',  slam:true, heavy:true, wind:0.22, dist:52, spd:250, aiRange:56},
+  // TYDFRY line
+  splash:      {name:'SPLASH',      type:'WATER',    cd:4.5, power:0,  kind:'splash', hop:0.55, wind:0.06, aiRange:999, poseWind:'wind', poseAct:['hop']},
+  flail:       {name:'FLAIL',       type:'NORMAL',   cd:1.8, power:8,  kind:'dash',  flail:1.2, wind:0.08, dist:52, spd:280, aiRange:58},
+  aquaTail:    {name:'AQUA TAIL',   type:'WATER',    cd:3.4, power:17, kind:'swing', arc:['#ffffff','#9be3ff','#2f8fd8'], wind:0.18, dur:0.2, reach:36, aiRange:42, poseWind:'wind', poseAct:['tackle']},
+  hurricane:   {name:'HURRICANE',   type:'FLYING',   cd:5.5, power:20, kind:'shot',  proj:'gale', wind:0.35, spd:135, r:8, aiRange:180, status:{k:'conf', dur:3, chance:.3}, poseWind:'inhale', poseAct:['tackle']},
 };
 /* ROSTER: the master table of every critter, move and class lives at https://claude.ai/artifact/L7xTSUrGg88dZvozzvBGHY
    (classes there: Nimble = agile, Average = balanced, Tank = bulky). Keep it and this file in step.
@@ -766,9 +775,13 @@ const SPECIES = {
   pyrrak:{name:'PYRRAK', size:1.1, types:['FIRE','FLYING'], role:'balanced', pref:58, moves:['flamethrower','dragonClaw','wingAttack'],
     passive:{key:'dread', name:"DRAGON'S DREAD", desc:'foes close to it move 20% slower (not while it sleeps)', radius:46, slow:.8},
     blurb:'Well-rounded. Burns anything that gets close.'},
+  tydfry:{name:'TYDFRY', size:0.72, types:['WATER'], role:'bulky', tune:{hp:-25, speed:8}, pref:62, moves:['splash','tackle','flail'],
+    blurb:'A floppy little fish. It splashes about all day and somehow never gets hit.'},
   tydrak:{name:'TYDRAK', size:1.2, types:['WATER','FLYING'], role:'bulky', pref:62, moves:['bite','hydroPump','dragonRush'],
     passive:{key:'wrath', name:"LEVIATHAN'S WRATH", desc:'below half HP it flies into a rage: Dragon Rush recharges faster, Hydro Pump locks on to the foe and no longer slows it down, and its Bite briefly leaves the foe slower and weaker', below:.5, rushCd:.65, lockTurn:3, weak:{dur:1.2, spd:.88, pow:.88}},
     blurb:'Slow, heavy and hard to move. Brutal up close.'},
+  patbud:{name:'PATBUD', size:0.75, types:['NORMAL'], role:'bulky', tune:{hp:-20, speed:6}, pref:52, moves:['tackle','lick','defenseCurl'],
+    blurb:'A round little glutton. It hides snacks in its fur and naps right after.'},
   patlax:{name:'PATLAX', size:1.2, types:['NORMAL'], role:'bulky', pref:52, moves:['bodySlam','hyperBeam','rest'],
     passive:{key:'hangry', name:'HANGRY', desc:'the more HP it has lost, the harder it hits: 30% weaker at full HP, even at half, up to 20% stronger when nearly fainted. Resting calms it down', base:.7, bonus:.5},
     blurb:'A huge, sleepy glutton. Naps to heal, then flattens foes.'},
@@ -806,6 +819,8 @@ function passiveDesc(q){
     case 'dread': return `foes close to it move ${pct(1-q.slow)}% slower (not while it sleeps)`;
     case 'nightmare': return `its hits on a sleeping foe do x${+q.mult.toFixed(2)} damage`;
     case 'aftershock': return `standing still for ${q.still} second grows a stone shell that ${q.block===.5 ? 'halves' : `blocks ${pct(1-q.block)}% of`} the next hit. When the shell shatters, it moves ${pct(q.speed-1)}% faster and hits ${pct(q.pow-1)}% harder until a new shell grows (at least ${q.recharge} s later)`;
+    case 'hangry': { const half = q.base + q.bonus/2, full = q.base, top = q.base + q.bonus;
+      return `the more HP it has lost, the harder it hits: ${pct(1-full)}% weaker at full HP, ${Math.abs(half-1) < .07 ? 'about even' : half < 1 ? `${pct(1-half)}% weaker` : `${pct(half-1)}% stronger`} at half, up to ${pct(top-1)}% stronger when nearly fainted. Resting calms it down`; }
     case 'relentless': return `every attack that lands adds a stack (up to ${q.max}), each worth +${pct(q.per)}% damage; go ${q.keep} s without landing a hit and they are all lost`;
   }
   return null;
@@ -817,13 +832,15 @@ function scalePassive(pa, s){
   else if(pa.key==='nightmare'){ q.mult = up(pa.mult); }
   else if(pa.key==='aftershock'){ q.block = up(pa.block); q.speed = up(pa.speed); q.pow = up(pa.pow); }
   else if(pa.key==='relentless'){ q.per = pa.per*s; }
+  else if(pa.key==='hangry'){ q.base = up(pa.base); q.bonus = pa.bonus*s; }
+  else if(pa.key==='wrath'){ q.rushCd = up(pa.rushCd); q.lockTurn = pa.lockTurn*s; q.weak = {dur:pa.weak.dur*s, spd:up(pa.weak.spd), pow:up(pa.weak.pow)}; }
   q.desc = passiveDesc(q) || pa.desc;
   return q;
 }
-const STAGE_POWER = [.6, .8];
-for(const [fin, ks] of [['voltraze',['voltlet','voltix']], ['pyrrak',['pyrkin','pyrazor']], ['grimble',['grimwisp','grimshade']], ['kragoth',['kragling','kragpod']], ['melochamp',['melokid','melobrawl']]]){
+const STAGE_POWER = [.6, .8], STAGE_POWER_2 = [.7];   // 3-stage lines / 2-stage lines
+for(const [fin, ks] of [['voltraze',['voltlet','voltix']], ['pyrrak',['pyrkin','pyrazor']], ['grimble',['grimwisp','grimshade']], ['kragoth',['kragling','kragpod']], ['melochamp',['melokid','melobrawl']], ['tydrak',['tydfry']], ['patlax',['patbud']]]){
   const pa = SPECIES[fin].passive; pa.power = 1; pa.desc = passiveDesc(pa) || pa.desc;
-  ks.forEach((k, i) => { SPECIES[k].passive = scalePassive(pa, STAGE_POWER[i]); });
+  ks.forEach((k, i) => { SPECIES[k].passive = scalePassive(pa, (ks.length === 1 ? STAGE_POWER_2 : STAGE_POWER)[i]); });
 }
 for(const k in SPECIES){ const sp = SPECIES[k], ro = ROLES[sp.role], tn = sp.tune || {}; sp.hp = ro.hp + (tn.hp||0); sp.speed = ro.speed + (tn.speed||0); }
 const MAX_SPD = Math.max(...Object.values(SPECIES).map(sp => sp.speed));   // speed bars on the cards are relative to the fastest critter
@@ -1147,6 +1164,7 @@ const TPOSE = {
   ko:      {hd:3, eyes:'x', mouth:'open', fins:'droop', coil:11},
   cheer:   {hd:-1, eyes:'happy', mouth:'open', fins:'flare'},
   sleep:   {hd:2, eyes:'closed', mouth:'closed', fins:'droop', coil:10.8},
+  hop:     {hd:-1, eyes:'happy', mouth:'open', fins:'flare'},
 };
 const TFIN = { rest:[[-6,8],[-13,5],[-10,9],[-13,13],[-6,11]], flare:[[-6,8],[-14,2],[-11,8],[-15,12],[-6,11]],
                back:[[-6,8],[-12,8],[-10,10],[-11,14],[-6,11]], droop:[[-6,9],[-12,11],[-10,12],[-11,16],[-6,12]] };
@@ -1230,8 +1248,12 @@ const XPOSE = {
   hurt:   {hd:1, eyes:'squeeze', mouth:'open', ears:'droop'},
   ko:     {hd:3, bdy:1, eyes:'x', mouth:'open', ears:'droop'},
   cheer:  {hd:-1, eyes:'happy', mouth:'open', arms:'up', feet:[-1,-1]},
+  lickWind: {hd:-1, eyes:'happy', mouth:'open', arms:'out'},
+  lick:   {hd:1, eyes:'happy', mouth:'tongue', arms:'out'},
+  curl:   {curl:true},
 };
 function patlaxDraw(g, view, o){
+  if(o.curl) return patCurl(g, view, 0);
   const front = view==='front', hd = o.hd||0, ft = o.feet||[0,0], bry = o.bry||11, bdy = o.bdy||0, arms = o.arms||'down';
   const L = (x,y,c=K) => { g.set(x,y,c); g.set(MP(x),y,c); };
   const after = g.after = [];
@@ -1274,6 +1296,7 @@ function patlaxDraw(g, view, o){
     else if(m==='grit'){ g.rect(13,My,6,1,K); L(14,My,WH); }
     else if(m==='yawn'){ g.rect(14,My-1,4,4,K); g.rect(15,My,2,2,TN); }
     else if(m==='wide'){ g.rect(13,My-1,6,4,K); g.rect(14,My,4,2,BEAM_HOT); g.rect(15,My,2,1,BEAM_CORE); }
+    else if(m==='tongue'){ g.rect(14,My,4,2,K); g.after.push([15,My+1,PCH],[16,My+1,PCH],[15,My+2,PCH],[16,My+2,PCH],[16,My+3,PCH]); }
     if(o.glow){ for(const [x,y,c] of [[12,-1,BEAM_HOT],[19,-1,BEAM_HOT],[11,0,BEAM_HOT],[20,0,BEAM_HOT],[15,0,BEAM_CORE],[16,0,BEAM_CORE]]) after.push([x,My+y,c]); }
     if(o.beam){
       const sp = o.beam===2 ? 1 : 0;
@@ -1301,6 +1324,132 @@ function patlaxSide(g, view, o){
   else { g.set(21,9+hd,K); g.set(22,9+hd,K); g.set(23,9+hd,K); g.set(22,10+hd,WH); g.set(23,10+hd,K); }
   g.set(21,12+hd,PCH); g.set(22,12+hd,PCH);
   if(o.mouth==='open'){ g.rect(24,14+hd,3,2,K); g.set(25,15+hd,TN); } else { g.set(25,14+hd,K); g.set(26,14+hd,K); }
+}
+/* ---- PATBUD: PATLAX's baby form. A round little plum glutton: big head, cream face and belly, small pointed ears,
+   one tiny leaf bud on top, stubby arms and big feet. Shares PATLAX's palette and poses. ---- */
+// curled up into a ball (Defense Curl, Rollout): used by both forms; s = 1 makes it a bit smaller (the baby)
+function patCurl(g, view, s){
+  const r = s ? 10 : 12.5, cy = s ? 21 : 19;
+  g.ell(16, cy, r, r-.5, PB, PBS, PBH, K);
+  if(view==='front'){
+    g.ell(16, cy+3, r*.62, r*.45, PBE, PBES);
+    g.set(13, cy-3, K); g.set(14, cy-2, K); g.set(15, cy-2, K); g.set(18, cy-3, K); g.set(17, cy-2, K); g.set(16, cy-2, K);
+    g.set(12, cy, PCH); g.set(19, cy, PCH);
+  } else for(const [x,y] of [[11,-4],[19,-2],[14,3],[21,4]]){ g.set(16+x-16, cy+y, PBS); g.set(17+x-16, cy+y, PBS); }
+  g.poly([[16,cy-r+.5],[13,cy-r-3],[16.5,cy-r-1.5]], PLF, PLFS);
+}
+function patbudDraw(g, view, o){
+  if(o.curl) return patCurl(g, view, 1);
+  const front = view==='front', hd = o.hd||0, ft = o.feet||[0,0], bdy = o.bdy||0, arms = o.arms||'down';
+  const L = (x,y,c=K) => { g.set(x,y,c); g.set(MP(x),y,c); };
+  const after = g.after = [];
+  // ears (little points on top of the head)
+  if(o.ears==='droop'){ g.poly([[6,12+hd],[3,15+hd],[8,15+hd]], PB, PBS); g.poly([[M(6),12+hd],[M(3),15+hd],[M(8),15+hd]], PB, PBS); }
+  else { g.poly([[6.5,9+hd],[7,2.5+hd],[11.5,6+hd]], PB, PBS); g.poly([[M(6.5),9+hd],[M(7),2.5+hd],[M(11.5),6+hd]], PB, PBS); if(front){ L(8,5+hd,PCH); L(8,6+hd,PCH); } }
+  // big feet, round little body
+  g.ell(10.5,29.6+ft[0],3.6,2.1,PBE,PBES,null,K); g.ell(21.5,29.6+ft[1],3.6,2.1,PBE,PBES,null,K);
+  g.ell(16,23.5+bdy,8.5,6.2,PB,PBS,PBH,K);
+  if(front) g.ell(16,24.5+bdy,5.4,4.3,PBE,PBES);
+  else for(const [x,y] of [[12,22],[18,25]]){ g.set(x,y+bdy,PBS); g.set(x+1,y+bdy,PBS); }
+  if(arms==='down'){ g.ell(7.5,23+bdy,2,2.8,PB,PBS,null,K); g.ell(24.5,23+bdy,2,2.8,PB,PBS,null,K); }
+  if(arms==='tuck' && front){ g.ell(11,23.5+bdy,2,2.2,PB,PBS,null,K); g.ell(21,23.5+bdy,2,2.2,PB,PBS,null,K); }
+  if(arms==='out'){ g.ell(5,20+bdy,2.8,2,PB,PBS,null,K); g.ell(27,20+bdy,2.8,2,PB,PBS,null,K); }
+  // big head
+  g.ell(16,13+hd,10,8,PB,PBS,PBH,K);
+  if(front) g.ell(16,16.4+hd,6.6,3.8,PBE,PBES);
+  // one tiny leaf bud
+  g.set(16,4.5+hd,PLFS); g.poly([[16.5,5+hd],[13,1+hd],[16.5,2.5+hd]], PLF, PLFS);
+  if(front){
+    const Ey = 11+hd, e = o.eyes||'open';
+    if(e==='open'){ L(11,Ey); L(12,Ey); L(11,Ey+1); L(12,Ey+1); L(11,Ey,WH); }
+    else if(e==='fierce'){ L(10,Ey-1); L(11,Ey-1); L(11,Ey); L(12,Ey); L(11,Ey+1); L(12,Ey+1); L(12,Ey,WH); }
+    else if(e==='closed'){ L(10,Ey+1); L(11,Ey+1); L(12,Ey+1); }
+    else if(e==='happy'){ L(10,Ey+1); L(11,Ey); L(12,Ey+1); }
+    else if(e==='squeeze'){ L(11,Ey-1); L(12,Ey); L(11,Ey+1); }
+    else if(e==='x'){ L(10,Ey-1); L(12,Ey-1); L(11,Ey); L(10,Ey+1); L(12,Ey+1); }
+    L(9,14+hd,PCH);
+    const m = o.mouth||'closed', My = 16+hd;
+    if(m==='closed'){ L(14,My); g.rect(15,My+1,2,1,K); }
+    else if(m==='small'){ g.rect(15,My,2,1,K); }
+    else if(m==='open'){ g.rect(14,My,4,2,K); g.set(14,My,WH); g.rect(15,My+1,2,1,TN); }
+    else if(m==='grit'){ g.rect(13,My,6,1,K); L(14,My,WH); }
+    else if(m==='yawn'){ g.rect(14,My-1,4,3,K); g.rect(15,My,2,2,TN); }
+    else if(m==='wide'){ g.rect(13,My-1,6,3,K); g.rect(14,My,4,1,BEAM_HOT); g.rect(15,My,2,1,BEAM_CORE); }
+    else if(m==='tongue'){ g.rect(14,My,4,2,K); after.push([15,My+1,PCH],[16,My+1,PCH],[15,My+2,PCH],[16,My+2,PCH],[16,My+3,PCH]); }
+    if(o.glow) for(const [x,y,c] of [[12,0,BEAM_HOT],[19,0,BEAM_HOT],[15,-1,BEAM_CORE],[16,-1,BEAM_CORE]]) after.push([x,My+y,c]);
+    if(o.beam){ const sp = o.beam===2 ? 1 : 0;
+      for(const [x,y,c] of [[0,2,BEAM_CORE],[-1,2,BEAM_HOT],[1,2,BEAM_HOT],[0,3,BEAM_CORE],[-1,3,BEAM_CORE],[-2,3,BEAM_HOT],[1,3,BEAM_HOT]]) after.push([16+x + (x<-1 ? -sp : x>0 ? sp : 0), My+y, c]); }
+  } else {
+    if(o.glow) after.push([6,14+hd,BEAM_HOT],[25,14+hd,BEAM_HOT]);
+    if(o.beam){ const up = o.beam===2 ? 1 : 0; for(const [x,y,c] of [[15,3,BEAM_CORE],[16,3,BEAM_CORE],[15,2,BEAM_HOT],[16,2,BEAM_CORE],[14,1,BEAM_HOT],[17,1,BEAM_HOT]]) after.push([x, y+hd-up, c]); }
+  }
+  if(arms==='up'){ g.ell(6,12+hd,2,3,PB,PBS,null,K); g.ell(26,12+hd,2,3,PB,PBS,null,K); }
+}
+function patbudSide(g, view, o){
+  const hd = o.hd||0, st = o.step||0;
+  g.ell(11.5-st, 29.6-(st>0?1:0), 3.2,2, PBE,PBES,null,K); g.ell(19.5+st, 29.6-(st<0?1:0), 3.2,2, PBE,PBES,null,K);
+  g.ell(15.5,23.5,7.5,6,PB,PBS,PBH,K);
+  g.ell(19.5,24.5,3.2,4,PBE,PBES);
+  g.ell(20.5,22.5,1.8,2.4,PB,PBS,null,K);
+  g.poly([[12.5,8+hd],[11,1.5+hd],[16,5.5+hd]], PB, PBS);
+  g.ell(18,13+hd,8.5,7.5,PB,PBS,PBH,K);
+  g.ell(22.5,16.2+hd,4.2,3.2,PBE,PBES);
+  g.set(18,4.5+hd,PLFS); g.poly([[18.5,5+hd],[15,1+hd],[18.5,2.5+hd]], PLF, PLFS);
+  if(o.eyes==='squeeze'){ g.set(22,10+hd,K); g.set(23,11+hd,K); g.set(22,12+hd,K); }
+  else { g.rect(22,10+hd,2,2,K); g.set(22,10+hd,WH); }
+  g.set(21,13+hd,PCH);
+  if(o.mouth==='open'){ g.rect(24,16+hd,3,2,K); g.set(25,17+hd,TN); } else { g.set(25,16+hd,K); g.set(26,16+hd,K); }
+}
+/* ---- TYDFRY: TYDRAK's baby form. An original goofy coral fish that stands on its tail fin: big round blank eyes,
+   pouty lips, two droopy whiskers, a spiky crown fin with teal tips (a hint of what it becomes). Uses TYDRAK's poses. ---- */
+const TF='#f26b3a', TFS='#b9432a', TFH='#ff9d6a', TFB='#fff0c8', TFBS='#e6c48e', TFN='#ffe07a', TFNS='#e0a83a', TFT='#3fb8b0', TFL='#ffb0a0', TFLS='#e07a6a';
+function tydfryDraw(g, view, o){
+  const front = view==='front', hd = o.hd||0, cx = 16 + (o.sway||0), fins = o.fins||'rest';
+  const after = g.after = [];
+  // tail fin it stands on
+  g.poly([[cx-1,24],[cx-8,31],[cx,28.5],[cx+8,31],[cx+1,24]], TFN, TFNS); g.set(cx-7,30,TFT); g.set(cx+6,30,TFT);
+  // crown fin
+  const cy = hd*.5;
+  g.poly([[cx-4.5,11+cy],[cx-3.5,3.5+cy],[cx-1.5,7.5+cy],[cx,1.5+cy],[cx+1.5,7.5+cy],[cx+3.5,3.5+cy],[cx+4.5,11+cy]], TFN, TFNS);
+  g.set(cx-4,4+cy,TFT); g.set(cx-1,2+cy,TFT); g.set(cx,2+cy,TFT); g.set(cx+3,4+cy,TFT);
+  // side fins
+  const F = {rest:[[-7,18],[-12.5,16],[-11.5,21.5]], flare:[[-7,17],[-13.5,12.5],[-12,19]], droop:[[-7,19],[-11.5,22],[-9.5,24]]}[fins] || [[-7,18],[-12.5,16],[-11.5,21.5]];
+  g.poly(F.map(([x,y]) => [cx+x, y+cy]), TFN, TFNS); g.poly(F.map(([x,y]) => [cx-x, y+cy]), TFN, TFNS);
+  // body
+  g.ell(cx,17.5+cy,8.5,9,TF,TFS,TFH,K);
+  for(const y of [12,15,18,21]){ g.set(cx-6,y+cy,TFS); g.set(cx+5,y+cy,TFS); g.set(cx-5,y+1+cy,TFS); g.set(cx+4,y+1+cy,TFS); }
+  if(front){
+    g.ell(cx,20+cy,4.8,5.8,TFB,TFBS);
+    const Ey = 12+hd, e = o.eyes||'open', E = (fn) => { fn(cx-5); fn(cx+4); };
+    if(e==='closed'){ E(x => { g.rect(x-1,Ey,3,1,K); }); }
+    else if(e==='happy'){ E(x => { g.set(x-1,Ey+1,K); g.set(x,Ey,K); g.set(x+1,Ey+1,K); }); }
+    else if(e==='squeeze'){ E(x => { g.set(x-1,Ey-1,K); g.set(x,Ey,K); g.set(x-1,Ey+1,K); }); }
+    else if(e==='x'){ E(x => { g.set(x-1,Ey-1,K); g.set(x+1,Ey-1,K); g.set(x,Ey,K); g.set(x-1,Ey+1,K); g.set(x+1,Ey+1,K); }); }
+    else { E(x => { g.ell(x+.5,Ey+.5,2.6,2.6,WH,'#d8dde6',null,K); g.set(x,Ey,K); if(e==='fierce'){ g.rect(x-1,Ey-3,3,1,K); } }); }
+    // lips and whiskers
+    const My = 18+hd, m = o.mouth||'closed';
+    if(m==='wide' || o.puff){ g.ell(cx,My+.5,3.4,2.6,TFL,TFLS,null,K); g.ell(cx,My+.5,1.8,1.4,K); }
+    else if(m==='open'){ g.ell(cx,My+.5,3,2.2,TFL,TFLS,null,K); g.ell(cx,My+.5,1.4,1,K); }
+    else { g.ell(cx,My+.5,3,1.8,TFL,TFLS,null,K); g.rect(cx-2,My,4,1,K); }
+    g.line(cx-3,My+2,cx-6,My+5,TFNS); g.line(cx-6,My+5,cx-7,My+8,TFNS); g.line(cx+2,My+2,cx+5,My+5,TFNS); g.line(cx+5,My+5,cx+6,My+8,TFNS);
+    if(o.water){ const sp = o.water===2 ? 1 : 0; for(const [x,y,c] of [[0,3,WH],[-1,3,WA],[0,4,WA],[-1,4,WH],[-2,5,WA],[1,5,WA],[0,6,WA],[-1,6,WA]]) after.push([cx+x + (x<-1 ? -sp : x>0 ? sp : 0), My+y, c]); }
+  } else {
+    for(const y of [10,13,16,19,22]){ g.set(cx-1,y+cy,TFT); g.set(cx,y+cy,TFT); }
+    if(o.water){ const up = o.water===2 ? 1 : 0; for(const [x,y,c] of [[-1,3,WH],[0,3,WA],[-1,2,WA],[0,2,WH]]) after.push([cx+x, y+hd-up, c]); }
+  }
+}
+function tydfrySide(g, view, o){
+  const hd = o.hd||0, st = o.step||0;
+  g.poly([[9,23+st],[2,17+st],[4.5,23.5+st],[2,30+st]], TFN, TFNS); g.set(3,18+st,TFT); g.set(3,29+st,TFT);
+  g.poly([[11,14],[11.5,6],[14,11],[16,4.5],[17.5,12]], TFN, TFNS); g.set(12,7,TFT); g.set(16,5,TFT);
+  g.ell(16.5,19.5,9,7.5,TF,TFS,TFH,K);
+  for(const [x,y] of [[11,17],[13,20],[11,22],[15,16]]){ g.set(x,y,TFS); g.set(x+1,y+1,TFS); }
+  g.ell(19,22.5,6,3.2,TFB,TFBS);
+  g.poly([[15,21],[10.5,25],[16,24.5]], TFN, TFNS);
+  if(o.eyes==='squeeze'){ g.set(21,15+hd,K); g.set(22,16+hd,K); g.set(21,17+hd,K); }
+  else { g.ell(21.5,16+hd,2.5,2.5,WH,'#d8dde6',null,K); g.set(22,16+hd,K); }
+  g.ell(25.5,20.5+hd,2,1.7,TFL,TFLS,null,K); if(o.mouth==='open') g.set(26,20+hd,K); else g.set(26,21+hd,K);
+  g.line(25,22+hd,27,25+hd,TFNS); g.line(27,25+hd,27,27+hd,TFNS);
 }
 function drawZ(x, y, s, col){
   x = Math.round(x); y = Math.round(y);
@@ -2120,6 +2269,8 @@ SPR.melokid = {front:framesOf(melokidDraw,'front',MPOSE), back:framesOf(melokidD
 SPR.melobrawl = {front:framesOf(melobrawlDraw,'front',MPOSE), back:framesOf(melobrawlDraw,'back',MPOSE), side:framesOf(melobrawlSide,'side',SIDEPOSE)};
 SPR.grimwisp = {front:framesOf(grimwispDraw,'front',GPOSE), back:framesOf(grimwispDraw,'back',GPOSE), side:framesOf(grimwispSide,'side',SIDEPOSE)};
 SPR.grimshade = {front:framesOf(grimshadeDraw,'front',GPOSE), back:framesOf(grimshadeDraw,'back',GPOSE), side:framesOf(grimshadeSide,'side',SIDEPOSE)};
+SPR.patbud = {front:framesOf(patbudDraw,'front',XPOSE), back:framesOf(patbudDraw,'back',XPOSE), side:framesOf(patbudSide,'side',SIDEPOSE)};
+SPR.tydfry = {front:framesOf(tydfryDraw,'front',TPOSE), back:framesOf(tydfryDraw,'back',TPOSE), side:framesOf(tydfrySide,'side',SIDEPOSE)};
 
 /* ================= WORLD / ARENA ================= */
 const W = 180; let H = 360, S = 1, OX = 0, OY = 0, DPR = 1;
@@ -2719,6 +2870,13 @@ const MOVE_SFX = {
   leer:        () => { tone(1800,2600,.08,'triangle',.03); tone(2600,2600,.12,'sine',.02,.08); },
   revenge:     () => { tone(160,420,.14,'sawtooth',.045); noise(.12,.06,1400,.8,.06); },
   seismicToss: () => { tone(120,260,.25,'square',.04); tone(260,50,.3,'square',.05,.25); noise(.3,.1,300,.5,.25); },
+  defenseCurl: () => { tone(500,300,.12,'triangle',.04); tone(300,420,.1,'sine',.03,.1); },
+  rollout:     () => { noise(.3,.06,500,.5); tone(160,120,.28,'square',.03); },
+  heavySlam:   () => { tone(110,35,.35,'square',.06); noise(.3,.1,250,.5); tone(1400,900,.12,'triangle',.02,.05); },
+  splash:      () => { noise(.2,.06,2600,1.2); tone(600,900,.1,'sine',.03); },
+  flail:       () => { [0,.06,.12].forEach(d => noise(.06,.06,1200,.9,d)); tone(300,180,.15,'square',.03); },
+  aquaTail:    () => { noise(.25,.08,1400,.8); tone(420,200,.2,'triangle',.04); },
+  hurricane:   () => { noise(.6,.07,900,.4); noise(.5,.04,2200,.7,.1); tone(200,320,.45,'sine',.03); },
   spikes:      () => { noise(.16,.06,900,.7); tone(320,180,.1,'square',.03); [0,.05,.1].forEach(d => noise(.05,.04,1500,1,.3+d)); },
 };
 function playMoveSfx(key){ (MOVE_SFX[key] || sfx.whoosh)(); }
@@ -2735,6 +2893,8 @@ const CRY = {
   grimshade: () => { [1050,880,740,620].forEach((f,i) => tone(f, f*.9, .06, 'square', .028, i*.06)); },
   grimble: () => { [900,760,640].forEach((f,i) => tone(f, f*.9, .07, 'square', .03, i*.07)); },
   melokid: () => { tone(420,300,.1,'square',.035); tone(520,380,.1,'square',.03,.09); },
+  tydfry:    () => { tone(700,500,.08,'triangle',.04); tone(500,700,.08,'triangle',.035,.1); },
+  patbud:    () => { tone(420,300,.16,'triangle',.05); tone(300,380,.12,'sine',.03,.14); },
   melobrawl: () => { tone(320,220,.15,'sawtooth',.045); tone(400,280,.15,'square',.03,.12); noise(.15,.04,800,.6,.05); },
   melochamp: () => { tone(260,180,.18,'sawtooth',.05); tone(330,220,.2,'square',.035,.14); noise(.25,.05,700,.6,.05); },
   kragling: () => { tone(300,200,.18,'sawtooth',.035); noise(.12,.03,600,.5); },
@@ -3013,13 +3173,16 @@ function onActive(f, a){
     for(let i=0;i<3;i++){ const an = rot + i*2.094, tx = clamp(cx + Math.cos(an)*11, A.x+10, A.x+A.w-10), ty = clamp(cy + Math.sin(an)*9, A.y+28, A.y+A.h-5);
       traps.push({o:f, m, x:tx, y:ty, ox:f.x, oy:f.y-14, t:0, land:.32 + i*.04, life:m.life, seed:Math.random()*6, set}); }
   }
-  if(m.kind==='swing'){ fx.push({k:'arc',f,a0:ang-2.2,sweep:4.4,t:0,d:m.dur+.08,reach:m.reach}); }
+  if(m.kind==='swing'){ fx.push({k:'arc',f,a0:ang-2.2,sweep:4.4,t:0,d:m.dur+.08,reach:m.reach,cols:m.arc}); if(m.arc) for(let n=0;n<8;n++) parts.push({k:'drop',x:f.x+Math.cos(ang)*14,y:f.y-12+Math.sin(ang)*14,vx:rand(-50,50),vy:rand(-60,10),t:0,life:.35,s:1,g:160,drag:2}); }
   if(m.kind==='stream'){ a.emit = 0; }
   if(m.kind==='whip'){ fx.push({k:m.fx ? 'wave' : 'wag', v:m.fx, f, ang, t:0, d:m.dur, reach:m.reach}); }
   if(m.kind==='shot'){ const tg = opp(f), h = m.homing && tg && !tg.ko ? tg : null;
     projs.push({k:m.proj, o:f, m, x:cx+a.dir.x*10, y:cy+a.dir.y*10, vx:a.dir.x*m.spd, vy:a.dir.y*m.spd, r:m.r||5, t:0, maxT: m.range ? m.range/m.spd : 0, home:h, turn: h ? m.homing.turn : 0, homeFor: h ? m.homing.for : 0}); }
   if(m.kind==='sand'){ f.sandT = m.dur; f.sandM = m; f.sandTk = 0; say('A sandstorm kicked up!'); for(let n=0;n<10;n++) dust(f.x + rand(-14,14), f.y + rand(-5,5)); }
-  if(m.kind==='harden'){ if(f.shell) sayF('% is already hard as stone!', f); else { f.shell = true; f.after = false; sayF("%'s Defense rose!", f); } }
+  if(m.kind==='harden'){ if(f.shell) sayF(m.curl ? '% is already curled up!' : '% is already hard as stone!', f); else { f.shell = true; f.curl = !!m.curl; f.after = false; sayF("%'s Defense rose!", f); } }
+  if(m.kind==='splash'){ f.hop = m.hop; f.hopDur = m.hop; f.hopDodged = false; splash(f.x, f.y); }
+  if(m.roll){ const n = rollStack(f, m), k = (1 + m.roll.per*n) * (f.shell && f.curl ? m.roll.curl : 1);
+    if(k >= 1.2){ const tx = 'x'+k.toFixed(1), ty = f.y-30*szOf(f)-8; floats.push({x:f.x, y:ty, t:0, txt:tx, col:'#ffd28a', size:6}); netEvent({k:'ft', x:r1(f.x), y:r1(ty), txt:tx}); } }
   if(m.kind==='thunder'){ const t = opp(f); if(t && !t.ko) projs.push({k:'cloud', o:f, m, x:t.x, y:t.y-12, vx:0, vy:0, r:m.radius, t:0}); }
   if(m.kind==='eball'){
     const t = opp(f), k = eballMult(f, t, a.rushed);
@@ -3117,6 +3280,7 @@ function updateAct(f, dt){
       f.ghostT -= dt;
       if(f.ghostT<=0){ f.ghostT=.03; fx.push({k:'ghost',s:sprOf(f),face:flipOf(f),z:szOf(f),x:f.x,y:f.y,t:0,d:.18,white:m.kind==='dash'}); }
       if(m.kind==='dash' && Math.random()<.5) dust(f.x,f.y);
+      if(m.roll && Math.random()<.7) dust(f.x+rand(-4,4), f.y);
       if(m.quick && Math.random()<.9) parts.push({k:'wind',x:f.x+rand(-7,7),y:f.y-12+rand(-9,9),vx:-a.dir.x*120,vy:-a.dir.y*120,t:0,life:.16,s:1,drag:2});
       if(m.zing && Math.random()<.85) parts.push({k:'spark',x:f.x+rand(-7,7),y:f.y-12+rand(-9,9),vx:-a.dir.x*40+rand(-20,20),vy:-a.dir.y*40+rand(-20,20),t:0,life:.22,s:Math.random()<.4?2:1,col:Math.random()<.6?'#ffe04a':'#ffffff',drag:3});
       if(m.rush && Math.random()<.8) parts.push({k:'spark',x:f.x+rand(-8,8),y:f.y-12+rand(-9,9),vx:-a.dir.x*40,vy:-a.dir.y*40,t:0,life:.25,s:2,col:Math.random()<.5?'#9a80ff':'#5ac8ff'});
@@ -3138,6 +3302,7 @@ function updateAct(f, dt){
       if(a.back){ if(a.trav >= m.back || blocked) endAct(f); break; }
       if(a.trav>=m.dist || blocked){
         if(m.zing){ zingBack(f, a); break; }
+        if(m.roll && !net.flip) f.rollN = 0;
         if(m.kind==='claw'){ fx.push(Object.assign({k:'claw',x:f.x+a.dir.x*14,y:f.y-12+a.dir.y*14,ang:Math.atan2(a.dir.y,a.dir.x),t:0,d:.34}, m.tint ? {c1:m.tint.c1, c2:m.tint.c2} : {})); netEvent({k:'cl',x:r1(f.x+a.dir.x*14),y:r1(f.y-12+a.dir.y*14),a:+Math.atan2(a.dir.y,a.dir.x).toFixed(2),...clawNet(m)}); }
         endAct(f);
       }
@@ -3165,7 +3330,7 @@ function updateAct(f, dt){
       if(a.t >= m.dur) endAct(f);
       break;
     }
-    case 'bolt': case 'gust': case 'orb': case 'hypno': case 'spikes': case 'thunder': case 'eball': case 'shot': case 'sand': case 'harden': if(a.t >= .12) endAct(f); break;
+    case 'bolt': case 'gust': case 'orb': case 'hypno': case 'spikes': case 'thunder': case 'eball': case 'shot': case 'sand': case 'harden': case 'splash': if(a.t >= .12) endAct(f); break;
     case 'whip': {
       if(!a.hit && a.t >= m.dur*.3){ a.hit = true; if(t && !t.ko && hyp(t.x-f.x, t.y-f.y) <= m.reach + t.r){ if(m.weak) lowerAtk(f, t, m); else lowerDef(f, t, m); } }
       if(a.t >= m.dur) endAct(f);
@@ -3225,8 +3390,20 @@ function updateAct(f, dt){
     }
   }
 }
+/* ROLLOUT: every hit in a row makes the next one stronger (up to a max); a miss or a long gap starts it over. */
+function rollStack(f, m){ return f.rollN > 0 && time - (f.rollAt ?? -99) <= m.roll.keep ? f.rollN : 0; }
+/* SPLASH: a big hop; nothing can hit it while it's in the air. Lands with a splash. */
+function hopTick(f, dt){
+  if(!(f.hop > 0)) return;
+  f.hop = Math.max(0, f.hop - dt);
+  if(f.hop > 0) return;
+  splash(f.x, f.y); for(let n=0;n<6;n++) dust(f.x, f.y);
+  if(!net.flip && state==='fight' && !f.hopDodged && !f.ko) say('But nothing happened!');
+  f.hopDodged = false;
+}
 function hitF(att, tgt, m, kx, ky, o={}){
   if(tgt.ko || state!=='fight' || net.flip) return false;
+  if(tgt.hop > 0){ if(!tgt.hopDodged){ tgt.hopDodged = true; dodgeFx(tgt.x, tgt.y - 12); netEvent({k:'dg', x:r1(tgt.x), y:r1(tgt.y - 12)}); } return false; }   // SPLASH: in the air, nothing hits
   if(!o.tick && tgt.inv > 0) return false;
   if(!o.tick && tgt.rush && Math.random() < tgt.sp.passive.dodge){ tgt.inv = .3; dodgeFx(tgt.x, tgt.y); netEvent({k:'dg', x:r1(tgt.x), y:r1(tgt.y)}); return false; }
   const {e:eff0, mult} = multOf(m, att.sp, tgt.sp), eff = m.fixed ? (eff0 === 0 ? 0 : 1) : eff0;
@@ -3246,6 +3423,9 @@ function hitF(att, tgt, m, kx, ky, o={}){
     if(m.hex && tgt.status) dmg *= m.hex;                                              // Hex: the foe has a status
     if(m.revenge && time - (att.hurtAt ?? -99) < REVENGE_T) dmg *= m.revenge;          // Revenge: it was just hit
     if(m.lowKick) dmg *= clamp(1/roleOf(tgt).weight, .8, 1.8);                         // Low Kick: heavier foes take more
+    if(m.heavy) dmg *= clamp(roleOf(tgt).weight/roleOf(att).weight, .8, 1.8);          // Heavy Slam: the lighter the foe than the user, the more
+    if(m.flail) dmg *= 1 + m.flail*(1 - clamp(att.hp/att.maxHp, 0, 1));               // Flail: the less HP the user has, the more
+    if(m.roll){ dmg *= 1 + m.roll.per*rollStack(att, m); if(att.shell && att.curl) dmg *= m.roll.curl; }   // Rollout: hits in a row, and curled up
   }
   if(tgt.shell || (o.tick && tgt.shellAct && tgt.shellAct === att.act)){
     const pa = tgt.sp.passive, as = !!(pa && pa.key==='aftershock'); dmg *= as ? pa.block : .5; kx *= .5; ky *= .5;
@@ -3282,6 +3462,8 @@ function hitF(att, tgt, m, kx, ky, o={}){
   sfx.hit(o.tick);
   if(tgt.hp <= 0) knockOut(tgt);
   else if(m.status && m.status.k==='par' && !o.tick && Math.random() < PAR.chance) applyStatus(tgt, m.status);
+  else if(m.status && m.status.chance && !o.tick && !tgt.status && Math.random() < m.status.chance) applyStatus(tgt, m.status);   // Hurricane
+  if(m.roll && !o.tick){ att.rollN = Math.min(m.roll.max, rollStack(att, m) + 1); att.rollAt = time; }
   if(m.defChance && !o.tick && !tgt.ko && Math.random() < m.defChance) lowerDef(att, tgt, m);   // Crunch
   if(m.kind==='bite' && !o.tick && isWrath(att) && !tgt.ko) weaken(tgt, att.sp.passive.weak);
   comboHit(att);
@@ -3485,14 +3667,15 @@ function aiUpdate(f, dt){
       const mv = MOVES[mk]; if(cdv > 0) return;
       if(isSeized(f) || f.enterT > 0) return;
       if(mv.kind==='whip' && mv.weak){ if(d <= mv.aiRange && !(t.weak && t.weak.t > 1.5)){ opts.push(i); wts.push(1.4); } return; }
-      if(mv.kind==='harden'){ if(!f.shell && d < 120){ opts.push(i); wts.push(1.3); } return; }
+      if(mv.kind==='harden'){ if(!f.shell && d < 120){ opts.push(i); wts.push(mv.curl && f.sp.moves.some(q => MOVES[q].roll) ? 2 : 1.3); } return; }
+      if(mv.kind==='splash'){ const danger = (t.act && t.act.phase==='wind' && d < 140) || projs.some(q => q.o===t && hyp(q.x-f.x, q.y-(f.y-12)) < 50); if(danger){ opts.push(i); wts.push(smart ? 6 : 2); } else if(d < 70){ opts.push(i); wts.push(.3); } return; }
       if(mv.kind==='sand'){ if(!(f.sandT > 0) && d <= mv.aiRange){ opts.push(i); wts.push(2 * multOf(mv, f.sp, t.sp).mult ** 2); } return; }
       if(mv.dream){ if(isAsleep(t) && d <= mv.aiRange){ opts.push(i); wts.push(6); } return; }
       if(mv.kind==='whip'){ const n = t.defDown && t.defDown.t > 1.5 ? t.defDown.n : 0; if(d <= mv.aiRange && n < mv.debuff.max){ opts.push(i); wts.push(n ? .8 : 1.6); } return; }
       if(mv.kind==='rest'){ if(f.hp/f.maxHp < .5){ opts.push(i); wts.push(4); } return; }
       if(mv.kind==='spikes'){ if(d <= mv.aiRange && new Set(traps.filter(q => q.o===f).map(q => q.set)).size < mv.maxTraps){ opts.push(i); wts.push(1.5 * multOf(mv, f.sp, t.sp).mult ** 3); } return; }
       if(!mv.power && mv.status){ if((mv.status.k==='conf' ? !t.status : !isAsleep(t) && !(t.sleepCool > 0) && effOf(mv.type, t.sp.types) !== 0) && d <= mv.aiRange){ opts.push(i); wts.push(smart && pa && pa.key==='nightmare' ? 3.5 : 2); } return; }
-      if(d <= mv.aiRange){ opts.push(i); wts.push((mv.fixed ? 1 : multOf(mv, f.sp, t.sp).mult ** 3) * (mv.hex && t.status ? 3 : 1) * (mv.revenge && time - (f.hurtAt ?? -99) < REVENGE_T ? 3 : 1) * (mk==='airCutter' && t.markT > 0 && pa && pa.key==='hunter' ? 4 : 1) * (smart && pa && pa.key==='nightmare' && isAsleep(t) ? 1 + mv.power/6 : 1)); }
+      if(d <= mv.aiRange){ opts.push(i); wts.push((mv.fixed ? 1 : multOf(mv, f.sp, t.sp).mult ** 3) * (mv.hex && t.status ? 3 : 1) * (mv.revenge && time - (f.hurtAt ?? -99) < REVENGE_T ? 3 : 1) * (mv.roll ? 1 + rollStack(f, mv)*.5 : 1) * (mv.flail ? 1 + mv.flail*(1 - f.hp/f.maxHp) : 1) * (mk==='airCutter' && t.markT > 0 && pa && pa.key==='hunter' ? 4 : 1) * (smart && pa && pa.key==='nightmare' && isAsleep(t) ? 1 + mv.power/6 : 1)); }
     });
     const tot = wts.reduce((a,b)=>a+b,0);
     if(opts.length && tot > 0){
@@ -3578,11 +3761,15 @@ function shellTick(f, dt){
     const still = state==='fight' && !f.moving && !f.ko && !(f.enterT > 0);
     if(!f.shell && f.shellCd <= 0 && state==='fight'){ f.stillT = still ? (f.stillT||0) + dt : 0; if(f.stillT >= pa.still){ f.shell = true; f.after = false; f.stillT = 0; } }
   }
-  if(f.shell && !f._sh){   // shell grows: plates rise with a rumble
+  if(f.shell && !f._sh && f.curl){   // DEFENSE CURL: curls up with a soft white glow instead of stone
+    f.shellGrowT = 0; fx.push({k:'ring', x:f.x, y:f.y-12, t:0, d:.3, col:'#ffffff'});
+  }
+  else if(f.shell && !f._sh){   // shell grows: plates rise with a rumble
     f.shellGrowT = .4; sfx.rumble(); fx.push({k:'ring', x:f.x, y:f.y-2, t:0, d:.35, col:'#9a9384'});
     for(let n=0;n<10;n++){ const an = n/10*6.28; dust(f.x + Math.cos(an)*12, f.y + Math.sin(an)*6); }
   }
-  if(!f.shell && f._sh && !f.ko){   // shatter
+  if(!f.shell && f._sh && !f.ko && f.curl){ f.curl = false; for(let n=0;n<10;n++){ const an = rand(0,6.28); parts.push({k:'spark', x:f.x, y:f.y-14, vx:Math.cos(an)*rand(40,80), vy:Math.sin(an)*rand(40,80), t:0, life:.3, s:1, col:'#ffffff', drag:5}); } }
+  else if(!f.shell && f._sh && !f.ko){   // shatter
     sfx.shatter(); shake = Math.max(shake, 3); fx.push({k:'ring', x:f.x, y:f.y-14, t:0, d:.3, col:'#ffb347'});
     for(let n=0;n<16;n++){ const an = rand(0,6.28); parts.push({k:'spark', x:f.x+rand(-6,6), y:f.y-rand(6,26)*szOf(f), vx:Math.cos(an)*rand(50,110), vy:Math.sin(an)*rand(50,110)-40, t:0, life:rand(.35,.55), s:2, col:n%3 ? '#8d8577' : '#ffb347', drag:2, g:220}); }
   }
@@ -3746,7 +3933,7 @@ function update(dt){
       fx.push({k:'ring', x:f.x, y:f.y-12, t:0, d:.35, col:'#ffffff'});
       for(let n=0;n<12;n++){ const an = n/12*6.28; parts.push({k:'spark', x:f.x, y:f.y-12, vx:Math.cos(an)*70, vy:Math.sin(an)*70, t:0, life:.3, s:n%2?1:2, col:n%3 ? '#ffffff' : '#ffe04a', drag:5}); } } }
     if(f.popT > 0) f.popT = Math.max(0, f.popT - dt);
-    rushTick(f, dt); defTick(f, dt); sandTick(f, dt); dreadTick(f, dt); wrathTick(f, dt); shellTick(f, dt); hunterTick(f, dt); comboTick(f, dt); hangryTick(f, dt);
+    rushTick(f, dt); defTick(f, dt); sandTick(f, dt); dreadTick(f, dt); wrathTick(f, dt); shellTick(f, dt); hunterTick(f, dt); comboTick(f, dt); hangryTick(f, dt); hopTick(f, dt);
     if(f.dropT > 0){ f.dropT -= dt; if(f.dropT <= 0){ f.dropT = 0; for(let n=0;n<8;n++) dust(f.x, f.y); shake = Math.max(shake, 2); } }
     f.dispHp += (f.hp-f.dispHp)*Math.min(1,dt*5);
     if(state==='fight') for(let i=0;i<3;i++) f.cd[i] = Math.max(0,f.cd[i]-dt);
@@ -3907,6 +4094,7 @@ const SHOT = {
   spunch: {trail:['#2a1748','#6b4fb0','#b8a4ff'], hit:'#8f7cc8', move:'shadowPunch'},
   hex:    {trail:['#5a1f8a','#c07bff','#2a1748'], hit:'#c07bff', move:'hex'},
   dream:  {trail:['#ff8fd0','#ffd6f0','#c07bff'], hit:'#ff8fd0', move:'dreamEater'},
+  gale:   {trail:['#ffffff','#cfe9ff','#8fc8f0'], hit:'#cfe9ff', move:'hurricane'},
 };
 function drawShot(p){
   const x = Math.round(p.x), y = Math.round(p.y), ang = Math.atan2(p.vy, p.vx), ca = Math.cos(ang), sa = Math.sin(ang);
@@ -3932,6 +4120,10 @@ function drawShot(p){
       disc(x, y, 4, ['#1a1020','#5a1f8a','#2a1748']); px(x-1, y, 3, 1, '#c07bff'); px(x, y, 1, 1, '#ffffff');
       for(let i=0;i<6;i++){ const an = time*6 + i*1.047; px(Math.round(x + Math.cos(an)*7), Math.round(y + Math.sin(an)*6), 1, 1, i%2 ? '#c07bff' : '#ff6ac1'); }
       break; }
+    case 'gale': {    // a spinning funnel of wind
+      for(let i=0;i<5;i++){ const yy = y - 6 + i*3, w = 2 + i*1.3, sp = time*16 + i*1.3;
+        for(let k=0;k<6;k++){ const an = sp + k*1.05, xx = x + Math.cos(an)*w; px(Math.round(xx), Math.round(yy + Math.sin(an)*.8), 1, 1, Math.sin(an) > 0 ? '#ffffff' : '#8fc8f0'); } }
+      px(x-1, y+7, 3, 1, '#cfe9ff'); break; }
     case 'dream': {   // a pink dream bubble with smaller ones trailing
       for(let i=3;i>=1;i--) disc(x - ca*i*4, y - sa*i*4, Math.max(1, Math.round(3 - i*.7)), ['#c07bff','#ff8fd0','#ffd6f0']);
       disc(x, y, 4, ['#c07bff','#ff8fd0','#ffd6f0']); px(x-2, y-2, 2, 1, '#ffffff'); break; }
@@ -4037,6 +4229,7 @@ function drawFighter(f){
     else if(a.m.kind==='bolt'){ jx = Math.random()<.5 ? -.5 : .5; }
   }
   if(isSeized(f) && !f.ko && !REDUCED) jx = Math.floor(time*30)%2 ? -1 : 1;
+  if(f.hop > 0 && !f.ko){ const q = 1 - f.hop/(f.hopDur || .55); bob -= Math.round(Math.sin(q*Math.PI)*16); }   // SPLASH hop
   const blink = f.flash>0 && Math.floor(f.flash*18)%2===0;
   let img = blink ? spr.red : spr.img;
   if(!blink && a && a.m.kind==='bolt' && a.phase==='wind' && Math.floor(a.t*30)%2===0) img = spr.white;
@@ -4046,12 +4239,14 @@ function drawFighter(f){
   if(f.ko){ ctx.beginPath(); ctx.rect(f.x-22*z, f.y-40*z, 44*z, 40*z+2); ctx.clip(); ctx.globalAlpha = Math.max(0,1-f.koT*.7); }
   ctx.translate(Math.round(f.x+jx), Math.round(f.y+bob+(f.ko?Math.min(34,f.koT*40):0) - (f.dropT||0)*100));
   ctx.scale(sx*flipOf(f)*z, sy*z);
+  if(a && a.m.roll && a.phase==='active' && !f.ko){ ctx.translate(0, -14); ctx.rotate(a.t*20*(a.dir.x < 0 ? -1 : 1)); ctx.translate(0, 14); }   // ROLLOUT: spins as it rolls
   if((f.combo||0) >= ((f.sp.passive||{}).max||99) && !f.ko){ ctx.globalAlpha = .55 + .35*Math.sin(time*14); for(const [ox,oy] of [[-1,0],[1,0],[0,-1],[0,1]]) ctx.drawImage(spr.red, -16+ox, -30+oy); ctx.globalAlpha = 1; }
-  if(f.shell && !f.ko){ const rim = armorOf(spr).rim; for(const [ox,oy] of [[-1,0],[1,0],[0,-1],[0,1]]) ctx.drawImage(rim, -16+ox, -30+oy); }
+  if(f.shell && f.curl && !f.ko){ ctx.globalAlpha = .55 + .3*Math.sin(time*8); for(const [ox,oy] of [[-1,0],[1,0],[0,-1],[0,1]]) ctx.drawImage(spr.white, -16+ox, -30+oy); ctx.globalAlpha = 1; }
+  else if(f.shell && !f.ko){ const rim = armorOf(spr).rim; for(const [ox,oy] of [[-1,0],[1,0],[0,-1],[0,1]]) ctx.drawImage(rim, -16+ox, -30+oy); }
   else if(f.after && !f.ko){ ctx.globalAlpha = .45 + .3*Math.sin(time*10); for(const [ox,oy] of [[-1,0],[1,0],[0,-1],[0,1]]) ctx.drawImage(spr.yel, -16+ox, -30+oy); ctx.globalAlpha = 1; }
   if(f.wrathOn && !f.ko){ ctx.globalAlpha = .6 + .35*Math.sin(time*9); for(const [ox,oy] of [[-1,0],[1,0],[0,-1],[0,1]]) ctx.drawImage(spr.red, -16+ox, -30+oy); ctx.globalAlpha = 1; }   // raging: pulsing red outline
   ctx.drawImage(img, -16, -30);
-  if(f.shell && !f.ko){
+  if(f.shell && !f.curl && !f.ko){
     const ar = armorOf(spr), grow = 1 - (f.shellGrowT||0)/.4, h = Math.max(1, Math.round(32*grow)), y0 = 32 - h;
     ctx.drawImage(ar.plate, 0, y0, 32, h, -16, -30+y0, 32, h);
     const gx = ((time*0.6) % 2.4) * 32 - 20;   // a glint that passes over every couple of seconds
@@ -4338,7 +4533,7 @@ function drawFx(e, layer){
       ctx.globalAlpha = e.t > act ? Math.max(0,1-(e.t-act)/.08) : 1;
       for(let an=tail; an<=cur; an+=.05){
         const k = (an-tail)/Math.max(.001,cur-tail);
-        const col = k>.85?'#ffffff':k>.5?'#d6dfeb':'#7f8ca3';
+        const C = e.cols || ['#ffffff','#d6dfeb','#7f8ca3'], col = k>.85?C[0]:k>.5?C[1]:C[2];
         for(let r=13; r<=out; r+=1.4){ if(k<.4 && r>out-4) continue; px(cx+Math.cos(an)*r, cy+Math.sin(an)*r*.8, 1,1, col); }
       }
       if(q<1) star4(cx+Math.cos(cur)*(out-1), cy+Math.sin(cur)*(out-1)*.8, 3, '#ffffff');
@@ -4638,6 +4833,8 @@ const LINE_LEARN = {
   pyrrak: [{lv:3, move:'fireFang'}, {lv:6, move:'slash'}, {lv:11, move:'wingAttack'}, {lv:14, move:'dragonClaw'}, {lv:17, move:'flamethrower'}],
   grimble: [{lv:3, move:'shadowPunch'}, {lv:6, move:'hex'}, {lv:11, move:'shadowBall'}, {lv:14, move:'hypnosis'}, {lv:17, move:'dreamEater'}],
   kragoth: [{lv:4, move:'sandstorm'}, {lv:7, move:'harden'}, {lv:12, move:'rockSlide'}, {lv:15, move:'earthquake'}, {lv:18, move:'crunch'}],
+  patlax: [{lv:3, move:'rollout'}, {lv:6, move:'bodySlam'}, {lv:9, move:'rest'}, {lv:12, move:'hyperBeam'}, {lv:18, move:'heavySlam'}],
+  tydrak: [{lv:3, move:'bite'}, {lv:6, move:'aquaTail'}, {lv:9, move:'dragonRush'}, {lv:12, move:'hydroPump'}, {lv:18, move:'hurricane'}],
   melochamp: [{lv:3, move:'revenge'}, {lv:6, move:'seismicToss'}, {lv:11, move:'machPunch'}, {lv:14, move:'thrash'}, {lv:17, move:'rockBlast'}],
 };
 // Every move a critter can have, in the same order for every form of its line: its line's earlier forms' moves
@@ -4666,7 +4863,8 @@ function loadoutOf(key){
    A critter evolves when it reaches the level and the next form exists; the new form keeps its level and XP. */
 const EVO_LINES = [
   {id:'voltix', stages:['voltlet', 'voltix', 'voltraze'], at:[8, 20]},   // VOLTLET -> VOLTIX at LV 8 -> VOLTRAZE at LV 20 (the max level)
-  {id:'patlax', stages:[null, 'patlax'],         at:[8]},       // a baby form evolves into PATLAX at LV 8
+  {id:'patlax', stages:['patbud', 'patlax'], at:[15]},   // 2-stage lines evolve once, at LV 15
+  {id:'tydrak', stages:['tydfry', 'tydrak'], at:[15]},
   {id:'pyrrak', stages:['pyrkin', 'pyrazor', 'pyrrak'], at:[8, 20]},
   {id:'grimble', stages:['grimwisp', 'grimshade', 'grimble'], at:[8, 20]},
   {id:'kragoth', stages:['kragling', 'kragpod', 'kragoth'], at:[9, 20]},
@@ -4750,6 +4948,13 @@ const MOVE_INFO = {
   screech:     'A piercing screech that sharply lowers a nearby foe\'s Defense: for 6 s it takes 20% more damage from every hit. Use it again to lower it further, up to 2 times. Does no damage.',
   sandstorm:   'Whips up a sandstorm around the user for 5 seconds. A foe caught inside keeps taking small hits.',
   harden:      'Hardens its body into a stone shell at once. The shell halves the next hit, then breaks.',
+  defenseCurl: 'Curls up tight at once. The next hit does half damage, then it uncurls. Rollout hits harder while it is curled up.',
+  rollout:     'Curls into a ball and rolls at the foe. Every hit in a row makes the next Rollout stronger, up to twice as strong. A miss, or waiting too long, starts it over.',
+  heavySlam:   'Slams its whole weight down on the foe. The lighter the foe is than the user, the more it hurts.',
+  splash:      'Hops high in the air with a big splash. Nothing can hit it while it is up there.',
+  flail:       'Flails wildly at the foe. The less HP the user has left, the more it hurts.',
+  aquaTail:    'Swings its tail like a crashing wave at whatever is right in front.',
+  hurricane:   'Whips up a slow, spinning gale that flies at the foe. 30% chance to confuse it.',
   crunch:      'A powerful bite up close. 25% chance to lower the foe\'s Defense.',
   karateChop:  'A fast chop right in front. Lands critical hits far more often (25%).',
   lowKick:     'A quick sweeping kick. The heavier the foe, the more it hurts: most to bulky foes, least to agile ones.',
@@ -4758,7 +4963,7 @@ const MOVE_INFO = {
   seismicToss: 'Grabs the foe and hurls it far. Always does the same damage, whatever the types. Grows with the user\'s level.',
 };
 const KIND_NAME = {whip:'Status', thunder:'Sky strike', eball:'Projectile', dash:'Dash', claw:'Dash', bolt:'Projectile', gust:'Projectile', orb:'Projectile', snore:'Projectile', hypno:'Projectile', swing:'Melee', bite:'Melee', lick:'Melee',
-  barrage:'Melee flurry', beam:'Beam', stream:'Stream', spikes:'Trap', quake:'Area', rest:'Support', shot:'Projectile', sand:'Area', harden:'Support'};
+  barrage:'Melee flurry', beam:'Beam', stream:'Stream', spikes:'Trap', quake:'Area', rest:'Support', shot:'Projectile', sand:'Area', harden:'Support', splash:'Support'};
 let monKey = null, monFrame = 0, monTimer = 0, monCheer = 0, monEquip = null;
 // put a move into an equipped slot; only the move lists are redrawn, so the page doesn't scroll
 function equipInto(slot, move){
@@ -5822,11 +6027,11 @@ function netControlE(dt){
   }
 }
 function packF(f){
-  return {k:f.key, x:r1(f.x), y:r1(f.y), hp:f.hp, fl:+f.flash.toFixed(2), fa:f.face, ko:f.ko?1:0, kt:+f.koT.toFixed(2), mv:f.moving?1:0, ru:f.rush?1:0, sh:f.shell?1:0, af:f.after?1:0, sn:+(f.snareT||0).toFixed(2), mk:+(f.markT||0).toFixed(2), cb:f.combo||0, ct:+(f.comboT||0).toFixed(2), wk:f.weak && f.weak.t > 0 ? +f.weak.t.toFixed(2) : 0, dd:f.defDown && f.defDown.t > 0 ? [f.defDown.n, +f.defDown.t.toFixed(1), f.defDown.per] : 0, ws:f.weak && f.weak.t > 0 ? [f.weak.spd, f.weak.pow] : 0, sd:+(f.sandT||0).toFixed(1), rv:time - (f.hurtAt ?? -99) < REVENGE_T ? 1 : 0, cf:isConf(f) ? +(f.status.dur - f.status.t).toFixed(2) : 0, lk:isLocked(f)?1:0,
+  return {k:f.key, x:r1(f.x), y:r1(f.y), hp:f.hp, fl:+f.flash.toFixed(2), fa:f.face, ko:f.ko?1:0, kt:+f.koT.toFixed(2), mv:f.moving?1:0, ru:f.rush?1:0, sh:f.shell?1:0, af:f.after?1:0, sn:+(f.snareT||0).toFixed(2), mk:+(f.markT||0).toFixed(2), cb:f.combo||0, ct:+(f.comboT||0).toFixed(2), wk:f.weak && f.weak.t > 0 ? +f.weak.t.toFixed(2) : 0, dd:f.defDown && f.defDown.t > 0 ? [f.defDown.n, +f.defDown.t.toFixed(1), f.defDown.per] : 0, ws:f.weak && f.weak.t > 0 ? [f.weak.spd, f.weak.pow] : 0, sd:+(f.sandT||0).toFixed(1), rv:time - (f.hurtAt ?? -99) < REVENGE_T ? 1 : 0, cf:isConf(f) ? +(f.status.dur - f.status.t).toFixed(2) : 0, lk:isLocked(f)?1:0, cu:f.curl?1:0, jh:f.hop > 0 ? [+f.hop.toFixed(2), f.hopDur || .55] : 0,
     a: f.act ? [f.act.key, f.act.phase==='wind'?0:1, +f.act.t.toFixed(2), +f.act.dir.x.toFixed(2), +f.act.dir.y.toFixed(2)] : 0,
     cd: f.cd.map(c => +c.toFixed(1)), c2: f.cd2.map(c => +c.toFixed(1)), sl: isAsleep(f) ? +(f.status.dur - f.status.t).toFixed(2) : 0, pz: isPar(f) ? [+(f.status.dur - f.status.t).toFixed(2), +f.status.seize.toFixed(2)] : 0};
 }
-const PROJ_KINDS = ['bolt','gust','water','snore','shadow','hypno','rock','slab','cloud','eball','ember','shade','cray','spunch','hex','dream'];
+const PROJ_KINDS = ['bolt','gust','water','snore','shadow','hypno','rock','slab','cloud','eball','ember','shade','cray','spunch','hex','dream','gale'];
 function netSendState(){
   const g = {s: state, ct: +countT.toFixed(2), P: packF(P), E: packF(E),
     pr: projs.slice(0,8).map(p => [Math.max(0, PROJ_KINDS.indexOf(p.k)), r1(p.x), r1(p.y), Math.round(p.vx), Math.round(p.vy), +p.t.toFixed(2), p.hm ? 1 : 0, p.r|0]),
@@ -5880,7 +6085,8 @@ function onGuestActive(f, a){
   const k = a.m.kind;
   playMoveSfx(a.key);
   if(k==='gust'){ const ang = Math.atan2(a.dir.y,a.dir.x); for(let n=0;n<10;n++){ const an2=ang+rand(-.8,.8); parts.push({k:'wind',x:f.x,y:f.y-12,vx:Math.cos(an2)*rand(60,110),vy:Math.sin(an2)*rand(60,110),t:0,life:.25,s:1,drag:4}); } }
-  else if(k==='swing'){ fx.push({k:'arc',f,a0:Math.atan2(a.dir.y,a.dir.x)-2.2,sweep:4.4,t:0,d:a.m.dur+.08,reach:a.m.reach}); }
+  else if(k==='swing'){ fx.push({k:'arc',f,a0:Math.atan2(a.dir.y,a.dir.x)-2.2,sweep:4.4,t:0,d:a.m.dur+.08,reach:a.m.reach,cols:a.m.arc}); }
+  else if(k==='splash'){ splash(f.x, f.y); }
   else if(k==='whip'){ fx.push({k:a.m.fx ? 'wave' : 'wag', v:a.m.fx, f, ang:Math.atan2(a.dir.y,a.dir.x), t:0, d:a.m.dur, reach:a.m.reach}); }
   else if(k==='stream') a.emit = 0;
   else if(k==='beam') a.sndT = 0;
@@ -5911,7 +6117,8 @@ function applyF(f, s, mine, dt){
   f.shell = !!s.sh; f.after = !!s.af; f.snareT = s.sn || 0; f.markT = s.mk || 0; f.combo = s.cb || 0; f.comboT = s.ct || 0;
   f.defDown = Array.isArray(s.dd) ? {n:s.dd[0], t:s.dd[1], per:s.dd[2] ?? MOVES.tailWhip.debuff.per} : null;
   if(s.wk > 0){ const w = Array.isArray(s.ws) ? {spd:s.ws[0], pow:s.ws[1]} : (SPECIES.tydrak.passive||{}).weak || {spd:1, pow:1}; f.weak = {t:s.wk, spd:w.spd, pow:w.pow}; } else f.weak = null;
-  f.sandT = s.sd || 0; f.hurtAt = s.rv ? time : -99;
+  f.sandT = s.sd || 0; f.hurtAt = s.rv ? time : -99; f.curl = !!s.cu;
+  if(Array.isArray(s.jh)){ if(!(f.hop > 0)) f.hopDodged = true; f.hop = s.jh[0]; f.hopDur = s.jh[1]; }
   const free = mine && state==='fight' && !s.lk && !f.ko;
   if(!free){
     const tx = mirX(s.x), ty = mirFY(s.y);
@@ -6035,7 +6242,7 @@ function spSteps(){
     {battle:true, target:()=>$('#moves'), place:'top', text:'<b>Types:</b> every move has one. It\'s shown on its button.'},
     {battle:true, target:()=>$('#moves'), place:'top', text:()=>tutMatchups()},
     {battle:true, target:()=>worldRect(A.x, A.y+3, A.w, 16), place:'bottom', text:'Messages up here tell you what happened.'},
-    {battle:true, place:'top', text:'Some moves don\'t hurt: they <b>lower a stat</b> or give the foe a <b>status</b>. Arrows over a critter or a tag by its HP bar show it.'},
+    {battle:true, place:'top', text:'Some moves don\'t hurt: they <b>lower a stat</b>, give the foe a <b>status</b>, or <b>protect</b> the user. Arrows over a critter or a tag by its HP bar show stat and status changes.'},
     {battle:true, enter:()=>{ tut.data.foeActive = true; E.ai.atk = 1.2; }, place:'top', text:'Now it <b>fights back!</b> Keep moving. Step sideways to dodge shots.'},
     {battle:true, target:()=>pauseBtn, place:'bottom', text: TOUCH ? '<b>II</b> pauses the game.' : '<b>P</b> or <b>Esc</b> pauses the game.'},
     {battle:true, enter:()=>{ tut.data.allowKO = true; }, nextLabel:'DONE', place:'top', text:`That's it! <b>Win this fight</b>, or ${tapW()} <b>DONE</b> to play for real. Replay anytime from <b>HOW TO PLAY</b>.`},
