@@ -366,15 +366,10 @@ button{border:0;border-radius:0}
 .tcard .mon-xp{display:block;height:8px;background:#d8cfb6;box-shadow:0 0 0 2px var(--ink)}
 .tcard .mon-xp i{display:block;height:100%;background:#6f5aa5}
 .tc-xpt,.tc-rec{font-family:var(--label);font-size:15px;color:#5a4f70;letter-spacing:.03em}
-.tc-outfit{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;width:100%;max-width:420px;padding:12px 14px;background:var(--panel);box-shadow:0 0 0 3px var(--ink),0 0 0 5px #4a4066;
-  font-family:var(--label);font-size:16px;letter-spacing:.04em;text-align:left}
-.tc-outfit dt{color:var(--muted)}
-.tc-outfit dd{margin:0;display:flex;align-items:center;gap:8px;color:var(--cream)}
-.tc-outfit dd i{display:inline-block;width:14px;height:14px;background:var(--c);box-shadow:0 0 0 2px var(--ink)}
 .tc-titles{width:100%;max-width:420px;padding:12px 14px;background:var(--panel);box-shadow:0 0 0 3px var(--ink),0 0 0 5px #4a4066}
 .tc-titles .hint{max-width:none}
 .te-prev{position:sticky;top:-12px;z-index:3;width:136px;height:176px;padding:0;cursor:pointer;box-shadow:var(--pb2);touch-action:manipulation;background:repeating-conic-gradient(#e6e0f6 0 25%,#d4cbee 0 50%) 0 0/16px 16px}
-#teName{width:100%;max-width:260px;font-family:var(--display);font-size:14px;letter-spacing:.1em;text-transform:uppercase;text-align:center;padding:12px 10px;margin:3px;
+#teName{width:100%;max-width:260px;font-family:var(--display);font-size:16px;font-size-adjust:none;letter-spacing:.1em;text-transform:uppercase;text-align:center;padding:12px 10px;margin:3px;
   background:var(--cream);color:var(--ink);border:0;border-radius:0;box-shadow:var(--pb);-webkit-user-select:text;user-select:text;touch-action:manipulation}
 #teName:focus-visible{outline:3px solid #8fb4f0;outline-offset:6px}
 .te-opts{display:flex;flex-direction:column;gap:12px;width:100%;max-width:420px}
@@ -562,8 +557,6 @@ html.reduced .drag-ghost{rotate:none}
         <span class="tc-rec" id="tcRec"></span>
       </div>
     </div>
-    <p class="label mon-h">OUTFIT</p>
-    <dl class="tc-outfit" id="tcOutfit"></dl>
     <button class="btn" id="tcEditBtn" type="button">CHANGE OUTFIT</button>
     <p class="label mon-h">TITLES</p>
     <div class="tc-titles" id="tcTitles"></div>
@@ -5742,10 +5735,6 @@ function openTrainer(){
   $('#tcXpBar').style.width = (lv.need ? lv.into / lv.need * 100 : 100) + '%';
   $('#tcXpTxt').textContent = lv.need ? `${lv.into} / ${lv.need} XP TO LEVEL ${lv.lv + 1}` : 'MAX LEVEL';
   $('#tcRec').textContent = `WINS ${record.w} · LOSSES ${record.l}`;
-  const sw = c => `<i style="--c:${c}"></i>`;
-  const rows = [['BODY', TR_OPT.b[L.b]], ['SKIN', sw(TR_SKIN[L.sk])], ['HAIR', TR_OPT.h[L.h] + ' ' + sw(TR_HAIR[L.h2])],
-    ['HAT', L.ht ? TR_OPT.ht[L.ht] + ' ' + sw(TR_COL[L.hc]) : 'NONE'], ['TOP', TR_OPT.t[L.t] + ' ' + sw(TR_COL[L.tc])], ['BOTTOMS', TR_OPT.bt[L.bt] + ' ' + sw(TR_COL[L.bc])], ['SHOES', sw(TR_COL[L.sc])]];
-  $('#tcOutfit').innerHTML = rows.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('');
   const owned = Object.keys(TITLES);
   $('#tcTitles').innerHTML = owned.length ? '' : '<p class="hint">No titles yet. Titles you earn will show up here, and you can pick one to show under your name.</p>';
   trCheer = 0; drawTrainerCv('#tcCv', L); show('trainer'); trAnim();
@@ -5812,6 +5801,7 @@ $('#teDone').addEventListener('click', () => {
 $('#teRand').addEventListener('click', () => { const r = npcLook(Math.random()); for(const k in TR_LIM) teLook[k] = r[k]; teTouched = {b:1, h:1, bt:1}; sfx.blip(); syncTrainerEdit(); });
 $('#teName').addEventListener('input', e => { const v = e.target.value.toUpperCase().replace(/[^A-Z0-9 .\-]/g, '').slice(0, 10); if(v !== e.target.value) e.target.value = v; });
 $('#teName').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); e.target.blur(); } });
+$('#teName').addEventListener('blur', () => setTimeout(unzoom, 150));   // if a phone zoomed in on the name box, zoom back out
 for(const id of ['#tcArt', '#tePrev']) $(id).addEventListener('click', () => { trCheer = 3; if(id === '#tcArt') drawTrainerCv('#tcCv', myLook()); else drawTrainerCv('#teCv', teLook); sfx.blip(); });
 syncTrainerBtn();
 
