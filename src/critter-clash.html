@@ -5891,12 +5891,32 @@ const mirX = x => 2*A.x + A.w - x;
 const mirPY = y => 2*A.y + A.h - y;          // points (body centres, effects, projectiles)
 const mirFY = y => 2*A.y + A.h - y + 24;     // fighter feet
 function newCode(){ let s = ''; for(let i=0;i<5;i++) s += CODE_CHARS[Math.random()*CODE_CHARS.length|0]; return s; }
+// The room keeps each player's shared state under a size limit (4 KiB by default, possibly less) and rejects
+// any update that would go over it. A rejected update is never applied, so the other player would keep the
+// old state forever (an online guest froze on the countdown). Learn the real limit from the rejection, then
+// resend: big snapshots get trimmed to fit (fitSnapshot), other updates are resent without the snapshot.
+const PRES_SLACK = 400;
+function presBudget(){ return (net.presMax || 4096) - PRES_SLACK; }
+const jsonBytes = v => { const t = JSON.stringify(v); let n = t.length; for(let i=0;i<t.length;i++) if(t.charCodeAt(i) > 127) n += 2; return n; };
+function roomPresence(patch, retry){
+  if(!net.room) return;
+  const rm = net.room;
+  rm.presence(patch).catch(e => {
+    const m = e && /over (\d+) bytes/.exec(String(e.message || ''));
+    if(!m || net.room !== rm) return;
+    const was = net.presMax || 4096;
+    net.presMax = Math.max(1024, Math.min(was, +m[1]));
+    if(retry || net.presMax >= was && 'g' in patch && patch.g) return;   // nothing new learned: the next frame tries again
+    if('g' in patch && patch.g) netSendState();   // the next snapshot is trimmed to the new limit
+    else rm.presence(Object.assign({}, patch, {g:null})).catch(() => {});
+  });
+}
 function pres(patch){
   Object.assign(net.me, patch);
-  if(net.room) net.room.presence(patch).catch(()=>{});
+  roomPresence(patch);
   if('st' in patch || 'ready' in patch || 'team' in patch || 'map' in patch) updateNetbar();
 }
-function presFast(patch){ Object.assign(net.me, patch); if(net.room) net.room.presence(patch).catch(()=>{}); }
+function presFast(patch){ Object.assign(net.me, patch); roomPresence(patch); }
 function netEvent(e){
   if(!(net.on && net.role==='host' && net.inMatch)) return;
   e.id = ++net.evId; e.at = time;
@@ -5999,6 +6019,7 @@ function onOther(){
   const o = net.other || {};
   if(net.role==='host'){
     if(o.in) net.guestIn = o.in;
+    if(net.inMatch && net.me.match && o.st==='fight') pres({match:null});   // the guest has started: free that space for snapshots
     tryStart();
   } else {
     if((o.mode||'1v1') !== net.lastMode){ net.lastMode = o.mode||'1v1'; if(net.lastMode==='team' && !pickTeam.length) pickTeam = [pick]; if(net.me.ready) toggleReady(); if(net.lastMode==='team' && !tutSeen.teamDone && !tut.on) tutStart('team'); }
@@ -6174,9 +6195,22 @@ function netControlE(dt){
   }
 }
 function packF(f){
-  return {k:f.key, x:r1(f.x), y:r1(f.y), hp:f.hp, fl:+f.flash.toFixed(2), fa:f.face, ko:f.ko?1:0, kt:+f.koT.toFixed(2), mv:f.moving?1:0, ru:f.rush?1:0, sh:f.shell?1:0, af:f.after?1:0, sn:+(f.snareT||0).toFixed(2), mk:+(f.markT||0).toFixed(2), cb:f.combo||0, ct:+(f.comboT||0).toFixed(2), wk:f.weak && f.weak.t > 0 ? +f.weak.t.toFixed(2) : 0, ws:f.weak && f.weak.t > 0 ? [f.weak.spd, f.weak.pow] : 0, dd:f.defDown && f.defDown.t > 0 ? [f.defDown.n, +f.defDown.t.toFixed(1), f.defDown.per] : 0, ws:f.weak && f.weak.t > 0 ? [f.weak.spd, f.weak.pow] : 0, sd:+(f.sandT||0).toFixed(1), rv:time - (f.hurtAt ?? -99) < REVENGE_T ? 1 : 0, cf:isConf(f) ? +(f.status.dur - f.status.t).toFixed(2) : 0, lk:isLocked(f)?1:0, cu:f.curl?1:0, hs:f.hasteT > 0 ? [+f.hasteT.toFixed(2), f.hasteK] : 0, jh:f.hop > 0 ? [+f.hop.toFixed(2), f.hopDur || .55] : 0,
+  const o = {k:f.key, x:r1(f.x), y:r1(f.y), hp:+f.hp.toFixed(2), fl:+f.flash.toFixed(2), ko:f.ko?1:0, kt:+f.koT.toFixed(2), mv:f.moving?1:0, ru:f.rush?1:0, sh:f.shell?1:0, af:f.after?1:0, sn:+(f.snareT||0).toFixed(2), mk:+(f.markT||0).toFixed(2), cb:f.combo||0, ct:+(f.comboT||0).toFixed(2), wk:f.weak && f.weak.t > 0 ? +f.weak.t.toFixed(2) : 0, ws:f.weak && f.weak.t > 0 ? [f.weak.spd, f.weak.pow] : 0, dd:f.defDown && f.defDown.t > 0 ? [f.defDown.n, +f.defDown.t.toFixed(1), f.defDown.per] : 0, sd:+(f.sandT||0).toFixed(1), rv:time - (f.hurtAt ?? -99) < REVENGE_T ? 1 : 0, cf:isConf(f) ? +(f.status.dur - f.status.t).toFixed(2) : 0, lk:isLocked(f)?1:0, cu:f.curl?1:0, hs:f.hasteT > 0 ? [+f.hasteT.toFixed(2), f.hasteK] : 0, jh:f.hop > 0 ? [+f.hop.toFixed(2), f.hopDur || .55] : 0,
     a: f.act ? [f.act.key, f.act.phase==='wind'?0:1, +f.act.t.toFixed(2), +f.act.dir.x.toFixed(2), +f.act.dir.y.toFixed(2)] : 0,
     cd: f.cd.map(c => +c.toFixed(1)), c2: f.cd2.map(c => +c.toFixed(1)), sl: isAsleep(f) ? +(f.status.dur - f.status.t).toFixed(2) : 0, pz: isPar(f) ? [+(f.status.dur - f.status.t).toFixed(2), +f.status.seize.toFixed(2)] : 0};
+  for(const k in o) if(o[k] === 0 && k !== 'x' && k !== 'y' && k !== 'hp') delete o[k];   // the guest reads a missing field as 0
+  return o;
+}
+// keep the host's snapshot inside the room's size limit: drop the oldest effect events first, then far projectiles and traps
+function fitSnapshot(g){
+  const budget = presBudget(), rest = jsonBytes(Object.assign({}, net.me, {g:0}));
+  const size = () => rest + jsonBytes(g);
+  if(size() <= budget) return g;
+  const steps = [() => g.ev.length > 6 && (g.ev = g.ev.slice(-6)), () => g.pr.length > 4 && (g.pr = g.pr.slice(0, 4)), () => g.tr.length > 6 && (g.tr = g.tr.slice(0, 6)),
+    () => g.ev.length > 2 && (g.ev = g.ev.slice(-2)), () => g.pr.length > 2 && (g.pr = g.pr.slice(0, 2)), () => g.tr.length > 3 && (g.tr = g.tr.slice(0, 3)),
+    () => g.ev.length > 0 && (g.ev = []), () => g.pr.length > 0 && (g.pr = []), () => g.tr.length > 0 && (g.tr = [])];
+  for(const st of steps){ if(st() && size() <= budget) break; }
+  return g;
 }
 const PROJ_KINDS = ['bolt','gust','water','snore','shadow','hypno','rock','slab','cloud','eball','ember','shade','cray','spunch','hex','dream','gale','aslash'];
 function netSendState(){
@@ -6186,7 +6220,7 @@ function netSendState(){
     tm: team ? {h:[team.P.i, +team.P.swCd.toFixed(1), team.P.list.map(f => [Math.ceil(f.hp), f.ko?1:0])], g:[team.E.i, +team.E.swCd.toFixed(1), team.E.list.map(f => [Math.ceil(f.hp), f.ko?1:0])]} : 0,
     sw: swap ? [swap.side==='P' ? 'h' : 'g', +(swap.max - swap.t).toFixed(1)] : 0,
     ev: net.ev.map(({at, ...e}) => e)};
-  presFast({g});
+  presFast({g: fitSnapshot(g)});
 }
 
 /* ---- guest side ---- */
