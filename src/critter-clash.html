@@ -767,6 +767,14 @@ const MOVES = {
   airSlash:    {name:'AIR SLASH',   type:'FLYING',   cd:2.4, power:14, kind:'shot',  proj:'aslash', wind:0.18, spd:215, r:5, aiRange:190, poseWind:'flapUp', poseAct:['flapDown']},
   drillPeck:   {name:'DRILL PECK',  type:'FLYING',   cd:3.0, power:16, kind:'dash',  drill:true, wind:0.14, dist:74, spd:330, aiRange:78, poseWind:'wingBack', poseAct:['wingSlash']},
   braveBird:   {name:'BRAVE BIRD',  type:'FLYING',   cd:5.5, power:29, kind:'dash',  brave:true, recoil:1/3, wind:0.30, dist:100, spd:340, aiRange:104, poseWind:'wingBack', poseAct:['wingSlash']},
+  // TUSKLET line (Ice moves feed its PERMAFROST passive)
+  powderSnow:  {name:'POWDER SNOW', type:'ICE',     cd:2.0, power:5,  kind:'gust',  proj:'snow', shots:3, spread:.3, range:80, wind:0.14, spd:150, aiRange:72, inv:0.04, status:{k:'frz', chance:.035}, poseWind:'inhale', poseAct:['blow']},
+  mudSlap:     {name:'MUD-SLAP',    type:'GROUND',  cd:2.2, power:8,  kind:'shot',  proj:'mud', acc:{per:.1, max:3, dur:5}, wind:0.12, spd:185, r:4, aiRange:170, poseWind:'stomp1', poseAct:['stomp2']},
+  iceShard:    {name:'ICE SHARD',   type:'ICE',     cd:1.8, power:10, kind:'shot',  proj:'ishard', wind:0.03, spd:270, r:4, aiRange:180, poseWind:'cast', poseAct:['cast2']},
+  iceFang:     {name:'ICE FANG',    type:'ICE',     cd:2.0, power:14, kind:'bite',  jaws:'ice', flinch:.1, wind:0.12, reach:30, aiRange:36, status:{k:'frz', chance:.1}},
+  bulldoze:    {name:'BULLDOZE',    type:'GROUND',  cd:4.0, power:13, kind:'quake', radius:44, edge:.5, slow:{dur:4, spd:.75}, wind:0.35, aiRange:42, poseWind:'stomp1', poseAct:['stomp2']},
+  icicleCrash: {name:'ICICLE CRASH',type:'ICE',     cd:3.6, power:19, kind:'icicle', flinch:.3, wind:0.2, track:0.35, follow:70, delay:0.7, radius:14, aiRange:190, poseWind:'cast', poseAct:['cast2']},
+  blizzard:    {name:'BLIZZARD',    type:'ICE',     cd:6.5, power:4.2, kind:'gust', proj:'snow', shots:7, spread:.55, range:150, wind:0.45, spd:165, aiRange:140, inv:0.04, status:{k:'frz', chance:.015}, poseWind:'inhale', poseAct:['blow']},
   hurricane:   {name:'HURRICANE',   type:'FLYING',   cd:5.5, power:22, kind:'shot',  proj:'gale', wind:0.35, spd:135, r:8, aiRange:180, status:{k:'conf', dur:3, chance:.3}, poseWind:'inhale', poseAct:['tackle']},
 };
 /* ROSTER: the master table of every critter, move and class lives at https://claude.ai/artifact/L7xTSUrGg88dZvozzvBGHY
@@ -832,6 +840,13 @@ const SPECIES = {
   melochamp:{name:'MELOCHAMP', size:1.15, types:['FIGHTING'], role:'balanced', tune:{hp:10, speed:4}, pref:30, moves:['machPunch','closeCombat','rockBlast'], hardMoves:['closeCombat','machPunch','revenge'],
     passive:{key:'relentless', name:'RELENTLESS', desc:'every attack that lands adds a stack (up to 5), each worth +4% damage; go 3 s without landing a hit and they are all lost', per:.04, max:5, keep:3},
     blurb:'A four-armed brawler. Closes in fast and never stops swinging.'},
+  tusklet:{name:'TUSKLET', size:0.68, types:['ICE','GROUND'], role:'bulky', tune:{hp:-40, speed:0}, pref:60, moves:['tackle','powderSnow','mudSlap'],
+    blurb:'A fuzzy little piglet. It roots through the snow by smell and sneezes frost when it gets excited.'},
+  tuskhog:{name:'TUSKHOG', size:0.92, types:['ICE','GROUND'], role:'bulky', tune:{hp:10, speed:8}, pref:50, moves:['iceShard','iceFang','bulldoze'],
+    blurb:'A shaggy mound of fur. It can barely see past its fringe, so it charges at anything that moves.'},
+  tuskoloss:{name:'TUSKOLOSS', size:1.2, types:['ICE','GROUND'], role:'bulky', tune:{hp:10, speed:6}, pref:44, moves:['iceFang','icicleCrash','earthquake'], hardMoves:['iceFang','earthquake','iceShard'],
+    passive:{key:'permafrost', name:'PERMAFROST', desc:'', life:5, r:9, burst:30, freezeT:1.2, frzDur:1.5, chip:.08, grip:1.15, max:26},
+    blurb:'A woolly giant from the ice age. Its icy attacks leave the ground frozen solid.'},
 };
 /* A line shares one passive, but it grows as the critter evolves: the first form has it at 60% power, the second at 80%,
    the final form at full power (the numbers written on the final form). */
@@ -846,6 +861,7 @@ function passiveDesc(q){
     case 'hangry': { const half = q.base + q.bonus/2, full = q.base, top = q.base + q.bonus;
       return `the more HP it has lost, the harder it hits: ${pct(1-full)}% weaker at full HP, ${Math.abs(half-1) < .07 ? 'about even' : half < 1 ? `${pct(1-half)}% weaker` : `${pct(half-1)}% stronger`} at half, up to ${pct(top-1)}% stronger when nearly fainted. Resting calms it down`; }
     case 'feather': return `every hit it lands sheds a razor feather onto the ground near the foe (up to ${q.max} at a time, each lasts ${q.life} s). A foe that steps on one, or on its Stealth Rock, is snared: ${pct(1-q.slow)}% slower for ${q.slowT} s and marked for ${q.markT} s. Any attack it starts on a marked foe steers toward them`;
+    case 'permafrost': return `its Ice moves leave a trail of ice on the ground, and its Ice moves up close also burst ice all around it. The ice melts after ${+q.life.toFixed(1)} s. A foe on the ice slides around and can't stop or turn quickly. If it stays on the ice for ${+q.freezeT.toFixed(1)} s in all, it is frozen solid for ${+q.frzDur.toFixed(1)} s (it can't move or attack) and takes a little damage (${pct(q.chip)}% of its HP). Fire and Ice types can't be frozen. On its own ice, it moves ${pct(q.grip-1)}% faster`;
     case 'relentless': return `every attack that lands adds a stack (up to ${q.max}), each worth +${pct(q.per)}% damage; go ${q.keep} s without landing a hit and they are all lost`;
   }
   return null;
@@ -857,6 +873,7 @@ function scalePassive(pa, s){
   else if(pa.key==='nightmare'){ q.mult = up(pa.mult); }
   else if(pa.key==='aftershock'){ q.block = up(pa.block); q.speed = up(pa.speed); q.pow = up(pa.pow); }
   else if(pa.key==='relentless'){ q.per = pa.per*s; }
+  else if(pa.key==='permafrost'){ q.life = +(pa.life*s).toFixed(1); q.freezeT = +(pa.freezeT/s).toFixed(1); q.chip = pa.chip*s; q.grip = up(pa.grip); q.burst = Math.round(pa.burst*(.6 + .4*s)); q.max = Math.round(pa.max*s); }
   else if(pa.key==='hangry'){ q.base = up(pa.base); q.bonus = pa.bonus*s; }
   else if(pa.key==='feather'){ q.slow = up(pa.slow); q.markT = +(pa.markT*s).toFixed(2); q.max = Math.max(1, Math.round(pa.max*s)); }
   else if(pa.key==='wrath'){ q.cdRate = up(pa.cdRate); q.roar = {dur:pa.roar.dur*s, spd:up(pa.roar.spd), pow:up(pa.roar.pow)}; }
@@ -864,7 +881,7 @@ function scalePassive(pa, s){
   return q;
 }
 const STAGE_POWER = [.6, .8], STAGE_POWER_2 = [.7];   // 3-stage lines / 2-stage lines
-for(const [fin, ks] of [['voltraze',['voltlet','voltix']], ['pyrrak',['pyrkin','pyrazor']], ['grimble',['grimwisp','grimshade']], ['kragoth',['kragling','kragpod']], ['melochamp',['melokid','melobrawl']], ['tydrak',['tydfry']], ['patlax',['patbud']]]){
+for(const [fin, ks] of [['voltraze',['voltlet','voltix']], ['pyrrak',['pyrkin','pyrazor']], ['grimble',['grimwisp','grimshade']], ['kragoth',['kragling','kragpod']], ['melochamp',['melokid','melobrawl']], ['tuskoloss',['tusklet','tuskhog']], ['tydrak',['tydfry']], ['patlax',['patbud']]]){
   const pa = SPECIES[fin].passive; pa.power = 1; pa.desc = passiveDesc(pa) || pa.desc;
   ks.forEach((k, i) => { SPECIES[k].passive = scalePassive(pa, (ks.length === 1 ? STAGE_POWER_2 : STAGE_POWER)[i]); });
 }
@@ -2274,6 +2291,200 @@ function grimshadeSide(g, view, o){
   g.rect(17,16+hd,8,3,K); for(let x=17;x<25;x+=2) g.set(x,16+hd,WH); for(let x=18;x<25;x+=2) g.set(x,18+hd,WH);
   for(const dy of [-1.8,0,1.8]) g.ell(28.6,19+st+dy,1.5,.7,GB); g.ell(26,19+st,2.6,2.4,GB,GBS,null,K);
 }
+/* ---- TUSK line: original frost boars. TUSKLET is a round fuzzy piglet with a frost crest; TUSKHOG a shaggy mound of
+   fur that hides its eyes, with short ice tusks; TUSKOLOSS a woolly giant with a snow mantle, a short trunk and long
+   curved ice tusks. Brown fur, frost-white tips, pale blue ice. ---- */
+const TKF='#8a5a3c', TKFS='#5e3a26', TKFH='#b07a52', TKFD='#43291b', TKW='#eef6fb', TKWS='#b9d3e3', TKWH='#ffffff',
+      TKI='#c6eefa', TKIS='#7cc4de', TKIH='#ffffff', TKN='#d9a39a', TKNS='#a8706a', TKM='#3a271d', TKL='#a8784e', TKLS='#74492c', TKLH='#cf9e6e';
+const TKPOSE = {
+  idle0:  {},
+  idle1:  {hd:1},
+  walk0:  {feet:[-1,0]},
+  walk1:  {feet:[0,-1]},
+  wind:   {hd:1, eyes:'fierce', lean:1},
+  tackle: {hd:2, eyes:'fierce', mouth:'open'},
+  jawOpen:{hd:-1, eyes:'fierce', mouth:'open', frost:1},
+  chomp:  {hd:1, eyes:'fierce', mouth:'grit', frost:2},
+  stomp1: {hd:-1, feet:[-3,-3], eyes:'fierce', mouth:'open'},
+  stomp2: {hd:2, wide:true, eyes:'fierce', mouth:'open'},
+  inhale: {hd:-1, eyes:'closed', mouth:'shut'},
+  blow:   {hd:1, eyes:'fierce', mouth:'blow', frost:1},
+  cast:   {hd:-1, eyes:'fierce', mouth:'open', frost:1},
+  cast2:  {hd:0, eyes:'fierce', mouth:'open', frost:2},
+  hurt:   {hd:1, eyes:'squeeze', mouth:'open'},
+  ko:     {hd:3, eyes:'x', mouth:'open'},
+  cheer:  {hd:-1, eyes:'happy', mouth:'open', feet:[-1,-1]},
+  sleep:  {hd:2, eyes:'closed', mouth:'shut'},
+};
+// a thick stroke made of round dabs (tusks)
+const tuskStroke = (g, pts, r, c) => { for(let i=1;i<pts.length;i++){ const [x0,y0] = pts[i-1], [x1,y1] = pts[i], n = Math.max(2, Math.ceil(hyp(x1-x0,y1-y0)*1.5));
+  for(let j=0;j<=n;j++){ const k = j/n; g.ell(x0+(x1-x0)*k, y0+(y1-y0)*k, r, r, c); } } };
+// frosty sparkle on the tusks while it attacks
+function tuskGlint(after, pts, lvl){ if(!lvl) return; for(const [x,y] of pts) after.push([Math.round(x), Math.round(y), lvl > 1 ? TKIH : '#e8fbff']); }
+// eyes: [x, y] of the left eye; mirrored
+function tuskEyes(g, L, x, y, e, glint){
+  if(e==='open'){ L(x,y); L(x+1,y); if(glint) L(x+1,y-1,K), L(x,y-1,K), g.set(x,y,WH); }
+  else if(e==='fierce'){ L(x-1,y-1); L(x,y); L(x+1,y); L(x+1,y-1); }
+  else if(e==='closed' || e==='sleep'){ L(x-1,y); L(x,y+1); L(x+1,y+1); L(x+2,y); }
+  else if(e==='happy'){ L(x-1,y+1); L(x,y); L(x+1,y); L(x+2,y+1); }
+  else if(e==='squeeze'){ L(x,y-1); L(x+1,y); L(x,y+1); }
+  else if(e==='x'){ L(x-1,y-1); L(x+1,y-1); L(x,y); L(x-1,y+1); L(x+1,y+1); }
+}
+
+function tuskletDraw(g, view, o){
+  const front = view==='front', hd = o.hd||0, ft = o.feet||[0,0], e = o.eyes||'open';
+  const L = (x,y,c=K) => { g.set(x,y,c); g.set(MP(x),y,c); };
+  const after = g.after = [];
+  // little legs
+  g.ell(10.5,28+ft[0],2.8,2.4,TKLS,null,null,K); g.ell(21.5,28+ft[1],2.8,2.4,TKLS,null,null,K);
+  // round fuzzy body (fur tufts at the sides)
+  g.ell(16,20+hd*.4,11,8.6,TKL,TKLS,TKLH,K);
+  for(const [x,y] of [[5,17],[4,21],[5,24]]){ g.set(x,y+hd*.4|0,TKL); g.set(MP(x),y+hd*.4|0,TKL); }
+  // frost crest: three icy spikes on top
+  const cy = 13 + Math.round(hd*.4);
+  g.poly([[11,cy+1],[13,cy-6],[15,cy]], TKW, TKWS); g.poly([[13.5,cy],[16,cy-8],[18.5,cy]], TKW, TKWS); g.poly([[17,cy],[19,cy-6],[21,cy+1]], TKW, TKWS);
+  after.push([16,cy-7,TKWH],[13,cy-5,TKWH]);
+  if(front){
+    if(e==='open'){ L(11,17+hd); L(12,17+hd); L(11,18+hd); L(12,18+hd); L(11,17+hd,WH); }
+    else tuskEyes(g, L, 11, 18+hd, e);
+    // snout
+    const sy = 22 + hd;
+    g.ell(16,sy,3.6,2.6,TKN,TKNS,null,K);
+    if(o.mouth==='open' || o.mouth==='blow'){ g.rect(14,sy+3,4,1,K); after.push([15,sy+3,'#b8323a'],[16,sy+3,'#b8323a']); }
+    after.push([15,sy,TKNS],[17,sy,TKNS]);   // nostrils
+    // ice nubs
+    after.push([11,sy+1,TKI],[MP(11),sy+1,TKI],[11,sy+2,TKIS],[MP(11),sy+2,TKIS]);
+    if(o.frost) after.push([10,sy+(o.frost>1?0:1),TKIH],[MP(10),sy+(o.frost>1?0:1),TKIH]);
+    if(o.mouth==='blow') after.push([16,sy+4,TKW],[15,sy+5,TKWH],[17,sy+5,TKWS]);
+    L(8,21+hd,'#e39a8c');   // rosy cheeks
+  } else {
+    // a frosty stripe down the back
+    for(let y=cy+1;y<=27;y++) for(const x of [15,16]) if(g.get(x,y) && g.get(x,y)!==K) g.set(x,y,y%3 ? TKW : TKWS);
+    g.ell(16,27,1.6,1.2,TKLS,null,null,K);   // stubby tail
+  }
+}
+function tuskletSide(g, view, o){
+  const hd = o.hd||0, st = o.step||0, e = o.eyes;
+  g.ell(12-st,28-(st>0?1:0),2.6,2.4,TKLS,null,null,K); g.ell(20+st,28-(st<0?1:0),2.6,2.4,TKLS,null,null,K);
+  g.ell(15,20,10.5,8.2,TKL,TKLS,TKLH,K);
+  g.poly([[9,13],[10,6],[13,12]], TKW, TKWS); g.poly([[12,12],[14,5],[16,12]], TKW, TKWS); g.poly([[15,12],[18,6],[19,13]], TKW, TKWS);
+  g.ell(25,22+hd,3,2.6,TKN,TKNS,null,K); g.set(26,21+hd,TKNS);
+  g.after = [[23,24+hd,TKI],[23,25+hd,TKIS]];
+  if(e==='squeeze'){ g.set(21,17+hd,K); g.set(22,18+hd,K); } else { g.set(21,18+hd,K); g.set(22,18+hd,K); g.set(22,17+hd,K); }
+  g.ell(5,22,1.4,1.2,TKLS,null,null,K);
+}
+
+function tuskhogDraw(g, view, o){
+  const front = view==='front', hd = o.hd||0, ft = o.feet||[0,0], wx = o.wide ? 1 : 0;
+  const L = (x,y,c=K) => { g.set(x,y,c); g.set(MP(x),y,c); };
+  const after = g.after = [];
+  // stubby legs peeking out under the fur
+  g.ell(10-wx,28.5+ft[0],3,2.2,TKFD,null,null,K); g.ell(22+wx,28.5+ft[1],3,2.2,TKFD,null,null,K);
+  // a shaggy mound of fur
+  g.ell(16,18+hd*.3,13,10.5,TKF,TKFS,TKFH,K);
+  // ragged fringe at the bottom
+  const fy = 26 + Math.round(hd*.3);
+  for(let x=4;x<=28;x+=3) g.poly([[x-1.5,fy-2],[x+1.5,fy-2],[x,fy+2]], TKFD, null);
+  // frost on the fur tips (top of the mound)
+  const ty = 8 + Math.round(hd*.3);
+  for(const [x,y] of [[9,ty+3],[12,ty],[16,ty-1],[20,ty],[23,ty+3]]) g.poly([[x-2,y+2],[x,y-2],[x+2,y+2]], TKW, TKWS);
+  after.push([16,ty-2,TKWH],[12,ty-1,TKWH]);
+  if(front){
+    // long fringe hangs over the eyes; only a glint shows when it is fierce
+    const hy = 15 + hd;
+    for(let x=6;x<=26;x+=2){ const lt = x%4===2; g.poly([[x-1.2,hy-4],[x+1.2,hy-4],[x+.2,hy+2+(lt?1:0)]], lt ? TKFH : TKFS, null); if(!lt) g.set(x, hy+1, TKFD); }
+    if(o.eyes==='fierce') after.push([12,hy+1,'#ffe0a0'],[MP(12),hy+1,'#ffe0a0']);
+    if(o.eyes==='x') after.push([11,hy+1,K],[13,hy+1,K],[12,hy+2,K],[MP(11),hy+1,K],[MP(13),hy+1,K],[MP(12),hy+2,K]);
+    if(o.eyes==='happy') after.push([11,hy+2,K],[12,hy+1,K],[13,hy+2,K],[MP(11),hy+2,K],[MP(12),hy+1,K],[MP(13),hy+2,K]);
+    // snout
+    const sy = 20 + hd;
+    g.ell(16,sy,4.4,3.1,TKN,TKNS,null,K);
+    after.push([14,sy,TKNS],[18,sy,TKNS],[14,sy-1,TKNS],[18,sy-1,TKNS]);
+    if(o.mouth==='open' || o.mouth==='blow'){ g.rect(14,sy+3,5,2,K); after.push([15,sy+4,'#b8323a'],[16,sy+4,'#b8323a'],[17,sy+4,'#b8323a']); }
+    if(o.mouth==='grit'){ g.rect(14,sy+3,5,1,K); }
+    if(o.mouth==='blow') after.push([16,sy+5,TKW],[15,sy+6,TKWH],[17,sy+6,TKWS]);
+    // short ice tusks pointing down
+    tuskStroke(g, [[11.5,sy+1],[11,sy+5.5]], 1.1, TKI); tuskStroke(g, [[20.5,sy+1],[21,sy+5.5]], 1.1, TKI);
+    after.push([11,sy+1,TKIS],[21,sy+1,TKIS]);
+    tuskGlint(after, [[11,sy+5],[21,sy+5]], o.frost);
+  } else {
+    // back: a frost-streaked ridge
+    for(let y=ty+2;y<=26;y++) for(const x of [15,16,17]) if(g.get(x,y) && g.get(x,y)!==K && (y+x)%3) g.set(x,y,y%4 ? TKWS : TKW);
+    g.ell(16,25,1.6,1.4,TKFD,null,null,K);
+  }
+}
+function tuskhogSide(g, view, o){
+  const hd = o.hd||0, st = o.step||0;
+  g.ell(11-st,28.5-(st>0?1:0),2.8,2,TKFD,null,null,K); g.ell(20+st,28.5-(st<0?1:0),2.8,2,TKFD,null,null,K);
+  g.ell(15,18,12.5,10,TKF,TKFS,TKFH,K);
+  for(let x=4;x<=26;x+=3) g.poly([[x-1.5,24],[x+1.5,24],[x,28]], TKFD, null);
+  for(const [x,y] of [[8,11],[12,9],[16,8],[20,10]]) g.poly([[x-2,y+2],[x,y-2],[x+2,y+2]], TKW, TKWS);
+  for(let y=13;y<=19;y+=2) g.poly([[22,y-2],[28,y],[22,y+1]], TKFH, TKF);
+  g.ell(27,21+hd,2.8,2.4,TKN,TKNS,null,K); g.set(28,20+hd,TKNS);
+  tuskStroke(g, [[25,23+hd],[26,27+hd]], 1, TKI);
+  g.after = [[25,23+hd,TKIS]];
+}
+
+function tusklossDraw(g, view, o){
+  const front = view==='front', hd = o.hd||0, ft = o.feet||[0,0], wx = o.wide ? 1 : 0;
+  const L = (x,y,c=K) => { g.set(x,y,c); g.set(MP(x),y,c); };
+  const after = g.after = [];
+  // four pillar legs (the back pair is a shade darker)
+  g.ell(7.5-wx,27.5+ft[0],3.4,3.4,TKFD,null,null,K); g.ell(24.5+wx,27.5+ft[1],3.4,3.4,TKFD,null,null,K);
+  for(const x of [6,8,MP(6),MP(8)]) after.push([x - (x<16?wx:-wx), 30 + (x<16?ft[0]:ft[1]), '#e9dcc4']);   // toenails
+  // huge woolly body with a ragged fringe
+  g.ell(16,17,14.6,10.4,TKF,TKFS,TKFH,K);
+  for(let x=3;x<=29;x+=3) g.poly([[x-1.6,23],[x+1.6,23],[x,27.5+(x%2)]], TKFD, null);
+  // snow mantle over the shoulders
+  g.ell(16,9.5,11.5,4.6,TKW,TKWS,TKWH);
+  for(const x of [7,11,15,19,23]) g.poly([[x,12],[x+3,12],[x+1.5,15]], TKW, TKWS);
+  after.push([12,7,TKWH],[19,6,TKWH]);
+  if(front){
+    // head pushed forward: a dark brow mask with small fierce eyes
+    const hy = 15 + hd;
+    g.ell(16,hy+1,7.6,5.8,TKF,TKFS,TKFH,K);
+    g.rect(9,hy-1,14,3,TKM);
+    const e = o.eyes||'open';
+    if(e==='open'){ L(11,hy,'#ffe0a0'); L(12,hy,K); }
+    else if(e==='fierce'){ L(11,hy,'#ffe0a0'); L(12,hy,K); L(10,hy-1,K); L(13,hy-1); }
+    else if(e==='closed' || e==='sleep'){ L(11,hy+1,K); L(12,hy+1,K); }
+    else if(e==='happy'){ L(11,hy+1,K); L(12,hy,K); L(13,hy+1,K); }
+    else if(e==='squeeze'){ L(11,hy,K); L(12,hy+1,K); }
+    else if(e==='x'){ L(11,hy-1,K); L(13,hy-1,K); L(12,hy,K); L(11,hy+1,K); L(13,hy+1,K); }
+    // short trunk
+    const ty = hy + 4;
+    g.rect(14,ty,4,5,TKFH); g.rect(15,ty+5,2,1,TKN); for(let y=ty;y<=ty+5;y++){ g.set(13,y,K); g.set(18,y,K); }
+    for(const y of [ty+1,ty+3]) { g.set(14,y,TKF); g.set(17,y,TKF); }
+    if(o.mouth==='open' || o.mouth==='blow'){ after.push([14,ty+6,K],[15,ty+6,'#b8323a'],[16,ty+6,'#b8323a'],[17,ty+6,K]); }
+    if(o.mouth==='blow') after.push([16,ty+7,TKW],[15,ty+8,TKWH],[17,ty+8,TKWS]);
+    // long curved ice tusks: down from the jaw, out, then up
+    const t1 = [[12,ty+1],[9.5,ty+5],[6,ty+6.5],[3.2,ty+4.5],[2.4,ty+1.5]];
+    tuskStroke(g, t1, 1.3, TKI); tuskStroke(g, mir(t1), 1.3, TKI);
+    for(const [x,y] of [[10,ty+5],[7,ty+6]]){ after.push([Math.round(x),Math.round(y)+1,TKIS],[MP(Math.round(x)),Math.round(y)+1,TKIS]); }
+    after.push([3,ty+1,TKIH],[MP(3),ty+1,TKIH]);
+    tuskGlint(after, [[3,ty+2],[MP(3),ty+2],[6,ty+5],[MP(6),ty+5]], o.frost);
+  } else {
+    // back: the mantle runs down the spine, a little tail tuft
+    for(let y=12;y<=24;y++) for(let x=13;x<=19;x++) if(g.get(x,y)===TKF || g.get(x,y)===TKFS || g.get(x,y)===TKFH) if(Math.abs(x-16) < 3.5 - (y-12)*.2) g.set(x,y,(x+y)%4 ? TKW : TKWS);
+    g.ell(16,24.5,1.8,2,TKFD,null,null,K); after.push([16,26,TKW]);
+    // tusk tips peek out on both sides
+    tuskStroke(g, [[3.5,21+hd],[2.6,17.5+hd]], 1.2, TKI); tuskStroke(g, [[28.5,21+hd],[29.4,17.5+hd]], 1.2, TKI);
+  }
+}
+function tusklossSide(g, view, o){
+  const hd = o.hd||0, st = o.step||0;
+  g.ell(9-st,27.5-(st>0?1:0),3.2,3.2,TKFD,null,null,K); g.ell(20+st,27.5-(st<0?1:0),3.2,3.2,TKFD,null,null,K);
+  g.ell(14,17,12.5,10,TKF,TKFS,TKFH,K);
+  for(let x=3;x<=25;x+=3) g.poly([[x-1.6,23],[x+1.6,23],[x,27.5]], TKFD, null);
+  g.ell(13,9.5,10,4.2,TKW,TKWS,TKWH);
+  // head and trunk
+  g.ell(24,16+hd,5.5,5.5,TKF,TKFS,TKFH,K);
+  g.rect(22,13+hd,6,2,TKM); g.set(25,14+hd,'#ffe0a0'); g.set(26,14+hd,K);
+  g.rect(27,17+hd,3,6,TKFH); g.rect(28,23+hd,2,2,TKFH); g.set(29,24+hd,TKNS);
+  tuskStroke(g, [[25,20+hd],[27.5,25+hd],[30.5,24+hd],[31,21+hd]], 1.2, TKI);
+  g.after = [[30,21+hd,TKIH],[27,24+hd,TKIS]];
+  g.ell(2.5,19,1.4,2,TKFD,null,null,K);
+}
 function tint(c,col,a){const t=document.createElement('canvas');t.width=c.width;t.height=c.height;const x=t.getContext('2d');
   x.drawImage(c,0,0);x.globalCompositeOperation='source-atop';x.globalAlpha=a;x.fillStyle=col;x.fillRect(0,0,t.width,t.height);return t;}
 function mkSprite(fn){const g=new Grid(32,32);fn(g);g.outline(K);if(g.after)for(const [x,y,c] of g.after)g.set(x,y,c);const img=g.toCanvas();return{img,red:tint(img,'#ff2424',.78),white:tint(img,'#ffffff',.85),yel:tint(img,'#ffe04a',.6)};}
@@ -2307,6 +2518,9 @@ SPR.melobrawl = {front:framesOf(melobrawlDraw,'front',MPOSE), back:framesOf(melo
 SPR.grimwisp = {front:framesOf(grimwispDraw,'front',GPOSE), back:framesOf(grimwispDraw,'back',GPOSE), side:framesOf(grimwispSide,'side',SIDEPOSE)};
 SPR.grimshade = {front:framesOf(grimshadeDraw,'front',GPOSE), back:framesOf(grimshadeDraw,'back',GPOSE), side:framesOf(grimshadeSide,'side',SIDEPOSE)};
 SPR.patbud = {front:framesOf(patbudDraw,'front',XPOSE), back:framesOf(patbudDraw,'back',XPOSE), side:framesOf(patbudSide,'side',SIDEPOSE)};
+SPR.tusklet = {front:framesOf(tuskletDraw,'front',TKPOSE), back:framesOf(tuskletDraw,'back',TKPOSE), side:framesOf(tuskletSide,'side',SIDEPOSE)};
+SPR.tuskhog = {front:framesOf(tuskhogDraw,'front',TKPOSE), back:framesOf(tuskhogDraw,'back',TKPOSE), side:framesOf(tuskhogSide,'side',SIDEPOSE)};
+SPR.tuskoloss = {front:framesOf(tusklossDraw,'front',TKPOSE), back:framesOf(tusklossDraw,'back',TKPOSE), side:framesOf(tusklossSide,'side',SIDEPOSE)};
 SPR.tydfry = {front:framesOf(tydfryDraw,'front',TPOSE), back:framesOf(tydfryDraw,'back',TPOSE), side:framesOf(tydfrySide,'side',SIDEPOSE)};
 // ARMOR stages (critters that don't evolve): 'armaven#0' .. 'armaven#2'; the full armor is SPR.armaven
 // each stage also has its own colors: Armor 1 is a fluffy pale chick with no steel, Armor 2 grows steel wings on the
@@ -2634,6 +2848,8 @@ const sfx = {
   slab:()=>{ noise(.3,.1,700,.6); tone(160,60,.3,'square',.045); },
   jab:()=>{ noise(.04,.05,1400,1.2); tone(260,160,.04,'square',.02); },
   punch:()=>{ noise(.12,.1,900,.8); tone(300,90,.14,'square',.045); },
+  freeze:()=>{ tone(1800,2600,.1,'triangle',.03); tone(2600,1300,.18,'sine',.025,.07); noise(.16,.03,5200,1.2); },
+  shatter:()=>{ noise(.18,.06,4400,1); tone(2400,900,.12,'triangle',.03); },
   rumble:()=>{ tone(70,50,.35,'sawtooth',.04); noise(.3,.05,260,.6); },
   shatter:()=>{ noise(.22,.09,2600,.8); tone(900,200,.18,'square',.03); noise(.3,.06,500,.5,.05); },
   nightmare:()=>{ tone(320,110,.6,'sine',.045); tone(480,160,.55,'triangle',.025,.06); noise(.4,.025,300,.5); },
@@ -2900,6 +3116,13 @@ const MOVE_SFX = {
   rockBlast:   () => { noise(.12,.06,600,.7); tone(260,120,.14,'sawtooth',.035); },
   machPunch:   () => { noise(.1,.06,1800,.8); tone(400,900,.08,'square',.03); },
   closeCombat: () => { tone(220,140,.12,'sawtooth',.04); noise(.1,.05,900,.7); },
+  powderSnow:  () => { noise(.25,.04,5200,1.2); tone(1400,2000,.14,'sine',.02); },
+  mudSlap:     () => { noise(.1,.07,500,.6); tone(220,120,.1,'square',.03); },
+  iceShard:    () => { tone(2400,3200,.05,'triangle',.03); noise(.06,.04,6000,1.4); },
+  iceFang:     () => { tone(1800,900,.08,'triangle',.035); noise(.08,.05,4800,1.2); },
+  bulldoze:    () => { noise(.3,.07,260,.5); tone(110,70,.25,'square',.03); },
+  icicleCrash: () => { tone(2600,1800,.3,'sine',.02); noise(.2,.03,5000,1.2,.1); },
+  blizzard:    () => { noise(.7,.05,3800,.8); tone(900,1500,.5,'sine',.02); noise(.5,.04,6200,1.4,.15); },
   rockSlide:   () => { [0,.05,.11,.16,.22].forEach((d,i) => noise(.07,.06,700+i*180,1,d)); tone(180,90,.22,'square',.03); },
   scratch:     () => { noise(.07,.06,3000,1.2); tone(900,500,.06,'square',.025); },
   ember:       () => { noise(.18,.06,900,.6); tone(300,180,.14,'sawtooth',.025); },
@@ -2954,6 +3177,9 @@ const CRY = {
   patbud:    () => { tone(420,300,.16,'triangle',.05); tone(300,380,.12,'sine',.03,.14); },
   melobrawl: () => { tone(320,220,.15,'sawtooth',.045); tone(400,280,.15,'square',.03,.12); noise(.15,.04,800,.6,.05); },
   melochamp: () => { tone(260,180,.18,'sawtooth',.05); tone(330,220,.2,'square',.035,.14); noise(.25,.05,700,.6,.05); },
+  tusklet: () => { tone(620,780,.08,'square',.03); tone(780,560,.1,'square',.03,.08); noise(.06,.03,1800,.9,.04); },
+  tuskhog: () => { tone(260,200,.22,'sawtooth',.04); noise(.2,.05,900,.6,.05); },
+  tuskoloss: () => { tone(180,300,.18,'sawtooth',.05); tone(300,140,.4,'sawtooth',.045,.16); noise(.4,.05,600,.5,.1); },
   kragling: () => { tone(300,200,.18,'sawtooth',.035); noise(.12,.03,600,.5); },
   kragpod: () => { tone(200,120,.28,'square',.035); noise(.3,.05,400,.5); },
   kragoth: () => { tone(150,80,.42,'sawtooth',.05); noise(.38,.06,380,.5); tone(75,60,.4,'square',.03,.05); },
@@ -3122,6 +3348,14 @@ function statusHit(att, tgt, m){
   if(tgt.sleepCool > 0){ sayF('% is too alert to fall asleep!', tgt); return; }
   applyStatus(tgt, m.status);
 }
+/* FROZEN: frozen solid, it can't move or use moves (its moves keep recharging). It thaws after a moment, as soon as it
+   is hit, or when a Fire move hits it. Fire and Ice types can't be frozen; after thawing it can't be frozen again for a while.
+   Moves freeze by chance (Ice Fang, Powder Snow, Blizzard); TUSKOLOSS's ice also freezes a foe that stays on it too long. */
+const FRZ = {dur:1.2, cool:5, immune:['FIRE','ICE']};
+function isFrozen(f){ return !!(f && f.status && f.status.k==='frz'); }
+function isStuck(f){ return isSeized(f) || isFrozen(f); }
+function canFreeze(f){ return !!f && !f.ko && !isFrozen(f) && !isAsleep(f) && !(f.frzCool > 0) && !(f.enterT > 0) && !(f.hop > 0) && !f.sp.types.some(t => FRZ.immune.includes(t)); }
+function thaw(f){ if(!isFrozen(f)) return; f.status = null; f.frzCool = FRZ.cool; f.frost = 0; iceShatterFx(f.x, f.y, szOf(f)); netEvent({k:'ib', x:r1(f.x), y:r1(f.y), z:szOf(f)}); sayF('% thawed out!', f); }
 const SLEEP_COOL = 4;   // after waking from a move's sleep, it can't be put to sleep again for this long
 function applyStatus(f, st){
   if(f.ko) return;
@@ -3131,6 +3365,13 @@ function applyStatus(f, st){
     f.act = null; f.zT = 0; f.healAcc = 0;
     fx.push({k:'ring', x:f.x, y:f.y-12, t:0, d:.4, col:GPK}); netEvent({k:'hy', x:r1(f.x), y:r1(f.y)});
     sayF('% fell asleep!', f); sfx.yawn();
+    return;
+  }
+  if(st.k === 'frz'){
+    if(!canFreeze(f)) return;
+    f.status = {k:'frz', t:0, dur:st.dur || FRZ.dur}; f.act = null; f.frost = 0; f.svx = 0; f.svy = 0;
+    freezeFx(f.x, f.y, szOf(f)); netEvent({k:'fz', x:r1(f.x), y:r1(f.y), z:szOf(f)});
+    sayF('% was frozen solid!', f);
     return;
   }
   if(st.k === 'conf'){
@@ -3151,7 +3392,14 @@ function moveKeyOf(f, i){ const k = f.sp.moves[i]; return (isAsleep(f) && MOVES[
 // Sleep: can't move or use moves except a move's sleep version (Snore). Shows Z's; Rest heals over its duration.
 function statusTick(f, dt){
   if(f.sleepCool > 0) f.sleepCool -= dt;
+  if(f.frzCool > 0) f.frzCool -= dt;
   if(!f.status || f.ko) return;
+  if(isFrozen(f)){
+    if(net.flip || state!=='fight') return;
+    const st = f.status; st.t += dt;
+    if(st.t >= st.dur) thaw(f);
+    return;
+  }
   if(isPar(f)){
     const st = f.status; st.seize = Math.max(0, st.seize - dt);
     f.zT -= dt;
@@ -3183,7 +3431,7 @@ function startMove(f, i){
   if(asleep && !MOVES[base].alt) return false;
   const key = moveKeyOf(f, i), m = MOVES[key], alt = key !== base;
   if((alt ? f.cd2[i] : f.cd[i]) > 0) return false;
-  if(isSeized(f) || f.enterT > 0) return false;
+  if(isStuck(f) || f.enterT > 0) return false;
   if(alt) f.cd2[i] = m.cd * roleOf(f).cd; else f.cd[i] = cdOf(f, i);
   if(isConf(f) && !net.flip && Math.random() < CONF.self){ confHurt(f); return true; }
   f.act = {m, key, t:0, phase:'wind', dir:aimMove(f), hit:false, trav:0, emit:0, rushed:!!f.rush};
@@ -3224,19 +3472,22 @@ function onActive(f, a){
   if(m.kind==='dash' || m.kind==='claw'){ a.trav = 0; a.hunt = huntTarget(f); if(a.hunt) sfx.lockOn(); }
   if(m.kind==='beam'){ a.tickT = 0; a.sndT = 0; }
   if(m.kind==='barrage'){ a.tickT = 0; a.fistT = 0; }
+  if(m.type==='ICE' && MELEE_KINDS.includes(m.kind)) iceBurst(f);   // PERMAFROST: an Ice move up close bursts ice around it
+  if(m.kind==='icicle'){ const t = opp(f); if(t && !t.ko) projs.push({k:'icl', o:f, m, x:t.x, y:t.y-12, vx:0, vy:0, r:m.radius, t:0}); }
   if(m.kind==='rest'){ f.status = {k:'sleep', t:0, dur:m.sleep, heal:f.maxHp*m.heal, wake:false}; f.healAcc = 0; f.zT = 0; sayF('% fell asleep!', f); }
   if(m.kind==='snore'){ projs.push({k:'snore',o:f,m,x:cx+a.dir.x*10,y:cy+a.dir.y*10,vx:a.dir.x*m.spd,vy:a.dir.y*m.spd,r:7,t:0,maxT:m.range/m.spd}); }
   if(m.kind==='orb'){ projs.push({k:'shadow',o:f,m,x:cx+a.dir.x*10,y:cy+a.dir.y*10,vx:a.dir.x*m.spd,vy:a.dir.y*m.spd,r:6,t:0}); }
   if(m.kind==='hypno'){ projs.push({k:'hypno',o:f,m,x:cx+a.dir.x*10,y:cy+a.dir.y*10,vx:a.dir.x*m.spd,vy:a.dir.y*m.spd,r:2,t:0,maxT:m.range/m.spd}); }
   if(m.kind==='bolt'){ projs.push({k:'bolt',o:f,m,x:cx+a.dir.x*10,y:cy+a.dir.y*10,vx:a.dir.x*m.spd,vy:a.dir.y*m.spd,r:5,t:0}); }
   if(m.kind==='gust'){ const sp = m.spread || .24, n = m.shots||2, offs = Array.from({length:n}, (_,i) => n===1 ? 0 : -sp + 2*sp*i/(n-1)); const tg = opp(f), home = !m.proj && f.sp.passive && f.sp.passive.key==='feather' && tg && !tg.ko && tg.markT > 0 ? tg : null;
-    for(const off of offs){ const an=ang+off*(m.proj==='rock' ? rand(.85,1.15) : 1); projs.push({k:m.proj||'gust',o:f,m,x:cx+Math.cos(an)*12,y:cy+Math.sin(an)*12,vx:Math.cos(an)*m.spd,vy:Math.sin(an)*m.spd,r:m.proj==='slab' ? 10 : 7,t:0, home, hm: home ? 1 : 0}); }
+    for(const off of offs){ const an=ang+off*(m.proj==='rock' ? rand(.85,1.15) : 1); projs.push({k:m.proj||'gust',o:f,m,x:cx+Math.cos(an)*12,y:cy+Math.sin(an)*12,vx:Math.cos(an)*m.spd,vy:Math.sin(an)*m.spd,r:m.proj==='slab' ? 10 : 7,t:0, maxT: m.range ? m.range/m.spd : 0, home, hm: home ? 1 : 0}); }
     if(home) sfx.lockOn();
     if(m.proj==='rock' || m.proj==='slab'){ for(let n=0;n<6;n++) dust(f.x+a.dir.x*8, f.y+a.dir.y*8); }
+    else if(m.proj==='snow'){ for(let n=0;n<12;n++){ const an2=ang+rand(-m.spread-.2,m.spread+.2); parts.push({k:'spark',x:cx,y:cy,vx:Math.cos(an2)*rand(50,110),vy:Math.sin(an2)*rand(50,110),t:0,life:.3,s:Math.random()<.4?2:1,col:Math.random()<.6?'#ffffff':'#bfeaf7',drag:4}); } }
     else for(let n=0;n<10;n++){ const an2=ang+rand(-.8,.8); parts.push({k:'wind',x:cx,y:cy,vx:Math.cos(an2)*rand(60,110),vy:Math.sin(an2)*rand(60,110),t:0,life:.25,s:1,drag:4}); }
     }
   if(m.kind==='quake'){
-    const seed = Math.random()*1e9|0; quakeFx(f.x, f.y, m.radius, seed); netEvent({k:'eq', x:r1(f.x), y:r1(f.y), s:seed});
+    const seed = Math.random()*1e9|0; quakeFx(f.x, f.y, m.radius, seed); netEvent({k:'eq', x:r1(f.x), y:r1(f.y), s:seed, r:m.radius});
     const t = opp(f);
     if(t && !t.ko){ const dx = t.x-f.x, dy = t.y-f.y, d = hyp(dx,dy) || 1; if(d <= m.radius + t.r) hitF(f, t, m, dx/d*170, dy/d*170, {scale: 1 - (1 - m.edge) * clamp(d / (m.radius + t.r), 0, 1)}); }   // full damage at the stomp, half at the edge
   }
@@ -3278,6 +3529,16 @@ function lowerDef(att, t, m){
   sayF(cur ? "%'s Defense fell again!" : "%'s Defense fell!", t);
   defDownFx(t.x, t.y, szOf(t)); netEvent({k:'dd', x:r1(t.x), y:r1(t.y), z:szOf(t)}); sfx.statDown();
 }
+/* MUD-SLAP: mud in the eyes lowers the foe's accuracy: for a while each of its attacks has a chance to miss.
+   Using it again lowers it further, up to the move's max. */
+function lowerAcc(att, t, m){
+  const db = m.acc, cur = t.accDown && t.accDown.t > 0 ? t.accDown.n : 0;
+  if(cur >= db.max){ t.accDown.t = db.dur; sayF("%'s accuracy won't go any lower!", t); return; }
+  t.accDown = {n:cur + 1, t:db.dur, per:db.per};
+  sayF(cur ? "%'s accuracy fell again!" : "%'s accuracy fell!", t);
+  defDownFx(t.x, t.y, szOf(t)); netEvent({k:'dd', x:r1(t.x), y:r1(t.y), z:szOf(t)}); sfx.statDown();
+}
+function missFx(x, y){ floats.push({x, y:y-34, t:0, txt:'MISS', col:'#c9c3d6', size:7}); for(let n=0;n<5;n++) parts.push({k:'dust', x:x+rand(-5,5), y:y-12+rand(-5,5), vx:rand(-20,20), vy:rand(-20,5), t:0, life:.3, s:1, drag:3}); }
 /* GROWL: lowers the foe's Attack (its hits do less damage) for a while. Using it again just restarts the timer. */
 function lowerAtk(att, t, m){
   const again = t.weak && t.weak.t > 0;
@@ -3305,7 +3566,14 @@ function drawSand(f){
   ctx.globalAlpha = 1;
 }
 function defDownFx(x, y, z){ fx.push({k:'statdown', x, y, z, t:0, d:.8}); }
-function defTick(f, dt){ if(f.defDown){ f.defDown.t -= dt; if(f.defDown.t <= 0 || f.ko) f.defDown = null; } }
+function defTick(f, dt){ if(f.defDown){ f.defDown.t -= dt; if(f.defDown.t <= 0 || f.ko) f.defDown = null; } if(f.accDown){ f.accDown.t -= dt; if(f.accDown.t <= 0 || f.ko) f.accDown = null; } }
+// lowered accuracy: muddy brown arrows on the other side
+function drawAccDown(f){
+  const d = f.accDown; if(!d || d.t <= 0 || f.ko) return;
+  if(d.t < 1.2 && Math.floor(time*10) % 2) return;
+  const z = szOf(f), x = Math.round(f.x - 10*z - 3), y0 = Math.round(f.y - 26*z);
+  for(let i=0;i<d.n;i++){ const y = y0 + i*4; px(x-3,y-1,7,1,K); px(x-3,y,7,1,K); px(x-2,y+1,5,1,K); px(x-1,y+2,3,1,K); px(x-2,y,5,1,'#a0743a'); px(x-1,y+1,3,1,'#a0743a'); px(x,y+2,1,1,'#e0c08a'); }
+}
 function drawDefDown(f){
   const d = f.defDown; if(!d || d.t <= 0 || f.ko) return;
   if(d.t < 1.2 && Math.floor(time*10) % 2) return;   // about to wear off: blink
@@ -3412,7 +3680,7 @@ function updateAct(f, dt){
       if(a.t >= m.dur) endAct(f);
       break;
     }
-    case 'bolt': case 'gust': case 'orb': case 'hypno': case 'spikes': case 'thunder': case 'eball': case 'shot': case 'sand': case 'harden': case 'splash': case 'haste': if(a.t >= .12) endAct(f); break;
+    case 'bolt': case 'gust': case 'orb': case 'hypno': case 'spikes': case 'thunder': case 'icicle': case 'eball': case 'shot': case 'sand': case 'harden': case 'splash': case 'haste': if(a.t >= .12) endAct(f); break;
     case 'whip': {
       if(!a.hit && a.t >= m.dur*.3){ a.hit = true; if(t && !t.ko && hyp(t.x-f.x, t.y-f.y) <= m.reach + t.r){ if(m.weak) lowerAtk(f, t, m); else lowerDef(f, t, m); } }
       if(a.t >= m.dur) endAct(f);
@@ -3458,7 +3726,7 @@ function updateAct(f, dt){
         const inReach = hyp(t.x-f.x,t.y-f.y) <= m.reach + t.r;
         const jx = inReach ? t.x : f.x+a.dir.x*(m.reach-6), jy = inReach ? t.y-12 : f.y-12+a.dir.y*(m.reach-6);
         if(inReach){ const d = aim(f); hitF(f,t,m,d.x*90,d.y*90); }
-        fx.push({k:'jaws',x:jx,y:jy,t:0,d:.3,c:m.jaws}); netEvent({k:'bt',x:r1(jx),y:r1(jy),c:m.jaws==='fire'?1:m.jaws==='dark'?2:0});
+        fx.push({k:'jaws',x:jx,y:jy,t:0,d:.3,c:m.jaws}); netEvent({k:'bt',x:r1(jx),y:r1(jy),c:m.jaws==='fire'?1:m.jaws==='dark'?2:m.jaws==='ice'?3:0});
       }
       if(a.t >= .2) endAct(f);
       break;
@@ -3487,7 +3755,9 @@ function hitF(att, tgt, m, kx, ky, o={}){
   if(tgt.ko || state!=='fight' || net.flip) return false;
   if(tgt.hop > 0){ if(!tgt.hopDodged){ tgt.hopDodged = true; dodgeFx(tgt.x, tgt.y - 12); netEvent({k:'dg', x:r1(tgt.x), y:r1(tgt.y - 12)}); } return false; }   // SPLASH: in the air, nothing hits
   if(!o.tick && tgt.inv > 0) return false;
-  if(!o.tick && tgt.rush && Math.random() < tgt.sp.passive.dodge){ tgt.inv = .3; dodgeFx(tgt.x, tgt.y); netEvent({k:'dg', x:r1(tgt.x), y:r1(tgt.y)}); return false; }
+  if(!o.tick && time - (att.missAt ?? -99) < .3) return false;   // the rest of a volley that just missed
+  if(!o.tick && att.accDown && att.accDown.t > 0 && Math.random() < att.accDown.n*att.accDown.per){ att.missAt = time; missFx(tgt.x, tgt.y); netEvent({k:'ms', x:r1(tgt.x), y:r1(tgt.y)}); sayF("%'s attack missed!", att); return false; }
+  if(!o.tick && tgt.rush && !isFrozen(tgt) && Math.random() < tgt.sp.passive.dodge){ tgt.inv = .3; dodgeFx(tgt.x, tgt.y); netEvent({k:'dg', x:r1(tgt.x), y:r1(tgt.y)}); return false; }
   const {e:eff0, mult} = multOf(m, att.sp, tgt.sp), eff = m.fixed ? (eff0 === 0 ? 0 : 1) : eff0;
   let dmg, crit = false;
   if(m.fixed){   // fixed damage (Night Shade, Seismic Toss): ignores types, stats and stat changes; grows with level
@@ -3530,6 +3800,7 @@ function hitF(att, tgt, m, kx, ky, o={}){
   if(att===P) tutEvent('hit');
   tgt.flash = .42;
   if(!o.tick) tgt.inv = m.inv ?? .28;
+  if(iceAt(tgt, false)){ kx *= 1.4; ky *= 1.4; }   // on slippery ice it slides further
   if(!isWrath(tgt)){ tgt.kx += kx*roleOf(tgt).weight; tgt.ky += ky*roleOf(tgt).weight; }   // a raging TYDRAK can't be knocked back
   if(isAsleep(tgt) && tgt.status.wake && !o.tick){ tgt.status = null; tgt.sleepCool = SLEEP_COOL; sayF('% woke up!', tgt); }
   const ftxt = String(dmg)+(eff>1?'!':''), fcol = crit ? '#ffd23f' : eff>1 ? '#ff9b3d' : eff<1 ? '#c9c3d6' : '#ffffff', fsize = eff>=4 ? 10 : eff>1 ? 9 : eff<1 ? 6 : 7;
@@ -3546,6 +3817,10 @@ function hitF(att, tgt, m, kx, ky, o={}){
   else if(eff <= .25) say("It's barely effective...");
   else if(eff < 1) say("It's not very effective...");
   sfx.hit(o.tick);
+  if(isFrozen(tgt) && tgt.hp > 0 && (!o.tick || m.type==='FIRE')) thaw(tgt);   // a hit breaks the ice (a Fire move melts it)
+  if(m.flinch && !o.tick && tgt.hp > 0 && tgt.act && tgt.act.phase==='wind' && Math.random() < m.flinch){ tgt.act = null; sayF('% flinched!', tgt); }
+  if(m.slow && !o.tick && tgt.hp > 0){ const again = tgt.weak && tgt.weak.t > 0 && tgt.weak.spd < 1; weaken(tgt, {dur:m.slow.dur, spd:m.slow.spd, pow: tgt.weak && tgt.weak.t > 0 ? tgt.weak.pow : 1}); sayF(again ? "%'s Speed won't go any lower!" : "%'s Speed fell!", tgt); netEvent({k:'dd', x:r1(tgt.x), y:r1(tgt.y), z:szOf(tgt)}); defDownFx(tgt.x, tgt.y, szOf(tgt)); sfx.statDown(); }
+  if(m.acc && !o.tick && tgt.hp > 0) lowerAcc(att, tgt, m);
   if(tgt.hp <= 0) knockOut(tgt);
   else if(m.status && m.status.k==='par' && !o.tick && Math.random() < (m.status.chance ?? PAR.chance)) applyStatus(tgt, m.status);
   else if(m.status && m.status.chance && !o.tick && !tgt.status && Math.random() < m.status.chance) applyStatus(tgt, m.status);   // Hurricane
@@ -3556,7 +3831,7 @@ function hitF(att, tgt, m, kx, ky, o={}){
   return true;
 }
 function knockOut(f){
-  f.ko = true; f.act = null; f.koT = 0; f.defDown = null;
+  f.ko = true; f.act = null; f.koT = 0; f.defDown = null; f.accDown = null; f.frost = 0;
   const o = opp(f); if(o) o.act = null;
   sayF('% fainted!', f); sfx.ko();
   if(team){ const side = f===P ? 'P' : 'E'; if(aliveBench(side).length){ startSwap(side); return; } }
@@ -3586,7 +3861,8 @@ function switchIn(side, idx, forced){
   if(!forced){ fx.push({k:'recall', x:old.x, y:old.y, s:sprOf(old), face:flipOf(old), z:szOf(old), t:0, d:.3}); sayF('% comes back!', old); sfx.swapOut(); }
   old.status = null; old.act = null; old.kx = old.ky = 0; old.flash = 0;
   placeIn(old, nf); nf.cd = [0,0,0]; nf.cd2 = [0,0,0]; nf.status = null; nf.inv = ENTER_T + .5; throwBall(nf, side==='P');
-  for(const arr of [projs, traps, parts]) for(const q of arr) if(q.o === old) q.o = nf;   // its shots keep belonging to its side
+  for(const arr of [projs, traps, parts]) for(const q of arr) if(q.o === old) q.o = nf;
+  ices = ices.filter(q => q.o !== old); old.frost = 0; nf.frost = 0;   // its ice melts when it leaves   // its shots keep belonging to its side
   T.i = idx; if(side==='P') P = nf; else E = nf;
   if(!forced) T.swCd = SWITCH_CD;
   sayF('% jumps in!', nf);
@@ -3708,7 +3984,7 @@ function aiUpdate(f, dt){
   if(smart && pa){
     if(pa.key==='lstep' && ai.mode==='idle') ai.mode = 'strafe';                                     // keep running to charge up
     if(pa.key==='aftershock' && !f.shell && !(f.shellCd > 0) && !ai.melee && d > 36 && d < 150) ai.mode = 'plant';   // stand still to grow the shell
-    const press = pa.key==='relentless' || (pa.key==='wrath' && isWrath(f)) || (pa.key==='aftershock' && f.after);
+    const press = pa.key==='relentless' || (pa.key==='wrath' && isWrath(f)) || (pa.key==='aftershock' && f.after) || (pa.key==='permafrost' && (isFrozen(t) || !!iceAt(t, false)));
     if(press && d > 38 && ai.mode !== 'plant') ai.mode = 'approach';                                  // stay on top of the foe
   }
   let mx = 0, my = 0;
@@ -3731,11 +4007,12 @@ function aiUpdate(f, dt){
     }
   }
   // a storm cloud overhead: once it stops following, step out from under it (as often as this difficulty dodges)
-  for(const p of projs){ if(p.k!=='cloud' || p.o===f || p.aiCloud || p.t < MOVES.thunder.track - .05) continue;
+  for(const p of projs){ if((p.k!=='cloud' && p.k!=='icl') || p.o===f || p.aiCloud || p.t < (p.k==='icl' ? MOVES.icicleCrash.track : MOVES.thunder.track) - .05) continue;
     const rx = f.x-p.x, ry = (f.y-12)-p.y, rd = hyp(rx,ry); p.aiCloud = true;
     if(rd < (p.r||15) + f.r + 6 && Math.random() < DIFF.dodge){ const s = rd > .5 ? rd : 1; ai.dodge = .4; ai.dx = rd > .5 ? rx/s : 1; ai.dy = rd > .5 ? ry/s : 0; } }
   const avR = diff==='easy' ? 0 : diff==='medium' ? 18 : 30;   // Easy ignores traps, Medium only notices them up close
   if(avR) for(const q of traps){ if(q.o === f || q.t < q.land) continue; const rx = f.x-q.x, ry = f.y-q.y, rd = hyp(rx,ry); if(rd < avR && rd > .01){ mx += rx/rd*1.4*(1-rd/avR); my += ry/rd*1.4*(1-rd/avR); } }
+  if(avR) for(const q of ices){ if(q.o === f) continue; const rx = f.x-q.x, ry = f.y-q.y, rd = hyp(rx,ry), R = q.r + avR*.5; if(rd < R && rd > .01){ mx += rx/rd*1.2*(1-rd/R); my += ry/rd*1.2*(1-rd/R); } }
   const mg = 22;
   if(f.x < A.x+mg) mx += .9; if(f.x > A.x+A.w-mg) mx -= .9;
   if(f.y < A.y+36) my += .9; if(f.y > A.y+A.h-mg) my -= .9;
@@ -3751,7 +4028,7 @@ function aiUpdate(f, dt){
       let mk = k, cdv = f.cd[i];
       if(asleep){ if(!MOVES[k].alt) return; mk = MOVES[k].alt; cdv = f.cd2[i]; }
       const mv = MOVES[mk]; if(cdv > 0) return;
-      if(isSeized(f) || f.enterT > 0) return;
+      if(isStuck(f) || f.enterT > 0) return;
       if(mv.kind==='whip' && mv.weak){ if(d <= mv.aiRange && !(t.weak && t.weak.t > 1.5)){ opts.push(i); wts.push(1.4); } return; }
       if(mv.kind==='harden'){ if(!f.shell && d < 120){ opts.push(i); wts.push(mv.curl && f.sp.moves.some(q => MOVES[q].roll) ? 2 : 1.3); } return; }
       if(mv.kind==='haste'){ if(!(f.hasteT > 0)){ opts.push(i); wts.push(1.2); } return; }
@@ -3784,7 +4061,7 @@ function rushTick(f, dt){
   else {
     // it has to actually cover ground: pushing into a wall doesn't count
     const moved = f.lastPos ? hyp(f.x - f.lastPos[0], f.y - f.lastPos[1]) : 0; f.lastPos = [f.x, f.y];
-    const go = state==='fight' && f.moving && moved > f.sp.speed*dt*.4 && !f.act && !f.ko && !(f.enterT > 0) && !isAsleep(f) && !isSeized(f);
+    const go = state==='fight' && f.moving && moved > f.sp.speed*dt*.4 && !f.act && !f.ko && !(f.enterT > 0) && !isAsleep(f) && !isStuck(f);
     if(go){ f.runT = (f.runT||0) + dt; f.stopT = 0; }
     else { f.stopT = (f.stopT||0) + dt; if(f.act || f.ko || state!=='fight' || f.stopT > .15) f.runT = 0; }
     f.rush = f.runT >= pas.after;
@@ -3994,7 +4271,7 @@ function dodgeFx(x, y){
 
 /* ================= SIM ================= */
 function moveFighter(f, ix, iy, dt){
-  if(isAsleep(f) || f.enterT > 0){ ix = 0; iy = 0; }
+  if(isAsleep(f) || f.enterT > 0 || isFrozen(f)){ ix = 0; iy = 0; }
   if(isPar(f)){
     const st = f.status;
     if(st.seize > 0){ ix = 0; iy = 0; }
@@ -4006,15 +4283,19 @@ function moveFighter(f, ix, iy, dt){
     let mult = 1;
     if(a){ if(a.phase==='wind') mult=.4; else if(a.m.kind==='stream') mult=.35; else if(a.m.kind==='swing' || a.m.kind==='bite' || a.m.kind==='lick') mult=.5; else if(a.m.kind==='whip') mult=.6; else if(a.m.kind==='barrage') mult=.8; else if(a.m.kind==='beam') mult=.08; if(a.m.kind==='beam' && a.phase==='wind') mult=.3; }
     const sp = f.sp.speed*mult*(f.isPlayer ? 1 : DIFF.spd)*(f.rush && !a ? f.sp.passive.speed : 1)*(inDread(f) ? opp(f).sp.passive.slow : 1)*(f.weak && f.weak.t > 0 ? f.weak.spd : 1)*(f.after ? f.sp.passive.speed : 1)*(f.snareT > 0 ? (f.snareK || SPECIES.armaven.passive.slow) : 1)*(f.hasteT > 0 ? f.hasteK : 1);
-    f.vx = ix*sp; f.vy = iy*sp;
-    f.x += ix*sp*dt; f.y += iy*sp*dt;
+    const own = iceAt(f, true), sp2 = own ? sp*permaOf(f).grip : sp;
+    let vx = ix*sp2, vy = iy*sp2;
+    if(iceAt(f, false) && !isFrozen(f)){ const k = 1 - Math.exp(-ICE_GRIP*dt); f.svx = (f.svx||0) + (vx - (f.svx||0))*k; f.svy = (f.svy||0) + (vy - (f.svy||0))*k; vx = f.svx; vy = f.svy; }   // PERMAFROST: sliding
+    else { f.svx = vx; f.svy = vy; }
+    f.vx = vx; f.vy = vy;
+    f.x += vx*dt; f.y += vy*dt;
     f.moving = Math.abs(ix)+Math.abs(iy) > .1;
-    if(f===P && tut.practice && f.moving) tut.data.moved += hyp(ix,iy)*sp*dt;
+    if(f===P && tut.practice && f.moving) tut.data.moved += hyp(ix,iy)*sp2*dt;
     if(f.moving) setFacing(f, ix, iy);
     if(f.moving){ f.walk += dt*12; if(Math.random()<dt*6) dust(f.x,f.y); }
-  } else f.moving = false;
+  } else { f.moving = false; f.svx = 0; f.svy = 0; }
   f.x += f.kx*dt; f.y += f.ky*dt;
-  const k = Math.exp(-9*dt); f.kx *= k; f.ky *= k;
+  const k = Math.exp(-(iceAt(f, false) ? 3.5 : 9)*dt); f.kx *= k; f.ky *= k;
   clampF(f);
 }
 function separate(a, b){
@@ -4070,7 +4351,7 @@ function update(dt){
   goT = Math.max(0, goT-dt);
   const amb = MAPS[curMap].amb;
   if(amb){ ambAcc += amb.rate*dt; while(ambAcc >= 1){ ambAcc -= 1; spawnAmb(amb); } }
-  updateProjs(dt); updateTraps(dt); updateParts(dt);
+  updateProjs(dt); updateTraps(dt); updateIce(dt); updateParts(dt);
   for(const e of fx){ e.t += dt; if(e.re!==undefined) e.re -= dt; }
   fx = fx.filter(e => e.t < e.d);
   for(const fl of floats) fl.t += dt;
@@ -4097,6 +4378,121 @@ function ambient(f, dt){
     const [ox,oy] = pts[Math.random()*pts.length|0];
     for(let n=0;n<3;n++) parts.push({k:'spark',x:f.x+ox,y:f.y+oy,vx:rand(-30,30),vy:rand(-30,10),t:0,life:.15,s:1,col:Math.random()<.5?'#ffe95c':'#9fd0ff'});
   }
+}
+/* PERMAFROST (passive): its Ice moves leave ice on the floor (patches that melt after a while). A foe on that ice
+   slides (keeps its momentum, slow to stop or turn, knocked back further) and builds up frost; full frost freezes it
+   solid for a moment and chips its HP. On its own ice, its owner moves faster. Ice Fang and other Ice moves used up close
+   also burst ice all around the user. The host decides frost and freezing; each screen slides its own critter. */
+let ices = [];
+const ICE_GRIP = 3;   // how fast a sliding critter's speed catches up with where it wants to go (per second)
+function permaOf(f){ const pa = f && f.sp && f.sp.passive; return pa && pa.key==='permafrost' ? pa : null; }
+// the ice under a critter: its own (mine = true) or someone else's (mine = false)
+function iceAt(f, mine){
+  if(!f || f.ko || f.hop > 0 || !ices.length) return null;
+  for(const q of ices){ if((q.o === f) !== mine || q.t >= q.life) continue; if(hyp(f.x - q.x, (f.y - q.y)*1.3) < q.r) return q; }
+  return null;
+}
+function addIce(o, x, y, r){
+  const pa = permaOf(o); if(!pa || net.flip) return;
+  x = clamp(x, A.x+4, A.x+A.w-4); y = clamp(y, A.y+26, A.y+A.h-2);
+  for(const q of ices) if(q.o === o && hyp(q.x - x, q.y - y) < Math.max(q.r, r)*.6){ q.t = Math.min(q.t, .2); q.life = pa.life; q.r = Math.max(q.r, r); return; }
+  ices.push({o, x, y, r, t:0, life:pa.life});
+  const mine = ices.filter(q => q.o === o); if(mine.length > pa.max) ices.splice(ices.indexOf(mine[0]), 1);
+}
+const MELEE_KINDS = ['bite','swing','claw','dash','barrage','lick'];
+function iceBurst(f){
+  const pa = permaOf(f); if(!pa || net.flip || !pa.burst) return;
+  const R = pa.burst; addIce(f, f.x, f.y, 10);
+  for(let i=0;i<6;i++){ const an = i/6*6.283 + rand(-.2,.2); addIce(f, f.x + Math.cos(an)*R*.62, f.y + Math.sin(an)*R*.5, 9); }
+  iceBurstFx(f.x, f.y, R); netEvent({k:'ix', x:r1(f.x), y:r1(f.y), r:R});
+}
+function updateIce(dt){
+  for(const q of ices) q.t += dt;
+  ices = ices.filter(q => q.t < q.life);
+  for(const f of [P,E]){ if(!f || f.ko) continue;
+    if(f.frost > 0 && Math.random() < dt*18*f.frost) parts.push({k:'spark', x:f.x+rand(-8,8), y:f.y-rand(0,10)*szOf(f), vx:rand(-6,6), vy:rand(-14,-4), t:0, life:.35, s:1, col:Math.random()<.5 ? '#e0ffff' : '#ffffff', drag:2});
+    if(net.flip || state!=='fight') continue;
+    const q = iceAt(f, false), pa = q ? permaOf(q.o) : null;
+    if(q && pa && canFreeze(f)){ f.frost = (f.frost||0) + dt/pa.freezeT; if(f.frost >= 1){ f.frost = 0; frostBite(f, pa); } }
+    else if(f.frost > 0) f.frost = Math.max(0, f.frost - dt*.2);
+  }
+}
+// full frost: frozen solid, and the cold bites a little
+function frostBite(f, pa){
+  applyStatus(f, {k:'frz', dur:pa.frzDur}); if(!isFrozen(f)) return;
+  const dmg = Math.max(1, Math.round(f.maxHp*pa.chip));
+  f.hp = Math.max(0, f.hp - dmg); if(tut.practice && !tut.data.allowKO) f.hp = Math.max(1, f.hp);
+  f.hurtAt = time; f.flash = .3;
+  const ty = f.y-4-30*szOf(f); floats.push({x:f.x+rand(-5,5), y:ty, t:0, txt:String(dmg), col:'#bfeaff', size:7});
+  netEvent({k:'h', x:r1(f.x), y:r1(f.y-12), c:'#e0ffff', tk:0, txt:String(dmg), fc:'#bfeaff', fs:7});
+  if(f.hp <= 0) knockOut(f);
+}
+function freezeFx(x, y, z){
+  fx.push({k:'ring', x, y:y-12*z, t:0, d:.35, col:'#e0ffff'}); shake = Math.max(shake, 2);
+  for(let n=0;n<12;n++){ const an = n/12*6.28; parts.push({k:'spark', x:x+Math.cos(an)*12*z, y:y-12*z+Math.sin(an)*10*z, vx:-Math.cos(an)*40, vy:-Math.sin(an)*40, t:0, life:.3, s:n%3?1:2, col:n%2 ? '#e0ffff' : '#ffffff', drag:4}); }
+  sfx.freeze();
+}
+function iceShatterFx(x, y, z){
+  for(let n=0;n<14;n++){ const an = rand(0,6.28), v = rand(40,90); parts.push({k:'spark', x:x+rand(-8,8)*z, y:y-rand(4,24)*z, vx:Math.cos(an)*v, vy:Math.sin(an)*v-30, t:0, life:rand(.3,.5), s:Math.random()<.5?2:1, col:Math.random()<.5 ? '#bfeaf7' : '#ffffff', drag:2, g:200}); }
+  sfx.shatter();
+}
+function iceBurstFx(x, y, R){
+  fx.push({k:'ring', x, y, t:0, d:.3, col:'#e0ffff'});
+  for(let n=0;n<16;n++){ const an = n/16*6.28; parts.push({k:'spark', x, y:y-4, vx:Math.cos(an)*R*4, vy:Math.sin(an)*R*3, t:0, life:.25, s:n%2?1:2, col:n%3 ? '#e0ffff' : '#7cc4de', drag:6}); }
+  sfx.freeze();
+}
+function icicleCrashFx(x, y){
+  shake = Math.max(shake, 3);
+  for(let n=0;n<12;n++){ const an = rand(3.4,6.0); parts.push({k:'spark', x:x+rand(-6,6), y:y-2, vx:Math.cos(an)*rand(30,80), vy:Math.sin(an)*rand(30,80), t:0, life:.35, s:n%3?1:2, col:n%2 ? '#e0ffff' : '#7cc4de', drag:3, g:160}); }
+  sfx.shatter();
+}
+// ICICLE CRASH: a marked spot follows the foe for a moment, then icicles drop on it
+function icicleTick(p, dt){
+  p.t += dt;
+  const m = MOVES.icicleCrash, t = p.o ? opp(p.o) : null;
+  if(Math.random() < dt*8) parts.push({k:'spark', x:p.x+rand(-6,6), y:p.y+12+rand(-2,2), vx:rand(-8,8), vy:rand(-6,0), t:0, life:.25, s:1, col:'#e0ffff'});
+  if(net.flip || !p.m) return;
+  if(t && !t.ko && p.t < m.track){ const dx = t.x - p.x, dy = (t.y-12) - p.y, d = hyp(dx,dy); if(d > .5){ const st = Math.min(d, m.follow*dt); p.x += dx/d*st; p.y += dy/d*st; } }
+  if(p.t >= m.delay && !p.struck){
+    p.struck = true; icicleCrashFx(p.x, p.y+12); netEvent({k:'ic', x:r1(p.x), y:r1(p.y)});
+    if(t && !t.ko && state==='fight' && hyp(t.x - p.x, (t.y-12) - p.y) < m.radius + t.r) hitF(p.o, t, p.m, 0, 0);
+    addIce(p.o, p.x, p.y+12, 18);
+  }
+  if(p.struck && p.t > m.delay + .15) p.dead = true;
+}
+// the ice: every patch is drawn into one layer (rims first, then fills, so touching patches merge into one sheet)
+const iceImgs = {};
+function iceDisc(r, col){
+  const k = r + ':' + col; if(iceImgs[k]) return iceImgs[k];
+  const w = r*2+1, h = Math.round(r*1.55)+1, c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), cx = w/2, cy = h/2, ry = h/2;
+  g.fillStyle = col; for(let y=0;y<h;y++) for(let x=0;x<w;x++){ const dx = (x+.5-cx)/r, dy = (y+.5-cy)/ry; if(dx*dx + dy*dy <= 1) g.fillRect(x, y, 1, 1); }
+  return iceImgs[k] = c;
+}
+let iceCv = null;
+function drawIce(){
+  if(!ices.length) return;
+  const W2 = A.x + A.w + 8, H2 = A.y + A.h + 8;
+  if(!iceCv || iceCv.width !== W2 || iceCv.height !== H2){ iceCv = document.createElement('canvas'); iceCv.width = W2; iceCv.height = H2; }
+  const g = iceCv.getContext('2d'); g.clearRect(0, 0, W2, H2);
+  const sz = q => { const left = q.life - q.t, grow = Math.min(1, .4 + q.t/.15), melt = left < .8 ? Math.max(.3, left/.8) : 1; return Math.max(2, Math.round(q.r*grow*melt)); };
+  for(const q of ices){ const img = iceDisc(sz(q) + 1, '#e8fbff'); g.drawImage(img, Math.round(q.x - img.width/2), Math.round(q.y - img.height/2)); }
+  for(const q of ices){ const img = iceDisc(sz(q), '#a9def2'); g.drawImage(img, Math.round(q.x - img.width/2), Math.round(q.y - img.height/2)); }
+  for(const q of ices){ const r = sz(q); if(r < 5) continue; const x = Math.round(q.x), y = Math.round(q.y), s = (q.x*7 + q.y*3) | 0;
+    g.fillStyle = '#d6f3fc'; g.fillRect(x - Math.round(r*.5), y - Math.round(r*.3), Math.round(r*.6), 1);
+    g.fillStyle = '#7cc4de'; g.fillRect(x + (s%5) - 2, y + 1, 3, 1); g.fillRect(x + (s%5) + 1, y + 2, 1, 1);
+    if((Math.floor(time*2) + s) % 6 === 0){ g.fillStyle = '#ffffff'; g.fillRect(x - Math.round(r*.4), y - Math.round(r*.35), 1, 1); } }
+  ctx.globalAlpha = .82; ctx.drawImage(iceCv, 0, 0); ctx.globalAlpha = 1;
+}
+// a frozen critter: an icy tint over its sprite, inside a block of ice
+const iceTint = spr => spr.ice || (spr.ice = tint(spr.img, '#bfeaff', .85));
+function drawIceBlock(f){
+  if(!isFrozen(f) || f.ko) return;
+  const z = szOf(f), w = Math.round(26*z), h = Math.round(31*z), x = Math.round(f.x - w/2), y = Math.round(f.y - h + 1);
+  const left = f.status.dur - f.status.t, cracking = left < .35;
+  ctx.globalAlpha = .38; px(x, y, w, h, '#bfeaf7'); ctx.globalAlpha = 1;
+  px(x, y, w, 1, '#e8fbff'); px(x, y+h-1, w, 1, '#4a8fbf'); px(x, y, 1, h, '#e8fbff'); px(x+w-1, y, 1, h, '#4a8fbf');
+  px(x+2, y+2, 3, 1, '#ffffff'); px(x+2, y+3, 1, 2, '#ffffff'); px(x+w-4, y+h-5, 1, 2, '#ffffff');
+  if(cracking){ pline(x+w*.3, y, x+w*.45, y+h*.4, '#4a8fbf'); pline(x+w*.45, y+h*.4, x+w*.35, y+h*.7, '#4a8fbf'); pline(x+w*.7, y+h, x+w*.6, y+h*.55, '#4a8fbf'); }
 }
 // Spikes on the floor: armed once they land; the first time the owner's foe steps on them they hit once and break.
 function updateTraps(dt){
@@ -4161,8 +4557,10 @@ function updateProjs(dt){
       const st = (p.turn || SPECIES.armaven.passive.turn)*dt, an = cur + Math.max(-st, Math.min(st, d)); p.vx = Math.cos(an)*sp; p.vy = Math.sin(an)*sp;
     }
     if(p.k==='cloud'){ cloudTick(p, dt); continue; }
+    if(p.k==='icl'){ icicleTick(p, dt); continue; }
     if(p.hm && Math.random() < .8) parts.push({k:'spark', x:p.x+rand(-1,1), y:p.y+rand(-1,1), vx:-p.vx*.1, vy:-p.vy*.1, t:0, life:.22, s:1, col:Math.random()<.5 ? '#7fe3d4' : '#ffffff'});
     p.t += dt; p.x += p.vx*dt; p.y += p.vy*dt;
+    if(!net.flip && p.m && p.m.type==='ICE' && permaOf(p.o)){ p.iceD = (p.iceD ?? 8) + hyp(p.vx, p.vy)*dt; if(p.iceD >= (p.k==='snow' ? 20 : 13)){ p.iceD = 0; addIce(p.o, p.x, p.y+12, p.k==='snow' ? 9 : 8); } }   // PERMAFROST trail
     if(p.k==='eball'){ if(Math.random()<.95) parts.push({k:'spark',x:p.x+rand(-p.r,p.r),y:p.y+rand(-p.r,p.r),vx:rand(-25,25)-p.vx*.12,vy:rand(-25,25)-p.vy*.12,t:0,life:.2,s:Math.random()<.3?2:1,col:Math.random()<.5?'#ffe95c':'#ffffff'}); }
     else if(p.k==='bolt'){ if(Math.random()<.9) parts.push({k:'spark',x:p.x+rand(-2,2),y:p.y+rand(-2,2),vx:rand(-20,20)-p.vx*.1,vy:rand(-20,20)-p.vy*.1,t:0,life:.18,s:1,col:Math.random()<.5?'#ffe95c':'#ffffff'}); }
     else if(p.k==='shadow'){ if(Math.random()<.9) parts.push({k:'spark',x:p.x+rand(-3,3),y:p.y+rand(-3,3),vx:rand(-15,15)-p.vx*.15,vy:rand(-15,15)-p.vy*.15,t:0,life:.26,s:Math.random()<.5?2:1,col:Math.random()<.55?'#2a1748':'#8f7cc8'}); }
@@ -4211,6 +4609,9 @@ const SHOT = {
   dream:  {trail:['#ff8fd0','#ffd6f0','#c07bff'], hit:'#ff8fd0', move:'dreamEater'},
   aslash: {trail:['#ffffff','#cfe9ff','#9ab8d8'], hit:'#ffffff', move:'airSlash'},
   gale:   {trail:['#ffffff','#cfe9ff','#8fc8f0'], hit:'#cfe9ff', move:'hurricane'},
+  snow:   {trail:['#ffffff','#e0ffff','#bfeaf7'], hit:'#e0ffff', move:'powderSnow'},
+  mud:    {trail:['#7a5232','#a0743a','#5a3a22'], hit:'#a0743a', move:'mudSlap'},
+  ishard: {trail:['#e0ffff','#ffffff','#7cc4de'], hit:'#bfeaf7', move:'iceShard'},
 };
 function drawShot(p){
   const x = Math.round(p.x), y = Math.round(p.y), ang = Math.atan2(p.vy, p.vx), ca = Math.cos(ang), sa = Math.sin(ang);
@@ -4243,6 +4644,15 @@ function drawShot(p){
       for(let i=0;i<5;i++){ const yy = y - 6 + i*3, w = 2 + i*1.3, sp = time*16 + i*1.3;
         for(let k=0;k<6;k++){ const an = sp + k*1.05, xx = x + Math.cos(an)*w; px(Math.round(xx), Math.round(yy + Math.sin(an)*.8), 1, 1, Math.sin(an) > 0 ? '#ffffff' : '#8fc8f0'); } }
       px(x-1, y+7, 3, 1, '#cfe9ff'); break; }
+    case 'snow': {    // a clump of snowflakes
+      for(const [dx,dy] of [[-2,-1],[2,1],[0,2],[1,-2]]){ const q = (Math.floor(time*10 + dx) % 2); px(x+dx-1, y+dy, 3, 1, q ? '#ffffff' : '#e0ffff'); px(x+dx, y+dy-1, 1, 3, q ? '#e0ffff' : '#ffffff'); }
+      px(x, y, 1, 1, '#7cc4de'); break; }
+    case 'mud': {     // a wet clod of mud
+      disc(x, y, 3, ['#3a2416','#7a5232','#a0743a']); px(x-1, y-2, 1, 1, '#c89a5a');
+      for(let i=1;i<=2;i++) px(Math.round(x - ca*i*3), Math.round(y - sa*i*3 + i), 1, 1, '#5a3a22'); break; }
+    case 'ishard': {  // a sharp spike of ice pointing where it flies
+      for(let i=-4;i<=4;i++){ const w = i < 0 ? 1 : Math.max(0, 2 - Math.floor(i/2)); for(let k=-w;k<=w;k++) px(Math.round(x + ca*i - sa*k), Math.round(y + sa*i + ca*k), 1, 1, k===0 ? '#ffffff' : Math.abs(k)===w ? '#4a8fbf' : '#bfeaf7'); }
+      break; }
     case 'dream': {   // a pink dream bubble with smaller ones trailing
       for(let i=3;i>=1;i--) disc(x - ca*i*4, y - sa*i*4, Math.max(1, Math.round(3 - i*.7)), ['#c07bff','#ff8fd0','#ffd6f0']);
       disc(x, y, 4, ['#c07bff','#ff8fd0','#ffd6f0']); px(x-2, y-2, 2, 1, '#ffffff'); break; }
@@ -4311,7 +4721,7 @@ function poseOf(f){
     if(k==='stream') return a.phase==='wind' ? 'breath' : (Math.floor(a.t*14)%2 ? 'flame2' : 'flame');
     if(k==='gust') return a.phase==='wind' ? (Math.floor(a.t*22)%2 ? 'flapDown' : 'flapUp') : 'flapDown';
   }
-  if(f.flash > .12 || isSeized(f)) return 'hurt';
+  if(f.flash > .12 || isStuck(f)) return 'hurt';
   if(f.moving) return Math.floor(f.walk/Math.PI)%2 ? 'walk1' : 'walk0';
   return Math.floor(time*2.2)%2 ? 'idle1' : 'idle0';
 }
@@ -4365,6 +4775,7 @@ function drawFighter(f){
   else if(f.after && !f.ko){ ctx.globalAlpha = .45 + .3*Math.sin(time*10); for(const [ox,oy] of [[-1,0],[1,0],[0,-1],[0,1]]) ctx.drawImage(spr.yel, -16+ox, -30+oy); ctx.globalAlpha = 1; }
   if(f.wrathOn && !f.ko){ ctx.globalAlpha = .6 + .35*Math.sin(time*9); for(const [ox,oy] of [[-1,0],[1,0],[0,-1],[0,1]]) ctx.drawImage(spr.red, -16+ox, -30+oy); ctx.globalAlpha = 1; }   // raging: pulsing red outline
   ctx.drawImage(img, -16, -30);
+  if(!f.ko && (isFrozen(f) || f.frost > 0)){ ctx.globalAlpha = isFrozen(f) ? .6 : Math.min(.5, f.frost*.5); ctx.drawImage(iceTint(spr), -16, -30); ctx.globalAlpha = 1; }
   if(f.shell && !f.curl && !f.ko){
     const ar = armorOf(spr), grow = 1 - (f.shellGrowT||0)/.4, h = Math.max(1, Math.round(32*grow)), y0 = 32 - h;
     ctx.drawImage(ar.plate, 0, y0, 32, h, -16, -30+y0, 32, h);
@@ -4493,6 +4904,17 @@ function drawProj(p){
     return;
   }
   if(SHOT[p.k]){ drawShot(p); return; }
+  if(p.k==='icl'){   // ICICLE CRASH: a shadow on the floor that firms up, then icicles drop on it
+    const m = MOVES.icicleCrash, x = Math.round(p.x), gy = Math.round(p.y + 12), lock = p.t >= m.track, R = m.radius;
+    for(let i=0;i<24;i++){ if(!lock && (i + Math.floor(time*12)) % 3 === 0) continue; const an = i/24*6.283; px(x + Math.cos(an)*R, gy + Math.sin(an)*R*.55, 1, 1, lock ? (Math.floor(time*16)%2 ? '#7cc4de' : '#ffffff') : '#2a3f50'); }
+    const fall = clamp((p.t - (m.delay - .25))/.25, 0, 1);
+    if(fall > 0) for(const [dx,dy,L] of [[-6,2,7],[0,0,9],[6,3,6],[-2,5,5],[3,-3,6]]){
+      const tx = x + dx, ty = gy + dy*.5 - Math.round((1-fall)*120), w = 2;
+      for(let i=0;i<L;i++){ const ww = Math.max(0, Math.round(w*(1 - i/L))); px(tx-ww-1, ty-L+i, ww*2+3, 1, K); }
+      for(let i=0;i<L;i++){ const ww = Math.max(0, Math.round(w*(1 - i/L))); px(tx-ww, ty-L+i, ww*2+1, 1, '#bfeaf7'); px(tx, ty-L+i, 1, 1, '#ffffff'); }
+    }
+    return;
+  }
   if(p.k==='bolt'){
     for(let n=0;n<3;n++){ const an=rand(0,6.28), L=rand(5,9); drawJag(jag(p.x,p.y,p.x+Math.cos(an)*L,p.y+Math.sin(an)*L,3,1.6),'#f2b705','#fff59a'); }
     px(p.x-3,p.y-2,6,4,'#ffe95c'); px(p.x-2,p.y-3,4,6,'#ffe95c'); px(p.x-1,p.y-1,3,3,'#ffffff');
@@ -4561,14 +4983,15 @@ function drawFx(e, layer){
       ctx.globalAlpha = 1; break; }
     case 'jaws': {
       // plain white fangs; Fire Fang's glow orange and throw sparks; Crunch's are wider, with a dark shadow behind
-      const q = Math.min(1, e.t/.1), gap = 9*(1-q), fire = e.c==='fire', dark = e.c==='dark';
-      const ol = fire ? '#7a2a12' : '#1a1020', th = fire ? '#ffd25c' : '#ffffff', sp = dark ? 4.5 : 3.5, n = dark ? 3 : 2;
+      const q = Math.min(1, e.t/.1), gap = 9*(1-q), fire = e.c==='fire', dark = e.c==='dark', ice = e.c==='ice';
+      const ol = fire ? '#7a2a12' : ice ? '#2a6f8f' : '#1a1020', th = fire ? '#ffd25c' : ice ? '#e0ffff' : '#ffffff', sp = dark ? 4.5 : 3.5, n = dark ? 3 : 2;
       ctx.globalAlpha = e.t > .16 ? Math.max(0, 1-(e.t-.16)/(e.d-.16)) : 1;
       if(dark && q >= 1){ ctx.globalAlpha *= .5; px(e.x-14, e.y-4, 29, 9, '#2a1748'); ctx.globalAlpha = e.t > .16 ? Math.max(0, 1-(e.t-.16)/(e.d-.16)) : 1; }
       for(let i=-n;i<=n;i++){ const x = Math.round(e.x+i*sp);
         px(x-1,e.y-gap-5,3,1,ol); px(x-1,e.y-gap-4,3,1,th); px(x,e.y-gap-3,1,2,th);
         px(x-1,e.y+gap+4,3,1,ol); px(x-1,e.y+gap+3,3,1,th); px(x,e.y+gap+1,1,2,th); }
       if(fire) for(let i=0;i<5;i++) px(e.x + rand(-10,10), e.y + rand(-8,6), 1, 1, Math.random()<.5 ? '#ff8a1f' : '#ffe9a0');
+      if(ice) for(let i=0;i<5;i++) px(e.x + rand(-10,10), e.y + rand(-8,6), 1, 1, Math.random()<.5 ? '#ffffff' : '#7cc4de');
       ctx.globalAlpha = 1; break; }
     case 'glint': { const r = Math.sin(p*Math.PI)*5; star4(e.x,e.y,r,'#ffffff'); break; }
     case 'ball': {
@@ -4707,7 +5130,7 @@ function infoBox(x,y,f,k,mine){
     });
   }
   if(f.status && !f.ko){
-    const k = f.status.k, lab = k==='par' ? 'PAR' : k==='conf' ? 'CNF' : 'SLP', col = k==='par' ? '#f5d020' : k==='conf' ? '#ff9bd0' : '#b9a7ff';
+    const k = f.status.k, lab = k==='par' ? 'PAR' : k==='conf' ? 'CNF' : k==='frz' ? 'FRZ' : 'SLP', col = k==='par' ? '#f5d020' : k==='conf' ? '#ff9bd0' : k==='frz' ? '#9be3ff' : '#b9a7ff';
     const bx = mine ? w-17 : 0, by = mine ? -12 : h+2;
     px(bx,by,17,10,K); px(bx+1,by+1,15,8,col); text(lab, bx+8.5, by+3, 4, K, 'center');
   }
@@ -4742,12 +5165,13 @@ function render(){
   ctx.drawImage(arenaCv,0,0);
   if(net.flip){ ctx.save(); ctx.translate(2*A.x+A.w, 2*A.y+A.h); ctx.rotate(Math.PI); ctx.drawImage(arenaCv, A.x, A.y, A.w, A.h, A.x, A.y, A.w, A.h); ctx.restore(); }
   ctx.save(); ctx.beginPath(); ctx.rect(A.x-4,A.y-4,A.w+8,A.h+8); ctx.clip();
+  drawIce();
   drawTraps();
   for(const e of fx) drawFx(e,'under');
   for(const f of [P,E]) if(f){ drawDread(f); drawSand(f); }
   const fs = [P,E].filter(Boolean).sort((a,b)=>a.y-b.y);
-  for(const f of fs) drawFighter(f);
-  for(const f of fs){ drawHuntMarks(f); drawComboPips(f); drawAnger(f); drawDefDown(f); drawConf(f);
+  for(const f of fs){ drawFighter(f); drawIceBlock(f); }
+  for(const f of fs){ drawHuntMarks(f); drawComboPips(f); drawAnger(f); drawDefDown(f); drawAccDown(f); drawConf(f);
     const a = f.act; if(a && a.m.proj==='slab' && a.phase==='wind' && !f.ko){ const k = Math.min(1, a.t/a.m.wind); drawSlab(f.x, f.y - 30*szOf(f) - 5 - k*4, 0); } }
   for(const f of fs) if(f.weak && f.weak.t > 0 && !f.ko){ const x = Math.round(f.x), y = Math.round(f.y - 34*szOf(f) - 3 + Math.sin(time*8)*1.5);
     px(x-3,y,7,1,K); px(x-2,y+1,5,1,K); px(x-1,y+2,3,1,K); px(x,y+3,1,1,K); px(x-2,y,5,1,'#7fb2ff'); px(x-1,y+1,3,1,'#7fb2ff'); px(x,y+2,1,1,'#7fb2ff'); }
@@ -4895,7 +5319,7 @@ function syncMoveButtons(){
   moveBtns.forEach((b,i)=>{
     const key = moveKeyOf(P, i), alt = key !== P.sp.moves[i];
     if(b._key !== key){ fillMoveButton(b, key); b.classList.remove('flash'); void b.offsetWidth; b.classList.add('flash'); }
-    const off = isAsleep(P) && !alt, par = isPar(P) && !P.ko, lock = isSeized(P) && !P.ko;
+    const off = isAsleep(P) && !alt, par = isPar(P) && !P.ko, lock = isStuck(P) && !P.ko;
     b.classList.toggle('off', off); b.classList.toggle('parz', par && !lock); b.classList.toggle('lock', lock);
     b.classList.toggle('hunt', ((MOVES[key].power > 0 && MOVES[key].kind!=='spikes' && !!P.sp.passive && P.sp.passive.key==='feather' && !!E && E.markT > 0) || (key==='revenge' && time - (P.hurtAt ?? -99) < REVENGE_T)) && !lock && !off);
     b.setAttribute('aria-disabled', String(off || lock));
@@ -4949,6 +5373,7 @@ const LINE_LEARN = {
   patlax: [{lv:3, move:'rollout'}, {lv:6, move:'bodySlam'}, {lv:9, move:'rest'}, {lv:12, move:'hyperBeam'}, {lv:18, move:'heavySlam'}],
   armaven: [{lv:3, move:'nightSlash'}, {lv:6, move:'agility'}, {lv:10, move:'airSlash'}, {lv:14, move:'drillPeck'}, {lv:18, move:'braveBird'}],   // no evolution
   tydrak: [{lv:3, move:'bite'}, {lv:6, move:'aquaTail'}, {lv:9, move:'dragonRush'}, {lv:12, move:'hydroPump'}, {lv:18, move:'hurricane'}],
+  tuskoloss: [{lv:3, move:'iceShard'}, {lv:5, move:'bulldoze'}, {lv:7, move:'iceFang'}, {lv:11, move:'icicleCrash'}, {lv:14, move:'earthquake'}, {lv:17, move:'blizzard'}],
   melochamp: [{lv:3, move:'lowKick'}, {lv:5, move:'revenge'}, {lv:7, move:'seismicToss'}, {lv:11, move:'machPunch'}, {lv:14, move:'closeCombat'}, {lv:17, move:'rockBlast'}],
 };
 // Every move a critter can have, in the same order for every form of its line: its line's earlier forms' moves
@@ -4983,6 +5408,7 @@ const EVO_LINES = [
   {id:'grimble', stages:['grimwisp', 'grimshade', 'grimble'], at:[8, 20]},
   {id:'kragoth', stages:['kragling', 'kragpod', 'kragoth'], at:[9, 20]},
   {id:'melochamp', stages:['melokid', 'melobrawl', 'melochamp'], at:[8, 20]},
+  {id:'tuskoloss', stages:['tusklet', 'tuskhog', 'tuskoloss'], at:[8, 20]},
 ];
 // One card per line: a line's id is the key its progress is saved under (an existing critter's key).
 function lineIdOf(key){ const e = evoLineOf(key); return e ? e.L.id : key; }
@@ -5081,9 +5507,16 @@ const MOVE_INFO = {
   lowKick:     'A low sweeping kick right in front. The heavier the foe, the more it hurts: most to bulky foes, least to agile ones.',
   leer:        'Glares at a nearby foe, lowering its Defense: for 6 s it takes 12% more damage from every hit. Use it again to lower it further, up to 3 times. Does no damage.',
   revenge:     'A punching charge. Does double damage if the user was hit in the last 2 seconds (the button glows).',
+  powderSnow:  'Blows a short spray of freezing snow at the foe. About a 10% chance to freeze it (it can\'t move or attack for a moment).',
+  mudSlap:     'Flings mud in the foe\'s face, lowering its accuracy: for 5 s each of its attacks has a 10% chance to miss. Use it again to lower it further, up to 3 times.',
+  iceShard:    'Flings a shard of ice almost instantly. Very quick to use again.',
+  iceFang:     'Bites up close with freezing fangs. 10% chance to freeze the foe (it can\'t move or attack for a moment) and 10% chance to make it flinch (a move it is winding up is stopped).',
+  bulldoze:    'Stomps the ground to hit everything nearby. The foe\'s Speed falls for 4 s.',
+  icicleCrash: 'Marks the spot under the foe; it follows them for a moment, then icicles crash down on it, so keep moving to escape. 30% chance to make the foe flinch (a move it is winding up is stopped).',
+  blizzard:    'Unleashes a wide, howling storm of snow. Up close most of it hits. About a 10% chance to freeze the foe (it can\'t move or attack for a moment).',
   seismicToss: 'Grabs the foe and hurls it far. Always does the same damage, whatever the types. Grows with the user\'s level.',
 };
-const KIND_NAME = {whip:'Status', thunder:'Sky strike', eball:'Projectile', dash:'Dash', claw:'Dash', bolt:'Projectile', gust:'Projectile', orb:'Projectile', snore:'Projectile', hypno:'Projectile', swing:'Melee', bite:'Melee', lick:'Melee',
+const KIND_NAME = {whip:'Status', thunder:'Sky strike', icicle:'Sky strike', eball:'Projectile', dash:'Dash', claw:'Dash', bolt:'Projectile', gust:'Projectile', orb:'Projectile', snore:'Projectile', hypno:'Projectile', swing:'Melee', bite:'Melee', lick:'Melee',
   barrage:'Melee flurry', beam:'Beam', stream:'Stream', spikes:'Trap', quake:'Area', rest:'Support', shot:'Projectile', sand:'Area', harden:'Support', splash:'Support', haste:'Support'};
 let monKey = null, monFrame = 0, monTimer = 0, monCheer = 0, monEquip = null;
 // put a move into an equipped slot; only the move lists are redrawn, so the page doesn't scroll
@@ -5546,7 +5979,7 @@ function startBattle(){
   const flv = fighterLevel(foePick, false);
   if(teamFight) setupTeams(pickTeam.map(curForm), foeTeam.map(k => foeForm(k, flv))); else { team = null; P = makeFighter(curForm(pick), true); E = makeFighter(foeForm(foePick, flv), false); }
   swap = null; closeSwapTray();
-  fx = []; parts = []; projs = []; floats = []; traps = []; msg.t = 0; msgQ = [];
+  fx = []; parts = []; projs = []; floats = []; traps = []; ices = []; msg.t = 0; msgQ = [];
   buildMoveButtons(); show(null); setControls(true);
   state = 'count'; countT = 0; goT = 0; sfx.count();
   say(`Arena: ${MAPS[curMap].name}`); say(teamFight ? `3V3 team battle! Foe leads with ${E.name}!` : `Foe ${E.name} wants to fight!`); say(`Difficulty: ${DIFF.label}`);
@@ -5924,7 +6357,7 @@ function netEvent(e){
   net.ev = net.ev.filter(x => time - x.at < 1.5).slice(-14);
 }
 function netMsg(t){ $('#netMsg').textContent = t; }
-function isLocked(f){ return f.ko || isSeized(f) || f.enterT > 0 || (f.act && (f.act.m.kind==='dash' || f.act.m.kind==='claw') && f.act.phase==='active') || hyp(f.kx,f.ky) > 15; }
+function isLocked(f){ return f.ko || isStuck(f) || f.enterT > 0 || (f.act && (f.act.m.kind==='dash' || f.act.m.kind==='claw') && f.act.phase==='active') || hyp(f.kx,f.ky) > 15; }
 
 let onView = 'choice';
 function setOnView(v){
@@ -6095,7 +6528,7 @@ function beginMatch(match){
   net.inMatch = true; net.resultShown = false; net.lastEv = 0; net.lastG = null; net.hostState = null;
   net.matchH = match.h; resize();
   setMap(match.map); musicDuck(1); musicPlay(curMap);
-  fx = []; parts = []; projs = []; floats = []; traps = []; msg.t = 0; msgQ = [];
+  fx = []; parts = []; projs = []; floats = []; traps = []; ices = []; msg.t = 0; msgQ = [];
   DIFF = NET_DIFF;
   const tm = match.mode==='team' && Array.isArray(match.ht3) && Array.isArray(match.gt3) && match.ht3.length===3 && match.gt3.length===3;
   swap = null; closeSwapTray(); net.swPending = false; net.swLeft = 0;
@@ -6157,7 +6590,7 @@ function pressMove(i){
     if(state==='fight' && P && !P.ko && !P.act){
       const base = P.sp.moves[i], key = moveKeyOf(P, i), alt = key !== base;
       if(isAsleep(P) && !alt) return;
-      if(isSeized(P) || P.enterT > 0) return;
+      if(isStuck(P) || P.enterT > 0) return;
       if((alt ? P.cd2[i] : P.cd[i]) <= 0){ net.myMv[i]++; if(alt) P.cd2[i] = MOVES[key].cd*roleOf(P).cd; else P.cd[i] = cdOf(P, i); }
     }
     return;
@@ -6197,7 +6630,8 @@ function netControlE(dt){
 function packF(f){
   const o = {k:f.key, x:r1(f.x), y:r1(f.y), hp:+f.hp.toFixed(2), fl:+f.flash.toFixed(2), ko:f.ko?1:0, kt:+f.koT.toFixed(2), mv:f.moving?1:0, ru:f.rush?1:0, sh:f.shell?1:0, af:f.after?1:0, sn:+(f.snareT||0).toFixed(2), mk:+(f.markT||0).toFixed(2), cb:f.combo||0, ct:+(f.comboT||0).toFixed(2), wk:f.weak && f.weak.t > 0 ? +f.weak.t.toFixed(2) : 0, ws:f.weak && f.weak.t > 0 ? [f.weak.spd, f.weak.pow] : 0, dd:f.defDown && f.defDown.t > 0 ? [f.defDown.n, +f.defDown.t.toFixed(1), f.defDown.per] : 0, sd:+(f.sandT||0).toFixed(1), rv:time - (f.hurtAt ?? -99) < REVENGE_T ? 1 : 0, cf:isConf(f) ? +(f.status.dur - f.status.t).toFixed(2) : 0, lk:isLocked(f)?1:0, cu:f.curl?1:0, hs:f.hasteT > 0 ? [+f.hasteT.toFixed(2), f.hasteK] : 0, jh:f.hop > 0 ? [+f.hop.toFixed(2), f.hopDur || .55] : 0,
     a: f.act ? [f.act.key, f.act.phase==='wind'?0:1, +f.act.t.toFixed(2), +f.act.dir.x.toFixed(2), +f.act.dir.y.toFixed(2)] : 0,
-    cd: f.cd.map(c => +c.toFixed(1)), c2: f.cd2.map(c => +c.toFixed(1)), sl: isAsleep(f) ? +(f.status.dur - f.status.t).toFixed(2) : 0, pz: isPar(f) ? [+(f.status.dur - f.status.t).toFixed(2), +f.status.seize.toFixed(2)] : 0};
+    cd: f.cd.map(c => +c.toFixed(1)), c2: f.cd2.map(c => +c.toFixed(1)), sl: isAsleep(f) ? +(f.status.dur - f.status.t).toFixed(2) : 0, pz: isPar(f) ? [+(f.status.dur - f.status.t).toFixed(2), +f.status.seize.toFixed(2)] : 0,
+    fz: isFrozen(f) ? +(f.status.dur - f.status.t).toFixed(2) : 0, fr: +(f.frost||0).toFixed(2), ad: f.accDown && f.accDown.t > 0 ? [f.accDown.n, +f.accDown.t.toFixed(1), f.accDown.per] : 0};
   for(const k in o) if(o[k] === 0 && k !== 'x' && k !== 'y' && k !== 'hp') delete o[k];   // the guest reads a missing field as 0
   return o;
 }
@@ -6206,17 +6640,18 @@ function fitSnapshot(g){
   const budget = presBudget(), rest = jsonBytes(Object.assign({}, net.me, {g:0}));
   const size = () => rest + jsonBytes(g);
   if(size() <= budget) return g;
-  const steps = [() => g.ev.length > 6 && (g.ev = g.ev.slice(-6)), () => g.pr.length > 4 && (g.pr = g.pr.slice(0, 4)), () => g.tr.length > 6 && (g.tr = g.tr.slice(0, 6)),
+  const steps = [() => g.ev.length > 6 && (g.ev = g.ev.slice(-6)), () => g.ic.length > 14 && (g.ic = g.ic.slice(-14)), () => g.pr.length > 4 && (g.pr = g.pr.slice(0, 4)), () => g.tr.length > 6 && (g.tr = g.tr.slice(0, 6)),
     () => g.ev.length > 2 && (g.ev = g.ev.slice(-2)), () => g.pr.length > 2 && (g.pr = g.pr.slice(0, 2)), () => g.tr.length > 3 && (g.tr = g.tr.slice(0, 3)),
-    () => g.ev.length > 0 && (g.ev = []), () => g.pr.length > 0 && (g.pr = []), () => g.tr.length > 0 && (g.tr = [])];
+    () => g.ev.length > 0 && (g.ev = []), () => g.ic.length > 6 && (g.ic = g.ic.slice(-6)), () => g.pr.length > 0 && (g.pr = []), () => g.tr.length > 0 && (g.tr = []), () => g.ic.length > 0 && (g.ic = [])];
   for(const st of steps){ if(st() && size() <= budget) break; }
   return g;
 }
-const PROJ_KINDS = ['bolt','gust','water','snore','shadow','hypno','rock','slab','cloud','eball','ember','shade','cray','spunch','hex','dream','gale','aslash'];
+const PROJ_KINDS = ['bolt','gust','water','snore','shadow','hypno','rock','slab','cloud','eball','ember','shade','cray','spunch','hex','dream','gale','aslash','snow','mud','ishard','icl'];
 function netSendState(){
   const g = {s: state, ct: +countT.toFixed(2), P: packF(P), E: packF(E),
     pr: projs.slice(0,8).map(p => [Math.max(0, PROJ_KINDS.indexOf(p.k)), r1(p.x), r1(p.y), Math.round(p.vx), Math.round(p.vy), +p.t.toFixed(2), p.hm ? 1 : 0, p.r|0]),
     tr: traps.slice(0,12).map(q => [r1(q.x), r1(q.y), r1(q.ox), r1(q.oy), +q.t.toFixed(2), +(q.land + q.life - q.t).toFixed(1), q.fe ? 1 : 0]),
+    ic: ices.slice(-28).map(q => [Math.round(q.x), Math.round(q.y), q.r, Math.round((q.life - q.t)*10), q.o === P ? 0 : 1]),
     tm: team ? {h:[team.P.i, +team.P.swCd.toFixed(1), team.P.list.map(f => [Math.ceil(f.hp), f.ko?1:0])], g:[team.E.i, +team.E.swCd.toFixed(1), team.E.list.map(f => [Math.ceil(f.hp), f.ko?1:0])]} : 0,
     sw: swap ? [swap.side==='P' ? 'h' : 'g', +(swap.max - swap.t).toFixed(1)] : 0,
     ev: net.ev.map(({at, ...e}) => e)};
@@ -6228,6 +6663,7 @@ function takeSnapshot(g){
   net.hostState = g;
   projs = (g.pr||[]).map(([k,x,y,vx,vy,t,hm,pr]) => { const kk = PROJ_KINDS[k]||'bolt'; return {k: kk, x: mirX(x), y: mirPY(y), vx: -vx, vy: -vy, r: (kk==='eball' || kk==='cloud') && pr ? pr : SHOT[kk] ? MOVES[SHOT[kk].move].r || 5 : kk==='rock' ? 5 : kk==='slab' ? 10 : k ? 7 : 5, t, aiSeen: true, hm: hm ? 1 : 0,
     maxT: SHOT[kk] && MOVES[SHOT[kk].move].range ? MOVES[SHOT[kk].move].range/MOVES[SHOT[kk].move].spd : kk==='snore' ? MOVES.snore.range/MOVES.snore.spd : kk==='hypno' ? MOVES.hypnosis.range/MOVES.hypnosis.spd : 0}; });
+  ices = (g.ic||[]).map(([x,y,r,left,side]) => ({x: mirX(x), y: mirFY(y), r, t:.2, life: .2 + left/10, o: side ? P : E}));   // the host's own ice is the guest's foe's
   traps = (g.tr||[]).map(([x,y,ox,oy,t,left,fe], i) => { const land = fe ? .55 : .35; return {x: mirX(x), y: mirFY(y), ox: mirX(ox), oy: mirPY(oy), t, land, life: t - land + left, seed: i*1.7, fe: !!fe}; });
   for(const e of (g.ev||[])){ if(e.id > net.lastEv){ net.lastEv = e.id; guestEvent(e); } }
 }
@@ -6251,13 +6687,18 @@ function guestEvent(e){
     case 'pf': punchFx(X, Y, e.a||0); break;
     case 'sn': snareFx(X, mirFY(e.y||0)); break;
     case 'nm': nightmareFx(X, mirFY(e.y||0) - 30*(e.z||1) - 4); break;
-    case 'eq': quakeFx(X, mirFY(e.y||0), MOVES.earthquake.radius, e.s|0); break;
+    case 'eq': quakeFx(X, mirFY(e.y||0), e.r || MOVES.earthquake.radius, e.s|0); break;
+    case 'fz': freezeFx(X, mirFY(e.y||0), e.z||1); break;
+    case 'ib': iceShatterFx(X, mirFY(e.y||0), e.z||1); break;
+    case 'ix': iceBurstFx(X, mirFY(e.y||0), e.r||22); break;
+    case 'ic': icicleCrashFx(X, Y+12); break;
+    case 'ms': missFx(X, mirFY(e.y||0)); break;
     case 'tb': { const ty = mirFY(e.y||0); for(let n=0;n<10;n++){ const an=rand(0,6.28); parts.push({k:'spark',x:X,y:ty-2,vx:Math.cos(an)*rand(40,80),vy:Math.sin(an)*rand(40,80)-30,t:0,life:.3,s:Math.random()<.5?2:1,col:Math.random()<.5?'#8d8577':'#b8afa0',drag:5}); } sfx.spike(); break; }
     case 'lk': fx.push({k:'tongue', ox:mirX(e.ox), oy:mirPY(e.oy), ex:X, ey:Y, t:0, d:.3, hit:!!e.h}); if(e.h) slobber(X, Y-1); break;
     case 'hy': fx.push({k:'ring',x:X,y:Y-12,t:0,d:.4,col:'#ff8fd0'}); sfx.yawn(); break;
     case 'pz': for(let n=0;n<10;n++){ const an=rand(0,6.28); parts.push({k:'spark', x:X, y:Y-14, vx:Math.cos(an)*rand(30,70), vy:Math.sin(an)*rand(30,70), t:0, life:rand(.18,.3), s:Math.random()<.5?2:1, col:Math.random()<.6?'#ffe04a':'#ffffff', drag:5}); } sfx.zap(); break;
     case 'hl': floats.push({x:X+rand(-4,4), y:Y-22, t:0, txt:'+'+(e.v|0), col:'#7be07b', size:7}); break;
-    case 'bt': fx.push({k:'jaws',x:X,y:Y,t:0,d:.3,c:e.c===1?'fire':e.c===2?'dark':undefined}); break;
+    case 'bt': fx.push({k:'jaws',x:X,y:Y,t:0,d:.3,c:e.c===1?'fire':e.c===2?'dark':e.c===3?'ice':undefined}); break;
     case 'cf': confFx(X, mirFY(e.y||0)); break;
     case 'sp': splash(X,Y); break;
   }
@@ -6265,7 +6706,8 @@ function guestEvent(e){
 function onGuestActive(f, a){
   const k = a.m.kind;
   playMoveSfx(a.key);
-  if(k==='gust'){ const ang = Math.atan2(a.dir.y,a.dir.x); for(let n=0;n<10;n++){ const an2=ang+rand(-.8,.8); parts.push({k:'wind',x:f.x,y:f.y-12,vx:Math.cos(an2)*rand(60,110),vy:Math.sin(an2)*rand(60,110),t:0,life:.25,s:1,drag:4}); } }
+  if(k==='gust' && a.m.proj==='snow'){ const ang = Math.atan2(a.dir.y,a.dir.x); for(let n=0;n<12;n++){ const an2=ang+rand(-a.m.spread-.2,a.m.spread+.2); parts.push({k:'spark',x:f.x,y:f.y-12,vx:Math.cos(an2)*rand(50,110),vy:Math.sin(an2)*rand(50,110),t:0,life:.3,s:Math.random()<.4?2:1,col:Math.random()<.6?'#ffffff':'#bfeaf7',drag:4}); } }
+  else if(k==='gust'){ const ang = Math.atan2(a.dir.y,a.dir.x); for(let n=0;n<10;n++){ const an2=ang+rand(-.8,.8); parts.push({k:'wind',x:f.x,y:f.y-12,vx:Math.cos(an2)*rand(60,110),vy:Math.sin(an2)*rand(60,110),t:0,life:.25,s:1,drag:4}); } }
   else if(k==='swing'){ fx.push({k:'arc',f,a0:Math.atan2(a.dir.y,a.dir.x)-2.2,sweep:4.4,t:0,d:a.m.dur+.08,reach:a.m.reach,cols:a.m.arc}); }
   else if(k==='splash'){ splash(f.x, f.y); }
   else if(k==='whip'){ fx.push({k:a.m.fx ? 'wave' : 'wag', v:a.m.fx, f, ang:Math.atan2(a.dir.y,a.dir.x), t:0, d:a.m.dur, reach:a.m.reach}); }
@@ -6278,7 +6720,9 @@ function applyF(f, s, mine, dt){
   const wasKo = f.ko; f.ko = !!s.ko; if(f.ko) f.koT = s.kt; if(f.ko && !wasKo) sfx.ko();
   if(!mine || !Array.isArray(s.cd)) {} else f.cd = f.cd.map((c,i) => s.cd[i] > c + .3 || s.cd[i] < c - .3 ? s.cd[i] : c);
   if(mine && Array.isArray(s.c2)) f.cd2 = s.c2.slice();
-  f.status = s.sl > 0 ? {k:'sleep', t:0, dur:s.sl} : Array.isArray(s.pz) ? {k:'par', t:0, dur:s.pz[0], seize:s.pz[1], mv:0} : s.cf > 0 ? {k:'conf', t:0, dur:s.cf} : null;
+  f.frost = s.fr || 0;
+  f.accDown = Array.isArray(s.ad) ? {n:s.ad[0], t:s.ad[1], per:s.ad[2]} : null;
+  f.status = s.fz > 0 ? {k:'frz', t:0, dur:s.fz} : s.sl > 0 ? {k:'sleep', t:0, dur:s.sl} : Array.isArray(s.pz) ? {k:'par', t:0, dur:s.pz[0], seize:s.pz[1], mv:0} : s.cf > 0 ? {k:'conf', t:0, dur:s.cf} : null;
   if(!s.a){ f.act = null; }
   else {
     const [key, ph, t, dx, dy] = s.a, m = MOVES[key];
@@ -6423,7 +6867,7 @@ function spSteps(){
     {battle:true, target:()=>$('#moves'), place:'top', text:'<b>Types:</b> every move has one. It\'s shown on its button.'},
     {battle:true, target:()=>$('#moves'), place:'top', text:()=>tutMatchups()},
     {battle:true, target:()=>worldRect(A.x, A.y+3, A.w, 16), place:'bottom', text:'Messages up here tell you what happened.'},
-    {battle:true, place:'top', text:'Some moves don\'t hurt: they <b>lower a stat</b>, give the foe a <b>status</b>, or <b>protect</b> the user. Arrows over a critter or a tag by its HP bar show stat and status changes. Some critters leave <b>traps</b> on the ground: step around them.'},
+    {battle:true, place:'top', text:'Some moves don\'t hurt: they <b>lower a stat</b>, give the foe a <b>status</b>, or <b>protect</b> the user. Arrows over a critter or a tag by its HP bar show stat and status changes. Some critters leave <b>traps</b> or other <b>hazards</b> on the ground: step around them.'},
     {battle:true, target:()=>pauseBtn, place:'bottom', text: TOUCH ? '<b>II</b> pauses the game.' : '<b>P</b> or <b>Esc</b> pauses the game.'},
     // the foe fights back and can faint from here on, so a player who just keeps fighting can finish the practice
     {battle:true, enter:()=>{ tut.data.foeActive = true; tut.data.allowKO = true; E.ai.atk = 1.2; }, nextLabel:'DONE', place:'top', text:`Now it <b>fights back!</b> Keep moving and step sideways to dodge shots. <b>Win this fight</b>, or ${tapW()} <b>DONE</b> to play for real. Replay anytime from <b>HOW TO PLAY</b>.`},

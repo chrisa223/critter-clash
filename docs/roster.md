@@ -14,11 +14,12 @@ Game: https://claude.ai/artifact/VaSFwBDpQsvGoipojGmAuh (source: critter-clash.h
 | Armaven | Average | Steel | Flying | Steel Wing | Air Cutter | Stealth Rock | 115 | 66 | Fire, Electric ×1.3 | Grass, Bug ×0.67; Normal, Flying, Psychic, Dragon, Steel, Fairy ×0.77 | Poison, Ground | 64 | Armored blue-steel raven, blade-feather wings, three-blade crest, gold hooked beak, amber eyes |
 | Kragoth | Tank | Rock | Dark | Earthquake | Rock Slide | Bite | 140 | 52 | Fighting ×1.5; Water, Grass, Ground, Bug, Steel, Fairy ×1.3 | Normal, Fire, Poison, Flying, Ghost, Dark ×0.77 | Psychic | 50 | Charcoal basalt kaiju, sand belly plates, amber crystal spikes, amber eyes, fanged cream jaw, stone-club tail |
 | Melochamp | Average | Fighting | — | Mach Punch | Close Combat | Rock Blast | 125 (class 115 +10) | 70 (class 66 +4) | Flying, Psychic, Fairy ×1.3 | Bug, Rock, Dark ×0.77 | — | 30 | Original four-armed brawler: clay-red skin, cream headband with trailing tails, black topknot, wrapped fists, black trunks with a gold champion's belt |
+| Tuskoloss | Tank | Ice | Ground | Ice Fang | Icicle Crash | Earthquake | 150 (class 140 +10) | 58 (class 52 +6) | Fire, Water, Grass, Fighting, Steel ×1.3 | Poison ×0.77 | Electric | 44 | Original woolly frost giant (Mamoswine-inspired): brown shaggy fur with a dark ragged fringe, a snow mantle over its shoulders and spine, a dark brow mask with small amber eyes, a short trunk and long curved ice tusks |
 
 ## Battle size (how big each critter is drawn in battle; looks only, hitboxes come from the class)
-| Voltix | Grimble | Armaven | Pyrrak | Melochamp | Tydrak | Patlax | Kragoth |
-|---|---|---|---|---|---|---|---|
-| ×0.8 | ×0.95 | ×1.05 | ×1.1 | ×1.15 | ×1.2 | ×1.2 | ×1.2 |
+| Voltix | Grimble | Armaven | Pyrrak | Melochamp | Tydrak | Patlax | Kragoth | Tuskoloss |
+|---|---|---|---|---|---|---|---|---|
+| ×0.8 | ×0.95 | ×1.05 | ×1.1 | ×1.15 | ×1.2 | ×1.2 | ×1.2 | ×1.2 |
 
 ## Passives (one always-on bonus per monster)
 | Monster | Passive | Effect |
@@ -31,6 +32,7 @@ Game: https://claude.ai/artifact/VaSFwBDpQsvGoipojGmAuh (source: critter-clash.h
 | Armaven | RAZOR FEATHERS | Every hit it lands (any move) sheds a steel feather onto the ground a short step from the foe (about 17–34 px); it flutters down and arms after 0.55 s. One feather per attack (Air Cutter's 3 blades drop one), up to 3 at a time (a 4th replaces the oldest), each lasts 6 s. A foe that steps on a feather (it breaks) or on its Stealth Rock is snared: walks ×0.7 for 1 s and is marked for 2 s. Any attack Armaven starts while the foe is marked steers toward it: blades and Air Slash curve (up to 3.5 radians/s for their first 0.8 s), dashes and claws bend mid-swoop (up to 7 radians/s). The computer avoids feathers like Stealth Rock (Easy ignores them, Medium notices up close, Hard steers around). Visuals: steel blade-feathers stuck in the ground, SNARED!, a steel ring at the foe's feet, a teal mark over its head, attack buttons glow while the foe is marked, steering attacks leave teal sparks. Play style: hit and swoop away; the feathers fence the foe in |
 | Melochamp | RELENTLESS | Every attack that lands adds a stack, up to 5, each worth +4% damage (max +20%). A move counts once per use (all of Close Combat's punches = 1 stack); each later hit from it keeps the timer alive. 3 s without landing a hit loses every stack. Visuals: 5 pips over its head (yellow → red as they fill, blinking when about to run out), fighting-spirit flames that grow and get hotter, a rising chime per stack, a burning red outline at 5 |
 | Patlax | HANGRY | Damage scales with missing HP: ×0.70 at full HP, ×0.95 at half, up to ×1.20 when nearly fainted (×0.70 + 0.50 × fraction of HP lost). Rest heals it but calms it down. Visuals: red anger marks over its head (1 below 70% HP, 2 below 40%, 3 below 20%, throbbing faster), steam puffs, and a grumble each time it gets angrier |
+| Tuskoloss | PERMAFROST | Its Ice moves leave ice on the floor: projectiles (Ice Shard, Powder Snow, Blizzard) leave a trail of patches behind them, Icicle Crash leaves a big patch where it lands, and Ice moves used up close (Ice Fang) also burst a ring of ice around the user (radius 30). Patches melt after 5 s (up to 26 at a time; the oldest goes first). A foe on the ice slides: its speed only slowly catches up with where it wants to go (it keeps its momentum, can't stop or turn quickly) and knockback sends it ×1.4 further. Time on the ice builds frost (drains slowly off the ice); 1.2 s in all freezes it solid for 1.5 s and the cold chips 8% of its max HP. On its own ice Tuskoloss moves ×1.15 faster. Tuskhog has it at 80% (frost after 1.5 s, ice lasts 4 s), Tusklet at 60% (2 s, 3 s). Its ice melts when it switches out. Visuals: pale blue ice sheets with bright rims and cracks; a frosting foe gets an icy tint and snowflakes; a frozen one sits in a block of ice (FRZ tag) |
 
 ## Moves
 | Move | Type | Category | Power/hit | Hits | Total | Wind-up | Cooldown | Active | Range | Speed | Knockback | User speed | Aim |
@@ -98,6 +100,13 @@ Game: https://claude.ai/artifact/VaSFwBDpQsvGoipojGmAuh (source: critter-clash.h
 | Air Slash | Flying | Projectile | 14 | 1 | 14 | 0.18 | 2.4 | — | ~190 | 215 | normal | locked | one big crescent blade of air (Armaven, LV 10) |
 | Drill Peck | Flying | Dash | 16 | 1 | 16 | 0.14 | 3.0 | — | dash 74 | 330 | normal | locked | spinning beak with a spiral of white sparks (Armaven, LV 14) |
 | Brave Bird | Flying | Dash | 29 | 1 | 29 | 0.30 | 5.5 | — | dash 100 | 340 | big (190) | locked | blue-aura dive; the user takes 1/3 of the damage dealt as recoil (never faints from it) (Armaven, LV 18, learn-only) |
+| Powder Snow | Ice | Projectile | 5 | 3 | 15 | 0.14 | 2.0 | — | ~80 (3-flake fan) | 150 | light | 40% inhaling | once at start; each flake 3.5% to freeze (about 10% per use) |
+| Mud-Slap | Ground | Projectile | 8 | 1 | 8 | 0.12 | 2.2 | — | ~170 | 185 | normal | locked | lowers the foe's accuracy: for 5 s each of its attacks has a 10% chance to miss (stacks to 3 = 30%). A miss shows MISS; the rest of that volley misses too |
+| Ice Shard | Ice | Projectile | 10 | 1 | 10 | 0.03 | 1.8 | — | ~180 | 270 | normal | locked | priority move: almost no wind-up, very fast |
+| Ice Fang | Ice | Melee | 14 | 1 | 14 | 0.12 | 2.0 | 0.20 | reach 30 | — | light | 50% | icy fangs; 10% freeze, 10% flinch (a move the foe is winding up is stopped) |
+| Bulldoze | Ground | Area | 13 | 1 | 13 | 0.35 | 4.0 | — | radius 44; 100% → 50% at the edge | — | heavy, outward | 40% (foot raised) | the foe's Speed falls (walks ×0.75) for 4 s |
+| Icicle Crash | Ice | Sky strike | 19 | 1 | 19 | 0.20 | 3.6 | — | marks the foe's spot (follows for 0.35 s), drops at 0.7 s; radius 14 | — | none | normal | like Thunder: keep moving to escape; 30% flinch |
+| Blizzard | Ice | Projectile | 4.2 | 7 | 29.4 | 0.45 | 6.5 | — | ~150 (wide 7-flake fan) | 165 | light | 40% inhaling | once at start; each flake 1.5% to freeze (about 10% per use) |
 Rest puts the user to sleep (can't be woken early). While asleep the Rest button becomes Snore with its own cooldown; the other moves are greyed out.
 
 ## Balance check (AI vs AI simulation, both sides on the same AI)
@@ -111,6 +120,7 @@ Both sides use the smart (Medium/Hard) AI with Hard-level dodging; each scenario
 - Tydrak's passive was reworked so it helps whatever moves it has (the old one only boosted Dragon Rush, Hydro Pump and Bite). Its kit swapped Bite for Aqua Tail. With the new passive it wins 58% with its own moves and 58% with its best loadouts.
 - Armaven's passive was reworked so it traps with any moves (the old one needed Stealth Rock and only helped Air Cutter; its own HARD set never triggered it). With RAZOR FEATHERS it wins 52% as a final form with its own moves (was 48%), 74% with its HARD set, and 56% as a Medium foe (was 52%).
 - Armor stages: Armaven now starts weak and powers up at LV 5, 10 and 20 like an evolution. As an Easy foe (LV 5) it went from 82% to 52%, as a Medium foe (LV 15) from 56% to 48%; at LV 20 it is unchanged.
+- Tuskoloss line added (Tusklet → Tuskhog → Tuskoloss). Untuned, Tuskoloss won 34%: the computer steps around ice, so PERMAFROST almost never froze anything. Ice now lasts longer, patches are bigger, frost builds faster and a freeze chips 8% HP, and it was nudged to HP +10 / speed +6. Now: Tuskoloss 50% as a final form with its own moves (field 42–63%), 56% with its HARD set, 46% with its best loadouts. Tusklet won 73% as an Easy foe and Tuskhog 29% as a Medium foe; after HP/speed nudges (Tusklet HP −40 / speed 0, Tuskhog HP +10 / speed +8) they win about 53% and 45%.
 - Re-run it after adding a critter or changing numbers.
 
 ## Levels (single player only; online ignores them)
@@ -121,11 +131,11 @@ Both sides use the smart (Medium/Hard) AI with Hard-level dodging; each scenario
 - Foes: Easy = level 5 (the simple AI and its gentle damage handicap), Medium = level 15 (smart AI), Hard = level 20 (smart AI, more dodging, leads its aim, and a stronger HARD move set: see below). Hard's old ×1.15 damage bonus was removed since the level covers it.
 - HARD move sets (single player only; Easy and Medium foes use their form's own 3 moves, online uses each form's own moves). Each final form picks 3 moves from everything it knows at LV 20, shown on the foe card and info line when HARD is selected:
   - Voltraze: Volt Tackle, Thunderbolt, Thunder · Pyrrak: Flamethrower, Wing Attack, Ember · Tydrak: Hydro Pump, Dragon Rush, Hurricane · Patlax: Body Slam, Heavy Slam, Hyper Beam
-  - Grimble: Hypnosis, Shadow Ball, Shadow Punch · Armaven: Drill Peck, Air Cutter, Steel Wing · Kragoth: Earthquake, Rock Slide, Crunch · Melochamp: Close Combat, Mach Punch, Revenge
+  - Grimble: Hypnosis, Shadow Ball, Shadow Punch · Armaven: Drill Peck, Air Cutter, Steel Wing · Kragoth: Earthquake, Rock Slide, Crunch · Melochamp: Close Combat, Mach Punch, Revenge · Tuskoloss: Ice Fang, Earthquake, Ice Shard
   - Each HARD set was checked in the simulation to beat that critter's own default set against the field (about 55–75% vs 45–60%).
 - Equal-skill simulation: 5 levels apart swings a fight by roughly 25–30 points; same level = about 50/50.
 - In MY MONSTERS every damaging move shows a damage number on its row (and DAMAGE in its info): about what one hit does for that critter at its current level, against a foe its type is neutral to (middle of the random spread, no crit, own-type bonus included). Moves that hit many times show it per hit (e.g. 3/HIT), multi-shot moves per shot × shots (e.g. 5×3). Battle buttons don't show it.
-- Learnable moves: every critter has a real learnset of 5 moves (the Melochamp line has 6). The evolving lines (Voltix, Pyrrak, Grimble, Kragoth, Melochamp, Patlax, Tydrak) are below. Armaven doesn't evolve: it starts with Steel Wing, Air Cutter, Stealth Rock and learns Night Slash at LV 3, Agility at LV 6, Air Slash at LV 10, Drill Peck at LV 14 and Brave Bird at LV 18 (Skarmory's moves, fitting a fast armored bird that cuts foes up from the air). (Unused fallback: a critter with no learnset would show 3 "???" placeholders at levels 3, 8 and 14.) In MY MONSTERS you equip any 3 of its known moves: the MOVE POOL lists every move in the line (equipped ones greyed out, locked ones with their level); hold a pool move until its border fills, then drag it onto an equipped move to swap it in (keyboard: EQUIP, then choose the slot). Tapping a move opens its info right under it. Single-player battles use that loadout, online uses the default moves.
+- Learnable moves: every critter has a real learnset of 5 moves (the Melochamp and Tuskoloss lines have 6). The evolving lines (Voltix, Pyrrak, Grimble, Kragoth, Melochamp, Tuskoloss, Patlax, Tydrak) are below. Armaven doesn't evolve: it starts with Steel Wing, Air Cutter, Stealth Rock and learns Night Slash at LV 3, Agility at LV 6, Air Slash at LV 10, Drill Peck at LV 14 and Brave Bird at LV 18 (Skarmory's moves, fitting a fast armored bird that cuts foes up from the air). (Unused fallback: a critter with no learnset would show 3 "???" placeholders at levels 3, 8 and 14.) In MY MONSTERS you equip any 3 of its known moves: the MOVE POOL lists every move in the line (equipped ones greyed out, locked ones with their level); hold a pool move until its border fills, then drag it onto an equipped move to swap it in (keyboard: EQUIP, then choose the slot). Tapping a move opens its info right under it. Single-player battles use that loadout, online uses the default moves.
 - Evolution: lines of 1–3 stages, each step at its own level ("???" = form not made yet):
   - Pacing for the 3-stage lines: learn 2 moves (LV 3 and 6), evolve at LV 8, learn 3 more (LV 11, 14, 17), then the final evolution at LV 20, the max level. The bulky Kragling line runs a level behind (moves at 4 and 7, evolve at 9, moves at 12, 15, 18, final evolution at 20). So foes on Easy (LV 5) are first forms, on Medium (LV 15) middle forms and on Hard (LV 20) final forms.
   - 2-stage lines (Patlax, Tydrak): the same 3 starting + 5 learned moves, every 3 levels: 3, 6, 9, 12, evolve at LV 15, then one learn-only move at 18. Their first form has the passive at 70%. Their foes are the baby on Easy and the final form on Medium and Hard.
@@ -153,7 +163,9 @@ Both sides use the smart (Medium/Hard) AI with Hard-level dodging; each scenario
     - Moves: Kragling starts with Bite, Rock Throw, Screech. It learns Sandstorm at LV 4, Iron Defense at LV 7 (Kragpod's starting set: Bite, Rock Throw, Iron Defense), then Rock Slide at LV 12, Earthquake at LV 15 and Crunch at LV 18 (learn-only). Kragoth's own set stays Earthquake, Rock Slide, Bite.
   - Melokid → Melobrawl (LV 8) → Melochamp (LV 20). Melokid: Machop-inspired, a stocky little two-armed fighter with a big round head topped by three bony ridges, a cream belly, a stubby tail and big bare fists; HP 115 / speed 76, size ×0.7. Melobrawl: Machoke-inspired, tall and muscled, two arms, a crest fin sweeping back over its head, dark muscle stripes on its chest, arms and thighs, black trunks with a silver belt; HP 115 / speed 70, size ×0.95. (Melochamp then gains the headband, topknot and second pair of arms.)
     - Moves: Melokid starts with Karate Chop, Bullet Punch, Leer. It learns Low Kick at LV 3, Revenge at LV 5, Seismic Toss at LV 7 (Melobrawl's starting set: Revenge, Seismic Toss, Karate Chop), then Mach Punch at LV 11, Close Combat at LV 14 and Rock Blast at LV 17. Melochamp's own set stays Mach Punch, Close Combat, Rock Blast.
-  - Every line's moves come from the matching Pokémon's games and fit its class: Pyrkin (Average) mixes melee and range, Grimwisp (Nimble) fights from range with tricks, Kragling (Tank) holds ground with shells, sand and big bites, Melokid (Average) is up-close punches and kicks.
+  - Tusklet → Tuskhog (LV 8) → Tuskoloss (LV 20). Tusklet: Swinub-inspired, a round tan piglet with a frosty three-spike crest, a pink snout with tiny ice nubs, rosy cheeks and a frost stripe down its back; HP 100 / speed 52, size ×0.68. Tuskhog: Piloswine-inspired, a shaggy mound of brown fur with frost-tipped spikes, a long fringe hiding its eyes (they glint when it is fierce), a pink snout and short straight ice tusks; HP 150 / speed 60, size ×0.92.
+    - Moves: Tusklet starts with Tackle, Powder Snow, Mud-Slap. It learns Ice Shard at LV 3, Bulldoze at LV 5, Ice Fang at LV 7 (Tuskhog's starting set: Ice Shard, Ice Fang, Bulldoze), then Icicle Crash at LV 11, Earthquake at LV 14 and Blizzard at LV 17. Tuskoloss's own set is Ice Fang, Icicle Crash, Earthquake. Every move is one the Swinub line really learns.
+  - Every line's moves come from the matching Pokémon's games and fit its class: Pyrkin (Average) mixes melee and range, Grimwisp (Nimble) fights from range with tricks, Kragling (Tank) holds ground with shells, sand and big bites, Melokid (Average) is up-close punches and kicks, Tusklet (Tank) paves the arena with ice and fights on it.
   - All new forms: stats are placeholders; each shares its final form's moves and passive.
   - everyone else: single stage for now
   When a critter reaches the level and the next form exists, it can evolve (from its MY MONSTERS page or the results screen; STOP cancels). The new form keeps the level, XP and equipped moves.
@@ -186,7 +198,7 @@ Both sides use the smart (Medium/Hard) AI with Hard-level dodging; each scenario
 | Barrage | A flurry of fists right in front for ~1 s; keeps re-aiming and lets the user keep walking | power/hit, hit interval, duration, reach, user speed | 2.4/hit every 0.08 s for 0.9 s (~26 total), reach ~30, cd ~4.2 | short wind-up; 80% speed while punching | follows the foe | every interval while the foe is in reach (tiny push each) | when the foe is close | a slow foe can't walk out of it; faster ones escape partway |
 | Support | No damage; changes the user (Rest: sleep to heal, button becomes Snore) | duration, heal, cooldown, alt move | sleep 3 s, heal 25%, cd ~16 | 0.3 yawn; asleep can't move | — | doesn't hit | HP under half | long cd; user is a sitting target |
 
-## Status effects (Sleep and Paralysis are in the game; the others are planned)
+## Status effects (Sleep, Paralysis, Confusion and Frozen are in the game; the others are planned)
 | Status | Effect | Duration | Immune | Looks like |
 |---|---|---|---|---|
 | Burn | −2% max HP every 0.5 s, −15% damage dealt | 3 s | Fire | flames, red tint |
@@ -195,6 +207,7 @@ Both sides use the smart (Medium/Hard) AI with Hard-level dodging; each scenario
 | Chill | 60% speed, cooldowns 30% slower | 2.5 s | Ice | frost tint, snowflakes |
 | Stun | can't move or attack | 0.6 s | — | spinning stars |
 | Sleep | can't act, wakes when hit, then can't be slept again for 4 s; Tanks 25% shorter. From Hypnosis. Rest's sleep: 3 s, can't be woken. Grimble's hits on a sleeping foe ×1.5 (Nightmare) | 3 s | — | Zzz, eyes closed (every critter has a sleep pose); SLP badge |
+| Frozen | frozen solid: can't move or use moves (cooldowns keep running). Thaws when the time runs out, as soon as it is hit (that hit lands normally), or when a Fire move hits it; then it can't be frozen again for 5 s. From Ice Fang, Powder Snow, Blizzard (about 10% per use) and from standing on Tuskoloss's ice (PERMAFROST) | 1.2 s (1.5 s from PERMAFROST) | Fire, Ice | icy tint inside a block of ice that cracks before it thaws; FRZ tag |
 | Confusion | movement randomly scrambled | 2.5 s | — | swirling stars, wobble |
 Rules: one status at a time (new replaces, same refreshes); chance rolled once per move use; Tanks take 25% shorter Stun/Sleep. Moves tab has Status effect / chance / duration columns.
 
@@ -225,5 +238,13 @@ Rules: one status at a time (new replaces, same refreshes); chance rolled once p
 | Close Combat | Melochamp | 2.4 | ~11 | 26.6 | 34.6 | 39.9 |
 | Rock Blast | Melochamp | 16.0 | 1 | 16.0 | 20.8 | 24.0 |
 | Bite | Kragoth | 12.1 | 1 | 12.1 | 15.7 | 18.1 |
+| Ice Fang | Tuskoloss | 16.9 | 1 | 16.9 | 22.0 | 25.4 |
+| Icicle Crash | Tuskoloss | 23.0 | 1 | 23.0 | 29.9 | 34.5 |
+| Earthquake | Tuskoloss | 31.5 (center) → 15.7 (edge) | 1 | 31.5 | 40.9 | 47.2 |
+| Ice Shard | Tuskhog | 12.1 | 1 | 12.1 | 15.7 | 18.2 |
+| Bulldoze | Tuskhog | 15.7 (center) → 7.9 (edge) | 1 | 15.7 | 20.4 | 23.6 |
+| Powder Snow | Tusklet | 6.1 | 3 | 18.2 | 23.6 | 27.2 |
+| Mud-Slap | Tusklet | 9.7 | 1 | 9.7 | 12.6 | 14.5 |
+| Blizzard | Tuskoloss | 5.1 | 7 | 35.6 | 46.3 | 53.4 |
 | Hypnosis | Grimble | no damage; sleep 3 s. Grimble's next hit on the sleeping foe ×1.5 (Nightmare) | — | — | — | — |
 Damage per hit = power × 1.1 if the move matches a user type × class damage (Nimble 0.95, Average 1, Tank 1.1). Real hits also roll 85–100%. Fixed-damage moves (Night Shade, Seismic Toss) ignore types, class and the same-type bonus.
