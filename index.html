@@ -349,6 +349,49 @@ button{border:0;border-radius:0}
 .mon-info .mi-t{font-family:var(--label);font-size:19px;letter-spacing:.04em;color:var(--volt);margin:0 0 4px}
 .mon-info .mi-s{font-family:var(--label);font-size:15px;color:var(--muted);margin:0 0 6px;letter-spacing:.04em}
 .mon-info p{margin:0}
+/* MY TRAINER: the player card, the outfit maker, and the winner scene on the results */
+#trainer > *,#trainerEdit > *{flex-shrink:0}
+.newb{display:inline-block;margin-left:8px;font-family:var(--label);font-size:14px;letter-spacing:.06em;line-height:1;padding:3px 5px 2px;background:var(--ember);color:var(--ink);box-shadow:0 0 0 2px var(--ink);vertical-align:2px;animation:newb .8s steps(2) infinite}
+@keyframes newb{50%{translate:0 -2px}}
+@media (prefers-reduced-motion:reduce){.newb{animation:none}}
+:root.reduced .newb{animation:none}
+.tcard{display:flex;gap:16px;align-items:center;width:100%;max-width:420px;padding:14px;background:var(--cream);color:var(--ink);box-shadow:inset 0 0 0 4px var(--cream),inset 0 0 0 6px #6f5aa5,var(--pb),var(--lip)}
+.tc-art{flex:none;width:118px;height:162px;padding:0;cursor:pointer;box-shadow:var(--pb2);touch-action:manipulation;
+  background:repeating-conic-gradient(#e6e0f6 0 25%,#d4cbee 0 50%) 0 0/16px 16px}
+.tc-art canvas,.te-prev canvas{display:block;width:108px;height:156px;margin:3px auto 0;image-rendering:pixelated}
+.tc-side{display:flex;flex-direction:column;gap:7px;min-width:0;flex:1;text-align:left}
+.tc-name{font-family:var(--display);font-size:13px;line-height:1.3;word-break:break-word}
+.tc-title{font-family:var(--label);font-size:15px;letter-spacing:.06em;color:#6a5f80}
+.tc-lv{font-family:var(--label);font-size:22px;letter-spacing:.04em;color:#6f5aa5}
+.tcard .mon-xp{display:block;height:8px;background:#d8cfb6;box-shadow:0 0 0 2px var(--ink)}
+.tcard .mon-xp i{display:block;height:100%;background:#6f5aa5}
+.tc-xpt,.tc-rec{font-family:var(--label);font-size:15px;color:#5a4f70;letter-spacing:.03em}
+.tc-outfit{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;width:100%;max-width:420px;padding:12px 14px;background:var(--panel);box-shadow:0 0 0 3px var(--ink),0 0 0 5px #4a4066;
+  font-family:var(--label);font-size:16px;letter-spacing:.04em;text-align:left}
+.tc-outfit dt{color:var(--muted)}
+.tc-outfit dd{margin:0;display:flex;align-items:center;gap:8px;color:var(--cream)}
+.tc-outfit dd i{display:inline-block;width:14px;height:14px;background:var(--c);box-shadow:0 0 0 2px var(--ink)}
+.tc-titles{width:100%;max-width:420px;padding:12px 14px;background:var(--panel);box-shadow:0 0 0 3px var(--ink),0 0 0 5px #4a4066}
+.tc-titles .hint{max-width:none}
+.te-prev{position:sticky;top:-12px;z-index:3;width:118px;height:162px;padding:0;cursor:pointer;box-shadow:var(--pb2);touch-action:manipulation;background:repeating-conic-gradient(#e6e0f6 0 25%,#d4cbee 0 50%) 0 0/16px 16px}
+#teName{width:100%;max-width:260px;font-family:var(--display);font-size:14px;letter-spacing:.1em;text-transform:uppercase;text-align:center;padding:12px 10px;margin:3px;
+  background:var(--cream);color:var(--ink);border:0;border-radius:0;box-shadow:var(--pb);-webkit-user-select:text;user-select:text;touch-action:manipulation}
+#teName:focus-visible{outline:3px solid #8fb4f0;outline-offset:6px}
+.te-opts{display:flex;flex-direction:column;gap:12px;width:100%;max-width:420px}
+.te-row{display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.te-row .label{text-align:left}
+.te-seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:8px}
+.te-seg button{min-height:44px;padding:8px 10px;font-family:var(--label);font-size:16px;letter-spacing:.05em;cursor:pointer;background:var(--cream);color:var(--ink);box-shadow:var(--pb2),0 3px 0 0 rgba(8,4,16,.55);touch-action:manipulation}
+.te-seg button[aria-pressed="true"]{background:var(--volt);translate:0 -2px;box-shadow:var(--pb2),0 0 0 4px var(--volt),0 5px 0 0 rgba(8,4,16,.55)}
+.te-sw{display:flex;flex-wrap:wrap;gap:10px}
+.te-sw button{width:36px;height:36px;padding:0;cursor:pointer;background:var(--c);box-shadow:inset 0 0 0 2px rgba(255,255,255,.18),var(--pb2),0 3px 0 0 rgba(8,4,16,.55);touch-action:manipulation}
+.te-sw button[aria-pressed="true"]{translate:0 -2px;box-shadow:var(--pb2),0 0 0 4px var(--cream),0 0 0 6px var(--ink)}
+.te-seg button:focus-visible,.te-sw button:focus-visible,.tc-art:focus-visible,.te-prev:focus-visible{outline:3px solid #8fb4f0;outline-offset:5px}
+.winscene{display:flex;flex-direction:column;align-items:center;gap:6px}
+.winscene canvas{display:block;width:240px;height:156px;image-rendering:pixelated;box-shadow:var(--pb2);background:repeating-conic-gradient(#3a3060 0 25%,#332a55 0 50%) 0 0/16px 16px}
+.winscene.foe canvas{background:repeating-conic-gradient(#21514a 0 25%,#1c4540 0 50%) 0 0/16px 16px}
+.wincap{margin:0;font-family:var(--label);font-size:18px;letter-spacing:.06em;color:var(--volt)}
+.winscene.foe .wincap{color:#7fd6c4}
 /* level-up results and level badges */
 .xpbox{display:flex;flex-direction:column;gap:8px;width:100%;max-width:360px}
 .xprow{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;padding:8px 10px;background:var(--panel);box-shadow:0 0 0 3px var(--ink),0 0 0 5px #4a4066}
@@ -462,6 +505,7 @@ html.reduced .drag-ghost{rotate:none}
       <button class="btn" id="spBtn">SINGLE PLAYER</button>
       <button class="btn alt" id="mpBtn">MULTIPLAYER</button>
       <button class="btn alt" id="colBtn" type="button">MY MONSTERS</button>
+      <button class="btn alt" id="trBtn" type="button">MY TRAINER<span class="newb" id="trNew" hidden>NEW</span></button>
       <div class="row">
         <button class="btn alt small" id="howBtn" type="button">HOW TO PLAY</button>
         <button class="btn alt small" id="setBtn" type="button">SETTINGS</button>
@@ -503,6 +547,41 @@ html.reduced .drag-ghost{rotate:none}
     <button class="btn" id="monEvoBtn" type="button" hidden>EVOLVE!</button>
     <div class="mon-info" id="monInfo" aria-live="polite" hidden></div>
     <button class="btn alt" id="monBackBtn" type="button">BACK</button>
+  </section>
+
+  <section id="trainer" class="screen" hidden>
+    <h2 class="panel-title">MY TRAINER</h2>
+    <div class="tcard">
+      <button class="tc-art" id="tcArt" type="button" aria-label="Wave"><canvas id="tcCv" width="36" height="52"></canvas></button>
+      <div class="tc-side">
+        <span class="tc-name" id="tcName"></span>
+        <span class="tc-title" id="tcTitle"></span>
+        <span class="tc-lv" id="tcLv"></span>
+        <span class="mon-xp"><i id="tcXpBar"></i></span>
+        <span class="tc-xpt" id="tcXpTxt"></span>
+        <span class="tc-rec" id="tcRec"></span>
+      </div>
+    </div>
+    <p class="label mon-h">OUTFIT</p>
+    <dl class="tc-outfit" id="tcOutfit"></dl>
+    <button class="btn" id="tcEditBtn" type="button">CHANGE OUTFIT</button>
+    <p class="label mon-h">TITLES</p>
+    <div class="tc-titles" id="tcTitles"></div>
+    <button class="btn alt" id="tcBackBtn" type="button">BACK</button>
+  </section>
+
+  <section id="trainerEdit" class="screen" hidden>
+    <p class="step" id="teStep">NEW TRAINER</p>
+    <h2 class="panel-title" id="teTitle">CREATE YOUR TRAINER</h2>
+    <button class="te-prev" id="tePrev" type="button" aria-label="Wave"><canvas id="teCv" width="36" height="52"></canvas></button>
+    <label class="label" for="teName">NAME</label>
+    <input id="teName" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="TRAINER">
+    <div class="te-opts" id="teOpts"></div>
+    <button class="btn alt small" id="teRand" type="button">SURPRISE ME</button>
+    <div class="row">
+      <button class="btn alt" id="teCancel" type="button">BACK</button>
+      <button class="btn" id="teDone" type="button">DONE</button>
+    </div>
   </section>
 
   <section id="online" class="screen" hidden>
@@ -606,6 +685,7 @@ html.reduced .drag-ghost{rotate:none}
   </section>
 
   <section id="result" class="screen" hidden>
+    <div class="winscene" id="winScene" hidden><canvas id="winCv" width="80" height="52"></canvas><p class="wincap" id="winCap"></p></div>
     <h2 class="big" id="resTitle">YOU WIN!</h2>
     <p class="tag" id="resSub"></p>
     <div class="xpbox" id="resXp" hidden></div>
@@ -652,7 +732,7 @@ try{
 const XP_RESET = '2';
 try{ if(localStorage.getItem('critterclash.xpReset') !== XP_RESET){
   for(const k of ['critterclash.xp', 'critterclash.forms', 'critterclash.loadout', 'critterclash.armor', 'critterclash.grant.voltletMax',
-                  'critterclash.progress', 'critterclash.progress2', 'critterclash.teamprog', 'critterclash.record', 'critterclash.tutorial', 'critterclash.unlocked']) localStorage.removeItem(k);
+                  'critterclash.progress', 'critterclash.progress2', 'critterclash.teamprog', 'critterclash.record', 'critterclash.tutorial', 'critterclash.unlocked', 'critterclash.trainerxp']) localStorage.removeItem(k);
   localStorage.setItem('critterclash.xpReset', XP_RESET); } }catch(e){}
 const PREFERS_REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let REDUCED = PREFERS_REDUCED;
@@ -3070,7 +3150,7 @@ function musicJingle(win){ musicDuck(1); musicPlay(win ? 'win' : 'lose', 'menu')
 // which music goes with each screen (battles pick their arena's track when they start)
 function musicForScreen(name){
   if(name==='title') musicPlay('title');
-  else if(['select','selectFoe','selectMap','selectMode','online','collection','monster','evolve'].includes(name) || (name==='settings' && !['count','fight','paused','ko'].includes(state))) musicPlay('menu');
+  else if(['select','selectFoe','selectMap','selectMode','online','collection','monster','evolve','trainer','trainerEdit'].includes(name) || (name==='settings' && !['count','fight','paused','ko'].includes(state))) musicPlay('menu');
   if(name==='pause') musicDuck(.35); else if(name===null || name==='result') musicDuck(1);
 }
 document.addEventListener('visibilitychange', () => { if(!SND.ac) return; if(document.hidden) SND.ac.suspend(); else audioRevive(); });
@@ -3866,10 +3946,11 @@ const BALL_FLY = .42, ENTER_T = .7;
 const REVENGE_T = 2;   // Revenge hits twice as hard for this long after the user takes a hit   // ball flight time; time until it pops open and the critter can act
 function placeIn(old, nf){ Object.assign(nf, {x:old.x, y:old.y, view:old.view, face:old.face, lastFB:old.lastFB, act:null, kx:0, ky:0, flash:0, dropT:0, enterT:ENTER_T, popT:0, moving:false, ko:false, shell:false, after:false, _sh:false, shellCd:0, stillT:0, shellAct:null, combo:0, comboT:0, comboAct:null, _cb:0, defDown:null, sandT:0, hurtAt:-99}); }
 // Mine comes from the right side of the screen; the foe's from the top-left corner.
-function throwBall(f, mine){
-  const ex = f.x, ey = f.y - 4;
-  const sx = mine ? A.x + A.w + 6 : A.x - 6, sy = mine ? Math.max(A.y + 10, ey - 70) : A.y - 8;
-  fx.push({k:'ball', sx, sy, ex, ey, mine, t:0, d:ENTER_T + .3});
+function throwBall(f, mine, recall){
+  const ex = f.x, ey = f.y - 4, side = mine ? 'P' : 'E', h = popHand(side), wait = recall ? RECALL_T : 0;
+  trainerPop(side, recall);
+  fx.push({k:'ball', sx:h.x, sy:h.y, ex, ey, mine, t:-wait, d:ENTER_T + .3});
+  f.enterT = ENTER_T + wait;
   sfx.ballToss();
 }
 function switchIn(side, idx, forced){
@@ -3877,7 +3958,7 @@ function switchIn(side, idx, forced){
   if(!nf || idx===T.i || nf.ko) return false;
   if(!forced){ fx.push({k:'recall', x:old.x, y:old.y, s:sprOf(old), face:flipOf(old), z:szOf(old), t:0, d:.3}); sayF('% comes back!', old); sfx.swapOut(); }
   old.status = null; old.act = null; old.kx = old.ky = 0; old.flash = 0;
-  placeIn(old, nf); nf.cd = [0,0,0]; nf.cd2 = [0,0,0]; nf.status = null; nf.inv = ENTER_T + .5; throwBall(nf, side==='P');
+  placeIn(old, nf); nf.cd = [0,0,0]; nf.cd2 = [0,0,0]; nf.status = null; nf.inv = ENTER_T + .5 + (forced ? 0 : RECALL_T); throwBall(nf, side==='P', !forced);
   for(const arr of [projs, traps, parts]) for(const q of arr) if(q.o === old) q.o = nf;
   ices = ices.filter(q => q.o !== old); old.frost = 0; nf.frost = 0;   // its ice melts when it leaves   // its shots keep belonging to its side
   T.i = idx; if(side==='P') P = nf; else E = nf;
@@ -4338,8 +4419,10 @@ function update(dt){
     statusTick(f, dt);
     ambient(f, dt);
   }
-  if(net.flip && ['count','fight','ko','swap'].includes(state)){
+  if(net.flip && ['intro','count','fight','ko','swap'].includes(state)){
     guestTick(dt);
+  } else if(state==='intro'){
+    introTick(dt);
   } else if(state==='count'){
     const before = Math.floor(countT); countT += dt; const after = Math.floor(countT);
     if(after !== before && after < 3) sfx.count();
@@ -4371,6 +4454,8 @@ function update(dt){
   updateProjs(dt); updateTraps(dt); updateIce(dt); updateParts(dt);
   for(const e of fx){ e.t += dt; if(e.re!==undefined) e.re -= dt; }
   fx = fx.filter(e => e.t < e.d);
+  for(const q of tpops) q.t += dt;
+  tpops = tpops.filter(q => q.t < q.d);
   for(const fl of floats) fl.t += dt;
   floats = floats.filter(fl => fl.t < .8);
   if(!$('#swapTray').hidden && trayForced){ const left = net.flip ? (net.swLeft||0) : swap ? swap.max - swap.t : 0; const tx = left > 0 ? String(Math.ceil(left)) : ''; if($('#swTimer').textContent !== tx) $('#swTimer').textContent = tx; }
@@ -5012,6 +5097,7 @@ function drawFx(e, layer){
       ctx.globalAlpha = 1; break; }
     case 'glint': { const r = Math.sin(p*Math.PI)*5; star4(e.x,e.y,r,'#ffffff'); break; }
     case 'ball': {
+      if(e.t < 0) break;   // the trainer is still calling the old critter back
       // an original two-tone capsule: violet top (yours) or teal top (the foe's), cream base, gold band and clasp
       const top = e.mine ? ['#6f5aa5','#a996e0'] : ['#2f8f7f','#7fd6c4'], fly = Math.min(1, e.t/BALL_FLY);
       let x = e.sx + (e.ex - e.sx)*fly, y = e.sy + (e.ey - e.sy)*fly - 34*4*fly*(1-fly), open = 0;
@@ -5195,13 +5281,15 @@ function render(){
   drawParts();
   for(const p of projs) drawProj(p);
   for(const f of [P,E]) if(f && !f.ko && f.act && f.act.m.kind==='beam' && f.act.phase==='active') drawBeam(f, f.act);
+  if(state==='intro') drawIntro();
   for(const e of fx) drawFx(e,'over');
   for(const fl of floats){ const k = fl.t/.8; ctx.globalAlpha = k>.7 ? (1-k)/.3 : 1; text(fl.txt, fl.x, fl.y-k*14, ((fl.size||7) + 1) * (settings.text==='large' ? 1.15 : 1), fl.col, 'center', K); ctx.globalAlpha = 1; }
   ctx.restore();
   if(flashA>0){ ctx.globalAlpha = flashA; px(A.x,A.y,A.w,A.h,flashCol); ctx.globalAlpha = 1; }
   ctx.setTransform(S,0,0,S,OX,OY);
   if(state!=='title' && state!=='select' && state!=='online' && P && E){
-    { const hr = hudRects(), k = hudK(); infoBox(hr.foe[0], hr.foe[1], E, k, false); infoBox(hr.me[0], hr.me[1], P, k, true); }
+    if(state!=='intro'){ const hr = hudRects(), k = hudK(); infoBox(hr.foe[0], hr.foe[1], E, k, false); infoBox(hr.me[0], hr.me[1], P, k, true); }
+    drawPops();
     if(msg.t>0 && msg.text){
       const sz = settings.text==='large' ? 7 : 6, lines = wrapText(msg.text, sz, A.w - 12);
       ctx.globalAlpha = Math.min(1, msg.t*4);
@@ -5218,7 +5306,7 @@ function render(){
 }
 
 /* ================= DOM / UI ================= */
-const screens = {settings:$('#settings'), title:$('#title'), online:$('#online'), selectFoe:$('#selectFoe'), selectMode:$('#selectMode'), select:$('#select'), selectMap:$('#selectMap'), result:$('#result'), pause:$('#pausemenu'), collection:$('#collection'), monster:$('#monster'), evolve:$('#evolve')};
+const screens = {settings:$('#settings'), title:$('#title'), online:$('#online'), selectFoe:$('#selectFoe'), selectMode:$('#selectMode'), select:$('#select'), selectMap:$('#selectMap'), result:$('#result'), pause:$('#pausemenu'), collection:$('#collection'), monster:$('#monster'), evolve:$('#evolve'), trainer:$('#trainer'), trainerEdit:$('#trainerEdit')};
 function show(name){
   for(const k in screens) screens[k].hidden = (k !== name);
   if(name) closeSwapTray();
@@ -5374,6 +5462,342 @@ function makeCard(key, role, form = key){
   c.addEventListener('click', () => role==='col' ? openMonster(form) : chooseCard(role, role==='foe' ? key : form));
   return c;
 }
+/* ---------- TRAINERS: the player's own trainer (MY TRAINER) and the foes'. Pixel art drawn from a few choices. ---------- */
+const TR_SKIN = ['#ffe3c8','#f3c69c','#d9a271','#b97a4b','#8c5734','#5a3520'];
+const TR_HAIR = ['#2b2433','#5c3a22','#a8682e','#f0cc5e','#d2482e','#e8e4ef','#3d6fe0','#f07cb4'];
+const TR_COL = ['#e04848','#f08a2c','#f4cf3a','#45b45a','#2fa7a0','#3d6fe0','#2b3a7a','#7a4fd0','#f07cb4','#efeadf','#7d7890','#2a2433'];
+const TR_OPT = {b:['MALE','FEMALE'], h:['SHORT','SPIKY','LONG','PONYTAIL','BUNS','BOB'], ht:['NONE','CAP','BEANIE','HEADBAND'], t:['TEE','JACKET','HOODIE'], bt:['PANTS','SHORTS','SKIRT']};
+const TR_W = 36, TR_H = 52;   // sprite size; the art sits 2 px in and 4 px down so raised arms and hats fit
+function trMix(a, b, k){ const p = h => [1,3,5].map(i => parseInt(h.slice(i, i+2), 16)), A = p(a), B = p(b); return '#' + A.map((v,i) => Math.round(v + (B[i]-v)*k).toString(16).padStart(2,'0')).join(''); }
+const trDk = (c, k=.28) => trMix(c, '#1a1020', k), trLt = (c, k=.3) => trMix(c, '#ffffff', k);
+function trainerArt(L, pose, ballTop){
+  const g = Array.from({length:TR_H}, () => new Array(TR_W).fill(null));
+  const OX = 2, OY = 4;
+  const set = (x, y, c) => { x += OX; y += OY; if(x >= 0 && y >= 0 && x < TR_W && y < TR_H) g[y][x] = c; };
+  const rect = (x, y, w, h, c) => { for(let j=0;j<h;j++) for(let i=0;i<w;i++) set(x+i, y+j, c); };
+  const fem = L.b === 1;
+  const skin = TR_SKIN[L.sk] || TR_SKIN[1], skD = trDk(skin, .18);
+  const hair = TR_HAIR[L.h2] || TR_HAIR[0], haD = trDk(hair, .3), haL = trLt(hair, .25);
+  const top = TR_COL[L.tc] ?? TR_COL[5], toD = trDk(top), toL = trLt(top, .22);
+  const bot = TR_COL[L.bc] ?? TR_COL[6], boD = trDk(bot);
+  const hat = TR_COL[L.hc] ?? TR_COL[0], hhD = trDk(hat), hhL = trLt(hat, .3);
+  const shoe = TR_COL[L.sc] ?? TR_COL[11], shD = trDk(shoe, .35);
+  const hs = TR_OPT.h[L.h] || 'SHORT', hatS = TR_OPT.ht[L.ht] || 'NONE', topS = TR_OPT.t[L.t] || 'TEE', botS = TR_OPT.bt[L.bt] || 'PANTS';
+  const sleeveLong = topS !== 'TEE';
+  const ball = (x, y) => { const t = ballTop || ['#6f5aa5','#a996e0'];
+    rect(x+1, y, 3, 1, t[0]); rect(x, y+1, 5, 1, t[0]); set(x+1, y+1, t[1]); rect(x, y+2, 5, 1, '#e0a040'); set(x+2, y+2, '#fff1b8'); rect(x, y+3, 5, 1, '#f4ecd8'); rect(x+1, y+4, 3, 1, '#cbbfa6'); };
+
+  // --- back layer: long hair, ponytail, buns behind the head
+  if(hs === 'LONG') { rect(8, 8, 16, 19, haD); rect(9, 8, 14, 18, hair); for(let y=20;y<27;y+=2){ set(8, y, haD); set(23, y, haD); } }
+  if(hs === 'PONYTAIL'){ rect(3, 9, 6, 4, hair); rect(2, 12, 6, 5, hair); rect(3, 17, 4, 4, hair); rect(4, 21, 2, 2, haD); rect(3, 12, 1, 8, haD); rect(7, 8, 2, 3, '#e04848'); }
+  if(hs === 'BUNS'){ for(const bx of [6, 19]){ rect(bx+1, 0, 5, 1, hair); rect(bx, 1, 7, 4, hair); rect(bx+1, 5, 5, 1, hair); set(bx+2, 1, haL); set(bx+1, 2, haL); rect(bx+1, 4, 5, 1, haD); } }
+
+  // --- legs and bottoms
+  const legTop = 31;
+  if(botS === 'PANTS'){ rect(10, legTop, 12, 3, bot); rect(11, legTop+3, 4, 9, bot); rect(17, legTop+3, 4, 9, bot); rect(14, legTop+3, 1, 9, boD); rect(17, legTop+3, 1, 9, boD); rect(10, legTop, 12, 1, boD); }
+  else if(botS === 'SHORTS'){ rect(10, legTop, 12, 5, bot); rect(10, legTop, 12, 1, boD); rect(15, legTop+2, 2, 3, boD); rect(11, legTop+5, 4, 7, skin); rect(17, legTop+5, 4, 7, skin); rect(14, legTop+5, 1, 7, skD); rect(17, legTop+5, 1, 7, skD); }
+  else { rect(10, legTop, 12, 2, bot); rect(9, legTop+2, 14, 2, bot); rect(8, legTop+4, 16, 2, bot); rect(10, legTop, 12, 1, boD); for(const x of [11, 14, 17, 20]) rect(x, legTop+3, 1, 3, boD);
+    rect(12, legTop+6, 3, 6, skin); rect(17, legTop+6, 3, 6, skin); rect(14, legTop+6, 1, 6, skD); rect(17, legTop+6, 1, 6, skD); }
+  // shoes
+  rect(10, 43, 5, 2, shoe); rect(17, 43, 5, 2, shoe); rect(10, 45, 5, 1, shD); rect(17, 45, 5, 1, shD); set(11, 43, trLt(shoe, .4)); set(18, 43, trLt(shoe, .4));
+
+  // --- torso and top
+  const tx0 = fem ? 11 : 10, tw = fem ? 10 : 12;
+  rect(tx0, 21, tw, 10, top); rect(tx0 + tw - 2, 22, 2, 9, toD); rect(tx0, 30, tw, 1, toD);
+  if(fem){ rect(tx0-1, 21, 1, 3, top); rect(tx0+tw, 21, 1, 3, toD); }   // a little shoulder line, narrower waist
+  if(topS === 'TEE'){ rect(14, 21, 4, 1, skD); set(15, 22, skD); set(16, 22, skD); rect(12, 25, 3, 2, toL); }
+  if(topS === 'JACKET'){ rect(14, 21, 4, 10, '#efeadf'); rect(15, 21, 2, 2, skD); rect(13, 21, 1, 10, toD); rect(18, 21, 1, 10, toD); set(12, 25, toL); set(19, 25, toL); }
+  if(topS === 'HOODIE'){ rect(11, 20, 10, 2, toD); rect(13, 20, 6, 1, top); rect(13, 27, 6, 3, toD); rect(14, 27, 4, 1, top); set(14, 22, '#efeadf'); set(17, 22, '#efeadf'); set(14, 23, '#efeadf'); set(17, 23, '#efeadf'); }
+
+  // --- arms (image left = off arm; image right = the throwing arm)
+  const ax0 = fem ? 8 : 7, ax1 = fem ? 21 : 22;
+  const armDown = (x) => { rect(x, 21, 3, sleeveLong ? 8 : 4, top); if(!sleeveLong) rect(x, 25, 3, 4, skin); rect(x, 29, 3, 2, skin); set(x+2, 22, toD); };
+  armDown(ax0);
+  const p = pose || 'stand';
+  if(p === 'stand') armDown(ax1);
+  else if(p === 'wind' || p === 'cheer'){
+    // upper arm up beside the head, hand (or fist) above it
+    rect(ax1+1, 9, 3, 13, sleeveLong ? top : skin); if(!sleeveLong) rect(ax1+1, 17, 3, 5, top); rect(ax1+1, 6, 3, 3, skin); set(ax1+3, 10, sleeveLong ? toD : skD);
+    if(p === 'wind') ball(ax1, 1); else { rect(ax1+1, 4, 4, 3, skin); set(ax1+1, 4, skD); }
+  } else if(p === 'throw'){
+    // follow-through: arm swung out and down, open hand
+    rect(ax1, 22, 5, 3, sleeveLong ? top : skin); if(!sleeveLong) rect(ax1, 22, 3, 3, top); rect(ax1+5, 23, 3, 3, sleeveLong ? top : skin); rect(ax1+8, 24, 3, 3, skin); set(ax1+10, 27, skin);
+  } else if(p === 'recall'){
+    // arm held straight out, ball in hand pointed at the critter
+    rect(ax1, 22, 7, 3, sleeveLong ? top : skin); if(!sleeveLong) rect(ax1, 22, 3, 3, top); rect(ax1+7, 22, 2, 3, skin); ball(ax1+8, 20);
+  }
+
+  // --- head
+  rect(11, 6, 10, 1, skin); rect(10, 7, 12, 1, skin); rect(9, 8, 14, 10, skin); rect(10, 18, 12, 1, skin); rect(11, 19, 10, 1, skin);
+  rect(22, 9, 1, 9, skD); rect(14, 20, 4, 1, skD);
+  rect(8, 12, 1, 3, skin); rect(23, 12, 1, 3, skD);   // ears
+  // eyes, cheeks, mouth
+  for(const ex of [12, 18]){ rect(ex, 12, 2, 3, '#2b2433'); set(ex, 12, '#ffffff'); }
+  if(fem){ set(11, 11, '#2b2433'); set(20, 11, '#2b2433'); }
+  set(11, 15, trMix(skin, '#ff7a9a', .4)); set(20, 15, trMix(skin, '#ff7a9a', .4));
+  if(p === 'cheer'){ rect(15, 16, 2, 2, '#7a3040'); set(15, 17, '#e86a7a'); } else rect(15, 16, 2, 1, '#7a3040');
+
+  // --- hair on top of the head
+  const capTop = () => { rect(12, 4, 8, 1, hair); rect(10, 5, 12, 1, hair); rect(9, 6, 14, 4, hair); set(12, 5, haL); rect(11, 6, 3, 1, haL); };
+  if(hs !== 'BOB') capTop();
+  if(hs === 'SHORT' || hs === 'PONYTAIL' || hs === 'BUNS'){ rect(9, 10, 4, 1, hair); rect(16, 10, 7, 1, hair); set(9, 11, hair); rect(21, 10, 2, 3, hair); rect(8, 9, 1, 4, haD); rect(23, 9, 1, 4, haD); }
+  if(hs === 'SPIKY'){ for(const [x, h] of [[9, 3], [12, 5], [16, 6], [20, 4], [23, 2]]){ for(let j=0;j<h;j++) rect(x - (j>h/2?0:0), 5 - j, j < h-1 ? 2 : 1, 1, j ? hair : hair); }
+    rect(9, 10, 3, 2, hair); set(13, 10, hair); rect(15, 10, 3, 1, hair); rect(19, 10, 4, 2, hair); rect(8, 8, 1, 5, haD); rect(23, 8, 1, 5, haD); set(16, 0, haL); }
+  if(hs === 'LONG'){ rect(9, 10, 3, 1, hair); rect(17, 10, 6, 1, hair); rect(8, 9, 2, 12, hair); rect(22, 9, 2, 12, hair); rect(8, 9, 1, 12, haD); rect(23, 9, 1, 12, haD); }
+  if(hs === 'BOB'){ rect(12, 4, 8, 1, hair); rect(10, 5, 12, 1, hair); rect(8, 6, 16, 5, hair); rect(7, 9, 3, 10, hair); rect(22, 9, 3, 10, hair); rect(7, 18, 3, 1, haD); rect(22, 18, 3, 1, haD); rect(11, 6, 3, 1, haL); set(12, 5, haL); rect(9, 10, 14, 1, haD); }
+
+  // --- hats
+  if(hatS === 'CAP'){ rect(10, 2, 12, 1, hat); rect(9, 3, 14, 6, hat); rect(19, 3, 3, 6, hhD); rect(7, 9, 18, 2, hhD); rect(7, 9, 18, 1, hat); rect(15, 4, 2, 2, '#efeadf'); set(12, 3, hhL); }
+  if(hatS === 'BEANIE'){ rect(14, 0, 4, 2, '#efeadf'); rect(11, 2, 10, 1, hat); rect(10, 3, 12, 1, hat); rect(9, 4, 14, 4, hat); rect(19, 3, 3, 5, hhD); rect(8, 8, 16, 3, hhD); for(let x=9;x<24;x+=2) rect(x, 8, 1, 3, hat); set(12, 4, hhL); }
+  if(hatS === 'HEADBAND'){ rect(8, 8, 16, 2, hat); rect(8, 9, 16, 1, hhD); rect(24, 9, 2, 2, hat); rect(25, 11, 2, 2, hhD); }
+
+  // outline: every empty pixel touching the art turns ink
+  const out = g.map(r => r.slice());
+  for(let y=0;y<TR_H;y++) for(let x=0;x<TR_W;x++) if(!g[y][x] && ((g[y-1]||[])[x] || (g[y+1]||[])[x] || g[y][x-1] || g[y][x+1])) out[y][x] = '#1a1020';
+  return out;
+}
+const TR_CACHE = new Map();
+function trainerCanvas(L, pose, ballTop){
+  const key = JSON.stringify([L.b, L.sk, L.h, L.h2, L.ht, L.hc, L.t, L.tc, L.bt, L.bc, L.sc, pose, ballTop ? ballTop[0] : 0]);
+  let c = TR_CACHE.get(key); if(c) return c;
+  c = document.createElement('canvas'); c.width = TR_W; c.height = TR_H;
+  const x2 = c.getContext('2d'), art = trainerArt(L, pose, ballTop);
+  for(let y=0;y<TR_H;y++) for(let x=0;x<TR_W;x++) if(art[y][x]){ x2.fillStyle = art[y][x]; x2.fillRect(x, y, 1, 1); }
+  if(TR_CACHE.size > 300) TR_CACHE.clear();
+  TR_CACHE.set(key, c); return c;
+}
+
+// Looks: b body, sk skin, h hair style, h2 hair color, ht hat, hc hat color, t top, tc top color, bt bottoms, bc bottoms color, sc shoes, n name
+const TR_DEFAULT = {b:0, sk:1, h:0, h2:1, ht:0, hc:2, t:1, tc:4, bt:0, bc:6, sc:11, n:'TRAINER'};
+const TR_BODY_DEF = [{h:0, bt:0}, {h:2, bt:2}];   // a new trainer's hair and bottoms follow the body until changed
+const TR_LIM = {b:2, sk:TR_SKIN.length, h:TR_OPT.h.length, h2:TR_HAIR.length, ht:TR_OPT.ht.length, hc:TR_COL.length, t:TR_OPT.t.length, tc:TR_COL.length, bt:TR_OPT.bt.length, bc:TR_COL.length, sc:TR_COL.length};
+const cleanName = v => String(v || '').toUpperCase().replace(/[^A-Z0-9 .\-]/g, '').replace(/\s+/g, ' ').trim().slice(0, 10);
+function cleanLook(o){ const L = {}; for(const k in TR_LIM){ const v = o && o[k]; L[k] = Number.isInteger(v) && v >= 0 && v < TR_LIM[k] ? v : TR_DEFAULT[k]; } L.n = cleanName(o && o.n) || 'TRAINER'; return L; }
+let trainer = null;   // null until the player makes one in MY TRAINER
+try{ const t = JSON.parse(localStorage.getItem('critterclash.trainer') || 'null'); if(t && typeof t === 'object'){ trainer = cleanLook(t); trainer.title = typeof t.title === 'string' ? t.title : null; } }catch(e){}
+function saveTrainer(){ try{ localStorage.setItem('critterclash.trainer', JSON.stringify(trainer)); }catch(e){} }
+const myLook = () => trainer || TR_DEFAULT;
+// Titles: shown on the player card under the name. None exist yet; each will be {name, how}.
+const TITLES = {};
+// Trainer XP: every battle gives the trainer XP too (its level only shows in MY TRAINER)
+const TRAINER_LV = {max:50, win:{easy:40, medium:60, hard:90}, online:70, lose:.4};
+const trNeed = L => 60 + 20*L;   // XP to go from level L to L+1 (trainers start at level 1)
+function trLevel(xp){ let L = 1; xp = Math.max(0, xp|0); while(L < TRAINER_LV.max && xp >= trNeed(L)){ xp -= trNeed(L); L++; } return {lv:L, into:xp, need: L >= TRAINER_LV.max ? 0 : trNeed(L)}; }
+let trainerXp = 0;
+try{ trainerXp = Math.max(0, parseInt(localStorage.getItem('critterclash.trainerxp'), 10) || 0); }catch(e){}
+function awardTrainerXp(base, win){
+  const gain = Math.round(base * (win ? 1 : TRAINER_LV.lose)), before = trLevel(trainerXp).lv;
+  trainerXp += gain; try{ localStorage.setItem('critterclash.trainerxp', String(trainerXp)); }catch(e){}
+  return {gain, up: trLevel(trainerXp).lv > before};
+}
+function showTrainerXp(r){
+  const box = $('#resXp'), row = document.createElement('div'); row.className = 'xprow';
+  row.innerHTML = `<span class="xpn">TRAINER ${esc(myLook().n)}</span><span class="xpg">+${r.gain} TRAINER XP</span>${r.up ? '<span class="xpup">TRAINER LEVEL UP!</span>' : ''}`;
+  box.appendChild(row); box.hidden = false;
+}
+const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// Foe trainers in single player: the same look for the same opponent and difficulty
+const NPC_NAMES = ['REMY','JUNO','TARO','MIRA','OZZIE','LENA','BRICK','IVY','DAX','NELL','SOL','PIP','KIT','RUBY','FINN','ZARA','HUGO','WREN'];
+function npcLook(seed){
+  let h = 2166136261 >>> 0; for(const ch of String(seed)){ h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
+  const r = n => { h ^= h << 13; h >>>= 0; h ^= h >>> 17; h ^= h << 5; h >>>= 0; return h % n; };
+  const L = {}; for(const k in TR_LIM) L[k] = r(TR_LIM[k]); L.n = NPC_NAMES[r(NPC_NAMES.length)]; return L;
+}
+const BALL_TOP = {P:['#6f5aa5','#a996e0'], E:['#2f8f7f','#7fd6c4']};
+let trs = {P:TR_DEFAULT, E:TR_DEFAULT};   // the two trainers in this battle
+function setFoeTrainer(){
+  if(net.on){ const o = (net.other || {}).tr; trs.E = o ? cleanLook(o) : npcLook('online' + (net.code || '')); }
+  else trs.E = npcLook(battleMode==='team' && foeTeam.length ? foeTeam.map(lineIdOf).join() + diff : lineIdOf(foePick) + diff);
+  trs.P = myLook();
+}
+
+/* ---- battle intro: both trainers in close-up throw their first critter in ---- */
+const INTRO = {wind:.55, throwAt:1.05, out:1.3, end:1.95};
+let introT = 0, introThrown = false, tpops = [];
+function startIntro(){
+  state = 'intro'; introT = 0; introThrown = false; tpops = []; countT = 0; goT = 0;
+  for(const f of [P, E]) if(f) f.enterT = 99;   // hidden until its ball opens
+  sfx.swapOut();
+}
+const ease = k => 1 - (1-k)*(1-k);
+function introBand(side, t){
+  const mine = side === 'P', bh = 84, y = mine ? A.y + Math.round(A.h*.56) : A.y + Math.round(A.h*.16);
+  const kin = ease(clamp(t/.3, 0, 1)), kout = clamp((t - INTRO.out)/.3, 0, 1), off = (1-kin)*W + kout*kout*W;
+  const dx = mine ? -off : off, sc = 1.6;
+  const tx = mine ? A.x + 10 : A.x + A.w - 10 - TR_W*sc, ty = y + bh - TR_H*sc + 2;
+  return {y, bh, dx, sc, tx: tx + dx, ty, flip: !mine};
+}
+const handOf = (b, pose) => {   // where the ball is in the trainer's hand (wind pose), in world units
+  const hx = 26, hy = 7, x = b.flip ? TR_W - 1 - hx : hx;
+  return {x: b.tx + x*b.sc, y: b.ty + hy*b.sc};
+};
+function introThrow(){
+  if(introThrown) return; introThrown = true;
+  for(const side of ['P','E']){ const f = side==='P' ? P : E; if(!f) continue;
+    const h = handOf(introBand(side, INTRO.throwAt));
+    fx.push({k:'ball', sx:h.x, sy:h.y, ex:f.x, ey:f.y - 4, mine: side==='P', t:0, d:ENTER_T + .3}); f.enterT = ENTER_T; }
+  sfx.ballToss();
+}
+function introTick(dt){
+  introT += dt;
+  if(introT >= INTRO.throwAt) introThrow();
+  if(introT >= INTRO.end){ state = 'count'; countT = 0; sfx.count(); }
+}
+function skipIntro(){ if(state === 'intro' && !net.on && introT < INTRO.throwAt - .1) introT = INTRO.throwAt - .1; }
+function drawTrainerAt(L, pose, side, x, y, sc, flip){
+  const c = trainerCanvas(L, pose, pose === 'wind' || pose === 'recall' ? BALL_TOP[side] : null);
+  ctx.save(); ctx.translate(Math.round(x), Math.round(y));
+  if(flip){ ctx.translate(TR_W*sc, 0); ctx.scale(-1, 1); }
+  ctx.drawImage(c, 0, 0, TR_W*sc, TR_H*sc); ctx.restore();
+}
+function drawIntro(){
+  const t = introT, kout = clamp((t - INTRO.out)/.3, 0, 1);
+  ctx.globalAlpha = .55*(1-kout); px(A.x, A.y, A.w, A.h, '#0a0614'); ctx.globalAlpha = 1;
+  for(const side of ['E','P']){
+    const b = introBand(side, t), mine = side==='P', L = trs[side], f = mine ? P : E;
+    const c1 = mine ? '#3f3270' : '#1f5d55', c2 = mine ? '#4c3d86' : '#267067';
+    const x0 = A.x - 4 + b.dx;
+    px(x0, b.y - 2, A.w + 8, b.bh + 4, K); px(x0, b.y, A.w + 8, b.bh, c1);
+    ctx.save(); ctx.beginPath(); ctx.rect(x0, b.y, A.w + 8, b.bh); ctx.clip();
+    for(let i=-6;i<16;i++){ ctx.fillStyle = c2; ctx.beginPath(); const sx = x0 + i*16 + (mine ? t*30 : -t*30) % 16; ctx.moveTo(sx, b.y + b.bh); ctx.lineTo(sx + 8, b.y + b.bh); ctx.lineTo(sx + 8 + b.bh*.5, b.y); ctx.lineTo(sx + b.bh*.5, b.y); ctx.fill(); }
+    ctx.restore();
+    const pose = t < INTRO.wind ? 'stand' : t < INTRO.throwAt ? 'wind' : 'throw';
+    drawTrainerAt(L, pose, side, b.tx, b.ty, b.sc, b.flip);
+    const tx = mine ? A.x + A.w - 8 + b.dx : A.x + 8 + b.dx, al = mine ? 'right' : 'left';
+    text(L.n, tx, b.y + 26, 8, mine ? '#e0d6ff' : '#bff3ea', al, K);
+    if(f) text(f.name, tx, b.y + 44, 6, '#f8f3e3', al, K);
+  }
+  const k = clamp((t - .25)/.2, 0, 1) * (1 - kout);
+  if(k > 0){ ctx.globalAlpha = k; text('VS', W/2, A.y + Math.round(A.h*.16) + 84 + (Math.round(A.h*.4) - 84)/2 + 6, 16, '#ffd23f', 'center', K); ctx.globalAlpha = 1; }
+}
+
+/* ---- switching: your trainer (or the foe's) pops up in a corner to call the critter back and throw the next one ---- */
+const RECALL_T = .3;
+function popBox(side){ const w = 40, h = 46; return side==='P' ? {x: A.x + A.w - w - 2, y: A.y + Math.round(A.h*.55), w, h, flip:true} : {x: A.x + 2, y: A.y + 24, w, h, flip:false}; }
+function popHand(side){ const b = popBox(side); return handOf({tx: b.x + (b.w - TR_W)/2, ty: b.y + 2, sc:1, flip:b.flip}); }
+function trainerPop(side, recall){ tpops = tpops.filter(q => q.side !== side); tpops.push({side, recall, t:0, d:1.25 + (recall ? RECALL_T : 0)}); }
+function drawPops(){
+  for(const q of tpops){
+    const b = popBox(q.side), kin = ease(clamp(q.t/.15, 0, 1)), kout = clamp((q.t - (q.d - .2))/.2, 0, 1), off = ((1-kin) + kout)*(b.w + 8);
+    const x = q.side==='P' ? b.x + off : b.x - off, y = b.y;
+    px(x - 2, y - 2, b.w + 4, b.h + 4, K); px(x, y, b.w, b.h, q.side==='P' ? '#3f3270' : '#1f5d55');
+    const tt = q.t - (q.recall ? RECALL_T : 0), pose = tt < 0 ? 'recall' : tt < .12 ? 'wind' : 'throw';
+    ctx.save(); ctx.beginPath(); ctx.rect(x, y, b.w, b.h); ctx.clip();
+    drawTrainerAt(trs[q.side], pose, q.side, x + (b.w - TR_W)/2, y + 2, 1, b.flip);
+    ctx.restore();
+  }
+}
+
+/* ---- the winner scene on the results: the winning trainer with the critter that won ---- */
+let winTimer = 0, winFrame = 0;
+function showWinner(side, f){
+  const box = $('#winScene'); clearInterval(winTimer); winTimer = 0;
+  if(!side || !f){ box.hidden = true; return; }
+  const L = trs[side] || myLook();
+  box.hidden = false; box.classList.toggle('foe', side === 'E');
+  $('#winCap').textContent = `${L.n} & ${f.name}`;
+  const draw = () => {
+    const c = $('#winCv').getContext('2d'); c.imageSmoothingEnabled = false; c.clearRect(0, 0, 80, 52);
+    const up = winFrame % 2 === 0;
+    c.drawImage(trainerCanvas(L, up ? 'cheer' : 'stand'), 4, 0);
+    const fr = SPR[sprKey(f)] && SPR[sprKey(f)].front; if(fr){ const im = ((fr.frames && fr.frames[up ? 'cheer' : 'idle0']) || fr).img; c.drawImage(im, 42, 18 + (up ? -2 : 0)); }
+  };
+  winFrame = 0; draw();
+  winTimer = setInterval(() => { if(screens.result.hidden){ clearInterval(winTimer); winTimer = 0; return; } winFrame++; draw(); }, 450);
+}
+
+/* ---------- MY TRAINER ---------- */
+let trFrame = 0, trCheer = 0, trTimer = 0, teLook = null, teNew = false, teTouched = {};
+function drawTrainerCv(id, L){ const c = $(id).getContext('2d'); c.imageSmoothingEnabled = false; c.clearRect(0, 0, TR_W, TR_H); c.drawImage(trainerCanvas(L, trCheer > 0 ? 'cheer' : 'stand'), 0, trCheer > 0 ? 0 : (trFrame % 2)); }
+function trAnim(){ clearInterval(trTimer); trTimer = setInterval(() => {
+  const card = !screens.trainer.hidden, ed = !screens.trainerEdit.hidden;
+  if(!card && !ed){ clearInterval(trTimer); trTimer = 0; return; }
+  trFrame++; if(trCheer > 0) trCheer--;
+  if(card) drawTrainerCv('#tcCv', myLook()); if(ed) drawTrainerCv('#teCv', teLook);
+}, 500); }
+function syncTrainerBtn(){ $('#trNew').hidden = !!trainer; $('#trBtn').setAttribute('aria-label', trainer ? 'My trainer' : 'My trainer, new: make your trainer'); }
+function openTrainer(){
+  if(!trainer){ openTrainerEdit(true); return; }
+  const L = trainer, lv = trLevel(trainerXp);
+  $('#tcName').textContent = L.n;
+  const tt = trainer.title && TITLES[trainer.title]; $('#tcTitle').textContent = tt ? tt.name : 'NO TITLE';
+  $('#tcLv').textContent = `LEVEL ${lv.lv}${lv.lv >= TRAINER_LV.max ? ' MAX' : ''}`;
+  $('#tcXpBar').style.width = (lv.need ? lv.into / lv.need * 100 : 100) + '%';
+  $('#tcXpTxt').textContent = lv.need ? `${lv.into} / ${lv.need} XP TO LEVEL ${lv.lv + 1}` : 'MAX LEVEL';
+  $('#tcRec').textContent = `WINS ${record.w} · LOSSES ${record.l}`;
+  const sw = c => `<i style="--c:${c}"></i>`;
+  const rows = [['BODY', TR_OPT.b[L.b]], ['SKIN', sw(TR_SKIN[L.sk])], ['HAIR', TR_OPT.h[L.h] + ' ' + sw(TR_HAIR[L.h2])],
+    ['HAT', L.ht ? TR_OPT.ht[L.ht] + ' ' + sw(TR_COL[L.hc]) : 'NONE'], ['TOP', TR_OPT.t[L.t] + ' ' + sw(TR_COL[L.tc])], ['BOTTOMS', TR_OPT.bt[L.bt] + ' ' + sw(TR_COL[L.bc])], ['SHOES', sw(TR_COL[L.sc])]];
+  $('#tcOutfit').innerHTML = rows.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('');
+  const owned = Object.keys(TITLES);
+  $('#tcTitles').innerHTML = owned.length ? '' : '<p class="hint">No titles yet. Titles you earn will show up here, and you can pick one to show under your name.</p>';
+  trCheer = 0; drawTrainerCv('#tcCv', L); show('trainer'); trAnim();
+}
+const TE_ROWS = [
+  {k:'b', label:'BODY', opts:TR_OPT.b},
+  {k:'sk', label:'SKIN TONE', cols:TR_SKIN},
+  {k:'h', label:'HAIR', opts:TR_OPT.h},
+  {k:'h2', label:'HAIR COLOR', cols:TR_HAIR},
+  {k:'ht', label:'HAT', opts:TR_OPT.ht},
+  {k:'hc', label:'HAT COLOR', cols:TR_COL, when:L => L.ht > 0},
+  {k:'t', label:'TOP', opts:TR_OPT.t},
+  {k:'tc', label:'TOP COLOR', cols:TR_COL},
+  {k:'bt', label:'BOTTOMS', opts:TR_OPT.bt},
+  {k:'bc', label:'BOTTOMS COLOR', cols:TR_COL},
+  {k:'sc', label:'SHOES', cols:TR_COL},
+];
+function buildTrainerEdit(){
+  const box = $('#teOpts'); box.innerHTML = '';
+  for(const r of TE_ROWS){
+    const row = document.createElement('div'); row.className = 'te-row'; row.dataset.k = r.k;
+    const id = 'te-' + r.k; row.innerHTML = `<p class="label" id="${id}">${r.label}</p>`;
+    const g = document.createElement('div'); g.className = r.opts ? 'te-seg' : 'te-sw'; g.setAttribute('role', 'group'); g.setAttribute('aria-labelledby', id);
+    (r.opts || r.cols).forEach((v, i) => {
+      const b = document.createElement('button'); b.type = 'button'; b.dataset.i = i;
+      if(r.opts) b.textContent = v; else { b.style.setProperty('--c', v); b.setAttribute('aria-label', `${r.label.toLowerCase()} ${i + 1}`); }
+      b.addEventListener('click', () => { teSet(r.k, i); sfx.blip(); });
+      g.appendChild(b);
+    });
+    row.appendChild(g); box.appendChild(row);
+  }
+}
+function teSet(k, v){
+  teLook[k] = v; teTouched[k] = true;
+  if(k === 'b' && teNew) for(const kk of ['h', 'bt']) if(!teTouched[kk]) teLook[kk] = TR_BODY_DEF[v][kk];
+  syncTrainerEdit();
+}
+function syncTrainerEdit(){
+  document.querySelectorAll('#teOpts .te-row').forEach(row => {
+    const r = TE_ROWS.find(x => x.k === row.dataset.k); row.hidden = !!(r.when && !r.when(teLook));
+    row.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.i === teLook[r.k])));
+  });
+  drawTrainerCv('#teCv', teLook);
+}
+function openTrainerEdit(isNew){
+  if(!$('#teOpts').children.length) buildTrainerEdit();
+  teNew = isNew; teTouched = {}; teLook = Object.assign({}, trainer || TR_DEFAULT);
+  $('#teStep').textContent = isNew ? 'NEW TRAINER' : 'MY TRAINER';
+  $('#teTitle').textContent = isNew ? 'CREATE YOUR TRAINER' : 'CHANGE OUTFIT';
+  $('#teDone').textContent = isNew ? 'DONE' : 'SAVE';
+  $('#teName').value = isNew ? '' : teLook.n;
+  trCheer = 0; syncTrainerEdit(); show('trainerEdit'); trAnim();
+}
+$('#trBtn').addEventListener('click', () => { ac(); sfx.blip(); openTrainer(); });
+$('#tcBackBtn').addEventListener('click', () => { sfx.blip(); demoScene(); state = 'title'; show('title'); });
+$('#tcEditBtn').addEventListener('click', () => { sfx.blip(); openTrainerEdit(false); });
+$('#teCancel').addEventListener('click', () => { sfx.blip(); if(trainer) openTrainer(); else { demoScene(); state = 'title'; show('title'); } });
+$('#teDone').addEventListener('click', () => {
+  teLook.n = cleanName($('#teName').value) || (trainer ? trainer.n : 'TRAINER');
+  const first = !trainer, keepTitle = trainer ? trainer.title : null; trainer = cleanLook(teLook); trainer.title = keepTitle || null; saveTrainer(); syncTrainerBtn();
+  sfx.go(); openTrainer(); trCheer = 3; drawTrainerCv('#tcCv', trainer);
+  srSay(first ? `Trainer ${trainer.n} is ready!` : 'Outfit saved.');
+});
+$('#teRand').addEventListener('click', () => { const r = npcLook(Math.random()); for(const k in TR_LIM) teLook[k] = r[k]; teTouched = {b:1, h:1, bt:1}; sfx.blip(); syncTrainerEdit(); });
+$('#teName').addEventListener('input', e => { const v = e.target.value.toUpperCase().replace(/[^A-Z0-9 .\-]/g, '').slice(0, 10); if(v !== e.target.value) e.target.value = v; });
+$('#teName').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); e.target.blur(); } });
+for(const id of ['#tcArt', '#tePrev']) $(id).addEventListener('click', () => { trCheer = 3; if(id === '#tcArt') drawTrainerCv('#tcCv', myLook()); else drawTrainerCv('#teCv', teLook); sfx.blip(); });
+syncTrainerBtn();
+
 /* ---------- MY MONSTERS ---------- */
 // Which critters are unlocked. Everyone is for now; a saved list ('critterclash.unlocked') can limit it later.
 /* MOVE LEARNING: each critter has extra moves it learns by leveling (placeholders until the real moves are made),
@@ -5997,8 +6421,9 @@ function startBattle(){
   if(teamFight) setupTeams(pickTeam.map(curForm), foeTeam.map(k => foeForm(k, flv))); else { team = null; P = makeFighter(curForm(pick), true); E = makeFighter(foeForm(foePick, flv), false); }
   swap = null; closeSwapTray();
   fx = []; parts = []; projs = []; floats = []; traps = []; ices = []; msg.t = 0; msgQ = [];
+  setFoeTrainer();
   buildMoveButtons(); show(null); setControls(true);
-  state = 'count'; countT = 0; goT = 0; sfx.count();
+  startIntro();
   say(`Arena: ${MAPS[curMap].name}`); say(teamFight ? `3V3 team battle! Foe leads with ${E.name}!` : `Foe ${E.name} wants to fight!`); say(`Difficulty: ${DIFF.label}`);
 }
 function showResult(){
@@ -6015,7 +6440,7 @@ function showResult(){
     $('#resSub').textContent = (win ? `The foe team is out on ${DIFF.label}! ` : 'Your whole team fainted. ') + 'Your team: ' + teamSummary(team.P.list) + '.' + extra;
     const nb2 = $('#nextBtn'); nb2.hidden = !nextD; if(nextD){ nb2.textContent = `TRY ${DIFFS[nextD].label}`; nb2.dataset.d = nextD; }
     $('#recRes').textContent = recText(); closeSwapTray();
-    showXp(awardXp(pickTeam.slice(), win));
+    showXp(awardXp(pickTeam.slice(), win)); showTrainerXp(awardTrainerXp(TRAINER_LV.win[diff], win)); showWinner(win ? 'P' : 'E', win ? P : E);
     state = 'result'; show('result'); setControls(false); musicJingle(win);
     return;
   }
@@ -6033,7 +6458,7 @@ function showResult(){
   const nb = $('#nextBtn'); nb.hidden = !nextD;
   if(nextD){ nb.textContent = `TRY ${DIFFS[nextD].label}`; nb.dataset.d = nextD; }
   $('#recRes').textContent = recText();
-  showXp(awardXp([P.key], win));
+  showXp(awardXp([P.key], win)); showTrainerXp(awardTrainerXp(TRAINER_LV.win[diff], win)); showWinner(win ? 'P' : 'E', win ? P : E);
   state = 'result'; show('result'); setControls(false);
   musicJingle(win);
 }
@@ -6162,6 +6587,7 @@ document.addEventListener('visibilitychange', () => { if(document.hidden && !net
 const joyEl = $('#joy'), knob = $('#knob'), touchEl = $('#touch');
 const joy = {id:null, ox:0, oy:0, R:38};
 function releaseJoy(){ joy.id = null; joyEl.hidden = true; input.jx = 0; input.jy = 0; knob.style.transform = ''; }
+touchEl.addEventListener('pointerdown', () => skipIntro(), {capture:true});
 touchEl.addEventListener('pointerdown', e => {
   if(!(state==='fight' || state==='count')) return;
   e.preventDefault();
@@ -6219,6 +6645,7 @@ window.addEventListener('keydown', e => {
   if(e.target && (e.target.tagName==='INPUT' || e.target.tagName==='TEXTAREA')) return;
   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code)) e.preventDefault();
   keys.add(e.code);
+  if(state==='intro'){ skipIntro(); }
   const tray = !$('#swapTray').hidden;
   if(tray && (e.code==='Digit1' || e.code==='Digit2')){ const bs = [...document.querySelectorAll('#swCards .swc')], b = bs[e.code==='Digit1' ? 0 : 1]; if(b && !b.disabled) b.click(); return; }
   if(tray && e.code==='Escape' && !trayForced){ closeSwapTray(); return; }
@@ -6461,8 +6888,9 @@ function paired(){
   $('#app').classList.add('net-on');
   setScreenMode();
   net.lastMode = null; net.swN = net.swN || 0; net.mySw = null;
-  if(net.role==='host'){ buildMapTiles(); syncMaps(); pres({st:'map', ready:false, team:pick, team3:pickTeam.slice(), mode:battleMode}); state = 'select'; show('selectMap'); }
-  else { pres({st:'team', ready:false, team:pick, team3:pickTeam.slice()}); state = 'select'; syncCards(); show('select'); }
+  const tr = Object.assign({}, myLook()); delete tr.title;
+  if(net.role==='host'){ buildMapTiles(); syncMaps(); pres({st:'map', ready:false, team:pick, team3:pickTeam.slice(), mode:battleMode, tr}); state = 'select'; show('selectMap'); }
+  else { pres({st:'team', ready:false, team:pick, team3:pickTeam.slice(), tr}); state = 'select'; syncCards(); show('select'); }
   sfx.go();
 }
 function onOther(){
@@ -6488,7 +6916,7 @@ function stepText(st, ofHost){
 }
 function updateNetbar(){
   const bar = $('#netbar');
-  const show_ = net.on && !['count','fight','ko','swap'].includes(state);
+  const show_ = net.on && !['intro','count','fight','ko','swap'].includes(state);
   bar.hidden = !show_;
   if(!show_) return;
   const o = net.other || {}, who = net.role==='host' ? 'Your friend' : 'The host';
@@ -6553,8 +6981,9 @@ function beginMatch(match){
   if(net.role==='host'){ if(tm) setupTeams(match.ht3, match.gt3); else { team = null; P = makeFighter(match.ht, true); E = makeFighter(match.gt, false); } net.seenMv = (net.guestIn && net.guestIn.mv) ? net.guestIn.mv.slice() : [0,0,0]; net.seenSw = (net.guestIn && Array.isArray(net.guestIn.sw)) ? net.guestIn.sw[0] : 0; }
   else { if(tm) setupTeams(match.gt3, match.ht3); else { team = null; P = makeFighter(match.gt, true); E = makeFighter(match.ht, false); } net.flip = true; pres({st:'fight', ready:false}); }
   syncReadyBtn();
-  buildMoveButtons(); show(null); setControls(true); updateNetbar();
-  state = 'count'; countT = 0; goT = 0; sfx.count();
+  setFoeTrainer();
+  buildMoveButtons(); show(null); setControls(true);
+  startIntro(); updateNetbar();
   if(net.role==='host'){ say(`Arena: ${MAPS[curMap].name}`); say('Online battle! Good luck!'); }
 }
 function endMatchView(){
@@ -6568,6 +6997,7 @@ function showOnlineResult(win){
     : win ? `Foe ${E.name} fainted. ${P.name} has ${Math.ceil(P.hp)} HP left.` : `${P.name} fainted. Foe ${E.name} had ${Math.ceil(E.hp)} HP left.`;
   $('#recRes').textContent = 'ONLINE MATCH · CODE ' + net.code; closeSwapTray();
   $('#nextBtn').hidden = true; $('#rematchBtn').textContent = 'PLAY AGAIN'; $('#changeBtn').hidden = true;
+  showXp([]); showTrainerXp(awardTrainerXp(TRAINER_LV.online, win)); showWinner(win ? 'P' : 'E', win ? P : E);
   state = 'result'; show('result'); setControls(false);
   if(net.role==='host') pres({st:'result', res:{w: win ? 'h' : 'g'}});
   else pres({st:'result'});
@@ -6665,7 +7095,7 @@ function fitSnapshot(g){
 }
 const PROJ_KINDS = ['bolt','gust','water','snore','shadow','hypno','rock','slab','cloud','eball','ember','shade','cray','spunch','hex','dream','gale','aslash','snow','mud','ishard','icl'];
 function netSendState(){
-  const g = {s: state, ct: +countT.toFixed(2), P: packF(P), E: packF(E),
+  const g = {s: state, ct: +(state==='intro' ? introT : countT).toFixed(2), P: packF(P), E: packF(E),
     pr: projs.slice(0,8).map(p => [Math.max(0, PROJ_KINDS.indexOf(p.k)), r1(p.x), r1(p.y), Math.round(p.vx), Math.round(p.vy), +p.t.toFixed(2), p.hm ? 1 : 0, p.r|0]),
     tr: traps.slice(0,12).map(q => [r1(q.x), r1(q.y), r1(q.ox), r1(q.oy), +q.t.toFixed(2), +(q.land + q.life - q.t).toFixed(1), q.fe ? 1 : 0]),
     ic: ices.slice(-28).map(q => [Math.round(q.x), Math.round(q.y), q.r, Math.round((q.life - q.t)*10), q.o === P ? 0 : 1]),
@@ -6799,9 +7229,10 @@ function guestTeamSync(g){
     T.swCd = d[1];
     if(d[0] !== T.i && T.list[d[0]]){
       const old = T.list[T.i], nf = T.list[d[0]];
-      if(!old.ko){ fx.push({k:'recall', x:old.x, y:old.y, s:sprOf(old), face:flipOf(old), z:szOf(old), t:0, d:.3}); sfx.swapOut(); }
+      const back = !old.ko;
+      if(back){ fx.push({k:'recall', x:old.x, y:old.y, s:sprOf(old), face:flipOf(old), z:szOf(old), t:0, d:.3}); sfx.swapOut(); }
       placeIn(old, nf); T.i = d[0]; if(side==='P') P = nf; else E = nf;
-      throwBall(nf, side==='P'); buildMoveButtons();
+      throwBall(nf, side==='P', back); buildMoveButtons();
     }
   }
   const mustChoose = g.s==='swap' && Array.isArray(g.sw) && g.sw[0]==='g';
@@ -6812,7 +7243,9 @@ function guestTeamSync(g){
 }
 function guestTick(dt){
   const g = net.hostState; if(!g) return;
+  if(state==='intro'){ introT = Math.max(introT + dt, g.s==='intro' ? g.ct : 0); if(introT >= INTRO.throwAt) introThrow(); }
   if(g.s !== state && ['count','fight','ko','swap'].includes(g.s)){
+    if(state==='intro'){ introThrow(); countT = 0; }
     if(g.s==='fight' && state==='count'){ goT = .8; sfx.go(); }
     if(g.s==='ko' || g.s==='swap') setControls(false);
     if(g.s==='fight' && state==='swap') setControls(true);
@@ -6831,7 +7264,7 @@ function guestTick(dt){
 }
 function netFrame(){
   if(!net.on || !net.inMatch || !P) return;
-  if(net.role==='host' && ['count','fight','ko','swap'].includes(state)) netSendState();
+  if(net.role==='host' && ['intro','count','fight','ko','swap'].includes(state)) netSendState();
   else if(net.role==='guest' && ['count','fight','swap'].includes(state)) presFast({in:{x:r1(P.x), y:r1(P.y), mv:net.myMv.slice(), sw:net.mySw || null, ru:P.rush?1:0}});
 }
 
@@ -6861,6 +7294,7 @@ function spSteps(){
     {screen:'selectMode', target:()=>$('#mode3Btn'), place:'top', text:'<b>3V3</b>: a team battle. Pick three and switch between them.'},
     {screen:'selectMode', free:true, wait:'mode-1v1', place:'top', enter:()=>{ $('#mode3Btn').disabled = true; }, text:`<b>Your turn:</b> ${tapW()} <b>1V1</b> to learn the basics.`},
     {screen:'select', target:()=>$('#cards'), place:'bottom', enter:()=>{ $('#mode3Btn').disabled = false; }, text:'<b>Choose your critter.</b> Cards show types, class, HP and speed. Every critter also has a <b>passive</b>, an always-on bonus. In single player, critters earn <b>XP</b> and <b>level up</b>: each level adds HP and damage, and at certain levels they learn <b>new moves</b> you can swap in, and some <b>evolve</b>, which keeps their moves and makes their passive stronger. Critters that never evolve power up at set levels instead. Harder foes come at higher levels. See it all in <b>MY MONSTERS</b>.'},
+    {screen:'select', place:'bottom', text:'Your <b>trainer</b> earns XP from every battle too. Make your trainer, change its outfit and see its level in <b>MY TRAINER</b> on the title screen.'},
     {screen:'select', target:()=>$('#cards'), place:'bottom', text:`<b>${R.agile.label}</b>: fast but fragile. <b>${R.balanced.label}</b>: in between. <b>${R.bulky.label}</b>: slow, tough, hits hard.`},
     {screen:'select', target:()=>$('#vsLine'), place:'top', text:'This line shows the picked critter\'s moves. <b>RANDOM</b> picks one for you.'},
     {screen:'select', free:true, wait:'meNext', place:'top', text:`<b>Your turn:</b> pick a critter, then ${tapW()} <b>NEXT</b>.`},
@@ -6871,7 +7305,7 @@ function spSteps(){
     {screen:'selectFoe', free:true, wait:'foeNext', place:'top', text:`<b>Your turn:</b> pick an opponent and a difficulty, then ${tapW()} <b>NEXT</b>.`},
     {screen:'selectMap', target:()=>$('#mapGrid'), place:'bottom', text:'<b>Choose the arena.</b> Arenas are just for looks. <b>RANDOM</b> changes every fight.'},
     {screen:'selectMap', free:true, wait:'fight', place:'top', text:`<b>Your turn:</b> pick an arena, then ${tapW()} <b>FIGHT!</b> for a <b>practice battle</b>. It won't count.`},
-    {battle:true, until:()=>state==='fight', noNext:true, place:'top', text:'Get ready...'},
+    {battle:true, until:()=>state==='fight', noNext:true, place:'top', text:'The trainers send out their critters. Get ready...'},
     {battle:true, target:()=>worldRect(A.x, A.y, A.w, A.h), place:'top', text:'<b>You</b> start at the bottom, your <b>opponent</b> at the top.'},
     {battle:true, target:()=>worldRect(...hudRects().me), place:'top', text:'<b>Your HP.</b> At 0, you lose.'},
     {battle:true, target:()=>worldRect(...hudRects().foe), place:'bottom', text:'<b>Their HP.</b> Get it to 0 to win.'},
@@ -7012,6 +7446,7 @@ function practiceResult(win){
   $('#resSub').textContent = win ? "Great job! You're ready for a real battle." : "Good try! Practice fights don't count. You're ready for a real battle.";
   $('#recRes').textContent = '';
   $('#nextBtn').hidden = true; $('#rematchBtn').hidden = true; $('#changeBtn').hidden = false; $('#changeBtn').textContent = 'PLAY FOR REAL';
+  showXp([]); showWinner(null);
   state = 'result'; show('result');
   musicJingle(win);
 }
