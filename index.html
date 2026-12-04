@@ -356,9 +356,9 @@ button{border:0;border-radius:0}
 @media (prefers-reduced-motion:reduce){.newb{animation:none}}
 :root.reduced .newb{animation:none}
 .tcard{display:flex;gap:16px;align-items:center;width:100%;max-width:420px;padding:14px;background:var(--cream);color:var(--ink);box-shadow:inset 0 0 0 4px var(--cream),inset 0 0 0 6px #6f5aa5,var(--pb),var(--lip)}
-.tc-art{flex:none;width:118px;height:162px;padding:0;cursor:pointer;box-shadow:var(--pb2);touch-action:manipulation;
+.tc-art{flex:none;width:136px;height:176px;padding:0;cursor:pointer;box-shadow:var(--pb2);touch-action:manipulation;
   background:repeating-conic-gradient(#e6e0f6 0 25%,#d4cbee 0 50%) 0 0/16px 16px}
-.tc-art canvas,.te-prev canvas{display:block;width:108px;height:156px;margin:3px auto 0;image-rendering:pixelated}
+.tc-art canvas,.te-prev canvas{display:block;width:128px;height:168px;margin:4px auto 0;image-rendering:pixelated}
 .tc-side{display:flex;flex-direction:column;gap:7px;min-width:0;flex:1;text-align:left}
 .tc-name{font-family:var(--display);font-size:13px;line-height:1.3;word-break:break-word}
 .tc-title{font-family:var(--label);font-size:15px;letter-spacing:.06em;color:#6a5f80}
@@ -373,7 +373,7 @@ button{border:0;border-radius:0}
 .tc-outfit dd i{display:inline-block;width:14px;height:14px;background:var(--c);box-shadow:0 0 0 2px var(--ink)}
 .tc-titles{width:100%;max-width:420px;padding:12px 14px;background:var(--panel);box-shadow:0 0 0 3px var(--ink),0 0 0 5px #4a4066}
 .tc-titles .hint{max-width:none}
-.te-prev{position:sticky;top:-12px;z-index:3;width:118px;height:162px;padding:0;cursor:pointer;box-shadow:var(--pb2);touch-action:manipulation;background:repeating-conic-gradient(#e6e0f6 0 25%,#d4cbee 0 50%) 0 0/16px 16px}
+.te-prev{position:sticky;top:-12px;z-index:3;width:136px;height:176px;padding:0;cursor:pointer;box-shadow:var(--pb2);touch-action:manipulation;background:repeating-conic-gradient(#e6e0f6 0 25%,#d4cbee 0 50%) 0 0/16px 16px}
 #teName{width:100%;max-width:260px;font-family:var(--display);font-size:14px;letter-spacing:.1em;text-transform:uppercase;text-align:center;padding:12px 10px;margin:3px;
   background:var(--cream);color:var(--ink);border:0;border-radius:0;box-shadow:var(--pb);-webkit-user-select:text;user-select:text;touch-action:manipulation}
 #teName:focus-visible{outline:3px solid #8fb4f0;outline-offset:6px}
@@ -552,7 +552,7 @@ html.reduced .drag-ghost{rotate:none}
   <section id="trainer" class="screen" hidden>
     <h2 class="panel-title">MY TRAINER</h2>
     <div class="tcard">
-      <button class="tc-art" id="tcArt" type="button" aria-label="Wave"><canvas id="tcCv" width="36" height="52"></canvas></button>
+      <button class="tc-art" id="tcArt" type="button" aria-label="Wave"><canvas id="tcCv" width="32" height="42"></canvas></button>
       <div class="tc-side">
         <span class="tc-name" id="tcName"></span>
         <span class="tc-title" id="tcTitle"></span>
@@ -573,7 +573,7 @@ html.reduced .drag-ghost{rotate:none}
   <section id="trainerEdit" class="screen" hidden>
     <p class="step" id="teStep">NEW TRAINER</p>
     <h2 class="panel-title" id="teTitle">CREATE YOUR TRAINER</h2>
-    <button class="te-prev" id="tePrev" type="button" aria-label="Wave"><canvas id="teCv" width="36" height="52"></canvas></button>
+    <button class="te-prev" id="tePrev" type="button" aria-label="Wave"><canvas id="teCv" width="32" height="42"></canvas></button>
     <label class="label" for="teName">NAME</label>
     <input id="teName" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="TRAINER">
     <div class="te-opts" id="teOpts"></div>
@@ -5462,98 +5462,115 @@ function makeCard(key, role, form = key){
   c.addEventListener('click', () => role==='col' ? openMonster(form) : chooseCard(role, role==='foe' ? key : form));
   return c;
 }
-/* ---------- TRAINERS: the player's own trainer (MY TRAINER) and the foes'. Pixel art drawn from a few choices. ---------- */
+/* ---------- TRAINERS: the player's own trainer (MY TRAINER) and the foes'. Chunky handheld-style pixel art built from a few
+   choices: big head, short body, 3-tone shading lit from the top-left, and dark outlines tinted by the part they wrap. ---------- */
 const TR_SKIN = ['#ffe3c8','#f3c69c','#d9a271','#b97a4b','#8c5734','#5a3520'];
-const TR_HAIR = ['#2b2433','#5c3a22','#a8682e','#f0cc5e','#d2482e','#e8e4ef','#3d6fe0','#f07cb4'];
-const TR_COL = ['#e04848','#f08a2c','#f4cf3a','#45b45a','#2fa7a0','#3d6fe0','#2b3a7a','#7a4fd0','#f07cb4','#efeadf','#7d7890','#2a2433'];
+const TR_HAIR = ['#3a3048','#6b4226','#b0742e','#f0cc5e','#d2482e','#e8e4ef','#3d6fe0','#f07cb4'];
+const TR_COL = ['#e04848','#f08a2c','#f4cf3a','#45b45a','#2fa7a0','#3d6fe0','#2b3a7a','#7a4fd0','#f07cb4','#efeadf','#7d7890','#38304a'];
 const TR_OPT = {b:['MALE','FEMALE'], h:['SHORT','SPIKY','LONG','PONYTAIL','BUNS','BOB'], ht:['NONE','CAP','BEANIE','HEADBAND'], t:['TEE','JACKET','HOODIE'], bt:['PANTS','SHORTS','SKIRT']};
-const TR_W = 36, TR_H = 52;   // sprite size; the art sits 2 px in and 4 px down so raised arms and hats fit
+const TR_W = 32, TR_H = 42;            // sprite size; the figure sits 3 px in and 5 px down so raised arms and hats fit
+const TR_HAND = {x:21, y:4};           // where the ball is in the raised hand (wind pose), in sprite pixels
 function trMix(a, b, k){ const p = h => [1,3,5].map(i => parseInt(h.slice(i, i+2), 16)), A = p(a), B = p(b); return '#' + A.map((v,i) => Math.round(v + (B[i]-v)*k).toString(16).padStart(2,'0')).join(''); }
-const trDk = (c, k=.28) => trMix(c, '#1a1020', k), trLt = (c, k=.3) => trMix(c, '#ffffff', k);
+const trSh = (c, k=.3) => trMix(c, '#2a1840', k), trHi = (c, k=.32) => trMix(c, '#fffbe8', k);
 function trainerArt(L, pose, ballTop){
   const g = Array.from({length:TR_H}, () => new Array(TR_W).fill(null));
-  const OX = 2, OY = 4;
+  const OX = 3, OY = 5;
   const set = (x, y, c) => { x += OX; y += OY; if(x >= 0 && y >= 0 && x < TR_W && y < TR_H) g[y][x] = c; };
   const rect = (x, y, w, h, c) => { for(let j=0;j<h;j++) for(let i=0;i<w;i++) set(x+i, y+j, c); };
-  const fem = L.b === 1;
-  const skin = TR_SKIN[L.sk] || TR_SKIN[1], skD = trDk(skin, .18);
-  const hair = TR_HAIR[L.h2] || TR_HAIR[0], haD = trDk(hair, .3), haL = trLt(hair, .25);
-  const top = TR_COL[L.tc] ?? TR_COL[5], toD = trDk(top), toL = trLt(top, .22);
-  const bot = TR_COL[L.bc] ?? TR_COL[6], boD = trDk(bot);
-  const hat = TR_COL[L.hc] ?? TR_COL[0], hhD = trDk(hat), hhL = trLt(hat, .3);
-  const shoe = TR_COL[L.sc] ?? TR_COL[11], shD = trDk(shoe, .35);
-  const hs = TR_OPT.h[L.h] || 'SHORT', hatS = TR_OPT.ht[L.ht] || 'NONE', topS = TR_OPT.t[L.t] || 'TEE', botS = TR_OPT.bt[L.bt] || 'PANTS';
-  const sleeveLong = topS !== 'TEE';
+  const rows = (c, list) => { for(const [y, x0, x1] of list) rect(x0, y, x1 - x0 + 1, 1, c); };
+  const tone = c => [trHi(c), c, trSh(c), trSh(c, .55)];
+  const fem = L.b === 1, p = pose || 'stand';
+  const [skH, sk, skS] = tone(TR_SKIN[L.sk] || TR_SKIN[1]);
+  const [haH, ha, haS, haD] = tone(TR_HAIR[L.h2] || TR_HAIR[0]);
+  const [toH, to, toS, toD] = tone(TR_COL[L.tc] ?? TR_COL[4]);
+  const [boH, bo, boS, boD] = tone(TR_COL[L.bc] ?? TR_COL[6]);
+  const [hhH, hh, hhS, hhD] = tone(TR_COL[L.hc] ?? TR_COL[2]);
+  const [shH, sh, shS, shD] = tone(TR_COL[L.sc] ?? TR_COL[11]);
+  const hs = TR_OPT.h[L.h] || 'SHORT', hat = TR_OPT.ht[L.ht] || 'NONE', top = TR_OPT.t[L.t] || 'TEE', bot = TR_OPT.bt[L.bt] || 'PANTS';
+  const longSl = top !== 'TEE', shirt = '#f4efe2', shirtS = '#c9c0d8';
   const ball = (x, y) => { const t = ballTop || ['#6f5aa5','#a996e0'];
-    rect(x+1, y, 3, 1, t[0]); rect(x, y+1, 5, 1, t[0]); set(x+1, y+1, t[1]); rect(x, y+2, 5, 1, '#e0a040'); set(x+2, y+2, '#fff1b8'); rect(x, y+3, 5, 1, '#f4ecd8'); rect(x+1, y+4, 3, 1, '#cbbfa6'); };
+    rect(x+1, y, 2, 1, t[0]); rect(x, y+1, 4, 1, t[0]); set(x+1, y+1, t[1]); rect(x, y+2, 4, 1, '#e0a040'); set(x+1, y+2, '#fff1b8'); rect(x, y+3, 4, 1, '#f4ecd8'); set(x+3, y+3, '#cbbfa6'); };
 
-  // --- back layer: long hair, ponytail, buns behind the head
-  if(hs === 'LONG') { rect(8, 8, 16, 19, haD); rect(9, 8, 14, 18, hair); for(let y=20;y<27;y+=2){ set(8, y, haD); set(23, y, haD); } }
-  if(hs === 'PONYTAIL'){ rect(3, 9, 6, 4, hair); rect(2, 12, 6, 5, hair); rect(3, 17, 4, 4, hair); rect(4, 21, 2, 2, haD); rect(3, 12, 1, 8, haD); rect(7, 8, 2, 3, '#e04848'); }
-  if(hs === 'BUNS'){ for(const bx of [6, 19]){ rect(bx+1, 0, 5, 1, hair); rect(bx, 1, 7, 4, hair); rect(bx+1, 5, 5, 1, hair); set(bx+2, 1, haL); set(bx+1, 2, haL); rect(bx+1, 4, 5, 1, haD); } }
+  // ---- back hair
+  if(hs === 'LONG'){ rect(4, 3, 16, 15, ha); rect(4, 17, 16, 2, haS); rect(18, 3, 2, 16, haS); rect(5, 18, 2, 1, haD); rect(10, 18, 4, 1, haD); rect(17, 18, 2, 1, haD); }
+  if(hs === 'PONYTAIL'){ rows(ha, [[3,1,4],[4,0,4],[5,0,3],[6,0,3],[7,0,3],[8,1,3],[9,1,3],[10,1,2],[11,1,2],[12,2,2]]); rect(0, 4, 1, 4, haS); rect(1, 9, 1, 4, haS); set(1, 3, haH); set(1, 4, haH); rect(3, 2, 2, 2, '#e04848'); }
+  if(hs === 'BUNS'){ for(const bx of [3, 16]){ rows(ha, [[-2,bx+1,bx+3],[-1,bx,bx+4],[0,bx,bx+4],[1,bx,bx+4],[2,bx+1,bx+3]]); set(bx+1, -1, haH); set(bx+1, 0, haH); rect(bx+3, 0, 2, 2, haS); rect(bx+1, 2, 3, 1, haS); } }
 
-  // --- legs and bottoms
-  const legTop = 31;
-  if(botS === 'PANTS'){ rect(10, legTop, 12, 3, bot); rect(11, legTop+3, 4, 9, bot); rect(17, legTop+3, 4, 9, bot); rect(14, legTop+3, 1, 9, boD); rect(17, legTop+3, 1, 9, boD); rect(10, legTop, 12, 1, boD); }
-  else if(botS === 'SHORTS'){ rect(10, legTop, 12, 5, bot); rect(10, legTop, 12, 1, boD); rect(15, legTop+2, 2, 3, boD); rect(11, legTop+5, 4, 7, skin); rect(17, legTop+5, 4, 7, skin); rect(14, legTop+5, 1, 7, skD); rect(17, legTop+5, 1, 7, skD); }
-  else { rect(10, legTop, 12, 2, bot); rect(9, legTop+2, 14, 2, bot); rect(8, legTop+4, 16, 2, bot); rect(10, legTop, 12, 1, boD); for(const x of [11, 14, 17, 20]) rect(x, legTop+3, 1, 3, boD);
-    rect(12, legTop+6, 3, 6, skin); rect(17, legTop+6, 3, 6, skin); rect(14, legTop+6, 1, 6, skD); rect(17, legTop+6, 1, 6, skD); }
-  // shoes
-  rect(10, 43, 5, 2, shoe); rect(17, 43, 5, 2, shoe); rect(10, 45, 5, 1, shD); rect(17, 45, 5, 1, shD); set(11, 43, trLt(shoe, .4)); set(18, 43, trLt(shoe, .4));
+  // ---- legs, bottoms, shoes
+  if(bot === 'PANTS'){ rect(8, 23, 8, 1, bo); rect(8, 24, 3, 5, bo); rect(13, 24, 3, 5, bo); set(8, 24, boH); set(8, 25, boH); rect(10, 24, 1, 5, boS); rect(15, 23, 1, 6, boS); set(13, 24, boS); rect(8, 23, 8, 1, boS); }
+  else if(bot === 'SHORTS'){ rect(8, 23, 8, 1, boS); rect(8, 24, 3, 2, bo); rect(13, 24, 3, 2, bo); set(8, 24, boH); rect(10, 24, 1, 2, boS); rect(15, 24, 1, 2, boS); rect(8, 26, 3, 3, sk); rect(13, 26, 3, 3, sk); rect(10, 26, 1, 3, skS); rect(15, 26, 1, 3, skS); }
+  else { rows(bo, [[23,8,15],[24,7,16],[25,6,17],[26,6,17]]); rect(8, 23, 8, 1, boS); set(7, 24, boH); set(6, 25, boH); for(const x of [9, 12, 15]) rect(x, 25, 1, 2, boS); rect(6, 26, 12, 1, boS); set(17, 25, boS);
+    rect(9, 27, 2, 2, sk); rect(13, 27, 2, 2, sk); set(10, 27, skS); set(14, 27, skS); set(10, 28, skS); set(14, 28, skS); }
+  for(const [x0, x1] of [[7, 10], [13, 16]]){ rect(x0, 29, x1 - x0 + 1, 2, sh); set(x0, 29, shH); set(x0+1, 29, shH); rect(x0, 31, x1 - x0 + 1, 1, shD); set(x1, 30, shS); }
 
-  // --- torso and top
-  const tx0 = fem ? 11 : 10, tw = fem ? 10 : 12;
-  rect(tx0, 21, tw, 10, top); rect(tx0 + tw - 2, 22, 2, 9, toD); rect(tx0, 30, tw, 1, toD);
-  if(fem){ rect(tx0-1, 21, 1, 3, top); rect(tx0+tw, 21, 1, 3, toD); }   // a little shoulder line, narrower waist
-  if(topS === 'TEE'){ rect(14, 21, 4, 1, skD); set(15, 22, skD); set(16, 22, skD); rect(12, 25, 3, 2, toL); }
-  if(topS === 'JACKET'){ rect(14, 21, 4, 10, '#efeadf'); rect(15, 21, 2, 2, skD); rect(13, 21, 1, 10, toD); rect(18, 21, 1, 10, toD); set(12, 25, toL); set(19, 25, toL); }
-  if(topS === 'HOODIE'){ rect(11, 20, 10, 2, toD); rect(13, 20, 6, 1, top); rect(13, 27, 6, 3, toD); rect(14, 27, 4, 1, top); set(14, 22, '#efeadf'); set(17, 22, '#efeadf'); set(14, 23, '#efeadf'); set(17, 23, '#efeadf'); }
+  // ---- torso and top
+  const tx0 = fem ? 8 : 7, tx1 = fem ? 15 : 16;
+  rect(tx0, 15, tx1 - tx0 + 1, 8, to); rect(8, 14, 8, 1, to);
+  rect(tx1 - 1, 15, 2, 8, toS); set(tx1, 14, toS); rect(tx0, 15, 1, 6, toH); rect(tx0, 22, tx1 - tx0 + 1, 1, toS);
+  if(fem){ set(tx0, 19, toS); set(tx1, 19, toD); }   // a little waist
+  if(top === 'TEE'){ rect(10, 14, 4, 1, sk); rect(11, 15, 2, 1, skS); set(9, 17, toH); }
+  if(top === 'JACKET'){ rect(11, 14, 2, 9, shirt); set(12, 15, shirtS); rect(12, 17, 1, 6, shirtS); rect(10, 14, 1, 9, toD); rect(13, 14, 1, 9, toD); set(9, 14, toH); set(14, 14, toH); set(9, 18, toS); set(14, 18, toS); }
+  if(top === 'HOODIE'){ rect(8, 14, 8, 1, toS); rect(10, 13, 4, 1, toS); set(10, 15, shirt); set(13, 15, shirt); set(10, 16, shirt); set(13, 16, shirtS); rect(9, 19, 6, 1, toS); rect(9, 20, 1, 2, toS); rect(14, 20, 1, 2, toS); }
 
-  // --- arms (image left = off arm; image right = the throwing arm)
-  const ax0 = fem ? 8 : 7, ax1 = fem ? 21 : 22;
-  const armDown = (x) => { rect(x, 21, 3, sleeveLong ? 8 : 4, top); if(!sleeveLong) rect(x, 25, 3, 4, skin); rect(x, 29, 3, 2, skin); set(x+2, 22, toD); };
-  armDown(ax0);
-  const p = pose || 'stand';
-  if(p === 'stand') armDown(ax1);
-  else if(p === 'wind' || p === 'cheer'){
-    // upper arm up beside the head, hand (or fist) above it
-    rect(ax1+1, 9, 3, 13, sleeveLong ? top : skin); if(!sleeveLong) rect(ax1+1, 17, 3, 5, top); rect(ax1+1, 6, 3, 3, skin); set(ax1+3, 10, sleeveLong ? toD : skD);
-    if(p === 'wind') ball(ax1, 1); else { rect(ax1+1, 4, 4, 3, skin); set(ax1+1, 4, skD); }
-  } else if(p === 'throw'){
-    // follow-through: arm swung out and down, open hand
-    rect(ax1, 22, 5, 3, sleeveLong ? top : skin); if(!sleeveLong) rect(ax1, 22, 3, 3, top); rect(ax1+5, 23, 3, 3, sleeveLong ? top : skin); rect(ax1+8, 24, 3, 3, skin); set(ax1+10, 27, skin);
-  } else if(p === 'recall'){
-    // arm held straight out, ball in hand pointed at the critter
-    rect(ax1, 22, 7, 3, sleeveLong ? top : skin); if(!sleeveLong) rect(ax1, 22, 3, 3, top); rect(ax1+7, 22, 2, 3, skin); ball(ax1+8, 20);
+  // ---- off arm (always down)
+  const armDown = (x, right) => {
+    const ss = right ? toS : to;
+    if(longSl){ rect(x, 15, 2, 6, ss); set(right ? x+1 : x, 15, right ? toD : toH); rect(x, 20, 2, 1, toS); }
+    else { rect(x, 15, 2, 2, ss); rect(x, 17, 2, 4, right ? skS : sk); }
+    rect(x, 21, 2, 2, right ? skS : sk); set(x, 22, skS);
+  };
+  armDown(fem ? 6 : 5, false);
+
+  // ---- head
+  rows(sk, [[2,7,16],[3,6,17],[4,5,18],[5,5,18],[6,5,18],[7,5,18],[8,5,18],[9,5,18],[10,5,18],[11,5,18],[12,6,17],[13,7,16]]);
+  rect(18, 5, 1, 7, skS); rect(17, 12, 1, 1, skS); rect(8, 13, 8, 1, skS); set(6, 4, skH); set(6, 5, skH);
+  set(4, 8, sk); set(4, 9, skS); set(19, 8, skS); set(19, 9, skS);   // ears
+  rect(10, 14, 4, 1, skS);   // neck
+  for(const ex of [8, 14]){ rect(ex, 8, 2, 3, '#241c30'); set(ex, 8, '#ffffff'); set(ex+1, 10, '#4a5a8a'); }
+  if(fem){ set(7, 8, '#241c30'); set(16, 8, '#241c30'); }
+  set(7, 11, trMix(sk, '#ff6a8a', .45)); set(16, 11, trMix(sk, '#ff6a8a', .45));
+  if(p === 'cheer'){ rect(11, 11, 2, 2, '#6a2238'); set(11, 12, '#e86a7a'); } else rect(11, 12, 2, 1, trMix(sk, '#6a2238', .6));
+
+  // ---- front hair
+  const top0 = () => { rows(ha, [[0,8,15],[1,6,17],[2,5,18],[3,5,18],[4,5,18],[5,5,18]]); rect(7, 1, 3, 1, haH); rect(6, 2, 2, 1, haH); set(9, 2, haH); rect(17, 2, 2, 4, haS); set(16, 1, haS); };
+  if(hs === 'BOB'){ rows(ha, [[0,8,15],[1,6,17],[2,4,19],[3,4,19],[4,4,19],[5,4,19],[6,4,19]]); rect(3, 6, 3, 7, ha); rect(18, 6, 3, 7, ha); rect(18, 2, 2, 11, haS); rect(3, 12, 3, 1, haS); rect(18, 12, 3, 1, haD); rect(6, 6, 12, 1, haS); rect(7, 1, 3, 1, haH); rect(5, 2, 3, 1, haH); set(3, 7, haH); }
+  else {
+    top0();
+    if(hs === 'SPIKY'){ for(const [x, h] of [[5, 2], [8, 3], [11, 4], [14, 3], [17, 2]]){ for(let j=1;j<=h;j++) rect(x + (j > 1 ? 0 : 0), -j + 1, j < h ? 2 : 1, 1, j === h ? haH : ha); }
+      rows(ha, [[6,5,7],[6,10,11],[6,14,18],[7,5,6],[7,17,18]]); set(18, 7, haS); set(17, 6, haS); set(12, 0, haH); }
+    else { rows(ha, [[6,5,8],[6,11,12],[6,15,18],[7,5,6],[7,17,18]]); set(8, 6, haS); set(12, 6, haS); set(18, 6, haS); set(18, 7, haS); set(5, 7, haS); }
+    if(hs === 'LONG'){ rect(4, 6, 2, 11, ha); rect(18, 6, 2, 11, haS); set(4, 7, haH); set(4, 8, haH); rect(4, 16, 2, 1, haS); }
   }
 
-  // --- head
-  rect(11, 6, 10, 1, skin); rect(10, 7, 12, 1, skin); rect(9, 8, 14, 10, skin); rect(10, 18, 12, 1, skin); rect(11, 19, 10, 1, skin);
-  rect(22, 9, 1, 9, skD); rect(14, 20, 4, 1, skD);
-  rect(8, 12, 1, 3, skin); rect(23, 12, 1, 3, skD);   // ears
-  // eyes, cheeks, mouth
-  for(const ex of [12, 18]){ rect(ex, 12, 2, 3, '#2b2433'); set(ex, 12, '#ffffff'); }
-  if(fem){ set(11, 11, '#2b2433'); set(20, 11, '#2b2433'); }
-  set(11, 15, trMix(skin, '#ff7a9a', .4)); set(20, 15, trMix(skin, '#ff7a9a', .4));
-  if(p === 'cheer'){ rect(15, 16, 2, 2, '#7a3040'); set(15, 17, '#e86a7a'); } else rect(15, 16, 2, 1, '#7a3040');
+  // ---- hats
+  if(hat === 'CAP'){ rows(hh, [[-1,8,15],[0,6,17],[1,5,18],[2,5,18],[3,5,18]]); rect(16, 0, 2, 4, hhS); rect(7, 0, 3, 1, hhH); rect(6, 1, 2, 1, hhH); rect(11, 0, 2, 2, '#f4efe2'); set(12, 1, '#c9c0d8');
+    rect(3, 4, 18, 2, hhS); rect(3, 4, 18, 1, hh); rect(4, 4, 4, 1, hhH); rect(3, 5, 18, 1, hhD); }
+  if(hat === 'BEANIE'){ rect(10, -3, 4, 2, '#f4efe2'); set(13, -2, '#c9c0d8'); rows(hh, [[-1,8,15],[0,6,17],[1,5,18],[2,5,18],[3,5,18]]); rect(16, 0, 2, 4, hhS); rect(7, 0, 3, 1, hhH); set(6, 1, hhH);
+    rect(4, 4, 16, 2, hhS); for(let x=5;x<20;x+=2) rect(x, 4, 1, 2, hh); rect(4, 5, 16, 1, hhD); }
+  if(hat === 'HEADBAND'){ rect(4, 4, 16, 2, hh); rect(4, 5, 16, 1, hhS); rect(5, 4, 4, 1, hhH); rect(20, 5, 2, 2, hh); rect(21, 7, 2, 2, hhS); }
 
-  // --- hair on top of the head
-  const capTop = () => { rect(12, 4, 8, 1, hair); rect(10, 5, 12, 1, hair); rect(9, 6, 14, 4, hair); set(12, 5, haL); rect(11, 6, 3, 1, haL); };
-  if(hs !== 'BOB') capTop();
-  if(hs === 'SHORT' || hs === 'PONYTAIL' || hs === 'BUNS'){ rect(9, 10, 4, 1, hair); rect(16, 10, 7, 1, hair); set(9, 11, hair); rect(21, 10, 2, 3, hair); rect(8, 9, 1, 4, haD); rect(23, 9, 1, 4, haD); }
-  if(hs === 'SPIKY'){ for(const [x, h] of [[9, 3], [12, 5], [16, 6], [20, 4], [23, 2]]){ for(let j=0;j<h;j++) rect(x - (j>h/2?0:0), 5 - j, j < h-1 ? 2 : 1, 1, j ? hair : hair); }
-    rect(9, 10, 3, 2, hair); set(13, 10, hair); rect(15, 10, 3, 1, hair); rect(19, 10, 4, 2, hair); rect(8, 8, 1, 5, haD); rect(23, 8, 1, 5, haD); set(16, 0, haL); }
-  if(hs === 'LONG'){ rect(9, 10, 3, 1, hair); rect(17, 10, 6, 1, hair); rect(8, 9, 2, 12, hair); rect(22, 9, 2, 12, hair); rect(8, 9, 1, 12, haD); rect(23, 9, 1, 12, haD); }
-  if(hs === 'BOB'){ rect(12, 4, 8, 1, hair); rect(10, 5, 12, 1, hair); rect(8, 6, 16, 5, hair); rect(7, 9, 3, 10, hair); rect(22, 9, 3, 10, hair); rect(7, 18, 3, 1, haD); rect(22, 18, 3, 1, haD); rect(11, 6, 3, 1, haL); set(12, 5, haL); rect(9, 10, 14, 1, haD); }
+  // ---- the throwing arm (image right) in each pose
+  const ax = fem ? 16 : 17;
+  if(p === 'stand') armDown(ax, true);
+  else if(p === 'wind' || p === 'cheer'){
+    rect(ax+1, 6, 2, 9, longSl ? to : sk); rect(ax+2, 6, 1, 9, longSl ? toS : skS); if(!longSl) rect(ax+1, 13, 2, 2, to);
+    rect(ax+1, 3, 2, 3, sk); set(ax+2, 4, skS);
+    if(p === 'wind') ball(ax+1, -1); else { rect(ax, 1, 4, 3, sk); set(ax+3, 2, skS); set(ax, 1, skH); }
+  } else if(p === 'throw'){
+    rect(ax, 15, 4, 2, longSl ? to : sk); rect(ax, 16, 4, 1, longSl ? toS : skS); if(!longSl) rect(ax, 15, 2, 2, to);
+    rect(ax+4, 16, 3, 2, longSl ? to : sk); rect(ax+4, 17, 3, 1, longSl ? toS : skS); rect(ax+7, 17, 2, 2, sk); set(ax+8, 19, sk); set(ax+8, 18, skS);
+  } else if(p === 'recall'){
+    rect(ax, 15, 6, 2, longSl ? to : sk); rect(ax, 16, 6, 1, longSl ? toS : skS); if(!longSl) rect(ax, 15, 2, 2, to);
+    rect(ax+6, 15, 2, 2, sk); ball(ax+7, 12);
+  }
 
-  // --- hats
-  if(hatS === 'CAP'){ rect(10, 2, 12, 1, hat); rect(9, 3, 14, 6, hat); rect(19, 3, 3, 6, hhD); rect(7, 9, 18, 2, hhD); rect(7, 9, 18, 1, hat); rect(15, 4, 2, 2, '#efeadf'); set(12, 3, hhL); }
-  if(hatS === 'BEANIE'){ rect(14, 0, 4, 2, '#efeadf'); rect(11, 2, 10, 1, hat); rect(10, 3, 12, 1, hat); rect(9, 4, 14, 4, hat); rect(19, 3, 3, 5, hhD); rect(8, 8, 16, 3, hhD); for(let x=9;x<24;x+=2) rect(x, 8, 1, 3, hat); set(12, 4, hhL); }
-  if(hatS === 'HEADBAND'){ rect(8, 8, 16, 2, hat); rect(8, 9, 16, 1, hhD); rect(24, 9, 2, 2, hat); rect(25, 11, 2, 2, hhD); }
-
-  // outline: every empty pixel touching the art turns ink
+  // ---- outline: each empty pixel touching the figure takes a near-black tinted by what it wraps
   const out = g.map(r => r.slice());
-  for(let y=0;y<TR_H;y++) for(let x=0;x<TR_W;x++) if(!g[y][x] && ((g[y-1]||[])[x] || (g[y+1]||[])[x] || g[y][x-1] || g[y][x+1])) out[y][x] = '#1a1020';
+  for(let y=0;y<TR_H;y++) for(let x=0;x<TR_W;x++){
+    if(g[y][x]) continue;
+    const n = (g[y-1]||[])[x] || (g[y+1]||[])[x] || g[y][x-1] || g[y][x+1];
+    if(n) out[y][x] = trMix(n, '#140c1c', .8);
+  }
   return out;
 }
 const TR_CACHE = new Map();
@@ -5623,12 +5640,12 @@ const ease = k => 1 - (1-k)*(1-k);
 function introBand(side, t){
   const mine = side === 'P', bh = 84, y = mine ? A.y + Math.round(A.h*.56) : A.y + Math.round(A.h*.16);
   const kin = ease(clamp(t/.3, 0, 1)), kout = clamp((t - INTRO.out)/.3, 0, 1), off = (1-kin)*W + kout*kout*W;
-  const dx = mine ? -off : off, sc = 1.6;
+  const dx = mine ? -off : off, sc = 2;
   const tx = mine ? A.x + 10 : A.x + A.w - 10 - TR_W*sc, ty = y + bh - TR_H*sc + 2;
   return {y, bh, dx, sc, tx: tx + dx, ty, flip: !mine};
 }
 const handOf = (b, pose) => {   // where the ball is in the trainer's hand (wind pose), in world units
-  const hx = 26, hy = 7, x = b.flip ? TR_W - 1 - hx : hx;
+  const hx = TR_HAND.x, hy = TR_HAND.y, x = b.flip ? TR_W - 1 - hx : hx;
   return {x: b.tx + x*b.sc, y: b.ty + hy*b.sc};
 };
 function introThrow(){
@@ -5699,7 +5716,7 @@ function showWinner(side, f){
   const draw = () => {
     const c = $('#winCv').getContext('2d'); c.imageSmoothingEnabled = false; c.clearRect(0, 0, 80, 52);
     const up = winFrame % 2 === 0;
-    c.drawImage(trainerCanvas(L, up ? 'cheer' : 'stand'), 4, 0);
+    c.drawImage(trainerCanvas(L, up ? 'cheer' : 'stand'), 6, 6);
     const fr = SPR[sprKey(f)] && SPR[sprKey(f)].front; if(fr){ const im = ((fr.frames && fr.frames[up ? 'cheer' : 'idle0']) || fr).img; c.drawImage(im, 42, 18 + (up ? -2 : 0)); }
   };
   winFrame = 0; draw();
