@@ -1,7 +1,8 @@
 <title>Critter Clash</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Jersey+10&display=swap">
+<script>/* the font stylesheet is added from script so a slow or blocked font server never holds the menu back */
+{const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Jersey+10&display=swap'; document.head.appendChild(l);}</script>
 <style>
 /* Layout: one full-screen portrait arena; DOM controls float over the canvas, menus sit on a dimmed backdrop.
    Pixel rule: no rounded corners or circles anywhere. Frames are drawn with stepped 3px shadows so every corner is notched like sprite art. */
@@ -6755,8 +6756,9 @@ function makePeerRoomApi(){
   })};
 }
 async function getRoom(){
-  if(roomApi !== undefined) return roomApi;
+  if(roomApi) return roomApi;
   const inClaude = !!(window.claude && window.claude.use);
+  if(!inClaude && !window.Peer && window.loadPeer){ try{ await window.loadPeer(); }catch(e){} }   // GitHub Pages: the PeerJS library loads in the background
   try{ roomApi = inClaude ? await window.claude.use('room') : makePeerRoomApi(); }catch(e){ roomApi = null; }
   return roomApi;
 }
@@ -6809,10 +6811,13 @@ function setOnView(v){
 async function openOnline(){
   state = 'online'; show('online'); setOnView('choice'); netMsg('');
   $('#hostBtn').disabled = $('#joinPickBtn').disabled = true;
+  if(!(window.claude && window.claude.use) && !window.Peer) netMsg('Loading online play...');
   const room = await getRoom();
+  if(state !== 'online') return;
   const standalone = !(window.claude && window.claude.use);
+  if(room) netMsg('');
   if(standalone) $('#netAccess').textContent = "Send your friend this page's link, then you both tap MULTIPLAYER. Some school or work Wi-Fi blocks direct connections; if it won't connect, try mobile data.";
-  if(!room){ netMsg(standalone ? "Online play couldn't load. Check your internet connection and reload the page." : "Online play can't connect here. Open this game while signed in to Claude, from a share that gives you access, then try again."); return; }
+  if(!room){ netMsg(standalone ? "Online play couldn't load. Check your internet connection, then go back and tap MULTIPLAYER again." : "Online play can't connect here. Open this game while signed in to Claude, from a share that gives you access, then try again."); return; }
   $('#hostBtn').disabled = $('#joinPickBtn').disabled = false;
 }
 async function leaveRoomOnly(){

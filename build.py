@@ -1,7 +1,7 @@
 """Build index.html (the GitHub Pages site) from src/critter-clash.html.
 
 src/critter-clash.html is the game's page content: the same file is published as the Claude artifact.
-This script wraps it in a full HTML document and adds the PeerJS library, which online play uses
+This script wraps it in a full HTML document and adds a background loader for the PeerJS library, which online play uses
 when the game runs outside Claude. Run:  python3 build.py
 """
 from pathlib import Path
@@ -23,7 +23,25 @@ body{margin:0;font:14px system-ui,sans-serif}
 img{max-width:100%}
 [hidden]{display:none!important}
 </style>
-<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+/* PeerJS (online play) loads in the background. A plain script tag here would hold the whole page,
+   menu included, until unpkg answers, so a slow or blocked network showed a blank screen.
+   The game calls window.loadPeer() again when MULTIPLAYER needs it. */
+window.loadPeer = (() => {
+  let p = null;
+  return () => p || (p = new Promise(res => {
+    if(window.Peer) return res(true);
+    const s = document.createElement('script');
+    s.src = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js'; s.async = true;
+    const fail = () => { clearTimeout(t); p = null; s.remove(); res(false); };
+    const t = setTimeout(fail, 15000);
+    s.onload = () => { clearTimeout(t); res(!!window.Peer); };
+    s.onerror = fail;
+    document.head.appendChild(s);
+  }));
+})();
+window.loadPeer();
+</script>
 </head>
 <body>
 """
