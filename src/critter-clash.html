@@ -354,6 +354,24 @@ button{border:0;border-radius:0}
 .tc-xpt,.tc-rec{font-family:var(--label);font-size:15px;color:#5a4f70;letter-spacing:.03em}
 .tc-titles{width:100%;max-width:420px;padding:12px 14px;background:var(--panel);box-shadow:0 0 0 3px var(--ink),0 0 0 5px #4a4066}
 .tc-titles .hint{max-width:none}
+.tcard{flex-wrap:wrap}
+.tcard.has-bg{background-size:cover;background-position:center;image-rendering:pixelated}
+.tcard.has-bg .tc-side,.tcard.has-bg .tc-stat{background:rgba(248,243,227,.93);box-shadow:var(--pb2)}
+.tcard.has-bg .tc-side{padding:8px 10px}
+.tc-stats{flex:1 0 100%;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tc-stat{display:flex;flex-direction:column;gap:4px;align-items:center;justify-content:flex-start;padding:8px 6px;min-width:0;text-align:center}
+.tc-sl{font-family:var(--display);font-size:8px;letter-spacing:.1em;color:#6a5f80}
+.tc-sv{font-family:var(--label);font-size:17px;letter-spacing:.04em;line-height:1.1;word-break:break-word}
+.tc-sn{font-family:var(--label);font-size:14px;color:#5a4f70;letter-spacing:.03em}
+#tcMonCv{width:48px;height:48px;image-rendering:pixelated}
+#tcMapCv{width:72px;height:45px;image-rendering:pixelated;box-shadow:0 0 0 2px var(--ink)}
+.bg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:12px;width:100%}
+.bgtile{position:relative;display:flex;flex-direction:column;gap:6px;align-items:stretch;padding:5px 5px 7px;margin:2px;cursor:pointer;background:var(--cream);color:var(--ink);box-shadow:var(--pb2);touch-action:manipulation;font-family:var(--label);font-size:14px;letter-spacing:.04em;line-height:1.1}
+.bgtile canvas{display:block;width:100%;height:auto;aspect-ratio:8/5;image-rendering:pixelated;background:#2a2240}
+.bgtile.locked{background:#4a4066;color:#b9b0cf}
+.bgtile.on{box-shadow:0 0 0 3px var(--volt),0 0 0 5px var(--ink)}
+.bgtile .bg-on{position:absolute;top:9px;right:9px;font-family:var(--display);font-size:8px;padding:4px 5px 3px;background:var(--volt);color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
+.bgtile:focus-visible{outline:3px solid #8fb4f0;outline-offset:4px}
 .te-prev{position:sticky;top:-12px;z-index:3;width:136px;height:176px;padding:0;cursor:pointer;box-shadow:var(--pb2);touch-action:manipulation;background:repeating-conic-gradient(#e6e0f6 0 25%,#d4cbee 0 50%) 0 0/16px 16px}
 #teName{width:100%;max-width:260px;font-family:var(--display);font-size:16px;font-size-adjust:none;letter-spacing:.1em;text-transform:uppercase;text-align:center;padding:12px 10px;margin:3px;
   background:var(--cream);color:var(--ink);border:0;border-radius:0;box-shadow:var(--pb);-webkit-user-select:text;user-select:text;touch-action:manipulation}
@@ -557,8 +575,14 @@ html.reduced .drag-ghost{rotate:none}
         <span class="tc-xpt" id="tcXpTxt"></span>
         <span class="tc-rec" id="tcRec"></span>
       </div>
+      <div class="tc-stats">
+        <div class="tc-stat"><span class="tc-sl">MOST USED</span><canvas id="tcMonCv" width="32" height="32"></canvas><span class="tc-sv" id="tcMon"></span><span class="tc-sn" id="tcMonN"></span></div>
+        <div class="tc-stat"><span class="tc-sl">FAVORITE ARENA</span><canvas id="tcMapCv" width="96" height="60"></canvas><span class="tc-sv" id="tcMap"></span><span class="tc-sn" id="tcMapN"></span></div>
+      </div>
     </div>
     <button class="btn" id="tcEditBtn" type="button">CHANGE OUTFIT</button>
+    <p class="label mon-h">CARD BACKGROUNDS</p>
+    <div class="tc-titles"><div class="bg-grid" id="tcBgs"></div><p class="hint" id="bgMsg" aria-live="polite"></p></div>
     <p class="label mon-h">TITLES</p>
     <div class="tc-titles" id="tcTitles"></div>
     <button class="btn alt" id="tcBackBtn" type="button">BACK</button>
@@ -727,7 +751,7 @@ try{
 const XP_RESET = '2';
 try{ if(localStorage.getItem('critterclash.xpReset') !== XP_RESET){
   for(const k of ['critterclash.xp', 'critterclash.forms', 'critterclash.loadout', 'critterclash.armor', 'critterclash.grant.voltletMax',
-                  'critterclash.progress', 'critterclash.progress2', 'critterclash.teamprog', 'critterclash.record', 'critterclash.tutorial', 'critterclash.unlocked', 'critterclash.trainerxp', 'critterclash.streak']) localStorage.removeItem(k);
+                  'critterclash.progress', 'critterclash.progress2', 'critterclash.teamprog', 'critterclash.record', 'critterclash.tutorial', 'critterclash.unlocked', 'critterclash.trainerxp', 'critterclash.streak', 'critterclash.usage', 'critterclash.cosmetics']) localStorage.removeItem(k);
   localStorage.setItem('critterclash.xpReset', XP_RESET); } }catch(e){}
 /* DEV MODE: a code on the CODES screen switches the game between player mode and dev mode. Dev mode plays from its own
    save (its progress is stored under critterclash.dev.*) with everything unlocked, so switching back to player mode finds
@@ -735,7 +759,7 @@ try{ if(localStorage.getItem('critterclash.xpReset') !== XP_RESET){
 let DEV = false;
 try{ DEV = localStorage.getItem('critterclash.devmode') === '1'; }catch(e){}
 const DEV_KEYS = new Set(['critterclash.xp', 'critterclash.forms', 'critterclash.loadout', 'critterclash.armor', 'critterclash.progress2',
-  'critterclash.teamprog', 'critterclash.record', 'critterclash.unlocked', 'critterclash.trainerxp', 'critterclash.streak']);
+  'critterclash.teamprog', 'critterclash.record', 'critterclash.unlocked', 'critterclash.trainerxp', 'critterclash.streak', 'critterclash.usage', 'critterclash.cosmetics']);
 const STORE = {   // every save read and write below goes through here
   key: k => DEV && DEV_KEYS.has(k) ? 'critterclash.dev.' + k.slice('critterclash.'.length) : k,
   getItem(k){ return localStorage.getItem(STORE.key(k)); },
@@ -3382,7 +3406,8 @@ function fighterLevel(key, isPlayer){
 const foeMoves = sp => (diff==='hard' && !net.on && sp.hardMoves) || sp.moves;
 function makeFighter(key, isPlayer){
   const lv = fighterLevel(key, isPlayer), ast = armorStageFor(key, isPlayer, lv), sp = armorSp(key, ast), mhp = Math.round(sp.hp * lvMult(lv));
-  const mv = isPlayer && !net.on ? loadoutOf(key) : !isPlayer && !(tut.on && tut.kind==='sp') ? foeMoves(sp) : sp.moves;
+  const mv = net.on ? netMoves(key, ((isPlayer ? net.eqP : net.eqE) || {})[key], sp.moves)   // online: each side brings its equipped moves
+    : isPlayer ? loadoutOf(key) : !(tut.on && tut.kind==='sp') ? foeMoves(sp) : sp.moves;
   const spx = mv.join() === sp.moves.join() ? sp : Object.assign({}, sp, {moves: mv});   // same critter, with its equipped moves
   return {key, sp:spx, skin:skinKey(key, ast), name:sp.name, isPlayer, lv, lvMult:lvMult(lv), hp:mhp, maxHp:mhp, dispHp:mhp,
     x:A.x+A.w/2, y:isPlayer ? A.y+A.h-30 : A.y+54, r:ROLES[sp.role].r,
@@ -5743,6 +5768,87 @@ function trAnim(){ clearInterval(trTimer); trTimer = setInterval(() => {
   if(card) drawTrainerCv('#tcCv', myLook()); if(ed) drawTrainerCv('#teCv', teLook);
 }, 500); }
 function syncTrainerBtn(){ $('#trNew').hidden = !!trainer; $('#trBtn').setAttribute('aria-label', trainer ? 'My trainer' : 'My trainer, new: make your trainer'); }
+/* TRAINER STATS: battles per critter line and per arena (single player and online; practice doesn't count). The card
+   shows the most used critter (its current form) and the favorite arena. */
+let usage = {c:{}, m:{}};
+try{ const u = JSON.parse(STORE.getItem('critterclash.usage') || 'null');
+  if(u && typeof u === 'object') usage = {c: u.c && typeof u.c === 'object' ? u.c : {}, m: u.m && typeof u.m === 'object' ? u.m : {}}; }catch(e){}
+function countBattle(keys, map){
+  for(const id of new Set(keys.filter(k => k && SPECIES[k]).map(lineIdOf))) usage.c[id] = (usage.c[id] || 0) + 1;
+  if(MAPS[map]) usage.m[map] = (usage.m[map] || 0) + 1;
+  try{ STORE.setItem('critterclash.usage', JSON.stringify(usage)); }catch(e){}
+}
+function topOf(o, ok){ let k = null, n = 0; for(const x in o) if(ok(x) && (o[x] | 0) > n){ k = x; n = o[x] | 0; } return k ? {k, n} : null; }
+const mostUsed = () => topOf(usage.c, id => LINE_IDS.includes(id));
+const favArena = () => topOf(usage.m, k => !!MAPS[k]);
+// arena art for the card and the background tiles: the middle of the arena floor, scaled up with hard pixels (cached)
+const MAP_ART = {};
+function mapArts(keys){
+  const need = keys.filter(k => MAPS[k] && !MAP_ART[k]); if(!need.length) return;
+  const keep = curMap;
+  for(const k of need){
+    curMap = k; buildArena();
+    const w = A.w, h = Math.min(A.h, Math.round(A.w * .625)), y0 = A.y + Math.round((A.h - h) / 2);
+    const c = document.createElement('canvas'); c.width = w * 3; c.height = h * 3;
+    const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(arenaCv, A.x, y0, w, h, 0, 0, w * 3, h * 3);
+    MAP_ART[k] = {cv: c, url: null};   // the image URL is made only when it goes behind the card
+  }
+  curMap = keep; buildArena();
+}
+const mapArt = k => { mapArts([k]); return MAP_ART[k] || null; };
+/* COSMETICS. Card backgrounds: every background that can go behind the trainer card. To add more later, push entries
+   {id, name, owned(), how (how to unlock it), art() -> {cv, url} or null}. cosm.bg is the one switched on ('none' = off).
+   Dev mode owns everything. */
+let cosm = {bg: 'fav'};
+try{ const c = JSON.parse(STORE.getItem('critterclash.cosmetics') || 'null'); if(c && typeof c.bg === 'string') cosm.bg = c.bg; }catch(e){}
+function saveCosm(){ try{ STORE.setItem('critterclash.cosmetics', JSON.stringify(cosm)); }catch(e){} }
+const CARD_BGS = [
+  {id:'fav', name:'FAVORITE ARENA', owned:() => true, how:'', art:() => { const f = favArena(); return f ? mapArt(f.k) : null; }},
+  ...MAP_ORDER.map(k => ({id:'map:' + k, name:MAPS[k].name, owned:() => DEV || (usage.m[k] | 0) > 0, how:`Battle in the ${MAPS[k].name} to unlock it.`, art:() => mapArt(k)})),
+];
+function cardBgNow(){ if(cosm.bg === 'none') return null; const b = CARD_BGS.find(x => x.id === cosm.bg && x.owned()) || CARD_BGS[0]; return b.art(); }
+function tileArt(cv, art){
+  const c = cv.getContext('2d'); c.imageSmoothingEnabled = false; c.clearRect(0, 0, cv.width, cv.height);
+  if(art){ const s = Math.max(cv.width / art.cv.width, cv.height / art.cv.height), w = art.cv.width * s, h = art.cv.height * s; c.drawImage(art.cv, (cv.width - w) / 2, (cv.height - h) / 2, w, h); return; }
+  c.fillStyle = '#2a2240'; c.fillRect(0, 0, cv.width, cv.height);
+  c.font = '20px "Press Start 2P", monospace'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#6f5aa5'; c.fillText('?', cv.width / 2, cv.height / 2 + 1);
+}
+function syncCardBg(){
+  const art = cardBgNow(), card = $('#trainer .tcard');
+  card.classList.toggle('has-bg', !!art); if(art && !art.url) art.url = art.cv.toDataURL(); card.style.backgroundImage = art ? `url(${art.url})` : '';
+}
+function buildBgTiles(){
+  const grid = $('#tcBgs'); grid.innerHTML = '';
+  mapArts(MAP_ORDER.filter(k => (usage.m[k] | 0) > 0 || DEV));
+  const active = cosm.bg === 'none' ? null : (CARD_BGS.find(x => x.id === cosm.bg && x.owned()) || CARD_BGS[0]).id;
+  for(const b of CARD_BGS){
+    const own = b.owned(), on = b.id === active;
+    const t = document.createElement('button'); t.type = 'button'; t.className = 'bgtile' + (own ? '' : ' locked') + (on ? ' on' : '');
+    const cv = document.createElement('canvas'); cv.width = 96; cv.height = 60; tileArt(cv, own ? b.art() : null);
+    const nm = document.createElement('span'); nm.textContent = own ? b.name : '???';
+    t.append(cv, nm);
+    if(on){ const o = document.createElement('span'); o.className = 'bg-on'; o.textContent = 'ON'; t.appendChild(o); }
+    t.setAttribute('aria-pressed', on ? 'true' : 'false');
+    t.setAttribute('aria-label', own ? `${b.name} card background${on ? ', on' : ''}` : 'Locked card background');
+    t.addEventListener('click', () => {
+      if(!own){ sfx.blip(); $('#bgMsg').textContent = b.how || 'Locked.'; return; }
+      cosm.bg = on ? 'none' : b.id; saveCosm(); sfx.blip();
+      $('#bgMsg').textContent = on ? 'Card background off.' : b.id === 'fav' && !favArena() ? 'On. It will show your favorite arena once you have battled.' : `${b.name} is on.`;
+      syncCardBg(); buildBgTiles();
+    });
+    grid.appendChild(t);
+  }
+}
+function syncTrainerStats(){
+  const mu = mostUsed(), mc = $('#tcMonCv').getContext('2d'); mc.clearRect(0, 0, 32, 32); mc.imageSmoothingEnabled = false;
+  if(mu){ const f = curForm(mu.k), sp = SPR[skinKey(f, armorStage(f))] || SPR[f]; if(sp) mc.drawImage(sp.front.img, 0, 0);
+    $('#tcMon').textContent = SPECIES[f].name; $('#tcMonN').textContent = `${mu.n} BATTLE${mu.n === 1 ? '' : 'S'}`; }
+  else { $('#tcMon').textContent = 'NONE YET'; $('#tcMonN').textContent = 'Battle to find out!'; }
+  const fa = favArena(), cv = $('#tcMapCv');
+  tileArt(cv, fa ? mapArt(fa.k) : null);
+  if(fa){ $('#tcMap').textContent = MAPS[fa.k].name; $('#tcMapN').textContent = `${fa.n} BATTLE${fa.n === 1 ? '' : 'S'}`; }
+  else { $('#tcMap').textContent = 'NONE YET'; $('#tcMapN').textContent = 'Battle to find out!'; }
+}
 function openTrainer(){
   if(!trainer){ openTrainerEdit(true); return; }
   const L = trainer, lv = trLevel(trainerXp);
@@ -5754,7 +5860,8 @@ function openTrainer(){
   $('#tcRec').textContent = `WINS ${record.w} · LOSSES ${record.l}`;
   const owned = Object.keys(TITLES);
   $('#tcTitles').innerHTML = owned.length ? '' : '<p class="hint">No titles yet. Titles you earn will show up here, and you can pick one to show under your name.</p>';
-  trCheer = 0; drawTrainerCv('#tcCv', L); show('trainer'); trAnim();
+  syncTrainerStats(); syncCardBg(); $('#bgMsg').textContent = ''; buildBgTiles();
+  trCheer = 0; drawTrainerCv('#tcCv', L); show('trainer'); screens.trainer.scrollTop = 0; trAnim();
 }
 const TE_ROWS = [
   {k:'b', label:'BODY', opts:TR_OPT.b},
@@ -5864,6 +5971,13 @@ let loadouts = {};
 try{ const l = JSON.parse(STORE.getItem('critterclash.loadout') || '{}'); if(l && typeof l === 'object') loadouts = l; }catch(e){}
 function saveLoadouts(){ try{ STORE.setItem('critterclash.loadout', JSON.stringify(loadouts)); }catch(e){} }
 function knownMoves(key){ const lv = levelOf(key); return [...SPECIES[key].moves, ...learnsetOf(key).filter(e => e.move && MOVES[e.move] && lv >= e.lv).map(e => e.move)]; }
+// online: the equipped moves each player brings (only for the critters they picked), checked on arrival
+function equipMap(){ const m = {}; for(const k of new Set([pick, ...pickTeam])) if(k && SPECIES[k]) m[k] = loadoutOf(k); return m; }
+function netMoves(key, l, def){
+  if(!SPECIES[key] || !Array.isArray(l) || l.length !== 3 || new Set(l).size !== 3) return def;
+  const ok = [...SPECIES[key].moves, ...learnsetOf(key).map(e => e.move)];
+  return l.every(m => typeof m === 'string' && MOVES[m] && ok.includes(m)) ? l.slice() : def;
+}
 function loadoutOf(key){
   const def = SPECIES[key].moves, l = loadouts[key], known = knownMoves(key);
   if(!Array.isArray(l) || l.length !== 3 || new Set(l).size !== 3 || !l.every(m => known.includes(m))) return def.slice();
@@ -6460,6 +6574,7 @@ function showResult(){
   if(tut.practice){ practiceResult(E.ko && !P.ko); return; }
   if(net.on){ showOnlineResult(E.ko && !P.ko); return; }
   const win = E.ko && !P.ko;
+  countBattle(team ? pickTeam.slice() : [P.key], curMap);
   if(win) record.w++; else record.l++;
   saveRecord();
   let extra = '', nextD = null;
@@ -7027,7 +7142,7 @@ function confirmArena(){
 function toggleReady(){
   const r = !net.me.ready;
   if(r && isTeam() && pickTeam.length < 3) return;
-  pres({ready:r, st: r ? 'ready' : 'team', team:pick, team3:pickTeam.slice(), arm:armorMap()});
+  pres({ready:r, st: r ? 'ready' : 'team', team:pick, team3:pickTeam.slice(), arm:armorMap(), eq:equipMap()});
   syncReadyBtn(); sfx.blip();
   tryStart();
 }
@@ -7036,7 +7151,7 @@ function tryStart(){
   const o = net.other || {};
   const tm = battleMode==='team', ot = Array.isArray(o.team3) ? o.team3.filter(k => SPECIES[k]) : [];
   if(net.me.ready && o.ready && o.st==='ready' && SPECIES[o.team] && net.map && state==='select' && (!tm || (pickTeam.length===3 && ot.length===3))){
-    const match = {id: Date.now().toString(36) + (Math.random()*1e4|0), map: net.map, h: H, ht: pick, gt: o.team, mode: battleMode, ht3: pickTeam.slice(), gt3: ot, ha: armorMap(), ga: o.arm || {}};
+    const match = {id: Date.now().toString(36) + (Math.random()*1e4|0), map: net.map, h: H, ht: pick, gt: o.team, mode: battleMode, ht3: pickTeam.slice(), gt3: ot, ha: armorMap(), ga: o.arm || {}, he: equipMap(), ge: o.eq || {}};
     net.curMatch = match.id; net.ev = []; net.evId = 0;
     pres({st:'fight', ready:false, match, res:null, g:null});
     beginMatch(match);
@@ -7051,6 +7166,7 @@ function beginMatch(match){
   const tm = match.mode==='team' && Array.isArray(match.ht3) && Array.isArray(match.gt3) && match.ht3.length===3 && match.gt3.length===3;
   swap = null; closeSwapTray(); net.swPending = false; net.swLeft = 0;
   net.armP = (net.role==='host' ? match.ha : match.ga) || {}; net.armE = (net.role==='host' ? match.ga : match.ha) || {};
+  net.eqP = (net.role==='host' ? match.he : match.ge) || {}; net.eqE = (net.role==='host' ? match.ge : match.he) || {};
   if(net.role==='host'){ if(tm) setupTeams(match.ht3, match.gt3); else { team = null; P = makeFighter(match.ht, true); E = makeFighter(match.gt, false); } net.seenMv = (net.guestIn && net.guestIn.mv) ? net.guestIn.mv.slice() : [0,0,0]; net.seenSw = (net.guestIn && Array.isArray(net.guestIn.sw)) ? net.guestIn.sw[0] : 0; }
   else { if(tm) setupTeams(match.gt3, match.ht3); else { team = null; P = makeFighter(match.gt, true); E = makeFighter(match.ht, false); } net.flip = true; pres({st:'fight', ready:false}); }
   syncReadyBtn();
@@ -7064,6 +7180,7 @@ function endMatchView(){
   resize();
 }
 function showOnlineResult(win){
+  countBattle(team ? team.P.list.map(f => f.key) : [P.key], curMap);
   net.resultShown = true;
   const t = $('#resTitle'); t.textContent = win ? 'YOU WIN!' : 'YOU LOST'; t.classList.toggle('lose', !win);
   $('#resSub').textContent = team ? (win ? 'The foe team is out! ' : 'Your whole team fainted. ') + 'Your team: ' + teamSummary(team.P.list) + '.'
@@ -7367,7 +7484,7 @@ function spSteps(){
     {screen:'selectMode', target:()=>$('#mode3Btn'), place:'top', text:'<b>3V3</b>: a team battle. Pick three and switch between them.'},
     {screen:'selectMode', free:true, wait:'mode-1v1', place:'top', enter:()=>{ $('#mode3Btn').disabled = true; }, text:`<b>Your turn:</b> ${tapW()} <b>1V1</b> to learn the basics.`},
     {screen:'select', target:()=>$('#cards'), place:'bottom', enter:()=>{ $('#mode3Btn').disabled = false; }, text:'<b>Choose your critter.</b> Cards show types, class, HP and speed. Every critter also has a <b>passive</b>, an always-on bonus. In single player, critters earn <b>XP</b> and <b>level up</b>. Wins earn far more XP than losses, and winning in a row adds a bonus. Critters above the foe&rsquo;s level earn less, so move up a difficulty as they grow. Each level adds HP and damage, and at certain levels they learn <b>new moves</b> you can swap in, and some <b>evolve</b>, which keeps their moves and makes their passive stronger. Critters that never evolve power up at set levels instead. Harder foes come at higher levels. See it all in <b>MY MONSTERS</b>.'},
-    {screen:'select', place:'bottom', text:'Your <b>trainer</b> earns XP from every battle too. Change its outfit and see its level in <b>MY TRAINER</b> on the title screen. Got a code? Type it in <b>CODES</b> there.'},
+    {screen:'select', place:'bottom', text:'Your <b>trainer</b> earns XP from every battle too. In <b>MY TRAINER</b> on the title screen you can change its outfit, see its level and stats, and pick a card background. Got a code? Type it in <b>CODES</b> there.'},
     {screen:'select', target:()=>$('#cards'), place:'bottom', text:`<b>${R.agile.label}</b>: fast but fragile. <b>${R.balanced.label}</b>: in between. <b>${R.bulky.label}</b>: slow, tough, hits hard.`},
     {screen:'select', target:()=>$('#vsLine'), place:'top', text:'This line shows the picked critter\'s moves. <b>RANDOM</b> picks one for you.'},
     {screen:'select', free:true, wait:'meNext', place:'top', text:`<b>Your turn:</b> pick a critter, then ${tapW()} <b>NEXT</b>.`},
