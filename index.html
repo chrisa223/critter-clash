@@ -5615,9 +5615,10 @@ const trNeed = L => 60 + 20*L;   // XP to go from level L to L+1 (trainers start
 function trLevel(xp){ let L = 1; xp = Math.max(0, xp|0); while(L < TRAINER_LV.max && xp >= trNeed(L)){ xp -= trNeed(L); L++; } return {lv:L, into:xp, need: L >= TRAINER_LV.max ? 0 : trNeed(L)}; }
 let trainerXp = 0;
 try{ trainerXp = Math.max(0, parseInt(localStorage.getItem('critterclash.trainerxp'), 10) || 0); }catch(e){}
-function awardTrainerXp(base, win, mult){
-  if(mult === undefined) mult = win ? 1 : TRAINER_LV.lose;   // online battles use the flat rate
-  const gain = Math.round(base * mult), before = trLevel(trainerXp).lv;
+// base = the win XP for this battle; lossBase = what a loss is measured against (Easy in single player)
+function awardTrainerXp(base, win, mult, lossBase){
+  if(mult === undefined) mult = win ? 1 : TRAINER_LV.lose;
+  const gain = Math.max(1, Math.round((win ? base : (lossBase ?? base)) * mult)), before = trLevel(trainerXp).lv;
   trainerXp += gain; try{ localStorage.setItem('critterclash.trainerxp', String(trainerXp)); }catch(e){}
   return {gain, up: trLevel(trainerXp).lv > before};
 }
@@ -6475,7 +6476,7 @@ function showResult(){
     const nb2 = $('#nextBtn'); nb2.hidden = !nextD; if(nextD){ nb2.textContent = `TRY ${DIFFS[nextD].label}`; nb2.dataset.d = nextD; }
     $('#recRes').textContent = recText(); closeSwapTray();
     const st = settleStreak(win);
-    showXp(awardXp(pickTeam.slice(), win, st.mult)); showTrainerXp(awardTrainerXp(TRAINER_LV.win[diff], win, st.mult)); showStreak(st); showWinner(win ? 'P' : 'E', win ? P : E);
+    showXp(awardXp(pickTeam.slice(), win, st.mult)); showTrainerXp(awardTrainerXp(TRAINER_LV.win[diff], win, st.mult, TRAINER_LV.win.easy)); showStreak(st); showWinner(win ? 'P' : 'E', win ? P : E);
     state = 'result'; show('result'); setControls(false); musicJingle(win);
     return;
   }
@@ -6494,14 +6495,25 @@ function showResult(){
   if(nextD){ nb.textContent = `TRY ${DIFFS[nextD].label}`; nb.dataset.d = nextD; }
   $('#recRes').textContent = recText();
   const st = settleStreak(win);
-  showXp(awardXp([P.key], win, st.mult)); showTrainerXp(awardTrainerXp(TRAINER_LV.win[diff], win, st.mult)); showStreak(st); showWinner(win ? 'P' : 'E', win ? P : E);
+  showXp(awardXp([P.key], win, st.mult)); showTrainerXp(awardTrainerXp(TRAINER_LV.win[diff], win, st.mult, TRAINER_LV.win.easy)); showStreak(st); showWinner(win ? 'P' : 'E', win ? P : E);
   state = 'result'; show('result'); setControls(false);
   musicJingle(win);
 }
-/* XP PAYOUT (single player): a win pays in full and wins in a row add a streak bonus. A loss pays a small amount for
-   playing plus more the closer it was (the share of the foe side's HP you knocked off), so losing fast on a harder
-   difficulty never beats winning. Practice battles and online battles don't touch the streak. */
-const XP_PAY = {loseBase:.1, loseClose:.3, streakStep:.1, streakMax:.5};
+/* XP PAYOUT, the same rules everywhere (1V1, 3V3, every difficulty):
+   - A win pays the difficulty's full XP, and single-player wins in a row add a streak bonus.
+   - A loss always pays on the EASY scale, whatever the difficulty: a small amount for playing plus more the closer it
+     was (the share of the foe side's HP you knocked off). Losing on purpose on Hard or in 3V3 is never worth it.
+   - Level gap (critter XP only, like the scaled XP in the newer Pokémon games): a critter above the foe's level earns
+     less (-10% per level, down to 25%); one below it earns more on a win (+5% per level, up to +50%). Strong critters
+     have to move up a difficulty to keep growing fast.
+   Practice battles give nothing; online battles don't touch the streak or use levels. */
+const XP_PAY = {loseBase:.1, loseClose:.3, streakStep:.1, streakMax:.5, over:.1, overMin:.25, under:.05, underMax:.5};
+function foeLevelNow(){ const f = team ? team.E.list[0] : E; return f ? (f.lv || 0) : 0; }
+function gapMult(myLv, foeLv, win){
+  const d = myLv - foeLv;
+  if(d > 0) return Math.max(XP_PAY.overMin, 1 - XP_PAY.over * d);
+  return win ? Math.min(1 + XP_PAY.underMax, 1 + XP_PAY.under * -d) : 1;
+}
 let winStreak = 0;
 try{ winStreak = Math.max(0, parseInt(localStorage.getItem('critterclash.streak'), 10) || 0); }catch(e){}
 function foeDamageShare(){
@@ -6526,8 +6538,8 @@ function showStreak(st){
 // XP after a single-player battle: the same amount to every critter that was on your side
 function awardXp(keys, win, mult){
   if(mult === undefined) mult = win ? 1 : LEVEL.lose;
-  const gain = Math.round(LEVEL.win[diff] * mult);
-  const out = keys.map(k => { const before = levelInfo(xpData[k] || 0); xpData[k] = (xpData[k] || 0) + gain; const after = levelInfo(xpData[k]); return {k, gain, before, after}; });
+  const base = (win ? LEVEL.win[diff] : LEVEL.win.easy) * mult, foeLv = foeLevelNow();
+  const out = keys.map(k => { const before = levelInfo(xpData[k] || 0), gain = Math.max(1, Math.round(base * gapMult(before.lv, foeLv, win))); xpData[k] = (xpData[k] || 0) + gain; const after = levelInfo(xpData[k]); return {k, gain, before, after}; });
   saveXp(); return out;
 }
 function showXp(rows){
@@ -7063,7 +7075,7 @@ function showOnlineResult(win){
     : win ? `Foe ${E.name} fainted. ${P.name} has ${Math.ceil(P.hp)} HP left.` : `${P.name} fainted. Foe ${E.name} had ${Math.ceil(E.hp)} HP left.`;
   $('#recRes').textContent = 'ONLINE MATCH · CODE ' + net.code; closeSwapTray();
   $('#nextBtn').hidden = true; $('#rematchBtn').textContent = 'PLAY AGAIN'; $('#changeBtn').hidden = true;
-  showXp([]); showTrainerXp(awardTrainerXp(TRAINER_LV.online, win)); showWinner(win ? 'P' : 'E', win ? P : E);
+  showXp([]); showTrainerXp(awardTrainerXp(TRAINER_LV.online, win, win ? 1 : XP_PAY.loseBase + XP_PAY.loseClose * foeDamageShare())); showWinner(win ? 'P' : 'E', win ? P : E);
   state = 'result'; show('result'); setControls(false);
   if(net.role==='host') pres({st:'result', res:{w: win ? 'h' : 'g'}});
   else pres({st:'result'});
@@ -7359,7 +7371,7 @@ function spSteps(){
     {screen:'selectMode', target:()=>$('#mode1Btn'), place:'bottom', text:'<b>1V1</b>: one critter each. A classic duel.'},
     {screen:'selectMode', target:()=>$('#mode3Btn'), place:'top', text:'<b>3V3</b>: a team battle. Pick three and switch between them.'},
     {screen:'selectMode', free:true, wait:'mode-1v1', place:'top', enter:()=>{ $('#mode3Btn').disabled = true; }, text:`<b>Your turn:</b> ${tapW()} <b>1V1</b> to learn the basics.`},
-    {screen:'select', target:()=>$('#cards'), place:'bottom', enter:()=>{ $('#mode3Btn').disabled = false; }, text:'<b>Choose your critter.</b> Cards show types, class, HP and speed. Every critter also has a <b>passive</b>, an always-on bonus. In single player, critters earn <b>XP</b> and <b>level up</b>. Wins earn far more XP than losses, and winning in a row adds a bonus. Each level adds HP and damage, and at certain levels they learn <b>new moves</b> you can swap in, and some <b>evolve</b>, which keeps their moves and makes their passive stronger. Critters that never evolve power up at set levels instead. Harder foes come at higher levels. See it all in <b>MY MONSTERS</b>.'},
+    {screen:'select', target:()=>$('#cards'), place:'bottom', enter:()=>{ $('#mode3Btn').disabled = false; }, text:'<b>Choose your critter.</b> Cards show types, class, HP and speed. Every critter also has a <b>passive</b>, an always-on bonus. In single player, critters earn <b>XP</b> and <b>level up</b>. Wins earn far more XP than losses, and winning in a row adds a bonus. Critters above the foe&rsquo;s level earn less, so move up a difficulty as they grow. Each level adds HP and damage, and at certain levels they learn <b>new moves</b> you can swap in, and some <b>evolve</b>, which keeps their moves and makes their passive stronger. Critters that never evolve power up at set levels instead. Harder foes come at higher levels. See it all in <b>MY MONSTERS</b>.'},
     {screen:'select', place:'bottom', text:'Your <b>trainer</b> earns XP from every battle too. Change its outfit and see its level in <b>MY TRAINER</b> on the title screen.'},
     {screen:'select', target:()=>$('#cards'), place:'bottom', text:`<b>${R.agile.label}</b>: fast but fragile. <b>${R.balanced.label}</b>: in between. <b>${R.bulky.label}</b>: slow, tough, hits hard.`},
     {screen:'select', target:()=>$('#vsLine'), place:'top', text:'This line shows the picked critter\'s moves. <b>RANDOM</b> picks one for you.'},
