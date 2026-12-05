@@ -7562,7 +7562,10 @@ function practiceResult(win){
 /* ================= CODES ================= */
 // Codes are stored only as SHA-256 hashes of 'critterclash:' + the code (upper case, letters and digits), so the page
 // source never shows them. Each maps to an action.
-const CODES = {};
+const CODES = {
+  '355770c7a09a2b30d2070ea717a88b59e73932949bee250599555ae1d1405a86': 'dev',
+  '409dc9a322728b970b3c876fead07fc1d1331ef9bf1919004ec3f308f8c2ac0f': 'player',
+};
 async function codeHash(c){
   const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('critterclash:' + c));
   return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, '0')).join('');
