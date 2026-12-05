@@ -844,7 +844,7 @@ const MOVES = {
   steelWing:   {name:'STEEL WING',  type:'STEEL',   cd:2.4, power:16, kind:'claw',   wind:0.12, dist:60, spd:280, aiRange:64, tint:{c1:'#3b4660', c2:'#ffffff', spark:'#c8d3e2', spark2:'#ffffff'}, poseWind:'wingBack', poseAct:['wingSlash']},
   airCutter:   {name:'AIR CUTTER',  type:'FLYING',  cd:2.6, power:5.5,  kind:'gust',   wind:0.18, spd:200, aiRange:180, inv:0.04, shots:3, spread:.22, poseWind:'flapUp', poseAct:['flapDown']},
   spikes:      {name:'STEALTH ROCK', type:'ROCK',     cd:4.0, power:10, kind:'spikes', wind:0.25, range:110, life:8, maxTraps:2, aiRange:120, poseWind:'toss1', poseAct:['toss2']},
-  earthquake:  {name:'EARTHQUAKE',  type:'GROUND',  cd:7.0, power:26, kind:'quake',  wind:0.6, radius:62, edge:.5, aiRange:52, poseWind:'stomp1', poseAct:['stomp2']},
+  earthquake:  {name:'EARTHQUAKE',  type:'GROUND',  cd:5.5, power:26, kind:'quake',  wind:0.6, radius:62, edge:.5, far:.3, shatter:1.5, aiRange:52, poseWind:'stomp1', poseAct:['stomp2']},
   rockSlide:   {name:'ROCK SLIDE',  type:'ROCK',    cd:3.2, power:4,  kind:'gust',   proj:'rock', shots:5, spread:.42, wind:0.22, spd:170, aiRange:150, inv:0.04, poseWind:'rockWind', poseAct:['rockThrow']},
   machPunch:   {name:'MACH PUNCH',  type:'FIGHTING', cd:2.6, power:12, kind:'dash', fist:true, wind:0.06, dist:80, spd:380, aiRange:92, poseWind:'punchWind', poseAct:['punchAct']},
   closeCombat: {name:'CLOSE COMBAT',type:'FIGHTING', cd:4.2, power:2.2, kind:'barrage', selfDrop:{per:.12, max:3, dur:5}, wind:0.12, dur:0.9, reach:16, tick:0.08, aiRange:34, poseWind:'flurryWind', poseAct:['flurry1','flurry2','flurry3','flurry2']},
@@ -902,8 +902,10 @@ const MOVES = {
   iceShard:    {name:'ICE SHARD',   type:'ICE',     cd:1.8, power:10, kind:'shot',  proj:'ishard', wind:0.03, spd:270, r:4, aiRange:180, poseWind:'cast', poseAct:['cast2']},
   iceFang:     {name:'ICE FANG',    type:'ICE',     cd:2.0, power:14, kind:'bite',  jaws:'ice', flinch:.1, wind:0.12, reach:30, aiRange:36, status:{k:'frz', chance:.1}},
   bulldoze:    {name:'BULLDOZE',    type:'GROUND',  cd:4.0, power:13, kind:'quake', radius:44, edge:.5, slow:{dur:4, spd:.75}, wind:0.35, aiRange:42, poseWind:'stomp1', poseAct:['stomp2']},
-  icicleCrash: {name:'ICICLE CRASH',type:'ICE',     cd:3.6, power:19, kind:'icicle', flinch:.3, wind:0.2, track:0.35, follow:70, delay:0.7, radius:14, aiRange:190, poseWind:'cast', poseAct:['cast2']},
-  blizzard:    {name:'BLIZZARD',    type:'ICE',     cd:6.5, power:4.2, kind:'gust', proj:'snow', shots:7, spread:.55, range:150, wind:0.45, spd:165, aiRange:140, inv:0.04, status:{k:'frz', chance:.015}, poseWind:'inhale', poseAct:['blow']},
+  icicleCrash: {name:'ICICLE CRASH',type:'ICE',     cd:3.6, power:19, kind:'icicle', flinch:.3, wind:0.2, track:0.35, follow:70, delay:0.7, quick:0.1, shatter:1.5, radius:14, aiRange:190, poseWind:'cast', poseAct:['cast2']},
+  icyWind:     {name:'ICY WIND',    type:'ICE',     cd:3.0, power:9,  kind:'icywind', range:100, cone:.55, slow:{dur:3, spd:.8}, wind:0.2, aiRange:95, poseWind:'inhale', poseAct:['blow']},
+  hail:        {name:'HAIL',        type:'ICE',     cd:12,  power:0,  kind:'hail', dur:6, tick:1, chip:.025, iceEvery:.45, wind:0.3, aiRange:400, poseWind:'cast', poseAct:['cast2']},
+  blizzard:    {name:'BLIZZARD',    type:'ICE',     cd:9.0, power:2.6, kind:'storm', dur:3, hailDur:4.5, tick:.3, frost:.2, hailFrost:.3, iceEvery:.35, wind:0.45, aiRange:400, poseWind:'inhale', poseAct:['blow']},
   hurricane:   {name:'HURRICANE',   type:'FLYING',   cd:5.5, power:22, kind:'shot',  proj:'gale', wind:0.35, spd:135, r:8, aiRange:180, status:{k:'conf', dur:3, chance:.3}, poseWind:'inhale', poseAct:['tackle']},
 };
 /* ROSTER: the master table of every critter, move and class lives at https://claude.ai/artifact/L7xTSUrGg88dZvozzvBGHY
@@ -973,7 +975,7 @@ const SPECIES = {
     blurb:'A fuzzy little piglet. It roots through the snow by smell and sneezes frost when it gets excited.'},
   tuskhog:{name:'TUSKHOG', size:0.92, types:['ICE','GROUND'], role:'bulky', tune:{hp:10, speed:8}, pref:50, moves:['iceShard','iceFang','bulldoze'],
     blurb:'A shaggy mound of fur. It can barely see past its fringe, so it charges at anything that moves.'},
-  tuskoloss:{name:'TUSKOLOSS', size:1.2, types:['ICE','GROUND'], role:'bulky', tune:{hp:10, speed:6}, pref:44, moves:['iceFang','icicleCrash','earthquake'], hardMoves:['iceFang','earthquake','iceShard'],
+  tuskoloss:{name:'TUSKOLOSS', size:1.2, types:['ICE','GROUND'], role:'bulky', tune:{hp:10, speed:6}, pref:44, moves:['hail','icicleCrash','earthquake'], hardMoves:['hail','blizzard','earthquake'],
     passive:{key:'permafrost', name:'PERMAFROST', desc:'', life:5, r:9, burst:30, freezeT:1.2, frzDur:1.5, chip:.08, grip:1.15, max:26},
     blurb:'A woolly giant from the ice age. Its icy attacks leave the ground frozen solid.'},
 };
@@ -3217,6 +3219,8 @@ MUS.want = 'title';
 
 /* ---- one sound per move, and a cry for each critter ---- */
 const MOVE_SFX = {
+  icyWind:     () => { noise(.35,.05,4200,1.1); tone(1400,800,.3,'sine',.02); },
+  hail:        () => { for(let i=0;i<6;i++) noise(.04,.03,5200,1.4,i*.07); tone(1800,1200,.25,'triangle',.015); },
   tailWhip:    () => { tone(900,1300,.08,'triangle',.03); tone(1300,900,.08,'triangle',.03,.09); tone(900,1300,.08,'triangle',.025,.18); },
   quickAttack: () => { noise(.1,.06,2400,1.1); tone(400,1500,.08,'square',.03); },
   thunder:     () => { noise(.45,.05,300,.6); tone(90,60,.4,'sawtooth',.03); },
@@ -3603,7 +3607,16 @@ function onActive(f, a){
   if(m.kind==='beam'){ a.tickT = 0; a.sndT = 0; }
   if(m.kind==='barrage'){ a.tickT = 0; a.fistT = 0; }
   if(m.type==='ICE' && MELEE_KINDS.includes(m.kind)) iceBurst(f);   // PERMAFROST: an Ice move up close bursts ice around it
-  if(m.kind==='icicle'){ const t = opp(f); if(t && !t.ko) projs.push({k:'icl', o:f, m, x:t.x, y:t.y-12, vx:0, vy:0, r:m.radius, t:0}); }
+  if(m.kind==='icicle'){ const t = opp(f);   // on a frozen foe, or one on the user's ice, the icicles drop almost at once
+    if(t && !t.ko){ const quick = m.quick && (isFrozen(t) || (permaOf(f) && !!iceAt(t, false))); projs.push({k:'icl', o:f, m, x:t.x, y:t.y-12, vx:0, vy:0, r:m.radius, t: quick ? Math.max(m.track, m.delay - m.quick) : 0}); } }
+  if(m.kind==='icywind'){   // ICY WIND: a wide freezing gust in front of the user
+    const t = opp(f); icyWindFx(cx, cy, ang, m.range, m.cone); netEvent({k:'iw', x:r1(cx), y:r1(cy), dx:+a.dir.x.toFixed(2), dy:+a.dir.y.toFixed(2), r:m.range, c:m.cone});
+    if(t && !t.ko){ const dx = t.x - f.x, dy = t.y - f.y, d = hyp(dx, dy) || 1, da = Math.abs(Math.atan2(Math.sin(Math.atan2(dy, dx) - ang), Math.cos(Math.atan2(dy, dx) - ang)));
+      if(d <= m.range + t.r && (da <= m.cone || d < t.r + 14)) hitF(f, t, m, dx/d*90, dy/d*90); }
+    for(let i=1;i<=4;i++){ const dd = m.range*i/4.4; addIce(f, f.x + Math.cos(ang)*dd + rand(-6,6), f.y + Math.sin(ang)*dd*.8 + rand(-4,4), 9); }
+  }
+  if(m.kind==='hail'){ f.hailT = m.dur; f.hailTk = m.tick; f.hailIce = 0; say('It started to hail!'); }
+  if(m.kind==='storm'){ const strong = f.hailT > 0; f.blizT = strong ? m.hailDur : m.dur; f.blizTk = 0; f.blizIce = 0; f.blizStrong = strong; }
   if(m.kind==='rest'){ f.status = {k:'sleep', t:0, dur:m.sleep, heal:f.maxHp*m.heal, wake:false}; f.healAcc = 0; f.zT = 0; sayF('% fell asleep!', f); }
   if(m.kind==='snore'){ projs.push({k:'snore',o:f,m,x:cx+a.dir.x*10,y:cy+a.dir.y*10,vx:a.dir.x*m.spd,vy:a.dir.y*m.spd,r:7,t:0,maxT:m.range/m.spd}); }
   if(m.kind==='orb'){ projs.push({k:'shadow',o:f,m,x:cx+a.dir.x*10,y:cy+a.dir.y*10,vx:a.dir.x*m.spd,vy:a.dir.y*m.spd,r:6,t:0}); }
@@ -3618,8 +3631,10 @@ function onActive(f, a){
     }
   if(m.kind==='quake'){
     const seed = Math.random()*1e9|0; quakeFx(f.x, f.y, m.radius, seed); netEvent({k:'eq', x:r1(f.x), y:r1(f.y), s:seed, r:m.radius});
-    const t = opp(f);
-    if(t && !t.ko){ const dx = t.x-f.x, dy = t.y-f.y, d = hyp(dx,dy) || 1; if(d <= m.radius + t.r) hitF(f, t, m, dx/d*170, dy/d*170, {scale: 1 - (1 - m.edge) * clamp(d / (m.radius + t.r), 0, 1)}); }   // full damage at the stomp, half at the edge
+    const t = opp(f); if(m.far) shake = Math.max(shake, 5);
+    if(t && !t.ko){ const dx = t.x-f.x, dy = t.y-f.y, d = hyp(dx,dy) || 1;
+      if(d <= m.radius + t.r) hitF(f, t, m, dx/d*170, dy/d*170, {scale: 1 - (1 - m.edge) * clamp(d / (m.radius + t.r), 0, 1)});   // full damage at the stomp, half at the edge
+      else if(m.far) hitF(f, t, m, dx/d*50, dy/d*50, {scale: m.far}); }   // EARTHQUAKE shakes the whole arena: a weaker hit anywhere else
   }
   if(m.kind==='spikes'){
     const t = opp(f), lx = t.x + (t.vx||0)*.5, ly = t.y + (t.vy||0)*.5, dx = lx - f.x, dy = ly - f.y, d = hyp(dx,dy) || 1, go = Math.min(d, m.range);
@@ -3686,6 +3701,59 @@ function sandTick(f, dt){
   if(net.flip || state!=='fight') return;
   const t = opp(f); f.sandTk = (f.sandTk||0) - dt;
   if(f.sandTk <= 0 && t && !t.ko && hyp(t.x-f.x, t.y-f.y) <= m.radius + t.r){ f.sandTk = m.tick; hitF(f, t, m, 0, 0, {tick:true}); }
+}
+/* HAIL: arena-wide weather while the user is out. Every tick it chips every critter that isn't Ice type, the user's ice
+   doesn't melt, and more ice forms around the arena (Permafrost). BLIZZARD: an arena-wide storm; the foe takes small
+   hits wherever it is and the cold builds until it freezes; in hail it lasts longer and freezes faster. The host
+   decides the damage; both screens draw the weather from the user's timers. */
+function arenaSpot(t){ return t && Math.random() < .5 ? [t.x + rand(-26,26), t.y + rand(-18,18)] : [A.x + 10 + Math.random()*(A.w - 20), A.y + 30 + Math.random()*(A.h - 34)]; }
+function hailChip(g, m){
+  const dmg = Math.max(1, Math.round(g.maxHp*m.chip));
+  g.hp = Math.max(0, g.hp - dmg); if(tut.practice && !tut.data.allowKO) g.hp = Math.max(1, g.hp);
+  g.hurtAt = time; g.flash = .25;
+  const ty = g.y-4-30*szOf(g); floats.push({x:g.x+rand(-5,5), y:ty, t:0, txt:String(dmg), col:'#bfeaff', size:6});
+  netEvent({k:'h', x:r1(g.x), y:r1(g.y-12), c:'#e0ffff', tk:1, txt:String(dmg), fc:'#bfeaff', fs:6});
+  if(g.hp <= 0) knockOut(g);
+}
+function weatherTick(f, dt){
+  if(f.hailT > 0){
+    if(f.ko){ f.hailT = 0; }
+    else {
+      f.hailT = Math.max(0, f.hailT - dt);
+      if(!net.flip && state==='fight'){
+        const m = MOVES.hail, t = opp(f);
+        f.hailTk -= dt; if(f.hailTk <= 0){ f.hailTk += m.tick; for(const g of [P,E]) if(g && !g.ko && !(g.hop > 0) && !(g.enterT > 0) && !g.sp.types.includes('ICE')) hailChip(g, m); }
+        f.hailIce -= dt; if(f.hailIce <= 0){ f.hailIce = m.iceEvery; const [x, y] = arenaSpot(t); addIce(f, x, y, rand(9, 13)); }
+        if(f.hailT <= 0) say('The hail stopped.');
+      }
+    }
+  }
+  if(f.blizT > 0){
+    if(f.ko){ f.blizT = 0; return; }
+    f.blizT = Math.max(0, f.blizT - dt);
+    if(net.flip || state!=='fight') return;
+    const m = MOVES.blizzard, t = opp(f);
+    f.blizTk -= dt;
+    if(f.blizTk <= 0 && t && !t.ko && !(t.enterT > 0)){
+      f.blizTk = m.tick; hitF(f, t, m, 0, 0, {tick:true});
+      if(!t.ko && canFreeze(t)){ t.frost = (t.frost||0) + (f.blizStrong ? m.hailFrost : m.frost); if(t.frost >= 1){ t.frost = 0; const pa = permaOf(f); if(pa) frostBite(t, pa); else applyStatus(t, {k:'frz', dur:FRZ.dur}); } }
+    }
+    f.blizIce -= dt; if(f.blizIce <= 0){ f.blizIce = m.iceEvery; const [x, y] = arenaSpot(t); addIce(f, x, y, rand(9, 13)); }
+  }
+}
+function drawWeather(){
+  const hl = [P,E].find(f => f && !f.ko && f.hailT > 0), bz = [P,E].find(f => f && !f.ko && f.blizT > 0);
+  if(hl){ const fade = Math.min(1, hl.hailT/.5); ctx.globalAlpha = .85*fade;
+    for(let i=0;i<70;i++){ const sp = 95 + (i%4)*25, x = A.x + (((i*37.3 + time*14*((i%3) - 1)) % A.w) + A.w) % A.w, y = A.y + ((i*61.7 + time*sp) % A.h);
+      px(Math.round(x), Math.round(y), 1, 2, i%3 ? '#ffffff' : '#bfeaf7'); }
+    ctx.globalAlpha = 1; }
+  if(bz){ const fade = Math.min(1, bz.blizT/.4); ctx.globalAlpha = .16*fade; ctx.fillStyle = '#e8f8ff'; ctx.fillRect(A.x, A.y, A.w, A.h); ctx.globalAlpha = .85*fade;
+    for(let i=0;i<120;i++){ const sp = 150 + (i%5)*35, x = A.x + ((i*29.1 + time*sp) % A.w), y = A.y + ((((i*47.9 + time*sp*.3 + Math.sin(time*3 + i)*6) % A.h) + A.h) % A.h);
+      px(Math.round(x), Math.round(y), i%4 ? 2 : 3, 1, i%2 ? '#ffffff' : '#d6f3fc'); }
+    ctx.globalAlpha = 1; }
+}
+function icyWindFx(x, y, ang, R, cone){
+  for(let n=0;n<26;n++){ const an = ang + rand(-cone, cone), v = rand(.5, 1.1)*R*2.6; parts.push({k:n%3 ? 'wind' : 'spark', x, y, vx:Math.cos(an)*v, vy:Math.sin(an)*v, t:0, life:rand(.25,.4), s:Math.random()<.35?2:1, col:Math.random()<.5 ? '#ffffff' : '#bfeaf7', drag:3}); }
 }
 function drawSand(f){
   if(!(f.sandT > 0) || f.ko) return;
@@ -3810,7 +3878,7 @@ function updateAct(f, dt){
       if(a.t >= m.dur) endAct(f);
       break;
     }
-    case 'bolt': case 'gust': case 'orb': case 'hypno': case 'spikes': case 'thunder': case 'icicle': case 'eball': case 'shot': case 'sand': case 'harden': case 'splash': case 'haste': if(a.t >= .12) endAct(f); break;
+    case 'bolt': case 'gust': case 'orb': case 'hypno': case 'spikes': case 'thunder': case 'icicle': case 'eball': case 'shot': case 'sand': case 'icywind': case 'hail': case 'storm': case 'harden': case 'splash': case 'haste': if(a.t >= .12) endAct(f); break;
     case 'whip': {
       if(!a.hit && a.t >= m.dur*.3){ a.hit = true; if(t && !t.ko && hyp(t.x-f.x, t.y-f.y) <= m.reach + t.r){ if(m.weak) lowerAtk(f, t, m); else lowerDef(f, t, m); } }
       if(a.t >= m.dur) endAct(f);
@@ -3889,13 +3957,14 @@ function hitF(att, tgt, m, kx, ky, o={}){
   if(!o.tick && att.accDown && att.accDown.t > 0 && Math.random() < att.accDown.n*att.accDown.per){ att.missAt = time; missFx(tgt.x, tgt.y); netEvent({k:'ms', x:r1(tgt.x), y:r1(tgt.y)}); sayF("%'s attack missed!", att); return false; }
   if(!o.tick && tgt.rush && !isFrozen(tgt) && Math.random() < tgt.sp.passive.dodge){ tgt.inv = .3; dodgeFx(tgt.x, tgt.y); netEvent({k:'dg', x:r1(tgt.x), y:r1(tgt.y)}); return false; }
   const {e:eff0, mult} = multOf(m, att.sp, tgt.sp), eff = m.fixed ? (eff0 === 0 ? 0 : 1) : eff0;
-  let dmg, crit = false;
+  let dmg, crit = false, shat = false;
   if(m.fixed){   // fixed damage (Night Shade, Seismic Toss): ignores types, stats and stat changes; grows with level
     dmg = m.power * (eff0 === 0 ? TIER[0] : 1) * (att.isPlayer ? 1 : DIFF.dmg) * (att.lvMult || 1);
   } else {
     dmg = m.power * rand(.85, 1) * mult * roleOf(att).pow * (att.isPlayer ? 1 : DIFF.dmg);
     if(!o.tick && Math.random() < (m.crit || .0625)){ dmg *= 1.5; crit = true; }
     if(o.scale) dmg *= o.scale;
+    if(m.shatter && !o.tick && isFrozen(tgt)){ dmg *= m.shatter; shat = true; }   // Earthquake, Icicle Crash: shatter a frozen foe
     if(att.weak && att.weak.t > 0) dmg *= att.weak.pow;
     if(att.after) dmg *= att.sp.passive.pow;
     if(att.combo > 0) dmg *= 1 + att.combo*att.sp.passive.per;
@@ -3941,6 +4010,7 @@ function hitF(att, tgt, m, kx, ky, o={}){
   for(let n=0;n<(o.tick?2:8);n++){ const an=rand(0,6.28); parts.push({k:'spark',x:tgt.x,y:tgt.y-12,vx:Math.cos(an)*rand(40,90),vy:Math.sin(an)*rand(40,90),t:0,life:rand(.2,.35),s:Math.random()<.4?2:1,col,drag:6}); }
   if(!o.tick) fx.push({k:'ring',x:tgt.x,y:tgt.y-12,t:0,d:.22,col});
   if(nightmare){ sayF('% is caught in a nightmare!', tgt); nightmareFx(tgt.x, tgt.y - 30*szOf(tgt) - 4); netEvent({k:'nm', x:r1(tgt.x), y:r1(tgt.y), z:szOf(tgt)}); }
+  if(shat){ const sy = tgt.y-14-30*szOf(tgt); floats.push({x:tgt.x, y:sy, t:0, txt:'SHATTER!', col:'#bfeaff', size:7}); netEvent({k:'ft', x:r1(tgt.x), y:r1(sy), txt:'SHATTER!'}); say('The ice shattered!'); }
   if(crit) say('A critical hit!');
   if(eff >= 4) say("It's super effective!");
   else if(eff > 1) say("It's effective!");
@@ -3977,7 +4047,7 @@ function setupTeams(pk, ek){
 const aliveBench = side => team ? team[side].list.map((f,i) => ({f, i})).filter(o => !o.f.ko && o.i !== team[side].i) : [];
 const BALL_FLY = .42, ENTER_T = .7;
 const REVENGE_T = 2;   // Revenge hits twice as hard for this long after the user takes a hit   // ball flight time; time until it pops open and the critter can act
-function placeIn(old, nf){ Object.assign(nf, {x:old.x, y:old.y, view:old.view, face:old.face, lastFB:old.lastFB, act:null, kx:0, ky:0, flash:0, dropT:0, enterT:ENTER_T, popT:0, moving:false, ko:false, shell:false, after:false, _sh:false, shellCd:0, stillT:0, shellAct:null, combo:0, comboT:0, comboAct:null, _cb:0, defDown:null, sandT:0, hurtAt:-99}); }
+function placeIn(old, nf){ Object.assign(nf, {x:old.x, y:old.y, view:old.view, face:old.face, lastFB:old.lastFB, act:null, kx:0, ky:0, flash:0, dropT:0, enterT:ENTER_T, popT:0, moving:false, ko:false, shell:false, after:false, _sh:false, shellCd:0, stillT:0, shellAct:null, combo:0, comboT:0, comboAct:null, _cb:0, defDown:null, sandT:0, hailT:0, blizT:0, hurtAt:-99}); }
 // Mine comes from the right side of the screen; the foe's from the top-left corner.
 function throwBall(f, mine, recall){
   const ex = f.x, ey = f.y - 4, side = mine ? 'P' : 'E', h = popHand(side), wait = recall ? RECALL_T : 0;
@@ -4164,13 +4234,15 @@ function aiUpdate(f, dt){
       if(mv.kind==='harden'){ if(!f.shell && d < 120){ opts.push(i); wts.push(mv.curl && f.sp.moves.some(q => MOVES[q].roll) ? 2 : 1.3); } return; }
       if(mv.kind==='haste'){ if(!(f.hasteT > 0)){ opts.push(i); wts.push(1.2); } return; }
       if(mv.kind==='splash'){ const danger = (t.act && t.act.phase==='wind' && d < 140) || projs.some(q => q.o===t && hyp(q.x-f.x, q.y-(f.y-12)) < 50); if(danger){ opts.push(i); wts.push(smart ? 6 : 2); } else if(d < 70){ opts.push(i); wts.push(.3); } return; }
+      if(mv.kind==='hail'){ if(!(f.hailT > 0)){ opts.push(i); wts.push(smart ? 5 : 2); } return; }
+      if(mv.kind==='storm'){ if(!(f.blizT > 0) && effOf(mv.type, t.sp.types) !== 0){ opts.push(i); wts.push((f.hailT > 0 ? 4 : 1.8) * multOf(mv, f.sp, t.sp).mult ** 2); } return; }
       if(mv.kind==='sand'){ if(!(f.sandT > 0) && d <= mv.aiRange){ opts.push(i); wts.push(2 * multOf(mv, f.sp, t.sp).mult ** 2); } return; }
       if(mv.dream){ if(isAsleep(t) && d <= mv.aiRange){ opts.push(i); wts.push(6); } return; }
       if(mv.kind==='whip'){ const n = t.defDown && t.defDown.t > 1.5 ? t.defDown.n : 0; if(d <= mv.aiRange && n < mv.debuff.max){ opts.push(i); wts.push(n ? .8 : 1.6); } return; }
       if(mv.kind==='rest'){ if(f.hp/f.maxHp < .5){ opts.push(i); wts.push(4); } return; }
       if(mv.kind==='spikes'){ if(d <= mv.aiRange && new Set(traps.filter(q => q.o===f && !q.fe).map(q => q.set)).size < mv.maxTraps){ opts.push(i); wts.push(1.5 * multOf(mv, f.sp, t.sp).mult ** 3); } return; }
       if(!mv.power && mv.status){ if((mv.status.k==='conf' ? !t.status : !isAsleep(t) && !(t.sleepCool > 0) && effOf(mv.type, t.sp.types) !== 0) && d <= mv.aiRange){ opts.push(i); wts.push(smart && pa && pa.key==='nightmare' ? 3.5 : 2); } return; }
-      if(d <= mv.aiRange){ opts.push(i); wts.push((mv.fixed ? 1 : multOf(mv, f.sp, t.sp).mult ** 3) * (mv.hex && t.status ? 3 : 1) * (mv.revenge && time - (f.hurtAt ?? -99) < REVENGE_T ? 3 : 1) * (mv.roll ? 1 + rollStack(f, mv)*.5 : 1) * (mv.recoil && f.hp/f.maxHp < .25 ? .3 : 1) * (mv.flail ? 1 + mv.flail*(1 - f.hp/f.maxHp) : 1) * (mv.power > 0 && t.markT > 0 && pa && pa.key==='feather' ? 2 : 1) * (smart && pa && pa.key==='nightmare' && isAsleep(t) ? 1 + mv.power/6 : 1)); }
+      if(d <= mv.aiRange){ opts.push(i); wts.push((mv.fixed ? 1 : multOf(mv, f.sp, t.sp).mult ** 3) * (mv.hex && t.status ? 3 : 1) * (mv.shatter && isFrozen(t) ? 5 : 1) * (mv.revenge && time - (f.hurtAt ?? -99) < REVENGE_T ? 3 : 1) * (mv.roll ? 1 + rollStack(f, mv)*.5 : 1) * (mv.recoil && f.hp/f.maxHp < .25 ? .3 : 1) * (mv.flail ? 1 + mv.flail*(1 - f.hp/f.maxHp) : 1) * (mv.power > 0 && t.markT > 0 && pa && pa.key==='feather' ? 2 : 1) * (smart && pa && pa.key==='nightmare' && isAsleep(t) ? 1 + mv.power/6 : 1)); }
     });
     const tot = wts.reduce((a,b)=>a+b,0);
     if(opts.length && tot > 0){
@@ -4444,7 +4516,7 @@ function update(dt){
       fx.push({k:'ring', x:f.x, y:f.y-12, t:0, d:.35, col:'#ffffff'});
       for(let n=0;n<12;n++){ const an = n/12*6.28; parts.push({k:'spark', x:f.x, y:f.y-12, vx:Math.cos(an)*70, vy:Math.sin(an)*70, t:0, life:.3, s:n%2?1:2, col:n%3 ? '#ffffff' : '#ffe04a', drag:5}); } } }
     if(f.popT > 0) f.popT = Math.max(0, f.popT - dt);
-    rushTick(f, dt); defTick(f, dt); sandTick(f, dt); dreadTick(f, dt); wrathTick(f, dt); shellTick(f, dt); hunterTick(f, dt); comboTick(f, dt); hangryTick(f, dt); hopTick(f, dt); hasteTick(f, dt);
+    rushTick(f, dt); defTick(f, dt); sandTick(f, dt); weatherTick(f, dt); dreadTick(f, dt); wrathTick(f, dt); shellTick(f, dt); hunterTick(f, dt); comboTick(f, dt); hangryTick(f, dt); hopTick(f, dt); hasteTick(f, dt);
     if(f.dropT > 0){ f.dropT -= dt; if(f.dropT <= 0){ f.dropT = 0; for(let n=0;n<8;n++) dust(f.x, f.y); shake = Math.max(shake, 2); } }
     f.dispHp += (f.hp-f.dispHp)*Math.min(1,dt*5);
     if(state==='fight'){ const cr = isWrath(f) ? f.sp.passive.cdRate : 1; for(let i=0;i<3;i++) f.cd[i] = Math.max(0,f.cd[i]-dt*cr); }
@@ -4542,7 +4614,7 @@ function iceBurst(f){
   iceBurstFx(f.x, f.y, R); netEvent({k:'ix', x:r1(f.x), y:r1(f.y), r:R});
 }
 function updateIce(dt){
-  for(const q of ices) q.t += dt;
+  for(const q of ices){ q.t += dt; if(q.t > .2 && q.o && q.o.hailT > 0 && !q.o.ko) q.t = .2; }   // HAIL: the user's ice (fully grown) doesn't melt
   ices = ices.filter(q => q.t < q.life);
   for(const f of [P,E]){ if(!f || f.ko) continue;
     if(f.frost > 0 && Math.random() < dt*18*f.frost) parts.push({k:'spark', x:f.x+rand(-8,8), y:f.y-rand(0,10)*szOf(f), vx:rand(-6,6), vy:rand(-14,-4), t:0, life:.35, s:1, col:Math.random()<.5 ? '#e0ffff' : '#ffffff', drag:2});
@@ -5305,6 +5377,7 @@ function render(){
   drawTraps();
   for(const e of fx) drawFx(e,'under');
   for(const f of [P,E]) if(f){ drawDread(f); drawSand(f); }
+  drawWeather();
   const fs = [P,E].filter(Boolean).sort((a,b)=>a.y-b.y);
   for(const f of fs){ drawFighter(f); drawIceBlock(f); }
   for(const f of fs){ drawHuntMarks(f); drawComboPips(f); drawAnger(f); drawDefDown(f); drawAccDown(f); drawConf(f);
@@ -5461,8 +5534,8 @@ function syncMoveButtons(){
     b.classList.toggle('off', off); b.classList.toggle('parz', par && !lock); b.classList.toggle('lock', lock);
     b.classList.toggle('hunt', ((MOVES[key].power > 0 && MOVES[key].kind!=='spikes' && !!P.sp.passive && P.sp.passive.key==='feather' && !!E && E.markT > 0) || (key==='revenge' && time - (P.hurtAt ?? -99) < REVENGE_T)) && !lock && !off);
     b.setAttribute('aria-disabled', String(off || lock));
-    const pzt = lock ? 'PARALYZED' : par ? 'PAR' : '';
-    if(b._pz !== pzt){ b._pz = pzt; b.querySelector('.pz').textContent = pzt; b.setAttribute('aria-label', b._lab + (lock ? ' (paralyzed, can\'t attack)' : par ? ' (paralyzed)' : '')); }
+    const frz = lock && isFrozen(P), pzt = frz ? 'FROZEN' : lock ? 'PARALYZED' : par ? 'PAR' : '';
+    if(b._pz !== pzt){ b._pz = pzt; b.querySelector('.pz').textContent = pzt; b.setAttribute('aria-label', b._lab + (frz ? ' (frozen, can\'t attack)' : lock ? ' (paralyzed, can\'t attack)' : par ? ' (paralyzed)' : '')); }
     const cd = alt ? P.cd2[i] : P.cd[i], full = alt ? MOVES[key].cd*roleOf(P).cd : cdOf(P,i);
     b.style.setProperty('--cd', (cd/full).toFixed(3));
     const ready = cd <= 0;
@@ -5951,7 +6024,7 @@ const LINE_LEARN = {
   patlax: [{lv:3, move:'rollout'}, {lv:6, move:'bodySlam'}, {lv:9, move:'rest'}, {lv:12, move:'hyperBeam'}, {lv:18, move:'heavySlam'}],
   armaven: [{lv:3, move:'nightSlash'}, {lv:6, move:'agility'}, {lv:10, move:'airSlash'}, {lv:14, move:'drillPeck'}, {lv:18, move:'braveBird'}],   // no evolution
   tydrak: [{lv:3, move:'bite'}, {lv:6, move:'aquaTail'}, {lv:9, move:'dragonRush'}, {lv:12, move:'hydroPump'}, {lv:18, move:'hurricane'}],
-  tuskoloss: [{lv:3, move:'iceShard'}, {lv:5, move:'bulldoze'}, {lv:7, move:'iceFang'}, {lv:11, move:'icicleCrash'}, {lv:14, move:'earthquake'}, {lv:17, move:'blizzard'}],
+  tuskoloss: [{lv:3, move:'iceShard'}, {lv:5, move:'bulldoze'}, {lv:7, move:'iceFang'}, {lv:9, move:'icyWind'}, {lv:11, move:'icicleCrash'}, {lv:14, move:'hail'}, {lv:17, move:'earthquake'}, {lv:20, move:'blizzard'}],
   melochamp: [{lv:3, move:'lowKick'}, {lv:5, move:'revenge'}, {lv:7, move:'seismicToss'}, {lv:11, move:'machPunch'}, {lv:14, move:'closeCombat'}, {lv:17, move:'rockBlast'}],
 };
 // Every move a critter can have, in the same order for every form of its line: its line's earlier forms' moves
@@ -6053,7 +6126,7 @@ const MOVE_INFO = {
   steelWing:   'A swooping wing charge that ends in a steel slash.',
   airCutter:   'Three wind blades in a fan. Up close all three can hit.',
   spikes:      'Scatters a cluster of three sharp stones toward where the foe is heading. Stepping on one hurts, once per cluster. Up to two clusters at a time; they last 8 seconds.',
-  earthquake:  'Stomps the ground and hits everything around. Full damage up close, half at the edge.',
+  earthquake:  'Stomps the ground and shakes the whole arena. Full damage up close, half at the edge of the stomp, and a weaker hit anywhere else. Hitting a frozen foe shatters the ice for 50% more damage.',
   rockSlide:   'Hurls a wide fan of five rocks. Up close most of them hit.',
   machPunch:   'An almost instant lunge that closes the gap with a punch.',
   closeCombat: 'An all-out flurry of punches up close for about a second. It keeps chasing and hitting while the foe stays in reach. If it lands, the user drops its guard: its own Defense falls for 5 s.',
@@ -6097,8 +6170,10 @@ const MOVE_INFO = {
   iceShard:    'Flings a shard of ice almost instantly. Very quick to use again.',
   iceFang:     'Bites up close with freezing fangs. 10% chance to freeze the foe (it can\'t move or attack for a moment) and 10% chance to make it flinch (a move it is winding up is stopped).',
   bulldoze:    'Stomps the ground to hit everything nearby. The foe\'s Speed falls for 4 s.',
-  icicleCrash: 'Marks the spot under the foe; it follows them for a moment, then icicles crash down on it, so keep moving to escape. 30% chance to make the foe flinch (a move it is winding up is stopped).',
-  blizzard:    'Unleashes a wide, howling storm of snow. Up close most of it hits. About a 10% chance to freeze the foe (it can\'t move or attack for a moment).',
+  icicleCrash: 'Marks the spot under the foe; it follows them for a moment, then icicles crash down on it, so keep moving to escape. If the foe is frozen or standing on the user\'s ice, the icicles drop almost at once. Hitting a frozen foe shatters the ice for 50% more damage. 30% chance to make the foe flinch (a move it is winding up is cancelled).',
+  icyWind:     'A wide, freezing gust in front of the user that is hard to sidestep. Lowers the foe\'s Speed for 3 seconds.',
+  hail:        'Hail falls on the whole arena for 6 seconds. Every second it chips 2.5% of the HP of every critter that isn\'t Ice type. While it hails, the user\'s ice doesn\'t melt and more ice forms around the arena, and Blizzard lasts longer and freezes faster.',
+  blizzard:    'Summons a blizzard over the whole arena for 3 seconds (4.5 in hail). The foe keeps taking small hits wherever it is, and the cold builds up until it freezes solid (it can\'t move or attack for a moment). Fire and Ice types can\'t be frozen.',
   seismicToss: 'Grabs the foe and hurls it far. Always does the same damage, whatever the types. Grows with the user\'s level.',
 };
 const KIND_NAME = {whip:'Status', thunder:'Sky strike', icicle:'Sky strike', eball:'Projectile', dash:'Dash', claw:'Dash', bolt:'Projectile', gust:'Projectile', orb:'Projectile', snore:'Projectile', hypno:'Projectile', swing:'Melee', bite:'Melee', lick:'Melee',
@@ -6153,7 +6228,7 @@ function colDmg(key, k){
   const m = MOVES[k], sp = SPECIES[key]; if(!(m.power > 0)) return null;
   if(m.fixed){ const n = Math.round(m.power * lvMult(levelOf(key))); return {n, txt:String(n), say:`${n} damage`}; }
   const n = Math.max(1, Math.round(m.power * .925 * multOf(m, sp, {types:[]}).mult * ROLES[sp.role].pow * lvMult(levelOf(key))));
-  const many = ['beam','stream','barrage','sand'].includes(m.kind);
+  const many = ['beam','stream','barrage','sand','storm'].includes(m.kind);
   return {n, txt: many ? `${n}/HIT` : m.shots > 1 ? `${n}\u00d7${m.shots}` : String(n), say: `about ${n} damage${many ? ' per hit' : m.shots > 1 ? `, ${m.shots} times` : ''}`};
 }
 function moveRow(k){
@@ -7265,7 +7340,7 @@ function netControlE(dt){
   }
 }
 function packF(f){
-  const o = {k:f.key, x:r1(f.x), y:r1(f.y), hp:+f.hp.toFixed(2), fl:+f.flash.toFixed(2), ko:f.ko?1:0, kt:+f.koT.toFixed(2), mv:f.moving?1:0, ru:f.rush?1:0, sh:f.shell?1:0, af:f.after?1:0, sn:+(f.snareT||0).toFixed(2), mk:+(f.markT||0).toFixed(2), cb:f.combo||0, ct:+(f.comboT||0).toFixed(2), wk:f.weak && f.weak.t > 0 ? +f.weak.t.toFixed(2) : 0, ws:f.weak && f.weak.t > 0 ? [f.weak.spd, f.weak.pow] : 0, dd:f.defDown && f.defDown.t > 0 ? [f.defDown.n, +f.defDown.t.toFixed(1), f.defDown.per] : 0, sd:+(f.sandT||0).toFixed(1), rv:time - (f.hurtAt ?? -99) < REVENGE_T ? 1 : 0, cf:isConf(f) ? +(f.status.dur - f.status.t).toFixed(2) : 0, lk:isLocked(f)?1:0, cu:f.curl?1:0, hs:f.hasteT > 0 ? [+f.hasteT.toFixed(2), f.hasteK] : 0, jh:f.hop > 0 ? [+f.hop.toFixed(2), f.hopDur || .55] : 0,
+  const o = {k:f.key, x:r1(f.x), y:r1(f.y), hp:+f.hp.toFixed(2), fl:+f.flash.toFixed(2), ko:f.ko?1:0, kt:+f.koT.toFixed(2), mv:f.moving?1:0, ru:f.rush?1:0, sh:f.shell?1:0, af:f.after?1:0, sn:+(f.snareT||0).toFixed(2), mk:+(f.markT||0).toFixed(2), cb:f.combo||0, ct:+(f.comboT||0).toFixed(2), wk:f.weak && f.weak.t > 0 ? +f.weak.t.toFixed(2) : 0, ws:f.weak && f.weak.t > 0 ? [f.weak.spd, f.weak.pow] : 0, dd:f.defDown && f.defDown.t > 0 ? [f.defDown.n, +f.defDown.t.toFixed(1), f.defDown.per] : 0, sd:+(f.sandT||0).toFixed(1), hl:+(f.hailT||0).toFixed(1), bz:+(f.blizT||0).toFixed(1), rv:time - (f.hurtAt ?? -99) < REVENGE_T ? 1 : 0, cf:isConf(f) ? +(f.status.dur - f.status.t).toFixed(2) : 0, lk:isLocked(f)?1:0, cu:f.curl?1:0, hs:f.hasteT > 0 ? [+f.hasteT.toFixed(2), f.hasteK] : 0, jh:f.hop > 0 ? [+f.hop.toFixed(2), f.hopDur || .55] : 0,
     a: f.act ? [f.act.key, f.act.phase==='wind'?0:1, +f.act.t.toFixed(2), +f.act.dir.x.toFixed(2), +f.act.dir.y.toFixed(2)] : 0,
     cd: f.cd.map(c => +c.toFixed(1)), c2: f.cd2.map(c => +c.toFixed(1)), sl: isAsleep(f) ? +(f.status.dur - f.status.t).toFixed(2) : 0, pz: isPar(f) ? [+(f.status.dur - f.status.t).toFixed(2), +f.status.seize.toFixed(2)] : 0,
     fz: isFrozen(f) ? +(f.status.dur - f.status.t).toFixed(2) : 0, fr: +(f.frost||0).toFixed(2), ad: f.accDown && f.accDown.t > 0 ? [f.accDown.n, +f.accDown.t.toFixed(1), f.accDown.per] : 0};
@@ -7329,6 +7404,7 @@ function guestEvent(e){
     case 'ib': iceShatterFx(X, mirFY(e.y||0), e.z||1); break;
     case 'ix': iceBurstFx(X, mirFY(e.y||0), e.r||22); break;
     case 'ic': icicleCrashFx(X, Y+12); break;
+    case 'iw': icyWindFx(X, Y, Math.atan2(-(e.dy||0), -(e.dx||0)), e.r||100, e.c||.55); break;
     case 'ms': missFx(X, mirFY(e.y||0)); break;
     case 'tb': { const ty = mirFY(e.y||0); for(let n=0;n<10;n++){ const an=rand(0,6.28); parts.push({k:'spark',x:X,y:ty-2,vx:Math.cos(an)*rand(40,80),vy:Math.sin(an)*rand(40,80)-30,t:0,life:.3,s:Math.random()<.5?2:1,col:Math.random()<.5?'#8d8577':'#b8afa0',drag:5}); } sfx.spike(); break; }
     case 'lk': fx.push({k:'tongue', ox:mirX(e.ox), oy:mirPY(e.oy), ex:X, ey:Y, t:0, d:.3, hit:!!e.h}); if(e.h) slobber(X, Y-1); break;
@@ -7379,7 +7455,7 @@ function applyF(f, s, mine, dt){
   f.shell = !!s.sh; f.after = !!s.af; f.snareT = s.sn || 0; f.markT = s.mk || 0; f.combo = s.cb || 0; f.comboT = s.ct || 0;
   f.defDown = Array.isArray(s.dd) ? {n:s.dd[0], t:s.dd[1], per:s.dd[2] ?? MOVES.tailWhip.debuff.per} : null;
   if(s.wk > 0){ const w = Array.isArray(s.ws) ? {spd:s.ws[0], pow:s.ws[1]} : {spd:1, pow:1}; f.weak = {t:s.wk, spd:w.spd, pow:w.pow}; } else f.weak = null;
-  f.sandT = s.sd || 0; f.hurtAt = s.rv ? time : -99; f.curl = !!s.cu; if(Array.isArray(s.hs)){ f.hasteT = s.hs[0]; f.hasteK = s.hs[1]; } else f.hasteT = 0;
+  f.sandT = s.sd || 0; f.hailT = s.hl || 0; f.blizT = s.bz || 0; f.hurtAt = s.rv ? time : -99; f.curl = !!s.cu; if(Array.isArray(s.hs)){ f.hasteT = s.hs[0]; f.hasteK = s.hs[1]; } else f.hasteT = 0;
   if(Array.isArray(s.jh)){ if(!(f.hop > 0)) f.hopDodged = true; f.hop = s.jh[0]; f.hopDur = s.jh[1]; }
   const free = mine && state==='fight' && !s.lk && !f.ko;
   if(!free){
