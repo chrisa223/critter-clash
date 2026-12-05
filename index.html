@@ -268,11 +268,13 @@ button{border:0;border-radius:0}
 .label{font-family:var(--display);font-size:10px;letter-spacing:.12em;color:var(--muted);margin:0}
 .code{font-family:var(--display);font-size:30px;letter-spacing:.16em;color:var(--volt);margin:0;text-shadow:3px 3px 0 var(--ink);-webkit-user-select:text;user-select:text}
 .joinrow{display:flex;gap:12px;width:100%;align-items:center}
-#codeInput{flex:1;min-width:0;font-family:var(--display);font-size:16px;letter-spacing:.16em;text-transform:uppercase;padding:12px 10px;margin:3px;
+#codeInput,#cheatIn{flex:1;min-width:0;font-family:var(--display);font-size:16px;letter-spacing:.16em;text-transform:uppercase;padding:12px 10px;margin:3px;
   background:var(--cream);color:var(--ink);border:0;border-radius:0;box-shadow:var(--pb);-webkit-user-select:text;user-select:text;touch-action:manipulation}
-#codeInput::placeholder{color:#9a90b0;letter-spacing:.06em;font-size:11px}
-#codeInput:focus-visible{outline:3px solid #8fb4f0;outline-offset:6px}
+#codeInput::placeholder,#cheatIn::placeholder{color:#9a90b0;letter-spacing:.06em;font-size:11px}
+#codeInput:focus-visible,#cheatIn:focus-visible{outline:3px solid #8fb4f0;outline-offset:6px}
 .btn.small{font-size:11px;padding:10px 14px;min-height:44px}
+.devtag{font-family:var(--display);font-size:10px;letter-spacing:.14em;color:var(--ink);background:var(--ember);padding:6px 8px 5px;margin:-6px 0 0;box-shadow:var(--pb2)}
+#codeMsg.ok{color:var(--volt)}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 .hint.fine{font-size:14px;max-width:40ch}
 #cards.locked .card{pointer-events:none;filter:saturate(.6) brightness(.85)}
@@ -314,7 +316,7 @@ button{border:0;border-radius:0}
 #coachStep{font-family:var(--label);font-size:13px}
 #coachSkip{font-family:var(--label);font-size:14px}
 #netbarCode{font-family:var(--label);font-size:13px}
-.logo,.panel-title,.big,.code,#codeInput,.corner,.card.rnd .q,#pause{font-size-adjust:none}
+.logo,.panel-title,.big,.code,#codeInput,#cheatIn,.corner,.card.rnd .q,#pause{font-size-adjust:none}
 /* teammate icons (team battles): tap one to switch it in; both share the switch cooldown */
 #bench{position:absolute;z-index:6;display:flex;flex-direction:column;align-items:flex-start;gap:10px}
 .bn{--cd:0;position:relative;width:62px;height:62px;padding:0;background:var(--cream);cursor:pointer;touch-action:none;
@@ -515,6 +517,7 @@ html.reduced .drag-ghost{rotate:none}
 
   <section id="title" class="screen">
     <h1 class="logo">CRITTER<span>CLASH</span></h1>
+    <p class="devtag" id="devTag" hidden>DEV MODE</p>
     <div class="menu wide">
       <button class="btn" id="spBtn">SINGLE PLAYER</button>
       <button class="btn alt" id="mpBtn">MULTIPLAYER</button>
@@ -523,8 +526,22 @@ html.reduced .drag-ghost{rotate:none}
       <div class="row">
         <button class="btn alt small" id="howBtn" type="button">HOW TO PLAY</button>
         <button class="btn alt small" id="setBtn" type="button">SETTINGS</button>
+        <button class="btn alt small" id="codesBtn" type="button">CODES</button>
       </div>
     </div>
+  </section>
+
+  <section id="codes" class="screen" hidden>
+    <h2 class="panel-title">CODES</h2>
+    <form class="panelbox" id="cheatForm" autocomplete="off">
+      <label class="label" for="cheatIn">ENTER A CODE</label>
+      <div class="joinrow">
+        <input id="cheatIn" name="cheat" maxlength="24" inputmode="text" autocapitalize="characters" spellcheck="false" placeholder="CODE" aria-describedby="codeMsg">
+        <button class="btn small" id="cheatGo" type="submit">ENTER</button>
+      </div>
+    </form>
+    <p class="hint" id="codeMsg" aria-live="polite"></p>
+    <button class="btn alt" id="codesBackBtn" type="button">BACK</button>
   </section>
 
   <section id="collection" class="screen" hidden>
@@ -747,10 +764,23 @@ try{ if(localStorage.getItem('critterclash.xpReset') !== XP_RESET){
   for(const k of ['critterclash.xp', 'critterclash.forms', 'critterclash.loadout', 'critterclash.armor', 'critterclash.grant.voltletMax',
                   'critterclash.progress', 'critterclash.progress2', 'critterclash.teamprog', 'critterclash.record', 'critterclash.tutorial', 'critterclash.unlocked', 'critterclash.trainerxp', 'critterclash.streak']) localStorage.removeItem(k);
   localStorage.setItem('critterclash.xpReset', XP_RESET); } }catch(e){}
+/* DEV MODE: a code on the CODES screen switches the game between player mode and dev mode. Dev mode plays from its own
+   save (its progress is stored under critterclash.dev.*) with everything unlocked, so switching back to player mode finds
+   the player's progress untouched. Settings, arena, battle mode, tutorials and the trainer's look are shared. */
+let DEV = false;
+try{ DEV = localStorage.getItem('critterclash.devmode') === '1'; }catch(e){}
+const DEV_KEYS = new Set(['critterclash.xp', 'critterclash.forms', 'critterclash.loadout', 'critterclash.armor', 'critterclash.progress2',
+  'critterclash.teamprog', 'critterclash.record', 'critterclash.unlocked', 'critterclash.trainerxp', 'critterclash.streak']);
+const STORE = {   // every save read and write below goes through here
+  key: k => DEV && DEV_KEYS.has(k) ? 'critterclash.dev.' + k.slice('critterclash.'.length) : k,
+  getItem(k){ return localStorage.getItem(STORE.key(k)); },
+  setItem(k, v){ localStorage.setItem(STORE.key(k), v); },
+  removeItem(k){ localStorage.removeItem(STORE.key(k)); },
+};
 const PREFERS_REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let REDUCED = PREFERS_REDUCED;
 let settings = {sound:true, music:true, text:'normal', motion: PREFERS_REDUCED ? 'off' : 'on'};
-try{ const sv = JSON.parse(localStorage.getItem('critterclash.settings')||'null'); if(sv && typeof sv==='object') Object.assign(settings, sv); delete settings.speed; }catch(e){}
+try{ const sv = JSON.parse(STORE.getItem('critterclash.settings')||'null'); if(sv && typeof sv==='object') Object.assign(settings, sv); delete settings.speed; }catch(e){}
 document.documentElement.lang = document.documentElement.lang || 'en';
 function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 
@@ -2653,7 +2683,7 @@ const arenaCv = document.createElement('canvas');
 /* ================= ARENAS (one per type) ================= */
 const MAP_ORDER = ['NORMAL','FIRE','WATER','ELECTRIC','GRASS','ICE','FIGHTING','POISON','GROUND','FLYING','PSYCHIC','BUG','ROCK','GHOST','DRAGON','DARK','STEEL','FAIRY'];
 let curMap = 'NORMAL', mapPick = 'NORMAL';
-try{ const m = localStorage.getItem('critterclash.map'); if(m === 'RANDOM' || MAP_ORDER.includes(m)) mapPick = m; }catch(e){}
+try{ const m = STORE.getItem('critterclash.map'); if(m === 'RANDOM' || MAP_ORDER.includes(m)) mapPick = m; }catch(e){}
 if(mapPick !== 'RANDOM') curMap = mapPick;
 const pick1 = (T, a) => a[T.rnd()*a.length|0];
 function noiseCells(T, size, cols){ for(let y=A.y;y<A.y+A.h;y+=size) for(let x=A.x;x<A.x+A.w;x+=size) T.r(x,y,size,size,pick1(T,cols)); }
@@ -3163,7 +3193,7 @@ function musicJingle(win){ musicDuck(1); musicPlay(win ? 'win' : 'lose', 'menu')
 // which music goes with each screen (battles pick their arena's track when they start)
 function musicForScreen(name){
   if(name==='title') musicPlay('title');
-  else if(['select','selectFoe','selectMap','selectMode','online','collection','monster','evolve','trainer','trainerEdit'].includes(name) || (name==='settings' && !['count','fight','paused','ko'].includes(state))) musicPlay('menu');
+  else if(['select','selectFoe','selectMap','selectMode','online','collection','monster','evolve','trainer','trainerEdit','codes'].includes(name) || (name==='settings' && !['count','fight','paused','ko'].includes(state))) musicPlay('menu');
   if(name==='pause') musicDuck(.35); else if(name===null || name==='result') musicDuck(1);
 }
 document.addEventListener('visibilitychange', () => { if(!SND.ac) return; if(document.hidden) SND.ac.suspend(); else audioRevive(); });
@@ -3324,13 +3354,13 @@ let pick = 'voltix', foePick = 'pyrrak', diff = 'easy';
 let progress = {};
 // Progress is per pairing: progress[your critter][opponent] = {easy, medium, hard}. Unlocking HARD against Pyrrak with
 // Voltix doesn't unlock it with Patlax. (The old per-opponent save can't say which critter won, so it starts over.)
-try{ const s = JSON.parse(localStorage.getItem('critterclash.progress2')||'null'); if(s && typeof s==='object') progress = s; localStorage.removeItem('critterclash.progress'); }catch(e){}
-function saveProgress(){ try{ localStorage.setItem('critterclash.progress2', JSON.stringify(progress)); }catch(e){} }
+try{ const s = JSON.parse(STORE.getItem('critterclash.progress2')||'null'); if(s && typeof s==='object') progress = s; STORE.removeItem('critterclash.progress'); }catch(e){}
+function saveProgress(){ try{ STORE.setItem('critterclash.progress2', JSON.stringify(progress)); }catch(e){} }
 const beaten = (k,d,me=pick) => { me = lineIdOf(me); k = lineIdOf(k); return !!(progress[me] && progress[me][k] && progress[me][k][d]); };
 // Battle mode: '1v1' or 'team' (3 vs 3). Team picks are kept in order; the first one leads.
 let battleMode = '1v1', pickTeam = [], foeTeam = [], teamProg = {};
-try{ battleMode = localStorage.getItem('critterclash.mode')==='team' ? 'team' : '1v1'; const tp = JSON.parse(localStorage.getItem('critterclash.teamprog')||'null'); if(tp && typeof tp==='object') teamProg = tp; }catch(e){}
-function saveTeamProg(){ try{ localStorage.setItem('critterclash.teamprog', JSON.stringify(teamProg)); }catch(e){} }
+try{ battleMode = STORE.getItem('critterclash.mode')==='team' ? 'team' : '1v1'; const tp = JSON.parse(STORE.getItem('critterclash.teamprog')||'null'); if(tp && typeof tp==='object') teamProg = tp; }catch(e){}
+function saveTeamProg(){ try{ STORE.setItem('critterclash.teamprog', JSON.stringify(teamProg)); }catch(e){} }
 const teamBeaten = d => !!teamProg[d];
 const teamUnlocked = d => true;   // 3V3: every difficulty is open from the start (wins still mark it CLEARED)
 function isTeam(){ return net.on ? (net.role==='host' ? battleMode : ((net.other||{}).mode || '1v1')) === 'team' : battleMode === 'team'; }
@@ -3339,24 +3369,24 @@ const diffDone = d => isTeam() ? teamBeaten(d) : beaten(foePick, d);
 // In a team battle: team.P / team.E = {list of fighters, i = which one is out, swCd = switch cooldown}
 let team = null, swap = null;
 const SWITCH_CD = 6, SWAP_TIME = 5;
-const unlocked = (k,d) => { const i = DIFF_KEYS.indexOf(d); return i===0 || beaten(k, DIFF_KEYS[i-1]); };
+const unlocked = (k,d) => { if(DEV) return true; const i = DIFF_KEYS.indexOf(d); return i===0 || beaten(k, DIFF_KEYS[i-1]); };
 const other = k => k === 'voltix' ? 'pyrrak' : 'voltix';
 let record = {w:0, l:0};
-try{ const s = JSON.parse(localStorage.getItem('critterclash.record')||'null'); if(s && typeof s.w==='number') record = s; }catch(e){}
-function saveRecord(){ try{ localStorage.setItem('critterclash.record', JSON.stringify(record)); }catch(e){} }
+try{ const s = JSON.parse(STORE.getItem('critterclash.record')||'null'); if(s && typeof s.w==='number') record = s; }catch(e){}
+function saveRecord(){ try{ STORE.setItem('critterclash.record', JSON.stringify(record)); }catch(e){} }
 
 /* LEVELS (single player only): every critter starts at level 0 and earns XP by battling. Each level adds 2% HP and 2%
    damage. Foes come at a level set by the difficulty. Online battles ignore levels so they stay even. */
 const LEVEL = {max:20, per:.02, foe:{easy:5, medium:15, hard:20}, win:{easy:50, medium:80, hard:120}, lose:.4};
 let xpData = {};
-try{ const x = JSON.parse(localStorage.getItem('critterclash.xp') || '{}'); if(x && typeof x === 'object') xpData = x; }catch(e){}
-function saveXp(){ try{ localStorage.setItem('critterclash.xp', JSON.stringify(xpData)); }catch(e){} }
+try{ const x = JSON.parse(STORE.getItem('critterclash.xp') || '{}'); if(x && typeof x === 'object') xpData = x; }catch(e){}
+function saveXp(){ try{ STORE.setItem('critterclash.xp', JSON.stringify(xpData)); }catch(e){} }
 /* ARMOR: a critter that doesn't evolve grows its armor instead (SPECIES[key].armor). Each stage is a power spike like an
    evolution: more HP, speed and size, a stronger passive and a more armored look. Players armor up from the results or
    MY MONSTERS, like evolving; foes come at the stage their level allows; online each side brings its own stage. */
 let armorData = {};
-try{ const a = JSON.parse(localStorage.getItem('critterclash.armor') || '{}'); if(a && typeof a === 'object') armorData = a; }catch(e){}
-function saveArmor(){ try{ localStorage.setItem('critterclash.armor', JSON.stringify(armorData)); }catch(e){} }
+try{ const a = JSON.parse(STORE.getItem('critterclash.armor') || '{}'); if(a && typeof a === 'object') armorData = a; }catch(e){}
+function saveArmor(){ try{ STORE.setItem('critterclash.armor', JSON.stringify(armorData)); }catch(e){} }
 const armorDef = key => SPECIES[key] && SPECIES[key].armor;
 function armorStageAt(key, lv){ const a = armorDef(key); return a ? a.at.filter(x => lv >= x).length : 0; }
 function armorStage(key){ const a = armorDef(key); return a ? Math.min(armorData[key] || 0, armorStageAt(key, levelOf(key))) : 0; }
@@ -5319,7 +5349,7 @@ function render(){
 }
 
 /* ================= DOM / UI ================= */
-const screens = {settings:$('#settings'), title:$('#title'), online:$('#online'), selectFoe:$('#selectFoe'), selectMode:$('#selectMode'), select:$('#select'), selectMap:$('#selectMap'), result:$('#result'), pause:$('#pausemenu'), collection:$('#collection'), monster:$('#monster'), evolve:$('#evolve'), trainer:$('#trainer'), trainerEdit:$('#trainerEdit')};
+const screens = {settings:$('#settings'), title:$('#title'), online:$('#online'), selectFoe:$('#selectFoe'), selectMode:$('#selectMode'), select:$('#select'), selectMap:$('#selectMap'), result:$('#result'), pause:$('#pausemenu'), collection:$('#collection'), monster:$('#monster'), evolve:$('#evolve'), trainer:$('#trainer'), trainerEdit:$('#trainerEdit'), codes:$('#codes')};
 function show(name){
   for(const k in screens) screens[k].hidden = (k !== name);
   if(name) closeSwapTray();
@@ -5345,7 +5375,7 @@ function wrapText(str, sz, maxW){
   return out;
 }
 function hudRects(){ const k = hudK(); return {foe:[A.x-2, 3, 100*k, 26*k], me:[A.x+A.w+2-100*k, H-3-26*k, 100*k, 26*k]}; }
-function saveSettings(){ try{ localStorage.setItem('critterclash.settings', JSON.stringify(settings)); }catch(e){} }
+function saveSettings(){ try{ STORE.setItem('critterclash.settings', JSON.stringify(settings)); }catch(e){} }
 function applySettings(){
   SND.on = !!settings.sound; REDUCED = settings.motion==='off'; document.documentElement.classList.toggle('reduced', REDUCED);
   $('#app').classList.toggle('large', settings.text==='large'); layoutCards(); if(typeof cv !== 'undefined' && cv.width > 1) resize();
@@ -5604,8 +5634,8 @@ const TR_LIM = {b:2, sk:TR_SKIN.length, h:TR_OPT.h.length, h2:TR_HAIR.length, ht
 const cleanName = v => String(v || '').toUpperCase().replace(/[^A-Z0-9 .\-]/g, '').replace(/\s+/g, ' ').trim().slice(0, 10);
 function cleanLook(o){ const L = {}; for(const k in TR_LIM){ const v = o && o[k]; L[k] = Number.isInteger(v) && v >= 0 && v < TR_LIM[k] ? v : TR_DEFAULT[k]; } L.n = cleanName(o && o.n) || 'TRAINER'; return L; }
 let trainer = null;   // null until the player makes one in MY TRAINER
-try{ const t = JSON.parse(localStorage.getItem('critterclash.trainer') || 'null'); if(t && typeof t === 'object'){ trainer = cleanLook(t); trainer.title = typeof t.title === 'string' ? t.title : null; } }catch(e){}
-function saveTrainer(){ try{ localStorage.setItem('critterclash.trainer', JSON.stringify(trainer)); }catch(e){} }
+try{ const t = JSON.parse(STORE.getItem('critterclash.trainer') || 'null'); if(t && typeof t === 'object'){ trainer = cleanLook(t); trainer.title = typeof t.title === 'string' ? t.title : null; } }catch(e){}
+function saveTrainer(){ try{ STORE.setItem('critterclash.trainer', JSON.stringify(trainer)); }catch(e){} }
 const myLook = () => trainer || TR_DEFAULT;
 // Titles: shown on the player card under the name. None exist yet; each will be {name, how}.
 const TITLES = {};
@@ -5614,12 +5644,12 @@ const TRAINER_LV = {max:50, win:{easy:40, medium:60, hard:90}, online:70, lose:.
 const trNeed = L => 60 + 20*L;   // XP to go from level L to L+1 (trainers start at level 1)
 function trLevel(xp){ let L = 1; xp = Math.max(0, xp|0); while(L < TRAINER_LV.max && xp >= trNeed(L)){ xp -= trNeed(L); L++; } return {lv:L, into:xp, need: L >= TRAINER_LV.max ? 0 : trNeed(L)}; }
 let trainerXp = 0;
-try{ trainerXp = Math.max(0, parseInt(localStorage.getItem('critterclash.trainerxp'), 10) || 0); }catch(e){}
+try{ trainerXp = Math.max(0, parseInt(STORE.getItem('critterclash.trainerxp'), 10) || 0); }catch(e){}
 // base = the win XP for this battle; lossBase = what a loss is measured against (Easy in single player)
 function awardTrainerXp(base, win, mult, lossBase){
   if(mult === undefined) mult = win ? 1 : TRAINER_LV.lose;
   const gain = Math.max(1, Math.round((win ? base : (lossBase ?? base)) * mult)), before = trLevel(trainerXp).lv;
-  trainerXp += gain; try{ localStorage.setItem('critterclash.trainerxp', String(trainerXp)); }catch(e){}
+  trainerXp += gain; try{ STORE.setItem('critterclash.trainerxp', String(trainerXp)); }catch(e){}
   return {gain, up: trLevel(trainerXp).lv > before};
 }
 function showTrainerXp(r){
@@ -5866,8 +5896,8 @@ function poolOf(key){
 // the moves it doesn't start with
 function learnsetOf(key){ const own = SPECIES[key].moves; return poolOf(key).filter(x => !own.includes(x.move)); }
 let loadouts = {};
-try{ const l = JSON.parse(localStorage.getItem('critterclash.loadout') || '{}'); if(l && typeof l === 'object') loadouts = l; }catch(e){}
-function saveLoadouts(){ try{ localStorage.setItem('critterclash.loadout', JSON.stringify(loadouts)); }catch(e){} }
+try{ const l = JSON.parse(STORE.getItem('critterclash.loadout') || '{}'); if(l && typeof l === 'object') loadouts = l; }catch(e){}
+function saveLoadouts(){ try{ STORE.setItem('critterclash.loadout', JSON.stringify(loadouts)); }catch(e){} }
 function knownMoves(key){ const lv = levelOf(key); return [...SPECIES[key].moves, ...learnsetOf(key).filter(e => e.move && MOVES[e.move] && lv >= e.lv).map(e => e.move)]; }
 function loadoutOf(key){
   const def = SPECIES[key].moves, l = loadouts[key], known = knownMoves(key);
@@ -5890,8 +5920,8 @@ const EVO_LINES = [
 function lineIdOf(key){ const e = evoLineOf(key); return e ? e.L.id : key; }
 const LINE_IDS = [...new Set(Object.keys(SPECIES).map(lineIdOf))];
 let forms = {};
-try{ const f = JSON.parse(localStorage.getItem('critterclash.forms') || '{}'); if(f && typeof f === 'object') forms = f; }catch(e){}
-function saveForms(){ try{ localStorage.setItem('critterclash.forms', JSON.stringify(forms)); }catch(e){} }
+try{ const f = JSON.parse(STORE.getItem('critterclash.forms') || '{}'); if(f && typeof f === 'object') forms = f; }catch(e){}
+function saveForms(){ try{ STORE.setItem('critterclash.forms', JSON.stringify(forms)); }catch(e){} }
 const lineById = id => EVO_LINES.find(L => L.id === id);
 // the form you have in a line: the one you evolved to, else the furthest one with XP, else the first one that exists
 function curForm(x){
@@ -5918,7 +5948,7 @@ function evolveNow(key){
   loadouts[n.to] = keep; saveLoadouts();
   return n.to;
 }
-function isUnlocked(key){ try{ const u = JSON.parse(localStorage.getItem('critterclash.unlocked') || 'null'); return !Array.isArray(u) || u.includes(key) || u.includes(lineIdOf(key)); }catch(e){ return true; } }   // unlocking a line covers all its forms
+function isUnlocked(key){ if(DEV) return true; try{ const u = JSON.parse(STORE.getItem('critterclash.unlocked') || 'null'); return !Array.isArray(u) || u.includes(key) || u.includes(lineIdOf(key)); }catch(e){ return true; } }   // unlocking a line covers all its forms
 // What each move does: shown only on a critter's own page, when its move is tapped.
 const MOVE_INFO = {
   tackle:      'A quick charge straight at the foe that knocks it back.',
@@ -6383,7 +6413,7 @@ function layoutCards(){
 function clampDiff(){ if(!diffOpen(diff)) diff = [...DIFF_KEYS].reverse().find(d => diffOpen(d)); }
 function setMode(m){
   if(net.on && (net.role!=='host' || net.me.ready)) return;
-  battleMode = m; try{ localStorage.setItem('critterclash.mode', m); }catch(e){}
+  battleMode = m; try{ STORE.setItem('critterclash.mode', m); }catch(e){}
   if(m==='team'){ if(!pickTeam.length) pickTeam = [pick]; if(!foeTeam.length) foeTeam = [foePick]; }
   clampDiff(); syncCards(); layoutCards();
   if(net.on) pres({mode:m});
@@ -6515,7 +6545,7 @@ function gapMult(myLv, foeLv, win){
   return win ? Math.min(1 + XP_PAY.underMax, 1 + XP_PAY.under * -d) : 1;
 }
 let winStreak = 0;
-try{ winStreak = Math.max(0, parseInt(localStorage.getItem('critterclash.streak'), 10) || 0); }catch(e){}
+try{ winStreak = Math.max(0, parseInt(STORE.getItem('critterclash.streak'), 10) || 0); }catch(e){}
 function foeDamageShare(){
   const list = team ? team.E.list : [E]; let tot = 0, dealt = 0;
   for(const f of list){ if(!f) continue; tot += f.maxHp; dealt += f.maxHp - Math.max(0, Math.min(f.maxHp, f.hp)); }
@@ -6524,7 +6554,7 @@ function foeDamageShare(){
 // call once per finished battle: updates the streak and returns the XP multiplier for this result
 function settleStreak(win){
   const was = winStreak; winStreak = win ? winStreak + 1 : 0;
-  try{ localStorage.setItem('critterclash.streak', String(winStreak)); }catch(e){}
+  try{ STORE.setItem('critterclash.streak', String(winStreak)); }catch(e){}
   const bonus = win ? Math.min(XP_PAY.streakMax, XP_PAY.streakStep * (winStreak - 1)) : 0;
   return {mult: win ? 1 + bonus : XP_PAY.loseBase + XP_PAY.loseClose * foeDamageShare(), streak: winStreak, bonus, ended: !win && was >= 2 ? was : 0};
 }
@@ -6580,7 +6610,7 @@ function buildMapTiles(){
     b.append(tc, chip);
     b.setAttribute('aria-label', k === 'RANDOM' ? 'Random arena' : `${MAPS[k].name}, ${k} arena`);
     b.addEventListener('click', () => {
-      mapPick = k; try{ localStorage.setItem('critterclash.map', k); }catch(e){}
+      mapPick = k; try{ STORE.setItem('critterclash.map', k); }catch(e){}
       if(k !== 'RANDOM') setMap(k);
       sfx.blip(); syncMaps();
     });
@@ -7351,8 +7381,8 @@ function netFrame(){
    hosting and joining (multiplayer). Steps either show NEXT, or wait for the player to do something. */
 const tut = {on:false, kind:null, i:0, steps:[], practice:false, data:{}};
 let tutSeen = {};
-try{ tutSeen = JSON.parse(localStorage.getItem('critterclash.tutorial')||'{}') || {}; }catch(e){}
-function tutMarkSeen(kind){ tutSeen[kind] = true; try{ localStorage.setItem('critterclash.tutorial', JSON.stringify(tutSeen)); }catch(e){} }
+try{ tutSeen = JSON.parse(STORE.getItem('critterclash.tutorial')||'{}') || {}; }catch(e){}
+function tutMarkSeen(kind){ tutSeen[kind] = true; try{ STORE.setItem('critterclash.tutorial', JSON.stringify(tutSeen)); }catch(e){} }
 const tutEl = {root:$('#coach'), card:$('#coachCard'), spot:$('#coachSpot'), step:$('#coachStep'), text:$('#coachText'), next:$('#coachNext'), wait:$('#coachWait'), blk:[...document.querySelectorAll('#coach .blk')]};
 function worldRect(x,y,w,h){ return {world:true, left:(OX + x*S)/DPR, top:(OY + y*S)/DPR, width:w*S/DPR, height:h*S/DPR}; }
 function tutMatchups(){
@@ -7372,7 +7402,7 @@ function spSteps(){
     {screen:'selectMode', target:()=>$('#mode3Btn'), place:'top', text:'<b>3V3</b>: a team battle. Pick three and switch between them.'},
     {screen:'selectMode', free:true, wait:'mode-1v1', place:'top', enter:()=>{ $('#mode3Btn').disabled = true; }, text:`<b>Your turn:</b> ${tapW()} <b>1V1</b> to learn the basics.`},
     {screen:'select', target:()=>$('#cards'), place:'bottom', enter:()=>{ $('#mode3Btn').disabled = false; }, text:'<b>Choose your critter.</b> Cards show types, class, HP and speed. Every critter also has a <b>passive</b>, an always-on bonus. In single player, critters earn <b>XP</b> and <b>level up</b>. Wins earn far more XP than losses, and winning in a row adds a bonus. Critters above the foe&rsquo;s level earn less, so move up a difficulty as they grow. Each level adds HP and damage, and at certain levels they learn <b>new moves</b> you can swap in, and some <b>evolve</b>, which keeps their moves and makes their passive stronger. Critters that never evolve power up at set levels instead. Harder foes come at higher levels. See it all in <b>MY MONSTERS</b>.'},
-    {screen:'select', place:'bottom', text:'Your <b>trainer</b> earns XP from every battle too. Change its outfit and see its level in <b>MY TRAINER</b> on the title screen.'},
+    {screen:'select', place:'bottom', text:'Your <b>trainer</b> earns XP from every battle too. Change its outfit and see its level in <b>MY TRAINER</b> on the title screen. Got a code? Type it in <b>CODES</b> there.'},
     {screen:'select', target:()=>$('#cards'), place:'bottom', text:`<b>${R.agile.label}</b>: fast but fragile. <b>${R.balanced.label}</b>: in between. <b>${R.bulky.label}</b>: slow, tough, hits hard.`},
     {screen:'select', target:()=>$('#vsLine'), place:'top', text:'This line shows the picked critter\'s moves. <b>RANDOM</b> picks one for you.'},
     {screen:'select', free:true, wait:'meNext', place:'top', text:`<b>Your turn:</b> pick a critter, then ${tapW()} <b>NEXT</b>.`},
@@ -7527,6 +7557,49 @@ function practiceResult(win){
   showXp([]); showWinner(null);
   state = 'result'; show('result');
   musicJingle(win);
+}
+
+/* ================= CODES ================= */
+// Codes are stored only as SHA-256 hashes of 'critterclash:' + the code (upper case, letters and digits), so the page
+// source never shows them. Each maps to an action.
+const CODES = {};
+async function codeHash(c){
+  const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('critterclash:' + c));
+  return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+function codeMsg(t, ok){ const m = $('#codeMsg'); m.textContent = t; m.classList.toggle('ok', !!ok); }
+function setDevMode(on){
+  try{ if(on) localStorage.setItem('critterclash.devmode', '1'); else localStorage.removeItem('critterclash.devmode'); }
+  catch(e){ codeMsg("Couldn't save that here."); return; }
+  codeMsg(on ? 'DEV MODE ON. Everything is unlocked. Restarting...' : 'PLAYER MODE ON. Your own progress is back. Restarting...', true);
+  sfx.go(); $('#cheatGo').disabled = true;
+  setTimeout(() => { try{ location.reload(); }catch(e){} codeMsg('Close and reopen the game to finish switching.', true); }, 900);
+}
+const CODE_ACTIONS = {
+  dev: () => DEV ? codeMsg('Dev mode is already on.', true) : setDevMode(true),
+  player: () => !DEV ? codeMsg('Player mode is already on.', true) : setDevMode(false),
+};
+async function tryCode(raw){
+  const c = String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if(!c){ codeMsg('Type a code first.'); return; }
+  let h; try{ h = await codeHash(c); }catch(e){ codeMsg("Codes can't be checked here."); return; }
+  const act = CODES[h];
+  if(!act || !CODE_ACTIONS[act]){ sfx.blip(); $('#cheatIn').value = ''; codeMsg("That code doesn't work."); return; }
+  $('#cheatIn').value = ''; CODE_ACTIONS[act]();
+}
+$('#codesBtn').addEventListener('click', () => { ac(); sfx.blip(); codeMsg(''); $('#cheatIn').value = ''; $('#cheatGo').disabled = false; state = 'title'; show('codes'); });
+$('#codesBackBtn').addEventListener('click', () => { sfx.blip(); $('#cheatIn').blur(); demoScene(); state = 'title'; show('title'); });
+$('#cheatForm').addEventListener('submit', e => { e.preventDefault(); ac(); $('#cheatIn').blur(); tryCode($('#cheatIn').value); });
+$('#cheatIn').addEventListener('input', e => { const v = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 24); if(v !== e.target.value) e.target.value = v; });
+$('#cheatIn').addEventListener('blur', () => setTimeout(unzoom, 150));
+// dev mode: every critter at max level (evolving, armor and move picks stay your choice) and the trainer at max level
+if(DEV){
+  $('#devTag').hidden = false;
+  let need = 0; for(let L = 0; L < LEVEL.max; L++) need += xpNeed(L);
+  for(const id of LINE_IDS){ const f = curForm(id); if((xpData[f] || 0) < need) xpData[f] = need; }
+  saveXp();
+  let tn = 0; for(let L = 1; L < TRAINER_LV.max; L++) tn += trNeed(L);
+  if(trainerXp < tn){ trainerXp = tn; try{ STORE.setItem('critterclash.trainerxp', String(trainerXp)); }catch(e){} }
 }
 
 /* ================= LOOP ================= */

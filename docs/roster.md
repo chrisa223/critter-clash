@@ -134,6 +134,12 @@ Both sides use the smart (Medium/Hard) AI with Hard-level dodging; each scenario
 - Switching: when a critter is switched in, that side's trainer pops up in a small box (yours on the right edge, the foe's top-left): on a switch it holds the ball out to call the old critter back, then throws the next one; after a faint it just throws. The ball flies from the trainer's hand. Both sides' switches show it, online too.
 - Results: a scene above YOU WIN! / YOU LOST shows the winning trainer cheering beside the critter that won (yours on violet, the foe's on teal) with both names.
 
+## Codes (CODES on the title screen)
+- The title screen's small row is HOW TO PLAY, SETTINGS, CODES. CODES opens a screen with one box (letters and digits, up to 24, case and spaces ignored), ENTER and BACK. A wrong code says "That code doesn't work." and clears the box.
+- Codes are never written in the page: only the SHA-256 hash of "critterclash:" + the code is stored, each mapped to an action. The codes themselves are kept by the game's owner, not in this file.
+- Actions: dev (switch to dev mode) and player (switch back to player mode). Switching saves the choice and restarts the game; entering the mode you're already in just says so.
+- Dev mode: a DEV MODE tag shows under the logo. It plays from its own save (progress keys stored as critterclash.dev.*), so player progress is untouched and comes back exactly as it was. Settings, arena, 1V1/3V3 mode, tutorials and the trainer's look are shared. In dev mode everything is unlocked: every difficulty against every opponent, every critter, every critter at max level (so every move, evolution and armor stage is available; evolving, armor and move picks stay your choice) and the trainer at max level. Any future unlockable (titles etc.) should also count as unlocked in dev mode.
+
 ## Levels (single player only; online ignores them)
 - Every critter starts at level 0, max level 20. Each level: +2% HP and +2% damage (level 10 = +20%, level 20 = +40%).
 - Progress reset: bumping XP_RESET in the code wipes every player's progress once, the next time they open the game: XP and levels, evolved forms, armor stages, move picks, unlocked difficulties, team progress, win/loss record and tutorials. Settings, arena choice and 1V1/3V3 mode are kept. Used twice: XP only before the first GitHub release (1), then all progress (2) after the practice-battle fix. The old one-time Voltlet max-level gift is gone.
