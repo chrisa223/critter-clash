@@ -882,7 +882,8 @@ const MOVES = {
   dragonClaw:  {name:'DRAGON CLAW', type:'DRAGON',  cd:2.4, power:15, kind:'claw',   wind:0.10, dist:44, spd:250, aiRange:56},
   wingAttack:  {name:'WING ATTACK', type:'FLYING',  cd:2.0, power:14, kind:'claw',   wind:0.1, dist:56, spd:270, aiRange:60, tint:{soft:true, c1:'#d8ecff', c2:'#ffffff', spark:'#ffffff', spark2:'#bfe4ff'}},
   bite:        {name:'BITE',        type:'DARK',    cd:1.5, power:10, kind:'bite',   wind:0.12, reach:30, aiRange:36},
-  hydroPump:   {name:'HYDRO PUMP',  type:'WATER',   cd:5.5, power:3.3, kind:'beam',  wind:0.42, dur:1.1, range:75, tick:0.1375, aiRange:80, halfW:3, sfx:'pump', spray:'drop', look:{outer:'#1f6fb8', mid:'#5ab8f0', core:'#ffffff', glow:'#9be3ff', w:5}, poseWind:'inhale', poseAct:['pump','pump2']},
+  hydroPump:   {name:'HYDRO PUMP',  type:'WATER',   cd:5.2, power:4.0, kind:'beam',  wind:0.42, dur:1.1, range:90, tick:0.1375, aiRange:90, halfW:5, sfx:'pump', spray:'drop', shake:1.4, kb:30, torrent:true, look:{outer:'#1f6fb8', mid:'#5ab8f0', core:'#ffffff', glow:'#9be3ff', w:9}, poseWind:'inhale', poseAct:['pump','pump2']},
+  waterGun:    {name:'WATER GUN',   type:'WATER',   cd:2.2, power:12, kind:'shot',   proj:'water', wind:0.16, spd:200, r:5, aiRange:180, poseWind:'inhale', poseAct:['pump']},
   dragonRush:  {name:'DRAGON RUSH', type:'DRAGON',  cd:5.5, power:23, kind:'dash',   rush:true, wind:0.28, dist:96, spd:310, aiRange:100},
   bodySlam:    {name:'BODY SLAM',   type:'NORMAL',  cd:2.6, power:18, kind:'dash',   slam:true, wind:0.14, dist:50, spd:260, aiRange:52, status:{k:'par'}},
   hyperBeam:   {name:'HYPER BEAM',  type:'NORMAL',  cd:7.5, power:5.0, kind:'beam',  wind:0.5, dur:1.1, range:90, tick:0.1375, aiRange:95, halfW:6, sfx:'hyper', spray:'spark', shake:1.2,
@@ -3293,7 +3294,8 @@ const MOVE_SFX = {
   dragonClaw:  () => { tone(160,330,.18,'sawtooth',.04); noise(.15,.05,1400,.7); },
   wingAttack:  () => { noise(.08,.06,1200,.8); noise(.08,.06,1500,.8,.09); },
   bite:        () => { tone(900,250,.09,'square',.05); noise(.06,.06,2400); },
-  hydroPump:   () => { noise(.45,.11,800,.6); tone(380,180,.35,'triangle',.05); },
+  hydroPump:   () => { noise(.6,.14,700,.6); tone(320,120,.45,'triangle',.06); tone(110,70,.5,'sine',.06); },
+  waterGun:    () => { noise(.12,.07,1400,.7); tone(520,300,.1,'triangle',.04); },
   dragonRush:  () => { tone(90,280,.38,'sawtooth',.05); noise(.38,.07,900,.5); },
   bodySlam:    () => { tone(130,40,.32,'square',.06); noise(.26,.09,300,.5); },
   hyperBeam:   () => { tone(180,900,.35,'sawtooth',.05); noise(.5,.08,600,.5); },
@@ -4011,7 +4013,7 @@ function updateAct(f, dt){
       const bg = beamGeom(f, a);
       if(m.shake) shake = Math.max(shake, REDUCED ? 0 : m.shake);
       a.tickT -= dt;
-      if(bg.hit && a.tickT <= 0){ a.tickT = m.tick; hitF(f, bg.t, m, a.dir.x*25, a.dir.y*25, {tick:true}); }
+      if(bg.hit && a.tickT <= 0){ a.tickT = m.tick; const kb = m.kb || 25; hitF(f, bg.t, m, a.dir.x*kb, a.dir.y*kb, {tick:true}); }
       beamSpray(bg, a);
       if(a.t >= m.dur) endAct(f);
       break;
@@ -5132,10 +5134,28 @@ function beamGeom(f, a){
 }
 function beamSpray(bg, a){
   if(Math.random() < .9){ if(a.m.spray==='spark') parts.push({k:'spark', x:bg.ex+rand(-4,4), y:bg.ey+rand(-4,4), vx:rand(-70,70), vy:rand(-70,70), t:0, life:rand(.18,.32), s:Math.random()<.5?2:1, col:Math.random()<.5?a.m.look.mid:a.m.look.core, drag:4}); else parts.push({k:'drop', x:bg.ex+rand(-3,3), y:bg.ey+rand(-3,3), vx:rand(-50,50), vy:rand(-60,10), t:0, life:rand(.25,.45), s:Math.random()<.5?2:1, g:160, drag:2}); }
-  a.sndT = (a.sndT||0) - 1/60; if(a.sndT <= 0){ a.sndT = .12; noise(.12,.05,900,.6); }
+  if(a.m.torrent){
+    for(let n=0;n<2;n++){ const an = Math.atan2(a.dir.y,a.dir.x) + Math.PI + rand(-1.3,1.3), sp = rand(50,120); parts.push({k:'drop', x:bg.ex+rand(-4,4), y:bg.ey+rand(-4,4), vx:Math.cos(an)*sp, vy:Math.sin(an)*sp-40, t:0, life:rand(.3,.55), s:Math.random()<.6?2:1, g:180, drag:1.5}); }
+    a.ringT = (a.ringT||0) - 1/60; if(a.ringT <= 0){ a.ringT = .16; fx.push({k:'ring', x:bg.ex, y:bg.ey, t:0, d:.22, col:'#9be3ff'}); }
+  }
+  a.sndT = (a.sndT||0) - 1/60; if(a.sndT <= 0){ a.sndT = .12; noise(.12,.05,900,.6); if(a.m.torrent) tone(140,90,.1,'triangle',.04); }
 }
 function drawBeam(f, a){
   const bg = beamGeom(f, a), w = Math.sin(time*50) > 0 ? 1 : 0, lk = a.m.look, bw = lk.w;
+  if(a.m.torrent){
+    // a churning jet: drawn in short pieces that swell toward the far end and wobble, with foam racing along it
+    const L = hyp(bg.ex-bg.ox, bg.ey-bg.oy) || 1, ux = (bg.ex-bg.ox)/L, uy = (bg.ey-bg.oy)/L, N = Math.max(4, Math.ceil(L/6));
+    for(const [col, dw] of [[lk.outer, 0], [lk.mid, -3], [lk.glow, -6]]){
+      for(let i=0;i<N;i++){ const d0 = L*i/N, d1 = L*(i+1)/N, wv = Math.round(Math.sin(time*40 - i*1.3)), ww = Math.max(1, bw - 2 + Math.round(5*i/N) + wv + dw);
+        pline(bg.ox+ux*d0, bg.oy+uy*d0, bg.ox+ux*d1, bg.oy+uy*d1, col, ww); }
+    }
+    for(let i=0;i<9;i++){ const d = ((time*300 + i*L/9) % L), side = Math.sin(i*2.3 + time*20) * (bw/2);
+      px(bg.ox + ux*d - uy*side - 1, bg.oy + uy*d + ux*side - 1, 2, 2, lk.core); }
+    const e = bw + 6 + (Math.sin(time*50) > 0 ? 2 : 0);
+    px(bg.ex-e/2, bg.ey-e/2, e, e, lk.mid); px(bg.ex-e/2+2, bg.ey-e/2+2, e-4, e-4, lk.glow); px(bg.ex-e/4, bg.ey-e/4, e/2, e/2, lk.core);
+    px(bg.ox-3, bg.oy-3, 6, 6, lk.glow);
+    return;
+  }
   pline(bg.ox, bg.oy, bg.ex, bg.ey, lk.outer, bw + w);
   pline(bg.ox, bg.oy, bg.ex, bg.ey, lk.mid, Math.max(1, bw-2));
   pline(bg.ox, bg.oy, bg.ex, bg.ey, lk.core, Math.max(1, bw-4));
@@ -6564,7 +6584,7 @@ const LINE_LEARN = {
   kragoth: [{lv:4, move:'sandstorm'}, {lv:7, move:'ironDefense'}, {lv:12, move:'rockSlide'}, {lv:15, move:'earthquake'}, {lv:18, move:'crunch'}],
   patlax: [{lv:3, move:'rollout'}, {lv:6, move:'bodySlam'}, {lv:9, move:'rest'}, {lv:12, move:'hyperBeam'}, {lv:18, move:'heavySlam'}],
   armaven: [{lv:3, move:'nightSlash'}, {lv:6, move:'agility'}, {lv:10, move:'airSlash'}, {lv:14, move:'drillPeck'}, {lv:18, move:'braveBird'}],   // no evolution
-  tydrak: [{lv:3, move:'bite'}, {lv:6, move:'aquaTail'}, {lv:9, move:'dragonRush'}, {lv:12, move:'hydroPump'}, {lv:18, move:'hurricane'}],
+  tydrak: [{lv:2, move:'waterGun'}, {lv:3, move:'bite'}, {lv:6, move:'aquaTail'}, {lv:9, move:'dragonRush'}, {lv:12, move:'hydroPump'}, {lv:18, move:'hurricane'}],
   tuskoloss: [{lv:3, move:'icicleCrash'}, {lv:5, move:'bulldoze'}, {lv:7, move:'iceFang'}, {lv:9, move:'icyWind'}, {lv:11, move:'auroraVeil'}, {lv:14, move:'hail'}, {lv:17, move:'earthquake'}, {lv:20, move:'blizzard'}],
   melochamp: [{lv:3, move:'lowKick'}, {lv:5, move:'revenge'}, {lv:7, move:'seismicToss'}, {lv:11, move:'machPunch'}, {lv:14, move:'closeCombat'}, {lv:17, move:'rockBlast'}],
 };
@@ -6657,7 +6677,8 @@ const MOVE_INFO = {
   dragonClaw:  'A short lunge that ends in a slash.',
   wingAttack:  'Swoops at the foe and strikes it with wings spread wide.',
   bite:        'Chomps whatever is right in front. Very quick to use again.',
-  hydroPump:   'A powerful jet of water for about a second. Hits many times, but the user stands almost still while firing.',
+  hydroPump:   'A huge, crashing jet of water for about a second. Hits many times and pushes the foe back, but the user stands almost still while firing.',
+  waterGun:    'Shoots a quick blast of water that flies across the arena.',
   dragonRush:  'A long, fast charge wrapped in a dragon aura. The hit sends the foe flying.',
   bodySlam:    'Throws its whole weight forward. 20% chance to paralyze the foe.',
   hyperBeam:   'A huge beam for about a second. Hits many times, but the user stands almost still while firing.',
@@ -8137,7 +8158,7 @@ function netSendState(){
 /* ---- guest side ---- */
 function takeSnapshot(g){
   net.hostState = g;
-  projs = (g.pr||[]).map(([k,x,y,vx,vy,t,hm,pr]) => { const kk = PROJ_KINDS[k]||'bolt'; return {k: kk, x: mirX(x), y: mirPY(y), vx: br ? vx : -vx, vy: br ? vy : -vy, r: (kk==='eball' || kk==='cloud') && pr ? pr : SHOT[kk] ? MOVES[SHOT[kk].move].r || 5 : kk==='rock' ? 5 : kk==='slab' ? 10 : k ? 7 : 5, t, aiSeen: true, hm: hm ? 1 : 0,
+  projs = (g.pr||[]).map(([k,x,y,vx,vy,t,hm,pr]) => { const kk = PROJ_KINDS[k]||'bolt'; return {k: kk, x: mirX(x), y: mirPY(y), vx: br ? vx : -vx, vy: br ? vy : -vy, r: (kk==='eball' || kk==='cloud') && pr ? pr : SHOT[kk] ? MOVES[SHOT[kk].move].r || 5 : kk==='water' ? MOVES.waterGun.r : kk==='rock' ? 5 : kk==='slab' ? 10 : k ? 7 : 5, t, aiSeen: true, hm: hm ? 1 : 0,
     maxT: SHOT[kk] && MOVES[SHOT[kk].move].range ? MOVES[SHOT[kk].move].range/MOVES[SHOT[kk].move].spd : kk==='snore' ? MOVES.snore.range/MOVES.snore.spd : kk==='hypno' ? MOVES.hypnosis.range/MOVES.hypnosis.spd : 0}; });
   ices = (g.ic||[]).map(([x,y,r,left,side]) => ({x: mirX(x), y: mirFY(y), r, t:.2, life: .2 + left/10, o: br ? (br.fs[side] || P) : side ? P : E}));   // the host's own ice is the guest's foe's
   traps = (g.tr||[]).map(([x,y,ox,oy,t,left,fe], i) => { const land = fe ? .55 : .35; return {x: mirX(x), y: mirFY(y), ox: mirX(ox), oy: mirPY(oy), t, land, life: t - land + left, seed: i*1.7, fe: !!fe}; });
@@ -8244,6 +8265,7 @@ function guestActFx(f, dt){
   } else if(k==='barrage' && a.t < a.m.dur){
     barrageFx(f, a, dt);
   } else if(k==='beam' && a.t < a.m.dur){
+    if(a.m.shake) shake = Math.max(shake, REDUCED ? 0 : a.m.shake);
     beamSpray(beamGeom(f, a), a);
   } else if(k==='stream' && a.t < a.m.dur){
     a.emit -= dt;
