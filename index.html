@@ -5094,7 +5094,7 @@ function drawFighter(f){
   if(f.enterT > 0) return;
   const spr = sprOf(f);
   ctx.fillStyle = 'rgba(16,40,14,.38)';
-  const z = szOf(f), sw = Math.round(8*z), sw2 = Math.round(10*z);
+  const z = szOf(f)*brBoost(), sw = Math.round(8*z), sw2 = Math.round(10*z);
   ctx.fillRect(Math.round(f.x-sw),Math.round(f.y-2),sw*2,1); ctx.fillRect(Math.round(f.x-sw2),Math.round(f.y-1),sw2*2,2); ctx.fillRect(Math.round(f.x-sw),Math.round(f.y+1),sw*2,1);
   let bob = 0, sx = 1, sy = 1, jx = 0;
   if(!f.ko){ bob = f.moving ? -Math.round(Math.abs(Math.sin(f.walk))*2) : Math.round(Math.sin(time*3.2+(f.isPlayer?0:1.7))*.6); }
@@ -5344,12 +5344,14 @@ function drawFx(e, layer){
       if(e.t < 0) break;   // the trainer is still calling the old critter back
       // an original two-tone capsule: violet top (yours) or teal top (the foe's), cream base, gold band and clasp
       const top = e.mine ? ['#6f5aa5','#a996e0'] : ['#2f8f7f','#7fd6c4'], fly = Math.min(1, e.t/BALL_FLY);
-      let x = e.sx + (e.ex - e.sx)*fly, y = e.sy + (e.ey - e.sy)*fly - 34*4*fly*(1-fly), open = 0;
+      const bb = e.big || 1;
+      let x = e.sx + (e.ex - e.sx)*fly, y = e.sy + (e.ey - e.sy)*fly - 34*bb*4*fly*(1-fly), open = 0;
       if(e.t >= BALL_FLY){ const b = e.t - BALL_FLY; if(b < .14) y = e.ey - Math.sin(b/.14*Math.PI)*4; else y = e.ey; }
       if(e.t >= ENTER_T) open = Math.min(1, (e.t - ENTER_T)/.12);
       const sh = Math.max(.25, fly);   // shadow grows as it comes down
       ctx.globalAlpha = .35*sh; px(e.ex-3, e.ey+3, 7, 1, '#10280e'); ctx.globalAlpha = e.t > ENTER_T + .12 ? Math.max(0, 1 - (e.t-ENTER_T-.12)/.18) : 1;
       x = Math.round(x); y = Math.round(y);
+      if(bb > 1){ ctx.save(); ctx.translate(x, y); ctx.scale(bb, bb); ctx.translate(-x, -y); }
       const spin = e.t < BALL_FLY ? Math.floor(e.t*18) % 4 : 1, lift = Math.round(open*3);
       // top half (lifts off when it opens)
       px(x-1,y-3-lift,3,1,K); px(x-2,y-2-lift,5,1,top[0]); px(x-3,y-2-lift,1,1,K); px(x+2,y-2-lift,1,1,K);
@@ -5361,6 +5363,7 @@ function drawFx(e, layer){
       px(x-3,y+1,7,1,'#f4ecd8'); px(x-4,y+1,1,1,K); px(x+3,y+1,1,1,K);
       px(x-2,y+2,5,1,'#cbbfa6'); px(x-3,y+2,1,1,K); px(x+2,y+2,1,1,K); px(x-1,y+3,3,1,K);
       if(open > 0 && open < 1){ ctx.globalAlpha = 1 - open; px(x-1,y-12,3,12,'#ffffff'); px(x-6,y-4,13,2,'#ffffff'); }
+      if(bb > 1) ctx.restore();
       ctx.globalAlpha = 1; break; }
     case 'nightmare': {
       // a ghostly face rises over the sleeper: dark head, lime eyes, jagged grin
@@ -5529,7 +5532,9 @@ function finaleZoom(){
 const BRW = {x:0, y:0, w:440, h:640}, BRM = 64;   // the colosseum's floor (world units) and the stands drawn around it
 const BR_MAX = 4;
 const BR_ZOOM = 1.3;   // the fight camera is zoomed in, so each player only sees their own part of the colosseum
-const BRI = {wind:.8, throwAt:1.3, zoomAt:2.25, zoomDur:.6, end:3.0};   // the intro: trainers on the walls throw their critters in
+const BRI = {wind:.8, throwAt:1.3, titleOut:1.6, zoomAt:3.2, zoomDur:.8, end:4.2};   // trainers throw, the critters land, everyone's held in a wide shot, then the camera zooms to you
+// in the wide shot critters and balls are drawn bigger so you can see them arrive (back to normal as the camera zooms in)
+const brBoost = () => br && state === 'intro' && br.cam ? clamp(.75*BR_ZOOM/br.cam.z, 1, 3) : 1;   // the intro: trainers on the walls throw their critters in
 const VIEW = {x:A.x, y:A.y, w:A.w, h:A.h};   // the window on screen the arena is drawn in (A is the colosseum in a battle royale)
 let colCv = null;
 const brEll = () => ({cx: BRW.x + BRW.w/2, cy: BRW.y + BRW.h/2, rx: BRW.w/2 - 8, ry: BRW.h/2 - 8});   // the sand
@@ -5681,26 +5686,29 @@ function brIntroTick(dt){
 }
 function brThrow(){
   if(introThrown) return; introThrown = true;
-  br.fs.forEach((f, i) => { const t = brTrainerSpot(i, br.fs.length), h = {x: t.x, y: t.y - 40};
-    fx.push({k:'ball', sx:h.x, sy:h.y, ex:f.x, ey:f.y - 4, mine: f === P, t:0, d:ENTER_T + .3}); f.enterT = ENTER_T; });
+  const big = brBoost();
+  br.fs.forEach((f, i) => { const t = brTrainerSpot(i, br.fs.length), h = {x: t.x, y: t.y - 54};
+    fx.push({k:'ball', sx:h.x, sy:h.y, ex:f.x, ey:f.y - 4, mine: f === P, t:0, d:ENTER_T + .3, big}); f.enterT = ENTER_T; });
   sfx.ballToss();
 }
 function brDrawIntro(){
-  const t = introT, z = br.cam.z, n = br.fs.length, kout = clamp((t - BRI.zoomAt)/.4, 0, 1);
+  const t = introT, z = br.cam.z, n = br.fs.length, kout = clamp((t - BRI.zoomAt)/.3, 0, 1);
   br.fs.forEach((f, i) => {
     const s = brTrainerSpot(i, n), L = f.trL || TR_DEFAULT, mine = f === P, sc = 2.2, flip = Math.cos(s.an) > .1;
     const pose = t < BRI.wind ? 'stand' : t < BRI.throwAt ? 'wind' : 'throw';
-    ctx.globalAlpha = 1 - kout*.6;
+    if(kout >= 1) return;
+    ctx.globalAlpha = 1 - kout;
     drawTrainerAt(L, pose, mine ? 'P' : 'E', s.x - TR_W*sc/2, s.y - TR_H*sc, sc, flip);
     const fs = Math.max(6, Math.round(7/Math.max(z, .3)));
     text(L.n, s.x, s.y - TR_H*sc - 4, fs, mine ? '#ffd23f' : '#f8f3e3', 'center', K);
     ctx.globalAlpha = 1;
   });
-  const k = clamp((t - .2)/.3, 0, 1)*(1 - kout);
+  const k = clamp((t - .2)/.3, 0, 1)*(1 - clamp((t - BRI.titleOut)/.3, 0, 1));
   if(k > 0){ const e = brEll(), zz = Math.max(z, .2), ty = e.cy + e.ry*.3; ctx.globalAlpha = k; text('BATTLE ROYALE', e.cx, ty, Math.round(14/zz), '#ffd23f', 'center', K); text(`${n} TRAINERS`, e.cx, ty + 16/zz, Math.round(8/zz), '#f8f3e3', 'center', K); ctx.globalAlpha = 1; }
 }
 // over every other critter: its trainer's name and an HP bar, so you can tell everyone apart
 function drawBrTags(){
+  if(state === 'intro' && brBoost() > 1) return;
   for(const f of br.fs){
     if(f === P || f.ko || f.enterT > 0) continue;
     const top = f.y - 34*szOf(f) - 6, w = 22, x = Math.round(f.x - w/2), k = clamp(f.dispHp/f.maxHp, 0, 1);
