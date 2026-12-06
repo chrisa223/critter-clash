@@ -4105,7 +4105,7 @@ function knockOut(f){
   sayF('% fainted!', f); sfx.ko();
   if(team){ const side = f===P ? 'P' : 'E'; if(aliveBench(side).length){ startSwap(side); return; } }
   musicDuck(.4); closeSwapTray();
-  state = 'ko'; koT = 0;
+  state = 'ko'; koT = 0; startFinale(f);
   setControls(false);
 }
 /* ---- team battles: setup, switching, choosing after a faint ---- */
@@ -5434,6 +5434,32 @@ function infoBox(x,y,f,k,mine){
   if(!net.on) text(`LV ${f.lv||0}`, 4, 18.6, 4.8, '#6a5f80');
   ctx.restore();
 }
+/* FINAL HIT: when the last critter faints the camera zooms in on it and the game slows right down for a moment,
+   then eases back to normal speed and zoom and the match ends as usual. Timings are in real seconds. */
+const FIN = {zoomIn:.15, hold:1.1, out:.45, zoom:1.9, slow:.12};
+let fin = null;
+function startFinale(f){ fin = {f, rt:0}; }
+function finaleDt(dt){
+  if(!fin) return dt;
+  if(state!=='ko' && state!=='result'){ fin = null; return dt; }
+  fin.rt += dt; const {hold, out, slow} = FIN, t = fin.rt;
+  if(t >= hold + out){ fin = null; return dt; }
+  const k = t < hold ? slow : slow + (1 - slow)*easeIO((t - hold)/out);
+  return dt*k;
+}
+const easeIO = x => x < .5 ? 2*x*x : 1 - (-2*x + 2)**2/2;
+function finaleZoom(){
+  if(!fin || REDUCED) return 1;
+  const {zoomIn, hold, out, zoom} = FIN, t = fin.rt;
+  return t < zoomIn ? 1 + (zoom - 1)*easeIO(t/zoomIn) : t < hold ? zoom : 1 + (zoom - 1)*(1 - easeIO(Math.min(1, (t - hold)/out)));
+}
+// world -> screen with the camera zoomed on the fainting critter (kept inside the arena)
+function finaleTransform(z, ox, oy){
+  const f = fin.f || [P,E].find(q => q && q.ko); if(!f) return false;
+  const fx = f.x, fy = f.y - 14*szOf(f), hw = A.w/(2*z), hh = A.h/(2*z);
+  const cx = clamp(fx, A.x + hw, A.x + A.w - hw), cy = clamp(fy, A.y + hh, A.y + A.h - hh), ax = A.x + A.w/2, ay = A.y + A.h/2;
+  ctx.setTransform(S*z, 0, 0, S*z, ox + S*(ax - z*cx), oy + S*(ay - z*cy)); return true;
+}
 function render(){
   ctx.setTransform(1,0,0,1,0,0);
   ctx.fillStyle = '#120d22'; ctx.fillRect(0,0,cv.width,cv.height);
@@ -5443,6 +5469,12 @@ function render(){
   ctx.drawImage(arenaCv,0,0);
   if(net.flip){ ctx.save(); ctx.translate(2*A.x+A.w, 2*A.y+A.h); ctx.rotate(Math.PI); ctx.drawImage(arenaCv, A.x, A.y, A.w, A.h, A.x, A.y, A.w, A.h); ctx.restore(); }
   ctx.save(); ctx.beginPath(); ctx.rect(A.x-4,A.y-4,A.w+8,A.h+8); ctx.clip();
+  const fz = finaleZoom();
+  if(fz > 1.001){ ctx.beginPath(); ctx.rect(A.x, A.y, A.w, A.h); ctx.clip(); }   // the zoomed view stays inside the arena's border
+  if(fz > 1.001 && finaleTransform(fz, OX+sx*S, OY+sy*S)){   // final hit: the whole arena is drawn zoomed in, inside its own frame
+    ctx.drawImage(arenaCv,0,0);
+    if(net.flip){ ctx.save(); ctx.translate(2*A.x+A.w, 2*A.y+A.h); ctx.rotate(Math.PI); ctx.drawImage(arenaCv, A.x, A.y, A.w, A.h, A.x, A.y, A.w, A.h); ctx.restore(); }
+  }
   drawIce();
   drawTraps();
   for(const e of fx) drawFx(e,'under');
@@ -7599,6 +7631,7 @@ function guestTick(dt){
     if(state==='intro'){ introThrow(); countT = 0; }
     if(g.s==='fight' && state==='count'){ goT = .8; sfx.go(); }
     if(g.s==='ko' || g.s==='swap') setControls(false);
+    if(g.s==='ko') startFinale(null);
     if(g.s==='fight' && state==='swap') setControls(true);
     state = g.s;
   }
@@ -7857,7 +7890,7 @@ demoScene();
 let last = performance.now();
 function frame(now){
   const dt = Math.min(.05, (now-last)/1000); last = now;
-  update(dt); render(); syncMoveButtons(); syncBench(); netFrame(); tutTick();
+  update(finaleDt(dt)); render(); syncMoveButtons(); syncBench(); netFrame(); tutTick();
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
