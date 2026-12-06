@@ -5495,7 +5495,7 @@ function finaleZoom(){
 /* ================= BATTLE ROYALE =================
    2 to 6 players online, one critter each, in a colosseum bigger than the screen. The camera follows your critter.
    Everyone spawns spread around the ring; the last critter standing wins. Placement = the order critters faint in. */
-const BRW = {x:0, y:0, w:440, h:640}, BRM = 64;   // the colosseum's floor (world units) and the stands drawn around it
+const BRW = {x:0, y:0, w:440, h:640};   // the coliseum's floor (world units); the art around it is in buildColosseum
 const BR_MAX = 6;
 const BR_ZOOM = 1.3;   // the fight camera is zoomed in, so each player only sees their own part of the colosseum
 const BRI = {wind:.8, throwAt:1.3, titleOut:1.6, zoomAt:3.2, zoomDur:.8, end:4.2};   // trainers throw, the critters land, everyone's held in a wide shot, then the camera zooms to you
@@ -5520,57 +5520,191 @@ function brSpawn(i, n){   // spread evenly around the ring, slot 0 at the bottom
   return {x: e.cx + Math.cos(an)*e.rx*.62, y: e.cy + Math.sin(an)*e.ry*.64 + 10, an};
 }
 function brTrainerSpot(i, n){ const e = brEll(), an = Math.PI/2 + i*2*Math.PI/n; return {x: e.cx + Math.cos(an)*(e.rx + 22), y: e.cy + Math.sin(an)*(e.ry + 22) + 14, an}; }
+// THE COLISEUM, drawn once into colCv: a tiled sand floor with the wall's shadow, a torch-lit inner wall and walkway,
+// stone seating with a scattered crowd, a ring of red canopies on wooden beams, the outer wall with stone statues of
+// critters, and gardens, paths and water channels around it all. Torch flames are drawn live (brDrawTorches).
+const BRMX = 170, BRMY = 330;   // how much art there is around the floor (BRW) on each side
+const BRC = 100;               // how far past the floor the fight camera can look
+const BRO = 100;               // how much of that the intro's wide shot frames
+let colTorches = [];
+// the statues: each line's final form (8 at most, one per compass point)
+function statueKeys(){
+  const fin = LINE_IDS.map(id => { const L = EVO_LINES.find(l => l.id === id); return L ? L.stages[L.stages.length - 1] : id; }).filter(k => SPR[k]);
+  const out = []; for(let i = 0; i < 8 && fin.length; i++) out.push(fin[i % fin.length]); return out;
+}
+// a critter sprite carved in stone: shades of weathered stone by brightness, outlines kept dark
+function stoneSprite(img){
+  const w = img.width, h = img.height, c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+  const id = g.getImageData(0, 0, w, h), d = id.data;
+  const SH = [[0x7c,0x74,0x68],[0x9c,0x94,0x85],[0xb9,0xb1,0xa1],[0xd4,0xcd,0xbd],[0xec,0xe7,0xda]], OUT = [0x3d,0x38,0x30];
+  for(let i = 0; i < d.length; i += 4){
+    if(d[i+3] < 128){ d[i+3] = 0; continue; }
+    const lum = .3*d[i] + .59*d[i+1] + .11*d[i+2];
+    const col = lum < 42 ? OUT : SH[Math.max(0, Math.min(4, Math.floor((lum - 42)/(213/5))))];
+    d[i] = col[0]; d[i+1] = col[1]; d[i+2] = col[2]; d[i+3] = 255;
+  }
+  g.putImageData(id, 0, 0);
+  const sil = document.createElement('canvas'); sil.width = w; sil.height = h; const sg = sil.getContext('2d');
+  sg.drawImage(c, 0, 0); sg.globalCompositeOperation = 'source-in'; sg.fillStyle = '#000'; sg.fillRect(0, 0, w, h);
+  return {img: c, sil};
+}
 function buildColosseum(){
-  const M = BRM, w = BRW.w + 2*M, h = BRW.h + 2*M;
+  const w = BRW.w + 2*BRMX, h = BRW.h + 2*BRMY;
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   const g = c.getContext('2d'), img = g.createImageData(w, h), d = img.data, rnd = mulberry(91);
   const hx = s => [parseInt(s.slice(1,3),16), parseInt(s.slice(3,5),16), parseInt(s.slice(5,7),16)];
+  const pal = a => a.map(hx);
   const put = (x, y, col) => { const i = (y*w + x)*4; d[i] = col[0]; d[i+1] = col[1]; d[i+2] = col[2]; d[i+3] = 255; };
-  const SAND = ['#d9b97c','#d4b274','#dec186','#cfab6c'].map(hx), RAKE = hx('#c9a466'), SHADE = hx('#b08a55'), SHADE2 = hx('#9c784a');
-  const WALL = ['#9a8f7b','#a89d88','#8b806d'].map(hx), MORT = hx('#5a5145'), CAP = hx('#cfc4ab'), CAPS = hx('#7a705f');
-  const TIER = [hx('#6d6356'), hx('#7c7262'), hx('#625a4e')], STEP = hx('#4c453c'), DARK = hx('#2c2620');
-  const CROWD = ['#e05a4a','#f2c14e','#5a9be0','#7ccf6a','#e8e0d0','#b07ad8','#f08a3c','#3a2e26'].map(hx);
-  const e = brEll(), cx = e.cx + M, cy = e.cy + M;
-  for(let y=0;y<h;y++) for(let x=0;x<w;x++){
-    const nx = (x + .5 - cx)/e.rx, ny = (y + .5 - cy)/e.ry, r = Math.sqrt(nx*nx + ny*ny), an = Math.atan2(ny, nx);
-    if(r <= 1){
+  const shade = (col, k) => [col[0]*k, col[1]*k, col[2]*k*1.06], md = (n, m) => ((n % m) + m) % m;
+  // smooth value noise (for sand patches and grass)
+  const vnoise = (cell, seed) => { const gw = Math.ceil(w/cell) + 2, R = mulberry(seed), a = new Float32Array(gw*(Math.ceil(h/cell) + 2)).map(() => R());
+    return (x, y) => { const fx = x/cell, fy = y/cell, ix = fx|0, iy = fy|0, tx = fx - ix, ty = fy - iy, sx = tx*tx*(3 - 2*tx), sy = ty*ty*(3 - 2*ty), at = (i, j) => a[j*gw + i];
+      return (at(ix,iy)*(1-sx) + at(ix+1,iy)*sx)*(1-sy) + (at(ix,iy+1)*(1-sx) + at(ix+1,iy+1)*sx)*sy; }; };
+  const hash = (a, b) => { let t = Math.imul(a*374761393 + b*668265263 | 0, 1274126177); t ^= t >>> 13; t = Math.imul(t, 1103515245); return ((t ^ t >>> 16) >>> 0)/4294967296; };
+  const SAND = pal(['#dcbd80','#d8b87a','#e0c389','#d3b274']), STAIN = pal(['#d0ab70','#cca66b','#d4b077']), GRID = hx('#c4a266'), LIP = hx('#b48d58');
+  const WALL = pal(['#8e8574','#9b9281','#857c6c']), MORT = hx('#544c42'), CAP = hx('#e2dac8'), CAPS = hx('#bdb4a1');
+  const PAVE = pal(['#d9d1bf','#d2c9b6','#ddd6c5']), PAVL = hx('#b0a690'), RAIL = hx('#857c6b'), RAILT = hx('#cfc7b4');
+  const STEP = hx('#c9c1ae'), RISER = hx('#9d947f'), STEP2 = hx('#c1b9a5');
+  const SKIN = pal(['#f2c9a0','#d9a273','#a8714a','#7a4e30','#f6d8b8']), SHIRT = pal(['#e05a4a','#f2c14e','#5a9be0','#7ccf6a','#e8e0d0','#b07ad8','#f08a3c','#3e7d8c']);
+  const CLOTH = pal(['#7a231e','#90302a','#a8392f','#bb4536','#c9553f']), CLRIM = hx('#5c1915'), BEAM = hx('#4a2e1e'), BEAMH = hx('#6e4630'), HEM = hx('#d9a441');
+  const OUTW = pal(['#cfc7b3','#c4bca8','#d8d1bf']), OUTL = hx('#6f675a');
+  const GRASS = pal(['#5f9a4a','#58924a','#66a252','#53893f']), PATH = pal(['#d6cfbd','#cdc5b2']), PATHL = hx('#aaa08b');
+  const WATER = pal(['#4fb0b8','#47a6ae']), RIPL = hx('#9fe0dc'), WEDGE = hx('#bfb6a2');
+  const FLOW = pal(['#f08bb4','#ffe066','#ffffff','#e05a4a']), CARPET = hx('#9c2a2a'), GOLD = hx('#d9a441'), DARK = hx('#1c1712');
+  const e = brEll(), cx = e.cx - BRW.x + BRMX, cy = e.cy - BRW.y + BRMY;
+  const nA = vnoise(46, 7), nB = vnoise(15, 8), nG = vnoise(30, 9);
+  const SEG = 32;
+  for(let y = 0; y < h; y++) for(let x = 0; x < w; x++){
+    const dx = x + .5 - cx, dy = y + .5 - cy, nx = dx/e.rx, ny = dy/e.ry, r = Math.sqrt(nx*nx + ny*ny), an = Math.atan2(dy, dx);
+    const rho = Math.sqrt(dx*dx + dy*dy), dd = r > 0 ? rho*(r - 1)/r : -999;   // px past the sand's edge (negative inside)
+    const gate = Math.abs(dx) < 16 && dd > 0 && dd < 126;                           // the stairs at the top and bottom
+    if(r <= 1){                                                                     // SAND: tiles, darker patches, the wall's shadow
       let col = SAND[(rnd()*SAND.length)|0];
-      if(Math.sin(r*66) > .93) col = RAKE;                          // raked rings in the sand
-      if(r > .955) col = rnd() < .5 ? SHADE : SHADE2;                // the wall's shadow
-      else if(r > .93 && rnd() < .5) col = SHADE;
-      put(x, y, col);
-    } else if(r <= 1.075){                                           // the arena wall: courses of stone blocks
-      const k = (r - 1)/.075;
-      if(k < .2){ put(x, y, k < .1 ? CAP : CAPS); continue; }
-      const row = Math.floor((k - .2)/.27), seg = an*(30/Math.PI) + (row%2)*.5, fr = seg - Math.floor(seg), kr = ((k - .2)/.27) % 1;
-      put(x, y, fr < .07 || kr < .12 ? MORT : WALL[((Math.floor(seg) + row) % 3 + 3) % 3]);
-    } else {                                                         // the stands: tiers of seats full of people, with aisles
-      const k = (r - 1.075)/.07, tier = Math.floor(k), kt = k - tier, aisle = Math.abs(((an*(12/Math.PI)) % 2 + 2) % 2 - 1) < .08;
-      if(r > 1.075 + .07*6){ put(x, y, DARK); continue; }
-      if(aisle){ put(x, y, kt < .25 ? STEP : TIER[2]); continue; }
-      if(kt < .2) put(x, y, STEP);
-      else if(kt > .35 && rnd() < .62) put(x, y, CROWD[(rnd()*CROWD.length)|0]);
-      else put(x, y, TIER[tier % 2]);
+      if(nA(x, y)*.6 + nB(x, y)*.4 > .66) col = STAIN[(rnd()*STAIN.length)|0];
+      const fx = x - BRMX, fy = y - BRMY;
+      if(fx % 24 === 0 || fy % 24 === 0) col = rnd() < .85 ? GRID : col;
+      if(dd > -3) col = LIP;
+      const sx = (dx - 24)/e.rx, sy = (dy - 16)/e.ry;
+      if(sx*sx + sy*sy > 1) col = shade(col, .8);                                   // the sun is up and to the left
+      put(x, y, col); continue;
     }
+    if(gate){                                                                       // stairs out through the stands
+      if(dd < 7 && Math.abs(dx) < 11){ put(x, y, Math.abs(dx) % 4 < 1 ? MORT : DARK); continue; }
+      if(Math.abs(dx) >= 14){ put(x, y, MORT); continue; }
+      put(x, y, Math.floor(dd/4) % 2 ? STEP : RISER); continue;
+    }
+    if(dd <= 7){                                                                    // the inner wall: stone face, light cap
+      if(dd > 3.5){ put(x, y, dd > 6 ? CAPS : CAP); continue; }
+      const s = an*rho/9, row = Math.floor(dd/1.75), fr = s - Math.floor(s + (row % 2)*.5);
+      put(x, y, Math.abs(fr) < .1 || dd % 1.75 < .35 ? MORT : WALL[md(Math.floor(s) + row, 3)]); continue;
+    }
+    if(dd <= 24){                                                                   // the walkway the trainers stand on
+      const s = an*rho/10, fr = s - Math.floor(s), kr = ((dd - 7)/8.5) % 1;
+      put(x, y, fr < .1 || kr < .12 ? PAVL : PAVE[md(Math.floor(s) + Math.floor((dd - 7)/8.5), 3)]); continue;
+    }
+    if(dd <= 28){ put(x, y, dd < 25.5 ? RAILT : RAIL); continue; }                  // a low parapet
+    const side = Math.abs(dy) < 24 && dd < 64;                                      // the boxes at the left and right
+    if(side){
+      if(Math.abs(dy) > 21 || dd > 62) put(x, y, MORT);
+      else if(Math.abs(dy) > 18 || dd > 59 || dd < 31) put(x, y, GOLD);
+      else put(x, y, shade(CARPET, 1 - (dd % 6 < 1 ? .12 : 0)));
+      continue;
+    }
+    if(dd <= 64){                                                                   // stone seating, with a crowd here and there
+      const t = dd - 28, tier = Math.floor(t/6), v = t - tier*6;
+      const aisleA = an*6/Math.PI, ad = Math.abs(aisleA - Math.round(aisleA))*(Math.PI/6)*rho;
+      if(ad < 2.5){ put(x, y, Math.floor(t/3) % 2 ? STEP2 : RISER); continue; }
+      let col = v < 4.2 ? (tier % 2 ? STEP : STEP2) : RISER;
+      const qx = Math.floor(x/4), qy = Math.floor(y/5), lx = x - qx*4, ly = y - qy*5, hh = hash(qx + 7777, qy);   // a little person per 4x5 cell
+      if(hh < .3 && dd > 30 && dd < 62){
+        if(ly < 2 && lx >= 1 && lx <= 2) col = SKIN[md(hh*97|0, SKIN.length)];
+        else if(ly >= 2 && ly < 4 && lx <= 3) col = lx === 0 || lx === 3 ? shade(SHIRT[(hh*53|0) % SHIRT.length], .75) : SHIRT[(hh*53|0) % SHIRT.length];
+      }
+      put(x, y, col); continue;
+    }
+    if(dd <= 108){                                                                  // the red canopies on wooden beams
+      const k = (dd - 64)/44, sp = (an + Math.PI)/(2*Math.PI)*SEG, si = Math.floor(sp), fs = sp - si, arc = 2*Math.PI/SEG*rho;
+      const toBeam = Math.min(fs, 1 - fs)*arc;
+      if(toBeam < 1.6){ put(x, y, toBeam < .7 ? BEAMH : BEAM); continue; }
+      if(k < .06){ put(x, y, CLRIM); continue; }
+      if(k > .95){ put(x, y, HEM); continue; }
+      const lit = -(Math.cos(an)*.55 + Math.sin(an)*.8)*.5 + .5;                   // facing the sun or not
+      const crease = Math.abs(fs - .5)*arc < .8 ? -1 : 0, sag = Math.sin(fs*Math.PI)*.6;
+      const lvl = Math.max(0, Math.min(4, Math.round(lit*2.4 + k*1.4 + sag + crease)));
+      put(x, y, CLOTH[lvl]); continue;
+    }
+    if(dd <= 126){                                                                  // the outer wall's broad top
+      if(dd < 109.5 || dd > 124.5){ put(x, y, OUTL); continue; }
+      const s = an*rho/14, fr = s - Math.floor(s), kr = (dd - 109.5)/7.5 % 1;
+      put(x, y, fr < .07 || kr < .1 ? CAPS : OUTW[md(Math.floor(s), 3)]); continue;
+    }
+    // OUTSIDE: a paved ring, paths out to the corners and down from the gates, water channels, gardens
+    const onPath = dd < 142 || Math.abs(dx) < 18 || Math.abs(Math.abs(dx) - Math.abs(dy)) < 15*1.414;
+    if(onPath){
+      const edge = dd >= 140 && dd < 142;
+      const fx = x - BRMX, fy = y - BRMY;
+      put(x, y, edge || (fx % 12 === 0) || (fy % 12 === 0) ? PATHL : PATH[md(Math.floor(fx/12) + Math.floor(fy/12), 2)]); continue;
+    }
+    const sn = Math.abs(Math.sin(an));
+    if(sn > .5 && dd > 156 && dd < 176){                                            // water channels above and below
+      if(dd < 158 || dd > 174){ put(x, y, WEDGE); continue; }
+      put(x, y, rnd() < .02 || (Math.sin(x*.7 + y*.3) > .97) ? RIPL : WATER[(rnd()*2)|0]); continue;
+    }
+    let col = GRASS[(rnd()*GRASS.length)|0];
+    if(nG(x, y) > .62) col = shade(col, .88);
+    if(rnd() < .006) col = FLOW[(rnd()*FLOW.length)|0];
+    put(x, y, col);
   }
   g.putImageData(img, 0, 0);
-  // the emblem in the middle of the sand, and the four gates in the wall
-  const L = '#b08a55';
-  g.fillStyle = L;
-  for(let a=0;a<360;a+=1){ const t = a*Math.PI/180; for(const R of [46, 47, 28]) g.fillRect(Math.round(cx + Math.cos(t)*R), Math.round(cy + Math.sin(t)*R*.92), 1, 1); }
-  for(let i=0;i<8;i++){ const t = i*Math.PI/4; for(let s=28;s<46;s++) g.fillRect(Math.round(cx + Math.cos(t)*s), Math.round(cy + Math.sin(t)*s*.92), 1, 1); }
-  g.fillStyle = '#e6c88e'; g.fillRect(cx-2, cy-2, 4, 4);
-  for(const t of [0, Math.PI/2, Math.PI, Math.PI*1.5]){
-    const gx = Math.round(cx + Math.cos(t)*(e.rx + 7)), gy = Math.round(cy + Math.sin(t)*(e.ry + 7));
-    g.fillStyle = '#1c1712'; g.fillRect(gx - 9, gy - 8, 18, 12); g.fillRect(gx - 7, gy - 10, 14, 2);
-    g.fillStyle = '#5a5145'; for(let b=-8;b<=8;b+=4) g.fillRect(gx + b, gy - 8, 1, 12);
-    g.fillStyle = '#cfc4ab'; g.fillRect(gx - 10, gy - 12, 20, 2);
+  // trees and bushes in the gardens
+  const R = mulberry(17), inGarden = (x, y) => { const dx = x - cx, dy = y - cy, nx = dx/e.rx, ny = dy/e.ry, r = Math.hypot(nx, ny), dd = Math.hypot(dx, dy)*(r - 1)/r;
+    return dd > 150 && !(Math.abs(Math.sin(Math.atan2(dy, dx))) > .5 && dd > 150 && dd < 182) && Math.abs(dx) > 30 && Math.abs(Math.abs(dx) - Math.abs(dy)) > 36; };
+  const disc = (x, y, rr, col) => { g.fillStyle = col; for(let j = -rr; j <= rr; j++){ const hw = Math.floor(Math.sqrt(rr*rr - j*j)); g.fillRect(Math.round(x - hw), Math.round(y + j), hw*2 + 1, 1); } };
+  const trees = [];
+  for(let i = 0; i < 900 && trees.length < 150; i++){
+    const x = R()*w, y = R()*h, rr = 6 + Math.floor(R()*6);
+    if(!inGarden(x, y) || trees.some(t => Math.hypot(t.x - x, t.y - y) < t.rr + rr + 2)) continue;
+    trees.push({x, y, rr});
   }
-  // banners on the wall
-  const BAN = ['#c0392b','#2e86c1','#f1c40f','#27ae60'];
-  for(let i=0;i<20;i++){ const t = (i + .5)*Math.PI/10; const bx = Math.round(cx + Math.cos(t)*(e.rx + 4)), by = Math.round(cy + Math.sin(t)*(e.ry + 4));
-    g.fillStyle = '#2c2620'; g.fillRect(bx - 3, by - 6, 7, 1); g.fillStyle = BAN[i % 4]; g.fillRect(bx - 2, by - 5, 5, 7); g.fillRect(bx - 1, by + 2, 3, 1); }
+  trees.sort((a, b) => a.y - b.y);
+  for(const t of trees){
+    g.globalAlpha = .28; disc(t.x + 3, t.y + 4, t.rr, '#1b3a1a'); g.globalAlpha = 1;
+    disc(t.x, t.y, t.rr + 1, '#1c3820'); disc(t.x, t.y, t.rr, '#2f6b3a'); disc(t.x - t.rr*.25, t.y - t.rr*.3, Math.max(2, Math.round(t.rr*.6)), '#468a4a');
+    disc(t.x - t.rr*.4, t.y - t.rr*.45, Math.max(1, Math.round(t.rr*.25)), '#6aae5c');
+  }
+  // the statues: stone critters on plinths on the outer wall, each looking into the ring
+  const edgeAt = a => 1/Math.sqrt((Math.cos(a)/e.rx)**2 + (Math.sin(a)/e.ry)**2), keys = statueKeys(), SC = 3;
+  const sts = keys.map((k, i) => { const a = -Math.PI/2 + i*Math.PI/4, rr = edgeAt(a) + 116; return {k, a, x: Math.round(cx + Math.cos(a)*rr), y: Math.round(cy + Math.sin(a)*rr)}; }).sort((p, q) => p.y - q.y);
+  for(const s of sts){
+    const sn = Math.sin(s.a), view = sn < -.4 ? 'front' : sn > .4 ? 'back' : 'side', set = SPR[s.k][view] || SPR[s.k].front;
+    const st = stoneSprite(set.img), flip = view === 'side' && Math.cos(s.a) > 0;
+    g.fillStyle = '#3d3830'; g.fillRect(s.x - 22, s.y - 6, 44, 16);                 // plinth
+    g.fillStyle = '#b3ab9b'; g.fillRect(s.x - 21, s.y - 5, 42, 9);
+    g.fillStyle = '#d6cfbf'; g.fillRect(s.x - 21, s.y - 5, 42, 3);
+    g.fillStyle = '#8b8374'; g.fillRect(s.x - 21, s.y + 4, 42, 5);
+    g.save(); g.imageSmoothingEnabled = false;
+    g.globalAlpha = .3; g.translate(s.x + 7, s.y + 4); if(flip) g.scale(-1, 1); g.drawImage(st.sil, -16*SC, -30*SC, 32*SC, 32*SC); g.restore();
+    g.save(); g.imageSmoothingEnabled = false; g.translate(s.x, s.y); if(flip) g.scale(-1, 1); g.drawImage(st.img, -16*SC, -30*SC, 32*SC, 32*SC); g.restore();
+  }
+  // torch brackets on the inner wall (the flames are drawn live)
+  colTorches = [];
+  const ox = BRW.x - BRMX, oy = BRW.y - BRMY;
+  for(let i = 0; i < 16; i++){
+    const a = (i + .5)*Math.PI/8, rr = edgeAt(a) + 5, x = Math.round(cx + Math.cos(a)*rr), y = Math.round(cy + Math.sin(a)*rr);
+    g.fillStyle = '#2c2620'; g.fillRect(x - 2, y - 1, 5, 3); g.fillStyle = '#6e4630'; g.fillRect(x - 1, y - 2, 3, 2);
+    colTorches.push({x: x + ox, y: y - 3 + oy});
+  }
   colCv = c;
+}
+// torch flames flicker over the baked art
+function brDrawTorches(){
+  for(let i = 0; i < colTorches.length; i++){
+    const t = colTorches[i], f = Math.sin(time*13 + i*1.7) + Math.sin(time*7.3 + i*2.9), up = f > .4 ? 1 : 0;
+    ctx.globalAlpha = .16 + .04*f; ctx.fillStyle = '#ffb347'; ctx.beginPath(); ctx.arc(t.x + .5, t.y - 1, 9 + f, 0, 6.283); ctx.fill();
+    ctx.globalAlpha = 1;
+    px(t.x - 1, t.y - 2, 3, 3, '#e8601c'); px(t.x - 1 + (f > 0 ? 1 : 0), t.y - 4 - up, 2, 2 + up, '#ff9a2e'); px(t.x, t.y - 2, 1, 1, '#ffe066');
+  }
 }
 function brFocus(){   // who the camera follows: you, or after you faint, the nearest critter still fighting
   if(P && !P.ko) return P;
@@ -5578,7 +5712,7 @@ function brFocus(){   // who the camera follows: you, or after you faint, the ne
   br.spec = P ? nearestTo(P, P.x, P.y) : null; return br.spec || P;
 }
 const BR_TOP = 26;   // screen space kept clear for messages over the intro
-const brOverview = () => Math.min(VIEW.w/(BRW.w + 2*(BRM + 22)), (VIEW.h - BR_TOP)/(BRW.h + 2*(BRM + 44)));   // the whole ring with every trainer in shot
+const brOverview = () => Math.min(VIEW.w/(BRW.w + 2*(BRO + 22)), (VIEW.h - BR_TOP)/(BRW.h + 2*(BRO + 44)));   // the whole ring with every trainer in shot
 function brCamTick(dt){
   if(P){ const t = nearestTo(P, P.x, P.y); if(t) E = t; }   // the foe shown in the top HUD box: the nearest one
   const c = br.cam, z0 = brOverview(), e = brEll();
@@ -5594,7 +5728,7 @@ function brApplyCam(zf, ox, oy){   // world -> screen through the camera (zf: th
   const c = br.cam, z = c.z*(1 + (zf - 1)*.6);   // the camera is already zoomed in here, so the final-hit zoom adds less
   let x = c.x, y = c.y;
   if(zf > 1 && fin){ const f = fin.f || finTarget(); if(f){ const k = clamp((zf - 1)/(FIN.zoom - 1), 0, 1); x += (f.x - x)*k; y += (f.y - 14 - y)*k; } }
-  const hw = VIEW.w/(2*z), hh = VIEW.h/(2*z), x0 = BRW.x - BRM, x1 = BRW.x + BRW.w + BRM, y0 = BRW.y - BRM, y1 = BRW.y + BRW.h + BRM;
+  const hw = VIEW.w/(2*z), hh = VIEW.h/(2*z), x0 = BRW.x - BRC, x1 = BRW.x + BRW.w + BRC, y0 = BRW.y - BRC, y1 = BRW.y + BRW.h + BRC;
   if(2*hw < x1 - x0) x = clamp(x, x0 + hw, x1 - hw);   // zoomed out past the whole colosseum (the intro): no clamping
   if(2*hh < y1 - y0) y = clamp(y, y0 + hh, y1 - hh);
   br.camAt = {x, y, z};
@@ -5709,7 +5843,7 @@ function render0(){
     ctx.beginPath(); ctx.rect(VIEW.x, VIEW.y, VIEW.w, VIEW.h); ctx.clip(); px(VIEW.x, VIEW.y, VIEW.w, VIEW.h, '#2c2620');
     brApplyCam(fz, OX+sx*S, OY+sy*S);
     if(!colCv) buildColosseum();
-    ctx.drawImage(colCv, BRW.x - BRM, BRW.y - BRM);
+    ctx.drawImage(colCv, BRW.x - BRMX, BRW.y - BRMY); brDrawTorches();
   }
   else if(fz > 1.001){ ctx.beginPath(); ctx.rect(A.x, A.y, A.w, A.h); ctx.clip(); }   // the zoomed view stays inside the arena's border
   if(!br && fz > 1.001 && finaleTransform(fz, OX+sx*S, OY+sy*S)){   // final hit: the whole arena is drawn zoomed in, inside its own frame
@@ -6177,6 +6311,7 @@ function beginBr(ents, me){
   Object.assign(VIEW, {x:A.x, y:A.y, w:A.w, h:A.h});
   br = {fs:[], me, cam:{x:0, y:0, z:1}, order:[], inView:false, spec:null};
   Object.assign(A, BRW);
+  if(!colCv) buildColosseum();
   curMap = null; setMap('COLOSSEUM'); musicDuck(1); musicPlay(curMap);
   DIFF = NET_DIFF;
   br.fs = ents.map((e, i) => makeBrFighter(e, i, ents.length, i === me));
@@ -7239,7 +7374,7 @@ let brPick = null, brView = 'choice';
 const brMyLook = () => { const t = Object.assign({}, myLook()); delete t.title; return t; };
 function brAvail(){ return LINE_IDS.map(curForm).filter(isUnlocked); }
 function brSetView(v){
-  brView = v; if(v === 'lobby') setTimeout(brBuildCards, 0);
+  brView = v; if(v === 'lobby'){ setTimeout(brBuildCards, 0); setTimeout(() => { if(!colCv) buildColosseum(); }, 400); }   // draw the coliseum while people pick
   $('#brChoice').hidden = v !== 'choice'; $('#brJoinForm').hidden = v !== 'join'; $('#brLobby').hidden = v !== 'lobby';
 }
 function brMsg(t){ $('#brMsg').textContent = t || ''; }
