@@ -648,9 +648,10 @@ html.reduced .drag-ghost{rotate:none}
     <p class="hint" id="teWhy" hidden>Every battle needs a trainer. Make yours, then you're off!</p>
     <button class="te-prev" id="tePrev" type="button" aria-label="Wave"><canvas id="teCv" width="32" height="42"></canvas></button>
     <label class="label" for="teName">NAME</label>
-    <input id="teName" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="TRAINER">
+    <input id="teName" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="YOUR NAME" required aria-describedby="teNameHint">
     <div class="te-opts" id="teOpts"></div>
     <button class="btn alt small" id="teRand" type="button">SURPRISE ME</button>
+    <p class="hint" id="teNameHint" aria-live="polite">Type your trainer's <b>NAME</b> at the top to finish.</p>
     <div class="row">
       <button class="btn alt" id="teCancel" type="button">BACK</button>
       <button class="btn" id="teDone" type="button">DONE</button>
@@ -6419,7 +6420,7 @@ function openTrainerEdit(isNew){
   $('#teWhy').hidden = !(isNew && afterTrainer);
   $('#teTitle').textContent = isNew ? 'CREATE YOUR TRAINER' : 'CHANGE OUTFIT';
   $('#teDone').textContent = isNew ? 'DONE' : 'SAVE';
-  $('#teName').value = isNew ? '' : teLook.n;
+  $('#teName').value = isNew ? '' : teLook.n; syncNameReq();
   trCheer = 0; syncTrainerEdit(); show('trainerEdit'); trAnim();
 }
 $('#trBtn').addEventListener('click', () => { ac(); sfx.blip(); openTrainer(); });
@@ -6430,15 +6431,19 @@ $('#tcEditBtn').addEventListener('click', () => { sfx.blip(); openTrainerEdit(fa
 let afterTrainer = null;
 function needTrainer(next){ if(trainer) return false; afterTrainer = next; openTrainerEdit(true); return true; }
 $('#teCancel').addEventListener('click', () => { sfx.blip(); afterTrainer = null; if(trainer) openTrainer(); else { demoScene(); state = 'title'; show('title'); } });
+// a trainer needs a name: DONE/SAVE stays off until one is typed
+function syncNameReq(){ const ok = !!cleanName($('#teName').value); $('#teDone').disabled = !ok; $('#teNameHint').hidden = ok; }
 $('#teDone').addEventListener('click', () => {
-  teLook.n = cleanName($('#teName').value) || (trainer ? trainer.n : 'TRAINER');
+  const nm = cleanName($('#teName').value);
+  if(!nm){ syncNameReq(); $('#teName').focus(); return; }
+  teLook.n = nm;
   const first = !trainer, keepTitle = trainer ? trainer.title : null; trainer = cleanLook(teLook); trainer.title = keepTitle || null; saveTrainer(); syncTrainerBtn();
   if(afterTrainer){ const go = afterTrainer; afterTrainer = null; sfx.go(); show('title'); go(); srSay(`Trainer ${trainer.n} is ready!`); return; }
   sfx.go(); openTrainer(); trCheer = 3; drawTrainerCv('#tcCv', trainer);
   srSay(first ? `Trainer ${trainer.n} is ready!` : 'Outfit saved.');
 });
 $('#teRand').addEventListener('click', () => { const r = npcLook(Math.random()); for(const k in TR_LIM) teLook[k] = r[k]; teTouched = {b:1, h:1, bt:1}; sfx.blip(); syncTrainerEdit(); });
-$('#teName').addEventListener('input', e => { const v = e.target.value.toUpperCase().replace(/[^A-Z0-9 .\-]/g, '').slice(0, 10); if(v !== e.target.value) e.target.value = v; });
+$('#teName').addEventListener('input', e => { const v = e.target.value.toUpperCase().replace(/[^A-Z0-9 .\-]/g, '').slice(0, 10); if(v !== e.target.value) e.target.value = v; syncNameReq(); });
 $('#teName').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); e.target.blur(); } });
 $('#teName').addEventListener('blur', () => setTimeout(unzoom, 150));   // if a phone zoomed in on the name box, zoom back out
 for(const id of ['#tcArt', '#tePrev']) $(id).addEventListener('click', () => { trCheer = 3; if(id === '#tcArt') drawTrainerCv('#tcCv', myLook()); else drawTrainerCv('#teCv', teLook); sfx.blip(); });
