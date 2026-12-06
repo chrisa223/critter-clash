@@ -244,6 +244,25 @@ button{border:0;border-radius:0}
 .hint.fine{font-size:14px;max-width:40ch}
 #cards.locked .card{pointer-events:none;filter:saturate(.6) brightness(.85)}
 #cards.locked .card[aria-pressed="true"]{filter:none}
+.btn.royal{background:#d9a441;color:var(--ink)}
+.brlobby{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%;max-width:620px}
+.brcodebox{display:flex;flex-direction:column;align-items:center;gap:6px}
+.brlist{list-style:none;margin:0;padding:0;width:100%;max-width:420px;display:flex;flex-direction:column;gap:6px}
+.brl{display:grid;grid-template-columns:28px 1fr auto auto;gap:8px;align-items:center;background:#2a2240;border:3px solid var(--ink);padding:6px 8px;font-size:15px;color:var(--cream)}
+.brl.me{background:#3f3270}
+.brl.rd .brok{color:#7be07b}
+.brl.empty{opacity:.55}
+.brl .brs{font-family:var(--display);color:#ffd23f}
+.brl .brn i{font-style:normal;font-size:11px;color:#d9a441;margin-left:4px}
+.brl .brok{font-size:12px;letter-spacing:.06em;color:#bdb6cc}
+#brCards.locked .card{pointer-events:none;filter:saturate(.6) brightness(.85)}
+#brCards.locked .card[aria-pressed="true"]{filter:none}
+.brrank{list-style:none;margin:0;padding:0;width:100%;max-width:360px;display:flex;flex-direction:column;gap:5px}
+.brr{display:grid;grid-template-columns:48px 1fr auto;gap:8px;align-items:center;background:#2a2240;border:3px solid var(--ink);padding:5px 8px;color:var(--cream);font-size:15px}
+.brr.me{background:#3f3270}
+.brr .brp{font-family:var(--display);color:#ffd23f}
+.brr:first-child .brp{color:#ffe95c}
+.brr .brc{font-size:13px;color:#bdb6cc}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 #app.large .screen > *{zoom:1.15}
 #app.large #coachCard,#app.large #netbar{zoom:1.12}
@@ -609,6 +628,8 @@ html.reduced .drag-ghost{rotate:none}
       <button class="btn" id="hostBtn" type="button">HOST</button>
       <button class="btn" id="joinPickBtn" type="button">JOIN</button>
       <p class="hint fine">Host to get a code for your friend. Join to type in your friend's code.</p>
+      <button class="btn royal" id="brBtn" type="button">BATTLE ROYALE</button>
+      <p class="hint fine">2 to 4 players, one critter each, last one standing wins.</p>
       <button class="btn alt small" id="mpHelpBtn" type="button">HOW IT WORKS</button>
     </div>
     <div class="panelbox" id="onHost" hidden>
@@ -627,6 +648,32 @@ html.reduced .drag-ghost{rotate:none}
     <p class="hint" id="netMsg" aria-live="polite"></p>
     <p class="hint fine" id="netAccess">Your friend needs access to this game: share it with them from the Share menu, then open it at the same time.</p>
     <button class="btn alt" id="netBackBtn" type="button">BACK</button>
+  </section>
+
+  <section id="royale" class="screen" hidden>
+    <h2 class="panel-title">BATTLE ROYALE</h2>
+    <div class="menu wide" id="brChoice">
+      <button class="btn" id="brHostBtn" type="button">HOST</button>
+      <button class="btn" id="brJoinPickBtn" type="button">JOIN</button>
+      <p class="hint fine">2 to 4 players. Host to get a code for everyone, or join with a code.</p>
+      <button class="btn alt small" id="brHelpBtn" type="button">HOW IT WORKS</button>
+    </div>
+    <form class="panelbox" id="brJoinForm" autocomplete="off" hidden>
+      <label class="label" for="brCodeInput">ROYALE CODE</label>
+      <div class="joinrow">
+        <input id="brCodeInput" name="code" maxlength="5" inputmode="text" autocapitalize="characters" spellcheck="false" placeholder="CODE" aria-describedby="brMsg">
+        <button class="btn small" id="brJoinBtn" type="submit">JOIN</button>
+      </div>
+    </form>
+    <div class="brlobby" id="brLobby" hidden>
+      <div class="panelbox brcodebox"><p class="label">CODE</p><p class="code" id="brCode">-----</p><button class="btn alt small" id="brCopyBtn" type="button">COPY CODE</button></div>
+      <ol class="brlist" id="brList" aria-label="Players"></ol>
+      <p class="label">YOUR CRITTER</p>
+      <div class="cards" id="brCards"></div>
+      <button class="btn" id="brReadyBtn" type="button">READY</button>
+    </div>
+    <p class="hint" id="brMsg" aria-live="polite"></p>
+    <button class="btn alt" id="brBackBtn" type="button">BACK</button>
   </section>
 
   <section id="settings" class="screen" hidden>
@@ -707,6 +754,7 @@ html.reduced .drag-ghost{rotate:none}
     <div class="winscene" id="winScene" hidden><canvas id="winCv" width="80" height="52"></canvas><p class="wincap" id="winCap"></p></div>
     <h2 class="big" id="resTitle">YOU WIN!</h2>
     <p class="tag" id="resSub"></p>
+    <ol class="brrank" id="brRank" hidden aria-label="Ranking"></ol>
     <div class="xpbox" id="resXp" hidden></div>
     <button class="btn" id="resEvoBtn" type="button" hidden>EVOLVE!</button>
     <div class="rec" id="recRes"></div>
@@ -2841,6 +2889,10 @@ const MAPS = {
         for(let k=0;k<8;k++){ const an=k/8*Math.PI*2; T.r(x+Math.cos(an)*(R+1.5)-1.5, y+Math.sin(an)*(R+1.5)-1.5, 3, 3, '#4a5466'); }
         T.blob(x,y,R,R,'#6a7486','#4a5466','#22283a'); T.blob(x,y,R*.4,R*.4,'#9aa6b6'); }
       for(let i=0;i<4;i++){ const [x,y]=T.spot(10); T.blob(x,y,8,4,'#3a3f4a','#2c3038'); T.r(x-3,y-1,4,1,'#6a5a8a'); } }},
+  // BATTLE ROYALE only (not in MAP_ORDER, so it can't be picked): the screen frame around the colosseum camera
+  COLOSSEUM:{name:'THE COLOSSEUM', desc:'A huge sand ring for battle royales.', seed:5,
+    frame:['#6b5a3e','#8a7552','#3a2f20'], line:'#b08a55', crest:null, star:['#e6c88e',K],
+    floor(T){ noiseCells(T,3,['#d9b97c','#d4b274','#dec186']); }},
   FAIRY:{name:'FAIRY GLADE', desc:'Soft pastel grass, toadstools and a fairy ring.', seed:181,
     frame:['#c97ab0','#ee9fd6','#6a2a5a'], line:'#ffffff', crest:['#b5e6af','#a6dca0'], star:['#ffb0e0',K],
     amb:{mode:'rise', rate:7, cols:['#ffd0f0','#ffffff','#fff59a'], slow:true},
@@ -2849,7 +2901,7 @@ const MAPS = {
     props(T){ const fx0=A.x+48, fy0=A.y+A.h-78; for(let k=0;k<10;k++){ const an=k/10*Math.PI*2; mushroom(T, Math.round(fx0+Math.cos(an)*17), Math.round(fy0+Math.sin(an)*12), '#ff9ad0','#d8508f'); }
       for(let i=0;i<3;i++){ const [x,y]=T.spot(14); T.r(x-3,y-3,7,6,'#5a1a3a'); T.r(x-2,y-3,5,5,'#f8eedd'); T.blob(x,y-6,7,4,'#ff7ab8','#d8508f','#5a1a3a'); T.r(x-3,y-8,2,1,'#ffffff'); T.r(x+2,y-7,2,1,'#ffffff'); T.r(x,y-9,1,1,'#ffffff'); } }},
 };
-function buildArena(){
+function buildArena(){ if(br && !br.inView) return withView(buildArena);
   const Mp = MAPS[curMap];
   arenaCv.width = W; arenaCv.height = H;
   const g = arenaCv.getContext('2d');
@@ -2916,6 +2968,7 @@ function resize(){
   // the arena fits inside the safe area (clear of a notch, rounded corners and the home bar)
   const sl = Math.max(0, sf.left - rc.left), st = Math.max(0, sf.top - rc.top);
   const aw = Math.max(1, rc.width - sl - Math.max(0, rc.right - sf.right)), ah = Math.max(1, rc.height - st - Math.max(0, rc.bottom - sf.bottom));
+  if(br) Object.assign(A, VIEW);
   H = net.matchH || Math.round(clamp(W * ah / aw, 310, 420));
   S = Math.min(aw*DPR/W, ah*DPR/H);
   OX = (sl + (aw - W*S/DPR)/2)*DPR; OY = (st + (ah - H*S/DPR)/2)*DPR;
@@ -2926,7 +2979,9 @@ function resize(){
   fr.style.width = W*u+'px'; fr.style.height = H*u+'px';
   fr.style.setProperty('--u', u+'px');
   layoutControls(aw);
-  for(const f of [P,E]) if(f) clampF(f);
+  Object.assign(VIEW, {x:A.x, y:A.y, w:A.w, h:A.h});
+  if(br) Object.assign(A, BRW);
+  for(const f of fighters()) if(f) clampF(f);
 }
 // Where the move buttons go: beside the arena when there's room, else in its corner, narrowed if they'd reach your stats box.
 function layoutControls(aw){
@@ -3120,6 +3175,7 @@ const TRACK_SPECS = {
   title:   {seed:101, bpm:128, root:60, scale:'major',   prog:[0,4,5,3,0,4,3,4], progB:[5,3,0,4,5,3,1,4], lead:'p25', arp:'updown', arpOct:0, bass:'pulse',  drums:'rock',   busy:.5},
   menu:    {seed:202, bpm:96,  root:65, scale:'lydian',  prog:[0,1,0,1,4,3,0,4], progB:[5,1,3,4,5,1,3,4], lead:'triangle', arp:'broken', arpRate:2, bass:'walk', drums:'soft', busy:.3, rest:.2},
   NORMAL:  {seed:301, bpm:144, root:60, scale:'major',   prog:[0,3,4,0,5,3,4,4], progB:[3,4,0,5,3,4,1,4], lead:'p25', arp:'up', bass:'root8', drums:'rock', busy:.55},
+  COLOSSEUM:{seed:399, bpm:150, root:62, scale:'minor', prog:[0,5,6,4,0,5,3,4], progB:[3,4,5,6,3,4,6,4], lead:'square', arp:'up', bass:'gallop', drums:'march', busy:.6},
   FIRE:    {seed:302, bpm:168, root:62, scale:'phryg',   prog:[0,1,0,6,0,1,5,6], progB:[3,1,0,6,5,1,6,0], lead:'square', arp:'none', bass:'gallop', drums:'drive', busy:.65, stacc:true},
   WATER:   {seed:303, bpm:122, root:57, scale:'dorian',  prog:[0,3,0,3,6,5,4,4], progB:[5,3,6,4,5,3,6,4], lead:'triangle', arp:'updown', arpOct:1, bass:'walk', drums:'shuffle', busy:.4},
   ELECTRIC:{seed:304, bpm:176, root:64, scale:'major',   prog:[0,5,3,4,0,5,1,4], progB:[3,4,5,4,3,4,1,4], lead:'p12', arp:'up', arpOct:1, bass:'octave', drums:'four', busy:.7, stacc:true},
@@ -3420,10 +3476,18 @@ function makeFighter(key, isPlayer){
     kx:0, ky:0, face:1, view:isPlayer?'back':'front', lastFB:isPlayer?'back':'front', moving:false, walk:0, flash:0, inv:0, tick:0, act:null, cd:[0,0,0], cd2:[0,0,0], status:null, zT:0, healAcc:0, sleepCool:0, ko:false, koT:0, ghostT:0, ambT:rand(0,.5),
     ai:{t:0, mode:'strafe', dir:1, atk:1.1, dodge:0, dx:0, dy:0, melee:false}};
 }
-const opp = f => f === P ? E : P;
+/* BATTLE ROYALE: br holds every fighter in the match (br.fs). Otherwise a battle is always P against E.
+   opp(f) is the foe a move aims at: the other critter, or in a battle royale the nearest one still standing.
+   foesOf(f) is every foe an area move can hit; foeAt(f, x, y) is the foe nearest a point (what a shot runs into). */
+let br = null;
+const fighters = () => br ? br.fs : [P,E];
+function nearestTo(f, x, y){ let best = null, bd = 1e9; for(const o of br.fs){ if(o === f || o.ko) continue; const d = hyp(o.x - x, o.y - y); if(d < bd){ bd = d; best = o; } } return best; }
+const opp = f => br ? (nearestTo(f, f.x, f.y) || br.fs.find(o => o !== f) || f) : f === P ? E : P;
+const foesOf = f => br ? br.fs.filter(o => o !== f && !o.ko) : [opp(f)].filter(o => o && !o.ko);
+const foeAt = (f, x, y) => br ? nearestTo(f, x, y) : opp(f);
 const szOf = f => (f && f.sp && f.sp.size) || 1;   // how big it's drawn in battle (looks only)
-const prefix = f => f.isPlayer ? '' : 'Foe ';
-function clampF(f){ f.x = clamp(f.x, A.x+11, A.x+A.w-11); f.y = clamp(f.y, A.y+30, A.y+A.h-4); }
+const prefix = f => f.isPlayer ? '' : br && f.trName ? f.trName + "'s " : 'Foe ';
+function clampF(f){ if(br){ brClamp(f); return; } f.x = clamp(f.x, A.x+11, A.x+A.w-11); f.y = clamp(f.y, A.y+30, A.y+A.h-4); }
 function aim(f){
   const t = opp(f); let tx = t.x, ty = t.y;
   if(!f.isPlayer && DIFF.lead){ const k = DIFF.lead*hyp(tx-f.x,ty-f.y)/170; tx += (t.vx||0)*k; ty += (t.vy||0)*k; }
@@ -3452,7 +3516,7 @@ function sayLocal(t){
   msgQ.push(t); if(msgQ.length > 3) msgQ.shift();
 }
 function say(t){ sayLocal(t); netEvent({k:'s', t}); }
-function sayF(tpl, f){ sayLocal(tpl.replace('%', prefix(f)+f.name)); netEvent({k:'s', t:tpl, w: f===P ? 'h' : 'g'}); }
+function sayF(tpl, f){ sayLocal(tpl.replace('%', prefix(f)+f.name)); netEvent({k:'s', t:tpl, w: br ? f.slot : f===P ? 'h' : 'g'}); }
 
 /* ================= MOVES ================= */
 // LEVIATHAN'S WRATH (passive): below half HP, the serpent rages.
@@ -3612,8 +3676,8 @@ function onActive(f, a){
   if(m.kind==='icicle'){ const t = opp(f);   // on a frozen foe, or one on the user's ice, the icicles drop almost at once
     if(t && !t.ko){ const quick = m.quick && (isFrozen(t) || (permaOf(f) && !!iceAt(t, false))); projs.push({k:'icl', o:f, m, x:t.x, y:t.y-12, vx:0, vy:0, r:m.radius, t: quick ? Math.max(m.track, m.delay - m.quick) : 0}); } }
   if(m.kind==='icywind'){   // ICY WIND: a wide freezing gust in front of the user
-    const t = opp(f); icyWindFx(cx, cy, ang, m.range, m.cone); netEvent({k:'iw', x:r1(cx), y:r1(cy), dx:+a.dir.x.toFixed(2), dy:+a.dir.y.toFixed(2), r:m.range, c:m.cone});
-    if(t && !t.ko){ const dx = t.x - f.x, dy = t.y - f.y, d = hyp(dx, dy) || 1, da = Math.abs(Math.atan2(Math.sin(Math.atan2(dy, dx) - ang), Math.cos(Math.atan2(dy, dx) - ang)));
+    icyWindFx(cx, cy, ang, m.range, m.cone); netEvent({k:'iw', x:r1(cx), y:r1(cy), dx:+a.dir.x.toFixed(2), dy:+a.dir.y.toFixed(2), r:m.range, c:m.cone});
+    for(const t of foesOf(f)){ const dx = t.x - f.x, dy = t.y - f.y, d = hyp(dx, dy) || 1, da = Math.abs(Math.atan2(Math.sin(Math.atan2(dy, dx) - ang), Math.cos(Math.atan2(dy, dx) - ang)));
       if(d <= m.range + t.r && (da <= m.cone || d < t.r + 14)) hitF(f, t, m, dx/d*90, dy/d*90); }
     for(let i=1;i<=4;i++){ const dd = m.range*i/4.4; addIce(f, f.x + Math.cos(ang)*dd + rand(-6,6), f.y + Math.sin(ang)*dd*.8 + rand(-4,4), 9); }
   }
@@ -3634,8 +3698,8 @@ function onActive(f, a){
     }
   if(m.kind==='quake'){
     const seed = Math.random()*1e9|0; quakeFx(f.x, f.y, m.radius, seed); netEvent({k:'eq', x:r1(f.x), y:r1(f.y), s:seed, r:m.radius});
-    const t = opp(f); if(m.far) shake = Math.max(shake, 5);
-    if(t && !t.ko){ const dx = t.x-f.x, dy = t.y-f.y, d = hyp(dx,dy) || 1;
+    if(m.far) shake = Math.max(shake, 5);
+    for(const t of foesOf(f)){ const dx = t.x-f.x, dy = t.y-f.y, d = hyp(dx,dy) || 1;
       if(d <= m.radius + t.r) hitF(f, t, m, dx/d*170, dy/d*170, {scale: 1 - (1 - m.edge) * clamp(d / (m.radius + t.r), 0, 1)});   // full damage at the stomp, half at the edge
       else if(m.far) hitF(f, t, m, dx/d*50, dy/d*50, {scale: m.far}); }   // EARTHQUAKE shakes the whole arena: a weaker hit anywhere else
   }
@@ -3702,14 +3766,14 @@ function sandTick(f, dt){
   f.sandT = Math.max(0, f.sandT - dt);
   if(Math.random() < dt*30){ const an = rand(0,6.28), R = m.radius*rand(.4,1); parts.push({k:'spark', x:f.x+Math.cos(an)*R, y:f.y-6+Math.sin(an)*R*.6, vx:-Math.sin(an)*70, vy:Math.cos(an)*42, t:0, life:.3, s:Math.random()<.4?2:1, col:Math.random()<.5?'#c9a46a':'#e8cf98', drag:1}); }
   if(net.flip || state!=='fight') return;
-  const t = opp(f); f.sandTk = (f.sandTk||0) - dt;
-  if(f.sandTk <= 0 && t && !t.ko && hyp(t.x-f.x, t.y-f.y) <= m.radius + t.r){ f.sandTk = m.tick; hitF(f, t, m, 0, 0, {tick:true}); }
+  f.sandTk = (f.sandTk||0) - dt;
+  if(f.sandTk <= 0){ const ts = foesOf(f).filter(t => hyp(t.x-f.x, t.y-f.y) <= m.radius + t.r); if(ts.length){ f.sandTk = m.tick; for(const t of ts) hitF(f, t, m, 0, 0, {tick:true}); } }
 }
 /* HAIL: arena-wide weather while the user is out. Every tick it chips every critter that isn't Ice type, the user's ice
    doesn't melt, and more ice forms around the arena (Permafrost). BLIZZARD: an arena-wide storm; the foe takes small
    hits wherever it is and the cold builds until it freezes; in hail it lasts longer and freezes faster. The host
    decides the damage; both screens draw the weather from the user's timers. */
-function arenaSpot(t){ return t && Math.random() < .5 ? [t.x + rand(-26,26), t.y + rand(-18,18)] : [A.x + 10 + Math.random()*(A.w - 20), A.y + 30 + Math.random()*(A.h - 34)]; }
+function arenaSpot(t){ if(br && !(t && Math.random() < .5)) return brSpot(); return t && Math.random() < .5 ? [t.x + rand(-26,26), t.y + rand(-18,18)] : [A.x + 10 + Math.random()*(A.w - 20), A.y + 30 + Math.random()*(A.h - 34)]; }
 function hailChip(g, m){
   const dmg = Math.max(1, Math.round(g.maxHp*m.chip));
   g.hp = Math.max(0, g.hp - dmg); if(tut.practice && !tut.data.allowKO) g.hp = Math.max(1, g.hp);
@@ -3725,7 +3789,7 @@ function weatherTick(f, dt){
       f.hailT = Math.max(0, f.hailT - dt);
       if(!net.flip && state==='fight'){
         const m = MOVES.hail, t = opp(f);
-        f.hailTk -= dt; if(f.hailTk <= 0){ f.hailTk += m.tick; for(const g of [P,E]) if(g && !g.ko && !(g.hop > 0) && !(g.enterT > 0) && !g.sp.types.includes('ICE')) hailChip(g, m); }
+        f.hailTk -= dt; if(f.hailTk <= 0){ f.hailTk += m.tick; for(const g of fighters()) if(g && !g.ko && !(g.hop > 0) && !(g.enterT > 0) && !g.sp.types.includes('ICE')) hailChip(g, m); }
         f.hailIce -= dt; if(f.hailIce <= 0){ f.hailIce = m.iceEvery; const [x, y] = arenaSpot(t); addIce(f, x, y, rand(9, 13)); }
         if(f.hailT <= 0) say('The hail stopped.');
       }
@@ -3735,18 +3799,19 @@ function weatherTick(f, dt){
     if(f.ko){ f.blizT = 0; return; }
     f.blizT = Math.max(0, f.blizT - dt);
     if(net.flip || state!=='fight') return;
-    const m = MOVES.blizzard, t = opp(f);
+    const m = MOVES.blizzard, t = opp(f), ts = foesOf(f).filter(g => !(g.enterT > 0));
     f.blizTk -= dt;
-    if(f.blizTk <= 0 && t && !t.ko && !(t.enterT > 0)){
-      f.blizTk = m.tick; hitF(f, t, m, 0, 0, {tick:true});
-      if(!t.ko && canFreeze(t)){ t.frost = (t.frost||0) + (f.blizStrong ? m.hailFrost : m.frost); if(t.frost >= 1){ t.frost = 0; const pa = permaOf(f); if(pa) frostBite(t, pa); else applyStatus(t, {k:'frz', dur:FRZ.dur}); } }
+    if(f.blizTk <= 0 && ts.length){
+      f.blizTk = m.tick;
+      for(const g of ts){ hitF(f, g, m, 0, 0, {tick:true});
+        if(!g.ko && canFreeze(g)){ g.frost = (g.frost||0) + (f.blizStrong ? m.hailFrost : m.frost); if(g.frost >= 1){ g.frost = 0; const pa = permaOf(f); if(pa) frostBite(g, pa); else applyStatus(g, {k:'frz', dur:FRZ.dur}); } } }
     }
     f.blizIce -= dt; if(f.blizIce <= 0){ f.blizIce = m.iceEvery; const [x, y] = arenaSpot(t); addIce(f, x, y, rand(9, 13)); }
   }
 }
 /* AURORA VEIL: for a while the user takes less damage. While hail or a blizzard is falling it is also harder to hit:
    its dodge chance grows with its level (from when it learns the move up to LV max). Online ignores levels: the lowest value. */
-const weatherOn = () => [P,E].some(f => f && !f.ko && (f.hailT > 0 || f.blizT > 0));
+const weatherOn = () => fighters().some(f => f && !f.ko && (f.hailT > 0 || f.blizT > 0));
 function veilEvaOf(f, m){
   const from = (learnsetOf(f.key).find(e => e.move==='auroraVeil') || {lv:0}).lv, lv = clamp(f.lv || 0, from, LEVEL.max);
   return m.eva[0] + (m.eva[1] - m.eva[0]) * (LEVEL.max > from ? (lv - from)/(LEVEL.max - from) : 1);
@@ -3774,7 +3839,7 @@ function drawVeil(f){
   ctx.globalAlpha = 1;
 }
 function drawWeather(){
-  const hl = [P,E].find(f => f && !f.ko && f.hailT > 0), bz = [P,E].find(f => f && !f.ko && f.blizT > 0);
+  const hl = fighters().find(f => f && !f.ko && f.hailT > 0), bz = fighters().find(f => f && !f.ko && f.blizT > 0);
   if(hl){ const fade = Math.min(1, hl.hailT/.5); ctx.globalAlpha = .85*fade;
     for(let i=0;i<70;i++){ const sp = 95 + (i%4)*25, x = A.x + (((i*37.3 + time*14*((i%3) - 1)) % A.w) + A.w) % A.w, y = A.y + ((i*61.7 + time*sp) % A.h);
       px(Math.round(x), Math.round(y), 1, 2, i%3 ? '#ffffff' : '#bfeaf7'); }
@@ -3814,12 +3879,12 @@ function drawDefDown(f){
 function speedNow(f, rushed){
   if(!f) return 1;
   const pa = f.sp.passive;
-  return f.sp.speed * (rushed && pa && pa.key==='lstep' ? pa.speed : 1) * (inDread(f) ? opp(f).sp.passive.slow : 1) * (f.weak && f.weak.t > 0 ? f.weak.spd : 1) * (f.after ? pa.speed : 1) * (f.snareT > 0 ? (f.snareK || SPECIES.armaven.passive.slow) : 1);
+  return f.sp.speed * (rushed && pa && pa.key==='lstep' ? pa.speed : 1) * (inDread(f) ? dreadOf(f).sp.passive.slow : 1) * (f.weak && f.weak.t > 0 ? f.weak.spd : 1) * (f.after ? pa.speed : 1) * (f.snareT > 0 ? (f.snareK || SPECIES.armaven.passive.slow) : 1);
 }
 // ELECTRO BALL: the faster it is than its foe, the harder it hits
 function eballMult(f, t, rushed){ const r = speedNow(f, rushed) / Math.max(1, speedNow(t, t && t.rush)); return clamp(.5 + .5*r, .8, 1.6); }
 // how high the storm cloud hangs over the shaded spot: just above the head of the critter under it
-function cloudH(p){ let best = null, bd = 1e9; for(const f of [P,E]){ if(!f) continue; const d = hyp(f.x - p.x, f.y - 12 - p.y); if(d < bd){ bd = d; best = f; } } return 8 + 20*szOf(best); }
+function cloudH(p){ let best = null, bd = 1e9; for(const f of fighters()){ if(!f) continue; const d = hyp(f.x - p.x, f.y - 12 - p.y); if(d < bd){ bd = d; best = f; } } return 8 + 20*szOf(best); }
 // THUNDER: the storm cloud drifts after the foe, stops, then the bolt comes down on the shaded spot
 function cloudTick(p, dt){
   p.t += dt;
@@ -3832,7 +3897,7 @@ function cloudTick(p, dt){
     const h = cloudH(p) - 5; fx.push({k:'strike', x:p.x, y:p.y, y0:p.y-h, t:0, d:.3, re:0}); netEvent({k:'z', x:r1(p.x), y:r1(p.y), cl:r1(h)});
     flashA = REDUCED ? .12 : .38; flashCol = '#fff7b0'; shake = Math.max(shake, 4); sfx.thunder();
     for(let n=0;n<10;n++){ const an=rand(3.4,6.0); parts.push({k:'spark', x:p.x+rand(-6,6), y:p.y+12, vx:Math.cos(an)*rand(30,70), vy:Math.sin(an)*rand(30,70), t:0, life:.3, s:n%3?1:2, col:n%2?'#ffe95c':'#ffffff', drag:4}); }
-    if(t && !t.ko && state==='fight' && hyp(t.x - p.x, (t.y-12) - p.y) < m.radius + t.r) hitF(p.o, t, m, 0, 0);
+    if(state==='fight' && p.o) for(const g of foesOf(p.o)) if(hyp(g.x - p.x, (g.y-12) - p.y) < m.radius + g.r) hitF(p.o, g, m, 0, 0);
   }
   if(p.struck && p.t > m.delay + .2) p.dead = true;
 }
@@ -3875,7 +3940,7 @@ function updateAct(f, dt){
         if(m.rush){ fx.push({k:'ring',x:t.x,y:t.y-12,t:0,d:.3,col:'#9a80ff'}); shake = Math.max(shake,5); }
         if(m.brave){ fx.push({k:'ring',x:t.x,y:t.y-12,t:0,d:.32,col:'#5ac8ff'}); shake = Math.max(shake,5); }
         if(m.volt){ fx.push({k:'ring',x:t.x,y:t.y-12,t:0,d:.28,col:'#ffe04a'}); if(m.recoil) shake = Math.max(shake,5); }
-        if(m.kind==='dash' && m.fist){ punchFx((f.x+t.x)/2, (f.y+t.y)/2-12, Math.atan2(a.dir.y,a.dir.x)); netEvent({k:'pf',x:r1((f.x+t.x)/2),y:r1((f.y+t.y)/2-12),a:+Math.atan2(-a.dir.y,-a.dir.x).toFixed(2)}); f.kx=-a.dir.x*20; f.ky=-a.dir.y*20; }
+        if(m.kind==='dash' && m.fist){ punchFx((f.x+t.x)/2, (f.y+t.y)/2-12, Math.atan2(a.dir.y,a.dir.x)); netEvent({k:'pf',x:r1((f.x+t.x)/2),y:r1((f.y+t.y)/2-12),a:+(br ? Math.atan2(a.dir.y,a.dir.x) : Math.atan2(-a.dir.y,-a.dir.x)).toFixed(2)}); f.kx=-a.dir.x*20; f.ky=-a.dir.y*20; }
         else if(m.kind==='dash'){ fx.push({k:'star',x:(f.x+t.x)/2,y:(f.y+t.y)/2-12,t:0,d:.26}); netEvent({k:'st',x:r1((f.x+t.x)/2),y:r1((f.y+t.y)/2-12)}); f.kx=-a.dir.x*90; f.ky=-a.dir.y*90; }
         else { fx.push(Object.assign({k:'claw',x:t.x,y:t.y-12,ang:Math.atan2(a.dir.y,a.dir.x),t:0,d:.34}, m.tint ? {c1:m.tint.c1, c2:m.tint.c2} : {})); netEvent({k:'cl',x:r1(t.x),y:r1(t.y-12),a:+Math.atan2(a.dir.y,a.dir.x).toFixed(2),...clawNet(m)});
           if(m.tint && !m.tint.soft){ sfx.clang(); for(let n=0;n<8;n++){ const an=rand(0,6.28); parts.push({k:'spark',x:t.x,y:t.y-12,vx:Math.cos(an)*rand(50,100),vy:Math.sin(an)*rand(50,100),t:0,life:.25,s:1,col:Math.random()<.5?'#ffffff':'#ffd46b',drag:6}); } } }
@@ -3945,7 +4010,7 @@ function updateAct(f, dt){
       const bg = beamGeom(f, a);
       if(m.shake) shake = Math.max(shake, REDUCED ? 0 : m.shake);
       a.tickT -= dt;
-      if(bg.hit && a.tickT <= 0){ a.tickT = m.tick; hitF(f, t, m, a.dir.x*25, a.dir.y*25, {tick:true}); }
+      if(bg.hit && a.tickT <= 0){ a.tickT = m.tick; hitF(f, bg.t, m, a.dir.x*25, a.dir.y*25, {tick:true}); }
       beamSpray(bg, a);
       if(a.t >= m.dur) endAct(f);
       break;
@@ -4066,8 +4131,9 @@ function hitF(att, tgt, m, kx, ky, o={}){
 }
 function knockOut(f){
   f.ko = true; f.act = null; f.koT = 0; f.defDown = null; f.accDown = null; f.frost = 0;
-  const o = opp(f); if(o) o.act = null;
+  if(!br){ const o = opp(f); if(o) o.act = null; }
   sayF('% fainted!', f); sfx.ko();
+  if(br){ brKnockOut(f); return; }
   if(team){ const side = f===P ? 'P' : 'E'; if(aliveBench(side).length){ startSwap(side); return; } }
   musicDuck(.4); closeSwapTray();
   state = 'ko'; koT = 0; startFinale(f);
@@ -4318,7 +4384,8 @@ function rushTick(f, dt){
 }
 /* DRAGON'S DREAD (passive): foes inside the ring around it walk slower. Off while it sleeps or is still in its ball. */
 function dreadActive(o){ return !!(o && o.sp.passive && o.sp.passive.key==='dread' && !o.ko && !isAsleep(o) && !(o.enterT > 0) && state==='fight'); }
-function inDread(f){ const o = f && opp(f); return !!(o && !f.ko && dreadActive(o) && hyp(f.x - o.x, (f.y - o.y)/.85) <= o.sp.passive.radius); }
+function dreadOf(f){ if(!f || f.ko) return null; for(const o of (br ? foesOf(f) : [opp(f)])) if(o && dreadActive(o) && hyp(f.x - o.x, (f.y - o.y)/.85) <= o.sp.passive.radius) return o; return null; }
+const inDread = f => !!dreadOf(f);
 function dreadTick(f, dt){
   if(!f.sp.passive || f.sp.passive.key!=='dread') return;
   const t = opp(f), on = !!t && inDread(t);
@@ -4520,7 +4587,7 @@ function moveFighter(f, ix, iy, dt){
   if(!dashing){
     let mult = 1;
     if(a){ if(a.phase==='wind') mult=.4; else if(a.m.kind==='stream') mult=.35; else if(a.m.kind==='swing' || a.m.kind==='bite' || a.m.kind==='lick') mult=.5; else if(a.m.kind==='whip') mult=.6; else if(a.m.kind==='barrage') mult=.8; else if(a.m.kind==='beam') mult=.08; if(a.m.kind==='beam' && a.phase==='wind') mult=.3; }
-    const sp = f.sp.speed*mult*(f.isPlayer ? 1 : DIFF.spd)*(f.rush && !a ? f.sp.passive.speed : 1)*(inDread(f) ? opp(f).sp.passive.slow : 1)*(f.weak && f.weak.t > 0 ? f.weak.spd : 1)*(f.after ? f.sp.passive.speed : 1)*(f.snareT > 0 ? (f.snareK || SPECIES.armaven.passive.slow) : 1)*(f.hasteT > 0 ? f.hasteK : 1);
+    const sp = f.sp.speed*mult*(f.isPlayer ? 1 : DIFF.spd)*(f.rush && !a ? f.sp.passive.speed : 1)*(inDread(f) ? dreadOf(f).sp.passive.slow : 1)*(f.weak && f.weak.t > 0 ? f.weak.spd : 1)*(f.after ? f.sp.passive.speed : 1)*(f.snareT > 0 ? (f.snareK || SPECIES.armaven.passive.slow) : 1)*(f.hasteT > 0 ? f.hasteK : 1);
     const own = iceAt(f, true), sp2 = own ? sp*permaOf(f).grip : sp;
     let vx = ix*sp2, vy = iy*sp2;
     if(iceAt(f, false) && !isFrozen(f)){ const k = 1 - Math.exp(-ICE_GRIP*dt); f.svx = (f.svx||0) + (vx - (f.svx||0))*k; f.svy = (f.svy||0) + (vy - (f.svy||0))*k; vx = f.svx; vy = f.svy; }   // PERMAFROST: sliding
@@ -4545,7 +4612,7 @@ const input = {jx:0, jy:0}, keys = new Set();
 function update(dt){
   time += dt;
   if(state==='paused') return;
-  for(const f of [P,E]){ if(!f) continue;
+  for(const f of fighters()){ if(!f) continue;
     f.flash = Math.max(0,f.flash-dt); f.inv = Math.max(0,f.inv-dt); f.tick = Math.max(0,f.tick-dt);
     if(f.enterT > 0){ f.enterT -= dt; if(f.enterT <= 0){ f.enterT = 0; f.popT = .22; sfx.swapIn();
       fx.push({k:'ring', x:f.x, y:f.y-12, t:0, d:.35, col:'#ffffff'});
@@ -4560,16 +4627,17 @@ function update(dt){
     ambient(f, dt);
   }
   if(net.flip && ['intro','count','fight','ko','swap'].includes(state)){
-    guestTick(dt);
+    if(br) brGuestTick(dt); else guestTick(dt);
   } else if(state==='intro'){
-    introTick(dt);
+    if(br) brIntroTick(dt); else introTick(dt);
   } else if(state==='count'){
     const before = Math.floor(countT); countT += dt; const after = Math.floor(countT);
     if(after !== before && after < 3) sfx.count();
     if(countT >= 3){ state='fight'; goT=.8; sfx.go(); }
   }
   // the host (or single player) runs the battle; an online guest only follows the host's snapshots in guestTick()
-  if(state==='fight' && !net.flip){
+  if(br && state==='fight' && !net.flip) brFight(dt);
+  else if(state==='fight' && !net.flip){
     let ix = input.jx, iy = input.jy;
     if(joy.id===null){
       ix = (keys.has('ArrowRight')||keys.has('KeyD')?1:0) - (keys.has('ArrowLeft')||keys.has('KeyA')?1:0);
@@ -4585,9 +4653,10 @@ function update(dt){
     swapTick(dt);
   } else if(state==='ko'){
     koT += dt;
-    for(const f of [P,E]){ if(f.ko) f.koT += dt; moveFighter(f,0,0,dt); }
+    for(const f of fighters()){ if(f.ko) f.koT += dt; moveFighter(f,0,0,dt); }
     if(koT > 1.9) showResult();
   }
+  if(br) brCamTick(dt);
   goT = Math.max(0, goT-dt);
   const amb = MAPS[curMap].amb;
   if(amb){ ambAcc += amb.rate*dt; while(ambAcc >= 1){ ambAcc -= 1; spawnAmb(amb); } }
@@ -4636,7 +4705,7 @@ function iceAt(f, mine){
 }
 function addIce(o, x, y, r){
   const pa = permaOf(o); if(!pa || net.flip) return;
-  x = clamp(x, A.x+4, A.x+A.w-4); y = clamp(y, A.y+26, A.y+A.h-2);
+  x = clamp(x, A.x+4, A.x+A.w-4); y = clamp(y, A.y+26, A.y+A.h-2); if(br && brOutside(x, y)) return;
   for(const q of ices) if(q.o === o && hyp(q.x - x, q.y - y) < Math.max(q.r, r)*.6){ q.t = Math.min(q.t, .2); q.life = pa.life; q.r = Math.max(q.r, r); return; }
   ices.push({o, x, y, r, t:0, life:pa.life});
   const mine = ices.filter(q => q.o === o); if(mine.length > pa.max) ices.splice(ices.indexOf(mine[0]), 1);
@@ -4651,7 +4720,7 @@ function iceBurst(f){
 function updateIce(dt){
   for(const q of ices){ q.t += dt; if(q.t > .2 && q.o && q.o.hailT > 0 && !q.o.ko) q.t = .2; }   // HAIL: the user's ice (fully grown) doesn't melt
   ices = ices.filter(q => q.t < q.life);
-  for(const f of [P,E]){ if(!f || f.ko) continue;
+  for(const f of fighters()){ if(!f || f.ko) continue;
     if(f.frost > 0 && Math.random() < dt*18*f.frost) parts.push({k:'spark', x:f.x+rand(-8,8), y:f.y-rand(0,10)*szOf(f), vx:rand(-6,6), vy:rand(-14,-4), t:0, life:.35, s:1, col:Math.random()<.5 ? '#e0ffff' : '#ffffff', drag:2});
     if(net.flip || state!=='fight') continue;
     const q = iceAt(f, false), pa = q ? permaOf(q.o) : null;
@@ -4697,7 +4766,7 @@ function icicleTick(p, dt){
   if(t && !t.ko && p.t < m.track){ const dx = t.x - p.x, dy = (t.y-12) - p.y, d = hyp(dx,dy); if(d > .5){ const st = Math.min(d, m.follow*dt); p.x += dx/d*st; p.y += dy/d*st; } }
   if(p.t >= m.delay && !p.struck){
     p.struck = true; icicleCrashFx(p.x, p.y+12); netEvent({k:'ic', x:r1(p.x), y:r1(p.y)});
-    if(t && !t.ko && state==='fight' && hyp(t.x - p.x, (t.y-12) - p.y) < m.radius + t.r) hitF(p.o, t, p.m, 0, 0);
+    if(state==='fight') for(const g of foesOf(p.o)) if(hyp(g.x - p.x, (g.y-12) - p.y) < m.radius + g.r) hitF(p.o, g, p.m, 0, 0);
     addIce(p.o, p.x, p.y+12, 18);
   }
   if(p.struck && p.t > m.delay + .15) p.dead = true;
@@ -4742,7 +4811,7 @@ function updateTraps(dt){
     q.t += dt;
     if(net.flip || q.dead || q.t < q.land + .2 || state!=='fight') continue;   // a short moment after landing to step off
     if(q.t > q.land + q.life){ q.dead = true; continue; }
-    const t = opp(q.o);
+    const t = foeAt(q.o, q.x, q.y);
     if(t && !t.ko && hyp(t.x - q.x, (t.y - q.y)*1.4) < 15){
       if(q.fe){ q.dead = true; snareFoe(q.o, t); for(let n=0;n<6;n++){ const an=rand(0,6.28); parts.push({k:'spark',x:q.x,y:q.y-3,vx:Math.cos(an)*rand(30,60),vy:Math.sin(an)*rand(30,60)-25,t:0,life:.28,s:1,col:n%2?'#e3ebf5':'#64758f',drag:5}); } continue; }
       for(const o of traps) if(o !== q && o.o === q.o && o.set === q.set && !o.dead){ o.dead = true; for(let n=0;n<4;n++) dust(o.x, o.y); }
@@ -4812,7 +4881,7 @@ function updateProjs(dt){
     else if(SHOT[p.k]){ const c = SHOT[p.k].trail; if(Math.random()<.85) parts.push({k:'spark', x:p.x+rand(-2,2), y:p.y+rand(-2,2), vx:rand(-12,12)-p.vx*.12, vy:rand(-12,12)-p.vy*.12-(p.k==='ember'?14:0), t:0, life:.24, s:Math.random()<.4?2:1, col:c[Math.random()*c.length|0], drag:3}); }
     else if(p.k==='water'){ if(Math.random()<.9) parts.push({k:'drop',x:p.x+rand(-3,3),y:p.y+rand(-3,3),vx:-p.vx*.15+rand(-15,15),vy:-p.vy*.15+rand(-15,15),t:0,life:.3,s:Math.random()<.4?2:1,g:60}); }
     else if(Math.random()<.6) parts.push({k:'wind',x:p.x+rand(-4,4),y:p.y+rand(-4,4),vx:-p.vx*.15,vy:-p.vy*.15,t:0,life:.2,s:1});
-    const t = opp(p.o);
+    const t = foeAt(p.o, p.x, p.y + 12);
     if(t && !t.ko && p.m && p.m.dream && !isAsleep(t) && hyp(p.x-t.x, p.y-(t.y-12)) < p.r+t.r){   // Dream Eater on a foe that's awake: fizzles
       p.dead = true; if(!net.flip && state==='fight') sayF("It doesn't affect %...", t);
       for(let n=0;n<6;n++) parts.push({k:'spark', x:p.x, y:p.y, vx:rand(-40,40), vy:rand(-40,40), t:0, life:.25, s:1, col:'#ffd6f0', drag:5});
@@ -4834,7 +4903,7 @@ function updateProjs(dt){
         if(p.k==='bolt'){ fx.push({k:'strike',x:t.x,y:t.y-12,t:0,d:.3,re:0}); netEvent({k:'z',x:r1(t.x),y:r1(t.y-12)}); flashA = REDUCED ? .12 : .38; flashCol = '#fff7b0'; shake = Math.max(shake,4); sfx.thunder(); }
       }
     }
-    if(p.x < A.x-4 || p.x > A.x+A.w+4 || p.y < A.y-4 || p.y > A.y+A.h+4 || p.t > (p.maxT || 3)){
+    if(p.x < A.x-4 || p.x > A.x+A.w+4 || p.y < A.y-4 || p.y > A.y+A.h+4 || p.t > (p.maxT || 3) || (br && brOutside(p.x, p.y + 10))){
       p.dead = true;
       for(let n=0;n<5;n++) parts.push({k:p.k==='gust'?'wind':'spark',x:clamp(p.x,A.x,A.x+A.w),y:clamp(p.y,A.y,A.y+A.h),vx:rand(-40,40),vy:rand(-40,40),t:0,life:.2,s:1,col:SHOT[p.k]?SHOT[p.k].hit:p.k==='water'?'#9be3ff':p.k==='rock'||p.k==='slab'?'#8d8577':p.k==='shadow'?'#8f7cc8':p.k==='hypno'?'#ff8fd0':'#ffe95c',drag:5});
     }
@@ -4913,7 +4982,7 @@ function updateParts(dt){
     p.x += p.vx*dt; p.y += p.vy*dt;
     if(p.k==='amb' && p.mode==='fall') p.x += Math.sin(p.t*3+p.ph)*.25;
     if(p.k==='fire' && p.o && !p.spent && p.t < p.life*.85){
-      const t = opp(p.o);
+      const t = foeAt(p.o, p.x, p.y + 12);
       if(t && !t.ko){
         const s = 1.5 + (p.t/p.life)*4;
         if(hyp(p.x-t.x, p.y-(t.y-12)) < t.r + s*.6){
@@ -5051,14 +5120,14 @@ function armorOf(spr){
 }
 // Hydro Pump beam: from the mouth along the aim, stopping where it meets the target.
 function beamGeom(f, a){
-  const t = opp(f), ox = f.x + a.dir.x*10, oy = f.y - 14 + a.dir.y*10, L = a.m.range;
-  let ex = ox + a.dir.x*L, ey = oy + a.dir.y*L, hit = false;
-  if(t && !t.ko){
+  const ox = f.x + a.dir.x*10, oy = f.y - 14 + a.dir.y*10, L = a.m.range;
+  let ex = ox + a.dir.x*L, ey = oy + a.dir.y*L, hit = false, tg = null, best = L;
+  for(const t of foesOf(f)){   // the beam stops at the first foe in its path
     const cx = t.x - ox, cy = (t.y-12) - oy, proj = cx*a.dir.x + cy*a.dir.y;
-    if(proj > 0 && proj < L && Math.abs(cx*a.dir.y - cy*a.dir.x) < t.r + (a.m.halfW||3)){ hit = true; ex = ox + a.dir.x*proj; ey = oy + a.dir.y*proj; }
+    if(proj > 0 && proj < best && Math.abs(cx*a.dir.y - cy*a.dir.x) < t.r + (a.m.halfW||3)){ hit = true; tg = t; best = proj; ex = ox + a.dir.x*proj; ey = oy + a.dir.y*proj; }
   }
   const grow = Math.min(1, a.t/.08);
-  return {ox, oy, ex: ox + (ex-ox)*grow, ey: oy + (ey-oy)*grow, hit};
+  return {ox, oy, ex: ox + (ex-ox)*grow, ey: oy + (ey-oy)*grow, hit, t:tg};
 }
 function beamSpray(bg, a){
   if(Math.random() < .9){ if(a.m.spray==='spark') parts.push({k:'spark', x:bg.ex+rand(-4,4), y:bg.ey+rand(-4,4), vx:rand(-70,70), vy:rand(-70,70), t:0, life:rand(.18,.32), s:Math.random()<.5?2:1, col:Math.random()<.5?a.m.look.mid:a.m.look.core, drag:4}); else parts.push({k:'drop', x:bg.ex+rand(-3,3), y:bg.ey+rand(-3,3), vx:rand(-50,50), vy:rand(-60,10), t:0, life:rand(.25,.45), s:Math.random()<.5?2:1, g:160, drag:2}); }
@@ -5404,6 +5473,7 @@ function infoBox(x,y,f,k,mine){
 const FIN = {zoomIn:.15, hold:1.1, out:.45, zoom:1.9, slow:.12};
 let fin = null;
 function startFinale(f){ fin = {f, rt:0}; }
+const finTarget = () => br ? br.fs.filter(q => q.ko).sort((a, b) => (a.place || 9) - (b.place || 9))[0] : fighters().find(q => q && q.ko);
 function finaleDt(dt){
   if(!fin) return dt;
   if(state!=='ko' && state!=='result'){ fin = null; return dt; }
@@ -5418,34 +5488,227 @@ function finaleZoom(){
   const {zoomIn, hold, out, zoom} = FIN, t = fin.rt;
   return t < zoomIn ? 1 + (zoom - 1)*easeIO(t/zoomIn) : t < hold ? zoom : 1 + (zoom - 1)*(1 - easeIO(Math.min(1, (t - hold)/out)));
 }
+/* ================= BATTLE ROYALE =================
+   2 to 4 players online, one critter each, in a colosseum bigger than the screen. The camera follows your critter.
+   Everyone spawns spread around the ring; the last critter standing wins. Placement = the order critters faint in. */
+const BRW = {x:0, y:0, w:300, h:420}, BRM = 56;   // the colosseum's floor (world units) and the stands drawn around it
+const BR_MAX = 4;
+const BRI = {wind:.8, throwAt:1.3, zoomAt:2.25, zoomDur:.6, end:3.0};   // the intro: trainers on the walls throw their critters in
+const VIEW = {x:A.x, y:A.y, w:A.w, h:A.h};   // the window on screen the arena is drawn in (A is the colosseum in a battle royale)
+let colCv = null;
+const brEll = () => ({cx: BRW.x + BRW.w/2, cy: BRW.y + BRW.h/2, rx: BRW.w/2 - 8, ry: BRW.h/2 - 8});   // the sand
+function withView(fn){   // HUD and layout code works in screen space: run it with A set to the on-screen window
+  if(!br || br.inView) return fn();
+  const wA = {x:A.x, y:A.y, w:A.w, h:A.h}; Object.assign(A, VIEW); br.inView = true;
+  try{ return fn(); } finally { br.inView = false; Object.assign(A, wA); }
+}
+function brClamp(f){   // inside the oval of sand (feet and head both clear of the wall)
+  const e = brEll(), rx = e.rx - 12, ry = e.ry - 20, nx = (f.x - e.cx)/rx, ny = (f.y - 10 - e.cy)/ry, d = hyp(nx, ny);
+  if(d > 1){ f.x = e.cx + nx/d*rx; f.y = e.cy + 10 + ny/d*ry; }
+}
+const brOutside = (x, y) => { const e = brEll(); return hyp((x - e.cx)/(e.rx + 6), (y - e.cy)/(e.ry + 6)) > 1; };
+function brSpot(){ const e = brEll(), an = Math.random()*6.283, r = Math.sqrt(Math.random())*.85; return [e.cx + Math.cos(an)*e.rx*r, e.cy + Math.sin(an)*e.ry*r]; }
+function brSpawn(i, n){   // spread evenly around the ring, slot 0 at the bottom; two players start opposite each other
+  const e = brEll(), an = Math.PI/2 + i*2*Math.PI/n;
+  return {x: e.cx + Math.cos(an)*e.rx*.68, y: e.cy + Math.sin(an)*e.ry*.7 + 10, an};
+}
+function brTrainerSpot(i, n){ const e = brEll(), an = Math.PI/2 + i*2*Math.PI/n; return {x: e.cx + Math.cos(an)*(e.rx + 22), y: e.cy + Math.sin(an)*(e.ry + 22) + 14, an}; }
+function buildColosseum(){
+  const M = BRM, w = BRW.w + 2*M, h = BRW.h + 2*M;
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d'), img = g.createImageData(w, h), d = img.data, rnd = mulberry(91);
+  const hx = s => [parseInt(s.slice(1,3),16), parseInt(s.slice(3,5),16), parseInt(s.slice(5,7),16)];
+  const put = (x, y, col) => { const i = (y*w + x)*4; d[i] = col[0]; d[i+1] = col[1]; d[i+2] = col[2]; d[i+3] = 255; };
+  const SAND = ['#d9b97c','#d4b274','#dec186','#cfab6c'].map(hx), RAKE = hx('#c9a466'), SHADE = hx('#b08a55'), SHADE2 = hx('#9c784a');
+  const WALL = ['#9a8f7b','#a89d88','#8b806d'].map(hx), MORT = hx('#5a5145'), CAP = hx('#cfc4ab'), CAPS = hx('#7a705f');
+  const TIER = [hx('#6d6356'), hx('#7c7262'), hx('#625a4e')], STEP = hx('#4c453c'), DARK = hx('#2c2620');
+  const CROWD = ['#e05a4a','#f2c14e','#5a9be0','#7ccf6a','#e8e0d0','#b07ad8','#f08a3c','#3a2e26'].map(hx);
+  const e = brEll(), cx = e.cx + M, cy = e.cy + M;
+  for(let y=0;y<h;y++) for(let x=0;x<w;x++){
+    const nx = (x + .5 - cx)/e.rx, ny = (y + .5 - cy)/e.ry, r = Math.sqrt(nx*nx + ny*ny), an = Math.atan2(ny, nx);
+    if(r <= 1){
+      let col = SAND[(rnd()*SAND.length)|0];
+      if(Math.sin(r*46) > .93) col = RAKE;                          // raked rings in the sand
+      if(r > .955) col = rnd() < .5 ? SHADE : SHADE2;                // the wall's shadow
+      else if(r > .93 && rnd() < .5) col = SHADE;
+      put(x, y, col);
+    } else if(r <= 1.075){                                           // the arena wall: courses of stone blocks
+      const k = (r - 1)/.075;
+      if(k < .2){ put(x, y, k < .1 ? CAP : CAPS); continue; }
+      const row = Math.floor((k - .2)/.27), seg = an*(30/Math.PI) + (row%2)*.5, fr = seg - Math.floor(seg), kr = ((k - .2)/.27) % 1;
+      put(x, y, fr < .07 || kr < .12 ? MORT : WALL[((Math.floor(seg) + row) % 3 + 3) % 3]);
+    } else {                                                         // the stands: tiers of seats full of people, with aisles
+      const k = (r - 1.075)/.07, tier = Math.floor(k), kt = k - tier, aisle = Math.abs(((an*(12/Math.PI)) % 2 + 2) % 2 - 1) < .08;
+      if(r > 1.075 + .07*6){ put(x, y, DARK); continue; }
+      if(aisle){ put(x, y, kt < .25 ? STEP : TIER[2]); continue; }
+      if(kt < .2) put(x, y, STEP);
+      else if(kt > .35 && rnd() < .62) put(x, y, CROWD[(rnd()*CROWD.length)|0]);
+      else put(x, y, TIER[tier % 2]);
+    }
+  }
+  g.putImageData(img, 0, 0);
+  // the emblem in the middle of the sand, and the four gates in the wall
+  const L = '#b08a55';
+  g.fillStyle = L;
+  for(let a=0;a<360;a+=1){ const t = a*Math.PI/180; for(const R of [30, 31, 18]) g.fillRect(Math.round(cx + Math.cos(t)*R), Math.round(cy + Math.sin(t)*R*.92), 1, 1); }
+  for(let i=0;i<8;i++){ const t = i*Math.PI/4; for(let s=18;s<30;s++) g.fillRect(Math.round(cx + Math.cos(t)*s), Math.round(cy + Math.sin(t)*s*.92), 1, 1); }
+  g.fillStyle = '#e6c88e'; g.fillRect(cx-2, cy-2, 4, 4);
+  for(const t of [0, Math.PI/2, Math.PI, Math.PI*1.5]){
+    const gx = Math.round(cx + Math.cos(t)*(e.rx + 7)), gy = Math.round(cy + Math.sin(t)*(e.ry + 7));
+    g.fillStyle = '#1c1712'; g.fillRect(gx - 9, gy - 8, 18, 12); g.fillRect(gx - 7, gy - 10, 14, 2);
+    g.fillStyle = '#5a5145'; for(let b=-8;b<=8;b+=4) g.fillRect(gx + b, gy - 8, 1, 12);
+    g.fillStyle = '#cfc4ab'; g.fillRect(gx - 10, gy - 12, 20, 2);
+  }
+  // banners on the wall
+  const BAN = ['#c0392b','#2e86c1','#f1c40f','#27ae60'];
+  for(let i=0;i<12;i++){ const t = (i + .5)*Math.PI/6; const bx = Math.round(cx + Math.cos(t)*(e.rx + 4)), by = Math.round(cy + Math.sin(t)*(e.ry + 4));
+    g.fillStyle = '#2c2620'; g.fillRect(bx - 3, by - 6, 7, 1); g.fillStyle = BAN[i % 4]; g.fillRect(bx - 2, by - 5, 5, 7); g.fillRect(bx - 1, by + 2, 3, 1); }
+  colCv = c;
+}
+function brFocus(){   // who the camera follows: you, or after you faint, the nearest critter still fighting
+  if(P && !P.ko) return P;
+  if(br.spec && !br.spec.ko) return br.spec;
+  br.spec = P ? nearestTo(P, P.x, P.y) : null; return br.spec || P;
+}
+const brOverview = () => Math.min(VIEW.w/(BRW.w + BRM*1.9), VIEW.h/(BRW.h + BRM*1.9));   // the whole ring with every trainer in shot
+function brCamTick(dt){
+  if(P){ const t = nearestTo(P, P.x, P.y); if(t) E = t; }   // the foe shown in the top HUD box: the nearest one
+  const c = br.cam, z0 = brOverview(), e = brEll();
+  let tx = e.cx, ty = e.cy, tz = z0, snap = false;
+  if(state==='intro'){
+    const k = clamp((introT - BRI.zoomAt)/BRI.zoomDur, 0, 1), q = easeIO(k);
+    const f = P || br.fs[0]; tz = z0 + (1 - z0)*q; tx = e.cx + (f.x - e.cx)*q; ty = e.cy + (f.y - 14 - e.cy)*q; snap = true;
+  } else { const f = brFocus(); if(f){ tx = f.x; ty = f.y - 14; } tz = 1; }
+  if(snap){ c.x = tx; c.y = ty; c.z = tz; return; }
+  const k = Math.min(1, dt*7); c.x += (tx - c.x)*k; c.y += (ty - c.y)*k; c.z += (tz - c.z)*Math.min(1, dt*4);
+}
+function brApplyCam(zf, ox, oy){   // world -> screen through the camera (zf: the final-hit zoom on top)
+  const c = br.cam, z = c.z*zf;
+  let x = c.x, y = c.y;
+  if(zf > 1 && fin){ const f = fin.f || finTarget(); if(f){ const k = clamp((zf - 1)/(FIN.zoom - 1), 0, 1); x += (f.x - x)*k; y += (f.y - 14 - y)*k; } }
+  const hw = VIEW.w/(2*z), hh = VIEW.h/(2*z), x0 = BRW.x - BRM, x1 = BRW.x + BRW.w + BRM, y0 = BRW.y - BRM, y1 = BRW.y + BRW.h + BRM;
+  x = 2*hw >= x1 - x0 ? (x0 + x1)/2 : clamp(x, x0 + hw, x1 - hw);
+  y = 2*hh >= y1 - y0 ? (y0 + y1)/2 : clamp(y, y0 + hh, y1 - hh);
+  br.camAt = {x, y, z};
+  ctx.setTransform(S*z, 0, 0, S*z, ox + S*(VIEW.x + VIEW.w/2 - z*x), oy + S*(VIEW.y + VIEW.h/2 - z*y));
+}
+// foes outside the camera's view get an arrow at the edge of the screen pointing to them
+function drawBrArrows(){
+  const c = br.camAt; if(!c || state !== 'fight' || fin) return;
+  const cx = VIEW.x + VIEW.w/2, cy = VIEW.y + VIEW.h/2, m = 9;
+  for(const f of br.fs){
+    if(f === P || f.ko) continue;
+    const sx = cx + (f.x - c.x)*c.z, sy = cy + (f.y - 14 - c.y)*c.z;
+    if(sx > VIEW.x + 12 && sx < VIEW.x + VIEW.w - 12 && sy > VIEW.y + 12 && sy < VIEW.y + VIEW.h - 12) continue;   // mostly on screen
+    const dx = sx - cx, dy = sy - cy, k = Math.min((VIEW.w/2 - m)/Math.max(Math.abs(dx), .01), (VIEW.h/2 - m)/Math.max(Math.abs(dy), .01));
+    const ax = cx + dx*k, ay = cy + dy*k, an = Math.atan2(dy, dx), pulse = 1 + .12*Math.sin(time*6);
+    ctx.save(); ctx.translate(ax, ay); ctx.rotate(an); ctx.scale(pulse, pulse);
+    ctx.fillStyle = K; ctx.beginPath(); ctx.moveTo(8, 0); ctx.lineTo(-6, -7); ctx.lineTo(-6, 7); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.moveTo(5.5, 0); ctx.lineTo(-4, -4.8); ctx.lineTo(-4, 4.8); ctx.closePath(); ctx.fill();
+    ctx.restore();
+    const tx = clamp(ax - Math.cos(an)*14, VIEW.x + 14, VIEW.x + VIEW.w - 14), ty = clamp(ay - Math.sin(an)*12 + 2, VIEW.y + 8, VIEW.y + VIEW.h - 4);
+    text(f.trName || '', tx, ty, 4, '#f8f3e3', 'center', K);
+  }
+}
+const ordinal = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'TH' : ['TH','ST','ND','RD'][n % 10] || 'TH');
+const brAlive = () => br ? br.fs.filter(f => !f.ko) : [];
+// a critter fainted: it takes the lowest place still open; the last one standing wins
+function brKnockOut(f){
+  const alive = brAlive(); f.place = alive.length + 1; br.order.push(f.slot);
+  if(f === P) say(`You placed ${ordinal(f.place)}!`);
+  if(alive.length <= 1){
+    if(alive[0]) alive[0].place = 1;
+    musicDuck(.4); state = 'ko'; koT = 0; startFinale(f); setControls(false);
+  } else if(f === P) setControls(false);
+}
+// your critter and everyone else's: on the host each player's critter follows that player's own input
+function brFight(dt){
+  const [ix, iy] = readMoveInput();
+  for(const f of br.fs){
+    if(f.ko){ f.koT += dt; moveFighter(f, 0, 0, dt); continue; }
+    if(f === P) moveFighter(f, ix, iy, dt);
+    else if(f.ctl === 'net') brNetControl(f, dt);
+    else if(f.ctl === 'ai') aiUpdate(f, dt);
+    else moveFighter(f, 0, 0, dt);
+    updateAct(f, dt);
+  }
+  for(let i=0;i<br.fs.length;i++) for(let j=i+1;j<br.fs.length;j++) separate(br.fs[i], br.fs[j]);
+}
+// everyone's trainer stands on the wall behind their spot, then throws the critter in
+function brIntroTick(dt){
+  introT += dt;
+  if(introT >= BRI.throwAt) brThrow();
+  if(introT >= BRI.end){ state = 'count'; countT = 0; sfx.count(); }
+}
+function brThrow(){
+  if(introThrown) return; introThrown = true;
+  br.fs.forEach((f, i) => { const t = brTrainerSpot(i, br.fs.length), h = {x: t.x, y: t.y - 40};
+    fx.push({k:'ball', sx:h.x, sy:h.y, ex:f.x, ey:f.y - 4, mine: f === P, t:0, d:ENTER_T + .3}); f.enterT = ENTER_T; });
+  sfx.ballToss();
+}
+function brDrawIntro(){
+  const t = introT, z = br.cam.z, n = br.fs.length, kout = clamp((t - BRI.zoomAt)/.4, 0, 1);
+  br.fs.forEach((f, i) => {
+    const s = brTrainerSpot(i, n), L = f.trL || TR_DEFAULT, mine = f === P, sc = 1.5, flip = Math.cos(s.an) > .1;
+    const pose = t < BRI.wind ? 'stand' : t < BRI.throwAt ? 'wind' : 'throw';
+    ctx.globalAlpha = 1 - kout*.6;
+    drawTrainerAt(L, pose, mine ? 'P' : 'E', s.x - TR_W*sc/2, s.y - TR_H*sc, sc, flip);
+    const fs = Math.max(6, Math.round(7/Math.max(z, .3)));
+    text(L.n, s.x, s.y - TR_H*sc - 4, fs, mine ? '#ffd23f' : '#f8f3e3', 'center', K);
+    ctx.globalAlpha = 1;
+  });
+  const k = clamp((t - .2)/.3, 0, 1)*(1 - kout);
+  if(k > 0){ const e = brEll(); ctx.globalAlpha = k; text('BATTLE ROYALE', e.cx, e.cy - 30, Math.round(14/Math.max(z,.3)), '#ffd23f', 'center', K); text(`${n} TRAINERS`, e.cx, e.cy + 6, Math.round(8/Math.max(z,.3)), '#f8f3e3', 'center', K); ctx.globalAlpha = 1; }
+}
+// over every other critter: its trainer's name and an HP bar, so you can tell everyone apart
+function drawBrTags(){
+  for(const f of br.fs){
+    if(f === P || f.ko || f.enterT > 0) continue;
+    const top = f.y - 34*szOf(f) - 6, w = 22, x = Math.round(f.x - w/2), k = clamp(f.dispHp/f.maxHp, 0, 1);
+    px(x - 1, top - 1, w + 2, 4, K); px(x, top, w, 2, '#3a3348'); px(x, top, Math.max(0, Math.round(w*k)), 2, k > .5 ? '#5fd35f' : k > .2 ? '#ffd23f' : '#ff5a4a');
+    text(f.trName || '', f.x, top - 3, 5, '#f8f3e3', 'center', K);
+  }
+}
 // world -> screen with the camera zoomed on the fainting critter (kept inside the arena)
 function finaleTransform(z, ox, oy){
-  const f = fin.f || [P,E].find(q => q && q.ko); if(!f) return false;
+  const f = fin.f || finTarget(); if(!f) return false;
   const fx = f.x, fy = f.y - 14*szOf(f), hw = A.w/(2*z), hh = A.h/(2*z);
   const cx = clamp(fx, A.x + hw, A.x + A.w - hw), cy = clamp(fy, A.y + hh, A.y + A.h - hh), ax = A.x + A.w/2, ay = A.y + A.h/2;
   ctx.setTransform(S*z, 0, 0, S*z, ox + S*(ax - z*cx), oy + S*(ay - z*cy)); return true;
 }
-function render(){
+function render(){   // in a battle royale A is the colosseum; the HUD half of the frame runs with A set back to the screen window
+  if(!br) return render0();
+  const wA = {x:A.x, y:A.y, w:A.w, h:A.h};
+  try{ render0(); } finally { Object.assign(A, wA); }
+}
+function render0(){
   ctx.setTransform(1,0,0,1,0,0);
   ctx.fillStyle = '#120d22'; ctx.fillRect(0,0,cv.width,cv.height);
   ctx.imageSmoothingEnabled = false;
   const sk = REDUCED ? 0 : shake, sx = sk ? rand(-sk,sk) : 0, sy = sk ? rand(-sk,sk) : 0;
   ctx.setTransform(S,0,0,S,OX+sx*S,OY+sy*S);
   ctx.drawImage(arenaCv,0,0);
-  if(net.flip){ ctx.save(); ctx.translate(2*A.x+A.w, 2*A.y+A.h); ctx.rotate(Math.PI); ctx.drawImage(arenaCv, A.x, A.y, A.w, A.h, A.x, A.y, A.w, A.h); ctx.restore(); }
-  ctx.save(); ctx.beginPath(); ctx.rect(A.x-4,A.y-4,A.w+8,A.h+8); ctx.clip();
+  if(net.flip && !br){ ctx.save(); ctx.translate(2*A.x+A.w, 2*A.y+A.h); ctx.rotate(Math.PI); ctx.drawImage(arenaCv, A.x, A.y, A.w, A.h, A.x, A.y, A.w, A.h); ctx.restore(); }
+  const CR = br ? VIEW : A;
+  ctx.save(); ctx.beginPath(); ctx.rect(CR.x-4,CR.y-4,CR.w+8,CR.h+8); ctx.clip();
   const fz = finaleZoom();
-  if(fz > 1.001){ ctx.beginPath(); ctx.rect(A.x, A.y, A.w, A.h); ctx.clip(); }   // the zoomed view stays inside the arena's border
-  if(fz > 1.001 && finaleTransform(fz, OX+sx*S, OY+sy*S)){   // final hit: the whole arena is drawn zoomed in, inside its own frame
+  if(br){   // BATTLE ROYALE: the camera looks at part of the colosseum
+    ctx.beginPath(); ctx.rect(VIEW.x, VIEW.y, VIEW.w, VIEW.h); ctx.clip(); px(VIEW.x, VIEW.y, VIEW.w, VIEW.h, '#2c2620');
+    brApplyCam(fz, OX+sx*S, OY+sy*S);
+    if(!colCv) buildColosseum();
+    ctx.drawImage(colCv, BRW.x - BRM, BRW.y - BRM);
+  }
+  else if(fz > 1.001){ ctx.beginPath(); ctx.rect(A.x, A.y, A.w, A.h); ctx.clip(); }   // the zoomed view stays inside the arena's border
+  if(!br && fz > 1.001 && finaleTransform(fz, OX+sx*S, OY+sy*S)){   // final hit: the whole arena is drawn zoomed in, inside its own frame
     ctx.drawImage(arenaCv,0,0);
     if(net.flip){ ctx.save(); ctx.translate(2*A.x+A.w, 2*A.y+A.h); ctx.rotate(Math.PI); ctx.drawImage(arenaCv, A.x, A.y, A.w, A.h, A.x, A.y, A.w, A.h); ctx.restore(); }
   }
   drawIce();
   drawTraps();
   for(const e of fx) drawFx(e,'under');
-  for(const f of [P,E]) if(f){ drawDread(f); drawSand(f); drawVeil(f); }
+  for(const f of fighters()) if(f){ drawDread(f); drawSand(f); drawVeil(f); }
   drawWeather();
-  const fs = [P,E].filter(Boolean).sort((a,b)=>a.y-b.y);
+  const fs = fighters().filter(Boolean).sort((a,b)=>a.y-b.y);
   for(const f of fs){ drawFighter(f); drawIceBlock(f); }
   for(const f of fs){ drawHuntMarks(f); drawComboPips(f); drawAnger(f); drawDefDown(f); drawAccDown(f); drawConf(f);
     const a = f.act; if(a && a.m.proj==='slab' && a.phase==='wind' && !f.ko){ const k = Math.min(1, a.t/a.m.wind); drawSlab(f.x, f.y - 30*szOf(f) - 5 - k*4, 0); } }
@@ -5453,15 +5716,18 @@ function render(){
     px(x-3,y,7,1,K); px(x-2,y+1,5,1,K); px(x-1,y+2,3,1,K); px(x,y+3,1,1,K); px(x-2,y,5,1,'#7fb2ff'); px(x-1,y+1,3,1,'#7fb2ff'); px(x,y+2,1,1,'#7fb2ff'); }
   drawParts();
   for(const p of projs) drawProj(p);
-  for(const f of [P,E]) if(f && !f.ko && f.act && f.act.m.kind==='beam' && f.act.phase==='active') drawBeam(f, f.act);
-  if(state==='intro') drawIntro();
+  for(const f of fighters()) if(f && !f.ko && f.act && f.act.m.kind==='beam' && f.act.phase==='active') drawBeam(f, f.act);
+  if(br) drawBrTags();
+  if(state==='intro'){ if(br) brDrawIntro(); else drawIntro(); }
   for(const e of fx) drawFx(e,'over');
   for(const fl of floats){ const k = fl.t/.8; ctx.globalAlpha = k>.7 ? (1-k)/.3 : 1; text(fl.txt, fl.x, fl.y-k*14, ((fl.size||7) + 1) * (settings.text==='large' ? 1.15 : 1), fl.col, 'center', K); ctx.globalAlpha = 1; }
   ctx.restore();
+  if(br){ Object.assign(A, VIEW); ctx.setTransform(S,0,0,S,OX,OY); drawBrArrows(); }
   if(flashA>0){ ctx.globalAlpha = flashA; px(A.x,A.y,A.w,A.h,flashCol); ctx.globalAlpha = 1; }
   ctx.setTransform(S,0,0,S,OX,OY);
   if(state!=='title' && state!=='select' && state!=='online' && P && E){
-    if(state!=='intro'){ const hr = hudRects(), k = hudK(); infoBox(hr.foe[0], hr.foe[1], E, k, false); infoBox(hr.me[0], hr.me[1], P, k, true); }
+    if(state!=='intro'){ const hr = hudRects(), k = hudK(); if(E && !(br && E.ko && brAlive().length <= 1 && state==='fight')) infoBox(hr.foe[0], hr.foe[1], E, k, false); infoBox(hr.me[0], hr.me[1], P, k, true);
+      if(br){ const n = brAlive().length; text(`${n} LEFT`, A.x + 6, A.y + A.h - 8, 7, '#ffd23f', 'left', K); if(P.ko && P.place) text(`YOU PLACED ${ordinal(P.place)}`, A.x + 6, A.y + A.h - 20, 5, '#f8f3e3', 'left', K); } }
     drawPops();
     if(msg.t>0 && msg.text){
       const sz = settings.text==='large' ? 7 : 6, lines = wrapText(msg.text, sz, A.w - 12);
@@ -5479,7 +5745,7 @@ function render(){
 }
 
 /* ================= DOM / UI ================= */
-const screens = {settings:$('#settings'), title:$('#title'), online:$('#online'), selectFoe:$('#selectFoe'), selectMode:$('#selectMode'), select:$('#select'), selectMap:$('#selectMap'), result:$('#result'), pause:$('#pausemenu'), collection:$('#collection'), monster:$('#monster'), evolve:$('#evolve'), trainer:$('#trainer'), trainerEdit:$('#trainerEdit'), codes:$('#codes')};
+const screens = {settings:$('#settings'), title:$('#title'), online:$('#online'), royale:$('#royale'), selectFoe:$('#selectFoe'), selectMode:$('#selectMode'), select:$('#select'), selectMap:$('#selectMap'), result:$('#result'), pause:$('#pausemenu'), collection:$('#collection'), monster:$('#monster'), evolve:$('#evolve'), trainer:$('#trainer'), trainerEdit:$('#trainerEdit'), codes:$('#codes')};
 function show(name){
   for(const k in screens) screens[k].hidden = (k !== name);
   if(name) closeSwapTray();
@@ -5808,7 +6074,7 @@ const INTRO = {wind:.55, throwAt:1.05, out:1.3, end:1.95};
 let introT = 0, introThrown = false, tpops = [];
 function startIntro(){
   state = 'intro'; introT = 0; introThrown = false; tpops = []; countT = 0; goT = 0;
-  for(const f of [P, E]) if(f) f.enterT = 99;   // hidden until its ball opens
+  for(const f of fighters()) if(f) f.enterT = 99;   // hidden until its ball opens
   sfx.swapOut();
 }
 const ease = k => 1 - (1-k)*(1-k);
@@ -5880,12 +6146,68 @@ function drawPops(){
   }
 }
 
+/* ---- battle royale: starting a match, leaving it, and the ranked results ---- */
+// ents: one per player in slot order: {key, tr (trainer look), arm, eq, ctl:'me'|'net'|'ai', peer}
+function makeBrFighter(ent, i, n, mine){
+  const keep = [net.armP, net.armE, net.eqP, net.eqE];
+  if(mine){ net.armP = ent.arm || {}; net.eqP = ent.eq || {}; } else { net.armE = ent.arm || {}; net.eqE = ent.eq || {}; }
+  let f; try{ f = makeFighter(ent.key, mine); } finally { [net.armP, net.armE, net.eqP, net.eqE] = keep; }
+  const sp = brSpawn(i, n), e = brEll();
+  Object.assign(f, {x:sp.x, y:sp.y, slot:i, trL: ent.tr || TR_DEFAULT, trName: (ent.tr && ent.tr.n) || 'TRAINER', ctl: mine ? 'me' : ent.ctl, peer: ent.peer || null, place:0});
+  f.view = f.lastFB = f.y - 10 > e.cy ? 'back' : 'front'; f.face = f.x > e.cx ? -1 : 1;
+  return f;
+}
+function beginBr(ents, me){
+  endBr();
+  fx = []; parts = []; projs = []; floats = []; traps = []; ices = []; msg.t = 0; msgQ = []; tpops = [];
+  team = null; swap = null; closeSwapTray(); fin = null;
+  Object.assign(VIEW, {x:A.x, y:A.y, w:A.w, h:A.h});
+  br = {fs:[], me, cam:{x:0, y:0, z:1}, order:[], inView:false, spec:null};
+  Object.assign(A, BRW);
+  curMap = null; setMap('COLOSSEUM'); musicDuck(1); musicPlay(curMap);
+  DIFF = NET_DIFF;
+  br.fs = ents.map((e, i) => makeBrFighter(e, i, ents.length, i === me));
+  P = br.fs[me]; E = br.fs[(me + 1) % br.fs.length];
+  trs = {P: P.trL, E: E.trL};
+  buildMoveButtons(); show(null); setControls(true);
+  startIntro();
+  const e = brEll(); Object.assign(br.cam, {x:e.cx, y:e.cy, z:brOverview()});
+  say('Battle royale! Last critter standing wins!');
+}
+function endBr(){
+  if(!br) return;
+  br = null; fin = null; Object.assign(A, VIEW); buildArena();
+}
+// XP by place: 1st gets a full win, last gets the smallest loss payout, and everyone between is spread evenly
+function brXpMult(place, n){ return place <= 1 ? 1 : n <= 1 ? 1 : XP_PAY.loseBase + (1 - XP_PAY.loseBase)*.8*(n - place)/(n - 1); }
+function brShowResult(){
+  if(state === 'result') return;
+  const n = br.fs.length, ranked = br.fs.slice().sort((a, b) => (a.place || 1) - (b.place || 1)), me = P.place || 1;
+  countBattle([P.key], null);
+  if(net.on) net.resultShown = true;
+  const t = $('#resTitle'); t.textContent = me === 1 ? '1ST PLACE!' : `${ordinal(me)} PLACE`; t.classList.toggle('lose', me !== 1);
+  $('#resSub').textContent = me === 1 ? `${P.name} was the last critter standing!` : `${P.name} placed ${ordinal(me)} of ${n}.`;
+  const box = $('#brRank'); box.innerHTML = '';
+  for(const f of ranked){ const li = document.createElement('li'); li.className = 'brr' + (f === P ? ' me' : '');
+    li.innerHTML = `<span class="brp">${ordinal(f.place || 1)}</span><span class="brn">${esc(f.trName)}</span><span class="brc">${esc(f.name)}</span>`; box.appendChild(li); }
+  box.hidden = false;
+  $('#recRes').textContent = net.on ? 'BATTLE ROYALE · CODE ' + net.code : 'BATTLE ROYALE';
+  closeSwapTray();
+  $('#nextBtn').hidden = true; $('#rematchBtn').textContent = 'PLAY AGAIN'; $('#rematchBtn').hidden = !net.on; $('#changeBtn').hidden = true;
+  showXp([]); showTrainerXp(awardTrainerXp(TRAINER_LV.online, me === 1, brXpMult(me, n), TRAINER_LV.online));
+  const w = ranked[0]; showWinner(w === P ? 'P' : 'E', w, w.trL);
+  state = 'result'; show('result'); setControls(false);
+  if(net.on) brResultSent();
+  musicJingle(me === 1);
+  if(net.on) updateNetbar();
+}
+
 /* ---- the winner scene on the results: the winning trainer with the critter that won ---- */
 let winTimer = 0, winFrame = 0;
-function showWinner(side, f){
+function showWinner(side, f, look){
   const box = $('#winScene'); clearInterval(winTimer); winTimer = 0;
   if(!side || !f){ box.hidden = true; return; }
-  const L = trs[side] || myLook();
+  const L = look || trs[side] || myLook();
   box.hidden = false; box.classList.toggle('foe', side === 'E');
   $('#winCap').textContent = `${L.n} & ${f.name}`;
   const draw = () => {
@@ -6630,7 +6952,7 @@ function buildCards(){
 // Lays the cards out in rows of at most 3 (4 cards -> 2x2, 5-6 -> 3+2/3+3) and scales every card by the same
 // amount so they fill the width but still let the whole screen fit without scrolling. Shape never changes.
 function layoutCards(){
-  for(const el of [$('#foeCards'), $('#cards'), $('#colCards')]){
+  for(const el of [$('#foeCards'), $('#cards'), $('#colCards'), $('#brCards')]){
     const scr = el.closest('.screen'), n = el.children.length;
     if(!n || !scr || scr.hidden) continue;
     const BW = 160, BH = 224, GX = 14, avW = Math.min(scr.clientWidth - 32, 620) - 16;
@@ -6709,10 +7031,12 @@ function syncCards(){
   }
 }
 function demoScene(){
+  endBr();
   P = makeFighter(pick, true); E = makeFighter(foePick, false);
   P.y = A.y + A.h*.72; E.y = A.y + A.h*.3;
 }
 function startBattle(){
+  endBr();
   DIFF = DIFFS[diff];
   setMap(mapPick === 'RANDOM' ? MAP_ORDER[Math.random()*MAP_ORDER.length|0] : mapPick);
   musicDuck(1); musicPlay(curMap);
@@ -6727,6 +7051,8 @@ function startBattle(){
   say(`Arena: ${MAPS[curMap].name}`); say(teamFight ? `3V3 team battle! Foe leads with ${E.name}!` : `Foe ${E.name} wants to fight!`); say(`Difficulty: ${DIFF.label}`);
 }
 function showResult(){
+  if(br){ brShowResult(); return; }
+  $('#brRank').hidden = true;
   if(tut.practice){ practiceResult(E.ko && !P.ko); return; }
   if(net.on){ showOnlineResult(E.ko && !P.ko); return; }
   const win = E.ko && !P.ko;
@@ -6889,6 +7215,209 @@ $('#copyBtn').addEventListener('click', e => {
   const fallback = () => { const r = document.createRange(); r.selectNodeContents($('#myCode')); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); b.textContent = 'SELECTED'; };
   try{ navigator.clipboard.writeText(code).then(done, fallback); }catch(_){ fallback(); }
 });
+/* ---- battle royale online: a lobby of up to 4 behind one code; the host runs the match ----
+   Every player's presence: {br:1, role, st:'lobby'|'ready'|'fight'|'result', ready, team (critter), tr (trainer), arm, eq, in (inputs)}.
+   The host's also carries lob (the players in slot order: 'H' for the host, then guests by peer id), match, g (snapshot), res. */
+let brPick = null, brView = 'choice';
+const brMyLook = () => { const t = Object.assign({}, myLook()); delete t.title; return t; };
+function brAvail(){ return LINE_IDS.map(curForm).filter(isUnlocked); }
+function brSetView(v){
+  brView = v; if(v === 'lobby') setTimeout(brBuildCards, 0);
+  $('#brChoice').hidden = v !== 'choice'; $('#brJoinForm').hidden = v !== 'join'; $('#brLobby').hidden = v !== 'lobby';
+}
+function brMsg(t){ $('#brMsg').textContent = t || ''; }
+async function openRoyale(){
+  ac(); state = 'online'; show('royale'); brSetView('choice'); brMsg('');
+  if(!tutSeen.br) tutStart('br');
+  $('#brHostBtn').disabled = $('#brJoinPickBtn').disabled = true;
+  if(!(window.claude && window.claude.use) && !window.Peer) brMsg('Loading online play...');
+  const room = await getRoom();
+  if(screens.royale.hidden) return;
+  if(!room){ brMsg("Online play can't connect right now. Go back and try again."); return; }
+  brMsg(''); $('#brHostBtn').disabled = $('#brJoinPickBtn').disabled = false;
+}
+async function brEnter(code, role){
+  await leaveRoomOnly();
+  Object.assign(net, {role, code, br:true, me:{}, on:false, inMatch:false, brPeers:[], brHost:null, myPeer:null, curMatch:null});
+  const rm = await roomApi.join('cb-' + code.toLowerCase());
+  net.room = rm;
+  net.unsub.push(rm.onPeers(brOnPeers, () => { if(net.room === rm) brMsg('The connection dropped. Go back and try again.'); }));
+  if(!brPick || !brAvail().includes(brPick)) brPick = brAvail()[0] || pick;
+  pres({v:1, br:1, role, st:'lobby', ready:false, team:brPick, tr:brMyLook(), arm:armorMap(), eq:equipMap(), in:null, lob: role==='host' ? ['H'] : null, match:null, g:null, res:null});
+}
+async function brHostStart(){
+  sfx.blip(); brSetView('lobby'); $('#brCode').textContent = '-----'; $('#brCopyBtn').disabled = true;
+  const code = newCode(); brMsg('Opening a royale...');
+  try{ await brEnter(code, 'host'); $('#brCode').textContent = code; $('#brCopyBtn').disabled = false; brMsg('Share this code. 2 to 4 players.'); brLobbyRender(); }
+  catch(e){ brSetView('choice'); brMsg("Couldn't open a royale right now. Try again in a moment."); }
+}
+async function brJoin(raw){
+  const code = (raw||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(code.length !== 5 || [...code].some(c => !CODE_CHARS.includes(c))){ brMsg('Codes are 5 letters and numbers, like K7Q4M.'); return; }
+  $('#brJoinBtn').disabled = true; brMsg(`Looking for royale ${code}...`);
+  try{ await brEnter(code, 'guest'); }
+  catch(e){ $('#brJoinBtn').disabled = false; brMsg(`Couldn't reach royale ${code}. Check the code and try again.`); return; }
+  clearTimeout(net.joinTimer);
+  net.joinTimer = setTimeout(() => { if(net.br && net.role==='guest' && !net.brHost){ leaveRoomOnly(); brSetView('join'); $('#brJoinBtn').disabled = false; brMsg(`No royale found for ${code}. Make sure the host is showing this code.`); } }, 7000);
+}
+const brPresOf = id => { if(id === 'H'){ const h = (net.brPeers||[]).find(p => p.presence.role==='host'); return h ? h.presence : null; } const p = (net.brPeers||[]).find(q => q.peer === id); return p ? p.presence : null; };
+const brHostPres = () => brPresOf('H') || {};
+function brSlots(){   // the players in slot order, each {id, pres}; the host's list decides the order
+  const lob = net.role==='host' ? net.me.lob : brHostPres().lob;
+  return (Array.isArray(lob) ? lob : []).map(id => ({id, pres: id === 'H' ? (net.role==='host' ? net.me : brHostPres()) : id === net.myPeer ? net.me : brPresOf(id)})).filter(s => s.pres);
+}
+function brOnPeers(ch){
+  const me = ch.peers.find(p => p.isMe || p.sameTab); if(me) net.myPeer = me.peer;
+  net.brPeers = ch.peers.filter(p => !(p.isMe || p.sameTab) && p.presence && p.presence.br);
+  if(net.role==='host'){
+    for(const l of ch.left) brPlayerLeft(l.peer);
+    // keep the lobby list: the guests in the order they joined, up to 3 (more are told it's full)
+    const lob = (net.me.lob || ['H']).filter(id => id === 'H' || net.brPeers.some(p => p.peer === id));
+    if(!net.inMatch) for(const p of net.brPeers) if(p.presence.role==='guest' && !lob.includes(p.peer) && lob.length < BR_MAX) lob.push(p.peer);
+    if(lob.join() !== (net.me.lob || []).join()) pres({lob});
+    if(net.inMatch){ /* inputs are read every frame */ }
+    else brTryStart();
+  } else {
+    const h = net.brPeers.find(p => p.presence.role==='host');
+    if(!h){ if(net.brHost) brHostLeft(); return; }
+    if(!net.brHost){ clearTimeout(net.joinTimer); net.brHost = h.peer; brSetView('lobby'); $('#brCode').textContent = net.code; $('#brCopyBtn').disabled = false; brMsg(''); sfx.go(); }
+    const hp = h.presence, lob = Array.isArray(hp.lob) ? hp.lob : [];
+    if(!net.inMatch && net.myPeer && lob.length >= BR_MAX && !lob.includes(net.myPeer)){ brFull(); return; }
+    if(hp.st==='fight' && hp.match && hp.match.id !== net.curMatch && net.me.ready){ net.curMatch = hp.match.id; brBeginMatch(hp.match); }
+    if(net.inMatch && hp.g && hp.g !== net.lastG){ net.lastG = hp.g; brTakeSnapshot(hp.g); }
+    if(net.inMatch && hp.st==='result' && !net.resultShown && hp.res && Array.isArray(hp.res.pl) && br){ hp.res.pl.forEach((p, i) => { if(br.fs[i]) br.fs[i].place = p; }); brShowResult(); }
+  }
+  if(!screens.royale.hidden) brLobbyRender();
+}
+async function brFull(){ await leaveRoomOnly(); net.br = false; brSetView('join'); $('#brJoinBtn').disabled = false; brMsg('That royale is full (4 players). Ask for a new code.'); }
+async function brHostLeft(){
+  const inMatch = net.inMatch;
+  await leaveRoomOnly(); Object.assign(net, {on:false, br:false, inMatch:false, flip:false}); endMatchView(); setControls(false);
+  fx=[]; parts=[]; projs=[]; floats=[]; msgQ=[]; msg.t=0; demoScene(); restoreResultButtons();
+  state = 'online'; show('royale'); brSetView('join'); $('#brJoinBtn').disabled = false;
+  brMsg((inMatch ? 'The host left the match.' : 'The host left.') + ' Ask them to host again, then type the new code.');
+}
+function brPlayerLeft(id){
+  if(!net.inMatch || !br) return;
+  const f = br.fs.find(q => q.peer === id); if(!f || f.ko) return;
+  say(`${f.trName} left the match.`); f.hp = 0; knockOut(f);
+}
+function brLobbyRender(){
+  const list = $('#brList'); list.innerHTML = '';
+  const slots = brSlots();
+  slots.forEach((s, i) => {
+    const p = s.pres, li = document.createElement('li'), mine = s.id === 'H' ? net.role==='host' : s.id === net.myPeer, sp = SPECIES[p.team];
+    li.className = 'brl' + (mine ? ' me' : '') + (p.ready ? ' rd' : '');
+    li.innerHTML = `<span class="brs">${i + 1}</span><span class="brn">${esc((p.tr && p.tr.n) || 'TRAINER')}${s.id === 'H' ? ' <i>HOST</i>' : ''}</span><span class="brc">${sp ? esc(sp.name) : '...'}</span><span class="brok">${p.ready ? 'READY' : 'PICKING'}</span>`;
+    list.appendChild(li);
+  });
+  for(let i = slots.length; i < BR_MAX; i++){ const li = document.createElement('li'); li.className = 'brl empty'; li.innerHTML = `<span class="brs">${i + 1}</span><span class="brn">Waiting for a player...</span>`; list.appendChild(li); }
+  const n = slots.length, all = n >= 2 && slots.every(s => s.pres.ready && SPECIES[s.pres.team]);
+  if(net.br && net.room && !net.inMatch) brMsg(n < 2 ? 'Waiting for at least one more player to join...' : all ? 'Everyone is ready! Starting...' : net.me.ready ? 'You\'re ready. Waiting for the others...' : `Pick a critter, then ${tapW()} READY.`);
+  const rb = $('#brReadyBtn'); rb.textContent = net.me.ready ? 'CANCEL READY' : 'READY'; rb.classList.toggle('alt', !!net.me.ready);
+  $('#brCards').classList.toggle('locked', !!net.me.ready);
+  $('#brCards').querySelectorAll('.card').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.key === brPick)));
+}
+function brBuildCards(){
+  const box = $('#brCards'); box.innerHTML = '';
+  for(const key of brAvail()){
+    const c = makeCard(key, 'me'); c.setAttribute('aria-pressed', String(key === brPick));
+    c.addEventListener('click', () => { if(net.me.ready) return; brPick = key; sfx.blip(); if(net.room) pres({team:key}); brLobbyRender(); });
+    box.appendChild(c);
+  }
+  layoutCards();
+}
+function brToggleReady(){
+  if(!net.room) return;
+  const r = !net.me.ready;
+  if(r && !SPECIES[brPick]) return;
+  pres({ready:r, st: r ? 'ready' : 'lobby', team:brPick, tr:brMyLook(), arm:armorMap(), eq:equipMap()});
+  sfx.blip(); brLobbyRender(); brTryStart();
+}
+// the host starts as soon as 2 to 4 players are in and everyone has picked and is ready
+function brTryStart(){
+  if(net.role!=='host' || net.inMatch || screens.royale.hidden) return;
+  const slots = brSlots();
+  if(slots.length < 2 || !slots.every(s => s.pres.ready && s.pres.st==='ready' && SPECIES[s.pres.team])) return;
+  const match = {id: Date.now().toString(36) + (Math.random()*1e4|0), h: H,
+    ents: slots.map(s => ({peer: s.id, key: s.pres.team, tr: s.pres.tr || TR_DEFAULT, arm: s.pres.arm || {}, eq: s.pres.eq || {}}))};
+  net.curMatch = match.id; net.ev = []; net.evId = 0;
+  pres({st:'fight', ready:false, match, res:null, g:null});
+  brBeginMatch(match);
+}
+function brBeginMatch(match){
+  const me = match.ents.findIndex(e => net.role==='host' ? e.peer === 'H' : e.peer === net.myPeer);
+  if(me < 0) return;
+  tutEnd(); net.on = true; net.inMatch = true; net.resultShown = false; net.lastEv = 0; net.lastG = null; net.hostState = null; net.myMv = [0,0,0];
+  const ents = match.ents.map(e => Object.assign({}, e, {ctl: 'net'}));
+  beginBr(ents, me);
+  for(const f of br.fs) f.seenMv = [0,0,0];
+  if(net.role==='guest'){ net.flip = true; pres({st:'fight', ready:false}); }
+}
+// host: a guest's critter follows that player's own position and move presses
+function brNetControl(f, dt){
+  const p = brPresOf(f.peer), gi = p && p.in;
+  moveFighter(f, 0, 0, dt);
+  if(!gi) return;
+  f.netRush = !!gi.ru;
+  if(Array.isArray(gi.mv)) for(let i=0;i<3;i++){ if((gi.mv[i]|0) > f.seenMv[i]){ f.seenMv[i] = gi.mv[i]|0; startMove(f, i); } }
+  if(!isLocked(f) && typeof gi.x==='number' && typeof gi.y==='number'){
+    const o = {x:gi.x, y:gi.y}; brClamp(o);
+    const dx = o.x - f.x, dy = o.y - f.y, k = Math.min(1, dt*20);
+    f.moving = hyp(dx,dy) > .4;
+    if(f.moving && !f.act) parStep(f, dt);
+    if(f.moving){ setFacing(f, dx, dy); f.walk += dt*12; if(Math.random()<dt*6) dust(f.x,f.y); }
+    f.vx = dx/Math.max(dt,.001)*k; f.vy = dy/Math.max(dt,.001)*k;
+    f.x += dx*k; f.y += dy*k; clampF(f);
+  }
+}
+// guest: follow the host's snapshot; your own critter moves right away and the host checks it
+function brGuestTick(dt){
+  const g = net.hostState; if(!g || !Array.isArray(g.F)) return;
+  if(state==='intro'){ introT = Math.max(introT + dt, g.s==='intro' ? g.ct : 0); if(introT >= BRI.throwAt) brThrow(); }
+  if(g.s !== state && ['count','fight','ko'].includes(g.s)){
+    if(state==='intro'){ brThrow(); countT = 0; }
+    if(g.s==='fight' && state==='count'){ goT = .8; sfx.go(); }
+    if(g.s==='ko'){ setControls(false); startFinale(null); }
+    state = g.s;
+  }
+  if(state==='count'){ const before = Math.floor(countT); countT = Math.max(countT, g.ct); if(Math.floor(countT) !== before && countT < 3) sfx.count(); }
+  if(Array.isArray(g.pl)) g.pl.forEach((p, i) => { if(br.fs[i]) br.fs[i].place = p; });
+  let free = false;
+  br.fs.forEach((f, i) => { const s = g.F[i]; if(!s) return; const wasKo = f.ko, r = applyF(f, s, f === P, dt); if(f === P) free = r;
+    if(f.ko && !wasKo && f === P){ setControls(false); if(P.place) sayLocal(`You placed ${ordinal(P.place)}!`); } });
+  if(free && !(P.enterT > 0)){
+    const [ix, iy] = readMoveInput();
+    moveFighter(P, ix, iy, dt);
+    for(const o of br.fs){ if(o === P || o.ko) continue; const dx = P.x-o.x, dy = P.y-o.y, d = hyp(dx,dy)||.01, min = P.r+o.r; if(d < min){ P.x += dx/d*(min-d); P.y += dy/d*(min-d); clampF(P); } }
+  }
+  for(const f of br.fs) guestActFx(f, dt);
+}
+function brTakeSnapshot(g){ takeSnapshot(g); }
+function brResultSent(){
+  if(net.role==='host') pres({st:'result', res:{pl: br.fs.map(f => f.place || 1)}});
+  else pres({st:'result'});
+}
+function brPlayAgain(){
+  sfx.blip(); endBr(); endMatchView(); net.on = false;
+  fx=[]; parts=[]; projs=[]; floats=[]; msgQ=[]; msg.t=0; demoScene(); setControls(false); restoreResultButtons();
+  pres({st:'lobby', ready:false, match:null, g:null, res:null, in:null});
+  state = 'online'; show('royale'); brSetView('lobby'); brBuildCards(); brLobbyRender();
+}
+
+$('#brBtn').addEventListener('click', () => { sfx.blip(); if(tut.on) tutEnd(); leaveRoomOnly(); openRoyale(); });
+$('#brHostBtn').addEventListener('click', () => { ac(); brHostStart(); });
+$('#brJoinPickBtn').addEventListener('click', () => { sfx.blip(); brSetView('join'); $('#brJoinBtn').disabled = false; $('#brCodeInput').value = ''; brMsg('Type the 5-character code on the host\'s screen.'); setTimeout(() => { try{ $('#brCodeInput').focus(); }catch(e){} }, 50); });
+$('#brJoinForm').addEventListener('submit', e => { e.preventDefault(); ac(); brJoin($('#brCodeInput').value); });
+$('#brReadyBtn').addEventListener('click', () => brToggleReady());
+$('#brHelpBtn').addEventListener('click', () => { sfx.blip(); tutStart('br'); });
+$('#brBackBtn').addEventListener('click', async () => { sfx.blip(); if(tut.on) tutEnd(); if(brView === 'choice'){ net.br = false; openOnline(); return; } await leaveRoomOnly(); net.br = false; brSetView('choice'); brMsg(''); $('#brHostBtn').disabled = $('#brJoinPickBtn').disabled = false; });
+$('#brCopyBtn').addEventListener('click', e => {
+  const b = e.currentTarget, code = $('#brCode').textContent;
+  const done = () => { b.textContent = 'COPIED'; setTimeout(() => { b.textContent = 'COPY CODE'; }, 1500); };
+  const fallback = () => { const r = document.createRange(); r.selectNodeContents($('#brCode')); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); b.textContent = 'SELECTED'; };
+  try{ navigator.clipboard.writeText(code).then(done, fallback); }catch(_){ fallback(); }
+});
 $('#meNextBtn').addEventListener('click', () => { if(net.on){ toggleReady(); return; } sfx.blip(); clampDiff(); syncCards(); show('selectFoe'); tutEvent('meNext'); });
 $('#backBtn').addEventListener('click', () => { sfx.blip(); if(tut.on) tutEnd(); toModeSelect(); });
 $('#foeBackBtn').addEventListener('click', () => { sfx.blip(); show('select'); });
@@ -6900,7 +7429,7 @@ $('#fightBtn').addEventListener('click', () => {
   startBattle();
   if(tut.on && tut.kind==='sp'){ tut.practice = true; DIFF = DIFFS.easy; E.ai.atk = 1e9; say('Practice battle!'); tutEvent('fight'); }
 });
-$('#rematchBtn').addEventListener('click', () => { if(net.on){ playAgainOnline(); return; } startBattle(); });
+$('#rematchBtn').addEventListener('click', () => { if(net.on && net.br){ brPlayAgain(); return; } if(net.on){ playAgainOnline(); return; } startBattle(); });
 $('#nextBtn').addEventListener('click', e => { diff = e.currentTarget.dataset.d; startBattle(); });
 $('#changeBtn').addEventListener('click', () => { sfx.blip(); if(net.on || net.room){ leaveOnline(); return; } toSelect(); });
 $('#menuBtn').addEventListener('click', () => {
@@ -7105,9 +7634,9 @@ async function getRoom(){
   return roomApi;
 }
 const r1 = v => Math.round(v*10)/10;
-const mirX = x => 2*A.x + A.w - x;
-const mirPY = y => 2*A.y + A.h - y;          // points (body centres, effects, projectiles)
-const mirFY = y => 2*A.y + A.h - y + 24;     // fighter feet
+const mirX = x => br ? x : 2*A.x + A.w - x;   // a battle royale guest sees the colosseum the same way up as the host
+const mirPY = y => br ? y : 2*A.y + A.h - y;          // points (body centres, effects, projectiles)
+const mirFY = y => br ? y : 2*A.y + A.h - y + 24;     // fighter feet
 function newCode(){ let s = ''; for(let i=0;i<5;i++) s += CODE_CHARS[Math.random()*CODE_CHARS.length|0]; return s; }
 // The room keeps each player's shared state under a size limit (4 KiB by default, possibly less) and rejects
 // any update that would go over it. A rejected update is never applied, so the other player would keep the
@@ -7193,7 +7722,7 @@ async function enterRoom(code, role){
   clearTimeout(net.joinTimer);
   if(net.room){ const old = net.room; net.room = null; try{ await old.leave(); }catch(e){} }
   net.unsub.forEach(u => { try{ u(); }catch(e){} }); net.unsub = [];
-  Object.assign(net, {role, code, peer:null, other:null, otherRaw:null, me:{}, on:false});
+  Object.assign(net, {role, code, peer:null, other:null, otherRaw:null, me:{}, on:false, br:false});
   const rm = await roomApi.join('cc-' + code.toLowerCase());
   net.room = rm;
   net.unsub.push(rm.onPeers(onNetPeers, () => { if(net.room === rm){ netMsg('The connection dropped. Go back and try again.'); } }));
@@ -7260,6 +7789,7 @@ function stepText(st, ofHost){
 }
 function updateNetbar(){
   const bar = $('#netbar');
+  if(net.br){ bar.hidden = true; return; }
   const show_ = net.on && !['intro','count','fight','ko','swap'].includes(state);
   bar.hidden = !show_;
   if(!show_) return;
@@ -7336,6 +7866,7 @@ function endMatchView(){
   resize();
 }
 function showOnlineResult(win){
+  $('#brRank').hidden = true;
   countBattle(team ? team.P.list.map(f => f.key) : [P.key], curMap);
   net.resultShown = true;
   const t = $('#resTitle'); t.textContent = win ? 'YOU WIN!' : 'YOU LOST'; t.classList.toggle('lose', !win);
@@ -7361,7 +7892,7 @@ async function leaveOnline(){
   const rm = net.room; net.room = null;
   net.unsub.forEach(u => { try{ u(); }catch(e){} }); net.unsub = [];
   if(rm){ try{ await rm.leave(); }catch(e){} }
-  Object.assign(net, {on:false, role:null, peer:null, other:null, otherRaw:null, me:{}, map:null});
+  Object.assign(net, {on:false, role:null, peer:null, other:null, otherRaw:null, me:{}, map:null, br:false, inMatch:false});
   endMatchView(); setScreenMode(); restoreResultButtons();
   DIFF = DIFFS[diff];
   fx=[]; parts=[]; projs=[]; floats=[]; msgQ=[]; msg.t=0;
@@ -7441,10 +7972,10 @@ function fitSnapshot(g){
 }
 const PROJ_KINDS = ['bolt','gust','water','snore','shadow','hypno','rock','slab','cloud','eball','ember','shade','cray','spunch','hex','dream','gale','aslash','snow','mud','ishard','icl'];
 function netSendState(){
-  const g = {s: state, ct: +(state==='intro' ? introT : countT).toFixed(2), P: packF(P), E: packF(E),
+  const g = {s: state, ct: +(state==='intro' ? introT : countT).toFixed(2), ...(br ? {F: br.fs.map(packF), pl: br.fs.map(f => f.place || 0)} : {P: packF(P), E: packF(E)}),
     pr: projs.slice(0,8).map(p => [Math.max(0, PROJ_KINDS.indexOf(p.k)), r1(p.x), r1(p.y), Math.round(p.vx), Math.round(p.vy), +p.t.toFixed(2), p.hm ? 1 : 0, p.r|0]),
     tr: traps.slice(0,12).map(q => [r1(q.x), r1(q.y), r1(q.ox), r1(q.oy), +q.t.toFixed(2), +(q.land + q.life - q.t).toFixed(1), q.fe ? 1 : 0]),
-    ic: ices.slice(-28).map(q => [Math.round(q.x), Math.round(q.y), q.r, Math.round((q.life - q.t)*10), q.o === P ? 0 : 1]),
+    ic: ices.slice(-28).map(q => [Math.round(q.x), Math.round(q.y), q.r, Math.round((q.life - q.t)*10), br ? q.o.slot : q.o === P ? 0 : 1]),
     tm: team ? {h:[team.P.i, +team.P.swCd.toFixed(1), team.P.list.map(f => [Math.ceil(f.hp), f.ko?1:0])], g:[team.E.i, +team.E.swCd.toFixed(1), team.E.list.map(f => [Math.ceil(f.hp), f.ko?1:0])]} : 0,
     sw: swap ? [swap.side==='P' ? 'h' : 'g', +(swap.max - swap.t).toFixed(1)] : 0,
     ev: net.ev.map(({at, ...e}) => e)};
@@ -7454,16 +7985,16 @@ function netSendState(){
 /* ---- guest side ---- */
 function takeSnapshot(g){
   net.hostState = g;
-  projs = (g.pr||[]).map(([k,x,y,vx,vy,t,hm,pr]) => { const kk = PROJ_KINDS[k]||'bolt'; return {k: kk, x: mirX(x), y: mirPY(y), vx: -vx, vy: -vy, r: (kk==='eball' || kk==='cloud') && pr ? pr : SHOT[kk] ? MOVES[SHOT[kk].move].r || 5 : kk==='rock' ? 5 : kk==='slab' ? 10 : k ? 7 : 5, t, aiSeen: true, hm: hm ? 1 : 0,
+  projs = (g.pr||[]).map(([k,x,y,vx,vy,t,hm,pr]) => { const kk = PROJ_KINDS[k]||'bolt'; return {k: kk, x: mirX(x), y: mirPY(y), vx: br ? vx : -vx, vy: br ? vy : -vy, r: (kk==='eball' || kk==='cloud') && pr ? pr : SHOT[kk] ? MOVES[SHOT[kk].move].r || 5 : kk==='rock' ? 5 : kk==='slab' ? 10 : k ? 7 : 5, t, aiSeen: true, hm: hm ? 1 : 0,
     maxT: SHOT[kk] && MOVES[SHOT[kk].move].range ? MOVES[SHOT[kk].move].range/MOVES[SHOT[kk].move].spd : kk==='snore' ? MOVES.snore.range/MOVES.snore.spd : kk==='hypno' ? MOVES.hypnosis.range/MOVES.hypnosis.spd : 0}; });
-  ices = (g.ic||[]).map(([x,y,r,left,side]) => ({x: mirX(x), y: mirFY(y), r, t:.2, life: .2 + left/10, o: side ? P : E}));   // the host's own ice is the guest's foe's
+  ices = (g.ic||[]).map(([x,y,r,left,side]) => ({x: mirX(x), y: mirFY(y), r, t:.2, life: .2 + left/10, o: br ? (br.fs[side] || P) : side ? P : E}));   // the host's own ice is the guest's foe's
   traps = (g.tr||[]).map(([x,y,ox,oy,t,left,fe], i) => { const land = fe ? .55 : .35; return {x: mirX(x), y: mirFY(y), ox: mirX(ox), oy: mirPY(oy), t, land, life: t - land + left, seed: i*1.7, fe: !!fe}; });
   for(const e of (g.ev||[])){ if(e.id > net.lastEv){ net.lastEv = e.id; guestEvent(e); } }
 }
 function guestEvent(e){
   const X = mirX(e.x||0), Y = mirPY(e.y||0);
   switch(e.k){
-    case 's': { const f = e.w==='h' ? E : e.w==='g' ? P : null; sayLocal(f ? String(e.t).replace('%', prefix(f)+f.name) : String(e.t)); break; }
+    case 's': { const f = typeof e.w === 'number' ? (br && br.fs[e.w]) || null : e.w==='h' ? E : e.w==='g' ? P : null; sayLocal(f ? String(e.t).replace('%', prefix(f)+f.name) : String(e.t)); break; }
     case 'h': {
       for(let n=0;n<(e.tk?2:8);n++){ const an=rand(0,6.28); parts.push({k:'spark',x:X,y:Y,vx:Math.cos(an)*rand(40,90),vy:Math.sin(an)*rand(40,90),t:0,life:rand(.2,.35),s:Math.random()<.4?2:1,col:e.c,drag:6}); }
       if(!e.tk) fx.push({k:'ring',x:X,y:Y,t:0,d:.22,col:e.c});
@@ -7474,7 +8005,7 @@ function guestEvent(e){
     case 'dd': defDownFx(X, mirFY(e.y||0), e.z||1); sfx.statDown(); break;
     case 'eb': eballBurst(X, Y, e.r||5); break;
     case 'ft': floats.push({x:X, y:Y, t:0, txt:String(e.txt), col:'#ffe95c', size:6}); break;
-    case 'cl': fx.push(Object.assign({k:'claw',x:X,y:Y,ang:(e.a||0)+Math.PI,t:0,d:.34}, e.c===3 ? {c1:e.t1,c2:e.t2} : e.c===2 ? {c1:'#3b4660',c2:'#ffffff'} : e.c ? {c1:'#2a1748',c2:'#c9b8ff'} : {})); if(e.c===2) sfx.clang(); else if(e.c) sfx.swing(); break;
+    case 'cl': fx.push(Object.assign({k:'claw',x:X,y:Y,ang:(e.a||0)+(br ? 0 : Math.PI),t:0,d:.34}, e.c===3 ? {c1:e.t1,c2:e.t2} : e.c===2 ? {c1:'#3b4660',c2:'#ffffff'} : e.c ? {c1:'#2a1748',c2:'#c9b8ff'} : {})); if(e.c===2) sfx.clang(); else if(e.c) sfx.swing(); break;
     case 'sb': fx.push({k:'ring',x:X,y:Y,t:0,d:.32,col:'#2a1748'}); break;
     case 'dg': dodgeFx(X, mirFY(e.y||0)); break;
     case 'pf': punchFx(X, Y, e.a||0); break;
@@ -7486,7 +8017,7 @@ function guestEvent(e){
     case 'ix': iceBurstFx(X, mirFY(e.y||0), e.r||22); break;
     case 'ic': icicleCrashFx(X, Y+12); break;
     case 'av': veilFx(X, Y, e.z || 1); break;
-    case 'iw': icyWindFx(X, Y, Math.atan2(-(e.dy||0), -(e.dx||0)), e.r||100, e.c||.55); break;
+    case 'iw': icyWindFx(X, Y, br ? Math.atan2(e.dy||0, e.dx||0) : Math.atan2(-(e.dy||0), -(e.dx||0)), e.r||100, e.c||.55); break;
     case 'ms': missFx(X, mirFY(e.y||0)); break;
     case 'tb': { const ty = mirFY(e.y||0); for(let n=0;n<10;n++){ const an=rand(0,6.28); parts.push({k:'spark',x:X,y:ty-2,vx:Math.cos(an)*rand(40,80),vy:Math.sin(an)*rand(40,80)-30,t:0,life:.3,s:Math.random()<.5?2:1,col:Math.random()<.5?'#8d8577':'#b8afa0',drag:5}); } sfx.spike(); break; }
     case 'lk': fx.push({k:'tongue', ox:mirX(e.ox), oy:mirPY(e.oy), ex:X, ey:Y, t:0, d:.3, hit:!!e.h}); if(e.h) slobber(X, Y-1); break;
@@ -7522,7 +8053,7 @@ function applyF(f, s, mine, dt){
   else {
     const [key, ph, t, dx, dy] = s.a, m = MOVES[key];
     if(m){
-      const dir = {x:-dx, y:-dy};
+      const dir = br ? {x:dx, y:dy} : {x:-dx, y:-dy};
       let cur = f.act;
       if(!cur || cur.key !== key || (cur.phase==='active' && ph===0)){
         cur = f.act = {m, key, t, phase: ph ? 'active' : 'wind', dir, hit:false, trav:0, emit:0};
@@ -7673,6 +8204,15 @@ function spSteps(){
     {battle:true, enter:()=>{ tut.data.foeActive = true; tut.data.allowKO = true; E.ai.atk = 1.2; }, nextLabel:'DONE', place:'top', text:`Now it <b>fights back!</b> Keep moving and step sideways to dodge shots. <b>Win this fight</b>, or ${tapW()} <b>DONE</b> to play for real. Replay anytime from <b>HOW TO PLAY</b>.`},
   ];
 }
+function brSteps(){
+  return [
+    {screen:'royale', place:'bottom', text:'<b>Battle royale:</b> 2 to 4 players, <b>one critter each</b>, in a colosseum bigger than the screen. The last critter standing wins.'},
+    {screen:'royale', target:()=>$('#brChoice'), place:'bottom', text:'One player <b>hosts</b> and shares the code with everyone. The others <b>join</b> with it.'},
+    {screen:'royale', place:'bottom', text:`In the lobby, pick your critter and ${tapW()} <b>READY</b>. When everyone is ready, the trainers throw their critters into the ring.`},
+    {screen:'royale', place:'bottom', text:'The camera follows your critter. Names and HP bars show over the others, arrows at the edge point to foes off screen, and your moves aim at the <b>nearest foe</b>. Attacks that hit an area hit every foe in it.'},
+    {screen:'royale', place:'bottom', nextLabel:'GOT IT', text:'<b>Ranking:</b> critters place in the order they faint, and the last one standing is 1st. <b>The higher you place, the more trainer XP you get.</b>'},
+  ];
+}
 function mpSteps(){
   const standalone = !(window.claude && window.claude.use);
   return [
@@ -7681,6 +8221,7 @@ function mpSteps(){
     {screen:'online', target:()=>$('#joinPickBtn'), place:'bottom', text:'<b>Join</b> to type your friend\'s code.'},
     {screen:'online', place:'bottom', text:'<b>Then:</b> the host picks the arena and <b>1V1 or 3V3</b>. You both pick critters (three each in 3V3) and ' + tapW() + ' <b>READY</b>. Fight!'},
     {screen:'online', place:'bottom', text:'The top bar shows what your friend is doing. <b>PLAY AGAIN</b> starts a rematch.'},
+    {screen:'online', target:()=>$('#brBtn'), place:'top', text:'<b>BATTLE ROYALE</b> is for 2 to 4 players: everyone in one arena, one critter each.'},
     {screen:'online', place:'bottom', nextLabel:'GOT IT', text: standalone
       ? '<b>Tip:</b> keep the game open on both phones. Won\'t connect? Try mobile data.'
       : '<b>Tip:</b> share the game with your friend, and keep it open on both phones.'},
@@ -7695,14 +8236,14 @@ function teamSteps(){
   ];
 }
 function tutStart(kind){
-  Object.assign(tut, {on:true, kind, i:0, steps: kind==='sp' ? spSteps() : kind==='team' ? teamSteps() : mpSteps(), practice:false, data:{moved:0}});
+  Object.assign(tut, {on:true, kind, i:0, steps: kind==='sp' ? spSteps() : kind==='team' ? teamSteps() : kind==='br' ? brSteps() : mpSteps(), practice:false, data:{moved:0}});
   $('#coachSkip').hidden = false;   // every tutorial can be skipped
   tutEl.root.hidden = false; tutShow();
 }
 function tutShow(){
   const s = tut.steps[tut.i]; if(!s){ tutEnd(); return; }
   if(s.enter) s.enter();
-  tutEl.step.textContent = `${tut.kind==='sp' ? 'HOW TO PLAY' : tut.kind==='team' ? 'TEAM BATTLES' : 'PLAYING ONLINE'} · ${tut.i+1}/${tut.steps.length}`;
+  tutEl.step.textContent = `${tut.kind==='sp' ? 'HOW TO PLAY' : tut.kind==='team' ? 'TEAM BATTLES' : tut.kind==='br' ? 'BATTLE ROYALE' : 'PLAYING ONLINE'} · ${tut.i+1}/${tut.steps.length}`;
   tutEl.text.innerHTML = typeof s.text === 'function' ? s.text() : s.text;
   const waits = !!(s.wait || s.until);
   tutEl.next.hidden = waits || !!s.noNext;

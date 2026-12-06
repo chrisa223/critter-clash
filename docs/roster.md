@@ -213,6 +213,26 @@ Both sides use the smart (Medium/Hard) AI with Hard-level dodging; each scenario
 - New monster checklist: name (6–7 letters), class, 1–2 types, 3 moves (new moves get a Moves row), original look, animations (front/back/side; idle ×2, walk ×2, hurt, faint, cheer, sleep, wind-up + attack pose per move), keeps-distance value.
 - Do not tune numbers around specific matchups; monsters fit their class.
 
+## Battle royale (MULTIPLAYER → BATTLE ROYALE)
+- 2 to 4 players, one critter each. One player taps HOST and shares the 5-character code; the others tap JOIN and type it. Room names start with cb- (1v1 online uses cc-), so the two modes never mix.
+- Lobby: shows slots 1–4 (host first, then players in the order they joined), each with trainer name, chosen critter and PICKING/READY. Everyone picks from their unlocked critters (current forms) and taps READY (CANCEL READY undoes it; the cards lock while ready). When at least 2 players are in and all are ready, the host starts the match. A 5th player who joins sees the room is full.
+- Arena: THE COLOSSEUM, an oval sand ring (300 × 420, larger than a normal arena) with a stone wall and crowded stands. Only used for battle royale (not in the arena list). Critters start evenly spaced around the ring (2 players start opposite each other, slot 1 at the bottom). Hail, ice and traps stay inside the ring; projectiles stop at the wall.
+- Intro: the camera shows the whole colosseum with every trainer outside the wall, each throws their critter in, "BATTLE ROYALE / N TRAINERS" shows, then the camera zooms to your own critter and the countdown runs.
+- Camera: follows your critter; after it faints it follows the nearest critter still standing. Other critters have their trainer's name and an HP bar over them; foes off screen get a yellow arrow at the screen edge with their trainer's name. The top HUD box shows the nearest foe. Bottom-left: "N LEFT", and "YOU PLACED Nth" after you faint.
+- Targeting: aimed moves and AI go for the nearest foe; area moves (quakes, sandstorms, blizzards, icy wind, hail, and so on) hit every foe in range; beams hit the first foe in their path.
+- Placement: critters place in the order they faint (first to faint is last place); the last one standing is 1st. If a player leaves mid-match their critter faints. If the host leaves, everyone returns to the battle royale screen.
+- Finale: the final hit gets the same slow-motion zoom as every match, on the last critter to faint.
+- Results: "1ST PLACE!" or "Nth PLACE", the full ranking (place, trainer, critter), the winner's trainer and critter, and trainer XP. PLAY AGAIN returns everyone to the lobby with the same code.
+- XP by place (trainer XP only; like all online play, critters get no XP): 1st gets a full online win (70). Last place gets the lowest online loss payout. Places between are spread evenly: multiplier = loss base + (1 − loss base) × 0.8 × (players − place) / (players − 1). With 4 players: 70 / 41 / 24 / 7.
+- Sync: the host runs the match and shares the state of every critter; guests send their movement and move presses. Guests see the colosseum the same way up as the host (no flipping).
+
+## End of a match
+- When the final hit lands, the game slows to 12% speed and the camera zooms in (×1.9) on the critter that fainted: 0.15 s in, held 1.1 s, 0.45 s back out. Then the results show as normal. Every mode (single player, 3V3, online, battle royale).
+
+## Controls (keyboard)
+- WASD / arrows move; J, K, L use the 3 moves.
+- 3V3: Q switches in the top critter on the bench, E the bottom one (also in the switch tray after a faint).
+
 ## Move types (recipes)
 | Category | How it works | Numbers it needs | Typical values | Wind-up / user speed | Aim | How it hits | Computer uses it | Balance rule |
 |---|---|---|---|---|---|---|---|---|
