@@ -6253,12 +6253,16 @@ let monKey = null, monFrame = 0, monTimer = 0, monCheer = 0, monEquip = null;
 // put a move into an equipped slot; only the move lists are redrawn, so the page doesn't scroll
 function equipInto(slot, move){
   move = move || monEquip; const l = loadoutOf(monKey); monEquip = null;
-  if(!move || l.includes(move) || !knownMoves(monKey).includes(move)) return;
-  const old = l[slot]; l[slot] = move; loadouts[monKey] = l; saveLoadouts();
+  if(!move || !knownMoves(monKey).includes(move)) return;
+  const from = l.indexOf(move), old = l[slot];
+  if(from === slot){ document.querySelectorAll('#monMoves .mrow').forEach(b => b.classList.remove('pick')); return; }
+  if(from >= 0) l[from] = old;   // already equipped: the two swap places
+  l[slot] = move; loadouts[monKey] = l; saveLoadouts();
   [523,784].forEach((f,i) => tone(f, f, .08, 'square', .035, i*.07));
   closeMonInfo(); renderMoveLists(monKey);
   const row = $(`#monMoves .mrow[data-slot="${slot}"]`); if(row){ row.classList.add('just'); setTimeout(() => row.classList.remove('just'), 500); }
-  srSay(`Equipped ${MOVES[move].name} in place of ${MOVES[old].name}.`);
+  if(from >= 0){ const o = $(`#monMoves .mrow[data-slot="${from}"]`); if(o){ o.classList.add('just'); setTimeout(() => o.classList.remove('just'), 500); } }
+  srSay(from >= 0 ? `Swapped ${MOVES[move].name} and ${MOVES[old].name}.` : `Equipped ${MOVES[move].name} in place of ${MOVES[old].name}.`);
   return row;
 }
 function buildCollection(){
@@ -6289,7 +6293,7 @@ function openMonster(key){
     b.setAttribute('aria-expanded', 'false'); b.addEventListener('click', () => showMonInfo(b, 'passive')); pa.appendChild(b); }
   renderEvoChain(key);
   closeMonInfo();
-  $('#monTip').textContent = `${TOUCH ? 'Tap' : 'Click'} a move to see what it does. The number is about how much damage one hit does. Hold a move in the pool, then drag it onto an equipped move to swap it in.`;
+  $('#monTip').textContent = `${TOUCH ? 'Tap' : 'Click'} a move to see what it does. The number is about how much damage one hit does. Hold a move in the pool, then drag it onto an equipped move to swap it in. Hold an equipped move and drag it onto another one to change their order.`;
   show('monster'); screens.monster.scrollTop = 0;
   monFrame = 0; monCheer = 0; drawMon(); monAnimStart();
 }
@@ -6313,7 +6317,8 @@ function renderMoveLists(key){
   const lv = levelOf(key), eq = loadoutOf(key), known = knownMoves(key);
   const mv = $('#monMoves'); mv.innerHTML = '';
   eq.forEach((k, slot) => { const b = moveRow(k); b.dataset.slot = slot;
-    b.addEventListener('click', ev => { if(clickBlocked()) return; if(monEquip) equipInto(slot); else showMonInfo(b, 'move', k); }); mv.appendChild(b); });
+    holdToDrag(b, k, slot);   // hold and drag onto another equipped move to change the order
+    b.addEventListener('click', ev => { if(clickBlocked()) return; if(monEquip) equipInto(slot); else showMonInfo(b, 'move', k, ev.detail === 0); }); mv.appendChild(b); });
   const ln = $('#monLearn'); ln.innerHTML = '';
   poolOf(key).forEach(e => {
     let b;
@@ -6332,15 +6337,16 @@ function renderMoveLists(key){
   });
 }
 /* Hold-and-drag: hold a pool move for a moment (its border fills up), then drag it onto an equipped move.
+   An equipped move can be dragged the same way onto another equipped move: the two swap places.
    Moving the finger before the border is full scrolls the page as usual. */
 const HOLD_MS = 450;
 let mdrag = null, noClickUntil = 0;
 const clickBlocked = () => performance.now() < noClickUntil;
-function holdToDrag(b, move){
+function holdToDrag(b, move, from){
   b.addEventListener('contextmenu', ev => ev.preventDefault());
   b.addEventListener('pointerdown', ev => {
     if(mdrag || (ev.pointerType === 'mouse' && ev.button !== 0)) return;
-    mdrag = {b, move, id:ev.pointerId, x0:ev.clientX, y0:ev.clientY, x:ev.clientX, y:ev.clientY, t0:performance.now(), on:false};
+    mdrag = {b, move, from, id:ev.pointerId, x0:ev.clientX, y0:ev.clientY, x:ev.clientX, y:ev.clientY, t0:performance.now(), on:false};
     b.classList.add('holding'); b.style.setProperty('--hp', 0);
     const tick = now => {
       const d = mdrag; if(!d || d.b !== b || d.on) return;
@@ -6353,7 +6359,7 @@ function holdToDrag(b, move){
 function dragStart(){
   const d = mdrag; d.on = true; noClickUntil = Infinity;
   try{ d.b.setPointerCapture(d.id); }catch(e){}
-  const r = d.b.getBoundingClientRect(), z = parseFloat(getComputedStyle($('#monLearn')).zoom) || 1;
+  const r = d.b.getBoundingClientRect(), z = parseFloat(getComputedStyle(d.b.parentElement).zoom) || 1;
   const g = d.b.cloneNode(true); g.classList.remove('holding'); g.classList.add('drag-ghost'); g.removeAttribute('aria-expanded'); g.setAttribute('aria-hidden', 'true');
   g.style.zoom = z; g.style.width = (r.width / z) + 'px'; d.z = z; d.dx = d.x - r.left; d.dy = d.y - r.top; d.g = g;
   document.body.appendChild(g); dragPlace();
@@ -6373,7 +6379,7 @@ function dragStart(){
 function dragPlace(){ const d = mdrag; d.g.style.left = ((d.x - d.dx) / d.z) + 'px'; d.g.style.top = ((d.y - d.dy) / d.z) + 'px'; }
 function dragSlot(d){   // the equipped move under the finger (a little forgiving around each one)
   let best = null, bd = 1e9;
-  document.querySelectorAll('#monMoves .mrow').forEach(s => { const r = s.getBoundingClientRect();
+  document.querySelectorAll('#monMoves .mrow').forEach(s => { if(s === d.b) return; const r = s.getBoundingClientRect();
     if(d.x < r.left - 24 || d.x > r.right + 24) return;
     const dist = d.y < r.top ? r.top - d.y : d.y > r.bottom ? d.y - r.bottom : 0;
     if(dist <= 6 && dist < bd){ bd = dist; best = s; } });
@@ -6533,6 +6539,13 @@ function showMonInfo(btn, what, k, keyboard){
       box.insertAdjacentHTML('beforeend', '<p class="mi-s" style="margin-top:8px">CHOOSE THE EQUIPPED MOVE TO REPLACE</p>');
       const first = $('#monMoves .mrow'); if(first) try{ first.focus(); }catch(e){} });
     box.appendChild(eb);
+  }
+  if(keyboard && what === 'move' && btn.closest('#monMoves')){   // with a keyboard: MOVE, then pick the slot to swap with
+    const mb = document.createElement('button'); mb.type = 'button'; mb.className = 'btn small mi-btn'; mb.textContent = 'MOVE';
+    mb.addEventListener('click', () => { monEquip = k; document.querySelectorAll('#monMoves .mrow').forEach(b => { if(b !== btn) b.classList.add('pick'); }); mb.remove();
+      box.insertAdjacentHTML('beforeend', '<p class="mi-s" style="margin-top:8px">CHOOSE WHERE TO PUT IT</p>');
+      const first = [...document.querySelectorAll('#monMoves .mrow')].find(b => b !== btn); if(first) try{ first.focus(); }catch(e){} });
+    box.appendChild(mb);
   }
 }
 // the critter on its page: idle breathing; tap it to hear its cry and see it cheer
@@ -6977,9 +6990,9 @@ window.addEventListener('keydown', e => {
   keys.add(e.code);
   if(state==='intro'){ skipIntro(); }
   const tray = !$('#swapTray').hidden;
-  if(tray && (e.code==='Digit1' || e.code==='Digit2')){ const bs = [...document.querySelectorAll('#swCards .swc')], b = bs[e.code==='Digit1' ? 0 : 1]; if(b && !b.disabled) b.click(); return; }
+  if(tray && (e.code==='KeyQ' || e.code==='KeyE')){ const bs = [...document.querySelectorAll('#swCards .swc')], b = bs[e.code==='KeyQ' ? 0 : 1]; if(b && !b.disabled) b.click(); return; }
   if(tray && e.code==='Escape' && !trayForced){ closeSwapTray(); return; }
-  const sw = {Digit1:0, Numpad1:0, Digit2:1, Numpad2:1}[e.code];   // 1 / 2: switch to the first / second teammate
+  const sw = {KeyQ:0, KeyE:1}[e.code];   // Q / E: switch in the top / bottom teammate
   if(sw !== undefined){ if(team && (state==='fight' || choosingNext())) benchPress(sw); return; }
   const idx = {KeyJ:0,KeyK:1,KeyL:2}[e.code];
   if(idx !== undefined && P && state==='fight') pressMove(idx);
@@ -7679,8 +7692,8 @@ function teamSteps(){
   return [
     {screen:'select', place:'bottom', text:'<b>3V3 team battle:</b> each side brings three critters. Every difficulty is open from the start.'},
     {screen:'select', target:()=>$('#cards'), place:'bottom', text:`Pick <b>3 critters in order</b>. The first one leads. ${tapW(true)} a picked one again to remove it. <b>RANDOM</b> picks a whole team.`},
-    {screen:'select', place:'bottom', text: TOUCH ? 'In battle, your teammates\' icons sit on the <b>left</b>. <b>Tap one</b> to switch it in. Then both icons cool down for <b>6 seconds</b>. HP carries over; status effects wear off.' : 'In battle, press <b>1</b> or <b>2</b> to switch in the first or second teammate shown on the left. Then both cool down for <b>6 seconds</b>. HP carries over; status effects wear off.'},
-    {screen:'select', place:'bottom', nextLabel:'GOT IT', text: TOUCH ? 'When a critter faints, the icons light up: <b>tap who comes in next</b> (5 seconds). Faint all three foes to win.' : 'When a critter faints, the icons light up: press <b>1</b> or <b>2</b> for who comes in next (5 seconds). Faint all three foes to win.'},
+    {screen:'select', place:'bottom', text: TOUCH ? 'In battle, your teammates\' icons sit on the <b>left</b>. <b>Tap one</b> to switch it in. Then both icons cool down for <b>6 seconds</b>. HP carries over; status effects wear off.' : 'In battle, press <b>Q</b> to switch in the top teammate shown on the left, or <b>E</b> for the bottom one. Then both cool down for <b>6 seconds</b>. HP carries over; status effects wear off.'},
+    {screen:'select', place:'bottom', nextLabel:'GOT IT', text: TOUCH ? 'When a critter faints, the icons light up: <b>tap who comes in next</b> (5 seconds). Faint all three foes to win.' : 'When a critter faints, the icons light up: press <b>Q</b> (top) or <b>E</b> (bottom) for who comes in next (5 seconds). Faint all three foes to win.'},
   ];
 }
 function tutStart(kind){
