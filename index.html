@@ -1024,7 +1024,7 @@ const SPECIES = {
   tydfry:{name:'TYDFRY', size:0.72, types:['WATER'], role:'bulky', tune:{hp:-15, speed:8}, pref:62, moves:['splash','tackle','flail'],
     blurb:'A floppy little fish. It splashes about all day and somehow never gets hit.'},
   tydrak:{name:'TYDRAK', size:1.2, types:['WATER','FLYING'], role:'bulky', pref:62, moves:['aquaTail','hydroPump','dragonRush'], hardMoves:['hydroPump','dragonRush','hurricane'],
-    passive:{key:'wrath', name:"LEVIATHAN'S WRATH", desc:'', below:.5, cdRate:1.2, roar:{dur:3, spd:.8, pow:.85}},
+    passive:{key:'wrath', name:"LEVIATHAN'S WRATH", desc:'', below:.5, heavyAt:4, heavyRate:1.2, lightRate:1, refill:true, steady:false, roar:{dur:3, spd:.8, pow:.85}},
     blurb:'Slow, heavy and hard to move. Brutal up close.'},
   patbud:{name:'PATBUD', size:0.75, types:['NORMAL'], role:'bulky', tune:{hp:-5, speed:6}, pref:52, moves:['tackle','lick','defenseCurl'],
     blurb:'A round little glutton. It hides snacks in its fur and naps right after.'},
@@ -1074,7 +1074,7 @@ function passiveDesc(q){
     case 'dread': return `foes close to it move ${pct(1-q.slow)}% slower (not while it sleeps)`;
     case 'nightmare': return `its hits on a sleeping foe do x${+q.mult.toFixed(2)} damage`;
     case 'aftershock': return `standing still for ${q.still} second grows a stone shell that ${q.block===.5 ? 'halves' : `blocks ${pct(1-q.block)}% of`} the next hit. When the shell shatters, it moves ${pct(q.speed-1)}% faster and hits ${pct(q.pow-1)}% harder until a new shell grows (at least ${q.recharge} s later)`;
-    case 'wrath': return `below half HP it flies into a rage and roars, leaving the foe ${pct(1-q.roar.spd)}% slower and ${pct(1-q.roar.pow)}% weaker for ${+q.roar.dur.toFixed(1)} s. While raging, its moves recharge ${pct(q.cdRate-1)}% faster and it can't be knocked back`;
+    case 'wrath': return `below half HP it flies into a rage and roars, leaving the foe ${pct(1-q.roar.spd)}% slower and ${pct(1-q.roar.pow)}% weaker for ${+q.roar.dur.toFixed(1)} s. When the rage starts, its heavy moves (${q.heavyAt} s+ cooldown) ${q.refill ? 'recharge instantly' : 'keep charging'}. While raging, heavy moves recharge ${pct(q.heavyRate-1)}% faster${q.lightRate > 1 ? `, its other moves ${pct(q.lightRate-1)}% faster` : ''}${q.steady ? ', and it can\'t be knocked back' : ''}`;
     case 'hangry': { const half = q.base + q.bonus/2, full = q.base, top = q.base + q.bonus;
       return `the more HP it has lost, the harder it hits: ${pct(1-full)}% weaker at full HP, ${Math.abs(half-1) < .07 ? 'about even' : half < 1 ? `${pct(1-half)}% weaker` : `${pct(half-1)}% stronger`} at half, up to ${pct(top-1)}% stronger when nearly fainted. Resting calms it down`; }
     case 'feather': return `every hit it lands sheds a razor feather onto the ground near the foe (up to ${q.max} at a time, each lasts ${q.life} s). A foe that steps on one, or on its Stealth Rock, is snared: ${pct(1-q.slow)}% slower for ${q.slowT} s and marked for ${q.markT} s. Any attack it starts on a marked foe steers toward them`;
@@ -1093,7 +1093,7 @@ function scalePassive(pa, s){
   else if(pa.key==='permafrost'){ q.life = +(pa.life*s).toFixed(1); q.freezeT = +(pa.freezeT/s).toFixed(1); q.chip = pa.chip*s; q.grip = up(pa.grip); q.burst = Math.round(pa.burst*(.6 + .4*s)); q.max = Math.round(pa.max*s); }
   else if(pa.key==='hangry'){ q.base = up(pa.base); q.bonus = pa.bonus*s; }
   else if(pa.key==='feather'){ q.slow = up(pa.slow); q.markT = +(pa.markT*s).toFixed(2); q.max = Math.max(1, Math.round(pa.max*s)); }
-  else if(pa.key==='wrath'){ q.cdRate = up(pa.cdRate); q.roar = {dur:pa.roar.dur*s, spd:up(pa.roar.spd), pow:up(pa.roar.pow)}; }
+  else if(pa.key==='wrath'){ q.heavyRate = up(pa.heavyRate); q.lightRate = up(pa.lightRate); q.roar = {dur:pa.roar.dur*s, spd:up(pa.roar.spd), pow:up(pa.roar.pow)}; }
   q.desc = passiveDesc(q) || pa.desc;
   return q;
 }
@@ -3558,6 +3558,9 @@ function sayF(tpl, f){ sayLocal(tpl.replace('%', prefix(f)+f.name)); netEvent({k
 
 /* ================= MOVES ================= */
 // LEVIATHAN'S WRATH (passive): below half HP, the serpent rages.
+// heavy moves (long cooldown) get the bigger share of the rage
+const wrathHeavy = (pa, k) => !!(MOVES[k] && MOVES[k].cd >= pa.heavyAt);
+const wrathRate = (pa, k) => wrathHeavy(pa, k) ? pa.heavyRate : pa.lightRate;
 function isWrath(f){ const pa = f && f.sp.passive; return !!(pa && pa.key==='wrath' && !f.ko && f.hp > 0 && f.hp <= f.maxHp*pa.below); }
 function weaken(t, w){ t.weak = {t:w.dur, spd:w.spd, pow:w.pow}; if(!net.flip) for(let n=0;n<5;n++) parts.push({k:'spark', x:t.x+rand(-6,6), y:t.y-rand(10,24)*szOf(t), vx:rand(-10,10), vy:rand(10,30), t:0, life:.4, s:1, col:'#7fb2ff', drag:1}); }
 function isAsleep(f){ return !!(f && f.status && f.status.k==='sleep'); }
@@ -4137,7 +4140,7 @@ function hitF(att, tgt, m, kx, ky, o={}){
   tgt.flash = .42;
   if(!o.tick) tgt.inv = m.inv ?? .28;
   if(iceAt(tgt, false)){ kx *= 1.4; ky *= 1.4; }   // on slippery ice it slides further
-  if(!isWrath(tgt)){ tgt.kx += kx*roleOf(tgt).weight; tgt.ky += ky*roleOf(tgt).weight; }   // a raging TYDRAK can't be knocked back
+  if(!(isWrath(tgt) && tgt.sp.passive.steady)){ tgt.kx += kx*roleOf(tgt).weight; tgt.ky += ky*roleOf(tgt).weight; }   // a raging TYDRAK can't be knocked back
   if(isAsleep(tgt) && tgt.status.wake && !o.tick){ tgt.status = null; tgt.sleepCool = SLEEP_COOL; sayF('% woke up!', tgt); }
   const ftxt = String(dmg)+(eff>1?'!':''), fcol = crit ? '#ffd23f' : eff>1 ? '#ff9b3d' : eff<1 ? '#c9c3d6' : '#ffffff', fsize = eff>=4 ? 10 : eff>1 ? 9 : eff<1 ? 6 : 7;
   floats.push({x:tgt.x+rand(-5,5), y:tgt.y-4-30*szOf(tgt), t:0, txt:ftxt, col:fcol, size:fsize});
@@ -4451,7 +4454,7 @@ function wrathTick(f, dt){
   const pa = f.sp.passive; if(!pa || pa.key!=='wrath') return;
   const on = isWrath(f) && ['fight','swap','ko'].includes(state);
   if(on && !f.wrathOn){
-    const t = opp(f); if(!net.flip){ sayF('% flies into a rage!', f); if(t && !t.ko) weaken(t, pa.roar); }
+    const t = opp(f); if(!net.flip){ sayF('% flies into a rage!', f); if(t && !t.ko) weaken(t, pa.roar); if(pa.refill) f.sp.moves.forEach((k, i) => { if(wrathHeavy(pa, k)) f.cd[i] = 0; }); }
     if(t && !t.ko) fx.push({k:'ring', x:t.x, y:t.y-14, t:0, d:.45, col:'#7fb2ff'});   // the roar reaches the foe
     fx.push({k:'ring', x:f.x, y:f.y-14, t:0, d:.4, col:'#ff3b3b'}); shake = Math.max(shake, 3); sfx.roar();
     for(let n=0;n<14;n++){ const an = rand(0,6.28); parts.push({k:'spark', x:f.x, y:f.y-16, vx:Math.cos(an)*rand(40,90), vy:Math.sin(an)*rand(40,90), t:0, life:.35, s:2, col:n%2 ? '#ff3b3b' : '#e8eef5', drag:4}); }
@@ -4659,7 +4662,7 @@ function update(dt){
     rushTick(f, dt); defTick(f, dt); sandTick(f, dt); weatherTick(f, dt); veilTick(f, dt); dreadTick(f, dt); wrathTick(f, dt); shellTick(f, dt); hunterTick(f, dt); comboTick(f, dt); hangryTick(f, dt); hopTick(f, dt); hasteTick(f, dt);
     if(f.dropT > 0){ f.dropT -= dt; if(f.dropT <= 0){ f.dropT = 0; for(let n=0;n<8;n++) dust(f.x, f.y); shake = Math.max(shake, 2); } }
     f.dispHp += (f.hp-f.dispHp)*Math.min(1,dt*5);
-    if(state==='fight'){ const cr = isWrath(f) ? f.sp.passive.cdRate : 1; for(let i=0;i<3;i++) f.cd[i] = Math.max(0,f.cd[i]-dt*cr); }
+    if(state==='fight'){ const w = isWrath(f) ? f.sp.passive : null; for(let i=0;i<3;i++){ const cr = w ? wrathRate(w, f.sp.moves[i]) : 1; f.cd[i] = Math.max(0,f.cd[i]-dt*cr); } }
     if(state==='fight') for(let i=0;i<3;i++) f.cd2[i] = Math.max(0,f.cd2[i]-dt);
     statusTick(f, dt);
     ambient(f, dt);
