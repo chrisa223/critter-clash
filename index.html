@@ -5526,8 +5526,9 @@ function finaleZoom(){
 /* ================= BATTLE ROYALE =================
    2 to 4 players online, one critter each, in a colosseum bigger than the screen. The camera follows your critter.
    Everyone spawns spread around the ring; the last critter standing wins. Placement = the order critters faint in. */
-const BRW = {x:0, y:0, w:300, h:420}, BRM = 56;   // the colosseum's floor (world units) and the stands drawn around it
+const BRW = {x:0, y:0, w:440, h:640}, BRM = 64;   // the colosseum's floor (world units) and the stands drawn around it
 const BR_MAX = 4;
+const BR_ZOOM = 1.3;   // the fight camera is zoomed in, so each player only sees their own part of the colosseum
 const BRI = {wind:.8, throwAt:1.3, zoomAt:2.25, zoomDur:.6, end:3.0};   // the intro: trainers on the walls throw their critters in
 const VIEW = {x:A.x, y:A.y, w:A.w, h:A.h};   // the window on screen the arena is drawn in (A is the colosseum in a battle royale)
 let colCv = null;
@@ -5545,7 +5546,7 @@ const brOutside = (x, y) => { const e = brEll(); return hyp((x - e.cx)/(e.rx + 6
 function brSpot(){ const e = brEll(), an = Math.random()*6.283, r = Math.sqrt(Math.random())*.85; return [e.cx + Math.cos(an)*e.rx*r, e.cy + Math.sin(an)*e.ry*r]; }
 function brSpawn(i, n){   // spread evenly around the ring, slot 0 at the bottom; two players start opposite each other
   const e = brEll(), an = Math.PI/2 + i*2*Math.PI/n;
-  return {x: e.cx + Math.cos(an)*e.rx*.68, y: e.cy + Math.sin(an)*e.ry*.7 + 10, an};
+  return {x: e.cx + Math.cos(an)*e.rx*.62, y: e.cy + Math.sin(an)*e.ry*.64 + 10, an};
 }
 function brTrainerSpot(i, n){ const e = brEll(), an = Math.PI/2 + i*2*Math.PI/n; return {x: e.cx + Math.cos(an)*(e.rx + 22), y: e.cy + Math.sin(an)*(e.ry + 22) + 14, an}; }
 function buildColosseum(){
@@ -5563,7 +5564,7 @@ function buildColosseum(){
     const nx = (x + .5 - cx)/e.rx, ny = (y + .5 - cy)/e.ry, r = Math.sqrt(nx*nx + ny*ny), an = Math.atan2(ny, nx);
     if(r <= 1){
       let col = SAND[(rnd()*SAND.length)|0];
-      if(Math.sin(r*46) > .93) col = RAKE;                          // raked rings in the sand
+      if(Math.sin(r*66) > .93) col = RAKE;                          // raked rings in the sand
       if(r > .955) col = rnd() < .5 ? SHADE : SHADE2;                // the wall's shadow
       else if(r > .93 && rnd() < .5) col = SHADE;
       put(x, y, col);
@@ -5585,8 +5586,8 @@ function buildColosseum(){
   // the emblem in the middle of the sand, and the four gates in the wall
   const L = '#b08a55';
   g.fillStyle = L;
-  for(let a=0;a<360;a+=1){ const t = a*Math.PI/180; for(const R of [30, 31, 18]) g.fillRect(Math.round(cx + Math.cos(t)*R), Math.round(cy + Math.sin(t)*R*.92), 1, 1); }
-  for(let i=0;i<8;i++){ const t = i*Math.PI/4; for(let s=18;s<30;s++) g.fillRect(Math.round(cx + Math.cos(t)*s), Math.round(cy + Math.sin(t)*s*.92), 1, 1); }
+  for(let a=0;a<360;a+=1){ const t = a*Math.PI/180; for(const R of [46, 47, 28]) g.fillRect(Math.round(cx + Math.cos(t)*R), Math.round(cy + Math.sin(t)*R*.92), 1, 1); }
+  for(let i=0;i<8;i++){ const t = i*Math.PI/4; for(let s=28;s<46;s++) g.fillRect(Math.round(cx + Math.cos(t)*s), Math.round(cy + Math.sin(t)*s*.92), 1, 1); }
   g.fillStyle = '#e6c88e'; g.fillRect(cx-2, cy-2, 4, 4);
   for(const t of [0, Math.PI/2, Math.PI, Math.PI*1.5]){
     const gx = Math.round(cx + Math.cos(t)*(e.rx + 7)), gy = Math.round(cy + Math.sin(t)*(e.ry + 7));
@@ -5596,7 +5597,7 @@ function buildColosseum(){
   }
   // banners on the wall
   const BAN = ['#c0392b','#2e86c1','#f1c40f','#27ae60'];
-  for(let i=0;i<12;i++){ const t = (i + .5)*Math.PI/6; const bx = Math.round(cx + Math.cos(t)*(e.rx + 4)), by = Math.round(cy + Math.sin(t)*(e.ry + 4));
+  for(let i=0;i<20;i++){ const t = (i + .5)*Math.PI/10; const bx = Math.round(cx + Math.cos(t)*(e.rx + 4)), by = Math.round(cy + Math.sin(t)*(e.ry + 4));
     g.fillStyle = '#2c2620'; g.fillRect(bx - 3, by - 6, 7, 1); g.fillStyle = BAN[i % 4]; g.fillRect(bx - 2, by - 5, 5, 7); g.fillRect(bx - 1, by + 2, 3, 1); }
   colCv = c;
 }
@@ -5605,32 +5606,33 @@ function brFocus(){   // who the camera follows: you, or after you faint, the ne
   if(br.spec && !br.spec.ko) return br.spec;
   br.spec = P ? nearestTo(P, P.x, P.y) : null; return br.spec || P;
 }
-const brOverview = () => Math.min(VIEW.w/(BRW.w + BRM*1.9), VIEW.h/(BRW.h + BRM*1.9));   // the whole ring with every trainer in shot
+const BR_TOP = 26;   // screen space kept clear for messages over the intro
+const brOverview = () => Math.min(VIEW.w/(BRW.w + 2*(BRM + 22)), (VIEW.h - BR_TOP)/(BRW.h + 2*(BRM + 44)));   // the whole ring with every trainer in shot
 function brCamTick(dt){
   if(P){ const t = nearestTo(P, P.x, P.y); if(t) E = t; }   // the foe shown in the top HUD box: the nearest one
   const c = br.cam, z0 = brOverview(), e = brEll();
-  let tx = e.cx, ty = e.cy, tz = z0, snap = false;
+  let tx = e.cx, ty = e.cy - BR_TOP/(2*z0), tz = z0, snap = false;
   if(state==='intro'){
     const k = clamp((introT - BRI.zoomAt)/BRI.zoomDur, 0, 1), q = easeIO(k);
-    const f = P || br.fs[0]; tz = z0 + (1 - z0)*q; tx = e.cx + (f.x - e.cx)*q; ty = e.cy + (f.y - 14 - e.cy)*q; snap = true;
-  } else { const f = brFocus(); if(f){ tx = f.x; ty = f.y - 14; } tz = 1; }
+    const f = P || br.fs[0], ty0 = e.cy - BR_TOP/(2*z0); tz = z0 + (BR_ZOOM - z0)*q; tx = e.cx + (f.x - e.cx)*q; ty = ty0 + (f.y - 14 - ty0)*q; snap = true;
+  } else { const f = brFocus(); if(f){ tx = f.x; ty = f.y - 14; } tz = BR_ZOOM; }
   if(snap){ c.x = tx; c.y = ty; c.z = tz; return; }
   const k = Math.min(1, dt*7); c.x += (tx - c.x)*k; c.y += (ty - c.y)*k; c.z += (tz - c.z)*Math.min(1, dt*4);
 }
 function brApplyCam(zf, ox, oy){   // world -> screen through the camera (zf: the final-hit zoom on top)
-  const c = br.cam, z = c.z*zf;
+  const c = br.cam, z = c.z*(1 + (zf - 1)*.6);   // the camera is already zoomed in here, so the final-hit zoom adds less
   let x = c.x, y = c.y;
   if(zf > 1 && fin){ const f = fin.f || finTarget(); if(f){ const k = clamp((zf - 1)/(FIN.zoom - 1), 0, 1); x += (f.x - x)*k; y += (f.y - 14 - y)*k; } }
   const hw = VIEW.w/(2*z), hh = VIEW.h/(2*z), x0 = BRW.x - BRM, x1 = BRW.x + BRW.w + BRM, y0 = BRW.y - BRM, y1 = BRW.y + BRW.h + BRM;
-  x = 2*hw >= x1 - x0 ? (x0 + x1)/2 : clamp(x, x0 + hw, x1 - hw);
-  y = 2*hh >= y1 - y0 ? (y0 + y1)/2 : clamp(y, y0 + hh, y1 - hh);
+  if(2*hw < x1 - x0) x = clamp(x, x0 + hw, x1 - hw);   // zoomed out past the whole colosseum (the intro): no clamping
+  if(2*hh < y1 - y0) y = clamp(y, y0 + hh, y1 - hh);
   br.camAt = {x, y, z};
   ctx.setTransform(S*z, 0, 0, S*z, ox + S*(VIEW.x + VIEW.w/2 - z*x), oy + S*(VIEW.y + VIEW.h/2 - z*y));
 }
 // foes outside the camera's view get an arrow at the edge of the screen pointing to them
 function drawBrArrows(){
   const c = br.camAt; if(!c || state !== 'fight' || fin) return;
-  const cx = VIEW.x + VIEW.w/2, cy = VIEW.y + VIEW.h/2, m = 9;
+  const cx = VIEW.x + VIEW.w/2, cy = VIEW.y + VIEW.h/2, m = 9, used = [];
   for(const f of br.fs){
     if(f === P || f.ko) continue;
     const sx = cx + (f.x - c.x)*c.z, sy = cy + (f.y - 14 - c.y)*c.z;
@@ -5641,7 +5643,9 @@ function drawBrArrows(){
     ctx.fillStyle = K; ctx.beginPath(); ctx.moveTo(8, 0); ctx.lineTo(-6, -7); ctx.lineTo(-6, 7); ctx.closePath(); ctx.fill();
     ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.moveTo(5.5, 0); ctx.lineTo(-4, -4.8); ctx.lineTo(-4, 4.8); ctx.closePath(); ctx.fill();
     ctx.restore();
-    const tx = clamp(ax - Math.cos(an)*14, VIEW.x + 14, VIEW.x + VIEW.w - 14), ty = clamp(ay - Math.sin(an)*12 + 2, VIEW.y + 8, VIEW.y + VIEW.h - 4);
+    const tx = clamp(ax - Math.cos(an)*14, VIEW.x + 14, VIEW.x + VIEW.w - 14); let ty = clamp(ay - Math.sin(an)*12 + 2, VIEW.y + 8, VIEW.y + VIEW.h - 4);
+    while(used.some(u => Math.abs(u[0] - tx) < 26 && Math.abs(u[1] - ty) < 6)) ty += ty > cy ? -7 : 7;
+    used.push([tx, ty]);
     text(f.trName || '', tx, ty, 4, '#f8f3e3', 'center', K);
   }
 }
@@ -5684,7 +5688,7 @@ function brThrow(){
 function brDrawIntro(){
   const t = introT, z = br.cam.z, n = br.fs.length, kout = clamp((t - BRI.zoomAt)/.4, 0, 1);
   br.fs.forEach((f, i) => {
-    const s = brTrainerSpot(i, n), L = f.trL || TR_DEFAULT, mine = f === P, sc = 1.5, flip = Math.cos(s.an) > .1;
+    const s = brTrainerSpot(i, n), L = f.trL || TR_DEFAULT, mine = f === P, sc = 2.2, flip = Math.cos(s.an) > .1;
     const pose = t < BRI.wind ? 'stand' : t < BRI.throwAt ? 'wind' : 'throw';
     ctx.globalAlpha = 1 - kout*.6;
     drawTrainerAt(L, pose, mine ? 'P' : 'E', s.x - TR_W*sc/2, s.y - TR_H*sc, sc, flip);
@@ -5693,7 +5697,7 @@ function brDrawIntro(){
     ctx.globalAlpha = 1;
   });
   const k = clamp((t - .2)/.3, 0, 1)*(1 - kout);
-  if(k > 0){ const e = brEll(); ctx.globalAlpha = k; text('BATTLE ROYALE', e.cx, e.cy - 30, Math.round(14/Math.max(z,.3)), '#ffd23f', 'center', K); text(`${n} TRAINERS`, e.cx, e.cy + 6, Math.round(8/Math.max(z,.3)), '#f8f3e3', 'center', K); ctx.globalAlpha = 1; }
+  if(k > 0){ const e = brEll(), zz = Math.max(z, .2), ty = e.cy + e.ry*.3; ctx.globalAlpha = k; text('BATTLE ROYALE', e.cx, ty, Math.round(14/zz), '#ffd23f', 'center', K); text(`${n} TRAINERS`, e.cx, ty + 16/zz, Math.round(8/zz), '#f8f3e3', 'center', K); ctx.globalAlpha = 1; }
 }
 // over every other critter: its trainer's name and an HP bar, so you can tell everyone apart
 function drawBrTags(){
