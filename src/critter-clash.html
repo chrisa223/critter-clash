@@ -6330,10 +6330,50 @@ function npcLook(seed){
 }
 const BALL_TOP = {P:['#6f5aa5','#a996e0'], E:['#2f8f7f','#7fd6c4']};
 let trs = {P:TR_DEFAULT, E:TR_DEFAULT};   // the two trainers in this battle
+/* TRAINER CARDS in the battle intro: each trainer's banner looks like their MY TRAINER card: its background, name,
+   title, level, wins and losses. Mine comes from my save; an online foe shares theirs (untrusted: checked on arrival);
+   a single-player foe gets a made-up card that stays the same for the same opponent and difficulty. */
+let cards = {P:null, E:null};
+const titleName = () => { const t = trainer && trainer.title && TITLES[trainer.title]; return t ? t.name : 'NO TITLE'; };
+function myBgKey(){ if(cosm.bg === 'none') return ''; const b = CARD_BGS.find(x => x.id === cosm.bg && x.owned()) || CARD_BGS[0]; if(b.id === 'fav'){ const f = favArena(); return f ? f.k : ''; } return b.id.slice(4); }
+function myCard(){ return {lv: trLevel(trainerXp).lv, w: record.w|0, l: record.l|0, ti: titleName(), bg: myBgKey()}; }
+function cleanCard(c){
+  if(!c || typeof c !== 'object') return null;
+  const n = (v, hi) => Number.isFinite(v) ? Math.max(0, Math.min(hi, Math.floor(v))) : 0;
+  return {lv: Math.max(1, n(c.lv, TRAINER_LV.max)), w: n(c.w, 99999), l: n(c.l, 99999), ti: (String(c.ti || '').toUpperCase().replace(/[^A-Z0-9 .'!\-]/g, '').trim().slice(0, 18)) || 'NO TITLE', bg: MAP_ORDER.includes(c.bg) ? c.bg : ''};
+}
+function npcCard(seed){
+  let h = 2166136261 >>> 0; for(const ch of 'card' + seed){ h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
+  const r = n => { h ^= h << 13; h >>>= 0; h ^= h >>> 17; h ^= h << 5; h >>>= 0; return h % n; };
+  const [lo, hi] = {easy:[2, 9], medium:[10, 22], hard:[23, 40]}[diff] || [2, 9], lv = lo + r(hi - lo + 1), w = lv*(3 + r(4)) + r(10);
+  return {lv, w, l: Math.round(w*(.3 + r(50)/100)), ti: 'NO TITLE', bg: MAP_ORDER[r(MAP_ORDER.length)]};
+}
 function setFoeTrainer(){
-  if(net.on){ const o = (net.other || {}).tr; trs.E = o ? cleanLook(o) : npcLook('online' + (net.code || '')); }
-  else trs.E = npcLook(battleMode==='team' && foeTeam.length ? foeTeam.map(lineIdOf).join() + diff : lineIdOf(foePick) + diff);
-  trs.P = myLook();
+  if(net.on){ const o = (net.other || {}).tr; trs.E = o ? cleanLook(o) : npcLook('online' + (net.code || '')); cards.E = cleanCard((net.other || {}).card) || {lv:1, w:0, l:0, ti:'NO TITLE', bg:''}; }
+  else { const seed = battleMode==='team' && foeTeam.length ? foeTeam.map(lineIdOf).join() + diff : lineIdOf(foePick) + diff; trs.E = npcLook(seed); cards.E = npcCard(seed); }
+  trs.P = myLook(); cards.P = myCard();
+  for(const c of [cards.P, cards.E]) c.art = c.bg ? mapArt(c.bg) : null;   // built now, before the intro draws
+}
+// one trainer's card on its intro banner: the background art (or cream), and the card's text in a cream box
+function drawIntroCard(side, b, x0, w){
+  const c = cards[side], mine = side === 'P', L = trs[side];
+  const line = mine ? '#6f5aa5' : '#2f8f7f';
+  px(x0, b.y - 2, w, b.bh + 4, K); px(x0, b.y, w, b.bh, '#f8f3e3'); px(x0 + 3, b.y + 3, w - 6, b.bh - 6, line);
+  const ix = x0 + 5, iy = b.y + 5, iw = w - 10, ih = b.bh - 10;
+  ctx.save(); ctx.beginPath(); ctx.rect(ix, iy, iw, ih); ctx.clip();
+  if(c && c.art){ const a = c.art.cv, k = Math.max(iw / a.width, ih / a.height); ctx.imageSmoothingEnabled = false; ctx.drawImage(a, ix + (iw - a.width*k)/2, iy + (ih - a.height*k)/2, a.width*k, a.height*k); }
+  else px(ix, iy, iw, ih, '#f8f3e3');
+  ctx.restore();
+  if(!c) return;
+  // the text box, on the side away from the trainer
+  const bw = 84, bh = 56, bx = mine ? b.tx + TR_W*b.sc + 2 : b.tx - bw - 2, by = b.y + Math.round((b.bh - bh)/2);
+  ctx.globalAlpha = .93; px(bx, by, bw, bh, '#f8f3e3'); ctx.globalAlpha = 1;
+  px(bx, by - 1, bw, 1, K); px(bx, by + bh, bw, 1, K); px(bx - 1, by, 1, bh, K); px(bx + bw, by, 1, bh, K);
+  const tx = bx + 4, ns = L.n.length > 9 ? 7 : 8;
+  text(L.n, tx, by + 5, ns, K);
+  text(c.ti, tx, by + 17, 5, '#6a5f80');
+  text(`LEVEL ${c.lv}${c.lv >= TRAINER_LV.max ? ' MAX' : ''}`, tx, by + 28, 7, '#6f5aa5');
+  text(`W ${c.w} · L ${c.l}`, tx, by + 42, 6, '#5a4f70');
 }
 
 /* ---- battle intro: both trainers in close-up throw their first critter in ---- */
@@ -6380,20 +6420,15 @@ function drawIntro(){
   ctx.globalAlpha = .55*(1-kout); px(A.x, A.y, A.w, A.h, '#0a0614'); ctx.globalAlpha = 1;
   for(const side of ['E','P']){
     const b = introBand(side, t), mine = side==='P', L = trs[side], f = mine ? P : E;
-    const c1 = mine ? '#3f3270' : '#1f5d55', c2 = mine ? '#4c3d86' : '#267067';
     const x0 = A.x - 4 + b.dx;
-    px(x0, b.y - 2, A.w + 8, b.bh + 4, K); px(x0, b.y, A.w + 8, b.bh, c1);
-    ctx.save(); ctx.beginPath(); ctx.rect(x0, b.y, A.w + 8, b.bh); ctx.clip();
-    for(let i=-6;i<16;i++){ ctx.fillStyle = c2; ctx.beginPath(); const sx = x0 + i*16 + (mine ? t*30 : -t*30) % 16; ctx.moveTo(sx, b.y + b.bh); ctx.lineTo(sx + 8, b.y + b.bh); ctx.lineTo(sx + 8 + b.bh*.5, b.y); ctx.lineTo(sx + b.bh*.5, b.y); ctx.fill(); }
-    ctx.restore();
+    drawIntroCard(side, b, x0, A.w + 8);
     const pose = t < INTRO.wind ? 'stand' : t < INTRO.throwAt ? 'wind' : 'throw';
+    ctx.save(); ctx.beginPath(); ctx.rect(x0 + 5, b.y - 40, A.w - 2, b.bh + 35); ctx.clip();   // the trainer stands inside the card's frame
     drawTrainerAt(L, pose, side, b.tx, b.ty, b.sc, b.flip);
-    const tx = mine ? A.x + A.w - 8 + b.dx : A.x + 8 + b.dx, al = mine ? 'right' : 'left';
-    text(L.n, tx, b.y + 26, 8, mine ? '#e0d6ff' : '#bff3ea', al, K);
-    if(f) text(f.name, tx, b.y + 44, 6, '#f8f3e3', al, K);
+    ctx.restore();
   }
   const k = clamp((t - .25)/.2, 0, 1) * (1 - kout);
-  if(k > 0){ ctx.globalAlpha = k; text('VS', W/2, A.y + Math.round(A.h*.16) + 84 + (Math.round(A.h*.4) - 84)/2 + 6, 16, '#ffd23f', 'center', K); ctx.globalAlpha = 1; }
+  if(k > 0){ ctx.globalAlpha = k; text('VS', W/2, A.y + Math.round(A.h*.16) + 84 + (Math.round(A.h*.4) - 84)/2 - 8, 16, '#ffd23f', 'center', K); ctx.globalAlpha = 1; }
 }
 
 /* ---- switching: your trainer (or the foe's) pops up in a corner to call the critter back and throw the next one ---- */
@@ -8307,10 +8342,10 @@ function paired(){
   $('#app').classList.add('net-on');
   setScreenMode();
   net.lastMode = null; net.swN = net.swN || 0; net.mySw = null;
-  const tr = Object.assign({}, myLook()); delete tr.title;
+  const tr = Object.assign({}, myLook()); delete tr.title; const card = myCard();
   net.lobby = true; $('#app').classList.remove('net-on');   // both wait in the lobby until the host taps START
-  if(net.role==='host') pres({st:'lobby', ready:false, team:pick, team3:pickTeam.slice(), mode:battleMode, lmap:mapPick, tr});
-  else pres({st:'lobby', ready:false, team:pick, team3:pickTeam.slice(), tr});
+  if(net.role==='host') pres({st:'lobby', ready:false, team:pick, team3:pickTeam.slice(), mode:battleMode, lmap:mapPick, tr, card});
+  else pres({st:'lobby', ready:false, team:pick, team3:pickTeam.slice(), tr, card});
   $('#myCode').textContent = net.code; $('#copyBtn').disabled = false;
   if(net.setup){ setScreenMode(); $('#stepMap').textContent = 'MATCH SETUP'; $('#fightBtn').textContent = 'CONFIRM ARENA'; $('#mapBackBtn').hidden = false; }   // the host is choosing the arena: the lobby shows them when they're back
   else { state = 'online'; show('online'); setOnView('lobby'); }
