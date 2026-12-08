@@ -6397,18 +6397,24 @@ function drawIntroCard(side, b, x0, w){
   const ix = x0 + 5, iy = b.y + 5, iw = w - 10, ih = b.bh - 10;
   ctx.save(); ctx.beginPath(); ctx.rect(ix, iy, iw, ih); ctx.clip();
   if(c && c.art){ const a = c.art.cv, k = Math.max(iw / a.width, ih / a.height); ctx.imageSmoothingEnabled = false; ctx.drawImage(a, ix + (iw - a.width*k)/2, iy + (ih - a.height*k)/2, a.width*k, a.height*k); }
-  else px(ix, iy, iw, ih, '#f8f3e3');
+  else px(ix, iy, iw, ih, mine ? '#3f3270' : '#1f5d55');
+  if(c && c.art){ ctx.globalAlpha = .28; px(ix, iy, iw, ih, '#0a0614'); ctx.globalAlpha = 1; }   // dims the art a little so the text reads
   ctx.restore();
   if(!c) return;
-  // the text box, on the side away from the trainer
+  // the card's text, on the side away from the trainer: bright letters with a thick dark outline and a drop shadow (no box)
   const bw = 84, bh = 56, bx = mine ? b.tx + TR_W*b.sc + 2 : b.tx - bw - 2, by = b.y + Math.round((b.bh - bh)/2);
-  ctx.globalAlpha = .93; px(bx, by, bw, bh, '#f8f3e3'); ctx.globalAlpha = 1;
-  px(bx, by - 1, bw, 1, K); px(bx, by + bh, bw, 1, K); px(bx - 1, by, 1, bh, K); px(bx + bw, by, 1, bh, K);
   const tx = bx + 4, ns = L.n.length > 9 ? 7 : 8;
-  text(L.n, tx, by + 5, ns, K);
-  text(c.ti, tx, by + 17, 5, '#6a5f80');
-  text(`LEVEL ${c.lv}${c.lv >= TRAINER_LV.max ? ' MAX' : ''}`, tx, by + 28, 7, '#6f5aa5');
-  text(`W ${c.w} · L ${c.l}`, tx, by + 42, 6, '#5a4f70');
+  const pop = (str, y, size, col) => {
+    ctx.globalAlpha = .6; text(str, tx + 1.2, y + 1.6, size, K, 'left', K); ctx.globalAlpha = 1;   // shadow
+    ctx.save(); ctx.font = canvasFont(size); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.lineJoin = 'round';
+    const yy = y + ctx.measureText('H').actualBoundingBoxAscent;
+    ctx.lineWidth = Math.max(2, size*.42); ctx.strokeStyle = K; ctx.strokeText(str, tx, yy); ctx.restore();   // outline
+    text(str, tx, y, size, col);
+  };
+  pop(L.n, by + 5, ns, '#ffffff');
+  pop(c.ti, by + 17, 5, mine ? '#d9ccff' : '#b8f0e4');
+  pop(`LEVEL ${c.lv}${c.lv >= TRAINER_LV.max ? ' MAX' : ''}`, by + 28, 7, '#ffd23f');
+  pop(`W ${c.w} · L ${c.l}`, by + 42, 6, '#f8f3e3');
 }
 
 /* ---- battle intro: both trainers in close-up throw their first critter in ---- */
