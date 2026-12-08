@@ -242,7 +242,9 @@ button{border:0;border-radius:0}
   box-shadow:var(--pb2),0 -5px 0 0 var(--volt),0 5px 0 0 var(--volt),-5px 0 0 0 var(--volt),5px 0 0 0 var(--volt),0 10px 0 0 rgba(8,4,16,.55)}
 .mtile:focus-visible{outline:3px solid #8fb4f0;outline-offset:6px}
 .menu.wide{min-width:250px;align-items:stretch}
-#onChoice .hint{margin-top:4px;align-self:center}
+#onChoice .hint,#onVs .hint{align-self:center}
+.mgroup{display:flex;flex-direction:column;align-items:stretch;gap:8px}   /* a button and the line describing it, kept together */
+#onChoice{gap:22px}
 #coach{position:absolute;inset:0;z-index:20;pointer-events:none}
 #coach .blk{position:absolute;background:rgba(10,6,20,.6);pointer-events:auto}
 #coach.nodim .blk{background:transparent}
@@ -705,12 +707,22 @@ html.reduced .drag-ghost{rotate:none}
   <section id="online" class="screen" hidden>
     <h2 class="panel-title" id="onTitle">PLAY ONLINE</h2>
     <div class="menu wide" id="onChoice">
-      <button class="btn" id="hostBtn" type="button">HOST</button>
-      <button class="btn" id="joinPickBtn" type="button">JOIN</button>
-      <p class="hint fine">Host to get a code for your friend. Join to type in your friend's code.</p>
-      <button class="btn royal" id="brBtn" type="button">COLISEUM</button>
-      <p class="hint fine">2 to 6 players, one critter each, last one standing wins.</p>
+      <div class="mgroup">
+        <button class="btn" id="vsBtn" type="button">VS</button>
+        <p class="hint fine">1V1 or 3V3 against a friend.</p>
+      </div>
+      <div class="mgroup">
+        <button class="btn royal" id="brBtn" type="button">COLISEUM</button>
+        <p class="hint fine">2 to 6 players, one critter each, last one standing wins.</p>
+      </div>
       <button class="btn alt small" id="mpHelpBtn" type="button">HOW IT WORKS</button>
+    </div>
+    <div class="menu wide" id="onVs" hidden>
+      <div class="mgroup">
+        <button class="btn" id="hostBtn" type="button">HOST</button>
+        <button class="btn" id="joinPickBtn" type="button">JOIN</button>
+        <p class="hint fine">Host to get a code for your friend. Join to type in your friend's code.</p>
+      </div>
     </div>
     <div class="brlobby" id="onLobby" hidden>
       <div class="panelbox brcodebox" id="onHost">
@@ -7520,7 +7532,8 @@ $('#modeBackBtn').addEventListener('click', () => { if(tut.on) tutEnd(); demoSce
 $('#howBtn').addEventListener('click', () => { ac(); sfx.blip(); if(needTrainer(() => $('#howBtn').click())) return; buildCards(); toModeSelect(); tutStart('sp'); });
 $('#mpBtn').addEventListener('click', () => { ac(); sfx.blip(); if(needTrainer(() => $('#mpBtn').click())) return; buildCards(); openOnline(); if(!tutSeen.mp) tutStart('mp'); });
 $('#mpHelpBtn').addEventListener('click', () => { sfx.blip(); tutStart('mp'); });
-$('#netBackBtn').addEventListener('click', () => { sfx.blip(); if(onView==='choice') leaveOnline(); else { leaveRoomOnly(); leaveLobby(); setOnView('choice'); netMsg(''); } });
+$('#netBackBtn').addEventListener('click', () => { sfx.blip(); if(onView==='choice') leaveOnline(); else if(onView==='vs'){ setOnView('choice'); netMsg(''); } else { leaveRoomOnly(); leaveLobby(); setOnView('vs'); netMsg(''); } });
+$('#vsBtn').addEventListener('click', () => { ac(); sfx.blip(); setOnView('vs'); });
 $('#onStartBtn').addEventListener('click', () => { ac(); lobbyStart(); });
 document.querySelectorAll('#onModeRow .mbtn').forEach(b => b.addEventListener('click', () => lobbyMode(b.dataset.mode)));
 $('#onArenaBtn').addEventListener('click', lobbyArena);
@@ -8192,10 +8205,10 @@ function isLocked(f){ return f.ko || isStuck(f) || f.enterT > 0 || (f.act && (f.
 let onView = 'choice';
 function setOnView(v){
   onView = v;
-  $('#onChoice').hidden = v!=='choice'; $('#onLobby').hidden = v!=='lobby'; $('#joinForm').hidden = v!=='join';
+  $('#onChoice').hidden = v!=='choice'; $('#onVs').hidden = v!=='vs'; $('#onLobby').hidden = v!=='lobby'; $('#joinForm').hidden = v!=='join';
   $('#onTitle').hidden = v==='lobby'; $('#online').classList.toggle('lobby', v==='lobby');   // the lobby: the code is at the top
-  $('#onTitle').textContent = v==='join' ? 'JOIN A MATCH' : 'PLAY ONLINE';
-  $('#netAccess').hidden = false;
+  $('#onTitle').textContent = v==='join' ? 'JOIN A MATCH' : v==='vs' ? 'VS' : 'PLAY ONLINE';
+  $('#netAccess').hidden = v==='choice';   // the how-to-connect tip: not on the first screen
   if(v==='lobby') onLobbyRender();
 }
 /* 1V1 LOBBY: hosting opens a lobby with the code at the top and the two player slots. When the friend joins, their
@@ -8809,10 +8822,9 @@ function brSteps(){
 function mpSteps(){
   const standalone = !(window.claude && window.claude.use);
   return [
-    {screen:'online', target:()=>$('#onChoice'), place:'bottom', text:'<b>Online play:</b> one player <b>hosts</b>, the other <b>joins</b>.'},
-    {screen:'online', target:()=>$('#hostBtn'), place:'bottom', text:'<b>Host</b> to get a 5-character code. Send it to your friend.'},
-    {screen:'online', target:()=>$('#joinPickBtn'), place:'bottom', text:'<b>Join</b> to type your friend\'s code.'},
-    {screen:'online', place:'bottom', text:'<b>Then:</b> you both wait in the <b>lobby</b>. When your friend joins, the host ' + tapW() + ' <b>START</b>, picks the arena and <b>1V1 or 3V3</b>. You both pick critters (three each in 3V3) and ' + tapW() + ' <b>READY</b>. Fight!'},
+    {screen:'online', target:()=>$('#onChoice'), place:'bottom', text:'<b>Online play:</b> battle your friends.'},
+    {screen:'online', target:()=>$('#vsBtn'), place:'bottom', text:'<b>VS</b> is a battle against one friend. One player <b>hosts</b> to get a 5-character code, the other <b>joins</b> by typing it.'},
+    {screen:'online', place:'bottom', text:'<b>Then:</b> you wait in the <b>lobby</b>, where the host picks <b>1V1 or 3V3</b> and the arena, even while your friend is still joining. The host ' + tapW() + ' <b>START</b>, you both pick critters (three each in 3V3) and ' + tapW() + ' <b>READY</b>. Fight!'},
     {screen:'online', place:'bottom', text:'The top bar shows what your friend is doing. <b>PLAY AGAIN</b> starts a rematch.'},
     {screen:'online', target:()=>$('#brBtn'), place:'top', text:'<b>COLISEUM</b> is for 2 to 6 players: everyone in one arena, one critter each.'},
     {screen:'online', place:'bottom', nextLabel:'GOT IT', text: standalone

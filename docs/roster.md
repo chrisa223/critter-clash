@@ -214,7 +214,8 @@ Both sides use the smart (Medium/Hard) AI with Hard-level dodging; each scenario
 - New monster checklist: name (6–7 letters), class, 1–2 types, 3 moves (new moves get a Moves row), original look, animations (front/back/side; idle ×2, walk ×2, hurt, faint, cheer, sleep, wind-up + attack pose per move), keeps-distance value.
 - Do not tune numbers around specific matchups; monsters fit their class.
 
-## Online 1v1 / 3v3 lobby (MULTIPLAYER → HOST or JOIN)
+## Online 1v1 / 3v3 lobby (MULTIPLAYER → VS → HOST or JOIN)
+- PLAY ONLINE shows only VS ("1V1 or 3V3 against a friend."), COLISEUM ("2 to 6 players...") and HOW IT WORKS; each button's line sits right under it. No how-to-connect tip on this screen. VS opens a screen with HOST and JOIN (and the how-to-connect tip); BACK from the join box or the lobby returns to VS, and BACK from VS to PLAY ONLINE.
 - HOST opens a lobby: the MATCH CODE (with COPY CODE) sits at the top of the screen, then two player slots. Slot 1 is the host (trainer name, HOST tag); slot 2 shows "Waiting for a player..." until someone joins, then their trainer name and JOINED.
 - MATCH SETUP (in the lobby, set up while players are joining): the host picks 1V1 or 3V3 and taps CHANGE ARENA to open the arena screen (titled MATCH SETUP; CONFIRM ARENA or BACK return to the lobby). A player can join while the host is on the arena screen; the host isn't pulled off it and sees them on return. The guest's lobby shows the mode and arena read-only and follows changes. RANDOM is rolled at START.
 - The joining player sees the same lobby (code at the top, both names, their own slot marked YOU) with "Waiting for the host to tap START...".
