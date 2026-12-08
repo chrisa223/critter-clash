@@ -314,3 +314,10 @@ Damage per hit = power × 1.1 if the move matches a user type × class damage (N
 - People who added you (and are online) show at the top with ADD BACK. The FRIENDS button shows how many friends are online.
 - How it works: while the game is open (and a trainer exists) each player shares a small status: code, name, status, match code, their friend codes. Inside Claude it rides in the page's shared lobby; on the standalone page each player opens a beacon under their own code that friends connect to (offline friends are retried every 20 s). Statuses are display data only; joining still goes through the normal match code.
 - Tutorial: first visit to FRIENDS explains your code, adding, and JOIN.
+
+## Saved progress (updates must keep it)
+- Players' progress lives in their browser's storage, one save per game address (the Claude artifact link and the GitHub Pages site each keep their own). Publishing an update to the same address keeps it.
+- Two switches near the top of the code wipe saves: SAVE_VERSION (everything) and XP_RESET (progress only). They stay at '2' and are only changed if the game's owner asks for a wipe.
+- New features save under new keys (for example the friends list) and every loader skips data it doesn't recognise, so a removed move or critter falls back to its default instead of breaking the save.
+- Moving the game to a different link (a new artifact or a renamed repo) would start players fresh, so updates always go to the same links.
+- Check: an old build's save is loaded into the new build and every key must come through unchanged (keep.js).

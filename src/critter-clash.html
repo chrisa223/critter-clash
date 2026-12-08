@@ -823,7 +823,9 @@ const rand = (a, b) => a + Math.random() * (b - a);
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const hyp = Math.hypot;
 /* SAVE DATA VERSION: bump this number to wipe every player's saved data (record, unlocks, tutorials,
-   arena choice, settings) once, the next time they open the game. */
+   arena choice, settings) once, the next time they open the game.
+   DO NOT CHANGE without the game owner asking for a wipe: updates must keep players' progress. New save data goes
+   under new keys, and loaders ignore anything they don't recognise, so no update needs a wipe. */
 const SAVE_VERSION = '2';
 try{
   if(localStorage.getItem('critterclash.saveVersion') !== SAVE_VERSION){
@@ -832,7 +834,8 @@ try{
   }
 }catch(e){}
 /* PROGRESS RESET: bump this to wipe every player's progress once (XP, evolutions, armor, move picks, unlocked
-   difficulties, team progress, record and tutorials), keeping their settings, arena and battle mode. */
+   difficulties, team progress, record and tutorials), keeping their settings, arena and battle mode.
+   DO NOT CHANGE without the game owner asking for a wipe (see SAVE_VERSION above). */
 const XP_RESET = '2';
 try{ if(localStorage.getItem('critterclash.xpReset') !== XP_RESET){
   for(const k of ['critterclash.xp', 'critterclash.forms', 'critterclash.loadout', 'critterclash.armor', 'critterclash.grant.voltletMax',
