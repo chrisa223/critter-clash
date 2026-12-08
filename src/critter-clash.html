@@ -233,10 +233,10 @@ button{border:0;border-radius:0}
 .label{font-family:var(--display);font-size:10px;letter-spacing:.12em;color:var(--muted);margin:0}
 .code{font-family:var(--display);font-size:30px;letter-spacing:.16em;color:var(--volt);margin:0;text-shadow:3px 3px 0 var(--ink);-webkit-user-select:text;user-select:text}
 .joinrow{display:flex;gap:12px;width:100%;align-items:center}
-#codeInput,#cheatIn,#brCodeInput{flex:1;min-width:0;font-family:var(--display);font-size:16px;letter-spacing:.16em;text-transform:uppercase;padding:12px 10px;margin:3px;
+#codeInput,#cheatIn,#brCodeInput,#frCodeInput{flex:1;min-width:0;font-family:var(--display);font-size:16px;letter-spacing:.16em;text-transform:uppercase;padding:12px 10px;margin:3px;
   background:var(--cream);color:var(--ink);border:0;border-radius:0;box-shadow:var(--pb);-webkit-user-select:text;user-select:text;touch-action:manipulation}
-#codeInput::placeholder,#cheatIn::placeholder,#brCodeInput::placeholder{color:#9a90b0;letter-spacing:.06em;font-size:11px}
-#codeInput:focus-visible,#cheatIn:focus-visible,#brCodeInput:focus-visible{outline:3px solid #8fb4f0;outline-offset:6px}
+#codeInput::placeholder,#cheatIn::placeholder,#brCodeInput::placeholder,#frCodeInput::placeholder{color:#9a90b0;letter-spacing:.06em;font-size:11px}
+#codeInput:focus-visible,#cheatIn:focus-visible,#brCodeInput:focus-visible,#frCodeInput:focus-visible{outline:3px solid #8fb4f0;outline-offset:6px}
 .btn.small{font-size:11px;padding:10px 14px;min-height:44px}
 .devtag{font-family:var(--display);font-size:10px;letter-spacing:.14em;color:var(--ink);background:var(--ember);padding:6px 8px 5px;margin:-6px 0 0;box-shadow:var(--pb2)}
 #codeMsg.ok{color:var(--volt)}
@@ -250,6 +250,19 @@ button{border:0;border-radius:0}
 .brlist{list-style:none;margin:0;padding:0;width:100%;max-width:420px;display:flex;flex-direction:column;gap:6px}
 .brl{display:grid;grid-template-columns:28px 1fr auto auto;gap:8px;align-items:center;background:#2a2240;border:3px solid var(--ink);padding:6px 8px;font-size:15px;color:var(--cream)}
 .brl.me{background:#3f3270}
+.frcodebox .code{letter-spacing:.12em}
+.frlist{list-style:none;margin:0;padding:0;width:100%;max-width:420px;display:flex;flex-direction:column;gap:6px}
+.frlist:empty{display:none}
+.frr{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;background:#2a2240;border:3px solid var(--ink);padding:6px 8px;color:var(--cream)}
+.frr .frn{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.frr .frs{display:block;font-size:11px;letter-spacing:.05em;color:#8f87a6;margin-top:2px}
+.frr.on .frs{color:#7be07b}
+.frr.host .frs{color:#ffd23f}
+.frr.req{background:#3f3270}
+.frr .btn.small{min-height:36px;padding:6px 10px;font-size:10px}
+.frr .frx{background:none;border:0;color:#8f87a6;font-family:var(--display);font-size:11px;padding:8px 6px;cursor:pointer;min-height:36px}
+.frr .frx.sure{color:#ff6b6b}
+.frhead{font-family:var(--display);font-size:10px;letter-spacing:.12em;color:var(--muted);margin:4px 0 -2px;width:100%;max-width:420px}
 .brl.rd .brok{color:#7be07b}
 .brl.empty{opacity:.55}
 .brl .brs{font-family:var(--display);color:#ffd23f}
@@ -301,7 +314,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 #coachStep{font-family:var(--label);font-size:13px}
 #coachSkip{font-family:var(--label);font-size:14px}
 #netbarCode{font-family:var(--label);font-size:13px}
-.logo,.panel-title,.big,.code,#codeInput,#cheatIn,#brCodeInput,.corner,.card.rnd .q,#pause{font-size-adjust:none}
+.logo,.panel-title,.big,.code,#codeInput,#cheatIn,#brCodeInput,#frCodeInput,.corner,.card.rnd .q,#pause{font-size-adjust:none}
 /* teammate icons (team battles): tap one to switch it in; both share the switch cooldown */
 #bench{position:absolute;z-index:6;display:flex;flex-direction:column;align-items:flex-start;gap:10px}
 .bn{--cd:0;position:relative;width:62px;height:62px;padding:0;background:var(--cream);cursor:pointer;touch-action:none;
@@ -526,12 +539,34 @@ html.reduced .drag-ghost{rotate:none}
       <button class="btn alt" id="mpBtn">MULTIPLAYER</button>
       <button class="btn alt" id="colBtn" type="button">MY MONSTERS</button>
       <button class="btn alt" id="trBtn" type="button">MY TRAINER<span class="newb" id="trNew" hidden>NEW</span></button>
+      <button class="btn alt" id="frBtn" type="button">FRIENDS<span class="newb" id="frNew" hidden>0</span></button>
       <div class="row">
         <button class="btn alt small" id="howBtn" type="button">HOW TO PLAY</button>
         <button class="btn alt small" id="setBtn" type="button">SETTINGS</button>
         <button class="btn alt small" id="codesBtn" type="button">CODES</button>
       </div>
     </div>
+  </section>
+
+  <section id="friends" class="screen" hidden>
+    <h2 class="panel-title">FRIENDS</h2>
+    <div class="panelbox frcodebox">
+      <p class="label">YOUR FRIEND CODE</p>
+      <p class="code" id="frMyCode">------</p>
+      <button class="btn alt small" id="frCopyBtn" type="button">COPY CODE</button>
+      <p class="hint fine">Send this code to your friends so they can add you.</p>
+    </div>
+    <form class="panelbox" id="frAddForm" autocomplete="off">
+      <label class="label" for="frCodeInput">ADD A FRIEND</label>
+      <div class="joinrow">
+        <input id="frCodeInput" name="friend" maxlength="6" inputmode="text" autocapitalize="characters" spellcheck="false" placeholder="FRIEND CODE" aria-describedby="frMsg">
+        <button class="btn small" id="frAddBtn" type="submit">ADD</button>
+      </div>
+    </form>
+    <p class="hint" id="frMsg" aria-live="polite"></p>
+    <ol class="frlist" id="frReqs" aria-label="People who added you" hidden></ol>
+    <ol class="frlist" id="frList" aria-label="Your friends"></ol>
+    <button class="btn alt" id="frBackBtn" type="button">BACK</button>
   </section>
 
   <section id="codes" class="screen" hidden>
@@ -3244,7 +3279,7 @@ function musicJingle(win){ musicDuck(1); musicPlay(win ? 'win' : 'lose', 'menu')
 // which music goes with each screen (battles pick their arena's track when they start)
 function musicForScreen(name){
   if(name==='title') musicPlay('title');
-  else if(['select','selectFoe','selectMap','selectMode','online','collection','monster','evolve','trainer','trainerEdit','codes'].includes(name) || (name==='settings' && !['count','fight','paused','ko'].includes(state))) musicPlay('menu');
+  else if(['select','selectFoe','selectMap','selectMode','online','collection','monster','evolve','trainer','trainerEdit','codes','friends'].includes(name) || (name==='settings' && !['count','fight','paused','ko'].includes(state))) musicPlay('menu');
   if(name==='pause') musicDuck(.35); else if(name===null || name==='result') musicDuck(1);
 }
 document.addEventListener('visibilitychange', () => { if(!SND.ac) return; if(document.hidden) SND.ac.suspend(); else audioRevive(); });
@@ -5521,7 +5556,7 @@ function finaleZoom(){
    Everyone spawns spread around the ring; the last critter standing wins. Placement = the order critters faint in. */
 const BRW = {x:0, y:0, w:440, h:640};   // the coliseum's floor (world units); the art around it is in buildColosseum
 const BR_MAX = 6;
-const BR_ZOOM = 1.3;   // the fight camera is zoomed in, so each player only sees their own part of the colosseum
+const BR_ZOOM = 1.15;   // the fight camera is zoomed in, so each player only sees their own part of the colosseum
 const BRI = {wind:.8, throwAt:1.3, titleOut:1.6, zoomAt:3.2, zoomDur:.8, end:4.2};   // trainers throw, the critters land, everyone's held in a wide shot, then the camera zooms to you
 // in the wide shot critters and balls are drawn bigger so you can see them arrive (back to normal as the camera zooms in)
 const brBoost = () => br && state === 'intro' && br.cam ? clamp(.75*BR_ZOOM/br.cam.z, 1, 3) : 1;   // the intro: trainers on the walls throw their critters in
@@ -5838,7 +5873,7 @@ function drawBrTags(){
     if(f === P || f.ko || f.enterT > 0) continue;
     const top = f.y - 34*szOf(f) - 6, w = 22, x = Math.round(f.x - w/2), k = clamp(f.dispHp/f.maxHp, 0, 1);
     px(x - 1, top - 1, w + 2, 4, K); px(x, top, w, 2, '#3a3348'); px(x, top, Math.max(0, Math.round(w*k)), 2, k > .5 ? '#5fd35f' : k > .2 ? '#ffd23f' : '#ff5a4a');
-    text(f.trName || '', f.x, top - 3, 5, '#f8f3e3', 'center', K);
+    text(f.trName || '', f.x, top - 9, 5, '#f8f3e3', 'center', K);   // clear of the HP bar and its outline
   }
 }
 // world -> screen with the camera zoomed on the fainting critter (kept inside the arena)
@@ -5898,7 +5933,7 @@ function render0(){
   if(flashA>0){ ctx.globalAlpha = flashA; px(A.x,A.y,A.w,A.h,flashCol); ctx.globalAlpha = 1; }
   ctx.setTransform(S,0,0,S,OX,OY);
   if(state!=='title' && state!=='select' && state!=='online' && P && E){
-    if(state!=='intro'){ const hr = hudRects(), k = hudK(); if(E && !(br && E.ko && brAlive().length <= 1 && state==='fight')) infoBox(hr.foe[0], hr.foe[1], E, k, false); infoBox(hr.me[0], hr.me[1], P, k, true);
+    if(state!=='intro'){ const hr = hudRects(), k = hudK(); if(E && !br) infoBox(hr.foe[0], hr.foe[1], E, k, false);   /* coliseum: no foe card, every critter has its name and HP bar over it */ infoBox(hr.me[0], hr.me[1], P, k, true);
       if(br){ const n = brAlive().length; text(`${n} LEFT`, A.x + 6, A.y + A.h - 8, 7, '#ffd23f', 'left', K); if(P.ko && P.place) text(`YOU PLACED ${ordinal(P.place)}`, A.x + 6, A.y + A.h - 20, 5, '#f8f3e3', 'left', K); } }
     drawPops();
     if(msg.t>0 && msg.text){
@@ -5917,7 +5952,7 @@ function render0(){
 }
 
 /* ================= DOM / UI ================= */
-const screens = {settings:$('#settings'), title:$('#title'), online:$('#online'), royale:$('#royale'), selectFoe:$('#selectFoe'), selectMode:$('#selectMode'), select:$('#select'), selectMap:$('#selectMap'), result:$('#result'), pause:$('#pausemenu'), collection:$('#collection'), monster:$('#monster'), evolve:$('#evolve'), trainer:$('#trainer'), trainerEdit:$('#trainerEdit'), codes:$('#codes')};
+const screens = {settings:$('#settings'), title:$('#title'), online:$('#online'), royale:$('#royale'), selectFoe:$('#selectFoe'), selectMode:$('#selectMode'), select:$('#select'), selectMap:$('#selectMap'), result:$('#result'), pause:$('#pausemenu'), collection:$('#collection'), monster:$('#monster'), evolve:$('#evolve'), trainer:$('#trainer'), trainerEdit:$('#trainerEdit'), codes:$('#codes'), friends:$('#friends')};
 function show(name){
   for(const k in screens) screens[k].hidden = (k !== name);
   if(name) closeSwapTray();
@@ -6203,7 +6238,7 @@ const cleanName = v => String(v || '').toUpperCase().replace(/[^A-Z0-9 .\-]/g, '
 function cleanLook(o){ const L = {}; for(const k in TR_LIM){ const v = o && o[k]; L[k] = Number.isInteger(v) && v >= 0 && v < TR_LIM[k] ? v : TR_DEFAULT[k]; } L.n = cleanName(o && o.n) || 'TRAINER'; return L; }
 let trainer = null;   // null until the player makes one in MY TRAINER
 try{ const t = JSON.parse(STORE.getItem('critterclash.trainer') || 'null'); if(t && typeof t === 'object'){ trainer = cleanLook(t); trainer.title = typeof t.title === 'string' ? t.title : null; } }catch(e){}
-function saveTrainer(){ try{ STORE.setItem('critterclash.trainer', JSON.stringify(trainer)); }catch(e){} }
+function saveTrainer(){ try{ STORE.setItem('critterclash.trainer', JSON.stringify(trainer)); }catch(e){} if(trainer && typeof frStart === 'function') setTimeout(frStart, 0); }
 const myLook = () => trainer || TR_DEFAULT;
 // Titles: shown on the player card under the name. None exist yet; each will be {name, how}.
 const TITLES = {};
@@ -7404,9 +7439,9 @@ function brSetView(v){
   $('#brChoice').hidden = v !== 'choice'; $('#brJoinForm').hidden = v !== 'join'; $('#brLobby').hidden = v !== 'lobby';
 }
 function brMsg(t){ $('#brMsg').textContent = t || ''; }
-async function openRoyale(){
+async function openRoyale(noTut){
   ac(); state = 'online'; show('royale'); brSetView('choice'); brMsg('');
-  if(!tutSeen.br) tutStart('br');
+  if(!tutSeen.br && !noTut) tutStart('br');
   $('#brHostBtn').disabled = $('#brJoinPickBtn').disabled = true;
   if(!(window.claude && window.claude.use) && !window.Peer) brMsg('Loading online play...');
   const room = await getRoom();
@@ -7812,6 +7847,180 @@ async function getRoom(){
   try{ roomApi = inClaude ? await window.claude.use('room') : makePeerRoomApi(); }catch(e){ roomApi = null; }
   return roomApi;
 }
+/* ================= FRIENDS =================
+   Every player gets a 6-character friend code, kept on this device. Adding a friend saves their code here.
+   While the game is open each player shares a small status: their code, trainer name, what they're doing and,
+   while hosting, the match code. Inside Claude it rides in the page's shared lobby (everyone viewing this game);
+   on the standalone page each player opens a "beacon" under their own code, and friends connect to it.
+   JOIN simply types the friend's match code into the normal join flow. Statuses are untrusted display data. */
+const FR_MAX = 40, FR_LEN = 6, FR_PEER = 'critterclash-v1-f-';
+const FR = {loaded:false, code:'', list:[], seen:new Map(), wseen:new Map(), bseen:new Map(), adders:new Map(), badders:new Map(),
+            started:false, starting:false, lobby:null, beacon:null, wpeer:null, w:new Map(), last:'', tick:0, armed:null};
+const frValid = c => typeof c === 'string' && c.length === FR_LEN && [...c].every(ch => CODE_CHARS.includes(ch));
+const frValidMatch = c => typeof c === 'string' && c.length === 5 && [...c].every(ch => CODE_CHARS.includes(ch));
+function frLoad(){
+  if(FR.loaded) return; FR.loaded = true;
+  try{ FR.code = STORE.getItem('critterclash.fcode') || ''; }catch(e){}
+  if(!frValid(FR.code)){ FR.code = ''; for(let i=0;i<FR_LEN;i++) FR.code += CODE_CHARS[Math.random()*CODE_CHARS.length|0]; try{ STORE.setItem('critterclash.fcode', FR.code); }catch(e){} }
+  try{ const l = JSON.parse(STORE.getItem('critterclash.friends') || '[]');
+    if(Array.isArray(l)) FR.list = l.filter(f => f && frValid(f.c) && f.c !== FR.code).slice(0, FR_MAX).map(f => ({c:f.c, n: typeof f.n === 'string' ? f.n.slice(0, 16) : ''})); }catch(e){}
+}
+function frSave(){ try{ STORE.setItem('critterclash.friends', JSON.stringify(FR.list)); }catch(e){} }
+function frMsg(t){ $('#frMsg').textContent = t; }
+// what this player is doing right now, for their friends' lists
+function frStatus(){
+  if(net.br && net.room){
+    if(net.inMatch) return {st:'m'};
+    if(net.role === 'host' && frValidMatch(net.code)){ const k = brSlots().length; return k < BR_MAX ? {st:'hb', c:net.code, k} : {st:'lb'}; }
+    return {st:'lb'};
+  }
+  if(net.room){ if(net.on || net.peer) return {st:'m'}; if(net.role === 'host' && frValidMatch(net.code)) return {st:'h1', c:net.code}; return {st:'on'}; }
+  if(net.on) return {st:'m'};
+  if(['intro','count','fight','ko','swap','pause'].includes(state)) return {st:'sp'};
+  return {st:'on'};
+}
+function frPres(){ const s = frStatus(); return {fc:FR.code, n:String(trainer && trainer.n || '').slice(0, 16), st:s.st, c:s.c || null, k:s.k || null, fr:FR.list.map(f => f.c)}; }
+function frPush(force){
+  if(!FR.started) return;
+  const p = frPres(), j = JSON.stringify(p);
+  if(!force && j === FR.last) return; FR.last = j;
+  if(FR.lobby) FR.lobby.presence({cf:p}).catch(() => {});
+  if(FR.beacon) FR.beacon.presence(p).catch(() => {});
+  for(const w of FR.w.values()) if(w.open) try{ w.c.send({t:'p', id:FR.wpeer.id, p}); }catch(e){}
+}
+// read one shared status (untrusted): keep only well-formed fields
+function frTake(q, seen, adders){
+  if(!q || typeof q !== 'object' || !frValid(q.fc) || q.fc === FR.code) return;
+  const v = {n: typeof q.n === 'string' ? q.n.slice(0, 16) : '', st: ['on','sp','m','lb','h1','hb'].includes(q.st) ? q.st : 'on', c: frValidMatch(q.c) ? q.c : null, k: Number.isFinite(q.k) ? Math.max(0, Math.min(BR_MAX, q.k|0)) : 0};
+  const old = seen.get(q.fc); if(!old || (v.c && !old.c)) seen.set(q.fc, v);   // one player in two tabs: the hosting one wins
+  if(adders && Array.isArray(q.fr) && q.fr.includes(FR.code)) adders.set(q.fc, v);
+}
+const frSeen = c => FR.seen.get(c) || FR.wseen.get(c) || FR.bseen.get(c) || null;
+function frOnLobby(ch){
+  const seen = new Map(), adders = new Map();
+  for(const p of ch.peers) if(!p.isMe) frTake(p.presence && p.presence.cf, seen, adders);
+  FR.seen = seen; FR.adders = adders; frChanged();
+}
+function frOnBeacon(ch){   // standalone: everyone connected to my beacon added me
+  const seen = new Map(), adders = new Map();
+  for(const p of ch.peers) if(!p.isMe){ frTake(p.presence, seen, adders); }
+  FR.bseen = seen; FR.badders = adders; frChanged();
+}
+async function frStart(){
+  if(FR.started || FR.starting || !trainer) return;
+  FR.starting = true; frLoad();
+  let room = null; try{ room = await getRoom(); }catch(e){}
+  FR.starting = false;
+  if(!room || FR.started) return;
+  FR.started = true;
+  if(window.claude && window.claude.use && room.onPeers){ FR.lobby = room; try{ room.onPeers(frOnLobby, () => {}); }catch(e){} }
+  else frStartPeer(room);
+  frPush(true);
+  setInterval(frTick, 1000);
+}
+async function frStartPeer(room){
+  try{ FR.beacon = await room.join('f-' + FR.code.toLowerCase()); FR.beacon.onPeers(frOnBeacon); FR.beacon.presence(frPres()).catch(() => {}); }catch(e){ FR.beacon = null; }
+  try{ const P = new Peer(undefined, {debug:0}); P.on('error', () => {}); P.on('open', () => { FR.wpeer = P; frWatchAll(); }); }catch(e){}
+}
+function frWatchAll(){ if(!FR.wpeer) return; for(const f of FR.list) if(!FR.w.has(f.c)) frWatch(f.c); }
+function frWatch(code){   // standalone: connect to a friend's beacon; no answer means they're offline (tried again later)
+  const P = FR.wpeer; let c;
+  try{ c = P.connect(FR_PEER + code.toLowerCase(), {serialization:'json'}); }catch(e){ return; }
+  const w = {c, open:false}; FR.w.set(code, w);
+  const drop = () => { if(FR.w.get(code) !== w) return; clearTimeout(w.to); FR.w.delete(code); if(FR.wseen.delete(code)) frChanged(); try{ c.close(); }catch(e){} };
+  w.to = setTimeout(() => { if(!w.open) drop(); }, 8000);
+  c.on('open', () => { w.open = true; clearTimeout(w.to); try{ c.send({t:'p', id:P.id, p:frPres()}); }catch(e){} });
+  c.on('data', m => { if(!m || typeof m !== 'object' || m.t !== 'p' || !m.p || m.p.fc !== code) return; const t = new Map(); frTake(m.p, t); const v = t.get(code); if(v){ FR.wseen.set(code, v); frChanged(); } });
+  c.on('close', drop); c.on('error', drop);
+}
+function frUnwatch(code){ const w = FR.w.get(code); if(!w) return; FR.w.delete(code); clearTimeout(w.to); FR.wseen.delete(code); try{ w.c.close(); }catch(e){} }
+function frTick(){
+  frPush(); FR.tick++;
+  if(FR.wpeer && FR.tick % 20 === 0) frWatchAll();
+}
+function frChanged(){
+  let dirty = false;
+  for(const f of FR.list){ const v = frSeen(f.c); if(v && v.n && v.n !== f.n){ f.n = v.n; dirty = true; } }
+  if(dirty) frSave();
+  const on = FR.list.filter(f => frSeen(f.c)).length, b = $('#frNew');
+  b.textContent = on; b.hidden = !on; b.title = `${on} online`;
+  frRender();
+}
+const FR_ST = {on:'ONLINE', sp:'PLAYING SINGLE PLAYER', m:'IN A MATCH', lb:'IN A COLISEUM LOBBY', h1:'HOSTING A 1V1', hb:'HOSTING A COLISEUM'};
+function frRender(){
+  if(screens.friends.hidden) return;
+  $('#frMyCode').textContent = FR.code || '------';
+  const row = (cls, name, status) => { const li = document.createElement('li'); li.className = 'frr ' + cls; const d = document.createElement('div');
+    const n = document.createElement('span'); n.className = 'frn'; n.textContent = name; const s = document.createElement('span'); s.className = 'frs'; s.textContent = status;
+    d.append(n, s); li.append(d); return li; };
+  const btn = (txt, data, val, cls, label) => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = txt; b.dataset[data] = val; if(label) b.setAttribute('aria-label', label); return b; };
+  const adders = new Map([...FR.adders, ...FR.badders]);
+  const reqs = [...adders.entries()].filter(([c]) => !FR.list.some(f => f.c === c));
+  const rq = $('#frReqs'); rq.innerHTML = ''; rq.hidden = !reqs.length;
+  for(const [c, v] of reqs){ const li = row('req', v.n || c, 'ADDED YOU'); li.append(btn('ADD BACK', 'add', c, 'btn small')); rq.append(li); }
+  const list = $('#frList'); list.innerHTML = '';
+  const rank = f => { const v = frSeen(f.c); return !v ? 2 : v.c ? 0 : 1; };
+  const sorted = FR.list.slice().sort((a, b) => rank(a) - rank(b));
+  for(const f of sorted){
+    const v = frSeen(f.c), name = (v && v.n) || f.n || 'FRIEND';
+    let status = v ? FR_ST[v.st] || 'ONLINE' : 'OFFLINE';
+    if(v && v.st === 'hb' && v.k) status += ` (${v.k}/${BR_MAX})`;
+    const li = row(!v ? 'off' : v.c ? 'host' : 'on', name, `${f.c} · ${status}`);
+    li.append(v && v.c ? btn('JOIN', 'join', f.c, 'btn small', `Join ${name}`) : document.createElement('span'));
+    const armed = FR.armed === f.c;
+    li.append(btn(armed ? 'REMOVE?' : '✕', 'rm', f.c, 'frx' + (armed ? ' sure' : ''), armed ? `Tap again to remove ${name}` : `Remove ${name}`));
+    list.append(li);
+  }
+  if(!FR.list.length){ const li = row('off', 'No friends yet', 'Add a friend with their code above.'); li.append(document.createElement('span'), document.createElement('span')); list.append(li); }
+}
+function frAdd(raw){
+  frLoad();
+  const c = (raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if(!frValid(c)){ frMsg(`Friend codes are ${FR_LEN} letters and numbers, like K7Q4MZ.`); return; }
+  if(c === FR.code){ frMsg("That's your own code. Send it to a friend instead!"); return; }
+  if(FR.list.some(f => f.c === c)){ frMsg('That friend is already on your list.'); return; }
+  if(FR.list.length >= FR_MAX){ frMsg(`You can have up to ${FR_MAX} friends. Remove one first.`); return; }
+  const v = frSeen(c); FR.list.push({c, n: v ? v.n : ''}); frSave(); $('#frCodeInput').value = '';
+  frMsg(v ? `Added ${v.n || c}!` : `Added ${c}. They'll show as online when they have the game open.`);
+  sfx.blip(); frWatchAll(); frPush(true); frChanged();
+}
+function frRemove(c){
+  if(FR.armed !== c){ FR.armed = c; frRender(); clearTimeout(FR.armT); FR.armT = setTimeout(() => { FR.armed = null; frRender(); }, 3000); return; }
+  FR.armed = null; const f = FR.list.find(q => q.c === c); FR.list = FR.list.filter(q => q.c !== c); frSave(); frUnwatch(c);
+  frMsg(`Removed ${(f && f.n) || c}.`); frPush(true); frChanged();
+}
+async function frJoin(fc){
+  const v = frSeen(fc); if(!v || !v.c) return;
+  ac(); sfx.blip();
+  const code = v.c;
+  if(tut.on) tutEnd();
+  await leaveRoomOnly(); net.br = false;
+  if(v.st === 'hb'){
+    await openRoyale(true); if(screens.royale.hidden) return;
+    brSetView('join'); $('#brJoinBtn').disabled = false; $('#brCodeInput').value = code; brJoin(code);
+  } else {
+    buildCards(); await openOnline(); if(screens.online.hidden) return;
+    setOnView('join'); $('#joinBtn').disabled = false; $('#codeInput').value = code; joinCode(code);
+  }
+}
+function openFriends(){ frLoad(); state = 'title'; show('friends'); frMsg(''); frStart(); frRender(); if(!tutSeen.fr) tutStart('fr'); }
+$('#frBtn').addEventListener('click', () => { ac(); sfx.blip(); if(needTrainer(() => $('#frBtn').click())) return; openFriends(); });
+$('#frBackBtn').addEventListener('click', () => { sfx.blip(); if(tut.on) tutEnd(); $('#frCodeInput').blur(); demoScene(); state = 'title'; show('title'); });
+$('#frAddForm').addEventListener('submit', e => { e.preventDefault(); ac(); frAdd($('#frCodeInput').value); });
+$('#frCodeInput').addEventListener('input', e => { const v = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0, FR_LEN); if(v !== e.target.value) e.target.value = v; });
+$('#friends').addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b) return;
+  if(b.dataset.join) frJoin(b.dataset.join);
+  else if(b.dataset.add) frAdd(b.dataset.add);
+  else if(b.dataset.rm){ sfx.blip(); frRemove(b.dataset.rm); }
+});
+$('#frCopyBtn').addEventListener('click', e => {
+  const b = e.currentTarget, code = FR.code;
+  const done = () => { b.textContent = 'COPIED'; setTimeout(() => { b.textContent = 'COPY CODE'; }, 1500); };
+  const fallback = () => { const r = document.createRange(); r.selectNodeContents($('#frMyCode')); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); b.textContent = 'SELECTED'; };
+  try{ navigator.clipboard.writeText(code).then(done, fallback); }catch(_){ fallback(); }
+});
+setTimeout(frStart, 1200);   // be "online" for friends as soon as the game is open (once a trainer exists)
 const r1 = v => Math.round(v*10)/10;
 const mirX = x => br ? x : 2*A.x + A.w - x;   // a battle royale guest sees the colosseum the same way up as the host
 const mirPY = y => br ? y : 2*A.y + A.h - y;          // points (body centres, effects, projectiles)
@@ -8384,6 +8593,13 @@ function spSteps(){
     {battle:true, enter:()=>{ tut.data.foeActive = true; tut.data.allowKO = true; E.ai.atk = 1.2; }, nextLabel:'DONE', place:'top', text:`Now it <b>fights back!</b> Keep moving and step sideways to dodge shots. <b>Win this fight</b>, or ${tapW()} <b>DONE</b> to play for real. Replay anytime from <b>HOW TO PLAY</b>.`},
   ];
 }
+function frSteps(){
+  return [
+    {screen:'friends', target:()=>$('.frcodebox'), place:'bottom', text:'This is <b>your friend code</b>. Send it to your friends so they can add you.'},
+    {screen:'friends', target:()=>$('#frAddForm'), place:'bottom', text:'Type a friend\'s code here and ' + tapW() + ' <b>ADD</b>. People who added you show up with <b>ADD BACK</b>.'},
+    {screen:'friends', target:()=>$('#frList'), place:'top', nextLabel:'GOT IT', text:'Your friends show here while they have the game open. When one is <b>hosting</b> a match, ' + tapW() + ' <b>JOIN</b> to jump in.'},
+  ];
+}
 function brSteps(){
   return [
     {screen:'royale', place:'bottom', text:'<b>Coliseum:</b> 2 to 6 players, <b>one critter each</b>, in an arena bigger than the screen. The last critter standing wins.'},
@@ -8416,7 +8632,7 @@ function teamSteps(){
   ];
 }
 function tutStart(kind){
-  Object.assign(tut, {on:true, kind, i:0, steps: kind==='sp' ? spSteps() : kind==='team' ? teamSteps() : kind==='br' ? brSteps() : mpSteps(), practice:false, data:{moved:0}});
+  Object.assign(tut, {on:true, kind, i:0, steps: kind==='sp' ? spSteps() : kind==='team' ? teamSteps() : kind==='br' ? brSteps() : kind==='fr' ? frSteps() : mpSteps(), practice:false, data:{moved:0}});
   $('#coachSkip').hidden = false;   // every tutorial can be skipped
   tutEl.root.hidden = false; tutShow();
 }
