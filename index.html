@@ -7521,7 +7521,7 @@ function brLobbyRender(){
   slots.forEach((s, i) => {
     const p = s.pres, li = document.createElement('li'), mine = s.id === 'H' ? net.role==='host' : s.id === net.myPeer, sp = SPECIES[p.team];
     li.className = 'brl' + (mine ? ' me' : '') + (p.ready ? ' rd' : '');
-    li.innerHTML = `<span class="brs">${i + 1}</span><span class="brn">${esc((p.tr && p.tr.n) || 'TRAINER')}${s.id === 'H' ? ' <i>HOST</i>' : ''}</span><span class="brc">${sp ? esc(sp.name) : '...'}</span><span class="brok">${p.ready ? 'READY' : 'PICKING'}</span>`;
+    li.innerHTML = `<span class="brs">${i + 1}</span><span class="brn">${esc((p.tr && p.tr.n) || 'TRAINER')}${s.id === 'H' ? ' <i>HOST</i>' : ''}</span><span class="brc">${!mine ? '???' : sp ? esc(sp.name) : '...'}</span><span class="brok">${p.ready ? 'READY' : 'PICKING'}</span>`;
     list.appendChild(li);
   });
   for(let i = slots.length; i < BR_MAX; i++){ const li = document.createElement('li'); li.className = 'brl empty'; li.innerHTML = `<span class="brs">${i + 1}</span><span class="brn">Waiting for a player...</span>`; list.appendChild(li); }
@@ -8423,7 +8423,7 @@ function brSteps(){
   return [
     {screen:'royale', place:'bottom', text:'<b>Coliseum:</b> 2 to 6 players, <b>one critter each</b>, in an arena bigger than the screen. The last critter standing wins.'},
     {screen:'royale', target:()=>$('#brChoice'), place:'bottom', text:'One player <b>hosts</b> and shares the code with everyone. The others <b>join</b> with it.'},
-    {screen:'royale', place:'bottom', text:`In the lobby, pick your critter and ${tapW()} <b>READY</b>. When everyone is ready, the trainers throw their critters into the ring.`},
+    {screen:'royale', place:'bottom', text:`In the lobby, pick your critter and ${tapW()} <b>READY</b>. Everyone's pick stays <b>secret</b> until the match starts. When everyone is ready, the trainers throw their critters into the ring.`},
     {screen:'royale', place:'bottom', text:'The camera follows your critter. Names and HP bars show over the others, arrows at the edge point to foes off screen, and your moves aim at the <b>nearest foe</b>. Attacks that hit an area hit every foe in it.'},
     {screen:'royale', place:'bottom', nextLabel:'GOT IT', text:'<b>Ranking:</b> critters place in the order they faint, and the last one standing is 1st. <b>The higher you place, the more trainer XP you get.</b>'},
   ];
