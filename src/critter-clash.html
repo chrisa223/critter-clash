@@ -207,9 +207,12 @@ button{border:0;border-radius:0}
   box-shadow:var(--pb2),0 -5px 0 0 var(--volt),0 5px 0 0 var(--volt),-5px 0 0 0 var(--volt),5px 0 0 0 var(--volt),0 10px 0 0 rgba(8,4,16,.55)}
 .mtile:focus-visible{outline:3px solid #8fb4f0;outline-offset:6px}
 .menu.wide{min-width:250px;align-items:stretch}
-#onChoice .hint,#onVs .hint{align-self:center}
-.mgroup{display:flex;flex-direction:column;align-items:stretch;gap:8px}   /* a button and the line describing it, kept together */
-#onChoice{gap:22px}
+#onChoice,#onVs,#brChoice{gap:16px}
+.screen:not(#result) > *{animation:scrin .35s ease-out both}
+.screen > :nth-child(2){animation-delay:.04s}.screen > :nth-child(3){animation-delay:.08s}.screen > :nth-child(4){animation-delay:.12s}
+.screen > :nth-child(5){animation-delay:.16s}.screen > :nth-child(n+6){animation-delay:.2s}
+@keyframes scrin{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.screen > *{animation:none}}   /* each button carries its own one-line description (like the single-player mode buttons) */
 #coach{position:absolute;inset:0;z-index:20;pointer-events:none}
 #coach .blk{position:absolute;background:rgba(10,6,20,.6);pointer-events:auto}
 #coach.nodim .blk{background:transparent}
@@ -290,7 +293,9 @@ button{border:0;border-radius:0}
 #app.large #coachCard,#app.large #netbar{zoom:1.12}
 .setrow{display:flex;flex-direction:column;gap:14px;width:100%;max-width:340px}
 .setbtn{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left}
-.setbtn span{font-family:var(--body);font-weight:700;font-size:14px;padding:3px 8px;background:var(--ink);color:var(--cream)}
+.setbtn span{flex:none;font-family:var(--body);font-weight:700;font-size:14px;padding:3px 8px;background:var(--ink);color:var(--cream)}
+.setbtn .sl{display:flex;flex-direction:column;gap:3px;font-weight:inherit;min-width:0}
+.setbtn .sl small{font-family:var(--body);font-weight:700;font-size:13px;letter-spacing:.01em;line-height:1.2;color:#6a5f82;text-transform:none}
 .setbtn[aria-pressed="true"] span{background:#1f6b2c}
 .rec{font-family:var(--display);font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
 .big{font-family:var(--display);font-size:clamp(26px,8vw,40px);margin:0;color:var(--volt);text-shadow:3px 3px 0 var(--ember),6px 6px 0 var(--ink)}
@@ -364,7 +369,9 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 .mon-side .stat b{font-weight:400;text-align:right;color:var(--cream)}
 .mon-side .bar{height:8px;background:#3a3150;box-shadow:0 0 0 2px var(--ink)}
 .mon-side .bar i{display:block;height:100%}
-.mon-h{margin:4px 0 -6px;color:var(--muted)}
+.mon-h{display:flex;align-items:center;gap:10px;width:100%;max-width:420px;margin:6px 0 -4px;color:var(--muted)}
+.mon-h::before,.mon-h::after{content:"";flex:1;height:2px;background:#4a4066;box-shadow:0 2px 0 var(--ink)}
+.mon-h[hidden]{display:none}
 .mon-list{display:flex;flex-direction:column;gap:8px;width:100%;max-width:420px}
 .mrow{--tc:#888;position:relative;display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;background:var(--cream);color:var(--ink);text-align:left;cursor:pointer;
   font-family:var(--label);font-size:18px;letter-spacing:.04em;box-shadow:inset 6px 0 0 var(--tc),var(--pb),var(--lip);touch-action:manipulation;
@@ -433,18 +440,60 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 .winscene.foe canvas{background:repeating-conic-gradient(#21514a 0 25%,#1c4540 0 50%) 0 0/16px 16px}
 .wincap{margin:0;font-family:var(--label);font-size:18px;letter-spacing:.06em;color:var(--volt)}
 .winscene.foe .wincap{color:#7fd6c4}
-/* level-up results and level badges */
-.xpbox{display:flex;flex-direction:column;gap:8px;width:100%;max-width:360px}
-.xprow{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;padding:8px 10px;background:var(--panel);box-shadow:0 0 0 3px var(--ink),0 0 0 5px #4a4066}
-.xprow .xpn{font-family:var(--label);font-size:17px;letter-spacing:.05em;color:var(--cream)}
-.xprow .xplv{font-family:var(--label);font-size:17px;color:var(--volt);text-align:right}
-.xprow .xpbar{grid-column:1/-1;height:8px;background:#3a3150;box-shadow:0 0 0 2px var(--ink)}
-.xprow .xpbar i{display:block;height:100%;width:0;background:#7fd6ff;transition:width .9s steps(12)}
-.xprow .xpg{grid-column:1/-1;font-family:var(--label);font-size:14px;color:var(--muted)}
-.xprow .xpnote{grid-column:1/-1;font-size:12px;color:var(--muted)}
-.xprow .xpup{grid-column:1/-1;font-family:var(--label);font-size:16px;color:#1a1020;background:var(--volt);padding:2px 6px;justify-self:start;animation:lvpop .5s steps(3) 1}
+/* RESULTS: one REWARDS panel instead of loose boxes. A header strip (REWARDS + the record), one row per critter and the
+   trainer (icon, name, level, XP bar, the gain counting up, badges that pop in once the bar fills), and a footer strip of
+   XP modifier chips (win streak, same foe). The panel slides up after the title and each row follows in turn. */
+.xpbox{display:flex;flex-direction:column;width:100%;max-width:360px;background:var(--panel);box-shadow:0 0 0 3px var(--ink),0 0 0 5px #4a4066,0 10px 0 3px rgba(8,4,16,.45)}
+.xphead{margin:0;display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:6px 12px 4px;background:#1f1833;border-bottom:3px solid var(--ink);
+  font-family:var(--label);font-size:15px;letter-spacing:.14em;color:var(--volt)}
+.xphead .xprec{color:var(--muted);letter-spacing:.06em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.xplist{display:flex;flex-direction:column}
+.xprow{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:center;padding:10px 12px;text-align:left;animation:xpin .5s cubic-bezier(.2,.8,.2,1) var(--d,0ms) both}
+.xprow + .xprow{border-top:2px solid #3a3150}
+.xpic{width:40px;height:40px;display:grid;place-items:center;background:repeating-conic-gradient(#3a3060 0 25%,#332a55 0 50%) 0 0/8px 8px;box-shadow:var(--pb2)}
+.xpic canvas{display:block;image-rendering:pixelated}
+.xpmain{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:4px 8px}
+.xpn{font-family:var(--label);font-size:19px;letter-spacing:.05em;line-height:1;color:var(--cream);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xplv{font-family:var(--label);font-size:14px;letter-spacing:.08em;line-height:1;color:var(--muted);white-space:nowrap}
+.xplv b{display:inline-block;font-weight:inherit;font-size:19px;color:var(--volt)}
+.xplv b.bump{animation:lvbump .5s cubic-bezier(.2,.8,.3,1.6)}
+.xpbar{grid-column:1/-1;position:relative;height:8px;margin:2px 0 1px;background:#171126;box-shadow:0 0 0 2px var(--ink);overflow:hidden}
+.xpbar i{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(#bdeeff 0 2px,#7fd6ff 2px 6px,#4b9fd0 6px);transition:width .7s cubic-bezier(.3,.7,.2,1)}
+.xprow.tr .xpbar i{background:linear-gradient(#ffe99a 0 2px,var(--volt) 2px 6px,#d49a1c 6px)}
+.xpfoot{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:5px 6px;min-height:18px}
+.xpg{margin-left:auto;font-family:var(--label);font-size:15px;letter-spacing:.05em;line-height:1;color:#7fd6ff;white-space:nowrap;font-variant-numeric:tabular-nums}
+.xprow.tr .xpg{color:var(--volt)}
+.xptag{font-family:var(--label);font-size:14px;letter-spacing:.04em;line-height:1;padding:3px 6px 2px;color:var(--ink);background:var(--volt);box-shadow:var(--pb2);opacity:0;scale:.5}
+.xptag.mv{background:#7fd6c4}
+.xptag.on{animation:tagpop .45s cubic-bezier(.2,.8,.3,1.5) forwards}
+.xpmods{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 8px;padding:8px 12px 9px;background:#1f1833;border-top:3px solid var(--ink);animation:xpin .5s cubic-bezier(.2,.8,.2,1) var(--d,0ms) both}
+.xpmod{display:inline-flex;align-items:baseline;gap:7px;padding:4px 8px 3px;background:var(--ink);font-family:var(--label);font-size:15px;letter-spacing:.05em;line-height:1;color:var(--cream)}
+.xpmod b{font-weight:inherit}
+.xpmod.good b{color:#8ee07a}
+.xpmod.bad b{color:#ff8f6b}
+.xpmod.flat b{color:var(--muted)}
+.xpmods .xpnote{flex-basis:100%;margin:0;font-size:13px;line-height:1.2;color:var(--muted);text-align:center}
+#resXp:not([hidden]) ~ .rec{display:none}   /* the record sits in the panel's header instead */
+/* the result screen comes in in order: winner, title, summary, panel, buttons */
+#result > *{animation:resin .45s cubic-bezier(.2,.8,.2,1) both}
+#result > .winscene{animation-name:respop}
+#result > .big{animation:titledrop .55s cubic-bezier(.2,.8,.3,1.3) .08s both}
+#result > .tag{animation-delay:.18s}
+#result > .brrank,#result > .xpbox{animation-delay:.26s}
+#result > #resEvoBtn{animation-delay:.5s}
+#result > .rec{animation-delay:.32s}
+#result > .row{animation-delay:.4s}
+@keyframes resin{from{opacity:0;translate:0 14px}}
+@keyframes respop{from{opacity:0;scale:.85}}
+@keyframes titledrop{from{opacity:0;translate:0 -18px;scale:1.25}}
+@keyframes xpin{from{opacity:0;translate:0 10px}}
+@keyframes tagpop{0%{opacity:0;scale:.5}60%{opacity:1;scale:1.12}100%{opacity:1;scale:1}}
+@keyframes lvbump{0%{scale:1}40%{scale:1.5;color:#fff}100%{scale:1}}
 @keyframes lvpop{0%{scale:.6}60%{scale:1.15}100%{scale:1}}
-@media (prefers-reduced-motion:reduce){.xprow .xpup{animation:none}.xprow .xpbar i{transition:none}}
+@media (prefers-reduced-motion:reduce){
+  #result > *,.xprow,.xpmods,.xplv b.bump{animation:none}
+  .xptag{opacity:1;scale:1}.xptag.on{animation:none}.xpbar i{transition:none}
+}
 .card .lvb{position:absolute;right:6px;top:6px;z-index:2;font-family:var(--label);font-size:14px;line-height:1;background:var(--ink);color:var(--volt);padding:3px 5px 2px}
 .dbtn .dlv{display:block;font-style:normal;font-family:var(--label);font-size:13px;opacity:.8;margin-top:2px}
 .mon-lv{font-family:var(--label);font-size:16px;color:var(--volt);letter-spacing:.06em}
@@ -461,7 +510,14 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 @keyframes pickPulse{50%{translate:0 -2px}}
 @media (prefers-reduced-motion:reduce){.mrow.pick{animation:none}}
 .mon-info .mi-btn{margin-top:10px}
-.mon-tip{margin:-6px 0 -4px;font-size:14px}
+.mon-tip{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;width:100%;max-width:420px;margin:-4px 0 -2px}
+.kh{display:inline-flex;align-items:center;gap:6px;padding:3px 7px 3px 3px;background:#221a36;box-shadow:0 0 0 2px var(--ink);font-family:var(--label);font-size:14px;letter-spacing:.03em;line-height:1;color:var(--muted)}
+.kh b{font-weight:inherit;padding:3px 5px 2px;background:var(--cream);color:var(--ink);letter-spacing:.06em}
+.kh b.kn{background:var(--ink);color:var(--cream);box-shadow:inset 0 0 0 1px #6a5f82}
+.mon-card{display:flex;flex-direction:column;align-items:stretch;gap:12px;width:100%;max-width:420px;padding:12px;background:var(--panel);box-shadow:0 0 0 3px var(--ink),0 0 0 5px #4a4066}
+.mon-card .mon-hero{max-width:none}
+.mon-blurb{margin:0;padding-top:10px;border-top:2px solid #3a3150;font-size:15px;line-height:1.35;color:var(--cream);opacity:.85;text-align:center}
+.mon-lv small{display:block;margin-top:2px;font-size:14px;letter-spacing:.04em;color:var(--muted)}
 /* the move pool: moves already equipped are greyed out; hold one to pick it up (the border fills), then drag it onto a slot */
 .mrow.used{background:#7d7690;color:#3a3348;box-shadow:inset 6px 0 0 #5b5466,var(--pb),var(--lip)}
 .mrow.used .chip{filter:grayscale(1);opacity:.55}
@@ -601,6 +657,7 @@ html.reduced .drag-ghost{rotate:none}
 
   <section id="monster" class="screen" hidden>
     <h2 class="panel-title" id="monName"></h2>
+    <div class="mon-card">
     <div class="mon-hero">
       <button class="mon-art" id="monArt" type="button" aria-label="Say hi"><canvas id="monCv" width="32" height="32"></canvas><span class="mon-lock" id="monLock" hidden>LOCKED</span></button>
       <div class="mon-side">
@@ -613,11 +670,12 @@ html.reduced .drag-ghost{rotate:none}
         <span class="stat">SPD <b id="monSpd"></b><span class="bar"><i id="monSpdBar"></i></span></span>
       </div>
     </div>
-    <p class="hint" id="monBlurb"></p>
+    <p class="mon-blurb" id="monBlurb"></p>
+    </div>
     <p class="label mon-h">EQUIPPED MOVES</p>
     <div class="mon-list" id="monMoves" role="group" aria-label="Equipped moves"></div>
     <p class="label mon-h">MOVE POOL</p>
-    <p class="hint mon-tip" id="monTip"></p>
+    <p class="mon-tip" id="monTip"></p>
     <div class="mon-list" id="monLearn" role="group" aria-label="Move pool"></div>
     <p class="label mon-h">PASSIVE</p>
     <div class="mon-list" id="monPassive" role="group" aria-label="Passive"></div>
@@ -672,22 +730,13 @@ html.reduced .drag-ghost{rotate:none}
   <section id="online" class="screen" hidden>
     <h2 class="panel-title" id="onTitle">PLAY ONLINE</h2>
     <div class="menu wide" id="onChoice">
-      <div class="mgroup">
-        <button class="btn" id="vsBtn" type="button">VS</button>
-        <p class="hint fine">1V1 or 3V3 against a friend.</p>
-      </div>
-      <div class="mgroup">
-        <button class="btn royal" id="brBtn" type="button">COLISEUM</button>
-        <p class="hint fine">2 to 6 players, one critter each, last one standing wins.</p>
-      </div>
+      <button class="btn modebig" id="vsBtn" type="button"><span class="mt">VS</span><small>1V1 or 3V3 against a friend.</small></button>
+      <button class="btn royal modebig" id="brBtn" type="button"><span class="mt">COLISEUM</span><small>2 to 6 players, one critter each. Last one standing wins.</small></button>
       <button class="btn alt small" id="mpHelpBtn" type="button">HOW IT WORKS</button>
     </div>
     <div class="menu wide" id="onVs" hidden>
-      <div class="mgroup">
-        <button class="btn" id="hostBtn" type="button">HOST</button>
-        <button class="btn" id="joinPickBtn" type="button">JOIN</button>
-        <p class="hint fine">Host to get a code for your friend. Join to type in your friend's code.</p>
-      </div>
+      <button class="btn modebig" id="hostBtn" type="button"><span class="mt">HOST</span><small>Get a code to send your friend.</small></button>
+      <button class="btn alt modebig" id="joinPickBtn" type="button"><span class="mt">JOIN</span><small>Type in your friend's code.</small></button>
     </div>
     <div class="brlobby" id="onLobby" hidden>
       <div class="panelbox brcodebox" id="onHost">
@@ -724,9 +773,8 @@ html.reduced .drag-ghost{rotate:none}
   <section id="royale" class="screen" hidden>
     <h2 class="panel-title">COLISEUM</h2>
     <div class="menu wide" id="brChoice">
-      <button class="btn" id="brHostBtn" type="button">HOST</button>
-      <button class="btn" id="brJoinPickBtn" type="button">JOIN</button>
-      <p class="hint fine">2 to 6 players. Host to get a code for everyone, or join with a code.</p>
+      <button class="btn modebig" id="brHostBtn" type="button"><span class="mt">HOST</span><small>Get a code for 2 to 6 players.</small></button>
+      <button class="btn alt modebig" id="brJoinPickBtn" type="button"><span class="mt">JOIN</span><small>Type in a coliseum code.</small></button>
       <button class="btn alt small" id="brHelpBtn" type="button">HOW IT WORKS</button>
     </div>
     <form class="panelbox" id="brJoinForm" autocomplete="off" hidden>
@@ -750,12 +798,11 @@ html.reduced .drag-ghost{rotate:none}
   <section id="settings" class="screen" hidden>
     <h2 class="panel-title">SETTINGS</h2>
     <div class="setrow" role="group" aria-label="Settings">
-      <button class="btn alt setbtn" id="setText" type="button">TEXT SIZE <span></span></button>
-      <button class="btn alt setbtn" id="setMotion" type="button">SHAKE &amp; FLASHES <span></span></button>
-      <button class="btn alt setbtn" id="setSound" type="button">SOUND <span></span></button>
-      <button class="btn alt setbtn" id="setMusic" type="button">MUSIC <span></span></button>
+      <button class="btn alt setbtn" id="setText" type="button"><b class="sl">TEXT SIZE<small>Bigger menus, buttons and battle info.</small></b><span></span></button>
+      <button class="btn alt setbtn" id="setMotion" type="button"><b class="sl">SHAKE &amp; FLASHES<small>Screen shake and bright flashes in battle.</small></b><span></span></button>
+      <button class="btn alt setbtn" id="setSound" type="button"><b class="sl">SOUND<small>Hits, moves and menu sounds.</small></b><span></span></button>
+      <button class="btn alt setbtn" id="setMusic" type="button"><b class="sl">MUSIC<small>Menu and battle songs.</small></b><span></span></button>
     </div>
-    <p class="hint fine">Large text makes menus, buttons and battle info bigger. Turning off shake &amp; flashes stops screen shaking and bright flashes. Sound is for effects; Music is for the songs.</p>
     <button class="btn" id="setDone" type="button">DONE</button>
   </section>
 
@@ -6318,9 +6365,61 @@ function awardTrainerXp(base, win, mult, lossBase){
   return {gain, up: trLevel(trainerXp).lv > before};
 }
 function showTrainerXp(r){
-  const box = $('#resXp'), row = document.createElement('div'); row.className = 'xprow';
-  row.innerHTML = `<span class="xpn">TRAINER ${esc(myLook().n)}</span><span class="xpg">+${r.gain} TRAINER XP</span>${r.up ? '<span class="xpup">TRAINER LEVEL UP!</span>' : ''}`;
-  box.appendChild(row); box.hidden = false;
+  const a = trLevel(trainerXp), b = trLevel(trainerXp - r.gain), up = a.lv > b.lv, maxed = !a.need;
+  const tc = trainerCanvas(myLook(), 'stand');
+  xpEntry({icon: xpIcon(tc, 0, 3, 32, 32), name: myLook().n, cls: 'tr', lvp: 'TRAINER', noLv: true,   // the trainer level itself only shows on MY TRAINER
+    lv0: up ? b.lv : a.lv, lv1: a.lv, maxed, up,
+    from: up ? (b.need ? b.into / b.need * 100 : 100) : (b.need ? b.into / b.need * 100 : 100), to: maxed ? 100 : a.into / a.need * 100,
+    gain: r.gain, tags: up ? [{t: 'TRAINER LEVEL UP!'}] : []});
+}
+/* REWARDS PANEL on the result screen (see the CSS): xpPanel() builds it on first use, xpEntry() adds a critter or trainer
+   row and plays its bar, count-up and badges in turn, xpMod() adds a chip to the footer. */
+const motionOK = () => !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+const XP_ROW_AT = 420, XP_ROW_GAP = 140, XP_FILL = 700;   // ms: first row's entrance, gap between rows, bar fill time
+function xpPanel(){
+  const box = $('#resXp');
+  if(!box.querySelector('.xplist')) box.innerHTML = '<p class="xphead"><span>REWARDS</span><span class="xprec"></span></p><div class="xplist"></div><div class="xpmods" hidden></div>';
+  box.querySelector('.xprec').textContent = $('#recRes').textContent.replace(/\s+/g, ' ').replace(/^RECORD /, '').trim();
+  box.hidden = false; return box;
+}
+function xpIcon(src, sx, sy, sw, sh){
+  const c = document.createElement('canvas'); c.width = sw; c.height = sh; c.style.width = sw + 'px'; c.style.height = sh + 'px';
+  const x = c.getContext('2d'); x.imageSmoothingEnabled = false; if(src) x.drawImage(src, sx, sy, sw, sh, 0, 0, sw, sh); return c;
+}
+function critterIcon(k){
+  const sp = SPR[skinKey(k, armorDef(k) ? armorStage(k) : 0)] || SPR[k], im = sp && sp.front && sp.front.img;
+  return xpIcon(im || null, 0, 0, 32, 32);
+}
+function countUp(el, to, ms){
+  const t0 = performance.now(), f = now => { const p = Math.min(1, (now - t0) / ms); el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3))); if(p < 1) requestAnimationFrame(f); };
+  requestAnimationFrame(f);
+}
+function xpEntry(o){
+  const box = xpPanel(), list = box.querySelector('.xplist'), d = XP_ROW_AT + list.children.length * XP_ROW_GAP;
+  const row = document.createElement('div'); row.className = 'xprow' + (o.cls ? ' ' + o.cls : ''); row.style.setProperty('--d', d + 'ms');
+  const lvTxt = (lv, max) => lv + (max ? ' MAX' : '');
+  row.innerHTML = `<span class="xpic"></span><div class="xpmain"><span class="xpn">${esc(o.name)}</span><span class="xplv">${o.noLv ? o.lvp : `${o.lvp || 'LV'} <b>${lvTxt(o.lv0, o.maxed && !o.up)}</b>`}</span>`
+    + `<span class="xpbar"><i style="width:${o.from}%"></i></span><span class="xpfoot">${o.tags.map(t => `<span class="xptag${t.c ? ' ' + t.c : ''}">${t.t}</span>`).join('')}`
+    + `<span class="xpg">+<b>0</b> XP</span></span></div>`;
+  row.querySelector('.xpic').append(o.icon); list.append(row);
+  const bar = row.querySelector('.xpbar i'), num = row.querySelector('.xpg b'), lv = row.querySelector('.xplv b') || document.createElement('b'), tags = row.querySelectorAll('.xptag');
+  const badges = () => tags.forEach((t, j) => { t.style.animationDelay = j * 130 + 'ms'; t.classList.add('on'); });
+  if(!motionOK()){ bar.style.width = o.to + '%'; num.textContent = o.gain; lv.textContent = lvTxt(o.lv1, o.maxed); badges(); return row; }
+  const go = d + 300;
+  setTimeout(() => countUp(num, o.gain, o.up ? XP_FILL * 2 : XP_FILL), go);
+  if(o.up){   // fill to the top, roll the level over, then fill into the new level
+    setTimeout(() => { bar.style.width = '100%'; }, go);
+    setTimeout(() => { bar.style.transition = 'none'; bar.style.width = '0%'; void bar.offsetWidth; bar.style.transition = '';
+      lv.textContent = lvTxt(o.lv1, o.maxed); lv.classList.add('bump'); bar.style.width = o.to + '%'; badges(); }, go + XP_FILL);
+  } else { setTimeout(() => { bar.style.width = o.to + '%'; }, go); setTimeout(badges, go + XP_FILL); }
+  return row;
+}
+function xpMod(label, val, cls, note){
+  const box = xpPanel(), m = box.querySelector('.xpmods'); m.hidden = false;
+  m.style.setProperty('--d', XP_ROW_AT + box.querySelector('.xplist').children.length * XP_ROW_GAP + 'ms');
+  const c = document.createElement('span'); c.className = 'xpmod ' + cls; c.innerHTML = label + (val ? ` <b>${val}</b>` : '');
+  const n = m.querySelector('.xpnote'); m.insertBefore(c, n);
+  if(note && !n){ const p = document.createElement('p'); p.className = 'xpnote'; p.textContent = note; m.append(p); }
 }
 const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 // Foe trainers in single player: the same look for the same opponent and difficulty
@@ -6914,7 +7013,7 @@ function openMonster(key){
   $('#monTypes').innerHTML = sp.types.map(chipHtml).join('');
   $('#monRole').textContent = `${ro.label} CLASS`;
   const li = levelInfo(xpData[key] || 0), hpNow = Math.round(sp.hp * lvMult(li.lv));
-  $('#monLv').textContent = `LEVEL ${li.lv}${li.lv >= LEVEL.max ? ' (MAX)' : ''} \u00b7 +${Math.round(li.lv*LEVEL.per*100)}% HP & DAMAGE`;
+  $('#monLv').innerHTML = `LEVEL ${li.lv}${li.lv >= LEVEL.max ? ' MAX' : ''}<small>+${Math.round(li.lv*LEVEL.per*100)}% HP &amp; DMG</small>`;
   $('#monXpBar').style.width = (li.lv >= LEVEL.max ? 100 : Math.round(li.into/li.need*100)) + '%';
   $('#monXpTxt').textContent = li.lv >= LEVEL.max ? 'MAX LEVEL' : `XP ${li.into} / ${li.need} TO LEVEL ${li.lv+1}`;
   $('#monHp').textContent = hpNow; $('#monSpd').textContent = sp.speed;
@@ -6928,7 +7027,7 @@ function openMonster(key){
     b.setAttribute('aria-expanded', 'false'); b.addEventListener('click', () => showMonInfo(b, 'passive')); pa.appendChild(b); }
   renderEvoChain(key);
   closeMonInfo();
-  $('#monTip').textContent = `${TOUCH ? 'Tap' : 'Click'} a move to see what it does. The number is about how much damage one hit does. Hold a move in the pool, then drag it onto an equipped move to swap it in. Hold an equipped move and drag it onto another one to change their order.`;
+  $('#monTip').innerHTML = `<span class="kh"><b>${TOUCH ? 'TAP' : 'CLICK'}</b>see what it does</span><span class="kh"><b>HOLD + DRAG</b>swap in or reorder</span><span class="kh"><b class="kn">17</b>damage per hit</span>`;
   show('monster'); screens.monster.scrollTop = 0;
   monFrame = 0; monCheer = 0; drawMon(); monAnimStart();
 }
@@ -7431,10 +7530,8 @@ function settleRepeat(){
 }
 function showRepeat(rp){
   if(rp.n < XP_PAY.repeatFree) return;
-  const box = $('#resXp'), row = document.createElement('div'); row.className = 'xprow';
   const cut = Math.round((1 - rp.mult)*100), nm = team ? 'FOE TEAM' : 'FOE';
-  row.innerHTML = `<span class="xpn">SAME ${nm} ${rp.n} IN A ROW</span><span class="xpg">${cut ? `-${cut}% XP` : 'NEXT: LESS XP'}</span><span class="xpnote">Battle a different critter for full XP.</span>`;
-  box.appendChild(row); box.hidden = false;
+  xpMod(`SAME ${nm} \u00d7${rp.n}`, cut ? `\u2212${cut}% XP` : 'NEXT: LESS XP', cut ? 'bad' : 'flat', `Fight a different ${team ? 'team' : 'critter'} for full XP.`);
 }
 function foeLevelNow(){ const f = team ? team.E.list[0] : E; return f ? (f.lv || 0) : 0; }
 function gapMult(myLv, foeLv, win){
@@ -7458,10 +7555,8 @@ function settleStreak(win){
 }
 function showStreak(st){
   if(!(st.bonus > 0 || st.ended)) return;
-  const box = $('#resXp'), row = document.createElement('div'); row.className = 'xprow' + (st.bonus > 0 ? ' up' : '');
-  row.innerHTML = st.bonus > 0 ? `<span class="xpn">WIN STREAK ${st.streak}</span><span class="xpup">+${Math.round(st.bonus*100)}% XP</span>`
-                               : `<span class="xpn">WIN STREAK ENDED AT ${st.ended}</span>`;
-  box.appendChild(row); box.hidden = false;
+  if(st.bonus > 0) xpMod(`WIN STREAK ${st.streak}`, `+${Math.round(st.bonus*100)}% XP`, 'good');
+  else xpMod(`STREAK ENDED AT ${st.ended}`, '', 'flat');
 }
 // XP after a single-player battle: the same amount to every critter that was on your side
 function awardXp(keys, win, mult){
@@ -7471,21 +7566,20 @@ function awardXp(keys, win, mult){
   saveXp(); return out;
 }
 function showXp(rows){
-  const box = $('#resXp'); box.hidden = !rows.length; box.innerHTML = '';
+  const box = $('#resXp'); box.innerHTML = ''; box.hidden = true;
   let ups = 0;
-  rows.forEach((r, n) => {
+  rows.forEach(r => {
     const up = r.after.lv > r.before.lv, maxed = r.after.lv >= LEVEL.max;
-    const row = document.createElement('div'); row.className = 'xprow' + (up ? ' up' : '');
-    const fromPct = up ? 0 : (r.before.need ? r.before.into / r.before.need * 100 : 100), toPct = maxed ? 100 : r.after.into / r.after.need * 100;
     const learned = up ? learnsetOf(r.k).filter(e => e.move && MOVES[e.move] && e.lv > r.before.lv && e.lv <= r.after.lv).map(e => MOVES[e.move].name) : [];
-    row.innerHTML = `<span class="xpn">${SPECIES[r.k].name}</span><span class="xplv">LV ${r.after.lv}${maxed ? ' MAX' : ''}</span><span class="xpbar"><i style="width:${fromPct}%"></i></span><span class="xpg">+${r.gain} XP</span>${up ? `<span class="xpup">LEVEL UP! +${(r.after.lv - r.before.lv)*LEVEL.per*100|0}% HP &amp; DAMAGE</span>` : ''}${learned.map(n => `<span class="xpup">LEARNED ${n}!</span>`).join('')}`;
-    box.appendChild(row);
-    const bar = row.querySelector('.xpbar i'); setTimeout(() => { bar.style.width = toPct + '%'; }, 250 + n*150);
+    const tags = (up ? [{t: `LEVEL UP \u00b7 +${(r.after.lv - r.before.lv)*LEVEL.per*100|0}% HP &amp; DMG`}] : []).concat(learned.map(n => ({t: `NEW MOVE \u00b7 ${n}`, c: 'mv'})));
+    xpEntry({icon: critterIcon(r.k), name: SPECIES[r.k].name, lv0: r.before.lv, lv1: r.after.lv, maxed, up,
+      from: up ? (r.before.need ? r.before.into / r.before.need * 100 : 100) : (r.before.need ? r.before.into / r.before.need * 100 : 100), to: maxed ? 100 : r.after.into / r.after.need * 100,
+      gain: r.gain, tags});
     if(up) ups++;
   });
   const ready = rows.map(r => r.k).find(canEvolve), eb = $('#resEvoBtn'); eb.hidden = !ready;
   if(ready){ eb.dataset.k = ready; eb.textContent = `${SPECIES[ready].name} CAN ${armorDef(ready) ? 'ARMOR UP' : 'EVOLVE'}!`; }
-  if(ups){ setTimeout(() => { if(SND.on){ [523,659,784,1047].forEach((f,i) => tone(f, f, .12, 'square', .04, i*.09)); } srSay('Level up!'); }, 650); }
+  if(ups){ setTimeout(() => { if(state !== 'result') return; if(SND.on){ [523,659,784,1047].forEach((f,i) => tone(f, f, .12, 'square', .04, i*.09)); } srSay('Level up!'); }, motionOK() ? XP_ROW_AT + 300 + XP_FILL : 300); }
 }
 let mapTilesBuilt = false;
 function drawRandomTile(cv2){
