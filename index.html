@@ -7890,9 +7890,12 @@ async function getRoom(){
    While the game is open each player shares a small status: their code, trainer name, what they're doing and,
    while hosting, the match code. Inside Claude it rides in the page's shared lobby (everyone viewing this game);
    on the standalone page each player opens a "beacon" under their own code, and friends connect to it.
-   JOIN simply types the friend's match code into the normal join flow. Statuses are untrusted display data. */
+   JOIN simply types the friend's match code into the normal join flow. Statuses are untrusted display data.
+   Friendship is two-way: when someone who added you is seen online, they're added to your list too (their status
+   carries their friend codes). Removing a friend removes you from their list the next time you're both online,
+   and the person you removed isn't added back on their own (they show as ADDED YOU until you add them). */
 const FR_MAX = 40, FR_LEN = 6, FR_PEER = 'critterclash-v1-f-';
-const FR = {loaded:false, code:'', list:[], seen:new Map(), wseen:new Map(), bseen:new Map(), adders:new Map(), badders:new Map(),
+const FR = {loaded:false, code:'', list:[], block:new Set(), seen:new Map(), wseen:new Map(), bseen:new Map(),
             started:false, starting:false, lobby:null, beacon:null, wpeer:null, w:new Map(), last:'', tick:0, armed:null};
 const frValid = c => typeof c === 'string' && c.length === FR_LEN && [...c].every(ch => CODE_CHARS.includes(ch));
 const frValidMatch = c => typeof c === 'string' && c.length === 5 && [...c].every(ch => CODE_CHARS.includes(ch));
@@ -7901,9 +7904,11 @@ function frLoad(){
   try{ FR.code = STORE.getItem('critterclash.fcode') || ''; }catch(e){}
   if(!frValid(FR.code)){ FR.code = ''; for(let i=0;i<FR_LEN;i++) FR.code += CODE_CHARS[Math.random()*CODE_CHARS.length|0]; try{ STORE.setItem('critterclash.fcode', FR.code); }catch(e){} }
   try{ const l = JSON.parse(STORE.getItem('critterclash.friends') || '[]');
-    if(Array.isArray(l)) FR.list = l.filter(f => f && frValid(f.c) && f.c !== FR.code).slice(0, FR_MAX).map(f => ({c:f.c, n: typeof f.n === 'string' ? f.n.slice(0, 16) : ''})); }catch(e){}
+    if(Array.isArray(l)) FR.list = l.filter(f => f && frValid(f.c) && f.c !== FR.code).slice(0, FR_MAX).map(f => ({c:f.c, n: typeof f.n === 'string' ? f.n.slice(0, 16) : '', m: f.m ? 1 : 0})); }catch(e){}
+  try{ const b = JSON.parse(STORE.getItem('critterclash.frblock') || '[]'); if(Array.isArray(b)) FR.block = new Set(b.filter(frValid).slice(0, 200)); }catch(e){}
 }
-function frSave(){ try{ STORE.setItem('critterclash.friends', JSON.stringify(FR.list)); }catch(e){} }
+// m: 1 once they've been seen listing you back (so their removing you can be mirrored)
+function frSave(){ try{ STORE.setItem('critterclash.friends', JSON.stringify(FR.list)); STORE.setItem('critterclash.frblock', JSON.stringify([...FR.block])); }catch(e){} }
 function frMsg(t){ $('#frMsg').textContent = t; }
 // what this player is doing right now, for their friends' lists
 function frStatus(){
@@ -7927,22 +7932,23 @@ function frPush(force){
   for(const w of FR.w.values()) if(w.open) try{ w.c.send({t:'p', id:FR.wpeer.id, p}); }catch(e){}
 }
 // read one shared status (untrusted): keep only well-formed fields
-function frTake(q, seen, adders){
+// me: whether their friend list has my code (null if they didn't say)
+function frTake(q, seen){
   if(!q || typeof q !== 'object' || !frValid(q.fc) || q.fc === FR.code) return;
-  const v = {n: typeof q.n === 'string' ? q.n.slice(0, 16) : '', st: ['on','sp','m','lb','h1','hb'].includes(q.st) ? q.st : 'on', c: frValidMatch(q.c) ? q.c : null, k: Number.isFinite(q.k) ? Math.max(0, Math.min(BR_MAX, q.k|0)) : 0};
+  const v = {n: typeof q.n === 'string' ? q.n.slice(0, 16) : '', st: ['on','sp','m','lb','h1','hb'].includes(q.st) ? q.st : 'on', c: frValidMatch(q.c) ? q.c : null, k: Number.isFinite(q.k) ? Math.max(0, Math.min(BR_MAX, q.k|0)) : 0,
+             me: Array.isArray(q.fr) ? q.fr.includes(FR.code) : null};
   const old = seen.get(q.fc); if(!old || (v.c && !old.c)) seen.set(q.fc, v);   // one player in two tabs: the hosting one wins
-  if(adders && Array.isArray(q.fr) && q.fr.includes(FR.code)) adders.set(q.fc, v);
 }
 const frSeen = c => FR.seen.get(c) || FR.wseen.get(c) || FR.bseen.get(c) || null;
 function frOnLobby(ch){
-  const seen = new Map(), adders = new Map();
-  for(const p of ch.peers) if(!p.isMe) frTake(p.presence && p.presence.cf, seen, adders);
-  FR.seen = seen; FR.adders = adders; frChanged();
+  const seen = new Map();
+  for(const p of ch.peers) if(!p.isMe) frTake(p.presence && p.presence.cf, seen);
+  FR.seen = seen; frChanged();
 }
 function frOnBeacon(ch){   // standalone: everyone connected to my beacon added me
-  const seen = new Map(), adders = new Map();
-  for(const p of ch.peers) if(!p.isMe){ frTake(p.presence, seen, adders); }
-  FR.bseen = seen; FR.badders = adders; frChanged();
+  const seen = new Map();
+  for(const p of ch.peers) if(!p.isMe) frTake(p.presence, seen);
+  FR.bseen = seen; frChanged();
 }
 async function frStart(){
   if(FR.started || FR.starting || !trainer) return;
@@ -7976,7 +7982,23 @@ function frTick(){
   frPush(); FR.tick++;
   if(FR.wpeer && FR.tick % 20 === 0) frWatchAll();
 }
+const frAllSeen = () => [...new Set([...FR.seen.keys(), ...FR.wseen.keys(), ...FR.bseen.keys()])];
+// two-way friendship: add the people who added me, drop the ones who removed me
+function frSync(){
+  let dirty = false; const added = [];
+  for(const c of frAllSeen()){
+    const v = frSeen(c), f = FR.list.find(q => q.c === c);
+    if(!v || v.me === null) continue;
+    if(v.me){
+      if(f){ if(!f.m){ f.m = 1; dirty = true; } }
+      else if(!FR.block.has(c) && FR.list.length < FR_MAX){ FR.list.push({c, n:v.n, m:1}); added.push(v.n || c); dirty = true; }
+    } else if(f && f.m){ FR.list = FR.list.filter(q => q !== f); frUnwatch(c); dirty = true; }
+  }
+  if(dirty){ frSave(); frPush(true); frWatchAll(); }
+  if(added.length && !screens.friends.hidden) frMsg(`${added.join(', ')} added you, so they're on your list too!`);
+}
 function frChanged(){
+  frSync();
   let dirty = false;
   for(const f of FR.list){ const v = frSeen(f.c); if(v && v.n && v.n !== f.n){ f.n = v.n; dirty = true; } }
   if(dirty) frSave();
@@ -7992,8 +8014,8 @@ function frRender(){
     const n = document.createElement('span'); n.className = 'frn'; n.textContent = name; const s = document.createElement('span'); s.className = 'frs'; s.textContent = status;
     d.append(n, s); li.append(d); return li; };
   const btn = (txt, data, val, cls, label) => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = txt; b.dataset[data] = val; if(label) b.setAttribute('aria-label', label); return b; };
-  const adders = new Map([...FR.adders, ...FR.badders]);
-  const reqs = [...adders.entries()].filter(([c]) => !FR.list.some(f => f.c === c));
+  // people who added me but aren't on my list: ones I removed, or my list is full
+  const reqs = frAllSeen().map(c => [c, frSeen(c)]).filter(([c, v]) => v && v.me && !FR.list.some(f => f.c === c));
   const rq = $('#frReqs'); rq.innerHTML = ''; rq.hidden = !reqs.length;
   for(const [c, v] of reqs){ const li = row('req', v.n || c, 'ADDED YOU'); li.append(btn('ADD BACK', 'add', c, 'btn small')); rq.append(li); }
   const list = $('#frList'); list.innerHTML = '';
@@ -8018,13 +8040,13 @@ function frAdd(raw){
   if(c === FR.code){ frMsg("That's your own code. Send it to a friend instead!"); return; }
   if(FR.list.some(f => f.c === c)){ frMsg('That friend is already on your list.'); return; }
   if(FR.list.length >= FR_MAX){ frMsg(`You can have up to ${FR_MAX} friends. Remove one first.`); return; }
-  const v = frSeen(c); FR.list.push({c, n: v ? v.n : ''}); frSave(); $('#frCodeInput').value = '';
+  const v = frSeen(c); FR.block.delete(c); FR.list.push({c, n: v ? v.n : '', m: v && v.me ? 1 : 0}); frSave(); $('#frCodeInput').value = '';
   frMsg(v ? `Added ${v.n || c}!` : `Added ${c}. They'll show as online when they have the game open.`);
   sfx.blip(); frWatchAll(); frPush(true); frChanged();
 }
 function frRemove(c){
   if(FR.armed !== c){ FR.armed = c; frRender(); clearTimeout(FR.armT); FR.armT = setTimeout(() => { FR.armed = null; frRender(); }, 3000); return; }
-  FR.armed = null; const f = FR.list.find(q => q.c === c); FR.list = FR.list.filter(q => q.c !== c); frSave(); frUnwatch(c);
+  FR.armed = null; const f = FR.list.find(q => q.c === c); FR.list = FR.list.filter(q => q.c !== c); FR.block.add(c); frSave(); frUnwatch(c);
   frMsg(`Removed ${(f && f.n) || c}.`); frPush(true); frChanged();
 }
 async function frJoin(fc){
@@ -8634,7 +8656,7 @@ function spSteps(){
 function frSteps(){
   return [
     {screen:'friends', target:()=>$('.frcodebox'), place:'bottom', text:'This is <b>your friend code</b>. Send it to your friends so they can add you.'},
-    {screen:'friends', target:()=>$('#frAddForm'), place:'bottom', text:'Type a friend\'s code here and ' + tapW() + ' <b>ADD</b>. People who added you show up with <b>ADD BACK</b>.'},
+    {screen:'friends', target:()=>$('#frAddForm'), place:'bottom', text:'Type a friend\'s code here and ' + tapW() + ' <b>ADD</b>. You\'ll show up on their list too.'},
     {screen:'friends', target:()=>$('#frList'), place:'top', nextLabel:'GOT IT', text:'Your friends show here while they have the game open. When one is <b>hosting</b> a match, ' + tapW() + ' <b>JOIN</b> to jump in.'},
   ];
 }

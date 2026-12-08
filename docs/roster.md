@@ -311,9 +311,10 @@ Damage per hit = power × 1.1 if the move matches a user type × class damage (N
 ## Friends (title screen → FRIENDS)
 - Every player gets a 6-character friend code (letters and digits, kept on that device), shown with COPY CODE. Type a friend's code and tap ADD; up to 40 friends. Your own code, a duplicate or a malformed code are refused with a message.
 - The list shows each friend's trainer name, code and status: OFFLINE, ONLINE, PLAYING SINGLE PLAYER, IN A MATCH, IN A COLISEUM LOBBY, HOSTING A 1V1, or HOSTING A COLISEUM (n/6). Hosting friends come first and get a JOIN button, which opens the normal join flow with their match code filled in. ✕ then REMOVE? removes a friend.
-- People who added you (and are online) show at the top with ADD BACK. The FRIENDS button shows how many friends are online.
+- Friendship is two-way: adding someone puts you on their list too, the next time you both have the game open (a message says who added you). Removing a friend takes you off their list as well, and they aren't added back on their own: if they add you again they show at the top as ADDED YOU with ADD BACK. The same row appears if your list is full. The FRIENDS button shows how many friends are online.
 - How it works: while the game is open (and a trainer exists) each player shares a small status: code, name, status, match code, their friend codes. Inside Claude it rides in the page's shared lobby; on the standalone page each player opens a beacon under their own code that friends connect to (offline friends are retried every 20 s). Statuses are display data only; joining still goes through the normal match code.
-- Tutorial: first visit to FRIENDS explains your code, adding, and JOIN.
+- Tutorial: first visit to FRIENDS explains your code, adding (and that you show up on their list too), and JOIN.
+- Saved: critterclash.friends (code, name, and whether they've added you back) and critterclash.frblock (people you removed).
 
 ## Saved progress (updates must keep it)
 - Players' progress lives in their browser's storage, one save per game address (the Claude artifact link and the GitHub Pages site each keep their own). Publishing an update to the same address keeps it.
