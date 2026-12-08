@@ -196,7 +196,7 @@ button{border:0;border-radius:0}
 
 .maps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px 12px;width:100%;max-width:430px;padding:6px 8px 10px}
 #selectMap > :first-child{margin-top:auto}
-#selectMap .dock{margin-top:auto}   /* BACK and FIGHT! stay at the bottom of the screen; the arenas sit centred above them */
+#selectMap .dock{position:static;margin-top:auto}   /* BACK and FIGHT! sit at the bottom of the screen, below the arenas (never over them) */
 .dock{position:sticky;bottom:-24px;width:calc(100% + 32px);margin:0 -16px;padding:14px 16px 20px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap;
   background:linear-gradient(rgba(18,13,34,0),rgba(18,13,34,.97) 35%)}
 .mtile{min-width:0;display:flex;flex-direction:column;gap:5px;padding:3px 3px 4px;background:var(--panel);cursor:pointer;font-family:var(--body);font-weight:600;
@@ -8216,7 +8216,7 @@ function setOnView(v){
   $('#onChoice').hidden = v!=='choice'; $('#onVs').hidden = v!=='vs'; $('#onLobby').hidden = v!=='lobby'; $('#joinForm').hidden = v!=='join';
   $('#onTitle').hidden = v==='lobby'; $('#online').classList.toggle('lobby', v==='lobby');   // the lobby: the code is at the top
   $('#onTitle').textContent = v==='join' ? 'JOIN A MATCH' : v==='vs' ? 'VS' : 'PLAY ONLINE';
-  $('#netAccess').hidden = v==='choice';   // the how-to-connect tip: not on the first screen
+  $('#netAccess').hidden = v==='choice' || v==='lobby';   // the how-to-connect tip: not on the first screen or in the lobby
   if(v==='lobby') onLobbyRender();
 }
 /* 1V1 LOBBY: hosting opens a lobby with the code at the top and the two player slots. While waiting for a friend
@@ -8260,12 +8260,10 @@ function onLobbyRender(){
   document.querySelectorAll('#onModeRow .mbtn').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.mode === mode)); b.disabled = !host || !!net.me.ready; });
   $('#onArenaLine').textContent = 'ARENA: ' + (mk === 'RANDOM' ? 'RANDOM' : mk && MAPS[mk] ? MAPS[mk].name : host ? MAPS[mapPick] ? MAPS[mapPick].name : '?' : 'the host is choosing');
   $('#onArenaBtn').hidden = !host; $('#onArenaBtn').disabled = !!net.me.ready;
-  $('#netAccess').hidden = !!net.peer;   // the how-to-connect tip, until someone joins
   const rb = $('#onReadyBtn'), tm = isTeam(); rb.textContent = net.me.ready ? 'CANCEL READY' : 'READY'; rb.classList.toggle('alt', !!net.me.ready);
   rb.disabled = !net.room || (!net.me.ready && tm && pickTeam.length < 3);
   if(!$('#onCards').children.length) onBuildCards(); else lobbyCardsSync();
-  if(net.room) netMsg(!net.peer ? (net.me.ready ? 'You\'re ready. Waiting for your friend to join with this code...' : `Waiting for your friend to join with this code. Meanwhile, pick ${tm ? '3 critters' : 'your critter'} and ${tapW()} READY.`)
-    : net.me.ready && theirs && theirs.rd ? 'Both ready! Starting...' : net.me.ready ? 'You\'re ready. Waiting for your friend...' : `Pick ${tm ? '3 critters' : 'your critter'}, then ${tapW()} READY.`);
+  if(net.room) netMsg(net.peer ? '' : net.lobNote || '');   // no instructions here: the player list shows who joined and who's ready
 }
 function leaveLobby(){ net.on = false; net.lobby = false; net.lob = false; net.setup = false; setScreenMode(); }
 // the host's setup, shared while waiting (the guest's lobby shows it); RANDOM is rolled when the match starts
@@ -8307,8 +8305,7 @@ async function startHosting(note){
   netMsg(note || 'Opening a match...');
   try{
     await enterRoom(code, 'host');
-    netMsg(note || 'Waiting for your friend to join with this code...');
-    $('#copyBtn').disabled = false; lobbyPres(); onLobbyRender();
+    net.lobNote = note || ''; $('#copyBtn').disabled = false; lobbyPres(); onLobbyRender();
   }catch(e){ $('#myCode').textContent = '-----'; netMsg("Couldn't open a match right now. Go back and try again in a moment."); }
 }
 async function startJoining(){

@@ -222,7 +222,7 @@ Both sides use the smart (Medium/Hard) AI with Hard-level dodging; each scenario
 - YOUR CRITTER / YOUR TEAM (n/3): every player picks from their critter cards right in the lobby (3 in order in 3V3, numbered) and taps READY (CANCEL READY undoes it; cards lock while ready). The host can pick and ready before anyone joins; their ready carries over when the friend arrives. Switching mode un-readies the guest.
 - The match starts as soon as both players are ready (no START button), straight from the lobby into the battle intro. PLAY AGAIN after a match uses the usual critter screen.
 - If the guest leaves the lobby, the host keeps the same code (and their picks and ready) and the slot goes back to waiting. If the host leaves, the guest goes back to the code box.
-- The how-to-connect tip hides once someone has joined. Joining a friend's 1v1 from FRIENDS lands in this lobby too. The coliseum keeps its own lobby.
+- The lobby has no gray instruction text (no how-to-connect tip, no waiting/ready messages); the player slots show who joined and who's ready. Only problems (e.g. a friend left) show a line. Joining a friend's 1v1 from FRIENDS lands in this lobby too. The coliseum keeps its own lobby.
 
 ## Coliseum mode (MULTIPLAYER → COLISEUM)
 - 2 to 6 players, one critter each. One player taps HOST and shares the 5-character code; the others tap JOIN and type it. Room names start with cb- (1v1 online uses cc-), so the two modes never mix.
@@ -333,7 +333,7 @@ Damage per hit = power × 1.1 if the move matches a user type × class damage (N
 - Saved as critterclash.foerun (dev mode keeps its own). The how-to-play tutorial's XP step mentions it.
 
 ## Arena screen
-- BACK and FIGHT! (CONFIRM ARENA online) stay pinned to the bottom of the screen; the arena grid sits centred above them, so the buttons don't move when the description changes length.
+- BACK and FIGHT! (CONFIRM ARENA in the online lobby) sit at the bottom of the screen, below the arena grid and its description, and never cover the arenas. On a short screen the page scrolls and the buttons come after the last row.
 
 ## Saved progress (updates must keep it)
 - Players' progress lives in their browser's storage, one save per game address (the Claude artifact link and the GitHub Pages site each keep their own). Publishing an update to the same address keeps it.
