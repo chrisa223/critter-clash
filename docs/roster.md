@@ -216,8 +216,9 @@ Both sides use the smart (Medium/Hard) AI with Hard-level dodging; each scenario
 
 ## Online 1v1 / 3v3 lobby (MULTIPLAYER → HOST or JOIN)
 - HOST opens a lobby: the MATCH CODE (with COPY CODE) sits at the top of the screen, then two player slots. Slot 1 is the host (trainer name, HOST tag); slot 2 shows "Waiting for a player..." until someone joins, then their trainer name and JOINED.
+- MATCH SETUP (in the lobby, set up while players are joining): the host picks 1V1 or 3V3 and taps CHANGE ARENA to open the arena screen (titled MATCH SETUP; CONFIRM ARENA or BACK return to the lobby). A player can join while the host is on the arena screen; the host isn't pulled off it and sees them on return. The guest's lobby shows the mode and arena read-only and follows changes. RANDOM is rolled at START.
 - The joining player sees the same lobby (code at the top, both names, their own slot marked YOU) with "Waiting for the host to tap START...".
-- The host's START button turns on once a player has joined. START takes the host to the arena choice and the guest to the critter choice (same steps as before).
+- The host's START button turns on once a player has joined. START takes both players straight to the critter choice (the arena is already set; the host can still use CHANGE ARENA there). The team tutorial waits until the critter screen.
 - If the guest leaves the lobby, the host keeps the same code and their slot goes back to waiting. If the host leaves, the guest goes back to the code box.
 - The how-to-connect tip hides once someone has joined; the status bar at the top only appears after START. Joining a friend's 1v1 from FRIENDS lands in this lobby too. The coliseum keeps its own lobby.
 
@@ -323,6 +324,14 @@ Damage per hit = power × 1.1 if the move matches a user type × class damage (N
 - How it works: while the game is open (and a trainer exists) each player shares a small status: code, name, status, match code, their friend codes. Inside Claude it rides in the page's shared lobby; on the standalone page each player opens a beacon under their own code that friends connect to (offline friends are retried every 20 s). Statuses are display data only; joining still goes through the normal match code.
 - Tutorial: first visit to FRIENDS explains your code, adding (and that you show up on their list too), and JOIN.
 - Saved: critterclash.friends (code, name, and whether they've added you back) and critterclash.frblock (people you removed).
+
+## XP: same foe in a row (single player)
+- The first 3 battles in a row against the same foe (the same critter line; in 3V3 the same foe team) pay full XP. Each one after that pays 25% less: ×0.75, ×0.5, then ×0.25 from the 6th on. Battling any other foe resets the count. Applies to critter and trainer XP, on top of the win streak and level-gap rules.
+- Results show "SAME FOE n IN A ROW" from the 3rd battle ("NEXT: LESS XP", then "-25% XP" and so on) with "Battle a different critter for full XP."
+- Saved as critterclash.foerun (dev mode keeps its own). The how-to-play tutorial's XP step mentions it.
+
+## Arena screen
+- BACK and FIGHT! (CONFIRM ARENA online) stay pinned to the bottom of the screen; the arena grid sits centred above them, so the buttons don't move when the description changes length.
 
 ## Saved progress (updates must keep it)
 - Players' progress lives in their browser's storage, one save per game address (the Claude artifact link and the GitHub Pages site each keep their own). Publishing an update to the same address keeps it.

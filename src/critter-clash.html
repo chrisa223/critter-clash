@@ -193,6 +193,8 @@ button{border:0;border-radius:0}
   background:repeating-linear-gradient(45deg,#231c37 0 6px,#2d2546 6px 12px)}
 
 .maps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px 12px;width:100%;max-width:430px;padding:6px 8px 10px}
+#selectMap > :first-child{margin-top:auto}
+#selectMap .dock{margin-top:auto}   /* BACK and FIGHT! stay at the bottom of the screen; the arenas sit centred above them */
 .dock{position:sticky;bottom:-24px;width:calc(100% + 32px);margin:0 -16px;padding:14px 16px 20px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap;
   background:linear-gradient(rgba(18,13,34,0),rgba(18,13,34,.97) 35%)}
 .mtile{min-width:0;display:flex;flex-direction:column;gap:5px;padding:3px 3px 4px;background:var(--panel);cursor:pointer;font-family:var(--body);font-weight:600;
@@ -246,6 +248,8 @@ button{border:0;border-radius:0}
 #cards.locked .card[aria-pressed="true"]{filter:none}
 .btn.royal{background:#d9a441;color:var(--ink)}
 #online.lobby{justify-content:flex-start}
+.onsetup{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;max-width:420px}
+.onsetup .hint{margin:0}
 .brlobby{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%;max-width:620px}
 .brcodebox{display:flex;flex-direction:column;align-items:center;gap:6px}
 .brlist{list-style:none;margin:0;padding:0;width:100%;max-width:420px;display:flex;flex-direction:column;gap:6px}
@@ -433,6 +437,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 .xprow .xpbar{grid-column:1/-1;height:8px;background:#3a3150;box-shadow:0 0 0 2px var(--ink)}
 .xprow .xpbar i{display:block;height:100%;width:0;background:#7fd6ff;transition:width .9s steps(12)}
 .xprow .xpg{grid-column:1/-1;font-family:var(--label);font-size:14px;color:var(--muted)}
+.xprow .xpnote{grid-column:1/-1;font-size:12px;color:var(--muted)}
 .xprow .xpup{grid-column:1/-1;font-family:var(--label);font-size:16px;color:#1a1020;background:var(--volt);padding:2px 6px;justify-self:start;animation:lvpop .5s steps(3) 1}
 @keyframes lvpop{0%{scale:.6}60%{scale:1.15}100%{scale:1}}
 @media (prefers-reduced-motion:reduce){.xprow .xpup{animation:none}.xprow .xpbar i{transition:none}}
@@ -677,6 +682,15 @@ html.reduced .drag-ghost{rotate:none}
         <button class="btn alt small" id="copyBtn" type="button">COPY CODE</button>
       </div>
       <ol class="brlist" id="onList" aria-label="Players"></ol>
+      <div class="panelbox onsetup" id="onSetup">
+        <p class="label">MATCH SETUP</p>
+        <div class="diff modes" role="group" aria-label="Battle mode" id="onModeRow">
+          <button class="mbtn" type="button" data-mode="1v1"><span>1 V 1</span><small>ONE EACH</small></button>
+          <button class="mbtn" type="button" data-mode="team"><span>3 V 3</span><small>TEAM BATTLE</small></button>
+        </div>
+        <p class="hint" id="onArenaLine"></p>
+        <button class="btn alt small" id="onArenaBtn" type="button">CHANGE ARENA</button>
+      </div>
       <button class="btn" id="onStartBtn" type="button" hidden>START</button>
     </div>
     <form class="panelbox" id="joinForm" autocomplete="off" hidden>
@@ -851,7 +865,7 @@ try{ if(localStorage.getItem('critterclash.xpReset') !== XP_RESET){
 let DEV = false;
 try{ DEV = localStorage.getItem('critterclash.devmode') === '1'; }catch(e){}
 const DEV_KEYS = new Set(['critterclash.xp', 'critterclash.forms', 'critterclash.loadout', 'critterclash.armor', 'critterclash.progress2',
-  'critterclash.teamprog', 'critterclash.record', 'critterclash.unlocked', 'critterclash.trainerxp', 'critterclash.streak', 'critterclash.usage', 'critterclash.cosmetics']);
+  'critterclash.teamprog', 'critterclash.record', 'critterclash.foerun', 'critterclash.unlocked', 'critterclash.trainerxp', 'critterclash.streak', 'critterclash.usage', 'critterclash.cosmetics']);
 const STORE = {   // every save read and write below goes through here
   key: k => DEV && DEV_KEYS.has(k) ? 'critterclash.dev.' + k.slice('critterclash.'.length) : k,
   getItem(k){ return localStorage.getItem(STORE.key(k)); },
@@ -7220,7 +7234,7 @@ function setMode(m){
   clampDiff(); syncCards(); layoutCards();
   if(net.on) pres({mode:m});
   tutEvent('mode');
-  if(m==='team' && !tutSeen.teamDone && !tut.on) setTimeout(() => { if(!tut.on) tutStart('team'); }, 0);
+  if(m==='team' && !tutSeen.teamDone && !tut.on && state !== 'online' && !net.setup) setTimeout(() => { if(!tut.on) tutStart('team'); }, 0);
 }
 document.querySelectorAll('#modeRow .mbtn').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
 function syncCards(){
@@ -7312,8 +7326,8 @@ function showResult(){
     $('#resSub').textContent = (win ? `The foe team is out on ${DIFF.label}! ` : 'Your whole team fainted. ') + 'Your team: ' + teamSummary(team.P.list) + '.' + extra;
     const nb2 = $('#nextBtn'); nb2.hidden = !nextD; if(nextD){ nb2.textContent = `TRY ${DIFFS[nextD].label}`; nb2.dataset.d = nextD; }
     $('#recRes').textContent = recText(); closeSwapTray();
-    const st = settleStreak(win);
-    showXp(awardXp(pickTeam.slice(), win, st.mult)); showTrainerXp(awardTrainerXp(TRAINER_LV.win[diff], win, st.mult, TRAINER_LV.win.easy)); showStreak(st); showWinner(win ? 'P' : 'E', win ? P : E);
+    const st = settleStreak(win), rp = settleRepeat();
+    showXp(awardXp(pickTeam.slice(), win, st.mult*rp.mult)); showTrainerXp(awardTrainerXp(TRAINER_LV.win[diff], win, st.mult*rp.mult, TRAINER_LV.win.easy)); showStreak(st); showRepeat(rp); showWinner(win ? 'P' : 'E', win ? P : E);
     state = 'result'; show('result'); setControls(false); musicJingle(win);
     return;
   }
@@ -7331,8 +7345,8 @@ function showResult(){
   const nb = $('#nextBtn'); nb.hidden = !nextD;
   if(nextD){ nb.textContent = `TRY ${DIFFS[nextD].label}`; nb.dataset.d = nextD; }
   $('#recRes').textContent = recText();
-  const st = settleStreak(win);
-  showXp(awardXp([P.key], win, st.mult)); showTrainerXp(awardTrainerXp(TRAINER_LV.win[diff], win, st.mult, TRAINER_LV.win.easy)); showStreak(st); showWinner(win ? 'P' : 'E', win ? P : E);
+  const st = settleStreak(win), rp = settleRepeat();
+  showXp(awardXp([P.key], win, st.mult*rp.mult)); showTrainerXp(awardTrainerXp(TRAINER_LV.win[diff], win, st.mult*rp.mult, TRAINER_LV.win.easy)); showStreak(st); showRepeat(rp); showWinner(win ? 'P' : 'E', win ? P : E);
   state = 'result'; show('result'); setControls(false);
   musicJingle(win);
 }
@@ -7343,8 +7357,28 @@ function showResult(){
    - Level gap (critter XP only, like the scaled XP in the newer Pokémon games): a critter above the foe's level earns
      less (-10% per level, down to 25%); one below it earns more on a win (+5% per level, up to +50%). Strong critters
      have to move up a difficulty to keep growing fast.
+   - Same foe again and again (to stop farming one easy matchup): the first 3 battles in a row against the same foe
+     (the same critter line, or in 3V3 the same foe team) pay full XP; each one after that pays 25% less, down to 25%.
+     Fighting any other foe starts the count over. Critter and trainer XP both.
    Practice battles give nothing; online battles don't touch the streak or use levels. */
-const XP_PAY = {loseBase:.1, loseClose:.3, streakStep:.1, streakMax:.5, over:.1, overMin:.25, under:.05, underMax:.5};
+const XP_PAY = {loseBase:.1, loseClose:.3, streakStep:.1, streakMax:.5, over:.1, overMin:.25, under:.05, underMax:.5, repeatFree:3, repeatStep:.25, repeatMin:.25};
+let foeRun = {f:'', n:0};
+try{ const r = JSON.parse(STORE.getItem('critterclash.foerun') || 'null'); if(r && typeof r.f === 'string' && Number.isFinite(r.n)) foeRun = {f:r.f, n:Math.max(0, r.n|0)}; }catch(e){}
+const foeIdNow = () => team ? foeTeam.map(lineIdOf).sort().join('+') : lineIdOf(foePick);
+// call once per finished single-player battle: counts battles in a row against this foe, returns its XP multiplier
+function settleRepeat(){
+  const id = foeIdNow(); foeRun = foeRun.f === id ? {f:id, n:foeRun.n + 1} : {f:id, n:1};
+  try{ STORE.setItem('critterclash.foerun', JSON.stringify(foeRun)); }catch(e){}
+  const over = foeRun.n - XP_PAY.repeatFree;
+  return {n: foeRun.n, mult: over > 0 ? Math.max(XP_PAY.repeatMin, 1 - XP_PAY.repeatStep*over) : 1};
+}
+function showRepeat(rp){
+  if(rp.n < XP_PAY.repeatFree) return;
+  const box = $('#resXp'), row = document.createElement('div'); row.className = 'xprow';
+  const cut = Math.round((1 - rp.mult)*100), nm = team ? 'FOE TEAM' : 'FOE';
+  row.innerHTML = `<span class="xpn">SAME ${nm} ${rp.n} IN A ROW</span><span class="xpg">${cut ? `-${cut}% XP` : 'NEXT: LESS XP'}</span><span class="xpnote">Battle a different critter for full XP.</span>`;
+  box.appendChild(row); box.hidden = false;
+}
 function foeLevelNow(){ const f = team ? team.E.list[0] : E; return f ? (f.lv || 0) : 0; }
 function gapMult(myLv, foeLv, win){
   const d = myLv - foeLv;
@@ -7451,6 +7485,8 @@ $('#mpBtn').addEventListener('click', () => { ac(); sfx.blip(); if(needTrainer((
 $('#mpHelpBtn').addEventListener('click', () => { sfx.blip(); tutStart('mp'); });
 $('#netBackBtn').addEventListener('click', () => { sfx.blip(); if(onView==='choice') leaveOnline(); else { leaveRoomOnly(); leaveLobby(); setOnView('choice'); netMsg(''); } });
 $('#onStartBtn').addEventListener('click', () => { ac(); lobbyStart(); });
+document.querySelectorAll('#onModeRow .mbtn').forEach(b => b.addEventListener('click', () => lobbyMode(b.dataset.mode)));
+$('#onArenaBtn').addEventListener('click', lobbyArena);
 $('#hostBtn').addEventListener('click', () => { ac(); sfx.blip(); startHosting(); });
 $('#joinPickBtn').addEventListener('click', () => { ac(); sfx.blip(); startJoining(); });
 $('#joinForm').addEventListener('submit', e => { e.preventDefault(); ac(); joinCode($('#codeInput').value); });
@@ -7669,10 +7705,10 @@ $('#meNextBtn').addEventListener('click', () => { if(net.on){ toggleReady(); ret
 $('#backBtn').addEventListener('click', () => { sfx.blip(); if(tut.on) tutEnd(); toModeSelect(); });
 $('#foeBackBtn').addEventListener('click', () => { sfx.blip(); show('select'); });
 $('#foeNextBtn').addEventListener('click', () => { sfx.blip(); buildMapTiles(); syncMaps(); show('selectMap'); tutEvent('foeNext'); });
-$('#mapBackBtn').addEventListener('click', () => { sfx.blip(); show('selectFoe'); });
+$('#mapBackBtn').addEventListener('click', () => { sfx.blip(); if(net.setup){ backToLobby(); return; } show('selectFoe'); });
 $('#arenaBtn').addEventListener('click', () => { if(!(net.on && net.role==='host')) return; sfx.blip(); pres({st:'map', ready:false}); syncReadyBtn(); syncMaps(); show('selectMap'); });
 $('#fightBtn').addEventListener('click', () => {
-  ac(); if(net.on){ sfx.blip(); confirmArena(); return; }
+  ac(); if(net.setup){ backToLobby(); return; } if(net.on){ sfx.blip(); confirmArena(); return; }
   startBattle();
   if(tut.on && tut.kind==='sp'){ tut.practice = true; DIFF = DIFFS.easy; E.ai.atk = 1e9; say('Practice battle!'); tutEvent('fight'); }
 });
@@ -8145,15 +8181,35 @@ function onLobbyRender(){
     const st = document.createElement('span'); st.className = 'brok'; st.textContent = !r ? 'WAITING' : r.me ? 'YOU' : 'JOINED';
     li.append(sl, n, document.createElement('span'), st); list.append(li);
   });
+  // match setup: the host sets the mode and arena while waiting; the guest sees what the host chose
+  const mode = host ? battleMode : (o.mode === 'team' ? 'team' : '1v1'), mk = host ? mapPick : o.lmap;
+  document.querySelectorAll('#onModeRow .mbtn').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.mode === mode)); b.disabled = !host; });
+  $('#onArenaLine').textContent = 'ARENA: ' + (mk === 'RANDOM' ? 'RANDOM' : mk && MAPS[mk] ? MAPS[mk].name : host ? MAPS[mapPick] ? MAPS[mapPick].name : '?' : 'the host is choosing');
+  $('#onArenaBtn').hidden = !host;
   $('#netAccess').hidden = !!net.peer;   // the how-to-connect tip, until someone joins
   const sb = $('#onStartBtn'); sb.hidden = !host; sb.disabled = !(host && net.peer && net.lobby);
 }
 function lobbyStart(){
   if(!(net.role === 'host' && net.on && net.lobby)) return;
   net.lobby = false; $('#app').classList.add('net-on');
-  buildMapTiles(); syncMaps(); pres({st:'map', ready:false}); state = 'select'; show('selectMap'); updateNetbar(); sfx.go();
+  state = 'select'; confirmArena(); updateNetbar(); sfx.go();
+  if(battleMode === 'team' && !tutSeen.teamDone && !tut.on) setTimeout(() => { if(!tut.on) tutStart('team'); }, 0);
 }
-function leaveLobby(){ net.on = false; net.lobby = false; setScreenMode(); }
+function leaveLobby(){ net.on = false; net.lobby = false; net.setup = false; setScreenMode(); }
+// the host's setup, shared while waiting (the guest's lobby shows it); RANDOM is rolled at START
+function lobbyPres(){ if(net.role === 'host' && net.room) pres({lmap: mapPick, mode: battleMode}); }
+function lobbyMode(m){ if(net.role !== 'host' || !net.room || battleMode === m) return; sfx.blip(); setMode(m); lobbyPres(); onLobbyRender(); }
+// CHANGE ARENA from the lobby: the normal arena screen, then back to the lobby (players can still join meanwhile)
+function lobbyArena(){
+  if(net.role !== 'host' || !net.room) return;
+  sfx.blip(); net.setup = true; buildMapTiles(); syncMaps();
+  $('#stepMap').textContent = 'MATCH SETUP'; $('#fightBtn').textContent = 'CONFIRM ARENA'; $('#mapBackBtn').hidden = false;
+  state = 'select'; show('selectMap');
+}
+function backToLobby(){
+  net.setup = false; setScreenMode(); if(net.on && !net.lobby) return;
+  lobbyPres(); state = 'online'; show('online'); setOnView('lobby');
+}
 async function openOnline(){
   state = 'online'; show('online'); setOnView('choice'); netMsg('');
   $('#hostBtn').disabled = $('#joinPickBtn').disabled = true;
@@ -8180,7 +8236,7 @@ async function startHosting(note){
   try{
     await enterRoom(code, 'host');
     netMsg(note || 'Waiting for your friend to join with this code...');
-    $('#copyBtn').disabled = false; onLobbyRender();
+    $('#copyBtn').disabled = false; lobbyPres(); onLobbyRender();
   }catch(e){ $('#myCode').textContent = '-----'; netMsg("Couldn't open a match right now. Go back and try again in a moment."); }
 }
 async function startJoining(){
@@ -8238,9 +8294,11 @@ function paired(){
   net.lastMode = null; net.swN = net.swN || 0; net.mySw = null;
   const tr = Object.assign({}, myLook()); delete tr.title;
   net.lobby = true; $('#app').classList.remove('net-on');   // both wait in the lobby until the host taps START
-  if(net.role==='host') pres({st:'lobby', ready:false, team:pick, team3:pickTeam.slice(), mode:battleMode, tr});
+  if(net.role==='host') pres({st:'lobby', ready:false, team:pick, team3:pickTeam.slice(), mode:battleMode, lmap:mapPick, tr});
   else pres({st:'lobby', ready:false, team:pick, team3:pickTeam.slice(), tr});
-  state = 'online'; show('online'); $('#myCode').textContent = net.code; $('#copyBtn').disabled = false; setOnView('lobby');
+  $('#myCode').textContent = net.code; $('#copyBtn').disabled = false;
+  if(net.setup){ setScreenMode(); $('#stepMap').textContent = 'MATCH SETUP'; $('#fightBtn').textContent = 'CONFIRM ARENA'; $('#mapBackBtn').hidden = false; }   // the host is choosing the arena: the lobby shows them when they're back
+  else { state = 'online'; show('online'); setOnView('lobby'); }
   netMsg(net.role==='host' ? 'Your friend joined! Tap START when you\'re both ready.' : 'You joined! Waiting for the host to tap START...');
   sfx.go();
 }
@@ -8253,8 +8311,9 @@ function onOther(){
   } else {
     if(net.lobby && o.st && !['wait','lobby'].includes(o.st)){   // the host tapped START: on to picking a critter
       net.lobby = false; $('#app').classList.add('net-on'); pres({st:'team', ready:false}); state = 'select'; syncCards(); show('select'); netMsg('');
+      if(o.mode === 'team' && !tutSeen.teamDone && !tut.on) setTimeout(() => { if(!tut.on) tutStart('team'); }, 0);
     }
-    if((o.mode||'1v1') !== net.lastMode){ net.lastMode = o.mode||'1v1'; if(net.lastMode==='team' && !pickTeam.length) pickTeam = [pick]; if(net.me.ready) toggleReady(); if(net.lastMode==='team' && !tutSeen.teamDone && !tut.on) tutStart('team'); }
+    if((o.mode||'1v1') !== net.lastMode){ net.lastMode = o.mode||'1v1'; if(net.lastMode==='team' && !pickTeam.length) pickTeam = [pick]; if(net.me.ready) toggleReady(); if(net.lastMode==='team' && !tutSeen.teamDone && !tut.on && !net.lobby) tutStart('team'); }
     if(o.st==='fight' && o.match && o.match.id !== net.curMatch){ net.curMatch = o.match.id; beginMatch(o.match); }
     if(o.g && o.g !== net.lastG && net.inMatch){ net.lastG = o.g; takeSnapshot(o.g); }
     if(o.st==='result' && net.inMatch && !net.resultShown){ showOnlineResult(!!(o.res && o.res.w==='g')); }
@@ -8383,7 +8442,9 @@ function friendLeft(){
   const wasMatch = net.inMatch;
   if(net.lobby && net.role === 'host'){   // left the lobby: keep the code open for them (or someone else) to join again
     Object.assign(net, {on:false, lobby:false, peer:null, other:null, otherRaw:null}); setScreenMode();
-    pres({st:'wait', ready:false}); state = 'online'; show('online'); setOnView('lobby');
+    pres({st:'wait', ready:false});
+    if(net.setup){ $('#stepMap').textContent = 'MATCH SETUP'; $('#fightBtn').textContent = 'CONFIRM ARENA'; $('#mapBackBtn').hidden = false; }
+    else { state = 'online'; show('online'); setOnView('lobby'); }
     netMsg('Your friend left the lobby. Waiting for someone to join with this code...'); return;
   }
   net.lobby = false;
@@ -8661,7 +8722,7 @@ function spSteps(){
     {screen:'selectMode', target:()=>$('#mode1Btn'), place:'bottom', text:'<b>1V1</b>: one critter each. A classic duel.'},
     {screen:'selectMode', target:()=>$('#mode3Btn'), place:'top', text:'<b>3V3</b>: a team battle. Pick three and switch between them.'},
     {screen:'selectMode', free:true, wait:'mode-1v1', place:'top', enter:()=>{ $('#mode3Btn').disabled = true; }, text:`<b>Your turn:</b> ${tapW()} <b>1V1</b> to learn the basics.`},
-    {screen:'select', target:()=>$('#cards'), place:'bottom', enter:()=>{ $('#mode3Btn').disabled = false; }, text:'<b>Choose your critter.</b> Cards show types, class, HP and speed. Every critter also has a <b>passive</b>, an always-on bonus. In single player, critters earn <b>XP</b> and <b>level up</b>. Wins earn far more XP than losses, and winning in a row adds a bonus. Critters above the foe&rsquo;s level earn less, so move up a difficulty as they grow. Each level adds HP and damage, and at certain levels they learn <b>new moves</b> you can swap in, and some <b>evolve</b>, which keeps their moves and makes their passive stronger. Critters that never evolve power up at set levels instead. Harder foes come at higher levels. See it all in <b>MY MONSTERS</b>.'},
+    {screen:'select', target:()=>$('#cards'), place:'bottom', enter:()=>{ $('#mode3Btn').disabled = false; }, text:'<b>Choose your critter.</b> Cards show types, class, HP and speed. Every critter also has a <b>passive</b>, an always-on bonus. In single player, critters earn <b>XP</b> and <b>level up</b>. Wins earn far more XP than losses, and winning in a row adds a bonus. Critters above the foe&rsquo;s level earn less, so move up a difficulty as they grow. Battling the <b>same foe</b> over and over earns less too, so mix up who you fight. Each level adds HP and damage, and at certain levels they learn <b>new moves</b> you can swap in, and some <b>evolve</b>, which keeps their moves and makes their passive stronger. Critters that never evolve power up at set levels instead. Harder foes come at higher levels. See it all in <b>MY MONSTERS</b>.'},
     {screen:'select', place:'bottom', text:'Your <b>trainer</b> earns XP from every battle too. In <b>MY TRAINER</b> on the title screen you can change its outfit, see its level and stats, and pick a card background. Got a code? Type it in <b>CODES</b> there.'},
     {screen:'select', target:()=>$('#cards'), place:'bottom', text:`<b>${R.agile.label}</b>: fast but fragile. <b>${R.balanced.label}</b>: in between. <b>${R.bulky.label}</b>: slow, tough, hits hard.`},
     {screen:'select', target:()=>$('#vsLine'), place:'top', text:'This line shows the picked critter\'s moves. <b>RANDOM</b> picks one for you.'},
