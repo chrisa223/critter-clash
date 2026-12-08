@@ -217,12 +217,12 @@ Both sides use the smart (Medium/Hard) AI with Hard-level dodging; each scenario
 
 ## Online 1v1 / 3v3 lobby (MULTIPLAYER → VS → HOST or JOIN)
 - PLAY ONLINE shows only VS ("1V1 or 3V3 against a friend."), COLISEUM ("2 to 6 players...") and HOW IT WORKS; each button's line sits right under it. No how-to-connect tip on this screen. VS opens a screen with HOST and JOIN (and the how-to-connect tip); BACK from the join box or the lobby returns to VS, and BACK from VS to PLAY ONLINE.
-- HOST opens a lobby: the MATCH CODE (with COPY CODE) sits at the top of the screen, then two player slots. Slot 1 is the host (trainer name, HOST tag); slot 2 shows "Waiting for a player..." until someone joins, then their trainer name and JOINED.
-- MATCH SETUP (in the lobby, set up while players are joining): the host picks 1V1 or 3V3 and taps CHANGE ARENA to open the arena screen (titled MATCH SETUP; CONFIRM ARENA or BACK return to the lobby). A player can join while the host is on the arena screen; the host isn't pulled off it and sees them on return. The guest's lobby shows the mode and arena read-only and follows changes. RANDOM is rolled at START.
-- The joining player sees the same lobby (code at the top, both names, their own slot marked YOU) with "Waiting for the host to tap START...".
-- The host's START button turns on once a player has joined. START takes both players straight to the critter choice (the arena is already set; the host can still use CHANGE ARENA there). The team tutorial waits until the critter screen.
-- If the guest leaves the lobby, the host keeps the same code and their slot goes back to waiting. If the host leaves, the guest goes back to the code box.
-- The how-to-connect tip hides once someone has joined; the status bar at the top only appears after START. Joining a friend's 1v1 from FRIENDS lands in this lobby too. The coliseum keeps its own lobby.
+- HOST opens a lobby: the MATCH CODE (with COPY CODE) at the top of the screen, then two player slots (trainer name, HOST / YOU tag, and PICKING or READY; an empty slot says "Waiting for a player..."). The other player's critter stays secret until the fight.
+- MATCH SETUP: the host picks 1V1 or 3V3 and taps CHANGE ARENA to open the arena screen (titled MATCH SETUP; CONFIRM ARENA or BACK return to the lobby). A player can join while the host is on the arena screen; the host isn't pulled off it. The guest sees the mode and arena (chosen mode lit) and follows changes. Mode and arena are locked while the host is ready. RANDOM is rolled when the match starts.
+- YOUR CRITTER / YOUR TEAM (n/3): every player picks from their critter cards right in the lobby (3 in order in 3V3, numbered) and taps READY (CANCEL READY undoes it; cards lock while ready). The host can pick and ready before anyone joins; their ready carries over when the friend arrives. Switching mode un-readies the guest.
+- The match starts as soon as both players are ready (no START button), straight from the lobby into the battle intro. PLAY AGAIN after a match uses the usual critter screen.
+- If the guest leaves the lobby, the host keeps the same code (and their picks and ready) and the slot goes back to waiting. If the host leaves, the guest goes back to the code box.
+- The how-to-connect tip hides once someone has joined. Joining a friend's 1v1 from FRIENDS lands in this lobby too. The coliseum keeps its own lobby.
 
 ## Coliseum mode (MULTIPLAYER → COLISEUM)
 - 2 to 6 players, one critter each. One player taps HOST and shares the 5-character code; the others tap JOIN and type it. Room names start with cb- (1v1 online uses cc-), so the two modes never mix.

@@ -312,8 +312,8 @@ button{border:0;border-radius:0}
 .brl .brs{font-family:var(--display);color:#ffd23f}
 .brl .brn i{font-style:normal;font-size:11px;color:#d9a441;margin-left:4px}
 .brl .brok{font-size:12px;letter-spacing:.06em;color:#bdb6cc}
-#brCards.locked .card{pointer-events:none;filter:saturate(.6) brightness(.85)}
-#brCards.locked .card[aria-pressed="true"]{filter:none}
+#brCards.locked .card,#onCards.locked .card{pointer-events:none;filter:saturate(.6) brightness(.85)}
+#brCards.locked .card[aria-pressed="true"],#onCards.locked .card[aria-pressed="true"]{filter:none}
 .brrank{list-style:none;margin:0;padding:0;width:100%;max-width:360px;display:flex;flex-direction:column;gap:5px}
 .brr{display:grid;grid-template-columns:48px 1fr auto;gap:8px;align-items:center;background:#2a2240;border:3px solid var(--ink);padding:5px 8px;color:var(--cream);font-size:15px}
 .brr.me{background:#3f3270}
@@ -740,7 +740,9 @@ html.reduced .drag-ghost{rotate:none}
         <p class="hint" id="onArenaLine"></p>
         <button class="btn alt small" id="onArenaBtn" type="button">CHANGE ARENA</button>
       </div>
-      <button class="btn" id="onStartBtn" type="button" hidden>START</button>
+      <p class="label" id="onPickLabel">YOUR CRITTER</p>
+      <div class="cards" id="onCards"></div>
+      <button class="btn" id="onReadyBtn" type="button">READY</button>
     </div>
     <form class="panelbox" id="joinForm" autocomplete="off" hidden>
       <label class="label" for="codeInput">FRIEND'S CODE</label>
@@ -7232,15 +7234,15 @@ $('#monBackBtn').addEventListener('click', () => { buildCollection(); show('coll
 function refreshLevelBadges(){ document.querySelectorAll('.card .lvb').forEach(b => { b.textContent = 'LV ' + levelOf(b.dataset.lvk); }); }
 function chooseCard(role, key){
   if(isTeam()){
-    if(role==='me' && net.on && net.me.ready) return;
+    if(role==='me' && (net.on || vsLobby()) && net.me.ready) return;
     const arr = role==='foe' ? foeTeam : pickTeam, i = arr.indexOf(key);
     if(i >= 0) arr.splice(i, 1); else { if(arr.length >= 3) arr.pop(); arr.push(key); }
-    if(role==='foe'){ if(arr.length) foePick = arr[0]; } else { if(arr.length) pick = arr[0]; if(net.on) pres({team:pick, team3:pickTeam.slice()}); }
-    clampDiff(); syncCards(); if(!net.on) demoScene(); tutEvent('card-' + role);
+    if(role==='foe'){ if(arr.length) foePick = arr[0]; } else { if(arr.length) pick = arr[0]; if(net.on || vsLobby()) pres({team:pick, team3:pickTeam.slice()}); }
+    clampDiff(); syncCards(); if(!net.on) demoScene(); tutEvent('card-' + role); if(vsLobby()){ sfx.blip(); onLobbyRender(); }
     return;
   }
-  if(role==='foe'){ foePick = key; clampDiff(); } else { if(net.on && net.me.ready) return; pick = key; clampDiff(); if(net.on) pres({team:key}); }
-  syncCards(); if(!net.on) demoScene(); tutEvent('card-' + role);
+  if(role==='foe'){ foePick = key; clampDiff(); } else { if((net.on || vsLobby()) && net.me.ready) return; pick = key; clampDiff(); if(net.on || vsLobby()) pres({team:key}); }
+  syncCards(); if(!net.on) demoScene(); tutEvent('card-' + role); if(vsLobby()){ sfx.blip(); onLobbyRender(); }
 }
 // RANDOM card: shuffles the highlight across the critters for a moment, then picks one (never the one already picked).
 let shuffling = false;
@@ -7301,7 +7303,7 @@ function buildCards(){
 // Lays the cards out in rows of at most 3 (4 cards -> 2x2, 5-6 -> 3+2/3+3) and scales every card by the same
 // amount so they fill the width but still let the whole screen fit without scrolling. Shape never changes.
 function layoutCards(){
-  for(const el of [$('#foeCards'), $('#cards'), $('#colCards'), $('#brCards')]){
+  for(const el of [$('#foeCards'), $('#cards'), $('#colCards'), $('#brCards'), $('#onCards')]){
     const scr = el.closest('.screen'), n = el.children.length;
     if(!n || !scr || scr.hidden) continue;
     const BW = 160, BH = 224, GX = 14, avW = Math.min(scr.clientWidth - 32, 620) - 16;
@@ -7575,7 +7577,7 @@ $('#mpBtn').addEventListener('click', () => { ac(); sfx.blip(); if(needTrainer((
 $('#mpHelpBtn').addEventListener('click', () => { sfx.blip(); tutStart('mp'); });
 $('#netBackBtn').addEventListener('click', () => { sfx.blip(); if(onView==='choice') leaveOnline(); else if(onView==='vs'){ setOnView('choice'); netMsg(''); } else { leaveRoomOnly(); leaveLobby(); setOnView('vs'); netMsg(''); } });
 $('#vsBtn').addEventListener('click', () => { ac(); sfx.blip(); setOnView('vs'); });
-$('#onStartBtn').addEventListener('click', () => { ac(); lobbyStart(); });
+$('#onReadyBtn').addEventListener('click', () => { ac(); if(!vsLobby()) return; toggleReady(); });
 document.querySelectorAll('#onModeRow .mbtn').forEach(b => b.addEventListener('click', () => lobbyMode(b.dataset.mode)));
 $('#onArenaBtn').addEventListener('click', lobbyArena);
 $('#hostBtn').addEventListener('click', () => { ac(); sfx.blip(); startHosting(); });
@@ -8252,53 +8254,67 @@ function setOnView(v){
   $('#netAccess').hidden = v==='choice';   // the how-to-connect tip: not on the first screen
   if(v==='lobby') onLobbyRender();
 }
-/* 1V1 LOBBY: hosting opens a lobby with the code at the top and the two player slots. When the friend joins, their
-   slot shows their trainer name and JOINED; the host taps START to go on to the arena, and the guest waits there
-   until then. net.lobby: paired, still in the lobby. (The coliseum has its own lobby.) */
+/* 1V1 LOBBY: hosting opens a lobby with the code at the top and the two player slots. While waiting for a friend
+   to join, the host can already set the mode and arena, pick critters and ready up; the friend picks and readies
+   once in. Each slot shows the trainer name and PICKING / READY (the other player's critter stays secret). The match
+   starts as soon as both are ready. net.lob: in this lobby; net.lobby: paired, still in it. (The coliseum has its own.) */
+function vsLobby(){ return !!(net.lob && net.room && !net.br && !net.inMatch); }
+function onBuildCards(){
+  const box = $('#onCards'); box.innerHTML = '';
+  for(const id of LINE_IDS) box.appendChild(makeCard(id, 'me', curForm(id)));   // a tap goes through chooseCard, like the critter screen
+  lobbyCardsSync(); layoutCards();
+}
+// the lobby's cards: what's picked (numbered in 3V3) and locked while ready
+function lobbyCardsSync(){
+  if(!vsLobby()) return;
+  const tm = isTeam();
+  document.querySelectorAll('#onCards .card').forEach(c => {
+    const k = c.dataset.key, n = tm ? pickTeam.indexOf(k) : -1; c.setAttribute('aria-pressed', String(tm ? n >= 0 : k === pick));
+    let o = c.querySelector('.ord'); if(n >= 0){ if(!o){ o = document.createElement('span'); o.className = 'ord'; o.setAttribute('aria-hidden', 'true'); c.appendChild(o); } o.textContent = n + 1; } else if(o) o.remove();
+  });
+  $('#onCards').classList.toggle('locked', !!net.me.ready);
+  $('#onPickLabel').textContent = tm ? `YOUR TEAM (${pickTeam.length}/3)` : 'YOUR CRITTER';
+}
 function onLobbyRender(){
   if(onView !== 'lobby') return;
   const host = net.role === 'host', o = net.other || {};
   const theirN = net.peer ? (o.tr && typeof o.tr.n === 'string' && o.tr.n.trim() ? o.tr.n.slice(0, 16) : 'PLAYER') : '';
-  const rows = [
-    host ? {n:myLook().n, tag:'HOST', me:true} : {n:theirN || 'HOST', tag:'HOST', on:!!net.peer},
-    host ? (net.peer ? {n:theirN, on:true} : null) : {n:myLook().n, tag:'YOU', me:true},
-  ];
+  const mine = {n:myLook().n, me:true, rd:!!net.me.ready}, theirs = net.peer ? {n:theirN, rd:!!(o.ready && o.st === 'ready')} : null;
+  const rows = host ? [Object.assign(mine, {tag:'HOST'}), theirs] : [Object.assign(theirs || {n:'HOST'}, {tag:'HOST'}), Object.assign(mine, {tag:'YOU'})];
   const list = $('#onList'); list.innerHTML = '';
   rows.forEach((r, i) => {
-    const li = document.createElement('li'); li.className = 'brl' + (r && r.me ? ' me' : '') + (!r ? ' empty' : ' rd');
+    const li = document.createElement('li'); li.className = 'brl' + (r && r.me ? ' me' : '') + (!r ? ' empty' : r.rd ? ' rd' : '');
     const sl = document.createElement('span'); sl.className = 'brs'; sl.textContent = i + 1;
     const n = document.createElement('span'); n.className = 'brn'; n.textContent = r ? r.n : 'Waiting for a player...';
     if(r && r.tag){ const t = document.createElement('i'); t.textContent = r.tag; n.append(t); }
-    const st = document.createElement('span'); st.className = 'brok'; st.textContent = !r ? 'WAITING' : r.me ? 'YOU' : 'JOINED';
+    const st = document.createElement('span'); st.className = 'brok'; st.textContent = !r ? 'WAITING' : r.rd ? 'READY' : 'PICKING';
     li.append(sl, n, document.createElement('span'), st); list.append(li);
   });
   // match setup: the host sets the mode and arena while waiting; the guest sees what the host chose
   const mode = host ? battleMode : (o.mode === 'team' ? 'team' : '1v1'), mk = host ? mapPick : o.lmap;
-  document.querySelectorAll('#onModeRow .mbtn').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.mode === mode)); b.disabled = !host; });
+  document.querySelectorAll('#onModeRow .mbtn').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.mode === mode)); b.disabled = !host || !!net.me.ready; });
   $('#onArenaLine').textContent = 'ARENA: ' + (mk === 'RANDOM' ? 'RANDOM' : mk && MAPS[mk] ? MAPS[mk].name : host ? MAPS[mapPick] ? MAPS[mapPick].name : '?' : 'the host is choosing');
-  $('#onArenaBtn').hidden = !host;
+  $('#onArenaBtn').hidden = !host; $('#onArenaBtn').disabled = !!net.me.ready;
   $('#netAccess').hidden = !!net.peer;   // the how-to-connect tip, until someone joins
-  const sb = $('#onStartBtn'); sb.hidden = !host; sb.disabled = !(host && net.peer && net.lobby);
+  const rb = $('#onReadyBtn'), tm = isTeam(); rb.textContent = net.me.ready ? 'CANCEL READY' : 'READY'; rb.classList.toggle('alt', !!net.me.ready);
+  rb.disabled = !net.room || (!net.me.ready && tm && pickTeam.length < 3);
+  if(!$('#onCards').children.length) onBuildCards(); else lobbyCardsSync();
+  if(net.room) netMsg(!net.peer ? (net.me.ready ? 'You\'re ready. Waiting for your friend to join with this code...' : `Waiting for your friend to join with this code. Meanwhile, pick ${tm ? '3 critters' : 'your critter'} and ${tapW()} READY.`)
+    : net.me.ready && theirs && theirs.rd ? 'Both ready! Starting...' : net.me.ready ? 'You\'re ready. Waiting for your friend...' : `Pick ${tm ? '3 critters' : 'your critter'}, then ${tapW()} READY.`);
 }
-function lobbyStart(){
-  if(!(net.role === 'host' && net.on && net.lobby)) return;
-  net.lobby = false; $('#app').classList.add('net-on');
-  state = 'select'; confirmArena(); updateNetbar(); sfx.go();
-  if(battleMode === 'team' && !tutSeen.teamDone && !tut.on) setTimeout(() => { if(!tut.on) tutStart('team'); }, 0);
-}
-function leaveLobby(){ net.on = false; net.lobby = false; net.setup = false; setScreenMode(); }
-// the host's setup, shared while waiting (the guest's lobby shows it); RANDOM is rolled at START
+function leaveLobby(){ net.on = false; net.lobby = false; net.lob = false; net.setup = false; setScreenMode(); }
+// the host's setup, shared while waiting (the guest's lobby shows it); RANDOM is rolled when the match starts
 function lobbyPres(){ if(net.role === 'host' && net.room) pres({lmap: mapPick, mode: battleMode}); }
-function lobbyMode(m){ if(net.role !== 'host' || !net.room || battleMode === m) return; sfx.blip(); setMode(m); lobbyPres(); onLobbyRender(); }
+function lobbyMode(m){ if(net.role !== 'host' || !net.room || battleMode === m || net.me.ready) return; sfx.blip(); setMode(m); if(m === 'team' && !pickTeam.length) pickTeam = [pick]; pres({team:pick, team3:pickTeam.slice()}); lobbyPres(); onLobbyRender(); }
 // CHANGE ARENA from the lobby: the normal arena screen, then back to the lobby (players can still join meanwhile)
 function lobbyArena(){
-  if(net.role !== 'host' || !net.room) return;
+  if(net.role !== 'host' || !net.room || net.me.ready) return;
   sfx.blip(); net.setup = true; buildMapTiles(); syncMaps();
   $('#stepMap').textContent = 'MATCH SETUP'; $('#fightBtn').textContent = 'CONFIRM ARENA'; $('#mapBackBtn').hidden = false;
   state = 'select'; show('selectMap');
 }
 function backToLobby(){
-  net.setup = false; setScreenMode(); if(net.on && !net.lobby) return;
+  net.setup = false; net.map = null; setScreenMode(); if(net.on && !net.lobby) return;
   lobbyPres(); state = 'online'; show('online'); setOnView('lobby');
 }
 async function openOnline(){
@@ -8318,11 +8334,11 @@ async function leaveRoomOnly(){
   const rm = net.room; net.room = null;
   net.unsub.forEach(u => { try{ u(); }catch(e){} }); net.unsub = [];
   if(rm){ try{ await rm.leave(); }catch(e){} }
-  Object.assign(net, {role:null, peer:null, other:null, otherRaw:null, me:{}, code:null});
+  Object.assign(net, {role:null, peer:null, other:null, otherRaw:null, me:{}, code:null, lob:false});
 }
 async function startHosting(note){
   const code = newCode(); $('#myCode').textContent = code;
-  setOnView('lobby'); $('#copyBtn').disabled = true;
+  net.lob = true; net.map = null; $('#onCards').innerHTML = ''; setOnView('lobby'); $('#copyBtn').disabled = true;
   netMsg(note || 'Opening a match...');
   try{
     await enterRoom(code, 'host');
@@ -8384,9 +8400,9 @@ function paired(){
   setScreenMode();
   net.lastMode = null; net.swN = net.swN || 0; net.mySw = null;
   const tr = Object.assign({}, myLook()); delete tr.title; const card = myCard();
-  net.lobby = true; $('#app').classList.remove('net-on');   // both wait in the lobby until the host taps START
-  if(net.role==='host') pres({st:'lobby', ready:false, team:pick, team3:pickTeam.slice(), mode:battleMode, lmap:mapPick, tr, card});
-  else pres({st:'lobby', ready:false, team:pick, team3:pickTeam.slice(), tr, card});
+  net.lobby = true; $('#app').classList.remove('net-on');   // both wait in the lobby until they're both ready
+  if(net.role==='host') pres({st: net.me.ready ? 'ready' : 'lobby', team:pick, team3:pickTeam.slice(), mode:battleMode, lmap:mapPick, tr, card});   // the host may already be ready
+  else { net.lob = true; $('#onCards').innerHTML = ''; pres({st:'lobby', ready:false, team:pick, team3:pickTeam.slice(), tr, card}); }
   $('#myCode').textContent = net.code; $('#copyBtn').disabled = false;
   if(net.setup){ setScreenMode(); $('#stepMap').textContent = 'MATCH SETUP'; $('#fightBtn').textContent = 'CONFIRM ARENA'; $('#mapBackBtn').hidden = false; }   // the host is choosing the arena: the lobby shows them when they're back
   else { state = 'online'; show('online'); setOnView('lobby'); }
@@ -8400,10 +8416,6 @@ function onOther(){
     if(net.inMatch && net.me.match && o.st==='fight') pres({match:null});   // the guest has started: free that space for snapshots
     tryStart();
   } else {
-    if(net.lobby && o.st && !['wait','lobby'].includes(o.st)){   // the host tapped START: on to picking a critter
-      net.lobby = false; $('#app').classList.add('net-on'); pres({st:'team', ready:false}); state = 'select'; syncCards(); show('select'); netMsg('');
-      if(o.mode === 'team' && !tutSeen.teamDone && !tut.on) setTimeout(() => { if(!tut.on) tutStart('team'); }, 0);
-    }
     if((o.mode||'1v1') !== net.lastMode){ net.lastMode = o.mode||'1v1'; if(net.lastMode==='team' && !pickTeam.length) pickTeam = [pick]; if(net.me.ready) toggleReady(); if(net.lastMode==='team' && !tutSeen.teamDone && !tut.on && !net.lobby) tutStart('team'); }
     if(o.st==='fight' && o.match && o.match.id !== net.curMatch){ net.curMatch = o.match.id; beginMatch(o.match); }
     if(o.g && o.g !== net.lastG && net.inMatch){ net.lastG = o.g; takeSnapshot(o.g); }
@@ -8459,15 +8471,17 @@ function confirmArena(){
 function toggleReady(){
   const r = !net.me.ready;
   if(r && isTeam() && pickTeam.length < 3) return;
-  pres({ready:r, st: r ? 'ready' : 'team', team:pick, team3:pickTeam.slice(), arm:armorMap(), eq:equipMap()});
-  syncReadyBtn(); sfx.blip();
+  pres({ready:r, st: r ? 'ready' : vsLobby() ? 'lobby' : 'team', team:pick, team3:pickTeam.slice(), arm:armorMap(), eq:equipMap()});
+  syncReadyBtn(); sfx.blip(); onLobbyRender();
   tryStart();
 }
 function tryStart(){
   if(net.role!=='host' || net.inMatch) return;
   const o = net.other || {};
   const tm = battleMode==='team', ot = Array.isArray(o.team3) ? o.team3.filter(k => SPECIES[k]) : [];
-  if(net.me.ready && o.ready && o.st==='ready' && SPECIES[o.team] && net.map && state==='select' && (!tm || (pickTeam.length===3 && ot.length===3))){
+  const lob = vsLobby() && !net.setup;
+  if(lob && !net.map) net.map = mapPick==='RANDOM' ? MAP_ORDER[Math.random()*MAP_ORDER.length|0] : mapPick;
+  if(net.me.ready && o.ready && o.st==='ready' && SPECIES[o.team] && net.map && (state==='select' || lob) && (!tm || (pickTeam.length===3 && ot.length===3))){
     const match = {id: Date.now().toString(36) + (Math.random()*1e4|0), map: net.map, h: H, ht: pick, gt: o.team, mode: battleMode, ht3: pickTeam.slice(), gt3: ot, ha: armorMap(), ga: o.arm || {}, he: equipMap(), ge: o.eq || {}};
     net.curMatch = match.id; net.ev = []; net.evId = 0;
     pres({st:'fight', ready:false, match, res:null, g:null});
@@ -8475,6 +8489,7 @@ function tryStart(){
   }
 }
 function beginMatch(match){
+  if(net.lob){ net.lob = false; net.lobby = false; $('#app').classList.add('net-on'); }   // straight from the lobby into the arena
   net.inMatch = true; net.resultShown = false; net.lastEv = 0; net.lastG = null; net.hostState = null;
   net.matchH = match.h; resize();
   setMap(match.map); musicDuck(1); musicPlay(curMap);
@@ -8523,7 +8538,7 @@ async function leaveOnline(){
   const rm = net.room; net.room = null;
   net.unsub.forEach(u => { try{ u(); }catch(e){} }); net.unsub = [];
   if(rm){ try{ await rm.leave(); }catch(e){} }
-  Object.assign(net, {on:false, lobby:false, role:null, peer:null, other:null, otherRaw:null, me:{}, map:null, br:false, inMatch:false});
+  Object.assign(net, {on:false, lobby:false, lob:false, role:null, peer:null, other:null, otherRaw:null, me:{}, map:null, br:false, inMatch:false});
   endMatchView(); setScreenMode(); restoreResultButtons();
   DIFF = DIFFS[diff];
   fx=[]; parts=[]; projs=[]; floats=[]; msgQ=[]; msg.t=0;
@@ -8533,7 +8548,7 @@ function friendLeft(){
   const wasMatch = net.inMatch;
   if(net.lobby && net.role === 'host'){   // left the lobby: keep the code open for them (or someone else) to join again
     Object.assign(net, {on:false, lobby:false, peer:null, other:null, otherRaw:null}); setScreenMode();
-    pres({st:'wait', ready:false});
+    pres({st: net.me.ready ? 'ready' : 'wait'});
     if(net.setup){ $('#stepMap').textContent = 'MATCH SETUP'; $('#fightBtn').textContent = 'CONFIRM ARENA'; $('#mapBackBtn').hidden = false; }
     else { state = 'online'; show('online'); setOnView('lobby'); }
     netMsg('Your friend left the lobby. Waiting for someone to join with this code...'); return;
@@ -8865,7 +8880,7 @@ function mpSteps(){
   return [
     {screen:'online', target:()=>$('#onChoice'), place:'bottom', text:'<b>Online play:</b> battle your friends.'},
     {screen:'online', target:()=>$('#vsBtn'), place:'bottom', text:'<b>VS</b> is a battle against one friend. One player <b>hosts</b> to get a 5-character code, the other <b>joins</b> by typing it.'},
-    {screen:'online', place:'bottom', text:'<b>Then:</b> you wait in the <b>lobby</b>, where the host picks <b>1V1 or 3V3</b> and the arena, even while your friend is still joining. The host ' + tapW() + ' <b>START</b>, you both pick critters (three each in 3V3) and ' + tapW() + ' <b>READY</b>. Fight!'},
+    {screen:'online', place:'bottom', text:'<b>Then:</b> you wait in the <b>lobby</b>. The host picks <b>1V1 or 3V3</b> and the arena, and you both pick critters (three each in 3V3) and ' + tapW() + ' <b>READY</b>, even while your friend is still joining. When you\'re both ready, the fight starts!'},
     {screen:'online', place:'bottom', text:'The top bar shows what your friend is doing. <b>PLAY AGAIN</b> starts a rematch.'},
     {screen:'online', target:()=>$('#brBtn'), place:'top', text:'<b>COLISEUM</b> is for 2 to 6 players: everyone in one arena, one critter each.'},
     {screen:'online', place:'bottom', nextLabel:'GOT IT', text: standalone
