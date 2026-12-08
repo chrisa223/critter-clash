@@ -214,6 +214,13 @@ Both sides use the smart (Medium/Hard) AI with Hard-level dodging; each scenario
 - New monster checklist: name (6–7 letters), class, 1–2 types, 3 moves (new moves get a Moves row), original look, animations (front/back/side; idle ×2, walk ×2, hurt, faint, cheer, sleep, wind-up + attack pose per move), keeps-distance value.
 - Do not tune numbers around specific matchups; monsters fit their class.
 
+## Online 1v1 / 3v3 lobby (MULTIPLAYER → HOST or JOIN)
+- HOST opens a lobby: the MATCH CODE (with COPY CODE) sits at the top of the screen, then two player slots. Slot 1 is the host (trainer name, HOST tag); slot 2 shows "Waiting for a player..." until someone joins, then their trainer name and JOINED.
+- The joining player sees the same lobby (code at the top, both names, their own slot marked YOU) with "Waiting for the host to tap START...".
+- The host's START button turns on once a player has joined. START takes the host to the arena choice and the guest to the critter choice (same steps as before).
+- If the guest leaves the lobby, the host keeps the same code and their slot goes back to waiting. If the host leaves, the guest goes back to the code box.
+- The how-to-connect tip hides once someone has joined; the status bar at the top only appears after START. Joining a friend's 1v1 from FRIENDS lands in this lobby too. The coliseum keeps its own lobby.
+
 ## Coliseum mode (MULTIPLAYER → COLISEUM)
 - 2 to 6 players, one critter each. One player taps HOST and shares the 5-character code; the others tap JOIN and type it. Room names start with cb- (1v1 online uses cc-), so the two modes never mix.
 - Lobby: shows slots 1–6 (host first, then players in the order they joined), each with trainer name, critter and PICKING/READY. You only see your own critter; everyone else's shows ??? until the match starts. Everyone picks from their unlocked critters (current forms) and taps READY (CANCEL READY undoes it; the cards lock while ready). When at least 2 players are in and all are ready, the host starts the match. A 7th player who joins sees the room is full.
