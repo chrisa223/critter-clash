@@ -993,9 +993,9 @@ const MOVES = {
   bulldoze:    {name:'BULLDOZE',    type:'GROUND',  cd:4.0, power:13, kind:'quake', radius:44, edge:.5, slow:{dur:4, spd:.75}, wind:0.35, aiRange:42, poseWind:'stomp1', poseAct:['stomp2']},
   icicleCrash: {name:'ICICLE CRASH',type:'ICE',     cd:3.6, power:19, kind:'icicle', flinch:.3, wind:0.2, track:0.35, follow:70, delay:0.7, quick:0.1, shatter:1.5, radius:14, aiRange:190, poseWind:'cast', poseAct:['cast2']},
   icyWind:     {name:'ICY WIND',    type:'ICE',     cd:3.0, power:9,  kind:'icywind', range:100, cone:.55, slow:{dur:3, spd:.8}, wind:0.2, aiRange:95, poseWind:'inhale', poseAct:['blow']},
-  hail:        {name:'HAIL',        type:'ICE',     cd:12,  power:0,  kind:'hail', dur:6, tick:1, chip:.025, iceEvery:.45, wind:0.3, aiRange:400, poseWind:'cast', poseAct:['cast2']},
+  hail:        {name:'HAIL',        type:'ICE',     cd:12,  power:0,  kind:'hail', dur:6, tick:1, chip:.025, iceEvery:.45, wind:0.3, aiRange:400, brR:80, poseWind:'cast', poseAct:['cast2']},
   auroraVeil:  {name:'AURORA VEIL', type:'ICE',     cd:14,  power:0,  kind:'veil', dur:6, def:.7, eva:[.1,.2], wind:0.25, aiRange:999, poseWind:'cast', poseAct:['cast2']},
-  blizzard:    {name:'BLIZZARD',    type:'ICE',     cd:9.0, power:2.6, kind:'storm', dur:3, hailDur:4.5, tick:.3, frost:.2, hailFrost:.3, iceEvery:.35, wind:0.45, aiRange:400, poseWind:'inhale', poseAct:['blow']},
+  blizzard:    {name:'BLIZZARD',    type:'ICE',     cd:9.0, power:2.6, kind:'storm', dur:3, hailDur:4.5, tick:.3, frost:.2, hailFrost:.3, iceEvery:.35, wind:0.45, aiRange:400, brR:80, poseWind:'inhale', poseAct:['blow']},
   hurricane:   {name:'HURRICANE',   type:'FLYING',   cd:5.5, power:22, kind:'shot',  proj:'gale', wind:0.35, spd:135, r:8, aiRange:180, status:{k:'conf', dur:3, chance:.3}, poseWind:'inhale', poseAct:['tackle']},
 };
 /* ROSTER: the master table of every critter, move and class lives at https://claude.ai/artifact/L7xTSUrGg88dZvozzvBGHY
@@ -3817,7 +3817,15 @@ function sandTick(f, dt){
 /* HAIL: arena-wide weather while the user is out. Every tick it chips every critter that isn't Ice type, the user's ice
    doesn't melt, and more ice forms around the arena (Permafrost). BLIZZARD: an arena-wide storm; the foe takes small
    hits wherever it is and the cold builds until it freezes; in hail it lasts longer and freezes faster. The host
-   decides the damage; both screens draw the weather from the user's timers. */
+   decides the damage; both screens draw the weather from the user's timers.
+   COLISEUM: the colosseum is too big for arena-wide weather, so hail and blizzards fall in a large circle (brR) that
+   follows the user: only critters inside it are hit, and the ice forms inside it. */
+const wxIn = (f, g, m) => !br || hyp(g.x - f.x, g.y - f.y) <= m.brR + (g.r || 0);
+function wxSpot(f, t, m){
+  if(!br) return arenaSpot(t);
+  if(t && wxIn(f, t, m) && Math.random() < .5) return [t.x + rand(-26,26), t.y + rand(-18,18)];
+  const an = Math.random()*6.283, r = Math.sqrt(Math.random())*m.brR*.9; return [f.x + Math.cos(an)*r, f.y + Math.sin(an)*r];
+}
 function arenaSpot(t){ if(br && !(t && Math.random() < .5)) return brSpot(); return t && Math.random() < .5 ? [t.x + rand(-26,26), t.y + rand(-18,18)] : [A.x + 10 + Math.random()*(A.w - 20), A.y + 30 + Math.random()*(A.h - 34)]; }
 function hailChip(g, m){
   const dmg = Math.max(1, Math.round(g.maxHp*m.chip));
@@ -3834,8 +3842,8 @@ function weatherTick(f, dt){
       f.hailT = Math.max(0, f.hailT - dt);
       if(!net.flip && state==='fight'){
         const m = MOVES.hail, t = opp(f);
-        f.hailTk -= dt; if(f.hailTk <= 0){ f.hailTk += m.tick; for(const g of fighters()) if(g && !g.ko && !(g.hop > 0) && !(g.enterT > 0) && !g.sp.types.includes('ICE')) hailChip(g, m); }
-        f.hailIce -= dt; if(f.hailIce <= 0){ f.hailIce = m.iceEvery; const [x, y] = arenaSpot(t); addIce(f, x, y, rand(9, 13)); }
+        f.hailTk -= dt; if(f.hailTk <= 0){ f.hailTk += m.tick; for(const g of fighters()) if(g && !g.ko && !(g.hop > 0) && !(g.enterT > 0) && !g.sp.types.includes('ICE') && wxIn(f, g, m)) hailChip(g, m); }
+        f.hailIce -= dt; if(f.hailIce <= 0){ f.hailIce = m.iceEvery; const [x, y] = wxSpot(f, t, m); addIce(f, x, y, rand(9, 13)); }
         if(f.hailT <= 0) say('The hail stopped.');
       }
     }
@@ -3844,19 +3852,19 @@ function weatherTick(f, dt){
     if(f.ko){ f.blizT = 0; return; }
     f.blizT = Math.max(0, f.blizT - dt);
     if(net.flip || state!=='fight') return;
-    const m = MOVES.blizzard, t = opp(f), ts = foesOf(f).filter(g => !(g.enterT > 0));
+    const m = MOVES.blizzard, t = opp(f), ts = foesOf(f).filter(g => !(g.enterT > 0) && wxIn(f, g, m));
     f.blizTk -= dt;
     if(f.blizTk <= 0 && ts.length){
       f.blizTk = m.tick;
       for(const g of ts){ hitF(f, g, m, 0, 0, {tick:true});
         if(!g.ko && canFreeze(g)){ g.frost = (g.frost||0) + (f.blizStrong ? m.hailFrost : m.frost); if(g.frost >= 1){ g.frost = 0; const pa = permaOf(f); if(pa) frostBite(g, pa); else applyStatus(g, {k:'frz', dur:FRZ.dur}); } } }
     }
-    f.blizIce -= dt; if(f.blizIce <= 0){ f.blizIce = m.iceEvery; const [x, y] = arenaSpot(t); addIce(f, x, y, rand(9, 13)); }
+    f.blizIce -= dt; if(f.blizIce <= 0){ f.blizIce = m.iceEvery; const [x, y] = wxSpot(f, t, m); addIce(f, x, y, rand(9, 13)); }
   }
 }
 /* AURORA VEIL: for a while the user takes less damage. While hail or a blizzard is falling it is also harder to hit:
    its dodge chance grows with its level (from when it learns the move up to LV max). Online ignores levels: the lowest value. */
-const weatherOn = () => fighters().some(f => f && !f.ko && (f.hailT > 0 || f.blizT > 0));
+const weatherOn = g => fighters().some(f => f && !f.ko && ((f.hailT > 0 && (!g || wxIn(f, g, MOVES.hail))) || (f.blizT > 0 && (!g || wxIn(f, g, MOVES.blizzard)))));   // g: at g's spot (the coliseum's storms are circles)
 function veilEvaOf(f, m){
   const from = (learnsetOf(f.key).find(e => e.move==='auroraVeil') || {lv:0}).lv, lv = clamp(f.lv || 0, from, LEVEL.max);
   return m.eva[0] + (m.eva[1] - m.eva[0]) * (LEVEL.max > from ? (lv - from)/(LEVEL.max - from) : 1);
@@ -3874,7 +3882,7 @@ function veilFx(x, y, z){
 }
 function drawVeil(f){
   if(!(f.veilT > 0) || f.ko) return;
-  const z = szOf(f), fade = Math.min(1, f.veilT/.5), strong = weatherOn(), w = Math.round(19*z), top = f.y - Math.round(38*z);
+  const z = szOf(f), fade = Math.min(1, f.veilT/.5), strong = weatherOn(f), w = Math.round(19*z), top = f.y - Math.round(38*z);
   for(let b=0;b<4;b++){   // shimmering curtains of light over the user (brighter when it is harder to hit)
     ctx.globalAlpha = fade * (strong ? .75 : .5) * (.7 + .3*Math.sin(time*5 + b*1.7));
     for(let i=-w;i<=w;i+=2){ const yy = top - b*2 + Math.round(Math.sin(time*3 + i*.25 + b)*2), h = 6 + Math.round(3*Math.sin(time*4 + i*.4 + b*2)) + (b ? 0 : Math.round(4*Math.abs(Math.sin(time*2 + i*.15))));
@@ -3883,7 +3891,24 @@ function drawVeil(f){
   if(strong && Math.random() < .3) parts.push({k:'spark', x:f.x+rand(-w,w), y:f.y-rand(4,30)*z, vx:0, vy:-15, t:0, life:.4, s:1, col:VEIL_COLS[Math.floor(rand(0,4))], drag:1});
   ctx.globalAlpha = 1;
 }
+// COLISEUM: the storm is a circle around the user: a tinted disc with a frosty rim, the hail or snow falling inside it
+function drawWxCircle(f, m, k, blz){
+  const R = m.brR, fade = Math.min(1, k), cx = f.x, cy = f.y - 6;
+  ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, R, 0, 6.2832); ctx.globalAlpha = (blz ? .18 : .1)*fade; ctx.fillStyle = blz ? '#e8f8ff' : '#bfeaf7'; ctx.fill();
+  ctx.globalAlpha = .35*fade; ctx.lineWidth = 5; ctx.strokeStyle = blz ? '#ffffff' : '#bfeaf7'; ctx.stroke();   // a frosty band just inside the edge
+  ctx.globalAlpha = .9*fade; ctx.lineWidth = 2; ctx.strokeStyle = '#f4fcff'; ctx.setLineDash([5, 3]); ctx.lineDashOffset = -time*14; ctx.stroke(); ctx.setLineDash([]);
+  ctx.clip(); ctx.globalAlpha = .85*fade;
+  const n = blz ? 110 : 70, X = cx - R, Y = cy - R, W = 2*R;
+  for(let i=0;i<n;i++){
+    if(blz){ const sp = 150 + (i%5)*35, x = X + ((i*29.1 + time*sp) % W), y = Y + ((((i*47.9 + time*sp*.3 + Math.sin(time*3 + i)*6) % W) + W) % W);
+      px(Math.round(x), Math.round(y), i%4 ? 2 : 3, 1, i%2 ? '#ffffff' : '#d6f3fc'); }
+    else { const sp = 95 + (i%4)*25, x = X + (((i*37.3 + time*14*((i%3) - 1)) % W) + W) % W, y = Y + ((i*61.7 + time*sp) % W);
+      px(Math.round(x), Math.round(y), 1, 2, i%3 ? '#ffffff' : '#bfeaf7'); }
+  }
+  ctx.restore(); ctx.globalAlpha = 1;
+}
 function drawWeather(){
+  if(br){ for(const f of fighters()) if(f && !f.ko){ if(f.hailT > 0) drawWxCircle(f, MOVES.hail, f.hailT/.5, false); if(f.blizT > 0) drawWxCircle(f, MOVES.blizzard, f.blizT/.4, true); } return; }
   const hl = fighters().find(f => f && !f.ko && f.hailT > 0), bz = fighters().find(f => f && !f.ko && f.blizT > 0);
   if(hl){ const fade = Math.min(1, hl.hailT/.5); ctx.globalAlpha = .85*fade;
     for(let i=0;i<70;i++){ const sp = 95 + (i%4)*25, x = A.x + (((i*37.3 + time*14*((i%3) - 1)) % A.w) + A.w) % A.w, y = A.y + ((i*61.7 + time*sp) % A.h);
@@ -4097,7 +4122,7 @@ function hitF(att, tgt, m, kx, ky, o={}){
   if(!o.tick && tgt.inv > 0) return false;
   if(!o.tick && time - (att.missAt ?? -99) < .3) return false;   // the rest of a volley that just missed
   if(!o.tick && att.accDown && att.accDown.t > 0 && Math.random() < att.accDown.n*att.accDown.per){ att.missAt = time; missFx(tgt.x, tgt.y); netEvent({k:'ms', x:r1(tgt.x), y:r1(tgt.y)}); sayF("%'s attack missed!", att); return false; }
-  if(!o.tick && tgt.veilT > 0 && !isFrozen(tgt) && weatherOn() && Math.random() < (tgt.veilEva || 0)){ tgt.inv = .3; dodgeFx(tgt.x, tgt.y); netEvent({k:'dg', x:r1(tgt.x), y:r1(tgt.y)}); return false; }   // AURORA VEIL: harder to hit in hail or a blizzard
+  if(!o.tick && tgt.veilT > 0 && !isFrozen(tgt) && weatherOn(tgt) && Math.random() < (tgt.veilEva || 0)){ tgt.inv = .3; dodgeFx(tgt.x, tgt.y); netEvent({k:'dg', x:r1(tgt.x), y:r1(tgt.y)}); return false; }   // AURORA VEIL: harder to hit in hail or a blizzard
   if(!o.tick && tgt.rush && !isFrozen(tgt) && Math.random() < tgt.sp.passive.dodge){ tgt.inv = .3; dodgeFx(tgt.x, tgt.y); netEvent({k:'dg', x:r1(tgt.x), y:r1(tgt.y)}); return false; }
   const {e:eff0, mult} = multOf(m, att.sp, tgt.sp), eff = m.fixed ? (eff0 === 0 ? 0 : 1) : eff0;
   let dmg, crit = false, shat = false;
@@ -4379,9 +4404,9 @@ function aiUpdate(f, dt){
       if(mv.kind==='harden'){ if(!f.shell && d < 120){ opts.push(i); wts.push(mv.curl && f.sp.moves.some(q => MOVES[q].roll) ? 2 : 1.3); } return; }
       if(mv.kind==='haste'){ if(!(f.hasteT > 0)){ opts.push(i); wts.push(1.2); } return; }
       if(mv.kind==='splash'){ const danger = (t.act && t.act.phase==='wind' && d < 140) || projs.some(q => q.o===t && hyp(q.x-f.x, q.y-(f.y-12)) < 50); if(danger){ opts.push(i); wts.push(smart ? 6 : 2); } else if(d < 70){ opts.push(i); wts.push(.3); } return; }
-      if(mv.kind==='veil'){ if(!(f.veilT > 0) && d < 200){ opts.push(i); wts.push(weatherOn() ? (smart ? 4 : 2) : 1.2); } return; }
-      if(mv.kind==='hail'){ if(!(f.hailT > 0)){ opts.push(i); wts.push(smart ? 5 : 2); } return; }
-      if(mv.kind==='storm'){ if(!(f.blizT > 0) && effOf(mv.type, t.sp.types) !== 0){ opts.push(i); wts.push((f.hailT > 0 ? 4 : 1.8) * multOf(mv, f.sp, t.sp).mult ** 2); } return; }
+      if(mv.kind==='veil'){ if(!(f.veilT > 0) && d < 200){ opts.push(i); wts.push(weatherOn(f) ? (smart ? 4 : 2) : 1.2); } return; }
+      if(mv.kind==='hail'){ if(!(f.hailT > 0) && (!br || d < mv.brR*.8)){ opts.push(i); wts.push(smart ? 5 : 2); } return; }
+      if(mv.kind==='storm'){ if(!(f.blizT > 0) && (!br || d < mv.brR*.8) && effOf(mv.type, t.sp.types) !== 0){ opts.push(i); wts.push((f.hailT > 0 ? 4 : 1.8) * multOf(mv, f.sp, t.sp).mult ** 2); } return; }
       if(mv.kind==='sand'){ if(!(f.sandT > 0) && d <= mv.aiRange){ opts.push(i); wts.push(2 * multOf(mv, f.sp, t.sp).mult ** 2); } return; }
       if(mv.dream){ if(isAsleep(t) && d <= mv.aiRange){ opts.push(i); wts.push(6); } return; }
       if(mv.kind==='whip'){ const n = t.defDown && t.defDown.t > 1.5 ? t.defDown.n : 0; if(d <= mv.aiRange && n < mv.debuff.max){ opts.push(i); wts.push(n ? .8 : 1.6); } return; }
@@ -6778,8 +6803,8 @@ const MOVE_INFO = {
   icicleCrash: 'Marks the spot under the foe; it follows them for a moment, then icicles crash down on it, so keep moving to escape. If the foe is frozen or standing on the user\'s ice, the icicles drop almost at once. Hitting a frozen foe shatters the ice for 50% more damage. 30% chance to make the foe flinch (a move it is winding up is cancelled).',
   icyWind:     'A wide, freezing gust in front of the user that is hard to sidestep. Lowers the foe\'s Speed for 3 seconds.',
   auroraVeil:  'A shimmering veil of light that makes the user take less damage for 6 seconds. While hail or a blizzard is falling, it also makes the user harder to hit, more so the higher its level.',
-  hail:        'Hail falls on the whole arena for 6 seconds. Every second it chips 2.5% of the HP of every critter that isn\'t Ice type. While it hails, the user\'s ice doesn\'t melt and more ice forms around the arena, and Blizzard lasts longer and freezes faster.',
-  blizzard:    'Summons a blizzard over the whole arena for 3 seconds (4.5 in hail). The foe keeps taking small hits wherever it is, and the cold builds up until it freezes solid (it can\'t move or attack for a moment). Fire and Ice types can\'t be frozen.',
+  hail:        'Hail falls on the whole arena for 6 seconds (in the coliseum, in a large circle around the user). Every second it chips 2.5% of the HP of every critter that isn\'t Ice type. While it hails, the user\'s ice doesn\'t melt and more ice forms around the arena, and Blizzard lasts longer and freezes faster.',
+  blizzard:    'Summons a blizzard over the whole arena for 3 seconds (4.5 in hail; in the coliseum, in a large circle around the user). The foe keeps taking small hits wherever it is, and the cold builds up until it freezes solid (it can\'t move or attack for a moment). Fire and Ice types can\'t be frozen.',
   seismicToss: 'Grabs the foe and hurls it far. Always does the same damage, whatever the types. Grows with the user\'s level.',
 };
 const KIND_NAME = {whip:'Status', thunder:'Sky strike', icicle:'Sky strike', eball:'Projectile', dash:'Dash', claw:'Dash', bolt:'Projectile', gust:'Projectile', orb:'Projectile', snore:'Projectile', hypno:'Projectile', swing:'Melee', bite:'Melee', lick:'Melee',
