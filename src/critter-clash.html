@@ -91,7 +91,7 @@ button{border:0;border-radius:0}
 .btn:focus-visible,.card:focus-visible,#pause:focus-visible,.mv:focus-visible,.dbtn:focus-visible{outline:3px solid #8fb4f0;outline-offset:6px}
 .row{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
 .hint{font-size:14px;color:var(--muted);margin:0;max-width:36ch;line-height:1.35}
-.panel-title{font-family:var(--display);font-size:15px;margin:0;color:var(--cream);text-shadow:2px 2px 0 var(--ink)}
+.panel-title{font-family:var(--display);font-size:15px;margin:0;color:var(--cream);text-shadow:2px 2px 0 var(--ink);line-height:1.45}
 .step{font-family:var(--display);font-size:10px;letter-spacing:.12em;color:var(--muted);margin:0 0 -8px}
 
 /* Playing cards: inner suit-colored frame, corner index (letter + type "suits"), checkered art window, name banner. */
@@ -434,7 +434,8 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 .bgtile.on{box-shadow:0 0 0 3px var(--volt),0 0 0 5px var(--ink)}
 .bgtile .bg-on{position:absolute;top:9px;right:9px;font-family:var(--display);font-size:8px;padding:4px 5px 3px;background:var(--volt);color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
 .bgtile:focus-visible{outline:3px solid #8fb4f0;outline-offset:4px}
-.te-prev{position:sticky;top:-12px;z-index:3;width:136px;height:176px;padding:0;cursor:pointer;box-shadow:var(--pb2);touch-action:manipulation;background:repeating-conic-gradient(#e6e0f6 0 25%,#d4cbee 0 50%) 0 0/16px 16px}
+.te-band{position:sticky;top:-24px;z-index:3;align-self:stretch;margin:-8px -16px 0;padding:10px 16px 8px;display:flex;justify-content:center;background:#140f26;box-shadow:0 6px 8px -4px rgba(10,6,20,.9)}
+.te-prev{flex:none;width:136px;height:176px;padding:0;cursor:pointer;box-shadow:var(--pb2);touch-action:manipulation;background:repeating-conic-gradient(#e6e0f6 0 25%,#d4cbee 0 50%) 0 0/16px 16px}
 #teName{width:100%;max-width:260px;font-family:var(--display);font-size:16px;font-size-adjust:none;letter-spacing:.1em;text-transform:uppercase;text-align:center;padding:12px 10px;margin:3px;
   background:var(--cream);color:var(--ink);border:0;border-radius:0;box-shadow:var(--pb);-webkit-user-select:text;user-select:text;touch-action:manipulation}
 #teName:focus-visible{outline:3px solid #8fb4f0;outline-offset:6px}
@@ -733,7 +734,7 @@ html.reduced .drag-ghost{rotate:none}
     <p class="step" id="teStep">NEW TRAINER</p>
     <h2 class="panel-title" id="teTitle">CREATE YOUR TRAINER</h2>
     <p class="hint" id="teWhy" hidden>Every battle needs a trainer. Make yours, then you're off!</p>
-    <button class="te-prev" id="tePrev" type="button" aria-label="Wave"><canvas id="teCv" width="32" height="42"></canvas></button>
+    <div class="te-band"><button class="te-prev" id="tePrev" type="button" aria-label="Wave"><canvas id="teCv" width="32" height="42"></canvas></button></div>
     <label class="label" for="teName">NAME</label>
     <input id="teName" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="YOUR NAME" required aria-describedby="teNameHint">
     <div class="te-opts" id="teOpts"></div>
@@ -832,7 +833,7 @@ html.reduced .drag-ghost{rotate:none}
     </div>
     <div class="cards" id="cards"></div>
     <p class="hint" id="vsLine"></p>
-    <div class="row">
+    <div class="row dock">
       <button class="btn alt" id="backBtn">BACK</button>
       <button class="btn alt" id="arenaBtn" hidden>CHANGE ARENA</button>
       <button class="btn" id="meNextBtn">NEXT</button>
@@ -858,7 +859,7 @@ html.reduced .drag-ghost{rotate:none}
     <p class="hint" id="foeInfo"></p>
     <div class="diff" role="group" aria-label="Difficulty" id="diffRow"></div>
     <p class="hint" id="diffHint"></p>
-    <div class="row">
+    <div class="row dock">
       <button class="btn alt" id="foeBackBtn">BACK</button>
       <button class="btn" id="foeNextBtn">NEXT</button>
     </div>
@@ -6692,7 +6693,7 @@ function render0(){
   { const k = finBars(); if(k > 0){ const h = Math.round(A.h*.08*(REDUCED ? (k > 0 ? 1 : 0) : k)); px(A.x, A.y, A.w, h, '#05030a'); px(A.x, A.y + A.h - h, A.w, h, '#05030a'); } }
   ctx.setTransform(S,0,0,S,OX,OY);
   if(state!=='title' && state!=='select' && state!=='online' && P && E){
-    if(state!=='intro'){ const hr = hudRects(), k = hudK(); if(E && !br) infoBox(hr.foe[0], hr.foe[1], E, k, false);   /* coliseum: no foe card, every critter has its name and HP bar over it */ if(!(br && P && P.ko && state === 'fight')) infoBox(hr.me[0], hr.me[1], P, k, true);   /* spectating: the WATCHING bar takes its place */
+    if(state!=='intro' && state!=='title' && state!=='select' && state!=='result' && state!=='online'){ const hr = hudRects(), k = hudK(); if(E && !br) infoBox(hr.foe[0], hr.foe[1], E, k, false);   /* coliseum: no foe card, every critter has its name and HP bar over it */ if(!(br && P && P.ko && state === 'fight')) infoBox(hr.me[0], hr.me[1], P, k, true);   /* spectating: the WATCHING bar takes its place */
       if(br){ const n = brAlive().length; text(`${n} LEFT`, A.x + 6, A.y + A.h - 8, 7, '#ffd23f', 'left', K); if(P.ko && P.place) text(`YOU PLACED ${ordinal(P.place)}`, A.x + 6, A.y + A.h - 20, 5, '#f8f3e3', 'left', K); } }
     drawPops();
     if(msg.t>0 && msg.text){
@@ -8551,7 +8552,7 @@ $('#setMotion').addEventListener('click', () => { settings.motion = settings.mot
 $('#setSound').addEventListener('click', () => { settings.sound = !settings.sound; saveSettings(); applySettings(); if(SND.on) sfx.blip(); });
 $('#setMusic').addEventListener('click', () => { settings.music = !settings.music; saveSettings(); applySettings(); if(settings.music){ ac(); musicPlay(MUS.want || 'menu'); } else musicStop(); });
 $('#setDone').addEventListener('click', () => { sfx.blip(); show(settingsFrom==='pause' ? 'pause' : 'title'); });
-$('#quitBtn').addEventListener('click', () => { if(net.on){ net.pauseOpen = false; leaveOnline(); return; } toSelect(); });
+$('#quitBtn').addEventListener('click', () => { if(net.on){ net.pauseOpen = false; leaveOnline(); return; } if(tut.on) tutEnd(); $('#menuBtn').click(); });
 document.addEventListener('visibilitychange', () => { if(document.hidden && !net.on) pauseGame(); });
 
 /* joystick: appears wherever the thumb lands */
@@ -8596,7 +8597,7 @@ document.addEventListener('touchmove', e => { if(e.touches.length > 1 && typeof 
 let lastTapEnd = 0;
 document.addEventListener('touchend', e => {   // a quick second tap on the battle controls would zoom: swallow it (the controls react on touch-down anyway)
   const now = Date.now(), quick = now - lastTapEnd < 320; lastTapEnd = now;
-  if(quick && e.target && (e.target === document.documentElement || e.target === document.body || (e.target.closest && e.target.closest('#moves,#bench,#touch,#game,#pause')))) e.preventDefault();
+  if(quick && e.target && (e.target === document.documentElement || e.target === document.body || (e.target.closest && e.target.closest('#moves,#bench,#touch,#game,#pause'))) && e.cancelable) e.preventDefault();
 }, {passive:false});
 document.addEventListener('dblclick', e => { if(inGameArea(e.target)) e.preventDefault(); }, {passive:false});
 function unzoom(){
