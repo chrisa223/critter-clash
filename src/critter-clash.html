@@ -4727,6 +4727,10 @@ const ULT = {
   mudSlap(x, y, o){ chunksFx(x, y, 5, ['#5a3a22','#7a5232','#a0743a'], 60); paintScar('stain', x, y, {r:6, c1:'#5a3a22', c2:'#3a2416', glit:['#7a5232','#a0743a'], glits:3, al:.5}, o.s); },
   powderSnow(x, y, o){ burstFx(x, y - 8, 8, ['#ffffff','#e0ffff'], 40, {up:10}); paintScar('frost', x, y, {r:5, cry:1, al:.3}, o.s); },
   iceShard(x, y, o){ shardsFx(x, y - 12, 7, ['#e0ffff','#7cc4de','#ffffff']); shakeFx(2); },
+  lick(x, y, o){ const by = y - 12;   // a sloppy ghostly lick: pink slobber flies and a little static crackles
+    for(let n = 0; n < 10; n++){ const an = rand(0, 6.28), sp = rand(30, 70); parts.push({k:'spark', x, y:by, vx:Math.cos(an)*sp, vy:Math.sin(an)*sp - 20, t:0, life:.4, s:Math.random() < .5 ? 2 : 1, col:n % 3 ? '#ff8fc8' : '#ffd1ea', g:200, drag:1}); }
+    fx.push({k:'arcs', x, y:by, R:12, n:2, cols:['#b06bff','#ffe95c'], t:0, d:.2}); shockFx(x, y, 16, ['#ff8fc8','#b06bff'], .3);
+    paintScar('stain', x, y, {r:4, c1:'#ff8fc8', c2:'#e070c0', glit:['#ffffff','#ffd1ea'], glits:2, al:.3}, o.s); },
   icicleCrash(x, y, o){ shardsFx(x, y - 8, 10, ['#e0ffff','#7cc4de','#ffffff']); shockFx(x, y, 26, ['#ffffff','#bfeaf7','#7cc4de'], .45); flashFx(.15, '#e8fbff'); shakeFx(5); },
   icyWind(x, y, o){ const a = o.a || 0; for(let i = 0; i < 4; i++){ const d = 26 + i*18;
     paintScar('frost', x + Math.cos(a)*d + rand(-6, 6), y + Math.sin(a)*d*.8, {r:5 + i, cry:2, al:.35}, (o.s|0) + i*17); } },
