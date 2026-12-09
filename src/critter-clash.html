@@ -494,7 +494,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
   #result > *,.xprow,.xpmods,.xplv b.bump{animation:none}
   .xptag{opacity:1;scale:1}.xptag.on{animation:none}.xpbar i{transition:none}
 }
-.card .lvb{position:absolute;right:6px;top:6px;z-index:2;font-family:var(--label);font-size:14px;line-height:1;background:var(--ink);color:var(--volt);padding:3px 5px 2px}
+.card .lvb{position:absolute;left:6px;top:6px;z-index:2;font-family:var(--label);font-size:14px;line-height:1;background:var(--ink);color:var(--volt);padding:3px 5px 2px}
 .dbtn .dlv{display:block;font-style:normal;font-family:var(--label);font-size:13px;opacity:.8;margin-top:2px}
 .mon-lv{font-family:var(--label);font-size:16px;color:var(--volt);letter-spacing:.06em}
 .mon-xp{display:block;height:7px;background:#3a3150;box-shadow:0 0 0 2px var(--ink)}
@@ -6209,8 +6209,9 @@ function makeCard(key, role, form = key){
   c.style.setProperty('--suit', TYPES[sp.types[0]].c);
   const suits = sp.types.map(t=>`<i style="--tc:${TYPES[t].c}"></i>`).join('');
   const corner = cls => `<span class="corner ${cls}" aria-hidden="true">${sp.name[0]}${suits}</span>`;
-  const lvBadge = role==='foe' ? '' : `<span class="lvb" data-lvk="${form}"></span>`;
-  c.innerHTML = `${lvBadge}${corner('tl')}${corner('br')}<span class="art"><img alt="" src="${SPR[skinKey(form, ast)].front.img.toDataURL()}">${pips}</span><span class="cn">${sp.name}</span><span class="chips">${chips}</span><span class="role">${ROLES[sp.role].label}</span>
+  // your cards show the critter's level in the top-left corner (in place of the corner letter); foe cards keep the letter
+  const lvBadge = role==='foe' ? '' : `<span class="lvb" data-lvk="${form}">LV ${levelOf(form)}</span>`;
+  c.innerHTML = `${lvBadge}${lvBadge ? '' : corner('tl')}${corner('br')}<span class="art"><img alt="" src="${SPR[skinKey(form, ast)].front.img.toDataURL()}">${pips}</span><span class="cn">${sp.name}</span><span class="chips">${chips}</span><span class="role">${ROLES[sp.role].label}</span>
     <span class="stat">HP<span class="bar"><i style="width:${Math.round(sp.hp/150*100)}%;--c:#58d26b"></i></span></span>
     <span class="stat">SPD<span class="bar"><i style="width:${Math.round(sp.speed/MAX_SPD*100)}%;--c:#4fa3f7"></i></span></span>
     <ul>${mv}</ul><p class="blurb">${sp.blurb}</p>`;

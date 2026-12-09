@@ -199,7 +199,7 @@ Both sides use the smart (Medium/Hard) AI with Hard-level dodging; each scenario
   - everyone else: single stage for now
   When a critter reaches the level and the next form exists, it can evolve (from its MY MONSTERS page or the results screen; STOP cancels). The new form keeps the level, XP and equipped moves.
 - Online: each player brings the moves they have equipped (in MY MONSTERS) for the critters they pick; the other player sees and fights against those moves. Levels still don't apply online.
-- Shown on: the battle HUD (LV tag), the results (XP bars, LEVEL UP!), your cards (LV badge), the difficulty buttons (FOE LV) and each critter's MY MONSTERS page.
+- Shown on: the battle HUD (LV tag), the results (XP bars, LEVEL UP!), your cards (an LV badge in the top-left corner, in place of the corner letter, on every screen where you pick: single player, the VS lobby, the coliseum lobby and MY MONSTERS; foe cards keep the letter), the difficulty buttons (FOE LV) and each critter's MY MONSTERS page.
 
 ## Classes
 | Class | HP | Speed | Damage × | Cooldown × | Knockback taken × | Hitbox | In-game label |
