@@ -93,6 +93,8 @@ button{border:0;border-radius:0}
 .mv .ty{font-family:var(--body);font-weight:700;font-size:11.5px;letter-spacing:.06em;position:relative;z-index:1}
 .mv .cdn{position:absolute;right:7px;bottom:5px;z-index:2;font-size:11px;color:var(--cream);text-shadow:1px 1px 0 var(--ink)}
 .mv.ready .cdn{display:none}
+.mv.queued{outline:3px solid #fff;outline-offset:-3px;animation:mvq .3s steps(2) infinite}
+@keyframes mvq{50%{outline-color:transparent}}
 .mv.off{filter:grayscale(1) brightness(.6)}
 .mv .pz{display:none;position:absolute;z-index:3;pointer-events:none;background:#ffe04a;color:var(--ink);font-size:7px;line-height:1;padding:3px 4px 2px;box-shadow:0 0 0 2px var(--ink)}
 .mv.parz{box-shadow:inset 0 0 0 3px #ffe04a,var(--pb)}
@@ -5276,7 +5278,7 @@ function update(dt){
   } else if(state==='count'){
     const before = Math.floor(countT); countT += dt; const after = Math.floor(countT);
     if(after !== before && after < 3) sfx.count();
-    if(countT >= 3){ state='fight'; goT=.8; sfx.go(); }
+    if(countT >= 3){ state='fight'; goT=.8; sfx.go(); fireQueuedMove(); }
   }
   // the host (or single player) runs the battle; an online guest only follows the host's snapshots in guestTick()
   if(br && state==='fight' && !net.flip) brFight(dt);
@@ -7204,7 +7206,7 @@ function drawIntroCard(side, b, x0, w){
 const INTRO = {wind:.55, throwAt:1.05, out:1.3, end:1.95};
 let introT = 0, introThrown = false, tpops = [];
 function startIntro(){
-  state = 'intro'; introT = 0; introThrown = false; tpops = []; countT = 0; goT = 0;
+  state = 'intro'; queuedMove = -1; introT = 0; introThrown = false; tpops = []; countT = 0; goT = 0;
   for(const f of fighters()) if(f) f.enterT = 99;   // hidden until its ball opens
   sfx.swapOut();
 }
@@ -9382,7 +9384,18 @@ function friendLeft(){
   else joinFail(note + ' Ask them to host again, then type their new code.');
 }
 function restoreResultButtons(){ $('#rematchBtn').textContent = 'REMATCH'; $('#rematchBtn').hidden = false; $('#changeBtn').hidden = false; $('#changeBtn').textContent = 'CHANGE CRITTERS'; }
+let queuedMove = -1;   // a move tapped during the intro or countdown goes off at GO instead of being lost
+function queueMove(i){
+  queuedMove = i; skipIntro();
+  movesEl.querySelectorAll('.mv').forEach((el, k) => el.classList.toggle('queued', k === i));
+}
+function fireQueuedMove(){
+  const i = queuedMove; queuedMove = -1;
+  movesEl.querySelectorAll('.mv.queued').forEach(el => el.classList.remove('queued'));
+  if(i >= 0 && state === 'fight') pressMove(i);
+}
 function pressMove(i){
+  if(state === 'intro' || state === 'count'){ queueMove(i); return; }
   if(net.on && net.role==='guest'){
     if(state==='fight' && P && !P.ko && !P.act){
       const base = P.sp.moves[i], key = moveKeyOf(P, i), alt = key !== base;
