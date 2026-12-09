@@ -365,7 +365,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 @keyframes huntPulse{50%{filter:brightness(1.25)}}
 @media (prefers-reduced-motion:reduce){.mv.hunt{animation:none}}
 :root.reduced .mv.hunt{animation:none}
-/* MY MONSTERS: the collection (cards; locked ones grey) and each critter's own page */
+/* MY CRITTERS: the collection (cards; locked ones grey) and each critter's own page */
 #collection > *,#monster > *{flex-shrink:0}   /* taller than the screen: scroll, don't squash */
 .card.locked{filter:grayscale(1) brightness(.8)}
 .card.locked .art::after{content:"LOCKED";position:absolute;left:50%;top:50%;translate:-50% -50%;font-family:var(--label);font-size:16px;letter-spacing:.08em;background:var(--ink);color:var(--cream);padding:4px 8px 3px}
@@ -621,7 +621,7 @@ html.reduced .drag-ghost{rotate:none}
     <div class="menu wide">
       <button class="btn" id="spBtn">SINGLE PLAYER</button>
       <button class="btn alt" id="mpBtn">MULTIPLAYER</button>
-      <button class="btn alt" id="colBtn" type="button">MY MONSTERS</button>
+      <button class="btn alt" id="colBtn" type="button">MY CRITTERS</button>
       <button class="btn alt" id="trBtn" type="button">MY TRAINER<span class="newb" id="trNew" hidden>NEW</span></button>
       <button class="btn alt" id="frBtn" type="button">FRIENDS<span class="newb" id="frNew" hidden>0</span></button>
       <div class="row">
@@ -667,7 +667,7 @@ html.reduced .drag-ghost{rotate:none}
   </section>
 
   <section id="collection" class="screen" hidden>
-    <h2 class="panel-title">MY MONSTERS</h2>
+    <h2 class="panel-title">MY CRITTERS</h2>
     <p class="step" id="colCount"></p>
     <div class="cards" id="colCards"></div>
     <button class="btn alt" id="colBackBtn" type="button">BACK</button>
@@ -746,7 +746,7 @@ html.reduced .drag-ghost{rotate:none}
   </section>
 
   <section id="online" class="screen" hidden>
-    <h2 class="panel-title" id="onTitle">PLAY ONLINE</h2>
+    <h2 class="panel-title" id="onTitle">MULTIPLAYER</h2>
     <div class="menu wide" id="onChoice">
       <button class="btn modebig" id="vsBtn" type="button"><span class="mt">VS</span><small>1V1 or 3V3 against a friend.</small></button>
       <button class="btn royal modebig" id="brBtn" type="button"><span class="mt">COLISEUM</span><small>2 to 6 players, one critter each. Last one standing wins.</small></button>
@@ -754,7 +754,7 @@ html.reduced .drag-ghost{rotate:none}
     </div>
     <div class="menu wide" id="onVs" hidden>
       <button class="btn modebig" id="hostBtn" type="button"><span class="mt">HOST</span><small>Get a code to send your friend.</small></button>
-      <button class="btn alt modebig" id="joinPickBtn" type="button"><span class="mt">JOIN</span><small>Type in your friend's code.</small></button>
+      <button class="btn alt modebig" id="joinPickBtn" type="button"><span class="mt">JOIN</span><small>Type in a match code.</small></button>
     </div>
     <div class="brlobby" id="onLobby" hidden>
       <div class="panelbox brcodebox" id="onHost">
@@ -766,8 +766,8 @@ html.reduced .drag-ghost{rotate:none}
       <div class="panelbox onsetup" id="onSetup">
         <p class="label">MATCH SETUP</p>
         <div class="diff modes" role="group" aria-label="Battle mode" id="onModeRow">
-          <button class="mbtn" type="button" data-mode="1v1"><span>1 V 1</span><small>ONE EACH</small></button>
-          <button class="mbtn" type="button" data-mode="team"><span>3 V 3</span><small>TEAM BATTLE</small></button>
+          <button class="mbtn" type="button" data-mode="1v1"><span>1V1</span><small>ONE EACH</small></button>
+          <button class="mbtn" type="button" data-mode="team"><span>3V3</span><small>TEAM BATTLE</small></button>
         </div>
         <p class="hint" id="onArenaLine"></p>
         <button class="btn alt small" id="onArenaBtn" type="button">CHANGE ARENA</button>
@@ -777,14 +777,13 @@ html.reduced .drag-ghost{rotate:none}
       <button class="btn" id="onReadyBtn" type="button">READY</button>
     </div>
     <form class="panelbox" id="joinForm" autocomplete="off" hidden>
-      <label class="label" for="codeInput">FRIEND'S CODE</label>
+      <label class="label" for="codeInput">MATCH CODE</label>
       <div class="joinrow">
-        <input id="codeInput" name="code" maxlength="5" inputmode="text" autocapitalize="characters" spellcheck="false" placeholder="FRIEND'S CODE" aria-describedby="netMsg">
+        <input id="codeInput" name="code" maxlength="5" inputmode="text" autocapitalize="characters" spellcheck="false" placeholder="CODE" aria-describedby="netMsg">
         <button class="btn small" id="joinBtn" type="submit">JOIN</button>
       </div>
     </form>
     <p class="hint" id="netMsg" aria-live="polite"></p>
-    <p class="hint fine" id="netAccess">Your friend needs access to this game: share it with them from the Share menu, then open it at the same time.</p>
     <button class="btn alt" id="netBackBtn" type="button">BACK</button>
   </section>
 
@@ -792,18 +791,18 @@ html.reduced .drag-ghost{rotate:none}
     <h2 class="panel-title">COLISEUM</h2>
     <div class="menu wide" id="brChoice">
       <button class="btn modebig" id="brHostBtn" type="button"><span class="mt">HOST</span><small>Get a code for 2 to 6 players.</small></button>
-      <button class="btn alt modebig" id="brJoinPickBtn" type="button"><span class="mt">JOIN</span><small>Type in a coliseum code.</small></button>
+      <button class="btn alt modebig" id="brJoinPickBtn" type="button"><span class="mt">JOIN</span><small>Type in a match code.</small></button>
       <button class="btn alt small" id="brHelpBtn" type="button">HOW IT WORKS</button>
     </div>
     <form class="panelbox" id="brJoinForm" autocomplete="off" hidden>
-      <label class="label" for="brCodeInput">COLISEUM CODE</label>
+      <label class="label" for="brCodeInput">MATCH CODE</label>
       <div class="joinrow">
         <input id="brCodeInput" name="code" maxlength="5" inputmode="text" autocapitalize="characters" spellcheck="false" placeholder="CODE" aria-describedby="brMsg">
         <button class="btn small" id="brJoinBtn" type="submit">JOIN</button>
       </div>
     </form>
     <div class="brlobby" id="brLobby" hidden>
-      <div class="panelbox brcodebox"><p class="label">CODE</p><p class="code" id="brCode">-----</p><button class="btn alt small" id="brCopyBtn" type="button">COPY CODE</button></div>
+      <div class="panelbox brcodebox"><p class="label">MATCH CODE</p><p class="code" id="brCode">-----</p><button class="btn alt small" id="brCopyBtn" type="button">COPY CODE</button></div>
       <ol class="brlist" id="brList" aria-label="Players"></ol>
       <p class="label">YOUR CRITTER</p>
       <div class="cards" id="brCards"></div>
@@ -821,15 +820,15 @@ html.reduced .drag-ghost{rotate:none}
       <button class="btn alt setbtn" id="setSound" type="button"><b class="sl">SOUND<small>Hits, moves and menu sounds.</small></b><span></span></button>
       <button class="btn alt setbtn" id="setMusic" type="button"><b class="sl">MUSIC<small>Menu and battle songs.</small></b><span></span></button>
     </div>
-    <button class="btn" id="setDone" type="button">DONE</button>
+    <button class="btn alt" id="setDone" type="button">BACK</button>
   </section>
 
   <section id="select" class="screen" hidden>
     <p class="step" id="stepMe">STEP 1 OF 3</p>
     <h2 class="panel-title">CHOOSE YOUR CRITTER</h2>
     <div class="diff modes" role="group" aria-label="Battle mode" id="modeRow">
-      <button class="mbtn" type="button" data-mode="1v1"><span>1 V 1</span><small>ONE EACH</small></button>
-      <button class="mbtn" type="button" data-mode="team"><span>3 V 3</span><small>TEAM BATTLE</small></button>
+      <button class="mbtn" type="button" data-mode="1v1"><span>1V1</span><small>ONE EACH</small></button>
+      <button class="mbtn" type="button" data-mode="team"><span>3V3</span><small>TEAM BATTLE</small></button>
     </div>
     <div class="cards" id="cards"></div>
     <p class="hint" id="vsLine"></p>
@@ -845,10 +844,10 @@ html.reduced .drag-ghost{rotate:none}
     <p class="step">SINGLE PLAYER</p>
     <h2 class="panel-title">CHOOSE A MODE</h2>
     <div class="menu wide modepick">
-      <button class="btn modebig" id="mode1Btn" type="button" data-mode="1v1"><span class="mt">1 V 1</span><small>One critter each. A classic duel.</small></button>
-      <button class="btn alt modebig" id="mode3Btn" type="button" data-mode="team"><span class="mt">3 V 3</span><small>Team battle. Pick three and switch between them.</small></button>
+      <button class="btn modebig" id="mode1Btn" type="button" data-mode="1v1"><span class="mt">1V1</span><small>One critter each. A classic duel.</small></button>
+      <button class="btn alt modebig" id="mode3Btn" type="button" data-mode="team"><span class="mt">3V3</span><small>Team battle. Pick three and switch between them.</small></button>
     </div>
-    <button class="btn alt" id="modeBackBtn" type="button">MENU</button>
+    <button class="btn alt" id="modeBackBtn" type="button">BACK</button>
     <div class="rec" id="recMode"></div>
   </section>
 
@@ -906,7 +905,6 @@ html.reduced .drag-ghost{rotate:none}
     <h2 class="panel-title">PAUSED</h2>
     <div class="menu">
       <button class="btn" id="resumeBtn">RESUME</button>
-      <button class="btn alt" id="soundBtn">SOUND: ON</button>
       <button class="btn alt" id="pauseSetBtn">SETTINGS</button>
       <button class="btn alt" id="quitBtn">QUIT TO MENU</button>
     </div>
@@ -1033,7 +1031,7 @@ const MOVES = {
   airCutter:   {name:'AIR CUTTER',  type:'FLYING',  cd:2.6, power:5.5,  kind:'gust',   wind:0.18, spd:200, aiRange:180, inv:0.04, shots:3, spread:.22, poseWind:'flapUp', poseAct:['flapDown']},
   spikes:      {name:'STEALTH ROCK', type:'ROCK',     cd:4.0, power:10, kind:'spikes', wind:0.25, range:110, life:8, maxTraps:2, aiRange:120, poseWind:'toss1', poseAct:['toss2']},
   earthquake:  {name:'EARTHQUAKE',  type:'GROUND',  cd:5.5, power:26, kind:'quake',  wind:0.6, radius:62, edge:.5, far:.3, shatter:1.5, aiRange:52, poseWind:'stomp1', poseAct:['stomp2']},
-  rockSlide:   {name:'ROCK SLIDE',  type:'ROCK',    cd:3.2, power:4,  kind:'gust',   proj:'rock', shots:5, spread:.42, wind:0.22, spd:170, aiRange:150, inv:0.04, poseWind:'rockWind', poseAct:['rockThrow']},
+  rockSlide:   {name:'ROCK SLIDE',  type:'ROCK',    cd:3.2, power:4,  kind:'rockfall', shots:5, wind:0.22, track:0.3, follow:65, delay:0.75, radius:18, rockR:8, aiRange:170, inv:0.04, poseWind:'rockWind', poseAct:['rockThrow']},
   machPunch:   {name:'MACH PUNCH',  type:'FIGHTING', cd:2.6, power:12, kind:'dash', fist:true, wind:0.06, dist:80, spd:380, aiRange:92, poseWind:'punchWind', poseAct:['punchAct']},
   closeCombat: {name:'CLOSE COMBAT',type:'FIGHTING', cd:4.2, power:2.2, kind:'barrage', selfDrop:{per:.12, max:3, dur:5}, wind:0.12, dur:0.9, reach:16, tick:0.08, aiRange:34, poseWind:'flurryWind', poseAct:['flurry1','flurry2','flurry3','flurry2']},
   rockBlast:   {name:'ROCK BLAST',  type:'ROCK',     cd:4.4, power:16, kind:'gust', proj:'slab', shots:1, spread:0, wind:0.38, spd:190, aiRange:170, inv:0.04, poseWind:'slabWind', poseAct:['slabThrow']},
@@ -1140,7 +1138,7 @@ const SPECIES = {
   grimshade:{name:'GRIMSHADE', size:0.85, types:['GHOST','POISON'], role:'agile', tune:{hp:-15, speed:4}, pref:70, moves:['shadowPunch','hex','nightShade'],
     blurb:'A floating head with hands that roam free. Loves a good scare.'},
   grimble:{name:'GRIMBLE', size:0.95, types:['GHOST','POISON'], role:'agile', tune:{speed:6}, pref:70, moves:['shadowBall','hypnosis','nightShade'], hardMoves:['hypnosis','shadowBall','shadowPunch'],
-    passive:{key:'nightmare', name:'NIGHTMARE', desc:'its hits on a sleeping foe do x1.5 damage', mult:1.5},
+    passive:{key:'nightmare', name:'NIGHTMARE', desc:'its hits on a sleeping foe do ×1.5 damage', mult:1.5},
     blurb:'A grinning shadow prankster. Lulls foes to sleep, then strikes.'},
   armaven:{name:'ARMAVEN', size:1.05, types:['STEEL','FLYING'], role:'balanced', pref:64, moves:['steelWing','airCutter','spikes'], hardMoves:['drillPeck','airCutter','steelWing'],
     passive:{key:'feather', name:'RAZOR FEATHERS', desc:'', drop:.6, max:3, life:6, slow:.7, slowT:1, markT:2, turn:3.5, dashTurn:7, homeFor:.8},
@@ -1152,14 +1150,14 @@ const SPECIES = {
   kragpod:{name:'KRAGPOD', size:0.95, types:['ROCK','DARK'], role:'bulky', tune:{hp:-5, speed:6}, pref:50, moves:['bite','rockThrow','ironDefense'],
     blurb:'A sealed stone shell. It rockets around on bursts of pressure.'},
   kragoth:{name:'KRAGOTH', size:1.2, types:['ROCK','DARK'], role:'bulky', pref:50, moves:['earthquake','rockSlide','bite'], hardMoves:['earthquake','rockSlide','crunch'],
-    passive:{key:'aftershock', name:'AFTERSHOCK', desc:'standing still for 1 second grows a stone shell that halves the next hit. When the shell shatters, it moves 12% faster and hits 10% harder until a new shell grows (at least 6 s later)', still:1, block:.5, speed:1.12, pow:1.1, recharge:6},
+    passive:{key:'aftershock', name:'AFTERSHOCK', desc:'standing still for 1 second grows a stone shell that halves the next hit. When the shell shatters, it moves 12% faster and hits 10% harder until a new shell grows (at least 6 seconds later)', still:1, block:.5, speed:1.12, pow:1.1, recharge:6},
     blurb:'A walking mountain. One stomp cracks the whole arena.'},
   melokid:{name:'MELOKID', size:0.7, types:['FIGHTING'], role:'balanced', tune:{hp:0, speed:10}, pref:30, moves:['karateChop','bulletPunch','leer'],
     blurb:'A pint-sized fighter. Trains all day and never skips a meal.'},
   melobrawl:{name:'MELOBRAWL', size:0.95, types:['FIGHTING'], role:'balanced', tune:{hp:0, speed:4}, pref:30, moves:['revenge','seismicToss','karateChop'],
     blurb:'All muscle and grit. Its silver belt is its pride.'},
   melochamp:{name:'MELOCHAMP', size:1.15, types:['FIGHTING'], role:'balanced', tune:{hp:10, speed:4}, pref:30, moves:['machPunch','closeCombat','rockBlast'], hardMoves:['closeCombat','machPunch','revenge'],
-    passive:{key:'relentless', name:'RELENTLESS', desc:'every attack that lands adds a stack (up to 5), each worth +4% damage; go 3 s without landing a hit and they are all lost', per:.04, max:5, keep:3},
+    passive:{key:'relentless', name:'RELENTLESS', desc:'every attack that lands adds a stack (up to 5), each worth +4% damage; go 3 seconds without landing a hit and they are all lost', per:.04, max:5, keep:3},
     blurb:'A four-armed brawler. Closes in fast and never stops swinging.'},
   tusklet:{name:'TUSKLET', size:0.68, types:['ICE','GROUND'], role:'bulky', tune:{hp:-40, speed:0}, pref:60, moves:['tackle','powderSnow','mudSlap'],
     blurb:'A fuzzy little piglet. It roots through the snow by smell and sneezes frost when it gets excited.'},
@@ -1174,16 +1172,16 @@ const SPECIES = {
 const pct = v => +(v*100).toFixed(1);
 function passiveDesc(q){
   switch(q.key){
-    case 'lstep': return `after running for ${q.after} second without stopping or attacking, it moves ${pct(q.speed-1)}% faster and has a ${pct(q.dodge)}% chance to dodge attacks`;
+    case 'lstep': return `after running for ${q.after} second${q.after === 1 ? '' : 's'} without stopping or attacking, it moves ${pct(q.speed-1)}% faster and has a ${pct(q.dodge)}% chance to dodge attacks`;
     case 'dread': return `foes close to it move ${pct(1-q.slow)}% slower (not while it sleeps)`;
-    case 'nightmare': return `its hits on a sleeping foe do x${+q.mult.toFixed(2)} damage`;
-    case 'aftershock': return `standing still for ${q.still} second grows a stone shell that ${q.block===.5 ? 'halves' : `blocks ${pct(1-q.block)}% of`} the next hit. When the shell shatters, it moves ${pct(q.speed-1)}% faster and hits ${pct(q.pow-1)}% harder until a new shell grows (at least ${q.recharge} s later)`;
-    case 'wrath': return `below half HP it flies into a rage and roars, leaving the foe ${pct(1-q.roar.spd)}% slower and ${pct(1-q.roar.pow)}% weaker for ${+q.roar.dur.toFixed(1)} s. When the rage starts, its heavy moves (${q.heavyAt} s+ cooldown) ${q.refill ? 'recharge instantly' : 'keep charging'}. While raging, heavy moves recharge ${pct(q.heavyRate-1)}% faster${q.lightRate > 1 ? `, its other moves ${pct(q.lightRate-1)}% faster` : ''}${q.steady ? ', and it can\'t be knocked back' : ''}`;
+    case 'nightmare': return `its hits on a sleeping foe do ×${+q.mult.toFixed(2)} damage`;
+    case 'aftershock': return `standing still for ${q.still} second${q.still === 1 ? '' : 's'} grows a stone shell that ${q.block===.5 ? 'halves' : `blocks ${pct(1-q.block)}% of`} the next hit. When the shell shatters, it moves ${pct(q.speed-1)}% faster and hits ${pct(q.pow-1)}% harder until a new shell grows (at least ${q.recharge} seconds later)`;
+    case 'wrath': return `below half HP it flies into a rage and roars, leaving the foe ${pct(1-q.roar.spd)}% slower and ${pct(1-q.roar.pow)}% weaker for ${+q.roar.dur.toFixed(1)} seconds. When the rage starts, its heavy moves (${q.heavyAt} seconds+ cooldown) ${q.refill ? 'recharge instantly' : 'keep charging'}. While raging, heavy moves recharge ${pct(q.heavyRate-1)}% faster${q.lightRate > 1 ? `, its other moves ${pct(q.lightRate-1)}% faster` : ''}${q.steady ? ', and it can\'t be knocked back' : ''}`;
     case 'hangry': { const half = q.base + q.bonus/2, full = q.base, top = q.base + q.bonus;
       return `the more HP it has lost, the harder it hits: ${pct(1-full)}% weaker at full HP, ${Math.abs(half-1) < .07 ? 'about even' : half < 1 ? `${pct(1-half)}% weaker` : `${pct(half-1)}% stronger`} at half, up to ${pct(top-1)}% stronger when nearly fainted. Resting calms it down`; }
-    case 'feather': return `every hit it lands sheds a razor feather onto the ground near the foe (up to ${q.max} at a time, each lasts ${q.life} s). A foe that steps on one, or on its Stealth Rock, is snared: ${pct(1-q.slow)}% slower for ${q.slowT} s and marked for ${q.markT} s. Any attack it starts on a marked foe steers toward them`;
-    case 'permafrost': return `its Ice moves leave a trail of ice on the ground, and its Ice moves up close also burst ice all around it. The ice melts after ${+q.life.toFixed(1)} s. A foe on the ice slides around and can't stop or turn quickly. If it stays on the ice for ${+q.freezeT.toFixed(1)} s in all, it is frozen solid for ${+q.frzDur.toFixed(1)} s (it can't move or attack) and takes a little damage (${pct(q.chip)}% of its HP). Fire and Ice types can't be frozen. On its own ice, it moves ${pct(q.grip-1)}% faster`;
-    case 'relentless': return `every attack that lands adds a stack (up to ${q.max}), each worth +${pct(q.per)}% damage; go ${q.keep} s without landing a hit and they are all lost`;
+    case 'feather': return `every hit it lands sheds a razor feather onto the ground near the foe (up to ${q.max} at a time, each lasts ${q.life} seconds). A foe that steps on one, or on its STEALTH ROCK, is snared: ${pct(1-q.slow)}% slower for ${q.slowT} seconds and marked for ${q.markT} seconds. Any attack it starts on a marked foe steers toward them`;
+    case 'permafrost': return `its Ice moves leave a trail of ice on the ground, and its Ice moves up close also burst ice all around it. The ice melts after ${+q.life.toFixed(1)} seconds. A foe on the ice slides around and can't stop or turn quickly. If it stays on the ice for ${+q.freezeT.toFixed(1)} seconds in all, it is frozen solid for ${+q.frzDur.toFixed(1)} seconds (it can't move or attack) and takes a little damage (${pct(q.chip)}% of its HP). Fire and Ice types can't be frozen. On its own ice, it moves ${pct(q.grip-1)}% faster`;
+    case 'relentless': return `every attack that lands adds a stack (up to ${q.max}), each worth +${pct(q.per)}% damage; go ${q.keep} seconds without landing a hit and they are all lost`;
   }
   return null;
 }
@@ -3576,7 +3574,7 @@ try{ const x = JSON.parse(STORE.getItem('critterclash.xp') || '{}'); if(x && typ
 function saveXp(){ try{ STORE.setItem('critterclash.xp', JSON.stringify(xpData)); }catch(e){} }
 /* ARMOR: a critter that doesn't evolve grows its armor instead (SPECIES[key].armor). Each stage is a power spike like an
    evolution: more HP, speed and size, a stronger passive and a more armored look. Players armor up from the results or
-   MY MONSTERS, like evolving; foes come at the stage their level allows; online each side brings its own stage. */
+   MY CRITTERS, like evolving; foes come at the stage their level allows; online each side brings its own stage. */
 let armorData = {};
 try{ const a = JSON.parse(STORE.getItem('critterclash.armor') || '{}'); if(a && typeof a === 'object') armorData = a; }catch(e){}
 function saveArmor(){ try{ STORE.setItem('critterclash.armor', JSON.stringify(armorData)); }catch(e){} }
@@ -3822,12 +3820,12 @@ function onActive(f, a){
   if(m.kind==='icicle'){ const t = opp(f);   // on a frozen foe, or one on the user's ice, the icicles drop almost at once
     if(t && !t.ko){ const quick = m.quick && (isFrozen(t) || (permaOf(f) && !!iceAt(t, false))); projs.push({k:'icl', o:f, m, x:t.x, y:t.y-12, vx:0, vy:0, r:m.radius, t: quick ? Math.max(m.track, m.delay - m.quick) : 0}); } }
   if(m.kind==='icywind'){   // ICY WIND: a wide freezing gust in front of the user
-    icyWindFx(cx, cy, ang, m.range, m.cone); netEvent({k:'iw', x:r1(cx), y:r1(cy), dx:+a.dir.x.toFixed(2), dy:+a.dir.y.toFixed(2), r:m.range, c:m.cone});
+    ult(m, f.x, f.y, {a:ang}); icyWindFx(cx, cy, ang, m.range, m.cone); netEvent({k:'iw', x:r1(cx), y:r1(cy), dx:+a.dir.x.toFixed(2), dy:+a.dir.y.toFixed(2), r:m.range, c:m.cone});
     for(const t of foesOf(f)){ const dx = t.x - f.x, dy = t.y - f.y, d = hyp(dx, dy) || 1, da = Math.abs(Math.atan2(Math.sin(Math.atan2(dy, dx) - ang), Math.cos(Math.atan2(dy, dx) - ang)));
       if(d <= m.range + t.r && (da <= m.cone || d < t.r + 14)) hitF(f, t, m, dx/d*90, dy/d*90); }
     for(let i=1;i<=4;i++){ const dd = m.range*i/4.4; addIce(f, f.x + Math.cos(ang)*dd + rand(-6,6), f.y + Math.sin(ang)*dd*.8 + rand(-4,4), 9); }
   }
-  if(m.kind==='veil'){ const again = f.veilT > 0; f.veilT = m.dur; f.veilEva = veilEvaOf(f, m); sayF(again ? "%'s Aurora Veil was renewed!" : "% is protected by an Aurora Veil!", f); veilFx(f.x, f.y, szOf(f)); netEvent({k:'av', x:r1(f.x), y:r1(f.y), z:szOf(f)}); }
+  if(m.kind==='veil'){ const again = f.veilT > 0; f.veilT = m.dur; f.veilEva = veilEvaOf(f, m); sayF(again ? "%'s AURORA VEIL was renewed!" : "% is protected by AURORA VEIL!", f); veilFx(f.x, f.y, szOf(f)); netEvent({k:'av', x:r1(f.x), y:r1(f.y), z:szOf(f)}); }
   if(m.kind==='hail'){ f.hailT = m.dur; f.hailTk = m.tick; f.hailIce = 0; say('It started to hail!'); }
   if(m.kind==='hail' || m.kind==='storm') ult(m, f.x, f.y);   // the arena frosts over
   if(m.kind==='storm'){ const strong = f.hailT > 0; f.blizT = strong ? m.hailDur : m.dur; f.blizTk = 0; f.blizIce = 0; f.blizStrong = strong; }
@@ -3874,6 +3872,7 @@ function onActive(f, a){
   if(m.roll){ const n = rollStack(f, m), k = (1 + m.roll.per*n) * (f.shell && f.curl ? m.roll.curl : 1);
     if(k >= 1.2){ const tx = 'x'+k.toFixed(1), ty = f.y-30*szOf(f)-8; floats.push({x:f.x, y:ty, t:0, txt:tx, col:'#ffd28a', size:6}); netEvent({k:'ft', x:r1(f.x), y:r1(ty), txt:tx}); } }
   if(m.kind==='thunder'){ const t = opp(f); if(t && !t.ko) projs.push({k:'cloud', o:f, m, x:t.x, y:t.y-12, vx:0, vy:0, r:m.radius, t:0}); }
+  if(m.kind==='rockfall'){ const t = opp(f); if(t && !t.ko) projs.push({k:'rfall', o:f, m, x:t.x, y:t.y-12, vx:0, vy:0, r:m.radius, t:0}); }   // ROCK SLIDE: boulders rain down on the marked spot
   if(m.kind==='eball'){
     const t = opp(f), k = eballMult(f, t, a.rushed);
     projs.push({k:'eball', o:f, m, x:cx+a.dir.x*10, y:cy+a.dir.y*10, vx:a.dir.x*m.spd, vy:a.dir.y*m.spd, r:Math.round(4 + (k - .8)*4), t:0, pw:k});
@@ -3975,7 +3974,7 @@ function veilTick(f, dt){
   if(!(f.veilT > 0)) return;
   if(f.ko){ f.veilT = 0; return; }
   f.veilT = Math.max(0, f.veilT - dt);
-  if(f.veilT <= 0 && !net.flip && state==='fight') sayF("%'s Aurora Veil wore off.", f);
+  if(f.veilT <= 0 && !net.flip && state==='fight') sayF("%'s AURORA VEIL wore off.", f);
 }
 const VEIL_COLS = ['#7cf0c4', '#8fd8ff', '#c9a6ff', '#ff9fd6'];
 function veilFx(x, y, z){
@@ -4132,7 +4131,7 @@ function updateAct(f, dt){
     case 'swing': {
       if(!a.hit && a.t > m.dur*.2 && hyp(t.x-f.x,t.y-f.y) <= m.reach+t.r){
         a.hit = true; const d = aim(f);
-        if(hitF(f,t,m,d.x*150,d.y*150)){ for(let n=0;n<10;n++){ const an=rand(0,6.28); parts.push({k:'spark',x:t.x,y:t.y-12,vx:Math.cos(an)*rand(50,110),vy:Math.sin(an)*rand(50,110),t:0,life:.25,s:1,col:Math.random()<.5?'#ffffff':'#c8d3e0',drag:6}); } }
+        if(hitF(f,t,m,d.x*150,d.y*150)){ ult(m, t.x, t.y, {a:Math.atan2(d.y, d.x), hit:1}); for(let n=0;n<10;n++){ const an=rand(0,6.28); parts.push({k:'spark',x:t.x,y:t.y-12,vx:Math.cos(an)*rand(50,110),vy:Math.sin(an)*rand(50,110),t:0,life:.25,s:1,col:Math.random()<.5?'#ffffff':'#c8d3e0',drag:6}); } }
       }
       if(a.t >= m.dur+.06) endAct(f);
       break;
@@ -4151,7 +4150,7 @@ function updateAct(f, dt){
       if(a.t >= m.dur){ ult(m, f.x, f.y, {a:na}); endAct(f); }
       break;
     }
-    case 'bolt': case 'gust': case 'orb': case 'hypno': case 'spikes': case 'thunder': case 'icicle': case 'eball': case 'shot': case 'sand': case 'icywind': case 'hail': case 'storm': case 'veil': case 'harden': case 'splash': case 'haste': if(a.t >= .12) endAct(f); break;
+    case 'bolt': case 'gust': case 'orb': case 'hypno': case 'spikes': case 'thunder': case 'icicle': case 'rockfall': case 'eball': case 'shot': case 'sand': case 'icywind': case 'hail': case 'storm': case 'veil': case 'harden': case 'splash': case 'haste': if(a.t >= .12) endAct(f); break;
     case 'whip': {
       if(!a.hit && a.t >= m.dur*.3){ a.hit = true; if(t && !t.ko && hyp(t.x-f.x, t.y-f.y) <= m.reach + t.r){ if(m.weak) lowerAtk(f, t, m); else lowerDef(f, t, m); } }
       if(a.t >= m.dur) endAct(f);
@@ -4165,7 +4164,7 @@ function updateAct(f, dt){
         const ox = f.x+a.dir.x*4, oy = f.y-15+a.dir.y*4;
         const ex = inReach ? t.x - a.dir.x*3 : f.x+a.dir.x*(m.reach+4), ey = inReach ? t.y-13 - a.dir.y*3 : f.y-13+a.dir.y*(m.reach+4);
         fx.push({k:'tongue', f, fx0:f.x, fy0:f.y, ex, ey, ox, oy, t:0, d:.3, hit:inReach}); netEvent({k:'lk', ox:r1(ox), oy:r1(oy), x:r1(ex), y:r1(ey), h:inReach?1:0});
-        if(inReach){ const d = aim(f); hitF(f,t,m,d.x*70,d.y*70); slobber(t.x, t.y-14); }
+        if(inReach){ const d = aim(f); hitF(f,t,m,d.x*70,d.y*70); slobber(t.x, t.y-14); ult(m, t.x, t.y, {hit:1}); }
       }
       if(a.t >= .3) endAct(f);
       break;
@@ -4442,6 +4441,8 @@ function quakeFx(x, y, R, seed){
     paintScar('crater', x, y, {r:8, peb:10, al:.8}, seed + 2); chunksFx(x, y, 16, ['#8d8577','#a0764a','#7a5232','#c9a66b'], 110);
     shockFx(x, y, R*1.4, ['#c9a66b','#ffe0a0','#8a6a3a'], .7, 0, 3); shockFx(x, y, R*.9, ['#ffe0a0','#ffffff'], .55, .15); raysFx(x, y - 6, 30, 12, ['#ffe0a0','#c9a66b','#ffffff'], .4);
     flashFx(.18, '#ffe0a0'); shakeFx(11);
+  } else {   // BULLDOZE: a rolling ripple of dirt
+    shockFx(x, y, R*1.15, ['#c9a66b','#e8cf98','#a0764a'], .55, 0, 2); chunksFx(x, y, 6, ['#a0764a','#7a5232','#c9a66b'], 70); shakeFx(5);
   }
   fx.push({k:'ring', x, y:y-2, t:0, d:.45, col:'#c9a66b'});
   for(let i=0;i<22;i++){ const an = rand(0,6.28), r = rand(4, R); dust(x + Math.cos(an)*r, y + Math.sin(an)*r*.8); }
@@ -4533,8 +4534,8 @@ const SCAR = {
   skid(T, x, y, o){ const x2 = o.x2, y2 = o.y2, L = Math.hypot(x - x2, y - y2) || 1, ux = (x - x2)/L, uy = (y - y2)/L;
     for(const side of [-3, 3]){ let px_ = x2 - uy*side, py_ = y2 + ux*side;
       for(let d = 5; d <= L; d += 5){ const j = T.r(-1.6, 1.6), nx = x2 + ux*d - uy*(side + j), ny = y2 + uy*d + ux*(side + j);
-        T.line(px_, py_, nx, ny, '#1a1016', 2); if(T.rnd() < .45) T.H(nx, ny, 1, 1, T.rnd() < .5 ? '#ffe95c' : '#ffffff'); px_ = nx; py_ = ny; } }
-    SCAR.zap(T, x, y, {r:6}); },
+        T.line(px_, py_, nx, ny, '#1a1016', 2); if(T.rnd() < .45) T.H(nx, ny, 1, 1, (o.glit || ['#ffe95c','#ffffff'])[T.rnd() < .5 ? 0 : 1]); px_ = nx; py_ = ny; } }
+    if(!o.noZap) SCAR.zap(T, x, y, {r:6}); },
   fan(T, x, y, o){ const a = o.a || 0, L = o.L || 70;   // a cone of scorch where the flames came down
     for(let d = 16; d < L; d += 7){ const k = d/L, spread = 4 + d*.32; for(let n = 0; n < 2; n++){ const sd = T.r(-spread, spread)*.6;
       SCAR.scorch(T, x + Math.cos(a)*d - Math.sin(a)*sd, y + (Math.sin(a)*d + Math.cos(a)*sd)*.8, {r: 3 + k*7, emb: 1}); } } },
@@ -4571,6 +4572,8 @@ const SCAR = {
 
 // ---- the bursts and shockwaves the impacts are made of
 const shakeFx = s => { shake = Math.max(shake, s); };
+// the critter standing closest to a spot (to find a move's user from an impact the host sent)
+function fighterNear(x, y){ let best = null, bd = 1e9; for(const f of fighters()){ if(!f || f.ko) continue; const d = hyp(f.x - x, f.y - y); if(d < bd){ bd = d; best = f; } } return best; }
 const flashFx = (a, col) => { flashA = Math.max(flashA, REDUCED ? Math.min(a, .12) : a); flashCol = col; };
 function shockFx(x, y, R, cols, d = .5, delay = 0, w = 2){ fx.push({k:'shock', x, y, R, cols, w, t:-delay, d}); }
 function raysFx(x, y, R, n, cols, d = .4, delay = 0){ fx.push({k:'rays', x, y, R, n, cols, a0:rand(0, 6.28), t:-delay, d}); }
@@ -4581,6 +4584,15 @@ function chunksFx(x, y, n, cols = ['#8d8577','#a0764a','#7a5232'], spd = 80){   
   for(let i = 0; i < n; i++){ const an = rand(3.3, 6.1), v = rand(.4, 1)*spd;
     parts.push({k:'chunk', x:x + rand(-6, 6), y:y - 2, vx:Math.cos(an)*v*.8, vy:Math.sin(an)*v - 40, gy:y + rand(-6, 6), t:0, life:rand(.7, 1.1), s:Math.random() < .4 ? 3 : 2, col:cols[i % cols.length], g:320, drag:.6}); } }
 
+// a quick impact pop: a few rays and sparks
+function popFx(x, y, cols, R = 14, delay = 0){ raysFx(x, y - 12, R, 8, cols, .25, delay); burstFx(x, y - 12, 6, cols, 80); }
+// claw or blade slashes across the target (n of them, L long)
+function slashFx(x, y, ang, n, L, cols, delay = 0, gap = 7){ fx.push({k:'slash3', x, y:y - 12, ang, n, L, gap, cols, t:-delay, d:.32}); }
+// a big fist flying in from behind the user's side
+function fistFx(x, y, ang, cols, s = 1.2){ fx.push({k:'bigfist', x0:x - Math.cos(ang)*26, y0:y - 12 - Math.sin(ang)*26, x1:x, y1:y - 12, cols, s, t:0, d:.28}); }
+// sharp little shards flying apart
+function shardsFx(x, y, n, cols){ for(let i = 0; i < n; i++){ const an = i/n*6.283 + rand(-.3, .3), v = rand(70, 120);
+  parts.push({k:'spark', x, y, vx:Math.cos(an)*v, vy:Math.sin(an)*v, t:0, life:.28, s:2, col:cols[i % cols.length], drag:4}); } }
 // ---- each move's impact: (x, y) is the spot on the ground; o.a is the direction; o.x2/o.y2 where it came from
 const ULT = {
   thunder(x, y, o){ const by = y - 12;
@@ -4608,9 +4620,10 @@ const ULT = {
     flashFx(.2, '#c9b8ff'); shakeFx(5); },
   dreamEater(x, y, o){ const by = y - 12;
     raysFx(x, by, 30, 12, ['#ff8fd0','#ffffff','#c9b8ff'], .5); shockFx(x, y, 30, ['#ff8fd0','#c9b8ff'], .55);
-    if(o.x2 !== undefined) for(let i = 0; i < 18; i++){ const T = rand(.45, .7), dx = o.x2 - x + rand(-6, 6), dy = (o.y2 - 14) - by + rand(-6, 6);   // the dreams drift back to the user
-      parts.push({k:'bubble', x:x + rand(-8, 8), y:by + rand(-8, 8), vx:dx/T, vy:dy/T, t:-rand(0, .25), life:T, col:i % 3 ? '#ff8fd0' : '#c9b8ff'}); }
-    if(o.x2 !== undefined) shockFx(o.x2, o.y2, 22, ['#7be07b','#ffffff'], .6, .45);
+    const who = o.x2 !== undefined ? fighterNear(o.x2, o.y2) : null;
+    if(who) for(let i = 0; i < 18; i++){ const T = rand(.45, .7);   // the dreams drift back into the user, wherever it goes
+      parts.push({k:'bubble', to:who, x:x + rand(-8, 8), y:by + rand(-8, 8), vx:rand(-30, 30), vy:rand(-40, 0), t:-rand(0, .25), life:T, col:i % 3 ? '#ff8fd0' : '#c9b8ff'}); }
+    if(who) fx.push({k:'shock', f:who, x:who.x, y:who.y, R:22, cols:['#7be07b','#ffffff'], w:2, t:-.45, d:.6});
     burstFx(x, by, 20, ['#ff8fd0','#ffd6f0','#c9b8ff','#ffffff'], 70, {glow:1, life:1.4});
     flashFx(.3, '#ff9bd0'); shakeFx(4);
     paintScar('stain', x, y, {r:10, c1:'#ff8fd0', c2:'#e070c0', glit:['#ffffff','#ffd6f0'], glits:9, al:.32}, o.s); },
@@ -4644,11 +4657,12 @@ const ULT = {
     shakeFx(5);
     paintScar('puddle', x, y, {r:15, x2:o.x2, y2:o.y2, al:.5}, o.s); },
   hurricane(x, y, o){ const by = y - 12;
+    fx.push({k:'twister', x, y, t:0, d:1.1});
     for(let i = 0; i < 34; i++){ const an = i/34*6.283, r0 = rand(2, 10), v = rand(60, 120);   // a spinning blast of wind and leaves
       parts.push({k:i % 4 ? 'wind' : 'spark', x:x + Math.cos(an)*r0, y:by + Math.sin(an)*r0*.6, vx:(Math.cos(an)*.5 - Math.sin(an))*v, vy:(Math.sin(an)*.5 + Math.cos(an))*v*.6 - 20, t:0, life:rand(.35, .6), s:Math.random() < .5 ? 2 : 1, col:i % 8 ? '#8fd06a' : '#5aa14a', drag:2}); }
-    shockFx(x, y, 34, ['#e9f6ff','#7fe3a8','#ffffff'], .5); raysFx(x, by, 28, 10, ['#ffffff','#7fe3a8','#bfeaf7'], .4);
-    shakeFx(6);
-    paintScar('scour', x, y, {r:16, al:.6}, o.s); },
+    shockFx(x, y, 44, ['#e9f6ff','#7fe3a8','#ffffff'], .6); shockFx(x, y, 28, ['#ffffff','#bfeaf7'], .5, .15); raysFx(x, by, 34, 12, ['#ffffff','#7fe3a8','#bfeaf7'], .45);
+    flashFx(.2, '#e9f6ff'); shakeFx(7);
+    paintScar('scour', x, y, {r:18, al:.65}, o.s); },
   blizzard(x, y, o){ ultFrost(x, y, o, 8, 12, 'blizzard'); flashFx(.3, '#e8fbff');
     raysFx(x, y - 14, 34, 14, ['#ffffff','#8fe0ff','#bfeaf7'], .55); shockFx(x, y, 44, ['#ffffff','#8fe0ff'], .6);
     burstFx(x, y - 14, 30, ['#ffffff','#bfeaf7','#8fe0ff'], 110, {life:1.4}); },
@@ -4664,7 +4678,74 @@ const ULT = {
     for(let n = 0; n < 12; n++) dust(x + rand(-12, 12), y + rand(-4, 4));
     shakeFx(8);
     paintScar('crater', x, y, {r:9, peb:12, al:.8}, o.s); },
-  rockSlide(x, y, o){ chunksFx(x, y, 4, ['#8d8577','#5e574c'], 60); paintScar('rubble', x, y, {n:4, r:7, al:.7}, o.s); },
+  rockSlide(x, y, o){   // one boulder lands
+    chunksFx(x, y, 7, ['#8d8577','#5e574c','#b4aa98'], 80); for(let n = 0; n < 5; n++) dust(x + rand(-7, 7), y + rand(-3, 3));
+    shockFx(x, y, 18, ['#c9a66b','#8d8577'], .35); shakeFx(4); sfx.slab();
+    paintScar('crater', x, y, {r:4, peb:3, al:.75}, o.s); },
+
+  // ---- the rest of the moves: each has its own smaller signature
+  tackle(x, y, o){ if(!o.hit) return; popFx(x, y, ['#ffffff','#ffe95c'], 16); shockFx(x, y, 16, ['#e3d9b6','#ffffff'], .35); for(let n = 0; n < 4; n++) dust(x, y); },
+  quickAttack(x, y, o){ if(!o.hit) return; slashFx(x, y, (o.a || 0) + .8, 1, 14, ['#ffffff','#e9f6ff','#ffffff']); slashFx(x, y, (o.a || 0) - .8, 1, 14, ['#ffffff','#e9f6ff','#ffffff'], .04); popFx(x, y, ['#ffffff'], 12); },
+  nuzzle(x, y, o){ if(!o.hit) return; fx.push({k:'arcs', x, y:y - 12, R:14, n:3, cols:['#ffe04a','#ffffff'], t:0, d:.25});
+    for(let i = 0; i < 3; i++) parts.push({k:'heart', x:x + rand(-6, 6), y:y - 18, vx:rand(-12, 12), vy:rand(-30, -18), t:-i*.06, life:.6}); },
+  thunderbolt(x, y, o){ fx.push({k:'arcs', x, y:y - 12, R:18, n:4, cols:['#f2b705','#fff59a'], t:0, d:.28}); shockFx(x, y, 20, ['#ffe95c','#ffffff'], .35); shakeFx(3); paintScar('zap', x, y, {r:5, al:.45}, o.s); },
+  electroBall(x, y, o){ const by = y - 12;
+    fx.push({k:'arcs', x, y:by, R:24, n:5, cols:['#f2b705','#fff59a'], t:0, d:.32}); raysFx(x, by, 26, 10, ['#ffe04a','#ffffff','#7fe3ff'], .35);
+    shockFx(x, y, 28, ['#ffe04a','#ffffff'], .45); burstFx(x, by, 18, ['#ffe04a','#ffffff'], 110, {glow:1});
+    flashFx(.2, '#fff7b0'); shakeFx(5); paintScar('zap', x, y, {r:8, al:.55}, o.s); },
+  ironTail(x, y, o){ raysFx(x, y - 12, 18, 8, ['#e8eef5','#9fb3c8','#ffffff'], .28); fx.push({k:'glint', x:x + 4, y:y - 18, t:0, d:.3}); shakeFx(4); },
+  fireFang(x, y, o){ for(let n = 0; n < 8; n++) parts.push({k:'ember', x:x + rand(-6, 6), y:y - 12 + rand(-4, 4), vx:rand(-50, 50), vy:rand(-60, -10), t:0, life:rand(.3, .5), g:120}); paintScar('scorch', x, y, {r:4, al:.4}, o.s); },
+  bite(x, y, o){ shardsFx(x, y - 12, 6, ['#2a0a18','#5a3a6a']); },
+  iceFang(x, y, o){ shardsFx(x, y - 12, 6, ['#e0ffff','#7cc4de','#ffffff']); paintScar('frost', x, y, {r:5, cry:1, al:.35}, o.s); },
+  scratch(x, y, o){ if(!o.hit) return; slashFx(x, y, o.a || 0, 3, 10, ['#ffffff','#f4ecd8','#ffffff'], 0, 4); },
+  slash(x, y, o){ if(!o.hit) return; slashFx(x, y, o.a || 0, 1, 22, ['#1a1020','#ffffff','#ffffff']); popFx(x, y, ['#ffffff'], 14); shakeFx(3); },
+  nightSlash(x, y, o){ if(!o.hit) return; slashFx(x, y, o.a || 0, 1, 22, ['#140a1e','#6b3fa0','#c9b8ff']); popFx(x, y, ['#2a1748','#b8a4ff'], 16); shakeFx(3); },
+  wingAttack(x, y, o){ if(!o.hit) return; slashFx(x, y, o.a || 0, 2, 18, ['#4a7fd0','#bfe2ff','#ffffff'], 0, 6);
+    for(let i = 0; i < 6; i++) parts.push({k:'feather', x:x + rand(-8, 8), y:y - 14 + rand(-6, 6), vx:rand(-40, 40), vy:rand(-40, -10), t:0, life:rand(.7, 1), g:60, drag:2});
+    shockFx(x, y, 22, ['#bfe2ff','#ffffff'], .4); flashFx(.12, '#e9f6ff'); shakeFx(4); },
+  steelWing(x, y, o){ if(!o.hit) return; slashFx(x, y, o.a || 0, 2, 18, ['#5a6a80','#cfd8e3','#ffffff'], 0, 6); fx.push({k:'glint', x, y:y - 16, t:.05, d:.3}); shakeFx(4); },
+  airSlash(x, y, o){ slashFx(x, y, (o.a || 0) + 1.57, 2, 20, ['#8fc8f0','#e9f6ff','#ffffff'], 0, 6); burstFx(x, y - 12, 12, ['#ffffff','#bfe2ff'], 90); shakeFx(4); paintScar('cracks', x, y, {r:8, al:.3}, o.s); },
+  airCutter(x, y, o){ slashFx(x, y, (o.a || 0) + 1.57, 1, 12, ['#8fc8f0','#e9f6ff','#ffffff']); },
+  dragonRush(x, y, o){
+    if(o.x2 !== undefined) paintScar('skid', x, y, {x2:o.x2, y2:o.y2, glit:['#9a80ff','#5ac8ff'], noZap:1, al:.5}, o.s);
+    if(!o.hit) return;
+    raysFx(x, y - 12, 28, 12, ['#9a80ff','#5ac8ff','#ffffff'], .38); shockFx(x, y, 30, ['#9a80ff','#5ac8ff','#ffffff'], .45);
+    burstFx(x, y - 12, 22, ['#9a80ff','#5ac8ff','#ffffff'], 120, {glow:1}); flashFx(.22, '#c9b8ff'); shakeFx(7); },
+  bodySlam(x, y, o){ if(!o.hit) return; shockFx(x, y, 30, ['#e3d9b6','#ffffff','#c9a66b'], .45); chunksFx(x, y, 8); for(let n = 0; n < 8; n++) dust(x, y);
+    popFx(x, y, ['#ffffff','#ffe95c'], 20); flashFx(.12, '#ffffff'); shakeFx(8); paintScar('crater', x, y, {r:7, al:.7}, o.s); },
+  machPunch(x, y, o){ if(!o.hit) return; const a = o.a || 0; fistFx(x, y, a, ['#ff8a3a','#b8361e','#ffe14d','#f4ecd8']);
+    raysFx(x, y - 12, 26, 12, ['#ff8a3a','#ffe14d','#ffffff'], .32, .1); shockFx(x, y, 24, ['#ff8a3a','#ffffff'], .4, .1); flashFx(.15, '#ffb347'); shakeFx(6); },
+  bulletPunch(x, y, o){ if(!o.hit) return; fistFx(x, y, o.a || 0, ['#cfd8e3','#7a8aa0','#ffffff','#5a6a80'], .9); popFx(x, y, ['#ffffff','#cfd8e3'], 14, .1); shakeFx(4); },
+  revenge(x, y, o){ if(!o.hit) return; fistFx(x, y, o.a || 0, ['#d83a3a','#7a1a1a','#ff9b3d','#f4ecd8'], 1.1); popFx(x, y, ['#ff4040','#ffe14d'], 18, .1); shakeFx(5); },
+  seismicToss(x, y, o){ if(!o.hit) return; shockFx(x, y, 30, ['#c9a66b','#ffe0a0'], .5, .1); chunksFx(x, y, 6); shakeFx(7); paintScar('crater', x, y, {r:6, al:.7}, o.s); },
+  lowKick(x, y, o){ for(let n = 0; n < 6; n++) dust(x + rand(-8, 8), y); popFx(x, y - 4, ['#ffffff','#ffb347'], 12); paintScar('skid', x - 6, y, {x2:x + 6, y2:y + 2, noZap:1, al:.35}, o.s); },
+  karateChop(x, y, o){ slashFx(x, y, (o.a || 0) + 1.57, 1, 18, ['#b8361e','#ff8a3a','#ffe14d']); popFx(x, y, ['#ff8a3a','#ffffff'], 14); shakeFx(4); },
+  aquaTail(x, y, o){ for(let n = 0; n < 14; n++){ const an = rand(0, 6.28), sp = rand(40, 90); parts.push({k:'drop', x, y:y - 12, vx:Math.cos(an)*sp, vy:Math.sin(an)*sp - 30, t:0, life:.5, s:Math.random() < .5 ? 2 : 1, g:220}); }
+    shockFx(x, y, 20, ['#9be3ff','#ffffff'], .35); paintScar('puddle', x, y, {r:7, al:.4}, o.s); },
+  waterGun(x, y, o){ for(let n = 0; n < 8; n++){ const an = rand(0, 6.28), sp = rand(30, 70); parts.push({k:'drop', x, y:y - 12, vx:Math.cos(an)*sp, vy:Math.sin(an)*sp - 20, t:0, life:.4, s:1, g:200}); } paintScar('puddle', x, y, {r:5, al:.35}, o.s); },
+  ember(x, y, o){ for(let n = 0; n < 6; n++) parts.push({k:'ember', x, y:y - 10, vx:rand(-40, 40), vy:rand(-50, -10), t:0, life:.4, g:100}); paintScar('scorch', x, y, {r:4, al:.45}, o.s); },
+  mudSlap(x, y, o){ chunksFx(x, y, 5, ['#5a3a22','#7a5232','#a0743a'], 60); paintScar('stain', x, y, {r:6, c1:'#5a3a22', c2:'#3a2416', glit:['#7a5232','#a0743a'], glits:3, al:.5}, o.s); },
+  powderSnow(x, y, o){ burstFx(x, y - 8, 8, ['#ffffff','#e0ffff'], 40, {up:10}); paintScar('frost', x, y, {r:5, cry:1, al:.3}, o.s); },
+  iceShard(x, y, o){ shardsFx(x, y - 12, 7, ['#e0ffff','#7cc4de','#ffffff']); shakeFx(2); },
+  icicleCrash(x, y, o){ shardsFx(x, y - 8, 10, ['#e0ffff','#7cc4de','#ffffff']); shockFx(x, y, 26, ['#ffffff','#bfeaf7','#7cc4de'], .45); flashFx(.15, '#e8fbff'); shakeFx(5); },
+  icyWind(x, y, o){ const a = o.a || 0; for(let i = 0; i < 4; i++){ const d = 26 + i*18;
+    paintScar('frost', x + Math.cos(a)*d + rand(-6, 6), y + Math.sin(a)*d*.8, {r:5 + i, cry:2, al:.35}, (o.s|0) + i*17); } },
+  rockThrow(x, y, o){ chunksFx(x, y, 5, ['#8d8577','#5e574c'], 60); paintScar('rubble', x, y, {n:3, r:5, al:.6}, o.s); },
+  nightShade(x, y, o){ fx.push({k:'implode', x, y:y - 12, R:18, cols:['#ff4060','#2a0a18'], t:0, d:.2}); raysFx(x, y - 12, 20, 10, ['#c0304a','#2a0a18'], .3, .18); flashFx(.12, '#c0304a'); },
+  confuseRay(x, y, o){ const t = fighterNear(x, y); if(t) fx.push({k:'orbit', f:t, x, y, cols:['#ffe95c'], t:0, d:1.2}); },
+  shadowPunch(x, y, o){ if(!o.hit) return; fistFx(x, y, o.a || 0, ['#6b3fa0','#2a1748','#b8a4ff','#c9b8ff'], 1); popFx(x, y, ['#b8a4ff','#2a1748'], 14, .1); },
+  hex(x, y, o){ const t = fighterNear(x, y); fx.push({k:'runes', f:t, x, y:y - 12, cols:['#b06bff','#2a1748'], t:0, d:.6}); },
+  hypnosis(x, y, o){ const t = fighterNear(x, y); fx.push({k:'spiral', x, y:y - 28, R:14, cols:['#ff8fd0','#c9b8ff','#ffffff'], t:0, d:.9}); if(t) for(let i = 0; i < 3; i++) parts.push({k:'z', x:x + 6, y:y - 26, vx:rand(6, 16), vy:-18, t:-i*.2, life:.8}); },
+  snore(x, y, o){ shockFx(x, y, 18, ['#f8f3e3','#c9b8ff'], .35); },
+  flail(x, y, o){ if(!o.hit) return; for(let i = 0; i < 3; i++) fx.push({k:'star', x:x + rand(-8, 8), y:y - 12 + rand(-8, 6), t:-i*.07, d:.25}); },
+  rollout(x, y, o){ if(!o.hit) return; fx.push({k:'star', x, y:y - 12, t:0, d:.25}); for(let n = 0; n < 8; n++) dust(x, y); shakeFx(4); paintScar('skid', x, y, {x2:o.x2 ?? x, y2:o.y2 ?? y, noZap:1, glit:['#8d8577','#5e574c'], al:.3}, o.s); },
+  drillPeck(x, y, o){ if(!o.hit) return; for(let i = 0; i < 14; i++){ const an = i/14*6.283; parts.push({k:'spark', x, y:y - 12, vx:Math.cos(an)*rand(60, 110) - Math.sin(an)*40, vy:Math.sin(an)*rand(60, 110) + Math.cos(an)*40, t:0, life:.3, s:1, col:i % 2 ? '#ffe14d' : '#ffffff', drag:3}); }
+    shockFx(x, y, 22, ['#ffe14d','#ffffff'], .4); shakeFx(5); },
+  braveBird(x, y, o){ if(!o.hit) return; const by = y - 12;
+    raysFx(x, by, 34, 14, ['#7fc8ff','#ffffff','#4a7fd0'], .42); shockFx(x, y, 38, ['#7fc8ff','#ffffff','#4a7fd0'], .55); shockFx(x, y, 22, ['#ffffff','#7fc8ff'], .45, .1);
+    burstFx(x, by, 30, ['#7fc8ff','#ffffff','#4a7fd0'], 140, {glow:1});
+    for(let i = 0; i < 10; i++) parts.push({k:'feather', x:x + rand(-10, 10), y:by + rand(-8, 8), vx:rand(-60, 60), vy:rand(-60, -10), t:0, life:rand(.8, 1.2), g:50, drag:2});
+    flashFx(.3, '#bfe2ff'); shakeFx(9); },
 };
 // frost over the arena (in the coliseum, around the user): patches spread from a seed, turned with the guest's view
 function ultFrost(x, y, o, n, r, kind){
@@ -4700,10 +4781,30 @@ const CALL_COLS = {ELECTRIC:['#fffbd0','#ffd23a','#7a4a00'], FIRE:['#fff1a0','#f
   PSYCHIC:['#ffe6f6','#ff5fb8','#5a1044'], GROUND:['#fff0c8','#d99a41','#4a2e0e'], DARK:['#ffd6d6','#d0304a','#24060f'], NORMAL:['#ffffff','#ffb347','#7a2e06'],
   STEEL:['#ffffff','#9fb3c8','#25303e'], WATER:['#e8fbff','#3aa0f0','#0a3266'], FLYING:['#f0fff0','#6ad69a','#14482c'], ICE:['#ffffff','#7fd6ff','#173f6e'],
   FIGHTING:['#fff0d0','#ff7a3a','#5a1406'], ROCK:['#f4ecd8','#c9a66b','#40301c'], DRAGON:['#e8f0ff','#7a7aff','#180f5a']};
-const SHOWCASE = new Set([...Object.keys(ULT), 'earthquake']);
+// the big late unlocks get their name called out over the arena
+const BIG = new Set(['thunder','voltTackle','flamethrower','dragonClaw','dreamEater','shadowBall','crunch','hyperBeam','heavySlam','hydroPump','hurricane','blizzard','hail','closeCombat','rockBlast','rockSlide','earthquake',
+  'electroBall','wingAttack','hypnosis','machPunch','auroraVeil','icyWind','dragonRush','bodySlam','braveBird','drillPeck','airSlash','icicleCrash']);
 function ultStart(f, a){
-  const key = a.key; if(!SHOWCASE.has(key) || !f) return;
-  const m = MOVES[key], c = CALL_COLS[m.type] || CALL_COLS.NORMAL;
+  const key = a.key; if(!f) return;
+  const m = MOVES[key], c = CALL_COLS[m.type] || CALL_COLS.NORMAL, cx0 = f.x, cy0 = f.y - 14, ang = a.dir ? Math.atan2(a.dir.y, a.dir.x) : (flipOf(f) < 0 ? Math.PI : 0);
+  switch(key){   // the smaller moves: a quick flourish at the user as it goes off
+    case 'growl': fx.push({k:'sndarc', f, ang, R:26, n:3, cols:['#ffffff','#ffe14d'], t:0, d:.5}); break;
+    case 'screech': fx.push({k:'sndarc', f, ang, R:40, n:5, cols:['#ff8fd0','#ffffff','#c9b8ff'], t:0, d:.6}); shakeFx(2); break;
+    case 'snore': fx.push({k:'sndarc', f, ang, R:30, n:3, cols:['#f8f3e3','#c9b8ff'], t:0, d:.5}); break;
+    case 'leer': fx.push({k:'eyes', f, t:0, d:.6}); break;
+    case 'tailWhip': for(let i = 0; i < 4; i++) parts.push({k:'heart', x:cx0 + rand(-8, 8), y:cy0 - rand(4, 12), vx:rand(-14, 14), vy:rand(-30, -18), t:-i*.08, life:.7}); break;
+    case 'rest': for(let i = 0; i < 6; i++) parts.push({k:'bubble', x:cx0 + rand(-10, 10), y:cy0 + rand(-6, 6), vx:rand(-8, 8), vy:rand(-26, -12), t:-i*.07, life:.9, col:'#c9b8ff'}); break;
+    case 'sandstorm': shockFx(f.x, f.y, 34, ['#e3c27a','#c9a66b'], .55); burstFx(cx0, cy0, 16, ['#e3c27a','#c9a66b','#f4e3b0'], 90); break;
+    case 'ironDefense': fx.push({k:'shield', f, hex:1, R:18, cols:['#e8eef5','#9fb3c8'], t:0, d:.7}); break;
+    case 'defenseCurl': fx.push({k:'shield', f, R:15, cols:['#ffe14d','#ffffff'], t:0, d:.6}); break;
+    case 'agility': for(let i = 0; i < 8; i++){ const an = i/8*6.283; parts.push({k:'spark', x:cx0 + Math.cos(an)*14, y:cy0 + Math.sin(an)*10, vx:-Math.sin(an)*90, vy:Math.cos(an)*60, t:0, life:.25, s:1, col:i % 2 ? '#ff8fd0' : '#ffffff', drag:3}); } break;
+    case 'splash': for(let i = 0; i < 12; i++){ const an = rand(3.4, 6), v = rand(40, 80); parts.push({k:'drop', x:f.x + rand(-6, 6), y:f.y - 2, vx:Math.cos(an)*v, vy:Math.sin(an)*v, t:0, life:.5, s:Math.random() < .5 ? 2 : 1, g:240}); } break;
+    case 'spikes': chunksFx(f.x + Math.cos(ang)*14, f.y + Math.sin(ang)*14, 6, ['#8d8577','#b4aa98'], 60); break;
+    case 'hypnosis': fx.push({k:'spiral', x:cx0, y:cy0 - 8, R:12, cols:['#ff8fd0','#c9b8ff','#ffffff'], t:0, d:.6}); break;
+    case 'auroraVeil': fx.push({k:'aurora', f, cols:['#7fe3ff','#a8ff9b','#ff8fd0','#c9b8ff'], t:0, d:1.4}); flashFx(.15, '#bfeaf7'); break;
+    case 'icyWind': shockFx(f.x, f.y, 22, ['#ffffff','#bfeaf7'], .4); break;
+  }
+  if(!BIG.has(key)) return;
   if(!br || hyp(f.x - br.cam.x, f.y - br.cam.y) < 150){   // one callout at a time (in the coliseum, only for moves on your screen)
     fx = fx.filter(e => e.k !== 'callout');
     fx.push({k:'callout', f, txt:m.name + '!', c, t:0, d:1.2});
@@ -4727,9 +4828,21 @@ function ultTick(f, a, dt){
   if(key === 'flamethrower' && a.t < a.m.dur){ const cx = f.x + a.dir.x*12, cy = f.y - 15 + a.dir.y*12;
     if(Math.random() < dt*50) parts.push({k:'glow', x:cx, y:cy, vx:a.dir.x*rand(120, 170) + rand(-15, 15), vy:a.dir.y*rand(120, 170) + rand(-15, 15), t:0, life:rand(.2, .32), s:2, col:Math.random() < .5 ? '#fff3a0' : '#ffffff', drag:2});
     if(Math.random() < dt*14) parts.push({k:'smoke', x:cx + a.dir.x*rand(40, 70), y:cy + a.dir.y*rand(40, 70), vx:rand(-8, 8), vy:rand(-26, -14), t:0, life:rand(.6, .9), drag:1}); }
-  if(key === 'closeCombat' && a.t < a.m.dur && Math.random() < dt*20){ const t = opp(f); const tx = t ? t.x : f.x + a.dir.x*16, ty = t ? t.y - 12 : f.y - 12;
-    fx.push({k:'star', x:tx + rand(-9, 9), y:ty + rand(-9, 7), t:0, d:.16}); burstFx(tx, ty, 3, ['#ff7a3a','#ffe14d'], 80); }
+  if(key === 'closeCombat' && a.t < a.m.dur){ f.ultT = (f.ultT || 0) - dt;
+    if(f.ultT <= 0){ f.ultT = .085; f.ultN = (f.ultN || 0) + 1;
+      const t = opp(f), near = t && !t.ko && hyp(t.x - f.x, t.y - f.y) < a.m.reach + 24, tx = near ? t.x : f.x + a.dir.x*18, ty = near ? t.y - 12 : f.y - 12 + a.dir.y*18;
+      const side = f.ultN % 2 ? 1 : -1, nx = -a.dir.y*side, ny = a.dir.x*side, hx = tx + rand(-5, 5), hy = ty + rand(-6, 5);
+      fx.push({k:'bigfist', x0:f.x + nx*16 - a.dir.x*6, y0:f.y - 14 + ny*12 - a.dir.y*6, x1:hx, y1:hy, cols:['#ff6a3a','#b8361e','#ffe14d','#f4ecd8'], s:1.4, t:0, d:.24});
+      fx.push({k:'star', x:hx, y:hy, t:-.1, d:.18}); burstFx(hx, hy, 4, ['#ff7a3a','#ffe14d','#ffffff'], 90); } }
   if(key === 'heavySlam' && Math.random() < dt*30) parts.push({k:'spark', x:f.x + rand(-8, 8), y:f.y - rand(2, 24), vx:-a.dir.x*50, vy:-a.dir.y*50, t:0, life:.25, s:2, col:Math.random() < .5 ? '#e8eef5' : '#9fb3c8', drag:2});
+  if(key === 'dragonRush' && Math.random() < dt*40) parts.push({k:'glow', x:f.x + rand(-9, 9), y:f.y - rand(2, 26), vx:-a.dir.x*60, vy:-a.dir.y*60 - 20, t:0, life:.3, s:1, col:Math.random() < .5 ? '#9a80ff' : '#5ac8ff', drag:2});
+  if(key === 'quickAttack' || key === 'machPunch' || key === 'bulletPunch' || key === 'drillPeck'){ f.ultT = (f.ultT || 0) - dt; if(f.ultT <= 0){ f.ultT = .05;   // speed lines behind it
+    const nx = -a.dir.y, ny = a.dir.x, o = rand(-10, 10), c = key === 'bulletPunch' ? '#cfd8e3' : key === 'machPunch' ? '#ffb27a' : '#ffffff';
+    parts.push({k:'spark', x:f.x - a.dir.x*10 + nx*o, y:f.y - 12 - a.dir.y*10 + ny*o, vx:-a.dir.x*160, vy:-a.dir.y*160, t:0, life:.12, s:1, col:c}); } }
+  if(key === 'drillPeck' && Math.random() < dt*30){ const an = time*30; parts.push({k:'spark', x:f.x + a.dir.x*12 + Math.cos(an)*4, y:f.y - 14 + a.dir.y*12 + Math.sin(an)*4, vx:-a.dir.x*40, vy:-a.dir.y*40, t:0, life:.15, s:1, col:'#ffe14d'}); }
+  if(key === 'braveBird' && Math.random() < dt*45) parts.push({k:'glow', x:f.x + rand(-8, 8), y:f.y - rand(4, 24), vx:-a.dir.x*70, vy:-a.dir.y*70, t:0, life:.3, s:1, col:Math.random() < .5 ? '#7fc8ff' : '#ffffff', drag:2});
+  if(key === 'rollout' && Math.random() < dt*25) dust(f.x - a.dir.x*6, f.y);
+  if(key === 'flail' && Math.random() < dt*10) parts.push({k:'sweat', x:f.x + rand(-8, 8), y:f.y - 26*szOf(f), vx:rand(-30, 30), vy:rand(-50, -30), t:0, life:.4, g:240});
   if(key === 'dragonClaw' && Math.random() < dt*30) parts.push({k:'glow', x:f.x + rand(-7, 7), y:f.y - 12 + rand(-9, 9), vx:-a.dir.x*40, vy:-a.dir.y*40, t:0, life:.25, s:1, col:Math.random() < .5 ? '#9a80ff' : '#5ac8ff', drag:2});
 }
 // wind-up (both players): energy gathering for the big ones
@@ -4745,6 +4858,10 @@ function ultWind(f, a){
   else if(key === 'closeCombat') gather(['#ff7a3a','#ffe14d'], 1, 10, 18);
   else if(key === 'dreamEater' || key === 'shadowBall') gather(key === 'dreamEater' ? ['#ff8fd0','#c9b8ff'] : ['#2a1748','#b8a4ff']);
   else if(key === 'hurricane') gather(['#e9f6ff','#7fe3a8'], 2, 12, 22);
+  else if(key === 'auroraVeil') gather(['#7fe3ff','#ff8fd0','#a8ff9b']);
+  else if(key === 'dragonRush') gather(['#9a80ff','#5ac8ff']);
+  else if(key === 'braveBird') gather(['#7fc8ff','#ffffff']);
+  else if(key === 'electroBall') gather(['#ffe04a','#ffffff']);
 }
 
 /* ================= AI ================= */
@@ -4788,7 +4905,7 @@ function aiUpdate(f, dt){
     }
   }
   // a storm cloud overhead: once it stops following, step out from under it (as often as this difficulty dodges)
-  for(const p of projs){ if((p.k!=='cloud' && p.k!=='icl') || p.o===f || p.aiCloud || p.t < (p.k==='icl' ? MOVES.icicleCrash.track : MOVES.thunder.track) - .05) continue;
+  for(const p of projs){ if((p.k!=='cloud' && p.k!=='icl' && p.k!=='rfall') || p.o===f || p.aiCloud || p.t < (p.k==='icl' ? MOVES.icicleCrash.track : p.k==='rfall' ? MOVES.rockSlide.track : MOVES.thunder.track) - .05) continue;
     const rx = f.x-p.x, ry = (f.y-12)-p.y, rd = hyp(rx,ry); p.aiCloud = true;
     if(rd < (p.r||15) + f.r + 6 && Math.random() < DIFF.dodge){ const s = rd > .5 ? rd : 1; ai.dodge = .4; ai.dx = rd > .5 ? rx/s : 1; ai.dy = rd > .5 ? ry/s : 0; } }
   const avR = diff==='easy' ? 0 : diff==='medium' ? 18 : 30;   // Easy ignores traps, Medium only notices them up close
@@ -5141,7 +5258,7 @@ function update(dt){
   const amb = MAPS[curMap].amb;
   if(amb){ ambAcc += amb.rate*dt; while(ambAcc >= 1){ ambAcc -= 1; spawnAmb(amb); } }
   updateProjs(dt); updateTraps(dt); updateIce(dt); updateParts(dt);
-  for(const e of fx){ e.t += dt; if(e.re!==undefined) e.re -= dt; }
+  for(const e of fx){ e.t += e.k==='tint' ? rawDt : dt; if(e.re!==undefined) e.re -= dt; }
   fx = fx.filter(e => e.t < e.d);
   for(const q of tpops) q.t += dt;
   tpops = tpops.filter(q => q.t < q.d);
@@ -5151,7 +5268,7 @@ function update(dt){
   msg.t -= dt; msg.age += dt;
   if(msgQ.length && (msg.t <= 0 || msg.age >= .7)){ msg.text = msgQ.shift(); msg.t = 1.5; msg.age = 0; srSay(msg.text); }
   shake = Math.max(0, shake - dt*14);
-  flashA = Math.max(0, flashA - dt*2.4);
+  flashA = Math.max(0, flashA - rawDt*2.4);   // real time, so a flash never hangs over the slow-motion finale
 }
 function ambient(f, dt){
   if(f.ko) return;
@@ -5245,11 +5362,46 @@ function icicleTick(p, dt){
   if(net.flip || !p.m) return;
   if(t && !t.ko && p.t < m.track){ const dx = t.x - p.x, dy = (t.y-12) - p.y, d = hyp(dx,dy); if(d > .5){ const st = Math.min(d, m.follow*dt); p.x += dx/d*st; p.y += dy/d*st; } }
   if(p.t >= m.delay && !p.struck){
-    p.struck = true; icicleCrashFx(p.x, p.y+12); netEvent({k:'ic', x:r1(p.x), y:r1(p.y)});
+    p.struck = true; icicleCrashFx(p.x, p.y+12); netEvent({k:'ic', x:r1(p.x), y:r1(p.y)}); ult(p.m, p.x, p.y + 12, {hit:1});
     if(state==='fight') for(const g of foesOf(p.o)) if(hyp(g.x - p.x, (g.y-12) - p.y) < m.radius + g.r) hitF(p.o, g, p.m, 0, 0);
     addIce(p.o, p.x, p.y+12, 18);
   }
   if(p.struck && p.t > m.delay + .15) p.dead = true;
+}
+// ROCK SLIDE: the marked spot follows the foe for a moment, then five boulders crash down on it, one after another
+const ROCKFALL = [[0,0],[-11,3],[10,-3],[-5,-6],[7,6]], ROCK_GAP = .09;
+const rockOff = i => { const [dx, dy] = ROCKFALL[i % ROCKFALL.length]; return net.flip && !br ? [-dx, -dy] : [dx, dy]; };
+function rockfallTick(p, dt){
+  p.t += dt;
+  const m = MOVES.rockSlide, t = p.o ? opp(p.o) : null;
+  if(Math.random() < dt*6 && p.t < m.delay) parts.push({k:'dust', x:p.x + rand(-10, 10), y:p.y + 12 + rand(-3, 3), vx:rand(-6, 6), vy:rand(-14, -4), t:0, life:.35, s:1, drag:3});   // pebbles trickle down first
+  if(net.flip || !p.m) return;
+  if(t && !t.ko && p.t < m.track){ const dx = t.x - p.x, dy = (t.y-12) - p.y, d = hyp(dx,dy); if(d > .5){ const st = Math.min(d, m.follow*dt); p.x += dx/d*st; p.y += dy/d*st; } }
+  p.n = p.n || 0;
+  while(p.n < m.shots && p.t >= m.delay + p.n*ROCK_GAP){
+    const [dx, dy] = rockOff(p.n), rx = p.x + dx, ry = p.y + dy; p.n++;
+    ult(p.m, rx, ry + 12, {hit:1});
+    if(state==='fight') for(const g of foesOf(p.o)) if(hyp(g.x - rx, (g.y-12) - ry) < m.rockR + g.r) hitF(p.o, g, p.m, rand(-30, 30), rand(-30, 30));
+  }
+  if(p.n >= m.shots && p.t > m.delay + m.shots*ROCK_GAP + .1) p.dead = true;
+}
+// a rough grey boulder, r pixels across the middle
+function drawBoulder(x, y, r, spin){
+  x = Math.round(x); y = Math.round(y);
+  for(let yy=-r-1; yy<=r+1; yy++) for(let xx=-r-1; xx<=r+1; xx++){ if(xx*xx + yy*yy*1.25 > (r+1)*(r+1)) continue; px(x+xx, y+yy, 1, 1, K); }
+  for(let yy=-r; yy<=r; yy++) for(let xx=-r; xx<=r; xx++){ const d = xx*xx + yy*yy*1.25; if(d > r*r) continue;
+    const lit = xx*.6 + yy < -r*.35, dark = xx*.4 + yy > r*.45; px(x+xx, y+yy, 1, 1, lit ? '#b4aa98' : dark ? '#5e574c' : '#8d8577'); }
+  const s = spin & 1; px(x - 1 + s, y, 2, 1, '#5e574c'); px(x + 1 - s, y - 2, 1, 1, '#5e574c'); px(x - Math.round(r*.5), y - Math.round(r*.5), 2, 1, '#d8cfbd');
+}
+function drawRockfall(p){
+  const m = MOVES.rockSlide, x = Math.round(p.x), gy = Math.round(p.y + 12), lock = p.t >= m.track, R = m.radius;
+  for(let i=0;i<24;i++){ if(!lock && (i + Math.floor(time*12)) % 3 === 0) continue; const an = i/24*6.283; px(x + Math.cos(an)*R, gy + Math.sin(an)*R*.55, 1, 1, lock ? (Math.floor(time*16)%2 ? '#c9a66b' : '#ffffff') : '#3a3024'); }
+  for(let i = 0; i < m.shots; i++){
+    const land = m.delay + i*ROCK_GAP, k = clamp((p.t - (land - .3))/.3, 0, 1); if(k <= 0 || p.t >= land) continue;
+    const [dx, dy] = rockOff(i), rx = x + dx, ry = gy + dy, sr = Math.round(2 + k*4);
+    for(let yy=-1; yy<=1; yy++) px(rx - sr + Math.abs(yy), ry + yy, (sr - Math.abs(yy))*2, 1, 'rgba(20,12,8,.35)');   // its shadow grows as it falls
+    drawBoulder(rx, ry - 6 - (1-k)*(1-k)*130, i === 0 ? 6 : 5, Math.floor(time*10) + i);
+  }
 }
 // the ice: every patch is drawn into one layer (rims first, then fills, so touching patches merge into one sheet)
 const iceImgs = {};
@@ -5349,6 +5501,7 @@ function updateProjs(dt){
     }
     if(p.k==='cloud'){ cloudTick(p, dt); continue; }
     if(p.k==='icl'){ icicleTick(p, dt); continue; }
+    if(p.k==='rfall'){ rockfallTick(p, dt); continue; }
     if(p.hm && Math.random() < .8) parts.push({k:'spark', x:p.x+rand(-1,1), y:p.y+rand(-1,1), vx:-p.vx*.1, vy:-p.vy*.1, t:0, life:.22, s:1, col:Math.random()<.5 ? '#7fe3d4' : '#ffffff'});
     p.t += dt; p.x += p.vx*dt; p.y += p.vy*dt;
     if(!net.flip && p.m && p.m.type==='ICE' && permaOf(p.o)){ p.iceD = (p.iceD ?? 8) + hyp(p.vx, p.vy)*dt; if(p.iceD >= (p.k==='snow' ? 20 : 13)){ p.iceD = 0; addIce(p.o, p.x, p.y+12, p.k==='snow' ? 9 : 8); } }   // PERMAFROST trail
@@ -5368,7 +5521,7 @@ function updateProjs(dt){
       continue;
     }
     if(t && !t.ko && p.m && !p.m.power && p.m.status && hyp(p.x-t.x, p.y-(t.y-12)) < p.r+t.r){
-      p.dead = true; statusHit(p.o, t, p.m);
+      p.dead = true; statusHit(p.o, t, p.m); ult(p.m, t.x, t.y, {hit:1, a:Math.atan2(p.vy, p.vx)});
       for(let n=0;n<12;n++){ const an=rand(0,6.28); parts.push({k:'spark',x:t.x,y:t.y-12,vx:Math.cos(an)*rand(30,70),vy:Math.sin(an)*rand(30,70),t:0,life:.35,s:Math.random()<.5?2:1,col:Math.random()<.5?'#ff8fd0':'#e0c8ff',drag:4}); }
       continue;
     }
@@ -5385,7 +5538,7 @@ function updateProjs(dt){
       }
     }
     if(p.x < A.x-4 || p.x > A.x+A.w+4 || p.y < A.y-4 || p.y > A.y+A.h+4 || p.t > (p.maxT || 3) || (br && brOutside(p.x, p.y + 10))){
-      if(!p.ulted && !p.dead && ['shadow','gale','slab','rock'].includes(p.k)) ult(p.m, p.x, p.y + 12, {a:Math.atan2(p.vy, p.vx)});   // it came down somewhere: the showcase moves still leave their mark
+      if(!p.ulted && !p.dead && p.m && p.m.power && !p.m.dream) ult(p.m, p.x, p.y + 12, {a:Math.atan2(p.vy, p.vx)});   // it came down somewhere: the showcase moves still leave their mark
       p.dead = true;
       for(let n=0;n<5;n++) parts.push({k:p.k==='gust'?'wind':'spark',x:clamp(p.x,A.x,A.x+A.w),y:clamp(p.y,A.y,A.y+A.h),vx:rand(-40,40),vy:rand(-40,40),t:0,life:.2,s:1,col:SHOT[p.k]?SHOT[p.k].hit:p.k==='water'?'#9be3ff':p.k==='rock'||p.k==='slab'?'#8d8577':p.k==='shadow'?'#8f7cc8':p.k==='hypno'?'#ff8fd0':'#ffe95c',drag:5});
     }
@@ -5433,10 +5586,7 @@ function drawShot(p){
     case 'aslash': {  // one big crescent blade of air
       for(const [R,c] of [[6,'#9ab8d8'],[5,'#ffffff'],[4,'#cfe9ff']]) for(let ph=-1.1; ph<=1.1; ph+=.12) px(Math.round(x - ca*(6-R) + Math.cos(ang+ph)*R - 3*ca), Math.round(y - sa*(6-R) + Math.sin(ang+ph)*R - 3*sa), 1, 1, c);
       break; }
-    case 'gale': {    // a spinning funnel of wind
-      for(let i=0;i<5;i++){ const yy = y - 6 + i*3, w = 2 + i*1.3, sp = time*16 + i*1.3;
-        for(let k=0;k<6;k++){ const an = sp + k*1.05, xx = x + Math.cos(an)*w; px(Math.round(xx), Math.round(yy + Math.sin(an)*.8), 1, 1, Math.sin(an) > 0 ? '#ffffff' : '#8fc8f0'); } }
-      px(x-1, y+7, 3, 1, '#cfe9ff'); break; }
+    case 'gale': drawTwister(x, y + 12, 28, 10, time); break;   // a tornado tearing across the arena
     case 'snow': {    // a clump of snowflakes
       for(const [dx,dy] of [[-2,-1],[2,1],[0,2],[1,-2]]){ const q = (Math.floor(time*10 + dx) % 2); px(x+dx-1, y+dy, 3, 1, q ? '#ffffff' : '#e0ffff'); px(x+dx, y+dy-1, 1, 3, q ? '#e0ffff' : '#ffffff'); }
       px(x, y, 1, 1, '#7cc4de'); break; }
@@ -5460,6 +5610,7 @@ function updateParts(dt){
   for(const p of parts){
     p.t += dt; if(p.t >= p.life){ p.dead = true; continue; }
     if(p.t < 0) continue;   // not out yet
+    if(p.to){ const left = Math.max(.06, p.life - p.t), k = Math.min(1, dt*10); p.vx += ((p.to.x - p.x)/left - p.vx)*k; p.vy += ((p.to.y - 14 - p.y)/left - p.vy)*k; }   // homing (Dream Eater's dreams)
     if(p.drag){ const k = Math.exp(-p.drag*dt); p.vx*=k; p.vy*=k; }
     if(p.g) p.vy += p.g*dt;
     p.x += p.vx*dt; p.y += p.vy*dt;
@@ -5729,6 +5880,7 @@ function drawProj(p){
     return;
   }
   if(SHOT[p.k]){ drawShot(p); return; }
+  if(p.k==='rfall'){ drawRockfall(p); return; }
   if(p.k==='icl'){   // ICICLE CRASH: a shadow on the floor that firms up, then icicles drop on it
     const m = MOVES.icicleCrash, x = Math.round(p.x), gy = Math.round(p.y + 12), lock = p.t >= m.track, R = m.radius;
     for(let i=0;i<24;i++){ if(!lock && (i + Math.floor(time*12)) % 3 === 0) continue; const an = i/24*6.283; px(x + Math.cos(an)*R, gy + Math.sin(an)*R*.55, 1, 1, lock ? (Math.floor(time*16)%2 ? '#7cc4de' : '#ffffff') : '#2a3f50'); }
@@ -5755,9 +5907,22 @@ function drawProj(p){
     }
   }
 }
+// HURRICANE: a tornado funnel of spinning wind (gy is the ground under it; h tall, w wide at the top)
+function drawTwister(x, gy, h, w, t, al = 1){
+  ctx.globalAlpha = al; const n = Math.max(4, Math.round(h/2.2));
+  for(let k = 0; k < 14; k++){ const an = t*7 + k*.45, r = w*.9 + (k % 3)*2; px(x + Math.cos(an)*r, gy + Math.sin(an)*r*.3, 1, 1, k % 2 ? '#b9e6c4' : '#e9f6ff'); }   // the swirl on the ground
+  for(let i = 0; i < n; i++){ const u = i/(n - 1), yy = gy - u*h, sway = Math.sin(t*5 + u*3)*u*w*.45, r = 1.5 + w*Math.pow(u, 1.25), cx = x + sway, m = Math.max(4, Math.round(r*1.6));
+    ctx.globalAlpha = al*.35; px(cx - r, yy - 1, r*2, 3, i % 3 ? '#cfe9ff' : '#9fd0ee'); ctx.globalAlpha = al;   // the body of the funnel
+    for(let k = 0; k < m*2; k++){ const an = -t*(14 - u*4) + k/(m*2)*6.283 + i*.5, front = Math.sin(an) > 0;
+      px(cx + Math.cos(an)*r, yy + Math.sin(an)*r*.28, 2, front ? 2 : 1, front ? '#ffffff' : (i % 2 ? '#8fc8f0' : '#bfe2ff')); } }
+  for(let k = 0; k < 4; k++){ const u = .2 + k*.2, an = t*9 + k*1.6, r = 3 + w*u*1.2;   // leaves caught in it
+    px(x + Math.cos(an)*r + Math.sin(t*5 + u*3)*u*w*.45, gy - u*h + Math.sin(an)*r*.28, 2, 1, k % 2 ? '#5aa14a' : '#8fd06a'); }
+  ctx.globalAlpha = 1;
+}
 function fireCol(k){ return k<.15?'#fff3a0':k<.35?'#ffc63a':k<.6?'#ff7a1a':k<.8?'#d8341c':'#5c4a55'; }
 function drawParts(){
   for(const p of parts){
+    if(p.t < 0) continue;   // not out yet
     const k = p.t/p.life;
     if(p.k==='fire'){ const s = Math.max(2,Math.round(2+k*7));   // a roaring flame: a hot glow, the flame, a brighter heart
       if(k < .55){ ctx.globalAlpha = .28; px(p.x-s/2-2,p.y-s/2-2,s+4,s+4,'#ff7a1a'); ctx.globalAlpha = 1; }
@@ -5768,10 +5933,13 @@ function drawParts(){
     else if(p.k==='wind'){ ctx.globalAlpha = 1-k; px(p.x,p.y,1,1,'#e9f6ff'); ctx.globalAlpha = 1; }
     else if(p.k==='z'){ ctx.globalAlpha = Math.max(0, Math.min(1, (1-k)*2)); drawZ(p.x, p.y, k < .3 ? 4 : 6, '#f8f3e3'); ctx.globalAlpha = 1; }
     else if(p.k==='drop'){ ctx.globalAlpha = 1-k*.6; px(p.x,p.y,p.s,p.s,k<.3?'#ffffff':'#9be3ff'); ctx.globalAlpha = 1; }
-    else if(p.t < 0) continue;
     else if(p.k==='glow'){ ctx.globalAlpha = 1-k*.7; px(p.x-1,p.y-1,3,3,p.col); px(p.x,p.y,1,1,'#ffffff'); ctx.globalAlpha = 1; }
     else if(p.k==='chunk'){ ctx.globalAlpha = k > .7 ? (1-k)/.3 : 1; px(p.x-1,p.y-1,p.s+1,p.s+1,'#2b241d'); px(p.x-1,p.y-1,p.s,p.s,p.col); px(p.x-1,p.y-1,1,1,'#e3d9b6'); ctx.globalAlpha = 1; }
     else if(p.k==='bubble'){ ctx.globalAlpha = k > .75 ? (1-k)/.25 : 1; const c = p.col; px(p.x-1,p.y-2,3,1,c); px(p.x-1,p.y+2,3,1,c); px(p.x-2,p.y-1,1,3,c); px(p.x+2,p.y-1,1,3,c); px(p.x-1,p.y-1,1,1,'#ffffff'); ctx.globalAlpha = 1; }
+    else if(p.k==='heart'){ ctx.globalAlpha = k > .6 ? (1-k)/.4 : 1; const c = p.col || '#ff6ab0'; px(p.x-2,p.y-1,2,2,c); px(p.x+1,p.y-1,2,2,c); px(p.x-1,p.y,3,2,c); px(p.x,p.y+2,1,1,c); px(p.x-2,p.y-1,1,1,'#ffffff'); ctx.globalAlpha = 1; }
+    else if(p.k==='feather'){ ctx.globalAlpha = k > .6 ? (1-k)/.4 : 1; const sw = Math.round(Math.sin(p.t*9 + p.x)*1.5), c = p.col || '#ffffff';
+      px(p.x+sw-1,p.y-2,1,1,c); px(p.x+sw,p.y-1,2,1,c); px(p.x+sw,p.y,2,1,c); px(p.x+sw+1,p.y+1,1,1,c); px(p.x+sw+1,p.y+2,1,1,'#8a8f9e'); ctx.globalAlpha = 1; }
+    else if(p.k==='sweat'){ ctx.globalAlpha = 1-k*.5; px(p.x,p.y-1,1,1,'#ffffff'); px(p.x-1,p.y,3,2,'#7fc8ff'); ctx.globalAlpha = 1; }
     else if(p.k==='smoke'){ const s = 2 + k*4; ctx.globalAlpha = (1-k)*.45; px(p.x-s/2,p.y-s/2,s,s,'#4a3e48'); ctx.globalAlpha = 1; }
     else if(p.k==='amb'){
       let a = Math.max(0, Math.min(1, p.t*4, (p.life-p.t)*3)) * .85;
@@ -5790,6 +5958,7 @@ function drawFx(e, layer){
     if(e.k==='tint'){   // the arena darkens (or chills) while a showcase move goes off, so the move stands out
       const k = Math.max(0, Math.min(1, e.t/.12, (e.d - e.t)/.3)); ctx.globalAlpha = k*e.a; ctx.fillStyle = e.col; ctx.fillRect(-4000, -4000, 8000, 8000); ctx.globalAlpha = 1; return; }
     if(e.k==='shock'){   // a shockwave rolling out along the ground
+      if(e.f){ e.x = e.f.x; e.y = e.f.y; }
       const q = 1 - Math.pow(1 - p, 3), r = 3 + e.R*q, n = Math.max(12, Math.ceil(r*2.4)); ctx.globalAlpha = 1 - p*p;
       for(let w = 0; w < e.w; w++){ const rr = r - w*2.5; if(rr < 1) break;
         for(let i = 0; i < n; i++){ const an = i/n*6.283; px(e.x + Math.cos(an)*rr - 1, e.y + Math.sin(an)*rr*.5 - 1, 2, 2, e.cols[(i + w) % e.cols.length]); } }
@@ -5829,11 +5998,67 @@ function drawFx(e, layer){
     case 'arcs': {   // crackling lightning, redrawn every few frames
       if(!e.pts || e.re <= 0){ e.re = .05; e.pts = []; for(let i = 0; i < e.n; i++){ const an = rand(0, 6.28), r = e.R*rand(.6, 1); e.pts.push(jag(e.x, e.y, e.x + Math.cos(an)*r, e.y + Math.sin(an)*r*.8, 4, 3)); } }
       ctx.globalAlpha = 1 - p*.5; for(const pts of e.pts) drawJag(pts, e.cols[0], e.cols[1]); ctx.globalAlpha = 1; break; }
-    case 'slash3': {   // three huge claw slashes across the target
-      const g = Math.min(1, p/.22), ux = Math.cos(e.ang), uy = Math.sin(e.ang), vx = -uy, vy = ux; ctx.globalAlpha = p > .55 ? (1 - p)/.45 : 1;
-      for(let s = -1; s <= 1; s++){ const L = 20 - Math.abs(s)*4, pts = [];
-        for(let u = -1; u <= -1 + 2*g + 1e-6; u += .125){ const bend = (1 - u*u)*5; pts.push([e.x + vx*u*L + ux*(s*7 + bend), e.y + vy*u*L + uy*(s*7 + bend)]); }
+    case 'slash3': {   // claw slashes across the target (three huge ones by default; e.n, e.L and e.gap make others)
+      const g = Math.min(1, p/.22), ux = Math.cos(e.ang), uy = Math.sin(e.ang), vx = -uy, vy = ux, n = e.n || 3, L0 = e.L || 20, gap = e.gap ?? 7; ctx.globalAlpha = p > .55 ? (1 - p)/.45 : 1;
+      for(let j = 0; j < n; j++){ const s = j - (n - 1)/2, L = L0 - Math.abs(s)*L0*.2, pts = [];
+        for(let u = -1; u <= -1 + 2*g + 1e-6; u += .125){ const bend = (1 - u*u)*L0*.25; pts.push([e.x + vx*u*L + ux*(s*gap + bend), e.y + vy*u*L + uy*(s*gap + bend)]); }
         for(const [col, w] of [[e.cols[0], 4], [e.cols[1], 2], [e.cols[2], 1]]) for(let i = 1; i < pts.length; i++) pline(pts[i-1][0], pts[i-1][1], pts[i][0], pts[i][1], col, w); }
+      ctx.globalAlpha = 1; break; }
+    case 'twister': {   // HURRICANE: a tornado touches down where it hits, then spins out
+      const grow = Math.min(1, p/.25), fade = p > .7 ? (1 - p)/.3 : 1;
+      drawTwister(e.x, e.y, 16 + 30*grow, 6 + 10*grow, e.t, fade); break; }
+    case 'bigfist': {   // CLOSE COMBAT: a huge fist punches in from the side
+      const k = Math.min(1, p/.45), ease = 1 - (1 - k)*(1 - k), x = e.x0 + (e.x1 - e.x0)*ease, y = e.y0 + (e.y1 - e.y0)*ease, an = Math.atan2(e.y1 - e.y0, e.x1 - e.x0), s = e.s || 1.6;
+      ctx.globalAlpha = p > .7 ? (1 - p)/.3 : 1;
+      if(k < 1) for(let i = -1; i <= 1; i++){ const ox = -Math.sin(an)*i*4, oy = Math.cos(an)*i*4, L = 10 + 8*(1 - k);
+        pline(x + ox - Math.cos(an)*8, y + oy - Math.sin(an)*8, x + ox - Math.cos(an)*(8 + L), y + oy - Math.sin(an)*(8 + L), e.cols[2], 1); }
+      ctx.save(); ctx.translate(Math.round(x), Math.round(y)); ctx.rotate(an); ctx.scale(s, s);
+      px(-7,-5,12,10,K); px(4,-4,3,8,K);                                     // outline
+      px(-6,-4,10,8,e.cols[0]); px(4,-3,2,6,e.cols[0]);                       // the glove
+      px(-6,2,10,2,e.cols[1]); px(1,-4,1,8,e.cols[1]); px(4,1,2,2,e.cols[1]); // shading and the knuckle line
+      px(-6,-4,4,1,'#ffffff'); px(2,-3,1,1,'#ffffff');
+      px(-9,-3,3,6,K); px(-8,-2,2,4,e.cols[3]);                               // the wrist wrap
+      ctx.restore(); ctx.globalAlpha = 1; break; }
+    case 'spiral': {   // HYPNOSIS: a spinning spiral over the target
+      ctx.globalAlpha = p < .15 ? p/.15 : p > .7 ? (1 - p)/.3 : 1; const R = e.R || 14, sp = e.t*9;
+      for(let arm = 0; arm < 2; arm++) for(let i = 0; i < 26; i++){ const u = i/26, an = sp + arm*Math.PI + u*7, r = R*u;
+        px(e.x + Math.cos(an)*r, e.y + Math.sin(an)*r*.8, 1, 1, e.cols[(i + arm) % e.cols.length]); }
+      ctx.globalAlpha = 1; break; }
+    case 'aurora': {   // AURORA VEIL: a shimmering curtain of light over the user
+      if(e.f){ e.x = e.f.x; e.y = e.f.y; }
+      ctx.globalAlpha = (p < .2 ? p/.2 : p > .6 ? (1 - p)/.4 : 1)*.8;
+      for(let i = -14; i <= 14; i++){ const wave = Math.sin(i*.45 + e.t*5)*3, h = 10 + Math.sin(i*.7 + e.t*3)*4, top = e.y - 44 + wave;
+        for(let j = 0; j < h; j++) px(e.x + i, top + j, 1, 1, e.cols[Math.floor((j/h)*e.cols.length + i*.2 + e.t*4) % e.cols.length]); }
+      ctx.globalAlpha = 1; break; }
+    case 'orbit': {   // CONFUSE RAY: little lights circling the target's head
+      if(e.f){ e.x = e.f.x; e.y = e.f.y - 26*szOf(e.f); }
+      ctx.globalAlpha = p > .7 ? (1 - p)/.3 : 1;
+      for(let i = 0; i < 3; i++){ const an = e.t*8 + i*2.094, ox = Math.cos(an)*8, oy = Math.sin(an)*3; px(e.x + ox - 1, e.y + oy - 1, 3, 3, e.cols[0]); px(e.x + ox, e.y + oy, 1, 1, '#ffffff'); }
+      ctx.globalAlpha = 1; break; }
+    case 'runes': {   // HEX: a ring of curse marks that tightens on the target
+      if(e.f){ e.x = e.f.x; e.y = e.f.y - 12; }
+      const r = 18 - 8*p; ctx.globalAlpha = p > .6 ? (1 - p)/.4 : 1;
+      for(let i = 0; i < 6; i++){ const an = i/6*6.283 + p*3, x = Math.round(e.x + Math.cos(an)*r), y = Math.round(e.y + Math.sin(an)*r*.7), c = e.cols[i % 2];
+        px(x - 1, y - 2, 3, 1, c); px(x, y - 1, 1, 3, c); px(x - 1, y + 2, 3, 1, c); }
+      ctx.globalAlpha = 1; break; }
+    case 'shield': {   // IRON DEFENSE (hexagon plates) and DEFENSE CURL (a ring): a guard flashes around the user
+      if(e.f){ e.x = e.f.x; e.y = e.f.y - 13*szOf(e.f); }
+      const R = (e.R || 16)*(p < .15 ? .6 + p/.15*.4 : 1), n = e.hex ? 6 : 28; ctx.globalAlpha = p > .55 ? (1 - p)/.45 : 1;
+      for(let i = 0; i < n; i++){ const a0 = i/n*6.283 + (e.hex ? .52 : 0), a1 = (i + 1)/n*6.283 + (e.hex ? .52 : 0);
+        pline(e.x + Math.cos(a0)*R, e.y + Math.sin(a0)*R, e.x + Math.cos(a1)*R, e.y + Math.sin(a1)*R, e.cols[i % e.cols.length], e.hex ? 2 : 1); }
+      if(e.hex) for(let i = 0; i < 6; i++){ const an = i/6*6.283 + .52; pline(e.x, e.y, e.x + Math.cos(an)*R*.55, e.y + Math.sin(an)*R*.55, e.cols[1], 1); }
+      if(Math.floor(e.t*20) % 3 === 0) star4(e.x + Math.cos(e.t*6)*R, e.y - Math.abs(Math.sin(e.t*6))*R, 2, '#ffffff');
+      ctx.globalAlpha = 1; break; }
+    case 'sndarc': {   // GROWL, SCREECH, SNORE: sound rings rolling out
+      if(e.f){ e.x = e.f.x + Math.cos(e.ang)*8; e.y = e.f.y - 14 + Math.sin(e.ang)*8; }
+      for(let w = 0; w < (e.n || 3); w++){ const q = p*1.6 - w*.25; if(q <= 0 || q >= 1) continue; const r = 4 + q*(e.R || 30); ctx.globalAlpha = 1 - q;
+        for(let i = -6; i <= 6; i++){ const an = e.ang + i*.13; px(e.x + Math.cos(an)*r, e.y + Math.sin(an)*r, 1 + (w === 0 ? 1 : 0), 1, e.cols[(i + w + 12) % e.cols.length]); } }
+      ctx.globalAlpha = 1; break; }
+    case 'eyes': {   // LEER: a glare flashes over the user
+      if(e.f){ e.x = e.f.x; e.y = e.f.y - 34*szOf(e.f); }
+      ctx.globalAlpha = p < .15 ? p/.15 : p > .6 ? (1 - p)/.4 : 1; const x = Math.round(e.x), y = Math.round(e.y);
+      for(const sx of [-6, 3]){ px(x + sx - 1, y - 1, 5, 4, K); px(x + sx, y, 3, 2, '#ff4040'); px(x + sx + 1, y, 1, 1, '#ffffff'); }
+      pline(x - 8, y - 3, x - 2, y - 1, K, 2); pline(x + 8, y - 3, x + 2, y - 1, K, 2);
       ctx.globalAlpha = 1; break; }
     case 'callout': {   // the move's name pops up big over the user
       const f = e.f; if(!f) break;
@@ -6037,8 +6262,15 @@ function infoBox(x,y,f,k,mine){
 /* FINAL HIT: when the last critter faints the camera zooms in on it and the game slows right down for a moment,
    then eases back to normal speed and zoom and the match ends as usual. Timings are in real seconds. */
 const FIN = {zoomIn:.15, hold:1.1, out:.45, zoom:1.9, slow:.12};
-let fin = null;
-function startFinale(f){ fin = {f, rt:0}; }
+let fin = null, rawDt = 1/60;
+function startFinale(f){ fin = {f, rt:0};
+  const t = f || finTarget(); if(t){   // the knockout lands: a white impact burst on the critter that fainted
+    flashFx(.55, '#ffffff'); shakeFx(8);
+    fx.push({k:'rays', x:t.x, y:t.y - 14, R:46, n:18, cols:['#ffffff','#ffe14d','#ff5fb8','#7fe3ff'], a0:rand(0, 6.28), t:0, d:.5});
+    shockFx(t.x, t.y, 46, ['#ffffff','#ffe14d','#ff9b3d'], .55, 0, 3); burstFx(t.x, t.y - 14, 30, ['#ffffff','#ffe14d','#ff5fb8','#7fe3ff'], 140, {glow:1}); }
+}
+// black bars slide in while the finale plays in slow motion (0..1)
+function finBars(){ if(!fin) return 0; const {hold, out} = FIN, t = fin.rt; return t < .12 ? t/.12 : t < hold ? 1 : Math.max(0, 1 - (t - hold)/out); }
 const finTarget = () => br ? br.fs.filter(q => q.ko).sort((a, b) => (a.place || 9) - (b.place || 9))[0] : fighters().find(q => q && q.ko);
 function finaleDt(dt){
   if(!fin) return dt;
@@ -6304,7 +6536,7 @@ function brCamTick(dt){
   if(snap){ c.x = tx; c.y = ty; c.z = tz; return; }
   const k = Math.min(1, dt*7); c.x += (tx - c.x)*k; c.y += (ty - c.y)*k; c.z += (tz - c.z)*Math.min(1, dt*4);
 }
-const BR_FIN_PEAK = (1 + (FIN.zoom - 1)*.6)/1.3;   // how far the final-hit zoom goes in the coliseum (on top of the normal camera)
+const BR_FIN_PEAK = 1 + (FIN.zoom - 1)*.6;   // how far the final-hit zoom goes in the coliseum (on top of the normal camera)
 function brApplyCam(zf, ox, oy){   // world -> screen through the camera (zf: the final-hit zoom on top)
   const c = br.cam, z = c.z*(1 + (zf - 1)/(FIN.zoom - 1)*(BR_FIN_PEAK - 1));   // the camera is already zoomed in here, so the final-hit zoom adds less
   let x = c.x, y = c.y;
@@ -6453,6 +6685,7 @@ function render0(){
   ctx.restore();
   if(br){ Object.assign(A, VIEW); ctx.setTransform(S,0,0,S,OX,OY); drawBrArrows(); }
   if(flashA>0){ ctx.globalAlpha = flashA; px(A.x,A.y,A.w,A.h,flashCol); ctx.globalAlpha = 1; }
+  { const k = finBars(); if(k > 0){ const h = Math.round(A.h*.08*(REDUCED ? (k > 0 ? 1 : 0) : k)); px(A.x, A.y, A.w, h, '#05030a'); px(A.x, A.y + A.h - h, A.w, h, '#05030a'); } }
   ctx.setTransform(S,0,0,S,OX,OY);
   if(state!=='title' && state!=='select' && state!=='online' && P && E){
     if(state!=='intro'){ const hr = hudRects(), k = hudK(); if(E && !br) infoBox(hr.foe[0], hr.foe[1], E, k, false);   /* coliseum: no foe card, every critter has its name and HP bar over it */ if(!(br && P && P.ko && state === 'fight')) infoBox(hr.me[0], hr.me[1], P, k, true);   /* spectating: the WATCHING bar takes its place */
@@ -6509,7 +6742,6 @@ function applySettings(){
   set('#setMotion', settings.motion==='on', settings.motion==='on' ? 'ON' : 'OFF');
   set('#setSound', !!settings.sound, settings.sound ? 'ON' : 'OFF');
   set('#setMusic', !!settings.music, settings.music ? 'ON' : 'OFF');
-  $('#soundBtn').textContent = `SOUND: ${settings.sound ? 'ON' : 'OFF'}`;
 }
 let settingsFrom = 'title';
 function openSettings(from){ settingsFrom = from; applySettings(); show('settings'); }
@@ -6607,8 +6839,9 @@ function syncMoveButtons(){
     if(!ready) b.lastChild.textContent = cd.toFixed(1);
   });
 }
-const moveNote = m => m.debuff ? 'lowers Defense' : m.heal ? 'heals' : m.status && m.status.k==='sleep' ? 'sleep' : 'no damage';
-const passiveLine = sp => sp.passive ? ` Passive: ${sp.passive.name}.` : '';   // just the name; what it does is in MY MONSTERS
+// how hard each damaging move in a loadout hits a foe (×1 is normal); moves that don't deal damage are left out
+const matchup = (keys, me, foe) => keys.filter(k => MOVES[k].power).map(k => `${MOVES[k].name} \u00d7${+multOf(MOVES[k], me, foe).mult.toFixed(2)}`).join(', ');
+const passiveLine = sp => sp.passive ? ` Passive: ${sp.passive.name}.` : '';   // just the name; what it does is in MY CRITTERS
 const teamSummary = list => list.map(f => f.ko ? `${f.name} fainted` : `${f.name} ${Math.ceil(f.hp)} HP`).join(', ');
 function recText(){ return `RECORD  W ${record.w}  ·  L ${record.l}`; }
 
@@ -7230,7 +7463,7 @@ $('#teName').addEventListener('blur', () => setTimeout(unzoom, 150));   // if a 
 for(const id of ['#tcArt', '#tePrev']) $(id).addEventListener('click', () => { trCheer = 3; if(id === '#tcArt') drawTrainerCv('#tcCv', myLook()); else drawTrainerCv('#teCv', teLook); sfx.blip(); });
 syncTrainerBtn();
 
-/* ---------- MY MONSTERS ---------- */
+/* ---------- MY CRITTERS ---------- */
 // Which critters are unlocked. Everyone is for now; a saved list ('critterclash.unlocked') can limit it later.
 /* MOVE LEARNING: each critter has extra moves it learns by leveling (placeholders until the real moves are made),
    and a saved loadout of three moves used in single-player battles. */
@@ -7331,12 +7564,12 @@ const MOVE_INFO = {
   tackle:      'A quick charge straight at the foe that knocks it back.',
   thunderbolt: 'Hurls a bolt of lightning that flies across the arena.',
   ironTail:    'A heavy steel tail swipe with a long reach that hits whatever is in front.',
-  tailWhip:    'Wags its tail cutely so a nearby foe drops its guard, lowering its Defense: for 6 s it takes 12% more damage from every hit. Use it again to lower it further, up to 3 times. Does no damage.',
+  tailWhip:    'Wags its tail cutely so a nearby foe drops its guard, lowering its Defense: for 6 seconds it takes 12% more damage from every hit. Use it again to lower it further, up to 3 times. Does no damage.',
   quickAttack: 'A lightning-fast dash that covers a long way almost instantly.',
   thunder:     'Summons a storm cloud over the foe. It drifts after them for a moment, then a huge bolt strikes the shaded spot, so keep moving to escape it. 20% chance to paralyze.',
   voltTackle:  'Electrifies itself and charges hard at the foe. Very strong, but the user is hurt by part of the damage it does. 10% chance to paralyze.',
   nuzzle:      'Rubs its electrified cheeks against the foe up close. Always paralyzes it.',
-  electroBall: 'Throws a ball of electricity that hits harder the faster it is than the foe, from x0.8 up to x1.6 damage. LIGHTNING STEP speed counts, so charge it up first.',
+  electroBall: 'Throws a ball of electricity that hits harder the faster it is than the foe, from ×0.8 up to ×1.6 damage. LIGHTNING STEP speed counts, so charge it up first.',
   flamethrower:'Sprays fire for about a second. The flames bend toward the foe and hit many times.',
   dragonClaw:  'A short lunge that ends in a slash.',
   wingAttack:  'Swoops at the foe and strikes it with wings spread wide.',
@@ -7353,15 +7586,15 @@ const MOVE_INFO = {
   airCutter:   'Three wind blades in a fan. Up close all three can hit.',
   spikes:      'Scatters a cluster of three sharp stones toward where the foe is heading. Stepping on one hurts, once per cluster. Up to two clusters at a time; they last 8 seconds.',
   earthquake:  'Stomps the ground and shakes the whole arena. Full damage up close, half at the edge of the stomp, and a weaker hit anywhere else. Hitting a frozen foe shatters the ice for 50% more damage.',
-  rockSlide:   'Hurls a wide fan of five rocks. Up close most of them hit.',
+  rockSlide:   'Marks the spot under the foe; it follows them for a moment, then five boulders come crashing down on it one after another, so keep moving to escape them.',
   machPunch:   'An almost instant lunge that closes the gap with a punch.',
-  closeCombat: 'An all-out flurry of punches up close for about a second. It keeps chasing and hitting while the foe stays in reach. If it lands, the user drops its guard: its own Defense falls for 5 s.',
+  closeCombat: 'An all-out flurry of punches up close for about a second. It keeps chasing and hitting while the foe stays in reach. If it lands, the user drops its guard: its own Defense falls for 5 seconds.',
   rockBlast:   'Tears a slab out of the ground and throws it at the foe.',
   rest:        'Falls asleep for 3 seconds and heals 25% of its HP. While it sleeps, this button becomes SNORE.',
   snore:       'Only while asleep: a weak shout that flies at the foe.',
   scratch:     'A short lunge that rakes the foe with sharp claws. Very quick to use again.',
   ember:       'Spits a small fireball that flies across the arena.',
-  growl:       'Growls so a nearby foe loses heart, lowering its Attack: for 6 s its hits do 20% less damage. Does no damage.',
+  growl:       'Growls so a nearby foe loses heart, lowering its Attack: for 6 seconds its hits do 20% less damage. Does no damage.',
   fireFang:    'Bites up close with blazing fangs.',
   slash:       'A lunge that ends in a sharp slash. Lands critical hits far more often (25%).',
   nightShade:  'Sends out a dark wave that always does the same damage, whatever the types, and ignores raised or lowered stats. Grows with the user\'s level.',
@@ -7370,11 +7603,11 @@ const MOVE_INFO = {
   hex:         'A cursed orb. Does double damage if the foe is asleep, paralyzed or confused.',
   dreamEater:  'Eats the dreams of a sleeping foe: big damage, and the user heals half of it. Does nothing to a foe that is awake.',
   rockThrow:   'Hurls a single rock at the foe.',
-  screech:     'A piercing screech that sharply lowers a nearby foe\'s Defense: for 6 s it takes 20% more damage from every hit. Use it again to lower it further, up to 2 times. Does no damage.',
+  screech:     'A piercing screech that sharply lowers a nearby foe\'s Defense: for 6 seconds it takes 20% more damage from every hit. Use it again to lower it further, up to 2 times. Does no damage.',
   sandstorm:   'Whips up a sandstorm around the user for 5 seconds. A foe caught inside keeps taking small hits.',
   ironDefense: 'Hardens its body like iron at once, sharply raising its Defense. The shell halves the next hit, then breaks.',
-  defenseCurl: 'Curls up tight at once. The next hit does half damage, then it uncurls. Rollout hits harder while it is curled up.',
-  rollout:     'Curls into a ball and rolls at the foe. Every hit in a row makes the next Rollout stronger, up to twice as strong. A miss, or waiting too long, starts it over.',
+  defenseCurl: 'Curls up tight at once. The next hit does half damage, then it uncurls. ROLLOUT hits harder while it is curled up.',
+  rollout:     'Curls into a ball and rolls at the foe. Every hit in a row makes the next ROLLOUT stronger, up to twice as strong. A miss, or waiting too long, starts it over.',
   heavySlam:   'Slams its whole weight down on the foe. The lighter the foe is than the user, the more it hurts.',
   splash:      'Hops high in the air with a big splash. Nothing can hit it while it is up there.',
   flail:       'Flails wildly at the foe. The less HP the user has left, the more it hurts.',
@@ -7384,18 +7617,18 @@ const MOVE_INFO = {
   airSlash:    'Fires one big blade of air straight at the foe.',
   drillPeck:   'Spins its beak like a drill and charges straight at the foe.',
   braveBird:   'Tucks its wings and charges in a long, fast dive. Very strong, but the user is hurt by part of the damage it does.',
-  hurricane:   'Whips up a slow, spinning gale that flies at the foe. 30% chance to confuse it.',
+  hurricane:   'Whips up a slow tornado that tears across the arena at the foe. 30% chance to confuse it.',
   crunch:      'A powerful bite up close. 25% chance to lower the foe\'s Defense.',
   karateChop:  'A fast chop right in front. Lands critical hits far more often (25%).',
   bulletPunch: 'Fires off a punch as fast as a bullet, closing the gap almost instantly.',
   lowKick:     'A low sweeping kick right in front. The heavier the foe, the more it hurts: most to bulky foes, least to agile ones.',
-  leer:        'Glares at a nearby foe, lowering its Defense: for 6 s it takes 12% more damage from every hit. Use it again to lower it further, up to 3 times. Does no damage.',
+  leer:        'Glares at a nearby foe, lowering its Defense: for 6 seconds it takes 12% more damage from every hit. Use it again to lower it further, up to 3 times. Does no damage.',
   revenge:     'A punching charge. Does double damage if the user was hit in the last 2 seconds (the button glows).',
   powderSnow:  'Blows a short spray of freezing snow at the foe. About a 10% chance to freeze it (it can\'t move or attack for a moment).',
-  mudSlap:     'Flings mud in the foe\'s face, lowering its accuracy: for 5 s each of its attacks has a 10% chance to miss. Use it again to lower it further, up to 3 times.',
+  mudSlap:     'Flings mud in the foe\'s face, lowering its accuracy: for 5 seconds each of its attacks has a 10% chance to miss. Use it again to lower it further, up to 3 times.',
   iceShard:    'Flings a shard of ice almost instantly. Very quick to use again.',
   iceFang:     'Bites up close with freezing fangs. 10% chance to freeze the foe (it can\'t move or attack for a moment) and 10% chance to make it flinch (a move it is winding up is stopped).',
-  bulldoze:    'Stomps the ground to hit everything nearby. The foe\'s Speed falls for 4 s.',
+  bulldoze:    'Stomps the ground to hit everything nearby. The foe\'s Speed falls for 4 seconds.',
   icicleCrash: 'Marks the spot under the foe; it follows them for a moment, then icicles crash down on it, so keep moving to escape. If the foe is frozen or standing on the user\'s ice, the icicles drop almost at once. Hitting a frozen foe shatters the ice for 50% more damage. 30% chance to make the foe flinch (a move it is winding up is cancelled).',
   icyWind:     'A wide, freezing gust in front of the user that is hard to sidestep. Lowers the foe\'s Speed for 3 seconds.',
   auroraVeil:  'A shimmering veil of light that makes the user take less damage for 6 seconds. While hail or a blizzard is falling, it also makes the user harder to hit, more so the higher its level.',
@@ -7845,10 +8078,10 @@ function syncCards(){
     : !todo ? `${me.name} has beaten ${foe.name} on every difficulty.`
     : todo==='hard' ? `Beat ${foe.name} on HARD with ${me.name} to fill the last circle.`
     : `Beat ${foe.name} on ${DIFFS[todo].label} with ${me.name} to unlock ${DIFFS[DIFF_KEYS[DIFF_KEYS.indexOf(todo)+1]].label}.`;
-  const list = me.moves.map(k => { if(!MOVES[k].power) return `${MOVES[k].name} (${moveNote(MOVES[k])})`; const r = multOf(MOVES[k], me, foe); return `${MOVES[k].name} ×${+r.mult.toFixed(2)}${r.stab ? ' (STAB)' : ''}`; }).join(', ');
-  $('#vsLine').textContent = `${me.name} (${me.types.join('/')}, ${ROLES[me.role].label}): ${loadoutOf(pick).map(k => MOVES[k].name).join(', ')}.${passiveLine(me)} ${me.blurb}`;
+  const list = matchup(loadoutOf(pick), me, foe);
+  $('#vsLine').textContent = `${me.name}: ${loadoutOf(pick).map(k => MOVES[k].name).join(', ')}.${passiveLine(me)}`;
   $('#recSel').textContent = $('#recFoe').textContent = recText();
-  $('#foeInfo').textContent = `${foe.name} (LV ${LEVEL.foe[diff] ?? 0}) uses ${foeMoves(foe).map(k => MOVES[k].name).join(', ')}.${passiveLine(foe)} Your ${me.name}'s damage: ${list}.`;
+  $('#foeInfo').textContent = `${foe.name} (LV ${LEVEL.foe[diff] ?? 0}) uses ${foeMoves(foe).map(k => MOVES[k].name).join(', ')}.${passiveLine(foe)} ${list ? `Your moves against it: ${list}.` : ''}`;
   const teamTxt = (arr, who) => arr.length ? arr.map(k => SPECIES[k].name).join(' > ') + (arr.length < 3 ? ` (pick ${3-arr.length} more)` : '') : `Pick 3 ${who}.`;
   if(tm){
     $('#vsLine').textContent = `Your team: ${teamTxt(pickTeam, 'critters')}. The first one leads; tap a picked critter again to remove it.`;
@@ -7861,7 +8094,7 @@ function syncCards(){
     let line = foeK ? `Friend's critter: ${SPECIES[foeK].name} (${SPECIES[foeK].types.join('/')}).` : 'Your friend is still choosing a critter.';
     if(tm){ const ft = Array.isArray(o.team3) ? o.team3.filter(k => SPECIES[k]) : []; line = `3V3. Your team: ${teamTxt(pickTeam, 'critters')}. Friend's team: ${ft.length === 3 ? ft.map(k => SPECIES[k].name).join(' > ') : 'still choosing'}.`; }
     line += mapK && MAPS[mapK] ? ` Arena: ${MAPS[mapK].name}.` : ' Arena: the host is choosing.';
-    if(foeK){ const foe = SPECIES[foeK]; line += ' Your damage: ' + me.moves.map(k => MOVES[k].power ? `${MOVES[k].name} \u00d7${+multOf(MOVES[k], me, foe).mult.toFixed(2)}` : `${MOVES[k].name} (${moveNote(MOVES[k])})`).join(', ') + '.'; }
+    if(foeK){ const l = matchup(loadoutOf(pick), me, SPECIES[foeK]); if(l) line += ` Your moves against it: ${l}.`; }
     $('#vsLine').textContent = line;
     $('#recSel').textContent = 'VS ONLINE \u00b7 CODE ' + net.code;
     $('#meNextBtn').disabled = tm && !net.me.ready && pickTeam.length < 3;
@@ -8307,7 +8540,6 @@ $('#menuBtn').addEventListener('click', () => {
 pauseBtn.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if(state==='fight' || state==='count') uiSound(pauseBtn); pauseGame(); });
 pauseBtn.addEventListener('click', pauseGame);
 $('#resumeBtn').addEventListener('click', resumeGame);
-$('#soundBtn').addEventListener('click', () => { settings.sound = !settings.sound; saveSettings(); applySettings(); if(SND.on) sfx.blip(); });
 $('#setBtn').addEventListener('click', () => { ac(); sfx.blip(); openSettings('title'); });
 $('#pauseSetBtn').addEventListener('click', () => { sfx.blip(); openSettings('pause'); });
 $('#setText').addEventListener('click', () => { settings.text = settings.text==='large' ? 'normal' : 'large'; saveSettings(); applySettings(); sfx.blip(); });
@@ -8743,8 +8975,7 @@ function setOnView(v){
   onView = v;
   $('#onChoice').hidden = v!=='choice'; $('#onVs').hidden = v!=='vs'; $('#onLobby').hidden = v!=='lobby'; $('#joinForm').hidden = v!=='join';
   $('#onTitle').hidden = v==='lobby'; $('#online').classList.toggle('lobby', v==='lobby');   // the lobby: the code is at the top
-  $('#onTitle').textContent = v==='join' ? 'JOIN A MATCH' : v==='vs' ? 'VS' : 'PLAY ONLINE';
-  $('#netAccess').hidden = v==='choice' || v==='lobby';   // the how-to-connect tip: not on the first screen or in the lobby
+  $('#onTitle').textContent = v==='join' ? 'JOIN A MATCH' : v==='vs' ? 'VS' : 'MULTIPLAYER';
   if(v==='lobby') onLobbyRender();
 }
 /* 1V1 LOBBY: hosting opens a lobby with the code at the top and the two player slots. While waiting for a friend
@@ -8843,7 +9074,6 @@ async function openOnline(){
   if(state !== 'online') return;
   const standalone = !(window.claude && window.claude.use);
   if(room) netMsg('');
-  if(standalone) $('#netAccess').textContent = "Send your friend this page's link, then you both tap MULTIPLAYER. Some school or work Wi-Fi blocks direct connections; if it won't connect, try mobile data.";
   if(!room){ netMsg(standalone ? "Online play couldn't load. Check your internet connection, then go back and tap MULTIPLAYER again." : "Online play can't connect here. Open this game while signed in to Claude, from a share that gives you access, then try again."); return; }
   $('#hostBtn').disabled = $('#joinPickBtn').disabled = false;
 }
@@ -9142,7 +9372,7 @@ function fitSnapshot(g){
   for(const st of steps){ if(st() && size() <= budget) break; }
   return g;
 }
-const PROJ_KINDS = ['bolt','gust','water','snore','shadow','hypno','rock','slab','cloud','eball','ember','shade','cray','spunch','hex','dream','gale','aslash','snow','mud','ishard','icl'];
+const PROJ_KINDS = ['bolt','gust','water','snore','shadow','hypno','rock','slab','cloud','eball','ember','shade','cray','spunch','hex','dream','gale','aslash','snow','mud','ishard','icl','rfall'];
 function netSendState(){
   const g = {s: state, ct: +(state==='intro' ? introT : countT).toFixed(2), ...(br ? {F: br.fs.map(packF), pl: br.fs.map(f => f.place || 0)} : {P: packF(P), E: packF(E)}),
     pr: projs.slice(0,8).map(p => [Math.max(0, PROJ_KINDS.indexOf(p.k)), r1(p.x), r1(p.y), Math.round(p.vx), Math.round(p.vy), +p.t.toFixed(2), p.hm ? 1 : 0, p.r|0]),
@@ -9348,7 +9578,7 @@ function spSteps(){
     {screen:'selectMode', target:()=>$('#mode1Btn'), place:'bottom', text:'<b>1V1</b>: one critter each. A classic duel.'},
     {screen:'selectMode', target:()=>$('#mode3Btn'), place:'top', text:'<b>3V3</b>: a team battle. Pick three and switch between them.'},
     {screen:'selectMode', free:true, wait:'mode-1v1', place:'top', enter:()=>{ $('#mode3Btn').disabled = true; }, text:`<b>Your turn:</b> ${tapW()} <b>1V1</b> to learn the basics.`},
-    {screen:'select', target:()=>$('#cards'), place:'bottom', enter:()=>{ $('#mode3Btn').disabled = false; }, text:'<b>Choose your critter.</b> Cards show types, class, HP and speed. Every critter also has a <b>passive</b>, an always-on bonus. In single player, critters earn <b>XP</b> and <b>level up</b>. Wins earn far more XP than losses, and winning in a row adds a bonus. Critters above the foe&rsquo;s level earn less, so move up a difficulty as they grow. Battling the <b>same foe</b> over and over earns less too, so mix up who you fight. Each level adds HP and damage, and at certain levels they learn <b>new moves</b> you can swap in, and some <b>evolve</b>, which keeps their moves and makes their passive stronger. Harder foes come at higher levels. See it all in <b>MY MONSTERS</b>.'},
+    {screen:'select', target:()=>$('#cards'), place:'bottom', enter:()=>{ $('#mode3Btn').disabled = false; }, text:'<b>Choose your critter.</b> Cards show types, class, HP and speed. Every critter also has a <b>passive</b>, an always-on bonus. In single player, critters earn <b>XP</b> and <b>level up</b>. Wins earn far more XP than losses, and winning in a row adds a bonus. Critters above the foe&rsquo;s level earn less, so move up a difficulty as they grow. Battling the <b>same foe</b> over and over earns less too, so mix up who you fight. Each level adds HP and damage, and at certain levels they learn <b>new moves</b> you can swap in, and some <b>evolve</b>, which keeps their moves and makes their passive stronger. Harder foes come at higher levels. See it all in <b>MY CRITTERS</b>.'},
     {screen:'select', place:'bottom', text:'Your <b>trainer</b> earns XP from every battle too. In <b>MY TRAINER</b> on the title screen you can change its outfit, see its level and stats, and pick a card background. Got a code? Type it in <b>CODES</b> there.'},
     {screen:'select', target:()=>$('#cards'), place:'bottom', text:`<b>${R.agile.label}</b>: fast but fragile. <b>${R.balanced.label}</b>: in between. <b>${R.bulky.label}</b>: slow, tough, hits hard.`},
     {screen:'select', target:()=>$('#vsLine'), place:'top', text:'This line shows the picked critter\'s moves. <b>RANDOM</b> picks one for you.'},
@@ -9368,7 +9598,7 @@ function spSteps(){
     {battle:true, place:'top', text:'Nice! Your critter faces the way it walks.'},
     {battle:true, target:()=>$('#moves'), wait:'move', place:'top', text: TOUCH ? '<b>To attack,</b> tap a move. It aims itself. <b>Try it!</b>' : '<b>To attack,</b> press <b>J</b>, <b>K</b> or <b>L</b> for your three moves. They aim themselves. <b>Try it!</b>'},
     {battle:true, target:()=>$('#moves'), place:'top', text:'Used moves go dark and refill. That\'s the <b>cooldown</b>.'},
-    {battle:true, target:()=>$('#moves'), place:'top', text:'Want to know what each move does? Open <b>MY MONSTERS</b> on the title screen and tap a critter.'},
+    {battle:true, target:()=>$('#moves'), place:'top', text:'Want to know what each move does? Open <b>MY CRITTERS</b> on the title screen and tap a critter.'},
     {battle:true, wait:'hit', place:'top', text:'<b>Land a hit!</b> Get close, or line up a shot.'},
     {battle:true, target:()=>$('#moves'), place:'top', text:'<b>Types:</b> every move has one. It\'s shown on its button.'},
     {battle:true, target:()=>$('#moves'), place:'top', text:()=>tutMatchups()},
@@ -9424,7 +9654,7 @@ function tutStart(kind){
 function tutShow(){
   const s = tut.steps[tut.i]; if(!s){ tutEnd(); return; }
   if(s.enter) s.enter();
-  tutEl.step.textContent = `${tut.kind==='sp' ? 'HOW TO PLAY' : tut.kind==='team' ? 'TEAM BATTLES' : tut.kind==='br' ? 'COLISEUM' : 'PLAYING ONLINE'} · ${tut.i+1}/${tut.steps.length}`;
+  tutEl.step.textContent = `${tut.kind==='sp' ? 'HOW TO PLAY' : tut.kind==='team' ? 'TEAM BATTLES' : tut.kind==='br' ? 'COLISEUM' : tut.kind==='fr' ? 'FRIENDS' : 'PLAYING ONLINE'} · ${tut.i+1}/${tut.steps.length}`;
   tutEl.text.innerHTML = typeof s.text === 'function' ? s.text() : s.text;
   const waits = !!(s.wait || s.until);
   tutEl.next.hidden = waits || !!s.noNext;
@@ -9584,7 +9814,7 @@ resize();
 demoScene();
 let last = performance.now();
 function frame(now){
-  const dt = Math.min(.05, (now-last)/1000); last = now;
+  const dt = Math.min(.05, (now-last)/1000); last = now; rawDt = dt;
   update(finaleDt(dt)); render(); syncMoveButtons(); syncBench(); netFrame(); tutTick();
   requestAnimationFrame(frame);
 }
