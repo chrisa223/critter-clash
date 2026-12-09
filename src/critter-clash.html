@@ -280,6 +280,10 @@ button{border:0;border-radius:0}
 .brl .brs{font-family:var(--display);color:#ffd23f}
 .brl .brn i{font-style:normal;font-size:11px;color:#d9a441;margin-left:4px}
 .brl .brok{font-size:12px;letter-spacing:.06em;color:#bdb6cc}
+.brl{grid-template-columns:28px 1fr auto auto auto}   /* the last column: the host's KICK button */
+.kickb{min-height:32px;padding:4px 8px 3px;font-family:var(--label);font-size:14px;letter-spacing:.06em;line-height:1;background:#3a2a44;color:#ff9a8a;border:0;box-shadow:0 0 0 2px var(--ink);cursor:pointer}
+.kickb.sure{background:#ff6b6b;color:var(--ink)}
+.kickb:focus-visible{outline:3px solid #8fb4f0;outline-offset:3px}
 #brCards.locked .card,#onCards.locked .card{pointer-events:none;filter:saturate(.6) brightness(.85)}
 #brCards.locked .card[aria-pressed="true"],#onCards.locked .card[aria-pressed="true"]{filter:none}
 .brrank{list-style:none;margin:0;padding:0;width:100%;max-width:360px;display:flex;flex-direction:column;gap:5px}
@@ -346,6 +350,15 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 @keyframes benchPulse{50%{translate:0 -3px}}
 @media (prefers-reduced-motion:reduce){.bn.pick{animation:none}}
 :root.reduced .bn.pick{animation:none}
+#spec{position:absolute;left:50%;translate:-50% 0;bottom:max(12px,calc(var(--u)*3));z-index:6;display:flex;align-items:stretch;gap:8px;pointer-events:auto;animation:scrin .3s ease-out}
+#spec .spb{width:48px;min-height:48px;padding:0;font-size:16px;line-height:1;background:var(--cream);color:var(--ink);box-shadow:var(--bevel),var(--pb),var(--lip);cursor:pointer;touch-action:manipulation}
+#spec .spb:active{translate:0 3px}
+#spec .spb:disabled{opacity:.45;cursor:default}
+#spec .spb:focus-visible{outline:3px solid #8fb4f0;outline-offset:4px}
+#spec .spw{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:120px;padding:4px 12px;background:rgba(18,13,34,.9);box-shadow:var(--pb);text-align:center;line-height:1}
+#spec .spl{font-family:var(--label);font-size:12px;letter-spacing:.14em;color:var(--muted)}
+#spec #specWho{font-family:var(--label);font-size:18px;letter-spacing:.05em;color:var(--volt);margin-top:3px}
+#spec #specMon{font-family:var(--label);font-size:14px;letter-spacing:.05em;color:var(--cream)}
 #benchHint{position:absolute;left:0;bottom:calc(100% + 8px);white-space:nowrap;font-family:var(--label);font-size:15px;letter-spacing:.06em;background:#ff6a3d;color:var(--ink);padding:4px 8px 3px;box-shadow:0 0 0 2px var(--ink)}
 /* Razor Feathers: attack buttons glow while the foe is marked (attacks would steer toward it) */
 .mv.hunt{box-shadow:inset 0 0 0 3px #7fe3d4,var(--pb),0 0 0 2px #7fe3d4;animation:huntPulse .4s steps(2) infinite}
@@ -571,6 +584,11 @@ html.reduced .drag-ghost{rotate:none}
   <div id="frame">
     <button id="pause" aria-label="Pause" hidden>II</button>
     <div id="moves" hidden></div>
+    <div id="spec" hidden role="group" aria-label="Spectating">
+      <button class="spb" id="specPrev" type="button" aria-label="Watch the previous player">&#9664;</button>
+      <div class="spw"><span class="spl">WATCHING</span><span id="specWho"></span><span id="specMon"></span></div>
+      <button class="spb" id="specNext" type="button" aria-label="Watch the next player">&#9654;</button>
+    </div>
     <div id="bench" hidden role="group" aria-label="Teammates">
       <div id="benchHint" hidden>CHOOSE NEXT <span id="benchTimer"></span></div>
       <button class="bn" type="button" data-slot="0"><img alt=""><span class="hp"><i></i></span><span class="cdn"></span></button>
@@ -3910,7 +3928,7 @@ function wxSpot(f, t, m){
 function arenaSpot(t){ if(br && !(t && Math.random() < .5)) return brSpot(); return t && Math.random() < .5 ? [t.x + rand(-26,26), t.y + rand(-18,18)] : [A.x + 10 + Math.random()*(A.w - 20), A.y + 30 + Math.random()*(A.h - 34)]; }
 function hailChip(g, m){
   const dmg = Math.max(1, Math.round(g.maxHp*m.chip));
-  g.hp = Math.max(0, g.hp - dmg); if(tut.practice && !tut.data.allowKO) g.hp = Math.max(1, g.hp);
+  g.hp = Math.max(0, g.hp - dmg); practiceFloor(g);
   g.hurtAt = time; g.flash = .25;
   const ty = g.y-4-30*szOf(g); floats.push({x:g.x+rand(-5,5), y:ty, t:0, txt:String(dmg), col:'#bfeaff', size:6});
   netEvent({k:'h', x:r1(g.x), y:r1(g.y-12), c:'#e0ffff', tk:1, txt:String(dmg), fc:'#bfeaff', fs:6});
@@ -4236,7 +4254,7 @@ function hitF(att, tgt, m, kx, ky, o={}){
   const pas = att.sp.passive, nightmare = !!(pas && pas.key==='nightmare' && isAsleep(tgt) && !o.tick); if(nightmare) dmg *= pas.mult;
   dmg = Math.max(1, Math.round(dmg));
   tgt.hp = Math.max(0, tgt.hp - dmg); tgt.hurtAt = time;
-  if(tut.practice && !tut.data.allowKO) tgt.hp = Math.max(1, tgt.hp);
+  practiceFloor(tgt);
   if(m.dream && !att.ko){   // Dream Eater: heals the user by part of the damage
     const h = Math.min(Math.round(dmg*m.dream), Math.floor(att.maxHp - att.hp));
     if(h > 0){ att.hp += h; floats.push({x:att.x+rand(-4,4), y:att.y-4-30*szOf(att), t:0, txt:'+'+h, col:'#7be07b', size:7}); netEvent({k:'hl', x:r1(att.x), y:r1(att.y-12), v:h}); }
@@ -4807,7 +4825,7 @@ function update(dt){
     for(const f of fighters()){ if(f.ko) f.koT += dt; moveFighter(f,0,0,dt); }
     if(koT > 1.9) showResult();
   }
-  if(br) brCamTick(dt);
+  if(br){ brCamTick(dt); brSpecSync(); } else if(!$('#spec').hidden) $('#spec').hidden = true;
   goT = Math.max(0, goT-dt);
   const amb = MAPS[curMap].amb;
   if(amb){ ambAcc += amb.rate*dt; while(ambAcc >= 1){ ambAcc -= 1; spawnAmb(amb); } }
@@ -4883,7 +4901,7 @@ function updateIce(dt){
 function frostBite(f, pa){
   applyStatus(f, {k:'frz', dur:pa.frzDur}); if(!isFrozen(f)) return;
   const dmg = Math.max(1, Math.round(f.maxHp*pa.chip));
-  f.hp = Math.max(0, f.hp - dmg); if(tut.practice && !tut.data.allowKO) f.hp = Math.max(1, f.hp);
+  f.hp = Math.max(0, f.hp - dmg); practiceFloor(f);
   f.hurtAt = time; f.flash = .3;
   const ty = f.y-4-30*szOf(f); floats.push({x:f.x+rand(-5,5), y:ty, t:0, txt:String(dmg), col:'#bfeaff', size:7});
   netEvent({k:'h', x:r1(f.x), y:r1(f.y-12), c:'#e0ffff', tk:0, txt:String(dmg), fc:'#bfeaff', fs:7});
@@ -5665,7 +5683,7 @@ function finaleZoom(){
    Everyone spawns spread around the ring; the last critter standing wins. Placement = the order critters faint in. */
 const BRW = {x:0, y:0, w:440, h:640};   // the coliseum's floor (world units); the art around it is in buildColosseum
 const BR_MAX = 6;
-const BR_ZOOM = 1.15;   // the fight camera is zoomed in, so each player only sees their own part of the colosseum
+const BR_ZOOM = 1.15/1.3;   // the fight camera (where the intro zooms to): each player still only sees their own part of the colosseum
 const BRI = {wind:.8, throwAt:1.3, titleOut:1.6, zoomAt:3.2, zoomDur:.8, end:4.2};   // trainers throw, the critters land, everyone's held in a wide shot, then the camera zooms to you
 // in the wide shot critters and balls are drawn bigger so you can see them arrive (back to normal as the camera zooms in)
 const brBoost = () => br && state === 'intro' && br.cam ? clamp(.75*BR_ZOOM/br.cam.z, 1, 3) : 1;   // the intro: trainers on the walls throw their critters in
@@ -5685,7 +5703,7 @@ const brOutside = (x, y) => { const e = brEll(); return hyp((x - e.cx)/(e.rx + 6
 function brSpot(){ const e = brEll(), an = Math.random()*6.283, r = Math.sqrt(Math.random())*.85; return [e.cx + Math.cos(an)*e.rx*r, e.cy + Math.sin(an)*e.ry*r]; }
 function brSpawn(i, n){   // spread evenly around the ring, slot 0 at the bottom; two players start opposite each other
   const e = brEll(), an = Math.PI/2 + i*2*Math.PI/n;
-  return {x: e.cx + Math.cos(an)*e.rx*.62, y: e.cy + Math.sin(an)*e.ry*.64 + 10, an};
+  return {x: e.cx + Math.cos(an)*e.rx*.74, y: e.cy + Math.sin(an)*e.ry*.74 + 10, an};   // far enough apart that nobody starts on anyone else's screen
 }
 function brTrainerSpot(i, n){ const e = brEll(), an = Math.PI/2 + i*2*Math.PI/n; return {x: e.cx + Math.cos(an)*(e.rx + 22), y: e.cy + Math.sin(an)*(e.ry + 22) + 14, an}; }
 // THE COLISEUM, drawn once into colCv: a tiled sand floor with the wall's shadow, a torch-lit inner wall and walkway,
@@ -5874,10 +5892,28 @@ function brDrawTorches(){
     px(t.x - 1, t.y - 2, 3, 3, '#e8601c'); px(t.x - 1 + (f > 0 ? 1 : 0), t.y - 4 - up, 2, 2 + up, '#ff9a2e'); px(t.x, t.y - 2, 1, 1, '#ffe066');
   }
 }
-function brFocus(){   // who the camera follows: you, or after you faint, the nearest critter still fighting
+function brFocus(){   // who the camera follows: you, or after you faint the player you're watching (◀ ▶ to change)
   if(P && !P.ko) return P;
   if(br.spec && !br.spec.ko) return br.spec;
   br.spec = P ? nearestTo(P, P.x, P.y) : null; return br.spec || P;
+}
+/* SPECTATING: once your critter faints in the coliseum, a bar at the bottom shows who you're watching, with ◀ ▶
+   (or the left / right keys) to cycle through everyone still standing. If they faint, it moves to the nearest one. */
+function brSpecCycle(d){
+  if(!br || !P || !P.ko) return;
+  const alive = br.fs.filter(f => f !== P && !f.ko).sort((a, b) => a.slot - b.slot); if(!alive.length) return;
+  const cur = brFocus(), i = alive.indexOf(cur);
+  br.spec = alive[((i < 0 ? 0 : i + d) % alive.length + alive.length) % alive.length]; sfx.blip(); brSpecSync();
+}
+function brSpecSync(){
+  const bar = $('#spec'), show = !!(br && P && P.ko && state === 'fight' && br.fs.some(f => f !== P && !f.ko));
+  if(bar.hidden !== !show) bar.hidden = !show;
+  if(!show) return;
+  const f = brFocus(), n = br.fs.filter(o => o !== P && !o.ko).length, id = f ? f.slot + ':' + n : '';
+  if(bar._id === id) return; bar._id = id;
+  $('#specWho').textContent = f ? f.trName : ''; $('#specMon').textContent = f ? f.name : '';
+  $('#specPrev').disabled = $('#specNext').disabled = n < 2;
+  srSay(`Watching ${f ? f.trName + "'s " + f.name : ''}.`);
 }
 const BR_TOP = 26;   // screen space kept clear for messages over the intro
 const brOverview = () => Math.min(VIEW.w/(BRW.w + 2*(BRO + 22)), (VIEW.h - BR_TOP)/(BRW.h + 2*(BRO + 44)));   // the whole ring with every trainer in shot
@@ -6042,7 +6078,7 @@ function render0(){
   if(flashA>0){ ctx.globalAlpha = flashA; px(A.x,A.y,A.w,A.h,flashCol); ctx.globalAlpha = 1; }
   ctx.setTransform(S,0,0,S,OX,OY);
   if(state!=='title' && state!=='select' && state!=='online' && P && E){
-    if(state!=='intro'){ const hr = hudRects(), k = hudK(); if(E && !br) infoBox(hr.foe[0], hr.foe[1], E, k, false);   /* coliseum: no foe card, every critter has its name and HP bar over it */ infoBox(hr.me[0], hr.me[1], P, k, true);
+    if(state!=='intro'){ const hr = hudRects(), k = hudK(); if(E && !br) infoBox(hr.foe[0], hr.foe[1], E, k, false);   /* coliseum: no foe card, every critter has its name and HP bar over it */ if(!(br && P && P.ko && state === 'fight')) infoBox(hr.me[0], hr.me[1], P, k, true);   /* spectating: the WATCHING bar takes its place */
       if(br){ const n = brAlive().length; text(`${n} LEFT`, A.x + 6, A.y + A.h - 8, 7, '#ffd23f', 'left', K); if(P.ko && P.place) text(`YOU PLACED ${ordinal(P.place)}`, A.x + 6, A.y + A.h - 20, 5, '#f8f3e3', 'left', K); } }
     drawPops();
     if(msg.t>0 && msg.text){
@@ -6590,6 +6626,11 @@ function endBr(){
   br = null; fin = null; Object.assign(A, VIEW); buildArena();
 }
 // XP by place: 1st gets a full win, last gets the smallest loss payout, and everyone between is spread evenly
+// coliseum critter XP: a medium win's worth, scaled by place like trainer XP (1st gets the most); no level gap online
+function awardBrXp(key, mult){
+  const before = levelInfo(xpData[key] || 0), gain = Math.max(1, Math.round(LEVEL.win.medium * mult));
+  xpData[key] = (xpData[key] || 0) + gain; saveXp(); return [{k: key, gain, before, after: levelInfo(xpData[key])}];
+}
 function brXpMult(place, n){ return place <= 1 ? 1 : n <= 1 ? 1 : XP_PAY.loseBase + (1 - XP_PAY.loseBase)*.8*(n - place)/(n - 1); }
 function brShowResult(){
   if(state === 'result') return;
@@ -6605,7 +6646,7 @@ function brShowResult(){
   $('#recRes').textContent = net.on ? 'COLISEUM · CODE ' + net.code : 'COLISEUM';
   closeSwapTray();
   $('#nextBtn').hidden = true; $('#rematchBtn').textContent = 'PLAY AGAIN'; $('#rematchBtn').hidden = !net.on; $('#changeBtn').hidden = true;
-  showXp([]); showTrainerXp(awardTrainerXp(TRAINER_LV.online, me === 1, brXpMult(me, n), TRAINER_LV.online));
+  showXp(awardBrXp(P.key, brXpMult(me, n))); showTrainerXp(awardTrainerXp(TRAINER_LV.online, me === 1, brXpMult(me, n), TRAINER_LV.online));
   const w = ranked[0]; showWinner(w === P ? 'P' : 'E', w, w.trL);
   state = 'result'; show('result'); setControls(false);
   if(net.on) brResultSent();
@@ -6874,7 +6915,10 @@ const EVO_LINES = [
 ];
 // One card per line: a line's id is the key its progress is saved under (an existing critter's key).
 function lineIdOf(key){ const e = evoLineOf(key); return e ? e.L.id : key; }
-const LINE_IDS = [...new Set(Object.keys(SPECIES).map(lineIdOf))];
+// RETIRED critters are out of the game: no card, foe, collection entry, coliseum pick or statue. Their data stays only so
+// an online player still on an older copy of the game who brings one doesn't break the match.
+const RETIRED = new Set(['armaven']);
+const LINE_IDS = [...new Set(Object.keys(SPECIES).map(lineIdOf))].filter(id => !RETIRED.has(id));
 let forms = {};
 try{ const f = JSON.parse(STORE.getItem('critterclash.forms') || '{}'); if(f && typeof f === 'object') forms = f; }catch(e){}
 function saveForms(){ try{ STORE.setItem('critterclash.forms', JSON.stringify(forms)); }catch(e){} }
@@ -7453,6 +7497,7 @@ function demoScene(){
 }
 function startBattle(){
   endBr();
+  tut.practice = false; tut.data.foeActive = tut.data.allowKO = false;   // only the tutorial's FIGHT! makes a battle a practice (set right after this)
   DIFF = DIFFS[diff];
   setMap(mapPick === 'RANDOM' ? MAP_ORDER[Math.random()*MAP_ORDER.length|0] : mapPick);
   musicDuck(1); musicPlay(curMap);
@@ -7673,12 +7718,12 @@ async function openRoyale(noTut){
 }
 async function brEnter(code, role){
   await leaveRoomOnly();
-  Object.assign(net, {role, code, br:true, me:{}, on:false, inMatch:false, brPeers:[], brHost:null, myPeer:null, curMatch:null});
+  Object.assign(net, {role, code, br:true, me:{}, on:false, inMatch:false, brPeers:[], brHost:null, myPeer:null, curMatch:null, brKicked:[]});
   const rm = await roomApi.join('cb-' + code.toLowerCase());
   net.room = rm;
   net.unsub.push(rm.onPeers(brOnPeers, () => { if(net.room === rm) brMsg('The connection dropped. Go back and try again.'); }));
   if(!brPick || !brAvail().includes(brPick)) brPick = brAvail()[0] || pick;
-  pres({v:1, br:1, role, st:'lobby', ready:false, team:brPick, tr:brMyLook(), arm:armorMap(), eq:equipMap(), in:null, lob: role==='host' ? ['H'] : null, match:null, g:null, res:null});
+  pres({v:1, br:1, role, st:'lobby', ready:false, team:brPick, tr:brMyLook(), arm:armorMap(), eq:equipMap(), in:null, lob: role==='host' ? ['H'] : null, match:null, g:null, res:null, kick:null});
 }
 async function brHostStart(){
   sfx.blip(); brSetView('lobby'); $('#brCode').textContent = '-----'; $('#brCopyBtn').disabled = true;
@@ -7708,7 +7753,7 @@ function brOnPeers(ch){
     for(const l of ch.left) brPlayerLeft(l.peer);
     // keep the lobby list: the guests in the order they joined, up to 3 (more are told it's full)
     const lob = (net.me.lob || ['H']).filter(id => id === 'H' || net.brPeers.some(p => p.peer === id));
-    if(!net.inMatch) for(const p of net.brPeers) if(p.presence.role==='guest' && !lob.includes(p.peer) && lob.length < BR_MAX) lob.push(p.peer);
+    if(!net.inMatch) for(const p of net.brPeers) if(p.presence.role==='guest' && !lob.includes(p.peer) && !net.brKicked.includes(p.peer) && lob.length < BR_MAX) lob.push(p.peer);
     if(lob.join() !== (net.me.lob || []).join()) pres({lob});
     if(net.inMatch){ /* inputs are read every frame */ }
     else brTryStart();
@@ -7717,6 +7762,7 @@ function brOnPeers(ch){
     if(!h){ if(net.brHost) brHostLeft(); return; }
     if(!net.brHost){ clearTimeout(net.joinTimer); net.brHost = h.peer; brSetView('lobby'); $('#brCode').textContent = net.code; $('#brCopyBtn').disabled = false; brMsg(''); sfx.go(); }
     const hp = h.presence, lob = Array.isArray(hp.lob) ? hp.lob : [];
+    if(Array.isArray(hp.kick) && net.myPeer && hp.kick.includes(net.myPeer)){ brKicked(); return; }
     if(!net.inMatch && net.myPeer && lob.length >= BR_MAX && !lob.includes(net.myPeer)){ brFull(); return; }
     if(hp.st==='fight' && hp.match && hp.match.id !== net.curMatch && net.me.ready){ net.curMatch = hp.match.id; brBeginMatch(hp.match); }
     if(net.inMatch && hp.g && hp.g !== net.lastG){ net.lastG = hp.g; brTakeSnapshot(hp.g); }
@@ -7724,6 +7770,12 @@ function brOnPeers(ch){
   }
   if(!screens.royale.hidden) brLobbyRender();
 }
+function brKick(id, name){
+  if(net.role !== 'host' || net.inMatch || id === 'H') return;
+  net.brKicked = net.brKicked.concat(id).slice(-30);
+  pres({kick: net.brKicked.slice(), lob: (net.me.lob || ['H']).filter(x => x !== id)}); brMsg(`You kicked ${name}.`); brLobbyRender();
+}
+async function brKicked(){ await leaveRoomOnly(); net.br = false; brSetView('join'); $('#brJoinBtn').disabled = false; brMsg('The host removed you from the coliseum.'); }
 async function brFull(){ await leaveRoomOnly(); net.br = false; brSetView('join'); $('#brJoinBtn').disabled = false; brMsg(`That coliseum is full (${BR_MAX} players). Ask for a new code.`); }
 async function brHostLeft(){
   const inMatch = net.inMatch;
@@ -7744,6 +7796,7 @@ function brLobbyRender(){
     const p = s.pres, li = document.createElement('li'), mine = s.id === 'H' ? net.role==='host' : s.id === net.myPeer, sp = SPECIES[p.team];
     li.className = 'brl' + (mine ? ' me' : '') + (p.ready ? ' rd' : '');
     li.innerHTML = `<span class="brs">${i + 1}</span><span class="brn">${esc((p.tr && p.tr.n) || 'TRAINER')}${s.id === 'H' ? ' <i>HOST</i>' : ''}</span><span class="brc">${!mine ? '???' : sp ? esc(sp.name) : '...'}</span><span class="brok">${p.ready ? 'READY' : 'PICKING'}</span>`;
+    if(net.role === 'host' && !net.inMatch && s.id !== 'H') li.append(kickBtn(s.id, (p.tr && p.tr.n) || 'TRAINER', brKick, brLobbyRender));
     list.appendChild(li);
   });
   for(let i = slots.length; i < BR_MAX; i++){ const li = document.createElement('li'); li.className = 'brl empty'; li.innerHTML = `<span class="brs">${i + 1}</span><span class="brn">Waiting for a player...</span>`; list.appendChild(li); }
@@ -7956,11 +8009,14 @@ window.addEventListener('keydown', e => {
   if(tray && e.code==='Escape' && !trayForced){ closeSwapTray(); return; }
   const sw = {KeyQ:0, KeyE:1}[e.code];   // Q / E: switch in the top / bottom teammate
   if(sw !== undefined){ if(team && (state==='fight' || choosingNext())) benchPress(sw); return; }
+  if(!$('#spec').hidden && (e.code==='ArrowLeft' || e.code==='KeyA' || e.code==='ArrowRight' || e.code==='KeyD')){ brSpecCycle(e.code==='ArrowLeft' || e.code==='KeyA' ? -1 : 1); return; }
   const idx = {KeyJ:0,KeyK:1,KeyL:2}[e.code];
   if(idx !== undefined && P && state==='fight') pressMove(idx);
   if(e.code==='KeyP' || e.code==='Escape'){ state==='paused' ? resumeGame() : pauseGame(); }
 });
 window.addEventListener('keyup', e => keys.delete(e.code));
+$('#specPrev').addEventListener('click', () => brSpecCycle(-1));
+$('#specNext').addEventListener('click', () => brSpecCycle(1));
 window.addEventListener('blur', () => keys.clear());
 
 /* ================= ONLINE VS =================
@@ -8318,6 +8374,31 @@ function setOnView(v){
    to join, the host can already set the mode and arena, pick critters and ready up; the friend picks and readies
    once in. Each slot shows the trainer name and PICKING / READY (the other player's critter stays secret). The match
    starts as soon as both are ready. net.lob: in this lobby; net.lobby: paired, still in it. (The coliseum has its own.) */
+/* KICK: in either lobby the host has a KICK button on every other player's row (tap it, then KICK? to confirm). The host's
+   presence lists kicked players; a kicked player sees that, leaves and is told why, and the host never lets them back
+   into a slot for that code. */
+let kickArm = null, kickArmT = 0;
+function kickBtn(id, name, onKick, rerender){
+  const b = document.createElement('button'), armed = kickArm === id; b.type = 'button';
+  b.className = 'kickb' + (armed ? ' sure' : ''); b.textContent = armed ? 'KICK?' : 'KICK';
+  b.setAttribute('aria-label', armed ? `Tap again to kick ${name}` : `Kick ${name}`);
+  b.addEventListener('click', () => {
+    sfx.blip(); clearTimeout(kickArmT);
+    if(kickArm === id){ kickArm = null; onKick(id, name); }
+    else { kickArm = id; kickArmT = setTimeout(() => { kickArm = null; rerender(); }, 3000); }
+    rerender();
+  });
+  return b;
+}
+function vsKick(id, name){
+  if(net.role !== 'host' || net.peer !== id || net.inMatch) return;
+  net.kicked = (net.kicked || []).concat(id).slice(-20); pres({kick: net.kicked.slice()});
+  friendLeft(); netMsg(`You kicked ${name}. Anyone else can still join with this code.`);
+}
+async function vsKicked(){
+  Object.assign(net, {on:false, lobby:false, lob:false, peer:null, other:null, otherRaw:null}); setScreenMode();
+  state = 'online'; show('online'); await joinFail('The host removed you from the match.');
+}
 function vsLobby(){ return !!(net.lob && net.room && !net.br && !net.inMatch); }
 function onBuildCards(){
   const box = $('#onCards'); box.innerHTML = '';
@@ -8348,7 +8429,9 @@ function onLobbyRender(){
     const n = document.createElement('span'); n.className = 'brn'; n.textContent = r ? r.n : 'Waiting for a player...';
     if(r && r.tag){ const t = document.createElement('i'); t.textContent = r.tag; n.append(t); }
     const st = document.createElement('span'); st.className = 'brok'; st.textContent = !r ? 'WAITING' : r.rd ? 'READY' : 'PICKING';
-    li.append(sl, n, document.createElement('span'), st); list.append(li);
+    li.append(sl, n, document.createElement('span'), st);
+    if(host && i === 1 && r && net.peer && !net.inMatch) li.append(kickBtn(net.peer, r.n, vsKick, onLobbyRender));
+    list.append(li);
   });
   // match setup: the host sets the mode and arena while waiting; the guest sees what the host chose
   const mode = host ? battleMode : (o.mode === 'team' ? 'team' : '1v1'), mk = host ? mapPick : o.lmap;
@@ -8417,11 +8500,11 @@ async function enterRoom(code, role){
   clearTimeout(net.joinTimer);
   if(net.room){ const old = net.room; net.room = null; try{ await old.leave(); }catch(e){} }
   net.unsub.forEach(u => { try{ u(); }catch(e){} }); net.unsub = [];
-  Object.assign(net, {role, code, peer:null, other:null, otherRaw:null, me:{}, on:false, br:false});
+  Object.assign(net, {role, code, peer:null, other:null, otherRaw:null, me:{}, on:false, br:false, kicked:[]});
   const rm = await roomApi.join('cc-' + code.toLowerCase());
   net.room = rm;
   net.unsub.push(rm.onPeers(onNetPeers, () => { if(net.room === rm){ netMsg('The connection dropped. Go back and try again.'); } }));
-  pres({v:1, role, st: role==='host' ? 'wait' : 'join', team:null, ready:false, map:null, match:null, g:null, res:null, in:null});
+  pres({v:1, role, st: role==='host' ? 'wait' : 'join', team:null, ready:false, map:null, match:null, g:null, res:null, in:null, kick:null});
 }
 async function joinCode(raw){
   const code = (raw||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
@@ -8432,11 +8515,11 @@ async function joinCode(raw){
   net.joinTimer = setTimeout(() => { if(net.role==='guest' && !net.peer) joinFail(`No match found for ${code}. Make sure your friend tapped HOST and is showing this code.`); }, 7000);
 }
 function onNetPeers(ch){
-  const others = ch.peers.filter(p => !p.sameTab && p.kind==='viewer');
+  const others = ch.peers.filter(p => !p.sameTab && p.kind==='viewer'), self = ch.peers.find(p => p.isMe || p.sameTab); if(self) net.myPeer = self.peer;
   if(net.peer && ch.left.some(p => p.peer===net.peer)){ friendLeft(); return; }
   if(!net.peer){
     if(net.role==='host'){
-      const g = others.find(p => p.presence && p.presence.role==='guest');
+      const g = others.find(p => p.presence && p.presence.role==='guest' && !(net.kicked || []).includes(p.peer));
       if(g){ net.peer = g.peer; paired(); }
     } else if(net.role==='guest'){
       const h = others.find(p => p.presence && p.presence.role==='host');
@@ -8473,6 +8556,7 @@ function onOther(){
     if(net.inMatch && net.me.match && o.st==='fight') pres({match:null});   // the guest has started: free that space for snapshots
     tryStart();
   } else {
+    if(Array.isArray(o.kick) && net.myPeer && o.kick.includes(net.myPeer)){ vsKicked(); return; }
     if((o.mode||'1v1') !== net.lastMode){ net.lastMode = o.mode||'1v1'; if(net.lastMode==='team' && !pickTeam.length) pickTeam = [pick]; if(net.me.ready) toggleReady(); if(net.lastMode==='team' && !tutSeen.teamDone && !tut.on && !net.lobby) tutStart('team'); }
     if(o.st==='fight' && o.match && o.match.id !== net.curMatch){ net.curMatch = o.match.id; beginMatch(o.match); }
     if(o.g && o.g !== net.lastG && net.inMatch){ net.lastG = o.g; takeSnapshot(o.g); }
@@ -8885,7 +8969,7 @@ function spSteps(){
     {screen:'selectMode', target:()=>$('#mode1Btn'), place:'bottom', text:'<b>1V1</b>: one critter each. A classic duel.'},
     {screen:'selectMode', target:()=>$('#mode3Btn'), place:'top', text:'<b>3V3</b>: a team battle. Pick three and switch between them.'},
     {screen:'selectMode', free:true, wait:'mode-1v1', place:'top', enter:()=>{ $('#mode3Btn').disabled = true; }, text:`<b>Your turn:</b> ${tapW()} <b>1V1</b> to learn the basics.`},
-    {screen:'select', target:()=>$('#cards'), place:'bottom', enter:()=>{ $('#mode3Btn').disabled = false; }, text:'<b>Choose your critter.</b> Cards show types, class, HP and speed. Every critter also has a <b>passive</b>, an always-on bonus. In single player, critters earn <b>XP</b> and <b>level up</b>. Wins earn far more XP than losses, and winning in a row adds a bonus. Critters above the foe&rsquo;s level earn less, so move up a difficulty as they grow. Battling the <b>same foe</b> over and over earns less too, so mix up who you fight. Each level adds HP and damage, and at certain levels they learn <b>new moves</b> you can swap in, and some <b>evolve</b>, which keeps their moves and makes their passive stronger. Critters that never evolve power up at set levels instead. Harder foes come at higher levels. See it all in <b>MY MONSTERS</b>.'},
+    {screen:'select', target:()=>$('#cards'), place:'bottom', enter:()=>{ $('#mode3Btn').disabled = false; }, text:'<b>Choose your critter.</b> Cards show types, class, HP and speed. Every critter also has a <b>passive</b>, an always-on bonus. In single player, critters earn <b>XP</b> and <b>level up</b>. Wins earn far more XP than losses, and winning in a row adds a bonus. Critters above the foe&rsquo;s level earn less, so move up a difficulty as they grow. Battling the <b>same foe</b> over and over earns less too, so mix up who you fight. Each level adds HP and damage, and at certain levels they learn <b>new moves</b> you can swap in, and some <b>evolve</b>, which keeps their moves and makes their passive stronger. Harder foes come at higher levels. See it all in <b>MY MONSTERS</b>.'},
     {screen:'select', place:'bottom', text:'Your <b>trainer</b> earns XP from every battle too. In <b>MY TRAINER</b> on the title screen you can change its outfit, see its level and stats, and pick a card background. Got a code? Type it in <b>CODES</b> there.'},
     {screen:'select', target:()=>$('#cards'), place:'bottom', text:`<b>${R.agile.label}</b>: fast but fragile. <b>${R.balanced.label}</b>: in between. <b>${R.bulky.label}</b>: slow, tough, hits hard.`},
     {screen:'select', target:()=>$('#vsLine'), place:'top', text:'This line shows the picked critter\'s moves. <b>RANDOM</b> picks one for you.'},
@@ -8929,7 +9013,7 @@ function brSteps(){
     {screen:'royale', target:()=>$('#brChoice'), place:'bottom', text:'One player <b>hosts</b> and shares the code with everyone. The others <b>join</b> with it.'},
     {screen:'royale', place:'bottom', text:`In the lobby, pick your critter and ${tapW()} <b>READY</b>. Everyone's pick stays <b>secret</b> until the match starts. When everyone is ready, the trainers throw their critters into the ring.`},
     {screen:'royale', place:'bottom', text:'The camera follows your critter. Names and HP bars show over the others, arrows at the edge point to foes off screen, and your moves aim at the <b>nearest foe</b>. Attacks that hit an area hit every foe in it.'},
-    {screen:'royale', place:'bottom', nextLabel:'GOT IT', text:'<b>Ranking:</b> critters place in the order they faint, and the last one standing is 1st. <b>The higher you place, the more trainer XP you get.</b>'},
+    {screen:'royale', place:'bottom', nextLabel:'GOT IT', text:'<b>Ranking:</b> critters place in the order they faint, and the last one standing is 1st. <b>The higher you place, the more XP your critter and trainer get.</b>'},
   ];
 }
 function mpSteps(){
@@ -8990,17 +9074,25 @@ function tutScrollTo(s){
   const want = r.height <= regH ? regTop + (regH - r.height)/2 : regTop + 8;
   sc.scrollTo({top: Math.max(0, sc.scrollTop + top - want), behavior: REDUCED ? 'auto' : 'smooth'});
 }
+// PRACTICE BATTLE: nobody faints until the last step. If the player skips the cards and just fights, the foe would sit at
+// 1 HP doing nothing, so as soon as it's held at 1 HP the tutorial jumps to its last step: the foe fights back and can faint.
+function practiceFloor(f){
+  if(!tut.practice || tut.data.allowKO) return;
+  f.hp = Math.max(1, f.hp);
+  if(f === E && f.hp <= 1){ const last = tut.steps.findIndex(s => s.nextLabel === 'DONE'); if(last > tut.i){ tut.i = last; tutShow(); } }
+}
 function tutEvent(name){ if(!tut.on) return; const s = tut.steps[tut.i]; if(s && s.wait===name){ s.wait = null; tutNext(); } }
 function tutEnd(toMenus){
   if(!tut.on) return;
   const wasPractice = tut.practice, kind = tut.kind, finished = tut.i >= tut.steps.length;
   tut.on = false; tut.practice = false; tutEl.root.hidden = true; tutMarkSeen(kind); if(kind==='team' && (finished || toMenus===true)) tutMarkSeen('teamDone');   // finished or skipped: don't show it again app.classList.remove('tutpad'); $('#mode3Btn').disabled = false;
   if(wasPractice && toMenus){ setControls(false); fx=[]; parts=[]; projs=[]; toSelect(); }
+  else if(wasPractice && E && E.ai && E.ai.atk > 99) E.ai.atk = 1.2;   // never leave the practice foe frozen
 }
 function tutTick(){
   if(!tut.on) return;
   const s = tut.steps[tut.i]; if(!s) return;
-  if(s.battle && !['count','fight','ko','paused'].includes(state)){ tutEnd(); return; }
+  if(s.battle && !['intro','count','fight','ko','paused'].includes(state)){ tutEnd(); return; }   // 'intro': the trainers' banners and throws
   if(tut.kind==='mp' && screens.online.hidden){ tutEnd(); return; }
   if(s.until && s.until()){ s.until = null; tutNext(); return; }
   tutLayout();
