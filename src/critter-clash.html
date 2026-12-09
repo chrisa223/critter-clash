@@ -1016,7 +1016,7 @@ const MOVES = {
   ironTail:    {name:'IRON TAIL',   type:'STEEL',   cd:4.5, power:21, kind:'swing',  wind:0.16, dur:0.2, reach:38, aiRange:44},
   flamethrower:{name:'FLAMETHROWER',type:'FIRE',    cd:4.2, power:3.2,  kind:'stream', wind:0.14, dur:0.95, aiRange:86},
   dragonClaw:  {name:'DRAGON CLAW', type:'DRAGON',  cd:2.4, power:15, kind:'claw',   wind:0.10, dist:44, spd:250, aiRange:56},
-  wingAttack:  {name:'WING ATTACK', type:'FLYING',  cd:2.0, power:14, kind:'claw',   wind:0.1, dist:56, spd:270, aiRange:60, tint:{soft:true, c1:'#d8ecff', c2:'#ffffff', spark:'#ffffff', spark2:'#bfe4ff'}},
+  wingAttack:  {name:'WING ATTACK', type:'FLYING',  cd:2.0, power:14, kind:'claw',   wind:0.1, dist:56, spd:270, aiRange:60, feather:true, tint:{soft:true, c1:'#d8ecff', c2:'#ffffff', spark:'#ffffff', spark2:'#bfe4ff'}},
   bite:        {name:'BITE',        type:'DARK',    cd:1.5, power:10, kind:'bite',   wind:0.12, reach:30, aiRange:36},
   hydroPump:   {name:'HYDRO PUMP',  type:'WATER',   cd:5.2, power:4.0, kind:'beam',  wind:0.42, dur:1.1, range:90, tick:0.1375, aiRange:90, halfW:5, sfx:'pump', spray:'drop', shake:1.4, kb:30, torrent:true, look:{outer:'#1f6fb8', mid:'#5ab8f0', core:'#ffffff', glow:'#9be3ff', w:9}, poseWind:'inhale', poseAct:['pump','pump2']},
   waterGun:    {name:'WATER GUN',   type:'WATER',   cd:2.2, power:12, kind:'shot',   proj:'water', wind:0.16, spd:200, r:5, aiRange:180, poseWind:'inhale', poseAct:['pump']},
@@ -3784,7 +3784,7 @@ function startMove(f, i){
 }
 function endAct(f){ f.act = null; }
 // what the other screen needs to draw a claw slash: 2 = steel (clangs), 3 = a plain slash in the move's own colors
-function clawNet(m){ return !m.tint ? {c:0} : m.tint.soft ? {c:3, t1:m.tint.c1, t2:m.tint.c2} : {c:2}; }
+function clawNet(m){ return m.feather ? {c:4} : !m.tint ? {c:0} : m.tint.soft ? {c:3, t1:m.tint.c1, t2:m.tint.c2} : {c:2}; }
 function windFx(f, a){
   const k = a.m.kind, cx = f.x, cy = f.y-12;
   ultWind(f, a);
@@ -4116,14 +4116,14 @@ function updateAct(f, dt){
         if(m.volt){ fx.push({k:'ring',x:t.x,y:t.y-12,t:0,d:.28,col:'#ffe04a'}); if(m.recoil) shake = Math.max(shake,5); }
         if(m.kind==='dash' && m.fist){ punchFx((f.x+t.x)/2, (f.y+t.y)/2-12, Math.atan2(a.dir.y,a.dir.x)); netEvent({k:'pf',x:r1((f.x+t.x)/2),y:r1((f.y+t.y)/2-12),a:+(br ? Math.atan2(a.dir.y,a.dir.x) : Math.atan2(-a.dir.y,-a.dir.x)).toFixed(2)}); f.kx=-a.dir.x*20; f.ky=-a.dir.y*20; }
         else if(m.kind==='dash'){ fx.push({k:'star',x:(f.x+t.x)/2,y:(f.y+t.y)/2-12,t:0,d:.26}); netEvent({k:'st',x:r1((f.x+t.x)/2),y:r1((f.y+t.y)/2-12)}); f.kx=-a.dir.x*90; f.ky=-a.dir.y*90; }
-        else { fx.push(Object.assign({k:'claw',x:t.x,y:t.y-12,ang:Math.atan2(a.dir.y,a.dir.x),t:0,d:.34}, m.tint ? {c1:m.tint.c1, c2:m.tint.c2} : {})); netEvent({k:'cl',x:r1(t.x),y:r1(t.y-12),a:+Math.atan2(a.dir.y,a.dir.x).toFixed(2),...clawNet(m)});
+        else { fx.push(Object.assign({k:m.feather ? 'wing' : 'claw',x:t.x,y:t.y-12,ang:Math.atan2(a.dir.y,a.dir.x),t:0,d:.34}, m.tint ? {c1:m.tint.c1, c2:m.tint.c2} : {})); netEvent({k:'cl',x:r1(t.x),y:r1(t.y-12),a:+Math.atan2(a.dir.y,a.dir.x).toFixed(2),...clawNet(m)});
           if(m.tint && !m.tint.soft){ sfx.clang(); for(let n=0;n<8;n++){ const an=rand(0,6.28); parts.push({k:'spark',x:t.x,y:t.y-12,vx:Math.cos(an)*rand(50,100),vy:Math.sin(an)*rand(50,100),t:0,life:.25,s:1,col:Math.random()<.5?'#ffffff':'#ffd46b',drag:6}); } } }
         endAct(f); return;
       }
       if(a.trav>=m.dist || blocked){
         { const o = m.kind==='claw' ? 14 : 0; ult(m, f.x + a.dir.x*o, f.y + a.dir.y*o, {a:Math.atan2(a.dir.y,a.dir.x), x2:a.sx, y2:a.sy}); }
         if(m.roll && !net.flip) f.rollN = 0;
-        if(m.kind==='claw'){ fx.push(Object.assign({k:'claw',x:f.x+a.dir.x*14,y:f.y-12+a.dir.y*14,ang:Math.atan2(a.dir.y,a.dir.x),t:0,d:.34}, m.tint ? {c1:m.tint.c1, c2:m.tint.c2} : {})); netEvent({k:'cl',x:r1(f.x+a.dir.x*14),y:r1(f.y-12+a.dir.y*14),a:+Math.atan2(a.dir.y,a.dir.x).toFixed(2),...clawNet(m)}); }
+        if(m.kind==='claw'){ fx.push(Object.assign({k:m.feather ? 'wing' : 'claw',x:f.x+a.dir.x*14,y:f.y-12+a.dir.y*14,ang:Math.atan2(a.dir.y,a.dir.x),t:0,d:.34}, m.tint ? {c1:m.tint.c1, c2:m.tint.c2} : {})); netEvent({k:'cl',x:r1(f.x+a.dir.x*14),y:r1(f.y-12+a.dir.y*14),a:+Math.atan2(a.dir.y,a.dir.x).toFixed(2),...clawNet(m)}); }
         endAct(f);
       }
       break;
@@ -4707,8 +4707,8 @@ const ULT = {
   scratch(x, y, o){ if(!o.hit) return; slashFx(x, y, o.a || 0, 3, 10, ['#ffffff','#f4ecd8','#ffffff'], 0, 4); },
   slash(x, y, o){ if(!o.hit) return; slashFx(x, y, o.a || 0, 1, 22, ['#1a1020','#ffffff','#ffffff']); popFx(x, y, ['#ffffff'], 14); shakeFx(3); },
   nightSlash(x, y, o){ if(!o.hit) return; slashFx(x, y, o.a || 0, 1, 22, ['#140a1e','#6b3fa0','#c9b8ff']); popFx(x, y, ['#2a1748','#b8a4ff'], 16); shakeFx(3); },
-  wingAttack(x, y, o){ if(!o.hit) return; slashFx(x, y, o.a || 0, 2, 18, ['#4a7fd0','#bfe2ff','#ffffff'], 0, 6);
-    for(let i = 0; i < 6; i++) parts.push({k:'feather', x:x + rand(-8, 8), y:y - 14 + rand(-6, 6), vx:rand(-40, 40), vy:rand(-40, -10), t:0, life:rand(.7, 1), g:60, drag:2});
+  wingAttack(x, y, o){ if(!o.hit) return;
+    for(let i = 0; i < 10; i++) parts.push({k:'feather', x:x + rand(-8, 8), y:y - 14 + rand(-6, 6), vx:rand(-40, 40), vy:rand(-40, -10), t:0, life:rand(.7, 1), g:60, drag:2});
     shockFx(x, y, 22, ['#bfe2ff','#ffffff'], .4); flashFx(.12, '#e9f6ff'); shakeFx(4); },
   steelWing(x, y, o){ if(!o.hit) return; slashFx(x, y, o.a || 0, 2, 18, ['#5a6a80','#cfd8e3','#ffffff'], 0, 6); fx.push({k:'glint', x, y:y - 16, t:.05, d:.3}); shakeFx(4); },
   airSlash(x, y, o){ slashFx(x, y, (o.a || 0) + 1.57, 2, 20, ['#8fc8f0','#e9f6ff','#ffffff'], 0, 6); burstFx(x, y - 12, 12, ['#ffffff','#bfe2ff'], 90); shakeFx(4); paintScar('cracks', x, y, {r:8, al:.3}, o.s); },
@@ -5948,8 +5948,8 @@ function drawParts(){
     else if(p.k==='chunk'){ ctx.globalAlpha = k > .7 ? (1-k)/.3 : 1; px(p.x-1,p.y-1,p.s+1,p.s+1,'#2b241d'); px(p.x-1,p.y-1,p.s,p.s,p.col); px(p.x-1,p.y-1,1,1,'#e3d9b6'); ctx.globalAlpha = 1; }
     else if(p.k==='bubble'){ ctx.globalAlpha = k > .75 ? (1-k)/.25 : 1; const c = p.col; px(p.x-1,p.y-2,3,1,c); px(p.x-1,p.y+2,3,1,c); px(p.x-2,p.y-1,1,3,c); px(p.x+2,p.y-1,1,3,c); px(p.x-1,p.y-1,1,1,'#ffffff'); ctx.globalAlpha = 1; }
     else if(p.k==='heart'){ ctx.globalAlpha = k > .6 ? (1-k)/.4 : 1; const c = p.col || '#ff6ab0'; px(p.x-2,p.y-1,2,2,c); px(p.x+1,p.y-1,2,2,c); px(p.x-1,p.y,3,2,c); px(p.x,p.y+2,1,1,c); px(p.x-2,p.y-1,1,1,'#ffffff'); ctx.globalAlpha = 1; }
-    else if(p.k==='feather'){ ctx.globalAlpha = k > .6 ? (1-k)/.4 : 1; const sw = Math.round(Math.sin(p.t*9 + p.x)*1.5), c = p.col || '#ffffff';
-      px(p.x+sw-1,p.y-2,1,1,c); px(p.x+sw,p.y-1,2,1,c); px(p.x+sw,p.y,2,1,c); px(p.x+sw+1,p.y+1,1,1,c); px(p.x+sw+1,p.y+2,1,1,'#8a8f9e'); ctx.globalAlpha = 1; }
+    else if(p.k==='feather'){ ctx.globalAlpha = k > .6 ? (1-k)/.4 : 1;   // a small feather rocking as it drifts down
+      drawPlume(p.x, p.y, 1.2 + Math.sin(p.t*7 + p.life*9)*.6, 7, p.col || '#ffffff'); ctx.globalAlpha = 1; }
     else if(p.k==='sweat'){ ctx.globalAlpha = 1-k*.5; px(p.x,p.y-1,1,1,'#ffffff'); px(p.x-1,p.y,3,2,'#7fc8ff'); ctx.globalAlpha = 1; }
     else if(p.k==='smoke'){ const s = 2 + k*4; ctx.globalAlpha = (1-k)*.45; px(p.x-s/2,p.y-s/2,s,s,'#4a3e48'); ctx.globalAlpha = 1; }
     else if(p.k==='amb'){
@@ -5960,6 +5960,24 @@ function drawParts(){
       ctx.globalAlpha = 1;
     }
   }
+}
+// pixel feathers (drawn pointing up from the quill end, then turned): a big one for Wing Attack's wing, a small one for drifting feathers
+const FEATHER_ART = {
+  big: ['...o...','..owo..','..owo..','.owwbo.','.owqbo.','owwqbbo','owwqbbo','.owqbo.','owwqbbo','owwqbbo','.owqbo.','..oqbo.','..oqo..','...q...','...q...'],
+  small: ['.o.','owo','owb','oqb','owb','.q.','.q.'],
+};
+const featherImgs = {};
+function featherImg(size, tint){
+  const k = size + tint; if(featherImgs[k]) return featherImgs[k];
+  const rows = FEATHER_ART[size], c = document.createElement('canvas'); c.width = rows[0].length; c.height = rows.length; const g = c.getContext('2d');
+  const col = {o:'#3a4a66', w: tint === 'b' ? '#d8ecff' : '#ffffff', b:'#a8cdf0', q:'#8a8f9e'};
+  rows.forEach((r, y) => [...r].forEach((ch, x) => { if(col[ch]){ g.fillStyle = col[ch]; g.fillRect(x, y, 1, 1); } }));
+  return featherImgs[k] = c;
+}
+// one feather with its quill end at (x, y), pointing along ang
+function drawPlume(x, y, ang, L, col){
+  const img = featherImg(L > 10 ? 'big' : 'small', col === '#ffffff' ? 'w' : 'b');
+  ctx.save(); ctx.translate(Math.round(x), Math.round(y)); ctx.rotate(ang + Math.PI/2); ctx.drawImage(img, -Math.floor(img.width/2), -img.height + 1); ctx.restore();
 }
 function star4(x,y,r,col){ pline(x-r,y,x+r,y,col); pline(x,y-r,x,y+r,col); px(x-1,y-1,3,3,col); }
 function drawFx(e, layer){
@@ -6171,6 +6189,12 @@ function drawFx(e, layer){
       px(tx-3, ty-3, 6, 6, '#7a1d4f'); px(tx-2, ty-2, 4, 4, '#ff6ab0'); px(tx-1, ty-2, 2, 1, '#ffd1ea');
       if(e.hit && T > .07 && T < .2) star4(tx, ty, 3, '#ffe3f2');
       break; }
+    case 'wing': {   // WING ATTACK: a wing of big feathers sweeps open across the target, then the feathers drift apart
+      const q = Math.min(1, e.t/.12), open = 1 - (1-q)*(1-q), fade = e.t > .16 ? Math.max(0, 1 - (e.t-.16)/(e.d-.16)) : 1, ca = Math.cos(e.ang), sa = Math.sin(e.ang);
+      const rx = e.x - ca*12, ry = e.y - sa*12; ctx.globalAlpha = fade;
+      for(let i = 0; i < 5; i++){ const s = (i - 2)/2, an = e.ang - 1.2 + (s + 1)*1.2*open, drift = Math.max(0, e.t - .12)*50;
+        drawPlume(rx + Math.cos(an)*(3 + drift), ry + Math.sin(an)*(3 + drift), an, 15, i % 2 ? '#d8ecff' : '#ffffff'); }
+      ctx.globalAlpha = 1; break; }
     case 'claw': {
       const base = e.ang + 1.0, fade = 1 - clamp((e.t-.18)/(e.d-.18),0,1);
       const bx = Math.cos(base), by = Math.sin(base), qx = -by, qy = bx;
@@ -9419,7 +9443,7 @@ function guestEvent(e){
     case 'dd': defDownFx(X, mirFY(e.y||0), e.z||1); sfx.statDown(); break;
     case 'eb': eballBurst(X, Y, e.r||5); break;
     case 'ft': floats.push({x:X, y:Y, t:0, txt:String(e.txt), col:'#ffe95c', size:6}); break;
-    case 'cl': fx.push(Object.assign({k:'claw',x:X,y:Y,ang:(e.a||0)+(br ? 0 : Math.PI),t:0,d:.34}, e.c===3 ? {c1:e.t1,c2:e.t2} : e.c===2 ? {c1:'#3b4660',c2:'#ffffff'} : e.c ? {c1:'#2a1748',c2:'#c9b8ff'} : {})); if(e.c===2) sfx.clang(); else if(e.c) sfx.swing(); break;
+    case 'cl': fx.push(Object.assign({k:e.c===4 ? 'wing' : 'claw',x:X,y:Y,ang:(e.a||0)+(br ? 0 : Math.PI),t:0,d:.34}, e.c===3 ? {c1:e.t1,c2:e.t2} : e.c===2 ? {c1:'#3b4660',c2:'#ffffff'} : e.c ? {c1:'#2a1748',c2:'#c9b8ff'} : {})); if(e.c===2) sfx.clang(); else if(e.c) sfx.swing(); break;
     case 'sb': fx.push({k:'ring',x:X,y:Y,t:0,d:.32,col:'#2a1748'}); break;
     case 'dg': dodgeFx(X, mirFY(e.y||0)); break;
     case 'pf': punchFx(X, Y, e.a||0); break;
