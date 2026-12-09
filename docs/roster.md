@@ -377,3 +377,4 @@ Every move has its own look. The big late unlocks are over the top; early moves 
 - Every code you type to join a match is a MATCH CODE; how to connect is explained only in HOW IT WORKS.
 - What moves and passives do is explained only in MY CRITTERS. Pick screens only name them; the opponent line lists the type multiplier of each damaging move (×1.43 and so on, no jargon).
 - Move and passive names are written in capitals inside any text (ROLLOUT, AURORA VEIL, STEALTH ROCK); durations are written "6 seconds", multipliers "×1.5".
+- Nothing floats over the content on menu screens: BACK / NEXT / FIGHT! sit at the bottom of the screen after the cards or arenas, and the trainer preview scrolls with the outfit options.
