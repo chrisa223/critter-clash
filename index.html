@@ -4340,12 +4340,17 @@ function hitF(att, tgt, m, kx, ky, o={}){
   if(pas && pas.key==='feather' && !o.tick && m.kind!=='spikes' && !tgt.ko) dropFeather(att, tgt);   // RAZOR FEATHERS
   return true;
 }
+let koN = 0;   // the order critters faint in (a double KO goes to the one that fainted last, like recoil in the originals)
 function knockOut(f){
-  f.ko = true; f.act = null; f.koT = 0; f.defDown = null; f.accDown = null; f.frost = 0;
+  f.koN = ++koN; f.ko = true; f.act = null; f.koT = 0; f.defDown = null; f.accDown = null; f.frost = 0;
   if(!br){ const o = opp(f); if(o) o.act = null; }
   sayF('% fainted!', f); sfx.ko();
   if(br){ brKnockOut(f); return; }
-  if(team){ const side = f===P ? 'P' : 'E'; if(aliveBench(side).length){ startSwap(side); return; } }
+  if(team){ const side = f===P ? 'P' : 'E';
+    if(state==='ko') return;   // the match is already over
+    if(aliveBench(side).length){
+      if(state==='swap' && swap){ if(swap.side !== side) swap.next = side; return; }   // both fainted at once: this side picks right after the other
+      startSwap(side); return; } }
   musicDuck(.4); closeSwapTray();
   state = 'ko'; koT = 0; startFinale(f);
   setControls(false);
@@ -4400,7 +4405,9 @@ function finishSwap(idx){
   const side = swap.side, ok = aliveBench(side).some(o => o.i===idx);
   closeSwapTray();
   switchIn(side, ok ? idx : healthiest(side), true);
-  swap = null; state = 'fight'; musicDuck(1); setControls(true);
+  const nx = swap.next; swap = null;
+  if(nx && team[nx].list[team[nx].i].ko && aliveBench(nx).length){ startSwap(nx); return; }   // the other side's critter fainted too
+  state = 'fight'; musicDuck(1); setControls(true);
 }
 function healthiest(side){ const b = aliveBench(side).sort((a,c) => c.f.hp/c.f.maxHp - a.f.hp/a.f.maxHp); return b.length ? b[0].i : team[side].i; }
 // the computer sends in whoever hits the player's critter hardest, weighted by how healthy it is
@@ -4794,7 +4801,7 @@ function ultFrost(x, y, o, n, r, kind){
     let dx, dy; if(br){ const an = rnd()*6.283, d = Math.sqrt(rnd())*(MOVES[kind].brR || 80); dx = Math.cos(an)*d; dy = Math.sin(an)*d*.7; } else { dx = (rnd() - .5)*(A.w - 24); dy = (rnd() - .5)*(A.h - 50); }
     if(fl){ dx = -dx; dy = -dy; }
     const cx = br ? x + dx : e.cx + dx, cy = br ? y + dy : e.cy + dy;
-    paintScar('frost', cx, cy, {r: r*(.6 + rnd()*.6), cry: kind === 'hail' ? 2 : 4, al:.45}, (o.s|0) + i*31);
+    paintScar('frost', cx, cy, {r: r*(.6 + rnd()*.6), cry: kind === 'hail' ? 2 : 4, al:.62}, (o.s|0) + i*31);
     if(kind === 'blizzard') burstFx(cx, cy - 4, 6, ['#ffffff','#bfeaf7'], 40, {up:20});
   }
   if(kind === 'hail') paintScar('hailpits', br ? x : e.cx, br ? y : e.cy, {w: br ? 70 : A.w/2 - 10, h: br ? 50 : A.h/2 - 24}, (o.s|0) + 99);
@@ -6602,7 +6609,7 @@ function drawBrArrows(){
     ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.moveTo(5.5, 0); ctx.lineTo(-4, -4.8); ctx.lineTo(-4, 4.8); ctx.closePath(); ctx.fill();
     ctx.restore();
     const tx = clamp(ax - Math.cos(an)*14, VIEW.x + 14, VIEW.x + VIEW.w - 14); let ty = clamp(ay - Math.sin(an)*12 + 2, VIEW.y + 8, VIEW.y + VIEW.h - 4);
-    while(used.some(u => Math.abs(u[0] - tx) < 26 && Math.abs(u[1] - ty) < 6)) ty += ty > cy ? -7 : 7;
+    { const dir = ty > cy ? -7 : 7; for(let g = 0; g < 16 && used.some(u => Math.abs(u[0] - tx) < 26 && Math.abs(u[1] - ty) < 6); g++) ty += dir; }   // stack arrows that would overlap (always the same way, so it can't loop)
     used.push([tx, ty]);
     text(f.trName || '', tx, ty, 4, '#f8f3e3', 'center', K);
   }
@@ -8164,9 +8171,10 @@ function startBattle(){
 function showResult(){
   if(br){ brShowResult(); return; }
   $('#brRank').hidden = true;
-  if(tut.practice){ practiceResult(E.ko && !P.ko); return; }
-  if(net.on){ showOnlineResult(E.ko && !P.ko); return; }
-  const win = E.ko && !P.ko;
+  // the foe side is out (in 3V3, its whole team); if both sides went out together, the one that fainted last wins
+  const out = (f, side) => f.ko && (!team || !aliveBench(side).length), pOut = out(P, 'P'), win = out(E, 'E') && (!pOut || (P.koN || 0) > (E.koN || 0));
+  if(tut.practice){ practiceResult(win); return; }
+  if(net.on){ showOnlineResult(win); return; }
   countBattle(team ? pickTeam.slice() : [P.key], curMap);
   if(win) record.w++; else record.l++;
   saveRecord();
