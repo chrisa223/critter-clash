@@ -5210,10 +5210,14 @@ function ultGuest(e){
 const CALL_COLS = {ELECTRIC:['#fffbd0','#ffd23a','#7a4a00'], FIRE:['#fff1a0','#ff5a1a','#6a1006'], GHOST:['#f0e0ff','#9a6bff','#1e0f38'],
   PSYCHIC:['#ffe6f6','#ff5fb8','#5a1044'], GROUND:['#fff0c8','#d99a41','#4a2e0e'], DARK:['#ffd6d6','#d0304a','#24060f'], NORMAL:['#ffffff','#ffb347','#7a2e06'],
   STEEL:['#ffffff','#9fb3c8','#25303e'], WATER:['#e8fbff','#3aa0f0','#0a3266'], FLYING:['#f0fff0','#6ad69a','#14482c'], ICE:['#ffffff','#7fd6ff','#173f6e'],
-  FIGHTING:['#fff0d0','#ff7a3a','#5a1406'], ROCK:['#f4ecd8','#c9a66b','#40301c'], DRAGON:['#e8f0ff','#7a7aff','#180f5a']};
-// the big late unlocks get their name called out over the arena
+  FIGHTING:['#fff0d0','#ff7a3a','#5a1406'], ROCK:['#f4ecd8','#c9a66b','#40301c'], DRAGON:['#e8f0ff','#7a7aff','#180f5a'],
+  GRASS:['#f0ffd8','#7fd63a','#1d4a12'], POISON:['#f6e6ff','#b45ee8','#3a1250']};
+// the moves that get their name called out over the arena: the big late unlocks, and any other move that isn't a plain hit
 const BIG = new Set(['thunder','voltTackle','flamethrower','dragonClaw','dreamEater','shadowBall','crunch','hyperBeam','heavySlam','hydroPump','hurricane','blizzard','hail','closeCombat','rockBlast','rockSlide','earthquake',
-  'electroBall','wingAttack','hypnosis','machPunch','auroraVeil','icyWind','dragonRush','bodySlam','braveBird','drillPeck','airSlash','icicleCrash']);
+  'electroBall','wingAttack','hypnosis','machPunch','auroraVeil','icyWind','dragonRush','bodySlam','braveBird','drillPeck','airSlash','icicleCrash',
+  // every move that does something special gets its name called out too (the plain starter hits, bites and stat drops don't)
+  'thunderbolt','nuzzle','ironTail','aquaTail','steelWing','airCutter','spikes','nightShade','confuseRay','shadowPunch','hex','sandstorm','ironDefense',
+  'seismicToss','revenge','rollout','flail','agility','rest','bulldoze','graspingRoot','leavesOfThree','stranglehold','blisterSap','fester']);
 function ultStart(f, a){
   const key = a.key; if(!f) return;
   const m = MOVES[key], c = CALL_COLS[m.type] || CALL_COLS.NORMAL, cx0 = f.x, cy0 = f.y - 14, ang = a.dir ? Math.atan2(a.dir.y, a.dir.x) : (flipOf(f) < 0 ? Math.PI : 0);
