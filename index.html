@@ -78,6 +78,15 @@ button{border:0;border-radius:0}
 /* wide screens: the buttons sit in the empty space beside the arena; tight ones: they narrow so they never cover your stats */
 #frame.side #moves{left:auto;right:calc(100% + 14px)}
 #frame.tight #moves{gap:8px}
+#moves.pre .mv{opacity:0;pointer-events:none}
+#moves.enter .mv{animation:mvIn .42s cubic-bezier(.2,.9,.3,1.25) both}
+#moves.enter .mv:nth-child(2){animation-delay:.08s}
+#moves.enter .mv:nth-child(3){animation-delay:.16s}
+#moves.enter .mv:nth-child(4){animation-delay:.24s}
+@keyframes mvIn{0%{opacity:0;transform:translateX(-28px) scale(.9)}55%{opacity:1}100%{opacity:1;transform:none}}
+#moves.enter .mv::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%) no-repeat;background-size:250% 100%;animation:mvShine .5s ease-out both;animation-delay:inherit}
+@keyframes mvShine{0%{background-position:120% 0;opacity:1}100%{background-position:-60% 0;opacity:0}}
+@media (prefers-reduced-motion: reduce){#moves.enter .mv{animation:mvFade .25s both}#moves.enter .mv::before{display:none}@keyframes mvFade{from{opacity:0}to{opacity:1}}}
 #frame.tight .mv{width:var(--mvw);height:38px;padding:5px 6px}
 #frame.tight .mv .nm{font-size:11px;letter-spacing:0}
 #frame.tight .mv .ty{font-size:10.5px;letter-spacing:.03em}
@@ -7676,6 +7685,16 @@ function openSettings(from){ settingsFrom = from; applySettings(); show('setting
 const movesEl = $('#moves'), pauseBtn = $('#pause');
 let moveBtns = [], swBtn = null;
 function setControls(on){ movesEl.hidden = !on; pauseBtn.hidden = !on; if(!on) releaseJoy(); }
+// MOVE BUTTONS IN THE INTRO: they stay out of sight while the trainer cards are on screen, then slide in one after
+// another (with a quick shine) as the cards leave. Outside the intro they're simply there.
+const cardsUp = () => state === 'intro' && introT < (br ? BRI.titleOut : INTRO.out) + .3;
+function revealMoves(){
+  if(cardsUp()){ if(!movesEl.classList.contains('pre')){ movesEl.classList.remove('enter'); movesEl.classList.add('pre'); } return; }
+  if(movesEl.classList.contains('pre')){
+    movesEl.classList.remove('pre'); void movesEl.offsetWidth; movesEl.classList.add('enter');
+    clearTimeout(revealMoves.t); revealMoves.t = setTimeout(() => movesEl.classList.remove('enter'), 900);
+  }
+}
 function fillMoveButton(b, key){
   const m = MOVES[key], ty = TYPES[m.type];
   b.style.setProperty('--tc', ty.c); b.style.setProperty('--tx', ty.t);
@@ -10793,7 +10812,7 @@ demoScene();
 let last = performance.now();
 function frame(now){
   const dt = Math.min(.05, (now-last)/1000); last = now; rawDt = dt;
-  update(finaleDt(dt)); render(); syncMoveButtons(); syncBench(); netFrame(); tutTick();
+  update(finaleDt(dt)); render(); syncMoveButtons(); revealMoves(); syncBench(); netFrame(); tutTick();
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
