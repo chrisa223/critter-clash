@@ -1133,7 +1133,7 @@ const MOVES = {
   leavesOfThree:{name:'LEAVES OF THREE',type:'POISON',cd:5.0, power:0, kind:'gust',   proj:'ivy', shots:3, spread:.32, range:130, spd:120, r:7, wind:0.2, aiRange:120, status:{k:'psn'}, poseWind:'leafWind', poseAct:['leafAct']},
   stranglehold:{name:'STRANGLEHOLD',type:'GRASS',  cd:4.5, power:5,  kind:'grab',   wind:0.2, reach:64, hold:1.2, ticks:4, aiRange:66, poseWind:'grabWind', poseAct:['grabAct']},
   blisterSap:  {name:'BLISTER SAP', type:'POISON',  cd:3.5, power:13, kind:'sap',    wind:0.24, range:80, cone:.5, aiRange:76, status:{k:'psn', chance:.4}, poseWind:'sapWind', poseAct:['sapAct']},
-  uproot:      {name:'UPROOT',      type:'NORMAL',  cd:5.0, power:18, kind:'uproot', wind:0.4, radius:46, edge:.6, tornFree:1.5, aiRange:44, poseWind:'uprootWind', poseAct:['uprootAct']},
+  fester:      {name:'FESTER',      type:'POISON',  cd:6.0, power:8, kind:'fester', wind:0.32, range:120, flare:1.5, aiRange:110, poseWind:'festerWind', poseAct:['festerAct']},
   icicleCrash: {name:'ICICLE CRASH',type:'ICE',     cd:3.6, power:19, kind:'icicle', flinch:.3, wind:0.2, track:0.35, follow:70, delay:0.7, quick:0.1, shatter:1.5, radius:14, aiRange:190, poseWind:'cast', poseAct:['cast2']},
   icyWind:     {name:'ICY WIND',    type:'ICE',     cd:3.0, power:9,  kind:'icywind', range:100, cone:.55, slow:{dur:3, spd:.8}, wind:0.2, aiRange:95, poseWind:'inhale', poseAct:['blow']},
   hail:        {name:'HAIL',        type:'ICE',     cd:12,  power:0,  kind:'hail', dur:6, tick:1, chip:.025, iceEvery:.45, wind:0.3, aiRange:400, brR:80, poseWind:'cast', poseAct:['cast2']},
@@ -1214,9 +1214,9 @@ const SPECIES = {
     blurb:'A woolly giant from the ice age. Its icy attacks leave the ground frozen solid.'},
   ivlet:{name:'IVLET', size:0.72, types:['GRASS','POISON'], role:'bulky', tune:{hp:-30, speed:-6}, pref:50, moves:['rootSwat','graspingRoot','leavesOfThree'],
     blurb:'A leafy bud that walks on its roots. It keeps its two vines buried in the dirt, and anything that brushes past it starts to itch.'},
-  tanglivy:{name:'TANGLIVY', size:0.9, types:['GRASS','POISON'], role:'bulky', tune:{hp:5, speed:-4}, pref:56, moves:['stranglehold','blisterSap','uproot'], glide:true,
+  tanglivy:{name:'TANGLIVY', size:0.9, types:['GRASS','POISON'], role:'bulky', tune:{hp:5, speed:-4}, pref:56, moves:['stranglehold','blisterSap','fester'], glide:true,
     blurb:'Its bottom half is a twisted mass of vines. It glides along on its roots, ploughing a path through the dirt, and grabs anything that wanders too close.'},
-  ivyrath:{name:'IVYRATH', size:1.15, types:['GRASS','POISON'], role:'bulky', tune:{hp:15, speed:-6}, pref:56, moves:['stranglehold','blisterSap','uproot'], glide:true,
+  ivyrath:{name:'IVYRATH', size:1.15, types:['GRASS','POISON'], role:'bulky', tune:{hp:15, speed:-6}, pref:56, moves:['stranglehold','blisterSap','fester'], glide:true,
     blurb:'A mask of vines hides its face; only its glowing eyes peek out. Two huge vine whips curl over its shoulders, ready to crack down.'},
 };
 /* A line shares one passive, but it grows as the critter evolves: the first form has it at 60% power, the second at 80%,
@@ -2893,8 +2893,8 @@ const IVPOSE = {
   grabAct:  {b:1, eyes:'fierce', mouth:'grit', vines:'out'},   // ...and squeezes (the vine itself is drawn in the arena)
   sapWind:  {b:1, eyes:'squeeze', mouth:'grit', drip:1},       // BLISTER SAP: shakes and swells...
   sapAct:   {b:-1, eyes:'fierce', mouth:'open', drip:2},       // ...and sprays
-  uprootWind:{b:-2, eyes:'fierce', mouth:'grit', vines:'up', clods:1},   // UPROOT: rips its vines out of the ground...
-  uprootAct:{b:2, eyes:'fierce', mouth:'open', vines:'out', clods:1},    // ...and slams them down all around it
+  festerWind:{b:1, eyes:'squeeze', mouth:'grit', vines:'up'},   // FESTER: tenses up, willing the rash to swell...
+  festerAct:{b:-2, eyes:'fierce', mouth:'open', vines:'out'},    // ...and bursts it
   hurt:     {b:1, eyes:'squeeze', mouth:'open'},
   ko:       {b:2, eyes:'x', mouth:'open', tuft:'droop'},
   cheer:    {b:-1, eyes:'happy', mouth:'open', st:1},
@@ -3127,8 +3127,8 @@ const IVEPOSE = {
   grabAct:   {b:1, sw:2.5, sw2:1, mouth:'grit', eyes:'fierce'},
   sapWind:   {b:1, eyes:'squeeze', mouth:'grit', drip:1},
   sapAct:    {b:-1, mouth:'open', drip:2, eyes:'fierce'},
-  uprootWind:{b:-1, sw:-2.5, sw2:-2.5, mouth:'grit', eyes:'fierce'},
-  uprootAct: {b:1, sw:2.5, sw2:2.5, off:1.6, mouth:'open', eyes:'fierce'},
+  festerWind:{b:1, sw:-2.5, sw2:-2.5, eyes:'squeeze', mouth:'grit'},
+  festerAct: {b:-1, sw:2.5, sw2:2.5, mouth:'open', eyes:'fierce'},
   hurt:      {b:1, sw:1, sw2:1, eyes:'squeeze', mouth:'open'},
   ko:        {b:2, sw:2.5, sw2:2.5, eyes:'x', mouth:'open'},
   cheer:     {b:-1, sw:-2.5, sw2:-2.5, eyes:'happy', mouth:'open'},
@@ -3752,7 +3752,7 @@ MUS.want = 'title';
 const MOVE_SFX = {
   stranglehold:() => { noise(.14,.05,1100,1.3); tone(300,150,.16,'square',.035,.05); },
   blisterSap:  () => { noise(.3,.05,1800,.9); [0,.06,.12,.18].forEach((d,i) => tone(240-i*20, 140, .06, 'sine', .03, d)); },
-  uproot:      () => { noise(.4,.09,420,.7); tone(120,50,.4,'sawtooth',.05); noise(.12,.05,2600,1.1,.05); },
+  fester:      () => { [0,.05,.1,.15].forEach((d,i) => { noise(.05,.05,2200-i*250,1.2,d); tone(180+i*40,90,.06,'sine',.035,d); }); tone(90,45,.3,'sawtooth',.035,.18); },
   rootSwat:    () => { noise(.12,.05,900,1.4); tone(220,90,.12,'square',.04,.06); noise(.06,.04,2400,1,.08); },
   graspingRoot:() => { noise(.3,.045,500,.8); tone(140,70,.3,'triangle',.05); },
   leavesOfThree:() => { [0,.06,.12].forEach((d,i) => noise(.07,.03,3200+i*500,1.2,d)); tone(520,780,.14,'sine',.02,.04); },
@@ -4184,7 +4184,7 @@ function windFx(f, a){
       parts.push({k:'spark',x:cx+Math.cos(an)*r,y:cy+Math.sin(an)*r,vx:-Math.cos(an)*45,vy:-Math.sin(an)*45,t:0,life:.2,s:1,col}); }
   }
   if(k==='lash' && Math.random()<.45){ const sd = Math.random()<.5 ? -1 : 1; parts.push({k:'dust', x:f.x+sd*10*szOf(f), y:f.y, vx:sd*rand(4,14), vy:rand(-22,-8), t:0, life:.3, s:1, drag:3}); }   // vines tear up out of the dirt
-  if(k==='uproot' && Math.random()<.7){ const sd = Math.random()<.5 ? -1 : 1; parts.push({k:'dust', x:f.x+sd*rand(8,13)*szOf(f), y:f.y+rand(-1,1), vx:sd*rand(4,18), vy:rand(-26,-8), t:0, life:.35, s:Math.random()<.4 ? 2 : 1, drag:3}); if(Math.random()<.3) shake = Math.max(shake, 1); }
+  if(k==='fester' && Math.random()<.6){ const z = szOf(f); parts.push({k:'bubble', x:f.x+rand(-10,10)*z, y:f.y-rand(4,22)*z, vx:rand(-6,6), vy:rand(-24,-10), t:0, life:.45, col:Math.random()<.6 ? '#a44fd6' : '#d69cff'}); }   // poison wells up around it
   if(k==='sap' && Math.random()<.5) parts.push({k:'spark', x:cx+a.dir.x*6+rand(-3,3), y:cy+2+a.dir.y*4, vx:rand(-6,6), vy:rand(8,22), t:0, life:.3, s:1, col:Math.random()<.6 ? '#a44fd6' : '#a6e07a'});   // sap oozes out
   if(k==='grab' && Math.random()<.35){ const sd = Math.random()<.5 ? -1 : 1; parts.push({k:'dust', x:f.x+sd*10*szOf(f), y:f.y, vx:sd*rand(4,12), vy:rand(-18,-6), t:0, life:.3, s:1, drag:3}); }
   if(k==='groot' && Math.random()<.5){ const sd = Math.random()<.5 ? -1 : 1; parts.push({k:'dust', x:f.x+sd*rand(6,12)*szOf(f), y:f.y+rand(-1,1), vx:rand(-8,8), vy:rand(-14,-4), t:0, life:.3, s:1, drag:3}); }
@@ -4210,14 +4210,10 @@ function onActive(f, a){
       if(d <= m.range + t.r && (da <= m.cone || d < t.r + 14)) hitF(f, t, m, dx/d*60, dy/d*60); }
     for(let i=0;i<3;i++){ const an2 = ang + (i-1)*m.cone*.6 + rand(-.1,.1), d = m.range*rand(.45, .85); addPuddle(f, f.x + Math.cos(an2)*d, f.y + Math.sin(an2)*d*.8, rand(7, 9)); }
   }
-  if(m.kind==='uproot'){   // UPROOT: both vines tear out of the ground and slam down all around it; a held or rooted foe is torn free for extra damage
-    const seed = Math.random()*1e9|0; uprootFx(f.x, f.y, m.radius, seed); netEvent({k:'up', x:r1(f.x), y:r1(f.y), s:seed, r:m.radius});
-    for(const t of foesOf(f)){ const dx = t.x-f.x, dy = t.y-f.y, d = hyp(dx,dy) || 1;
-      if(d > m.radius + t.r) continue;
-      const torn = t.rootT > 0; if(torn){ for(const h of fighters()) if(h && h.grip && h.grip.g === t) releaseGrip(h); t.rootT = 0; t.rootK = 0; }
-      if(hitF(f, t, m, dx/d*200, dy/d*200, {scale: (torn ? m.tornFree : 1) * (1 - (1 - m.edge) * clamp(d / (m.radius + t.r), 0, 1))}) && torn){
-        floats.push({x:t.x, y:t.y-44, t:0, txt:'TORN FREE!', col:'#ffd23f', size:7}); netEvent({k:'tf', x:r1(t.x), y:r1(t.y)}); }
-    }
+  if(m.kind==='fester'){   // FESTER: the poison in every foe in range swells up in blisters (they burst a moment later: festerBurst)
+    const z0 = szOf(f); fx.push({k:'ring', x:f.x, y:f.y-12*z0, t:0, d:.3, col:'#a44fd6'}); a.fes = [];
+    for(const t of foesOf(f)){ if(t.ko || hyp(t.x - f.x, t.y - f.y) > m.range + t.r) continue;
+      const big = isPsn(t); a.fes.push(t); festerFx(t, big); netEvent({k:'fs', w:netWho(t), b:big ? 1 : 0}); }
   }
   if(m.kind==='groot'){ const t = opp(f);   // GRASPING ROOT: its vines plunge into the ground and come up under the foe
     if(t && !t.ko) projs.push({k:'root', o:f, m, x:t.x, y:t.y-12, vx:0, vy:0, r:m.radius, t:0});
@@ -4578,7 +4574,7 @@ function updateAct(f, dt){
     }
     case 'groot': if(a.t >= .3) endAct(f); break;
     case 'sap': if(a.t >= .25) endAct(f); break;
-    case 'uproot': if(a.t >= .32) endAct(f); break;
+    case 'fester': if(a.fes && a.t >= .2){ festerBurst(f, a.m, a.fes); a.fes = null; } if(a.t >= .3) endAct(f); break;
     case 'grab': {   // STRANGLEHOLD: a vine shoots out and wraps the foe; the squeezing then runs on its own (gripTick)
       if(!a.shot){
         a.shot = true; const z = szOf(f), inReach = t && !t.ko && hyp(t.x-f.x,t.y-f.y) <= m.reach + t.r, tz = inReach ? szOf(t) : 1, per = m.hold/m.ticks;
@@ -5410,7 +5406,7 @@ function aiUpdate(f, dt){
       if(mv.kind==='rest'){ if(f.hp/f.maxHp < .5){ opts.push(i); wts.push(4); } return; }
       if(mv.kind==='spikes'){ if(d <= mv.aiRange && new Set(traps.filter(q => q.o===f && !q.fe).map(q => q.set)).size < mv.maxTraps){ opts.push(i); wts.push(1.5 * multOf(mv, f.sp, t.sp).mult ** 3); } return; }
       if(!mv.power && mv.status){ if((mv.status.k==='conf' ? !t.status : mv.status.k==='psn' ? !t.status && !t.sp.types.some(y => PSN.immune.includes(y)) && effOf(mv.type, t.sp.types) !== 0 : !isAsleep(t) && !(t.sleepCool > 0) && effOf(mv.type, t.sp.types) !== 0) && d <= mv.aiRange){ opts.push(i); wts.push(smart && pa && pa.key==='nightmare' ? 3.5 : 2); } return; }
-      if(d <= mv.aiRange){ opts.push(i); wts.push((mv.fixed ? 1 : multOf(mv, f.sp, t.sp).mult ** 3) * (mv.hex && t.status ? 3 : 1) * (mv.shatter && isFrozen(t) ? 5 : 1) * (mv.tornFree && t.rootT > 0 ? 4 : 1) * (mv.revenge && time - (f.hurtAt ?? -99) < REVENGE_T ? 3 : 1) * (mv.roll ? 1 + rollStack(f, mv)*.5 : 1) * (mv.recoil && f.hp/f.maxHp < .25 ? .3 : 1) * (mv.flail ? 1 + mv.flail*(1 - f.hp/f.maxHp) : 1) * (mv.power > 0 && t.markT > 0 && pa && pa.key==='feather' ? 2 : 1) * (smart && pa && pa.key==='nightmare' && isAsleep(t) ? 1 + mv.power/6 : 1)); }
+      if(d <= mv.aiRange){ opts.push(i); wts.push((mv.fixed ? 1 : multOf(mv, f.sp, t.sp).mult ** 3) * (mv.hex && t.status ? 3 : 1) * (mv.shatter && isFrozen(t) ? 5 : 1) * (mv.flare && isPsn(t) && t.status.dur - t.status.t > 1.5 ? 5 : mv.flare && !isPsn(t) ? .4 : 1) * (mv.revenge && time - (f.hurtAt ?? -99) < REVENGE_T ? 3 : 1) * (mv.roll ? 1 + rollStack(f, mv)*.5 : 1) * (mv.recoil && f.hp/f.maxHp < .25 ? .3 : 1) * (mv.flail ? 1 + mv.flail*(1 - f.hp/f.maxHp) : 1) * (mv.power > 0 && t.markT > 0 && pa && pa.key==='feather' ? 2 : 1) * (smart && pa && pa.key==='nightmare' && isAsleep(t) ? 1 + mv.power/6 : 1)); }
     });
     const tot = wts.reduce((a,b)=>a+b,0);
     if(opts.length && tot > 0){
@@ -5545,7 +5541,7 @@ function snareFx(x, y){
   sfx.snare();
 }
 // STRANGLEHOLD's grip: squeezes the held foe on a timer while the user stays planted (it can still use its other moves).
-// Ends after the last squeeze, or early if either one faints, the first squeeze is dodged, or Uproot tears the foe free.
+// Ends after the last squeeze, or early if either one faints, the first squeeze is dodged, or the held foe is KO'd.
 const netWho = f => br ? f.slot : f===P ? 'h' : 'g';
 const whoNet = w => typeof w === 'number' ? (br && br.fs[w]) || null : w==='h' ? E : w==='g' ? P : null;
 function releaseGrip(f){
@@ -5594,12 +5590,27 @@ function drawRooted(f){
 function sapFx(x, y, ang, R, cone){   // BLISTER SAP: a fan of oily droplets, then sticky puddles that fade
   for(let n=0;n<30;n++){ const an = ang + rand(-cone, cone), v = rand(.45, 1.05)*R*2.4; parts.push({k:'spark', x, y, vx:Math.cos(an)*v, vy:Math.sin(an)*v - 10, t:0, life:rand(.25,.4), s:Math.random()<.45?2:1, col:['#a44fd6','#d69cff','#7fbf3f','#a6e07a'][n%4], drag:3.2, g:60}); }
 }
-function uprootFx(x, y, R, seed){   // UPROOT: the ground cracks in a ring, dirt erupts and both vines slam down
-  paintScar('cracks', x, y, {r:R*.8, al:.4}, seed + 1);
-  fx.push({k:'vslam', x, y, R, t:0, d:.4});
-  shockFx(x, y, R*1.1, ['#c9b27a','#8a6a3e','#a6e07a'], .5, .05, 2); chunksFx(x, y, 10, ['#8a6a3e','#c9b27a','#7a5c34'], 90);
-  for(let i=0;i<16;i++){ const an = i/16*6.283, r = R*rand(.55, .95); dust(x + Math.cos(an)*r, y + Math.sin(an)*r*.6); }
-  shakeFx(6); flashFx(.1, '#f4ffd8'); sfx.dig();
+// the blisters burst: a poisoned foe takes the poison's remaining ticks at once, 50% stronger, and the poison ends
+function festerBurst(f, m, list){
+  for(const t of list){ if(t.ko) continue;
+    const st = isPsn(t) ? t.status : null, left = st ? Math.max(0, Math.floor((st.dur - st.t - st.tk)/PSN.tick + 1e-6) + 1) : 0;
+    const dx = t.x - f.x, dy = t.y - f.y, d = hyp(dx, dy) || 1;
+    if(hitF(f, t, m, dx/d*40, dy/d*40) && left > 0 && !t.ko && isPsn(t)){
+      const dmg = Math.max(1, Math.round(t.maxHp*PSN.chip*left*m.flare)); t.status = null;
+      t.hp = Math.max(0, t.hp - dmg); practiceFloor(t); t.hurtAt = time; t.flash = .22;
+      floats.push({x:t.x+rand(-4,4), y:t.y-14-30*szOf(t), t:0, txt:String(dmg), col:'#d69cff', size:8}); netEvent({k:'h', x:r1(t.x), y:r1(t.y-18), c:'#a44fd6', tk:1, txt:String(dmg), fc:'#d69cff', fs:8});
+      sayF("%'s poison festered!", t);
+      if(t.hp <= 0) knockOut(t);
+    }
+  }
+}
+function festerFx(t, big){   // FESTER: blisters swell up all over the foe and pop in a spray of purple
+  const z = szOf(t); fx.push({k:'fester', tg:t, x:t.x, y:t.y, z, big, t:0, d:.5, seed:Math.random()*1e9|0});
+  const n = big ? 14 : 6;
+  for(let i=0;i<n;i++){ const an = rand(0,6.28), v = rand(20, big ? 70 : 40); parts.push({k:'bubble', x:t.x+rand(-8,8)*z, y:t.y-rand(6,24)*z, vx:Math.cos(an)*v, vy:Math.sin(an)*v - 18, t:-.2 - i*.012, life:.5, col:i%3 ? '#a44fd6' : '#d69cff'}); }
+  if(big){ for(let i=0;i<10;i++){ const an = rand(0,6.28); parts.push({k:'spark', x:t.x, y:t.y-14*z, vx:Math.cos(an)*rand(40,90), vy:Math.sin(an)*rand(40,90) - 10, t:-.22, life:.35, s:i%3 ? 1 : 2, col:['#a44fd6','#d69cff','#a6e07a'][i%3], drag:3}); }
+    fx.push({k:'ring', x:t.x, y:t.y-12*z, t:-.22, d:.4, col:'#d69cff'}); }
+  sfx.psn();
 }
 function swatFx(x, y){   // ROOT SWAT landing: a crack of dust, torn leaves
   shake = Math.max(shake, 2); fx.push({k:'ring', x, y, t:0, d:.22, col:'#c9b27a'});
@@ -5719,7 +5730,7 @@ function moveFighter(f, ix, iy, dt){
   const dashing = a && (a.m.kind==='dash'||a.m.kind==='claw') && a.phase==='active';
   if(!dashing){
     let mult = 1;
-    if(a){ if(a.phase==='wind') mult=.4; else if(a.m.kind==='stream') mult=.35; else if(a.m.kind==='swing' || a.m.kind==='bite' || a.m.kind==='lick' || a.m.kind==='lash') mult=.5; else if(a.m.kind==='groot') mult=.2; else if(a.m.kind==='grab') mult=0; else if(a.m.kind==='sap' || a.m.kind==='uproot') mult=.3; else if(a.m.kind==='whip') mult=.6; else if(a.m.kind==='barrage') mult=.8; else if(a.m.kind==='beam') mult=.08; if(a.m.kind==='beam' && a.phase==='wind') mult=.3; }
+    if(a){ if(a.phase==='wind') mult=.4; else if(a.m.kind==='stream') mult=.35; else if(a.m.kind==='swing' || a.m.kind==='bite' || a.m.kind==='lick' || a.m.kind==='lash') mult=.5; else if(a.m.kind==='groot') mult=.2; else if(a.m.kind==='grab') mult=0; else if(a.m.kind==='sap' || a.m.kind==='fester') mult=.3; else if(a.m.kind==='whip') mult=.6; else if(a.m.kind==='barrage') mult=.8; else if(a.m.kind==='beam') mult=.08; if(a.m.kind==='beam' && a.phase==='wind') mult=.3; }
     const sp = f.sp.speed*mult*(f.isPlayer ? 1 : DIFF.spd)*(f.rush && !a ? f.sp.passive.speed : 1)*(inDread(f) ? dreadOf(f).sp.passive.slow : 1)*(f.weak && f.weak.t > 0 ? f.weak.spd : 1)*(f.after ? f.sp.passive.speed : 1)*(f.snareT > 0 ? (f.snareK || SPECIES.armaven.passive.slow) : 1)*(f.rootT > 0 || f.gripping ? 0 : 1)*(f.hasteT > 0 ? f.hasteK : 1);
     const own = iceAt(f, true), sp2 = own ? sp*permaOf(f).grip : sp;
     let vx = ix*sp2, vy = iy*sp2;
@@ -6760,17 +6771,20 @@ function drawFx(e, layer){
     case 'recall': {
       const k = Math.min(1, e.t/e.d); ctx.save(); ctx.globalAlpha = 1-k; ctx.translate(Math.round(e.x), Math.round(e.y - k*10));
       ctx.scale(e.face*(1-k*.85)*(e.z||1), (1-k*.85)*(e.z||1)); ctx.drawImage(e.s.white, -16, -30); ctx.restore(); break; }
-    case 'vslam': {   // UPROOT: two big vines arc up from its sides and slam down to either side
-      const T = e.t, up = clamp(T/.1, 0, 1), fade = T > .22 ? Math.max(0, 1 - (T-.22)/.18) : 1;
-      if(fade <= 0) break; ctx.globalAlpha = fade;
-      for(const sd of [-1, 1]){
-        const sx = e.x + sd*5, sy = e.y - 8, tx = e.x + sd*e.R*.85, ty = e.y + 2, cx = e.x + sd*e.R*.45, cy = e.y - 34 + (1-up)*10;
-        const N = 18, pts = []; for(let i=0;i<=N*up;i++){ const k = i/N, u = 1-k; pts.push([u*u*sx + 2*u*k*cx + k*k*tx, u*u*sy + 2*u*k*cy + k*k*ty]); }
-        for(let i=1;i<pts.length;i++) pline(pts[i-1][0], pts[i-1][1], pts[i][0], pts[i][1], '#2b3214', 5);
-        for(let i=1;i<pts.length;i++){ pline(pts[i-1][0], pts[i-1][1], pts[i][0], pts[i][1], '#6f7d2c', 3); if(i%3===1) px(pts[i][0], pts[i][1]-1, 1, 1, '#9fae4a'); if(i%4===2) px(pts[i][0]+sd, pts[i][1]-3, 1, 1, '#a2804e'); }
-        if(up >= 1 && T < .2) star4(tx, ty - 2, 4, '#f4ffd8');
+    case 'fester': {   // FESTER: purple blisters swell up all over the foe, then pop (bigger and more of them if it was poisoned)
+      if(e.tg && !e.tg.ko){ e.x = e.tg.x; e.y = e.tg.y; }
+      if(!e.popped && e.t >= .2){ e.popped = 1; if(e.big){ shakeFx(3); flashFx(.08, '#e9c8ff'); } }
+      let sd = e.seed || 1; const rnd = () => (sd = (sd*16807) % 2147483647) / 2147483647, n = e.big ? 6 : 3, z = e.z;
+      const disc = (x, y, r, c) => { for(let dy = -r; dy <= r; dy++){ const w = Math.round(Math.sqrt(Math.max(0, r*r - dy*dy))); px(Math.round(x - w), Math.round(y + dy), 2*w + 1, 1, c); } };
+      for(let i=0;i<n;i++){
+        const bx = e.x + (rnd()*18 - 9)*z, by = e.y - (4 + rnd()*20)*z, rr = (e.big ? 2 + rnd()*1.6 : 1.4 + rnd()*1.1)*Math.max(.8, z);
+        const a0 = i*.02, pop = .19 + i*.006, T = e.t;
+        if(T < a0) continue;
+        if(T < pop){ const r = Math.max(1, Math.round(rr*clamp((T - a0)/(pop - a0 - .02), .3, 1)));
+          disc(bx, by, r + 1, '#3a1250'); disc(bx, by, r, '#a44fd6'); px(Math.round(bx - r/2), Math.round(by - r/2), 1, 1, '#f0dcff'); }
+        else if(T < pop + .07) star4(Math.round(bx), Math.round(by), Math.round(rr + 1), '#d69cff');
       }
-      ctx.globalAlpha = 1; break; }
+      break; }
     case 'vgrab': {   // STRANGLEHOLD: a vine shoots out, coils around the foe and squeezes with each tick, then unwinds
       const T = e.t, reach = 1 - (1 - clamp(T/.12, 0, 1))**2;
       const un = e.hit ? clamp((T - (e.d - .25))/.25, 0, 1) : clamp((T - .2)/.15, 0, 1), ext = reach*(1 - un);
@@ -8162,7 +8176,7 @@ const LINE_LEARN = {
   armaven: [{lv:3, move:'nightSlash'}, {lv:6, move:'agility'}, {lv:10, move:'airSlash'}, {lv:14, move:'drillPeck'}, {lv:18, move:'braveBird'}],   // no evolution
   tydrak: [{lv:2, move:'waterGun'}, {lv:3, move:'bite'}, {lv:6, move:'aquaTail'}, {lv:9, move:'dragonRush'}, {lv:12, move:'hydroPump'}, {lv:18, move:'hurricane'}],
   tuskoloss: [{lv:3, move:'icicleCrash'}, {lv:5, move:'bulldoze'}, {lv:7, move:'iceFang'}, {lv:9, move:'icyWind'}, {lv:11, move:'auroraVeil'}, {lv:14, move:'hail'}, {lv:17, move:'earthquake'}, {lv:20, move:'blizzard'}],
-  ivyrath: [{lv:3, move:'stranglehold'}, {lv:5, move:'blisterSap'}, {lv:7, move:'uproot'}, {lv:11, move:null}, {lv:14, move:null}, {lv:17, move:null}],   // Ivyrath's three strong moves are still to be designed ("???")
+  ivyrath: [{lv:3, move:'stranglehold'}, {lv:5, move:'blisterSap'}, {lv:7, move:'fester'}, {lv:11, move:null}, {lv:14, move:null}, {lv:17, move:null}],   // Ivyrath's three strong moves are still to be designed ("???")
   melochamp: [{lv:3, move:'lowKick'}, {lv:5, move:'revenge'}, {lv:7, move:'seismicToss'}, {lv:11, move:'machPunch'}, {lv:14, move:'closeCombat'}, {lv:17, move:'rockBlast'}],
 };
 // Every move a critter can have, in the same order for every form of its line: its line's earlier forms' moves
@@ -8323,7 +8337,7 @@ const MOVE_INFO = {
   leavesOfThree:'Throws three poison ivy leaves in a spread. If one lands, the foe is poisoned: it loses 3% of its max HP every second for 4 seconds. Poison and Steel types can\'t be poisoned, and it fails on a foe that already has a status. Does no damage.',
   stranglehold:'A vine shoots out to the foe in front, wraps around it and squeezes 4 times over 1.2 seconds. While held, the foe can\'t walk but can still use moves. The user stays planted while it squeezes, but it can use its other moves at the same time.',
   blisterSap:  'Sprays a short cone of oily sap in front of the user. 40% chance to poison the foe: it loses 3% of its max HP every second for 4 seconds. The sap leaves 3 sticky puddles that poison a foe that walks into them, then dry up after a few seconds. Poison and Steel types can\'t be poisoned.',
-  uproot:      'Rips both vines out of the ground and slams them down all around the user, hitting anything close with heavy knockback (full damage up close, less at the edge). A foe that is held or rooted takes 50% more damage and is torn free.',
+  fester:      'Makes the poison in every foe within mid range swell up and burst. A poisoned foe takes all the poison damage it had left at once, 50% stronger, and the poison ends (so it can be poisoned again). A foe that isn\'t poisoned just takes a weak hit.',
   icicleCrash: 'Marks the spot under the foe; it follows them for a moment, then icicles crash down on it, so keep moving to escape. If the foe is frozen or standing on the user\'s ice, the icicles drop almost at once. Hitting a frozen foe shatters the ice for 50% more damage. 30% chance to make the foe flinch (a move it is winding up is cancelled).',
   icyWind:     'A wide, freezing gust in front of the user that is hard to sidestep. Lowers the foe\'s Speed for 3 seconds.',
   auroraVeil:  'A shimmering veil of light that makes the user take less damage for 6 seconds. While hail or a blizzard is falling, it also makes the user harder to hit, more so the higher its level.',
@@ -10137,9 +10151,8 @@ function guestEvent(e){
     case 'vg': { const us = whoNet(e.uw), tg = e.h ? whoNet(e.tw) : null; fx.push({k:'vgrab', ox:mirX(e.ox), oy:mirPY(e.oy), ex:X, ey:Y, z:e.z || 1, t:0, d:e.d || .35, per:e.p || .3, hit:!!e.h, us, ux0: us ? us.x : 0, uy0: us ? us.y : 0, tg}); break; }
     case 'vr': { const v = fx.filter(q => q.k==='vgrab').pop(); if(v) v.d = Math.min(v.d, v.t + .25); break; }
     case 'hd': floats.push({x:X, y:mirFY(e.y)-44, t:0, txt:'HELD!', col:'#a6e07a', size:7}); break;
-    case 'tf': floats.push({x:X, y:mirFY(e.y)-44, t:0, txt:'TORN FREE!', col:'#ffd23f', size:7}); break;
     case 'sa': sapFx(X, Y, br ? Math.atan2(e.dy||0, e.dx||0) : Math.atan2(-(e.dy||0), -(e.dx||0)), e.r||80, e.c||.5); break;
-    case 'up': uprootFx(X, mirFY(e.y||0), e.r || MOVES.uproot.radius, e.s|0); break;
+    case 'fs': { const t = whoNet(e.w); if(t) festerFx(t, !!e.b); break; }
     case 'vl': fx.push({k:'vlash', ox:mirX(e.ox), oy:mirPY(e.oy), ex:X, ey:Y, w:e.w || 5, t:0, d:.32, hit:!!e.h}); if(e.h) swatFx(X, Y); break;
     case 'gr': graspFx(X, Y+12); break;
     case 'rt': floats.push({x:X, y:mirFY(e.y)-44, t:0, txt:'ROOTED!', col:'#a6e07a', size:7}); break;
