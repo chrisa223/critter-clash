@@ -1093,15 +1093,15 @@ const MOVES = {
   iceShard:    {name:'ICE SHARD',   type:'ICE',     cd:1.8, power:10, kind:'shot',  proj:'ishard', wind:0.03, spd:270, r:4, aiRange:180, poseWind:'cast', poseAct:['cast2']},
   iceFang:     {name:'ICE FANG',    type:'ICE',     cd:2.0, power:14, kind:'bite',  jaws:'ice', flinch:.1, wind:0.12, reach:30, aiRange:36, status:{k:'frz', chance:.1}},
   bulldoze:    {name:'BULLDOZE',    type:'GROUND',  cd:4.0, power:13, kind:'quake', radius:44, edge:.5, slow:{dur:4, spd:.75}, wind:0.35, aiRange:42, poseWind:'stomp1', poseAct:['stomp2']},
-  rootSwat:    {name:'ROOT SWAT',   type:'GRASS',   cd:1.7, power:11, kind:'lash',   wind:0.16, reach:54, aiRange:58, poseWind:'swatWind', poseAct:['swatAct']},
-  graspingRoot:{name:'GRASPING ROOT',type:'GRASS',  cd:3.4, power:9,  kind:'groot',  wind:0.22, track:0.4, follow:60, delay:0.85, radius:13, hold:0.7, aiRange:170, poseWind:'rootWind', poseAct:['rootAct']},
-  leavesOfThree:{name:'LEAVES OF THREE',type:'POISON',cd:5.0, power:0, kind:'gust',   proj:'ivy', shots:3, spread:.32, range:130, spd:120, r:7, wind:0.2, aiRange:120, status:{k:'psn'}, poseWind:'leafWind', poseAct:['leafAct']},
+  rootSwat:    {name:'ROOT SWAT',   type:'GRASS',   cd:1.2, power:12, kind:'lash',   wind:0.16, reach:54, aiRange:58, poseWind:'swatWind', poseAct:['swatAct']},
+  graspingRoot:{name:'GRASPING ROOT',type:'GRASS',  cd:2.4, power:12,  kind:'groot',  wind:0.22, track:0.4, follow:60, delay:0.85, radius:13, hold:0.7, aiRange:170, poseWind:'rootWind', poseAct:['rootAct']},
+  leavesOfThree:{name:'LEAVES OF THREE',type:'POISON',cd:3.0, power:0, kind:'gust',   proj:'ivy', shots:3, spread:.32, range:130, spd:120, r:7, wind:0.2, aiRange:120, status:{k:'psn'}, poseWind:'leafWind', poseAct:['leafAct']},
   stranglehold:{name:'STRANGLEHOLD',type:'GRASS',  cd:4.5, power:5,  kind:'grab',   wind:0.2, reach:64, hold:1.2, ticks:4, aiRange:66, poseWind:'grabWind', poseAct:['grabAct']},
-  blisterSap:  {name:'BLISTER SAP', type:'POISON',  cd:3.5, power:13, kind:'sap',    wind:0.24, range:80, cone:.5, aiRange:76, status:{k:'psn', chance:.4}, poseWind:'sapWind', poseAct:['sapAct']},
+  blisterSap:  {name:'BLISTER SAP', type:'POISON',  cd:2.6, power:10, kind:'sap',    wind:0.24, range:80, cone:.5, aiRange:76, status:{k:'psn', chance:.4}, poseWind:'sapWind', poseAct:['sapAct']},
   fester:      {name:'FESTER',      type:'POISON',  cd:6.0, power:8, kind:'fester', wind:0.32, range:120, flare:1.5, aiRange:110, poseWind:'festerWind', poseAct:['festerAct']},
-  taprootBarrage:{name:'TAPROOT BARRAGE', type:'GRASS', cd:8, power:6, kind:'taproot', wind:0.35, shots:5, gap:.18, spd:250, range:170, fan:.08, kb:220, thorn:{dur:2.5, spd:.7}, aiRange:150, poseWind:'tapWind', poseAct:['tapAct']},
-  creepingBlight:{name:'CREEPING BLIGHT', type:'POISON', cd:9, power:0, kind:'blight', wind:0.35, len:120, w:30, life:6, aiRange:110, poseWind:'blightWind', poseAct:['blightAct']},
-  stranglerFig:{name:'STRANGLER FIG', type:'NORMAL', cd:8, power:15, kind:'fig', wind:0.55, range:150, width:10, aiRange:140, poseWind:'figWind', poseAct:['figAct']},
+  taprootBarrage:{name:'TAPROOT BARRAGE', type:'GRASS', cd:7, power:8, kind:'taproot', wind:0.35, shots:5, gap:.18, spd:250, range:170, fan:.08, kb:220, thorn:{dur:2.5, spd:.7}, aiRange:150, poseWind:'tapWind', poseAct:['tapAct']},
+  creepingBlight:{name:'CREEPING BLIGHT', type:'POISON', cd:7, power:4, kind:'blight', wind:0.35, len:120, w:30, life:6, aiRange:110, poseWind:'blightWind', poseAct:['blightAct']},
+  stranglerFig:{name:'STRANGLER FIG', type:'NORMAL', cd:8, power:24, kind:'fig', wind:0.55, range:150, width:10, aiRange:140, poseWind:'figWind', poseAct:['figAct']},
   icicleCrash: {name:'ICICLE CRASH',type:'ICE',     cd:3.6, power:19, kind:'icicle', flinch:.3, wind:0.2, track:0.35, follow:70, delay:0.7, quick:0.1, shatter:1.5, radius:14, aiRange:190, poseWind:'cast', poseAct:['cast2']},
   icyWind:     {name:'ICY WIND',    type:'ICE',     cd:3.0, power:9,  kind:'icywind', range:100, cone:.55, slow:{dur:3, spd:.8}, wind:0.2, aiRange:95, poseWind:'inhale', poseAct:['blow']},
   hail:        {name:'HAIL',        type:'ICE',     cd:12,  power:0,  kind:'hail', dur:6, tick:1, chip:.025, iceEvery:.45, wind:0.3, aiRange:400, brR:80, poseWind:'cast', poseAct:['cast2']},
@@ -1182,7 +1182,7 @@ const SPECIES = {
     blurb:'A woolly giant from the ice age. Its icy attacks leave the ground frozen solid.'},
   ivlet:{name:'IVLET', size:0.72, types:['GRASS','POISON'], role:'bulky', tune:{hp:-30, speed:-6}, pref:50, moves:['rootSwat','graspingRoot','leavesOfThree'],
     blurb:'A leafy bud that walks on its roots. It keeps its two vines buried in the dirt, and anything that brushes past it starts to itch.'},
-  tanglivy:{name:'TANGLIVY', size:0.9, types:['GRASS','POISON'], role:'bulky', tune:{hp:5, speed:-4}, pref:56, moves:['stranglehold','blisterSap','fester'], glide:true,
+  tanglivy:{name:'TANGLIVY', size:0.9, types:['GRASS','POISON'], role:'bulky', tune:{hp:-10, speed:-4}, pref:56, moves:['stranglehold','blisterSap','fester'], glide:true,
     blurb:'Its bottom half is a twisted mass of vines. It glides along on its roots, ploughing a path through the dirt, and grabs anything that wanders too close.'},
   ivyrath:{name:'IVYRATH', size:1.15, types:['GRASS','POISON'], role:'bulky', tune:{hp:15, speed:-6}, pref:56, moves:['taprootBarrage','creepingBlight','stranglerFig'], hardMoves:['creepingBlight','fester','stranglerFig'], glide:true,
     blurb:'A mask of vines hides its face; only its glowing eyes peek out. Two huge vine whips curl over its shoulders, ready to crack down.'},
@@ -5713,7 +5713,7 @@ function figSlamFx(t, last){   // slammed into the floor
 // CREEPING BLIGHT: a strip of poison ivy carpet that creeps out across the floor, then withers. A foe standing on it is
 // poisoned (if it has no status yet), and a poisoned foe's poison doesn't run down while it stays on it. The host owns
 // the strips and sends them to the guest, like the sap puddles.
-const BLIGHT = {grow:.7, fade:.8, max:2};
+const BLIGHT = {grow:.7, fade:.8, max:2, tick:.6};
 let blights = [];
 const blightGrow = q => Math.min(1, q.t/BLIGHT.grow);
 function addBlight(o, x, y, ang, m){
@@ -5731,8 +5731,11 @@ function updateBlights(dt){
       parts.push({k:'spark', x:x + rand(-q.w/2, q.w/2)*-Math.sin(q.ang), y:y + rand(-q.w/2, q.w/2)*Math.cos(q.ang), vx:rand(-10,10), vy:rand(-26,-8), t:0, life:.3, s:1, col:Math.random() < .5 ? '#8a6a3e' : '#a44fd6', drag:2}); } }
   blights = blights.filter(q => q.t < q.life);
   if(net.flip || state!=='fight') return;
+  for(const g of fighters()) if(g && g.blightOn !== undefined && time - g.blightOn > .05){ g.blightTk = .15; g.blightOn = undefined; }   // stepped off: the next one stings soon after stepping back on
   for(const q of blights){ if(!q.o) continue;
     for(const g of foesOf(q.o)){ if(g.ko || g.hop > 0 || g.enterT > 0 || !onBlight(q, g)) continue;
+      g.blightOn = time; g.blightTk = (g.blightTk ?? .15) - dt;   // the rot eats at it while it stands there
+      if(g.blightTk <= 0){ g.blightTk = BLIGHT.tick; hitF(q.o, g, MOVES.creepingBlight, 0, 0, {tick:true}); if(g.ko) continue; }
       if(isPsn(g)) g.status.t = Math.max(0, g.status.t - dt);   // the poison doesn't run down while it stands in the rot
       else if(!g.status && !g.sp.types.some(t => PSN.immune.includes(t))){ applyStatus(g, {k:'psn'}); for(let n=0;n<6;n++) parts.push({k:'spark', x:g.x+rand(-6,6), y:g.y, vx:rand(-20,20), vy:rand(-30,-10), t:0, life:.3, s:1, col:n%2 ? '#a44fd6' : '#5fb84a', drag:3}); }
     } }
@@ -8526,7 +8529,7 @@ const MOVE_INFO = {
   blisterSap:  'Sprays a short cone of oily sap in front of the user. 40% chance to poison the foe: it loses 3% of its max HP every second for 4 seconds. The sap leaves 3 sticky puddles that poison a foe that walks into them, then dry up after a few seconds. Poison and Steel types can\'t be poisoned.',
   fester:      'Makes the poison in every foe within mid range swell up and burst. A poisoned foe takes all the poison damage it had left at once, 50% stronger, and the poison ends (so it can be poisoned again). A foe that isn\'t poisoned just takes a weak hit.',
   taprootBarrage:'Drives its vines into the ground and sends five roots tearing through the dirt at the foe, one after another. Each root bursts up under the foe, hits it and shoves it back, and leaves thorns in it that lower its Speed for 2.5 seconds. A foe that keeps moving can dodge some of them; one that is rooted or held can\'t be shoved and takes them all.',
-  creepingBlight:'A carpet of poison ivy creeps out across the floor in front of the user and stays for 6 seconds. A foe standing on it is poisoned, and its poison doesn\'t run out while it stays on the carpet. Does no damage itself.',
+  creepingBlight:'A carpet of poison ivy creeps out across the floor in front of the user and stays for 6 seconds. A foe standing on it is poisoned, and its poison doesn\'t run out while it stays on the carpet. The rot also eats at anything standing in it, a small hit every 0.6 seconds.',
   stranglerFig:'Rears back, then lashes one huge vine out in a long straight line. The first foe it catches is wrapped up, hoisted into the air, and slammed into the ground twice; while it\'s held up it can\'t move or use moves. Sidestep the vine to escape it.',
   icicleCrash: 'Marks the spot under the foe; it follows them for a moment, then icicles crash down on it, so keep moving to escape. If the foe is frozen or standing on the user\'s ice, the icicles drop almost at once. Hitting a frozen foe shatters the ice for 50% more damage. 30% chance to make the foe flinch (a move it is winding up is cancelled).',
   icyWind:     'A wide, freezing gust in front of the user that is hard to sidestep. Lowers the foe\'s Speed for 3 seconds.',
