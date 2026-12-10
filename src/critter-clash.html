@@ -3135,15 +3135,13 @@ const ivSidePose = o => ({b:o.hd||0, sw:o.wdy||0, sw2:-(o.wdy||0), off:o.step > 
 const tanglivyDraw = (g, view, o) => IVY_EVO.D2(g, view, o), tanglivySide = (g, view, o) => IVY_EVO.D2(g, 'side', ivSidePose(o));
 const ivyrathDraw = (g, view, o) => IVY_EVO.D3(g, view, o), ivyrathSide = (g, view, o) => IVY_EVO.D3(g, 'side', ivSidePose(o));
 function mkSprite(fn){const g=new Grid(32,32);fn(g);g.outline(K);if(g.after)for(const [x,y,c] of g.after)g.set(x,y,c);const img=g.toCanvas();return{img,red:tint(img,'#ff2424',.78),white:tint(img,'#ffffff',.85),yel:tint(img,'#ffe04a',.6)};}
-/* ---- LUNIBUN line (a moon rabbit from Chinese folklore): LUNIBUN -> ORBITHARE -> ECLIPSHARE. The front view is its concept
-   art pixel for pixel; the back is the front turned away (face, belly and ear insides hidden, mirrored) and the side is
-   drawn to match. Each view is stored as 32 rows of palette letters (it carries its own outline, so it skips the auto
-   outline); poses bob or hop it and swap its eyes. ---- */
+/* ---- LUNIBUN line (a moon rabbit from Chinese folklore): LUNIBUN -> ORBITHARE -> ECLIPSHARE. DESIGN IN PROGRESS: only the
+   front sprite exists for now (its concept art pixel for pixel, 32 rows of palette letters carrying their own outline, so it
+   skips the auto outline). Every view and pose uses that one picture until the design is final. ---- */
 const LUNI = (() => {
 const PAL = {K:'#1b1026', D:'#222866', B:'#3b48a6', L:'#6274d8', P:'#ff8ad8', w:'#d6cff5', v:'#a196d4', u:'#ddd0ff', Y:'#ffd84a', o:'#c98a2e', W:'#ffffff', c:'#3cc6d8', C:'#5ff3ff', M:'#f6e8b5', m:'#c9b06e'};
 const ART = {
-  lunibun:{
-   front:[
+  lunibun:[
     '................................',
     '................................',
     '................................',
@@ -3176,74 +3174,7 @@ const ART = {
     '..........KvvvvKKvvvvK..........',
     '...........KKKK..KKKK...........',
     '................................'],
-   back:[
-    '................................',
-    '................................',
-    '................................',
-    '................................',
-    '................................',
-    '................................',
-    '................................',
-    '............K......K............',
-    '...........KDK....KDK...........',
-    '...........KDLK..KDLK...........',
-    '..........KDBBLKKDBBLK..........',
-    '..........KDBBLKKDBBLK..........',
-    '..........KDBBLKKDBBLK..........',
-    '..........KDBBBLLBBBLK..........',
-    '..........KDBBBBBBBBLK..........',
-    '..........KDBBBBBBBBLK..........',
-    '...........BBBBBBBBBB...........',
-    '..........KBBBBBBBBBBK..........',
-    '.........KDBBBBBBBBBBDK.........',
-    '........KBKDDBBDDBBBDBK.........',
-    '.........K.KDDDBBDBDKK..........',
-    '............KDBBBBLK............',
-    '.......K...KDBBBBBBLK...........',
-    '......KMK..KDBBBBBBLK...........',
-    '......KMWK.KDBBBBBBLK...........',
-    '.....KKMmKKDBBBBBBBBLK..........',
-    '....KmmmKCKDDBBBBBBBDK..........',
-    '.....KKK...KDBBDDDBLK...........',
-    '..........KDDBDKKDDBDK..........',
-    '..........KvvvvKKvvvvK..........',
-    '...........KKKK..KKKK...........',
-    '................................'],
-   side:[
-    '................................',
-    '................................',
-    '................................',
-    '................................',
-    '................................',
-    '...............K................',
-    '............KKKBK...............',
-    '...........KDDBBBK..............',
-    '...........KDDBBBK..............',
-    '...........KDDLPBK..............',
-    '...........KDDLPBK..............',
-    '...........KDDLPPBK.............',
-    '...........KDDBPPBKK............',
-    '...........KDDBPPBBBK...........',
-    '...........KDDBBBYBBBK..........',
-    '..........KLLLBBBBYBBBK.........',
-    '..........KLBBBBBBoKKBK.........',
-    '..........KBBBBBBBBKWBBK........',
-    '..........KBBBBBBBBKcBPK........',
-    '...........KBBBBBDDDBBBK........',
-    '............KBBDDDDPKKK.........',
-    '.......K...KLLLDDDKK............',
-    '......KMK..KLLBBBwwKK...........',
-    '......KMWKKLBBBBBwwBLK..........',
-    '.....KKMmKKBBBBBwwwwBK..........',
-    '....KmmmKCKBBBBBwwwwK...........',
-    '...........KBBBBwwwwK...........',
-    '..........KKBBBDDwvvK...........',
-    '.........KDDDBDBBBBBLK..........',
-    '.........KvvvvvvvvvvvK..........',
-    '..........KKKKKKKKKKK...........',
-    '................................']},
-  orbithare:{
-   front:[
+  orbithare:[
     '................................',
     '................................',
     '................................',
@@ -3276,74 +3207,7 @@ const ART = {
     '...........KKKK..KKKK...........',
     '................................',
     '................................'],
-   back:[
-    '................................',
-    '................................',
-    '................................',
-    '................................',
-    '................................',
-    '...................K............',
-    '.........KKKKK....KCK...........',
-    '........KDLLLLK..KCCK...........',
-    '........KDDDBLK.KDBBLK..........',
-    '.......KDDKDBBLKKDBBLK..........',
-    '........KKKDBBBBLBBBLK..........',
-    '..........KDBBBBBBBBLK..........',
-    '..........KDBBBBBBBBLK..........',
-    '..........KBBBBBBBBBBK..........',
-    '.........KDBBBBBBBBBBLK.........',
-    '.........KDBBBBBBBBBBLK.........',
-    '........KBDDBBBDDBBBBBK.........',
-    '.C.......KKDDDDBBDBDDK..........',
-    '...........KKDBBBBLKK...........',
-    '......K....KDBBBBBBLK...........',
-    '.....KMK...KDBBBBBBLK...........',
-    '.....KMWK..KDBBBBBBLK...........',
-    '....KKMMC..KDBBBBBBLK...........',
-    '...KMMMmK..KDBBBBBBLK...........',
-    '..KmmmmKW.KDBBBBBBBBLK..........',
-    '.C.KKKK...KDDDBBDBBBDK..........',
-    '...........KDBBDDDBLK...........',
-    '..........KDDBDKKDDBDK..........',
-    '..........KvvvvKKvvvvK..........',
-    '...........KKKK..KKKK...........',
-    '................................',
-    '................................'],
-   side:[
-    '................................',
-    '...............K................',
-    '..............KCK...............',
-    '.............KBBCK..............',
-    '.............KBBBK..............',
-    '.............KLPBK..............',
-    '.........KKKKKLPBK..............',
-    '.......KKDDDDKLPPBK.............',
-    '......KLLDDDDDBPPBKK............',
-    '.......KDDDDDDBPYYBBK...........',
-    '........KKDDDDBBBYYBBK..........',
-    '..........KLLLBBBBYoBBK.........',
-    '..........KLBBBBBBBKKBK.........',
-    '..........KBBBBBBBBKWBBK........',
-    '..........KBBBBBBBBKcBPK........',
-    '...........KBBBBBDDDBBBK........',
-    '............KBBDDDDPKKK.........',
-    '.C...........KKDDDKK............',
-    '............KLLLBBK.............',
-    '......K....KLLLBBBBK............',
-    '.....KMK...KLBBBBwwwK...........',
-    '.....KMWK.KLBBBBwwwBLK..........',
-    '....KKMMC.KBBBBBwwwwBK..........',
-    '...KMMMmK.KBBBBBwwYwK...........',
-    '..KmmmmKW.KBBBBBwwwwK...........',
-    '.C.KKKK....KBBBBDwwYK...........',
-    '..........KKBBBDDwvvK...........',
-    '.........KDDDDDBBBBBLK..........',
-    '.........KvvvvvvvvvvvK..........',
-    '..........KKKKKKKKKKK...........',
-    '................................',
-    '................................']},
-  eclipshare:{
-   front:[
+  eclipshare:[
     '..........KCK......KCK..........',
     '.........KLBDK....KLBDK.........',
     '.........KLPBDK..KLBPDK.........',
@@ -3375,107 +3239,11 @@ const ART = {
     '..KmMMMMMMMMMMMMMMMMMMmmmKK.....',
     '...KmmMMMMMMMMMMMMMmmmmKK.......',
     '....KKmmmmmMMmmmmmmmKKK.........',
-    '......KKKKKmmmKKKKKK............'],
-   back:[
-    '..........KCK......KCK..........',
-    '.........KDBLK....KDBLK.........',
-    '.........KDBBLK..KDBBLK.........',
-    '.........KDBBLK..KDBBLK.........',
-    '.........KDBBLK..KDBBLK.........',
-    '.........KDDBLK..KDBBDK.........',
-    '..........KDDDKK.KDDDK..........',
-    '...........KKKWYK.KKK...........',
-    '.............KKBBKK.............',
-    '..Y.........KDLLBBLK............',
-    '...........KDBBBBBBLK......W....',
-    '...........BBBBBBBBBB...........',
-    '..........KBBBBBBBBBBK..........',
-    '.........KDBBBBBBBBBBLK.........',
-    '........KBDDBBBBBBBBBBK.........',
-    '.........KKDDBBDDBBBDK..........',
-    '...........KDBDBBDBLK........W..',
-    '...........KDBBBBBBLK...........',
-    '...K.......KDBBBBBBLK.......C..W',
-    '..KWK.....KDBBBBBBBBLK..........',
-    '.KWMWK....KDBBBBBBBBLK........C.',
-    'KmMMMK....KDBBBBBBBBLK..........',
-    'KmMMMWKK..KDBBBBBBBBLK......K...',
-    'KmmMMMWWK.KDBDBBDBBBLK.....KWK..',
-    '.KmmMMMMWKKDDBDDDDDBDK....KWMWK.',
-    '..KmmMMmMWWvvvvKKvvvvK.KKKWMMMK.',
-    '...KmmMMMMMMWWWWKKKKKKKWWWMMMMK.',
-    '....KmmmMMMmmMMMWWWWWWWMMMMMMmK.',
-    '.....KKmmmMMMMMMMMMMMMMMMMMMmK..',
-    '.......KKmmmmMMMMMMMMMMMMMmmK...',
-    '.........KKKmmmmmmmMMmmmmmKK....',
-    '............KKKKKKmmmKKKKK......'],
-   side:[
-    '...........KDDBBBK..............',
-    '...........KDDLPBK..............',
-    '...........KDDLPBK..............',
-    '...........KDDLPBK..............',
-    '...........KDDBPPBK.............',
-    '...........KDDBWYYK.............',
-    '...........KDDBPPYYK............',
-    '...........KDDBPPBYoK...........',
-    '...........KDDBBBBBBBK..........',
-    '..........KLLLBBBBBBBBK......Y..',
-    '....W.....KLBBBBBBBKKBK.........',
-    '..........KBBBBBBBBKWBBK........',
-    '..........KBBBBBBBBKcBPK........',
-    '...........KBBBBBDDDBBBK........',
-    '............KBBDDDDPKKKK........',
-    '.............KLDDDKK............',
-    '..W.........KLLBBBK.............',
-    '...........KLLBBBwwKK...........',
-    'W..C......KLLBBBBwwBLK......K...',
-    '..........KBBBBBwwwwBK.....KWK..',
-    '.C........KBBBBBwwYwK.....KWMWK.',
-    '..........KBBBBBwwwwK.....KMMMmK',
-    '...K.......KBBBBwwwYK...KKWMMMmK',
-    '..KWK.....KKBBBDDwwwK..KWWMMMmmK',
-    '.KWMWK...KDDDBDBBBBBLK.WMMMMmmK.',
-    '.KMMMWKKKKvvvvvvvvvvvK.MmMMmmK..',
-    '.KMMMMWWWKKKKKKKKKKKKMMMMMmmK...',
-    '.KmMMMMMMWWWWWWWMMMmmMMMmmmK....',
-    '..KmMMMMMMMMMMMMMMMMMMmmmKK.....',
-    '...KmmMMMMMMMMMMMMMmmmmKK.......',
-    '....KKmmmmmMMmmmmmmmKKK.........',
-    '......KKKKKmmmKKKKKK............']}
+    '......KKKKKmmmKKKKKK............']
 };
-// eye boxes (top-left corners): 3x3 on the front, 2x3 in profile
-const EYES = {lunibun:{front:[[11,16],[18,16]], side:[[19,16]]}, orbithare:{front:[[11,13],[18,13]], side:[[19,12]]}, eclipshare:{front:[[11,11],[18,11]], side:[[19,10]]}};
-// rows from here down (its feet) stay put when it bobs; 0 = it floats on its moon, so the whole thing bobs
-const FOOT = {lunibun:27, orbithare:26, eclipshare:0};
-const EYE3 = {
-  squeeze:[['KBB','BKB','KBB'], ['BBK','BKB','BBK']],
-  x:      [['KBK','BKB','KBK'], ['KBK','BKB','KBK']],
-  closed: [['BBB','BBB','KKK'], ['BBB','BBB','KKK']],
-  happy:  [['BKB','KBK','BBB'], ['BKB','KBK','BBB']],
-};
-const EYE2 = {squeeze:['KB','BK','KB'], x:['KB','BK','KB'], closed:['BB','BB','KK'], happy:['BK','KB','BB']};
-function draw(key){ return (g, view, o) => {
-  const src = ART[key][view].map(r => r.split('')), eyes = o.eyes && (EYES[key][view] || []);
-  if(eyes) eyes.forEach(([ex, ey], i) => { const pat = view === 'side' ? EYE2[o.eyes] : (EYE3[o.eyes] || [])[i]; if(pat) pat.forEach((r, j) => r.split('').forEach((c, k) => { src[ey + j][ex + k] = c; })); });
-  const top = src.findIndex(r => r.some(c => c !== '.'));   // a hop never lifts it out of the top of its frame
-  const b = o.b ?? o.hd ?? (o.step < 0 ? 1 : 0), hop = Math.max(-top, (o.hop || 0) + (o.step > 0 ? -1 : 0)), foot = FOOT[key];
-  const out = [];
-  const put = lo => src.forEach((r, y) => { if((y >= foot) !== lo || !foot && !lo) return; r.forEach((c, x) => { if(c !== '.') out.push([x, y + hop + (foot && y < foot ? b : 0) + (!foot ? b : 0), PAL[c]]); }); });
-  put(true); put(false);   // feet first, then the body (it overlaps them when it bobs down)
-  g.after = out.filter(([x, y]) => y >= 0 && y < 32);
-}; }
+function draw(key){ return g => { const out = []; ART[key].forEach((r, y) => r.split('').forEach((c, x) => { if(c !== '.') out.push([x, y, PAL[c]]); })); g.after = out; }; }
 return {draw};
 })();
-const LUPOSE = {
-  idle0: {},
-  idle1: {b:1},
-  walk0: {hop:-1},
-  walk1: {b:1},
-  hurt:  {eyes:'squeeze'},
-  ko:    {b:1, eyes:'x'},
-  cheer: {hop:-2, eyes:'happy'},
-  sleep: {b:1, eyes:'closed'},
-};
 function framesOf(drawFn, view, poses){
   const frames = {}; for(const k in poses) frames[k] = mkSprite(g => drawFn(g, view, poses[k]));
   return Object.assign({frames}, frames.idle0);
@@ -3513,7 +3281,7 @@ SPR.tydfry = {front:framesOf(tydfryDraw,'front',TPOSE), back:framesOf(tydfryDraw
 SPR.ivlet = {front:framesOf(ivletDraw,'front',IVPOSE), back:framesOf(ivletDraw,'back',IVPOSE), side:framesOf(ivletSide,'side',SIDEPOSE)};
 SPR.tanglivy = {front:framesOf(tanglivyDraw,'front',IVEPOSE), back:framesOf(tanglivyDraw,'back',IVEPOSE), side:framesOf(tanglivySide,'side',SIDEPOSE)};
 SPR.ivyrath = {front:framesOf(ivyrathDraw,'front',IVEPOSE), back:framesOf(ivyrathDraw,'back',IVEPOSE), side:framesOf(ivyrathSide,'side',SIDEPOSE)};
-for(const k of ['lunibun', 'orbithare', 'eclipshare']) SPR[k] = {front:framesOf(LUNI.draw(k),'front',LUPOSE), back:framesOf(LUNI.draw(k),'back',LUPOSE), side:framesOf(LUNI.draw(k),'side',SIDEPOSE)};
+for(const k of ['lunibun', 'orbithare', 'eclipshare']){ const one = framesOf(LUNI.draw(k), 'front', {idle0:{}}); SPR[k] = {front:one, back:one, side:one}; }   // front sprite only, for now
 // ARMOR stages (critters that don't evolve): 'armaven#0' .. 'armaven#2'; the full armor is SPR.armaven
 // each stage also has its own colors: Armor 1 is a fluffy pale chick with no steel, Armor 2 grows steel wings on the
 // fluffy body, Armor 3 is all steel but dull, Armor 4 (SPR.armaven) is the full shining armor
