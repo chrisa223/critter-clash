@@ -577,6 +577,7 @@ html.reduced .drag-ghost{rotate:none}
 .evo-node .q{display:flex;align-items:center;justify-content:center;background:#4a4258;color:#8f86a3;font-family:var(--display);font-size:18px}
 .evo-node.ph{background:#4a4258;color:#8f86a3}
 .evo-node.cur{box-shadow:0 0 0 3px var(--ink),0 0 0 6px var(--volt),var(--lip)}
+.evo-node img.sil{filter:brightness(0);opacity:.78}   /* a form it hasn't reached yet: only its silhouette */
 .evo-arrow{display:flex;flex-direction:column;align-items:center;font-family:var(--label);font-size:13px;color:var(--muted);line-height:1.1}
 .evo-arrow b{font-size:20px;color:var(--cream);font-weight:400}
 /* four stages (armor): one row, nodes share the width */
@@ -8811,7 +8812,7 @@ function renderEvoChain(key){
     for(let i=0; i<=a.at.length; i++){
       if(i > 0){ const ar = document.createElement('span'); ar.className = 'evo-arrow'; ar.innerHTML = `<b>\u2192</b>LV ${a.at[i-1]}`; box.appendChild(ar); }
       const n = document.createElement('button'); n.type = 'button'; n.className = 'evo-node' + (i === cur ? ' cur' : '');
-      n.innerHTML = `<img alt="" src="${SPR[skinKey(key, i)].front.img.toDataURL()}"><span>ARMOR ${i+1}</span>`;
+      n.innerHTML = `<img alt=""${i > cur ? ' class="sil"' : ''} src="${SPR[skinKey(key, i)].front.img.toDataURL()}"><span>ARMOR ${i+1}</span>`;
       n.addEventListener('click', () => showArmorInfo(n, key, i)); box.appendChild(n);
     }
     const btn = $('#monEvoBtn'); btn.hidden = !canArmorUp(key); if(!btn.hidden) btn.textContent = 'ARMOR UP!';
@@ -8822,7 +8823,7 @@ function renderEvoChain(key){
     if(i > 0){ const a = document.createElement('span'); a.className = 'evo-arrow'; a.innerHTML = `<b>\u2192</b>LV ${at[i-1]}`; box.appendChild(a); }
     const n = document.createElement('button'); n.type = 'button'; const real = k && SPECIES[k];
     n.className = 'evo-node' + (real ? '' : ' ph') + (k === key ? ' cur' : '');
-    n.innerHTML = real ? `<img alt="" src="${SPR[k].front.img.toDataURL()}"><span>${SPECIES[k].name}</span>` : '<span class="q">?</span><span>???</span>';
+    n.innerHTML = real ? `<img alt=""${i > stages.indexOf(key) ? ' class="sil"' : ''} src="${SPR[k].front.img.toDataURL()}"><span>${SPECIES[k].name}</span>` : '<span class="q">?</span><span>???</span>';   // later forms: a silhouette until it evolves
     n.addEventListener('click', () => showEvoInfo(n, stages, at, i));
     box.appendChild(n);
   });
