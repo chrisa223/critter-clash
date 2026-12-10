@@ -5414,13 +5414,19 @@ function aiUpdate(f, dt){
       if(mv.kind==='storm'){ if(!(f.blizT > 0) && (!br || d < mv.brR*.8) && effOf(mv.type, t.sp.types) !== 0){ opts.push(i); wts.push((f.hailT > 0 ? 4 : 1.8) * multOf(mv, f.sp, t.sp).mult ** 2); } return; }
       if(mv.kind==='sand'){ if(!(f.sandT > 0) && d <= mv.aiRange){ opts.push(i); wts.push(2 * multOf(mv, f.sp, t.sp).mult ** 2); } return; }
       if(mv.kind==='blight'){ if(d <= mv.aiRange && !t.sp.types.some(y => PSN.immune.includes(y)) && !blights.some(q => q.o === f && onBlight(q, t))){ opts.push(i); wts.push((!t.status ? 2.5 : 1.2) * (t.rootT > 0 ? 2 : 1)); } return; }
-      if(mv.flare && t.sp.types.some(y => PSN.immune.includes(y))) return;   // FESTER: nothing to burst in a foe that can't be poisoned
+      if(mv.flare){   // FESTER: with a way to poison, hold it until the foe's poison is fresh (3+ ticks left, so the burst takes a big bite);
+        // without one, it's just a plain hit. Never on a foe that can't be poisoned (nothing to burst, and Poison barely scratches it)
+        if(t.sp.types.some(y => PSN.immune.includes(y)) || d > mv.aiRange) return;
+        const st = isPsn(t) ? t.status : null, left = st ? Math.floor((st.dur - st.t - st.tk)/PSN.tick + 1e-6) + 1 : 0;
+        const poisons = f.sp.moves.some(q => (MOVES[q].status && MOVES[q].status.k==='psn') || MOVES[q].kind==='blight');
+        if(left >= 3){ opts.push(i); wts.push(8); } else if(!poisons && !st){ opts.push(i); wts.push(multOf(mv, f.sp, t.sp).mult ** 3); }
+        return; }
       if(mv.dream){ if(isAsleep(t) && d <= mv.aiRange){ opts.push(i); wts.push(6); } return; }
       if(mv.kind==='whip'){ const n = t.defDown && t.defDown.t > 1.5 ? t.defDown.n : 0; if(d <= mv.aiRange && n < mv.debuff.max){ opts.push(i); wts.push(n ? .8 : 1.6); } return; }
       if(mv.kind==='rest'){ if(f.hp/f.maxHp < .5){ opts.push(i); wts.push(4); } return; }
       if(mv.kind==='spikes'){ if(d <= mv.aiRange && new Set(traps.filter(q => q.o===f && !q.fe).map(q => q.set)).size < mv.maxTraps){ opts.push(i); wts.push(1.5 * multOf(mv, f.sp, t.sp).mult ** 3); } return; }
       if(!mv.power && mv.status){ if((mv.status.k==='conf' ? !t.status : mv.status.k==='psn' ? (!t.status || (isPsn(t) && t.status.t > 1.5)) && !t.sp.types.some(y => PSN.immune.includes(y)) && effOf(mv.type, t.sp.types) !== 0 : !isAsleep(t) && !(t.sleepCool > 0) && effOf(mv.type, t.sp.types) !== 0) && d <= mv.aiRange){ opts.push(i); wts.push(smart && pa && pa.key==='nightmare' ? 3.5 : 2); } return; }
-      if(d <= mv.aiRange){ opts.push(i); wts.push((mv.fixed ? 1 : multOf(mv, f.sp, t.sp).mult ** 3) * (mv.hex && t.status ? 3 : 1) * (mv.shatter && isFrozen(t) ? 5 : 1) * (mv.kind==='fig' && t.rootT > 0 ? 3 : 1) * (mv.kind==='taproot' && d < 70 ? 2 : 1) * (mv.flare && isPsn(t) && t.status.dur - t.status.t > 1.5 ? 5 : mv.flare && !isPsn(t) ? .4 : 1) * (mv.revenge && time - (f.hurtAt ?? -99) < REVENGE_T ? 3 : 1) * (mv.roll ? 1 + rollStack(f, mv)*.5 : 1) * (mv.recoil && f.hp/f.maxHp < .25 ? .3 : 1) * (mv.flail ? 1 + mv.flail*(1 - f.hp/f.maxHp) : 1) * (mv.power > 0 && t.markT > 0 && pa && pa.key==='feather' ? 2 : 1) * (smart && pa && pa.key==='nightmare' && isAsleep(t) ? 1 + mv.power/6 : 1)); }
+      if(d <= mv.aiRange){ opts.push(i); wts.push((mv.fixed ? 1 : multOf(mv, f.sp, t.sp).mult ** 3) * (mv.hex && t.status ? 3 : 1) * (mv.shatter && isFrozen(t) ? 5 : 1) * (mv.kind==='fig' && t.rootT > 0 ? 3 : 1) * (mv.kind==='taproot' && d < 70 ? 2 : 1) * (mv.revenge && time - (f.hurtAt ?? -99) < REVENGE_T ? 3 : 1) * (mv.roll ? 1 + rollStack(f, mv)*.5 : 1) * (mv.recoil && f.hp/f.maxHp < .25 ? .3 : 1) * (mv.flail ? 1 + mv.flail*(1 - f.hp/f.maxHp) : 1) * (mv.power > 0 && t.markT > 0 && pa && pa.key==='feather' ? 2 : 1) * (smart && pa && pa.key==='nightmare' && isAsleep(t) ? 1 + mv.power/6 : 1)); }
     });
     const tot = wts.reduce((a,b)=>a+b,0);
     if(opts.length && tot > 0){
