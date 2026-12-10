@@ -1134,7 +1134,7 @@ const MOVES = {
   stranglehold:{name:'STRANGLEHOLD',type:'GRASS',  cd:4.5, power:5,  kind:'grab',   wind:0.2, reach:64, hold:1.2, ticks:4, aiRange:66, poseWind:'grabWind', poseAct:['grabAct']},
   blisterSap:  {name:'BLISTER SAP', type:'POISON',  cd:3.5, power:13, kind:'sap',    wind:0.24, range:80, cone:.5, aiRange:76, status:{k:'psn', chance:.4}, poseWind:'sapWind', poseAct:['sapAct']},
   fester:      {name:'FESTER',      type:'POISON',  cd:6.0, power:8, kind:'fester', wind:0.32, range:120, flare:1.5, aiRange:110, poseWind:'festerWind', poseAct:['festerAct']},
-  briarPatch:  {name:'BRIAR PATCH', type:'GRASS',   cd:10, power:5, kind:'briar', wind:0.3, dur:3.5, radius:46, tick:.5, slow:.55, aiRange:60, poseWind:'briarWind', poseAct:['briarAct']},
+  taprootBarrage:{name:'TAPROOT BARRAGE', type:'GRASS', cd:8, power:6, kind:'taproot', wind:0.35, shots:5, gap:.18, spd:250, range:170, fan:.08, kb:220, thorn:{dur:2.5, spd:.7}, aiRange:150, poseWind:'tapWind', poseAct:['tapAct']},
   creepingBlight:{name:'CREEPING BLIGHT', type:'POISON', cd:9, power:0, kind:'blight', wind:0.35, len:120, w:30, life:6, aiRange:110, poseWind:'blightWind', poseAct:['blightAct']},
   stranglerFig:{name:'STRANGLER FIG', type:'NORMAL', cd:8, power:15, kind:'fig', wind:0.55, range:150, width:10, aiRange:140, poseWind:'figWind', poseAct:['figAct']},
   icicleCrash: {name:'ICICLE CRASH',type:'ICE',     cd:3.6, power:19, kind:'icicle', flinch:.3, wind:0.2, track:0.35, follow:70, delay:0.7, quick:0.1, shatter:1.5, radius:14, aiRange:190, poseWind:'cast', poseAct:['cast2']},
@@ -1219,7 +1219,7 @@ const SPECIES = {
     blurb:'A leafy bud that walks on its roots. It keeps its two vines buried in the dirt, and anything that brushes past it starts to itch.'},
   tanglivy:{name:'TANGLIVY', size:0.9, types:['GRASS','POISON'], role:'bulky', tune:{hp:5, speed:-4}, pref:56, moves:['stranglehold','blisterSap','fester'], glide:true,
     blurb:'Its bottom half is a twisted mass of vines. It glides along on its roots, ploughing a path through the dirt, and grabs anything that wanders too close.'},
-  ivyrath:{name:'IVYRATH', size:1.15, types:['GRASS','POISON'], role:'bulky', tune:{hp:15, speed:-6}, pref:56, moves:['briarPatch','creepingBlight','stranglerFig'], hardMoves:['creepingBlight','fester','stranglerFig'], glide:true,
+  ivyrath:{name:'IVYRATH', size:1.15, types:['GRASS','POISON'], role:'bulky', tune:{hp:15, speed:-6}, pref:56, moves:['taprootBarrage','creepingBlight','stranglerFig'], hardMoves:['creepingBlight','fester','stranglerFig'], glide:true,
     blurb:'A mask of vines hides its face; only its glowing eyes peek out. Two huge vine whips curl over its shoulders, ready to crack down.'},
 };
 /* A line shares one passive, but it grows as the critter evolves: the first form has it at 60% power, the second at 80%,
@@ -2898,8 +2898,8 @@ const IVPOSE = {
   sapAct:   {b:-1, eyes:'fierce', mouth:'open', drip:2},       // ...and sprays
   festerWind:{b:1, eyes:'squeeze', mouth:'grit', vines:'up'},   // FESTER: tenses up, willing the rash to swell...
   festerAct:{b:-2, eyes:'fierce', mouth:'open', vines:'out'},    // ...and bursts it
-  briarWind:{b:1, eyes:'fierce', mouth:'grit', vines:'deep'},       // BRIAR PATCH: drives its vines into the ground...
-  briarAct: {b:2, eyes:'fierce', mouth:'open', vines:'deep', clods:1},   // ...and thorns burst up all around it
+  tapWind:  {b:-1, eyes:'fierce', mouth:'grit', vines:'up'},        // TAPROOT BARRAGE: rears up...
+  tapAct:   {b:2, eyes:'fierce', mouth:'open', vines:'deep', clods:1},   // ...and drives its vines deep, sending roots out
   blightWind:{b:1, eyes:'squeeze', mouth:'grit', drip:1, vines:'deep'},  // CREEPING BLIGHT: oozes poison into the soil...
   blightAct:{b:-1, eyes:'fierce', mouth:'open', drip:2, vines:'deep'},   // ...and the rot creeps out ahead of it
   figWind:  {b:-2, eyes:'fierce', mouth:'grit', vines:'up'},         // STRANGLER FIG: rears back...
@@ -3138,8 +3138,8 @@ const IVEPOSE = {
   sapAct:    {b:-1, mouth:'open', drip:2, eyes:'fierce'},
   festerWind:{b:1, sw:-2.5, sw2:-2.5, eyes:'squeeze', mouth:'grit'},
   festerAct: {b:-1, sw:2.5, sw2:2.5, mouth:'open', eyes:'fierce'},
-  briarWind: {b:1, sw:2, sw2:2, off:1.2, eyes:'fierce', mouth:'grit'},
-  briarAct:  {b:2, sw:2.5, sw2:2.5, off:2, mouth:'open', eyes:'fierce'},
+  tapWind:   {b:-1, sw:-2.5, sw2:-2.5, eyes:'fierce', mouth:'grit'},
+  tapAct:    {b:2, sw:2.5, sw2:2.5, off:2, mouth:'open', eyes:'fierce'},
   blightWind:{b:1, eyes:'squeeze', mouth:'grit', drip:1},
   blightAct: {b:-1, mouth:'open', drip:2, eyes:'fierce'},
   figWind:   {b:-2, sw:-2.5, sw2:-2.5, eyes:'fierce', mouth:'grit'},
@@ -3768,7 +3768,7 @@ const MOVE_SFX = {
   stranglehold:() => { noise(.14,.05,1100,1.3); tone(300,150,.16,'square',.035,.05); },
   blisterSap:  () => { noise(.3,.05,1800,.9); [0,.06,.12,.18].forEach((d,i) => tone(240-i*20, 140, .06, 'sine', .03, d)); },
   fester:      () => { [0,.05,.1,.15].forEach((d,i) => { noise(.05,.05,2200-i*250,1.2,d); tone(180+i*40,90,.06,'sine',.035,d); }); tone(90,45,.3,'sawtooth',.035,.18); },
-  briarPatch:  () => { noise(.35,.07,600,.7); [0,.05,.1].forEach((d,i) => tone(500-i*60,260,.06,'square',.025,.08+d)); noise(.1,.04,3000,1.2,.12); },
+  taprootBarrage:() => { noise(.3,.07,500,.7); tone(130,70,.25,'sawtooth',.04); [0,.18,.36,.54,.72].forEach(d => noise(.07,.035,900,1.1,.12+d)); },
   creepingBlight:() => { noise(.6,.05,900,.5); tone(160,90,.5,'sine',.04); [0,.12,.24].forEach(d => noise(.08,.03,1800,1,d+.1)); },
   stranglerFig:() => { noise(.18,.07,1200,1.3); tone(240,70,.3,'sawtooth',.05,.04); noise(.25,.06,500,.6,.12); },
   rootSwat:    () => { noise(.12,.05,900,1.4); tone(220,90,.12,'square',.04,.06); noise(.06,.04,2400,1,.08); },
@@ -4233,8 +4233,7 @@ function onActive(f, a){
     for(const t of foesOf(f)){ if(t.ko || hyp(t.x - f.x, t.y - f.y) > m.range + t.r) continue;
       const big = isPsn(t); a.fes.push(t); festerFx(t, big); netEvent({k:'fs', w:netWho(t), b:big ? 1 : 0}); }
   }
-  if(m.kind==='briar'){   // BRIAR PATCH: a ring of thorny vines bursts up around the user (briarTick runs it)
-    if(!net.flip){ f.briarT = m.dur; f.briarTk = .2; } briarFx(f); netEvent({k:'bs', w:netWho(f)}); }
+  if(m.kind==='taproot'){ a.n = 0; for(let i=0;i<8;i++) dust(f.x + rand(-12, 12)*szOf(f), f.y + rand(-2, 2)); shakeFx(2); }   // TAPROOT BARRAGE: its vines plunge into the ground (taprootTick sends the roots)
   if(m.kind==='blight'){   // CREEPING BLIGHT: a carpet of poison ivy creeps out across the floor ahead of the user
     addBlight(f, f.x + a.dir.x*6, f.y + a.dir.y*6, ang, m);
     for(let n=0;n<10;n++) parts.push({k:'bubble', x:f.x + a.dir.x*rand(4,14) + rand(-6,6), y:f.y + rand(-2,2), vx:a.dir.x*rand(10,40), vy:rand(-20,-6), t:0, life:.5, col:n%3 ? '#a44fd6' : '#5fb84a'}); }
@@ -4483,7 +4482,7 @@ function drawDefDown(f){
 function speedNow(f, rushed){
   if(!f) return 1;
   const pa = f.sp.passive;
-  return f.sp.speed * (rushed && pa && pa.key==='lstep' ? pa.speed : 1) * (inDread(f) ? dreadOf(f).sp.passive.slow : 1) * (f.weak && f.weak.t > 0 ? f.weak.spd : 1) * (f.after ? pa.speed : 1) * (f.snareT > 0 ? (f.snareK || SPECIES.armaven.passive.slow) : 1) * (f.rootT > 0 || f.gripping ? 0 : 1) * (inBriar(f) ? MOVES.briarPatch.slow : 1);
+  return f.sp.speed * (rushed && pa && pa.key==='lstep' ? pa.speed : 1) * (inDread(f) ? dreadOf(f).sp.passive.slow : 1) * (f.weak && f.weak.t > 0 ? f.weak.spd : 1) * (f.after ? pa.speed : 1) * (f.snareT > 0 ? (f.snareK || SPECIES.armaven.passive.slow) : 1) * (f.rootT > 0 || f.gripping ? 0 : 1);
 }
 // ELECTRO BALL: the faster it is than its foe, the harder it hits
 function eballMult(f, t, rushed){ const r = speedNow(f, rushed) / Math.max(1, speedNow(t, t && t.rush)); return clamp(.5 + .5*r, .8, 1.6); }
@@ -4604,7 +4603,10 @@ function updateAct(f, dt){
     }
     case 'groot': if(a.t >= .3) endAct(f); break;
     case 'sap': if(a.t >= .25) endAct(f); break;
-    case 'briar': if(a.t >= .25) endAct(f); break;
+    case 'taproot': {   // five roots, one after another, each aimed at where the foe is when it sets off
+      while(a.n < a.m.shots && a.t >= a.n*a.m.gap){ sendTaproot(f, a, a.n); a.n++; }
+      if(a.t >= a.m.shots*a.m.gap + .15) endAct(f);
+      break; }
     case 'blight': if(a.t >= .3) endAct(f); break;
     case 'fig': if(a.t >= (a.fig ? FIG.dur + .05 : .45) || (a.fig && !(a.fig.liftT > 0) && a.t > .3)) endAct(f); break;
     case 'fester': if(a.fes && a.t >= .2){ festerBurst(f, a.m, a.fes); a.fes = null; } if(a.t >= .3) endAct(f); break;
@@ -4723,7 +4725,6 @@ function hitF(att, tgt, m, kx, ky, o={}){
   dmg = Math.max(1, Math.round(dmg));
   tgt.hp = Math.max(0, tgt.hp - dmg); tgt.hurtAt = time;
   practiceFloor(tgt);
-  if(!o.tick && briarUp(tgt) && att !== tgt && MELEE_KINDS.includes(m.kind)) tgt.briarBack = att;   // BRIAR PATCH: pricked back
   if(m.dream && !att.ko){   // Dream Eater: heals the user by part of the damage
     const h = Math.min(Math.round(dmg*m.dream), Math.floor(att.maxHp - att.hp));
     if(h > 0){ att.hp += h; floats.push({x:att.x+rand(-4,4), y:att.y-4-30*szOf(att), t:0, txt:'+'+h, col:'#7be07b', size:7}); netEvent({k:'hl', x:r1(att.x), y:r1(att.y-12), v:h}); }
@@ -5286,7 +5287,7 @@ const BIG = new Set(['thunder','voltTackle','flamethrower','dragonClaw','dreamEa
   'electroBall','wingAttack','hypnosis','machPunch','auroraVeil','icyWind','dragonRush','bodySlam','braveBird','drillPeck','airSlash','icicleCrash',
   // every move that does something special gets its name called out too (the plain starter hits, bites and stat drops don't)
   'thunderbolt','nuzzle','ironTail','aquaTail','steelWing','airCutter','spikes','nightShade','confuseRay','shadowPunch','hex','sandstorm','ironDefense',
-  'seismicToss','revenge','rollout','flail','agility','rest','bulldoze','graspingRoot','leavesOfThree','stranglehold','blisterSap','fester','briarPatch','creepingBlight','stranglerFig']);
+  'seismicToss','revenge','rollout','flail','agility','rest','bulldoze','graspingRoot','leavesOfThree','stranglehold','blisterSap','fester','taprootBarrage','creepingBlight','stranglerFig']);
 function ultStart(f, a){
   const key = a.key; if(!f) return;
   const m = MOVES[key], c = CALL_COLS[m.type] || CALL_COLS.NORMAL, cx0 = f.x, cy0 = f.y - 14, ang = a.dir ? Math.atan2(a.dir.y, a.dir.x) : (flipOf(f) < 0 ? Math.PI : 0);
@@ -5369,7 +5370,7 @@ function ultWind(f, a){
   else if(key === 'electroBall') gather(['#ffe04a','#ffffff']);
   else if(key === 'stranglerFig'){ if(Math.random() < .5) dust(f.x + rand(-10, 10), f.y); gather(['#7fd63a','#c9b27a']); }
   else if(key === 'creepingBlight') gather(['#a44fd6','#5fb84a']);
-  else if(key === 'briarPatch'){ if(Math.random() < .4) dust(f.x + rand(-12, 12), f.y); }
+  else if(key === 'taprootBarrage'){ if(Math.random() < .5) dust(f.x + rand(-12, 12), f.y); gather(['#7fd63a','#c9b27a']); }
 }
 
 /* ================= AI ================= */
@@ -5446,14 +5447,13 @@ function aiUpdate(f, dt){
       if(mv.kind==='hail'){ if(!(f.hailT > 0) && (!br || d < mv.brR*.8)){ opts.push(i); wts.push(smart ? 5 : 2); } return; }
       if(mv.kind==='storm'){ if(!(f.blizT > 0) && (!br || d < mv.brR*.8) && effOf(mv.type, t.sp.types) !== 0){ opts.push(i); wts.push((f.hailT > 0 ? 4 : 1.8) * multOf(mv, f.sp, t.sp).mult ** 2); } return; }
       if(mv.kind==='sand'){ if(!(f.sandT > 0) && d <= mv.aiRange){ opts.push(i); wts.push(2 * multOf(mv, f.sp, t.sp).mult ** 2); } return; }
-      if(mv.kind==='briar'){ if(!briarUp(f) && d < mv.aiRange){ opts.push(i); wts.push(smart ? 4 : 2.5); } return; }
       if(mv.kind==='blight'){ if(d <= mv.aiRange && !t.sp.types.some(y => PSN.immune.includes(y)) && !blights.some(q => q.o === f && onBlight(q, t))){ opts.push(i); wts.push((!t.status ? 2.5 : 1.2) * (t.rootT > 0 ? 2 : 1)); } return; }
       if(mv.dream){ if(isAsleep(t) && d <= mv.aiRange){ opts.push(i); wts.push(6); } return; }
       if(mv.kind==='whip'){ const n = t.defDown && t.defDown.t > 1.5 ? t.defDown.n : 0; if(d <= mv.aiRange && n < mv.debuff.max){ opts.push(i); wts.push(n ? .8 : 1.6); } return; }
       if(mv.kind==='rest'){ if(f.hp/f.maxHp < .5){ opts.push(i); wts.push(4); } return; }
       if(mv.kind==='spikes'){ if(d <= mv.aiRange && new Set(traps.filter(q => q.o===f && !q.fe).map(q => q.set)).size < mv.maxTraps){ opts.push(i); wts.push(1.5 * multOf(mv, f.sp, t.sp).mult ** 3); } return; }
       if(!mv.power && mv.status){ if((mv.status.k==='conf' ? !t.status : mv.status.k==='psn' ? !t.status && !t.sp.types.some(y => PSN.immune.includes(y)) && effOf(mv.type, t.sp.types) !== 0 : !isAsleep(t) && !(t.sleepCool > 0) && effOf(mv.type, t.sp.types) !== 0) && d <= mv.aiRange){ opts.push(i); wts.push(smart && pa && pa.key==='nightmare' ? 3.5 : 2); } return; }
-      if(d <= mv.aiRange){ opts.push(i); wts.push((mv.fixed ? 1 : multOf(mv, f.sp, t.sp).mult ** 3) * (mv.hex && t.status ? 3 : 1) * (mv.shatter && isFrozen(t) ? 5 : 1) * (mv.kind==='fig' && t.rootT > 0 ? 3 : 1) * (mv.flare && isPsn(t) && t.status.dur - t.status.t > 1.5 ? 5 : mv.flare && !isPsn(t) ? .4 : 1) * (mv.revenge && time - (f.hurtAt ?? -99) < REVENGE_T ? 3 : 1) * (mv.roll ? 1 + rollStack(f, mv)*.5 : 1) * (mv.recoil && f.hp/f.maxHp < .25 ? .3 : 1) * (mv.flail ? 1 + mv.flail*(1 - f.hp/f.maxHp) : 1) * (mv.power > 0 && t.markT > 0 && pa && pa.key==='feather' ? 2 : 1) * (smart && pa && pa.key==='nightmare' && isAsleep(t) ? 1 + mv.power/6 : 1)); }
+      if(d <= mv.aiRange){ opts.push(i); wts.push((mv.fixed ? 1 : multOf(mv, f.sp, t.sp).mult ** 3) * (mv.hex && t.status ? 3 : 1) * (mv.shatter && isFrozen(t) ? 5 : 1) * (mv.kind==='fig' && t.rootT > 0 ? 3 : 1) * (mv.kind==='taproot' && d < 70 ? 2 : 1) * (mv.flare && isPsn(t) && t.status.dur - t.status.t > 1.5 ? 5 : mv.flare && !isPsn(t) ? .4 : 1) * (mv.revenge && time - (f.hurtAt ?? -99) < REVENGE_T ? 3 : 1) * (mv.roll ? 1 + rollStack(f, mv)*.5 : 1) * (mv.recoil && f.hp/f.maxHp < .25 ? .3 : 1) * (mv.flail ? 1 + mv.flail*(1 - f.hp/f.maxHp) : 1) * (mv.power > 0 && t.markT > 0 && pa && pa.key==='feather' ? 2 : 1) * (smart && pa && pa.key==='nightmare' && isAsleep(t) ? 1 + mv.power/6 : 1)); }
     });
     const tot = wts.reduce((a,b)=>a+b,0);
     if(opts.length && tot > 0){
@@ -5660,51 +5660,51 @@ function festerFx(t, big){   // FESTER: blisters swell up all over the foe and p
   sfx.psn();
 }
 // ---------- IVYRATH'S BIG MOVES ----------
-// BRIAR PATCH: a ring of thorny vines around the user for a few seconds. The user can't walk while it's up (it can still use
-// moves). A foe inside the ring is slowed and pricked every half second; a foe that hits the user with a close-range move
-// gets pricked back. The host runs it; the time left goes over the network (bp), so both screens draw it and slow their
-// own critter.
-const briarUp = g => !!g && g.briarT > 0 && !g.ko;
-function inRing(g, t){ const R = MOVES.briarPatch.radius; return hyp(t.x - g.x, (t.y - g.y)/.6) < R + t.r; }
-function inBriar(f){ if(!f || f.ko) return false; for(const g of foesOf(f)) if(briarUp(g) && inRing(g, f)) return true; return false; }
-function briarTick(f, dt){
-  if(!(f.briarT > 0)) return;
-  if(f.ko){ f.briarT = 0; return; }
-  f.rootT = Math.max(f.rootT || 0, .1); f.rootK = 1;   // planted while the ring is up
+// TAPROOT BARRAGE: the user drives its vines into the ground and five roots tear through the dirt toward the foe, one
+// after another in a slight fan. Each one bursts up under whatever it reaches, hits it, shoves it back (not a rooted or
+// held foe) and leaves thorns in it: its Speed falls for a moment. The roots are projectiles (k 'troot'), so the guest
+// gets them like any other; the host decides the hits.
+function sendTaproot(f, a, i){
+  for(let n=0;n<3;n++) dust(f.x + a.dir.x*8 + rand(-6, 6), f.y + a.dir.y*4);
   if(net.flip) return;
-  const m = MOVES.briarPatch; f.briarT = Math.max(0, f.briarT - dt);
-  if(state !== 'fight' || !f.briarT) return;
-  const prick = t => { const dx = t.x - f.x, dy = t.y - f.y, d = hyp(dx, dy) || 1;
-    if(hitF(f, t, m, dx/d*30, dy/d*30, {tick:true})){ thornFx(t); netEvent({k:'bt', w:netWho(t)}); } };
-  if(f.briarBack){ const t = f.briarBack; f.briarBack = null; if(!t.ko) prick(t); }   // it hit the user up close: pricked back
-  f.briarTk -= dt;
-  if(f.briarTk <= 0){ f.briarTk += m.tick; for(const t of foesOf(f)) if(!t.ko && !(t.hop > 0) && inRing(f, t)) prick(t); }
+  const m = a.m; let t = null, bd = 1e9;
+  for(const g of foesOf(f)){ const d = hyp(g.x - f.x, g.y - f.y); if(!g.ko && d < bd){ bd = d; t = g; } }
+  const base = t && bd < m.range + 30 ? Math.atan2(t.y - f.y, t.x - f.x) : Math.atan2(a.dir.y, a.dir.x);
+  const an = base + (i ? (i % 2 ? 1 : -1)*Math.ceil(i/2)*m.fan : 0), L = Math.min(m.range, t ? bd + 14 : m.range);
+  projs.push({k:'troot', o:f, m, x:f.x + Math.cos(an)*8, y:f.y + Math.sin(an)*8 - 12, vx:Math.cos(an)*m.spd, vy:Math.sin(an)*m.spd, t:0, life:L/m.spd, r:6});
+}
+function taprootTick(p, dt){
+  p.t += dt; p.x += p.vx*dt; p.y += p.vy*dt;
+  if(Math.random() < dt*30) parts.push({k:'dust', x:p.x + rand(-3,3), y:p.y + 12 + rand(-1,1), vx:rand(-8,8), vy:rand(-14,-4), t:0, life:.25, s:1, drag:3});
+  if(net.flip || !p.m) return;
+  let hit = null;
+  if(state==='fight') for(const g of foesOf(p.o)) if(!g.ko && !(g.hop > 0) && !(g.enterT > 0) && hyp(g.x - p.x, (g.y - 12 - p.y)*1.4) < g.r + 7){ hit = g; break; }
+  if(!hit && p.t < p.life) return;
+  p.dead = true; const gx = hit ? hit.x : p.x, gy = hit ? hit.y : p.y + 12;
+  taprootFx(gx, gy); netEvent({k:'tr', x:r1(gx), y:r1(gy)});
+  if(!hit) return;
+  const sp = hyp(p.vx, p.vy) || 1, held = hit.rootT > 0, m = p.m;
+  if(hitF(p.o, hit, m, held ? 0 : p.vx/sp*m.kb, held ? 0 : p.vy/sp*m.kb) && !hit.ko){   // thorns: its Speed falls (refreshed by each root)
+    const was = hit.thornT > 0; hit.thornT = m.thorn.dur; thornFx(hit); netEvent({k:'tn', w:netWho(hit)});
+    if(!was){ const again = hit.weak && hit.weak.t > 0 && hit.weak.spd < 1; sayF(again ? "%'s Speed won't go any lower!" : "%'s covered in thorns! Its Speed fell!", hit); defDownFx(hit.x, hit.y, szOf(hit)); netEvent({k:'dd', x:r1(hit.x), y:r1(hit.y), z:szOf(hit)}); sfx.statDown(); }
+    weaken(hit, {dur:m.thorn.dur, spd:Math.min(m.thorn.spd, hit.weak && hit.weak.t > 0 ? hit.weak.spd : 1), pow: hit.weak && hit.weak.t > 0 ? hit.weak.pow : 1});
+  }
+}
+function taprootFx(x, y){   // a spike of roots bursting up out of the floor
+  fx.push({k:'tspike', x, y, t:0, d:.4, s:Math.random()*1e3|0});
+  for(let n=0;n<8;n++){ const an = rand(3.4, 6.0); parts.push({k:'spark', x:x + rand(-5,5), y:y + rand(-1,1), vx:Math.cos(an)*rand(20,60), vy:Math.sin(an)*rand(40,80), t:0, life:.35, s:n%3 ? 1 : 2, col:n%2 ? '#8a6a3e' : '#c9b27a', drag:2, g:200}); }
+  shake = Math.max(shake, 2); sfx.dig();
+}
+function thornTick(f, dt){ if(f.thornT > 0 && !net.flip) f.thornT = Math.max(0, f.thornT - dt); if(f.ko) f.thornT = 0; }
+function drawThorns(f){   // thorns stuck all over it while the thorn slow lasts
+  if(!(f.thornT > 0) || f.ko) return;
+  const z = szOf(f), lift = f.liftT > 0 ? liftH(f) : 0;
+  for(const [dx, dy, d] of [[-7,-8,-1],[6,-12,1],[-4,-18,-1],[8,-5,1],[1,-22,1],[-8,-14,-1]]){
+    const x = Math.round(f.x + dx*z), y = Math.round(f.y + dy*z - lift);
+    px(x, y, 2, 1, '#2b3214'); px(x + d*2, y, 1, 1, '#e8e0c8'); }
 }
 function thornFx(t){ const z = szOf(t);
   for(let n=0;n<5;n++) parts.push({k:'spark', x:t.x + rand(-7,7)*z, y:t.y - rand(2,16)*z, vx:rand(-30,30), vy:rand(-40,-10), t:0, life:.25, s:1, col:n%2 ? '#d8423c' : '#a6e07a', drag:3}); }
-function briarFx(f){   // the thorns bursting up out of the ground
-  const R = MOVES.briarPatch.radius; shakeFx(3); sfx.dig();
-  shockFx(f.x, f.y, R, ['#7fd63a','#2f7d3a','#c9b27a'], .45, 0, 2);
-  for(let i=0;i<18;i++){ const an = i/18*6.283; dust(f.x + Math.cos(an)*R, f.y + Math.sin(an)*R*.6);
-    if(i%2) parts.push({k:'spark', x:f.x + Math.cos(an)*R, y:f.y + Math.sin(an)*R*.6, vx:Math.cos(an)*30, vy:-rand(40,70), t:0, life:.4, s:2, col:i%4===1 ? '#5fb84a' : '#d8423c', drag:2, g:160}); }
-}
-function drawBriars(){
-  for(const g of fighters()){ if(!briarUp(g)) continue;
-    const m = MOVES.briarPatch, R = m.radius, el = m.dur - g.briarT, grow = clamp(el/.25, 0, 1), wilt = clamp(g.briarT/.4, 0, 1), k = grow*wilt;
-    if(k <= 0) continue;
-    const N = 44, pts = [];
-    for(let i=0;i<=N;i++){ const an = i/N*6.283, w = Math.sin(an*7 + 1.3)*1.6 + Math.sin(an*3)*1.1; pts.push([g.x + Math.cos(an)*(R + w), g.y + Math.sin(an)*(R + w)*.6 + (1-k)*3]); }
-    ctx.globalAlpha = .45*k; for(let i=0;i<N;i++) px(pts[i][0] - 2, pts[i][1] + 1, 5, 2, '#1a2a10'); ctx.globalAlpha = k;   // shade on the floor
-    for(let i=1;i<=N;i++) pline(pts[i-1][0], pts[i-1][1], pts[i][0], pts[i][1], '#1c2a10', 4);
-    for(let i=1;i<=N;i++){ pline(pts[i-1][0], pts[i-1][1], pts[i][0], pts[i][1], i%5===0 ? '#4f6a24' : '#3d5a1e', 2); }
-    for(let i=0;i<N;i++){ const [x, y] = pts[i], an = i/N*6.283, h = Math.round((3 + (i*7 % 3))*k);
-      if(i%2===0){ px(x, y - h - 1, 1, h + 1, '#1c2a10'); px(x + 1, y - h, 1, h, '#6f7d2c'); px(x + 1, y - h - 1, 1, 1, '#e8e0c8'); }   // thorny stalks sticking up
-      else { const ox = Math.round(Math.cos(an)*2), oy = Math.round(Math.sin(an)); px(x + ox, y + oy - 1, 1, 1, '#e8e0c8'); }   // thorns along the vine
-      if(i%6===3){ px(x - 1, y - 3, 3, 2, '#2f7d3a'); px(x - 1, y - 3, 2, 1, '#5fb84a'); px(x + 1, y - 4, 1, 1, '#d8423c'); }   // poison ivy leaves
-    }
-    ctx.globalAlpha = 1;
-  }
-}
 // STRANGLER FIG: the vine catches the first foe in a line in front of the user, hoists it up (it can't walk or use moves)
 // and slams it down twice. The host runs the lift; the time left goes over the network (lf).
 const FIG = {dur:1.1, h:20, slam:[.47, .9]};
@@ -5909,8 +5909,8 @@ function moveFighter(f, ix, iy, dt){
   const dashing = a && (a.m.kind==='dash'||a.m.kind==='claw') && a.phase==='active';
   if(!dashing){
     let mult = 1;
-    if(a){ if(a.phase==='wind') mult=.4; else if(a.m.kind==='stream') mult=.35; else if(a.m.kind==='swing' || a.m.kind==='bite' || a.m.kind==='lick' || a.m.kind==='lash') mult=.5; else if(a.m.kind==='groot') mult=.2; else if(a.m.kind==='grab' || a.m.kind==='fig') mult=0; else if(a.m.kind==='sap' || a.m.kind==='fester' || a.m.kind==='blight' || a.m.kind==='briar') mult=.3; else if(a.m.kind==='whip') mult=.6; else if(a.m.kind==='barrage') mult=.8; else if(a.m.kind==='beam') mult=.08; if(a.m.kind==='beam' && a.phase==='wind') mult=.3; }
-    const sp = f.sp.speed*mult*(f.isPlayer ? 1 : DIFF.spd)*(f.rush && !a ? f.sp.passive.speed : 1)*(inDread(f) ? dreadOf(f).sp.passive.slow : 1)*(f.weak && f.weak.t > 0 ? f.weak.spd : 1)*(f.after ? f.sp.passive.speed : 1)*(f.snareT > 0 ? (f.snareK || SPECIES.armaven.passive.slow) : 1)*(f.rootT > 0 || f.gripping ? 0 : 1)*(inBriar(f) ? MOVES.briarPatch.slow : 1)*(f.hasteT > 0 ? f.hasteK : 1);
+    if(a){ if(a.phase==='wind') mult=.4; else if(a.m.kind==='stream') mult=.35; else if(a.m.kind==='swing' || a.m.kind==='bite' || a.m.kind==='lick' || a.m.kind==='lash') mult=.5; else if(a.m.kind==='groot') mult=.2; else if(a.m.kind==='grab' || a.m.kind==='fig') mult=0; else if(a.m.kind==='sap' || a.m.kind==='fester' || a.m.kind==='blight') mult=.3; else if(a.m.kind==='taproot') mult = a.phase==='wind' ? .3 : 0; else if(a.m.kind==='whip') mult=.6; else if(a.m.kind==='barrage') mult=.8; else if(a.m.kind==='beam') mult=.08; if(a.m.kind==='beam' && a.phase==='wind') mult=.3; }
+    const sp = f.sp.speed*mult*(f.isPlayer ? 1 : DIFF.spd)*(f.rush && !a ? f.sp.passive.speed : 1)*(inDread(f) ? dreadOf(f).sp.passive.slow : 1)*(f.weak && f.weak.t > 0 ? f.weak.spd : 1)*(f.after ? f.sp.passive.speed : 1)*(f.snareT > 0 ? (f.snareK || SPECIES.armaven.passive.slow) : 1)*(f.rootT > 0 || f.gripping ? 0 : 1)*(f.hasteT > 0 ? f.hasteK : 1);
     const own = iceAt(f, true), sp2 = own ? sp*permaOf(f).grip : sp;
     let vx = ix*sp2, vy = iy*sp2;
     if(iceAt(f, false) && !isFrozen(f)){ const k = 1 - Math.exp(-ICE_GRIP*dt); f.svx = (f.svx||0) + (vx - (f.svx||0))*k; f.svy = (f.svy||0) + (vy - (f.svy||0))*k; vx = f.svx; vy = f.svy; }   // PERMAFROST: sliding
@@ -5941,7 +5941,7 @@ function update(dt){
       fx.push({k:'ring', x:f.x, y:f.y-12, t:0, d:.35, col:'#ffffff'});
       for(let n=0;n<12;n++){ const an = n/12*6.28; parts.push({k:'spark', x:f.x, y:f.y-12, vx:Math.cos(an)*70, vy:Math.sin(an)*70, t:0, life:.3, s:n%2?1:2, col:n%3 ? '#ffffff' : '#ffe04a', drag:5}); } } }
     if(f.popT > 0) f.popT = Math.max(0, f.popT - dt);
-    rushTick(f, dt); defTick(f, dt); sandTick(f, dt); weatherTick(f, dt); veilTick(f, dt); dreadTick(f, dt); wrathTick(f, dt); shellTick(f, dt); hunterTick(f, dt); rootedTick(f, dt); gripTick(f, dt); briarTick(f, dt); liftTick(f, dt); comboTick(f, dt); hangryTick(f, dt); hopTick(f, dt); hasteTick(f, dt);
+    rushTick(f, dt); defTick(f, dt); sandTick(f, dt); weatherTick(f, dt); veilTick(f, dt); dreadTick(f, dt); wrathTick(f, dt); shellTick(f, dt); hunterTick(f, dt); rootedTick(f, dt); gripTick(f, dt); liftTick(f, dt); thornTick(f, dt); comboTick(f, dt); hangryTick(f, dt); hopTick(f, dt); hasteTick(f, dt);
     if(f.dropT > 0){ f.dropT -= dt; if(f.dropT <= 0){ f.dropT = 0; for(let n=0;n<8;n++) dust(f.x, f.y); shake = Math.max(shake, 2); } }
     f.dispHp += (f.hp-f.dispHp)*Math.min(1,dt*5);
     if(state==='fight'){ const w = isWrath(f) ? f.sp.passive : null; for(let i=0;i<3;i++){ const cr = w ? wrathRate(w, f.sp.moves[i]) : 1; f.cd[i] = Math.max(0,f.cd[i]-dt*cr); } }
@@ -6270,6 +6270,7 @@ function updateProjs(dt){
     if(p.k==='cloud'){ cloudTick(p, dt); continue; }
     if(p.k==='icl'){ icicleTick(p, dt); continue; }
     if(p.k==='root'){ graspTick(p, dt); continue; }
+    if(p.k==='troot'){ taprootTick(p, dt); continue; }
     if(p.k==='rfall'){ rockfallTick(p, dt); continue; }
     if(p.hm && Math.random() < .8) parts.push({k:'spark', x:p.x+rand(-1,1), y:p.y+rand(-1,1), vx:-p.vx*.1, vy:-p.vy*.1, t:0, life:.22, s:1, col:Math.random()<.5 ? '#7fe3d4' : '#ffffff'});
     p.t += dt; p.x += p.vx*dt; p.y += p.vy*dt;
@@ -6662,6 +6663,13 @@ function drawProj(p){
   }
   if(SHOT[p.k]){ drawShot(p); return; }
   if(p.k==='rfall'){ drawRockfall(p); return; }
+  if(p.k==='troot'){   // TAPROOT BARRAGE: a root tearing through the dirt: a crack trails behind a bulging mound of soil
+    const sp = hyp(p.vx, p.vy) || 1, ux = p.vx/sp, uy = p.vy/sp, x = p.x, gy = p.y + 12, L = Math.min(34, p.t*sp);
+    for(let i=0;i<=L;i+=2){ const j = Math.sin(i*.7 + p.x*.1)*1.4, cx = x - ux*i - uy*j, cy = gy - uy*i + ux*j*.6; px(cx, cy, 2, 1, i < 8 ? '#3a2616' : '#5a3f22'); if(i%6===4) px(cx + uy*2, cy - ux, 1, 1, '#3a2616'); }
+    px(x - 3, gy - 2, 7, 3, '#2b1c10'); px(x - 2, gy - 3, 5, 2, '#8a6a3e'); px(x - 1, gy - 3, 2, 1, '#c9b27a');   // the soil heaving up over it
+    if(Math.floor(time*20 + p.x)%2) px(x + ux*3, gy - 4, 1, 2, '#6f7d2c');   // a root tip poking through
+    return;
+  }
   if(p.k==='root'){   // GRASPING ROOT: cracks spread in the dirt under the foe, then roots burst up out of them
     const m = MOVES.graspingRoot, x = Math.round(p.x), gy = Math.round(p.y + 12), lock = p.t >= m.track, R = m.radius;
     const grow = clamp(p.t/(m.track + .1), .3, 1);
@@ -6952,6 +6960,15 @@ function drawFx(e, layer){
     case 'recall': {
       const k = Math.min(1, e.t/e.d); ctx.save(); ctx.globalAlpha = 1-k; ctx.translate(Math.round(e.x), Math.round(e.y - k*10));
       ctx.scale(e.face*(1-k*.85)*(e.z||1), (1-k*.85)*(e.z||1)); ctx.drawImage(e.s.white, -16, -30); ctx.restore(); break; }
+    case 'tspike': {   // TAPROOT BARRAGE: a cluster of thorny roots bursts up out of the floor, then sinks back
+      const up = clamp(e.t/.06, 0, 1), sink = clamp((e.t - .2)/.18, 0, 1), x = Math.round(e.x), gy = Math.round(e.y);
+      px(x - 5, gy - 1, 11, 3, '#3a2616');
+      for(const [dx, h, lean] of [[-5, 12, -1], [-1, 17, -.4], [3, 15, .5], [6, 10, 1]]){
+        const H = Math.round(h*up*(1 - sink));
+        for(let i=0;i<=H;i++){ const k = H ? i/H : 0, xx = x + dx + lean*k*4, yy = gy - i; px(xx - 1, yy, 3, 1, '#2b3214'); px(xx, yy, 1, 1, k > .3 && k < .8 ? '#9fae4a' : '#6f7d2c'); if(i%4===2) px(xx + (lean < 0 ? -2 : 2), yy, 1, 1, '#e8e0c8'); }
+        if(H > 5){ const tx = Math.round(x + dx + lean*4); px(tx - 1, gy - H - 2, 3, 2, '#2f7d3a'); px(tx, gy - H - 2, 1, 1, '#d8423c'); }
+      }
+      break; }
     case 'fig': {   // STRANGLER FIG: one huge vine lashes out; a caught foe is wrapped head to toe and hoisted, then it unwinds
       const T = e.t, OX = e.us ? e.ox + e.us.x - e.ux0 : e.ox, OY = e.us ? e.oy + e.us.y - e.uy0 : e.oy;
       let EX, EY, ext;
@@ -7563,14 +7580,14 @@ function render0(){
   drawScars();
   drawTrails();
   drawIce();
-  drawPuddles(); drawBlights(); drawBriars();
+  drawPuddles(); drawBlights();
   drawTraps();
   for(const e of fx) drawFx(e,'under');
   for(const f of fighters()) if(f){ drawDread(f); drawSand(f); drawVeil(f); }
   drawWeather();
   const fs = fighters().filter(Boolean).sort((a,b)=>a.y-b.y);
   for(const f of fs){ drawFighter(f); drawIceBlock(f); }
-  for(const f of fs){ drawHuntMarks(f); drawRooted(f); drawComboPips(f); drawAnger(f); drawDefDown(f); drawAccDown(f); drawConf(f);
+  for(const f of fs){ drawHuntMarks(f); drawRooted(f); drawThorns(f); drawComboPips(f); drawAnger(f); drawDefDown(f); drawAccDown(f); drawConf(f);
     const a = f.act; if(a && a.m.proj==='slab' && a.phase==='wind' && !f.ko){ const k = Math.min(1, a.t/a.m.wind); drawSlab(f.x, f.y - 30*szOf(f) - 5 - k*4, 0); } }
   for(const f of fs) if(f.weak && f.weak.t > 0 && !f.ko){ const x = Math.round(f.x), y = Math.round(f.y - 34*szOf(f) - 3 + Math.sin(time*8)*1.5);
     px(x-3,y,7,1,K); px(x-2,y+1,5,1,K); px(x-1,y+2,3,1,K); px(x,y+3,1,1,K); px(x-2,y,5,1,'#7fb2ff'); px(x-1,y+1,3,1,'#7fb2ff'); px(x,y+2,1,1,'#7fb2ff'); }
@@ -8381,7 +8398,7 @@ const LINE_LEARN = {
   armaven: [{lv:3, move:'nightSlash'}, {lv:6, move:'agility'}, {lv:10, move:'airSlash'}, {lv:14, move:'drillPeck'}, {lv:18, move:'braveBird'}],   // no evolution
   tydrak: [{lv:2, move:'waterGun'}, {lv:3, move:'bite'}, {lv:6, move:'aquaTail'}, {lv:9, move:'dragonRush'}, {lv:12, move:'hydroPump'}, {lv:18, move:'hurricane'}],
   tuskoloss: [{lv:3, move:'icicleCrash'}, {lv:5, move:'bulldoze'}, {lv:7, move:'iceFang'}, {lv:9, move:'icyWind'}, {lv:11, move:'auroraVeil'}, {lv:14, move:'hail'}, {lv:17, move:'earthquake'}, {lv:20, move:'blizzard'}],
-  ivyrath: [{lv:3, move:'stranglehold'}, {lv:5, move:'blisterSap'}, {lv:7, move:'fester'}, {lv:11, move:'briarPatch'}, {lv:14, move:'creepingBlight'}, {lv:17, move:'stranglerFig'}],
+  ivyrath: [{lv:3, move:'stranglehold'}, {lv:5, move:'blisterSap'}, {lv:7, move:'fester'}, {lv:11, move:'taprootBarrage'}, {lv:14, move:'creepingBlight'}, {lv:17, move:'stranglerFig'}],
   melochamp: [{lv:3, move:'lowKick'}, {lv:5, move:'revenge'}, {lv:7, move:'seismicToss'}, {lv:11, move:'machPunch'}, {lv:14, move:'closeCombat'}, {lv:17, move:'rockBlast'}],
 };
 // Every move a critter can have, in the same order for every form of its line: its line's earlier forms' moves
@@ -8543,7 +8560,7 @@ const MOVE_INFO = {
   stranglehold:'A vine shoots out to the foe in front, wraps around it and squeezes 4 times over 1.2 seconds. While held, the foe can\'t walk but can still use moves. The user stays planted while it squeezes, but it can use its other moves at the same time.',
   blisterSap:  'Sprays a short cone of oily sap in front of the user. 40% chance to poison the foe: it loses 3% of its max HP every second for 4 seconds. The sap leaves 3 sticky puddles that poison a foe that walks into them, then dry up after a few seconds. Poison and Steel types can\'t be poisoned.',
   fester:      'Makes the poison in every foe within mid range swell up and burst. A poisoned foe takes all the poison damage it had left at once, 50% stronger, and the poison ends (so it can be poisoned again). A foe that isn\'t poisoned just takes a weak hit.',
-  briarPatch:  'Plants itself and a ring of thorny vines bursts up around it for 3.5 seconds. A foe inside the ring is slowed and pricked every half second, and a foe that hits the user with a close-range move gets pricked back. The user can\'t walk while it\'s up, but it can still use moves.',
+  taprootBarrage:'Drives its vines into the ground and sends five roots tearing through the dirt at the foe, one after another. Each root bursts up under the foe, hits it and shoves it back, and leaves thorns in it that lower its Speed for 2.5 seconds. A foe that keeps moving can dodge some of them; one that is rooted or held can\'t be shoved and takes them all.',
   creepingBlight:'A carpet of poison ivy creeps out across the floor in front of the user and stays for 6 seconds. A foe standing on it is poisoned, and its poison doesn\'t run out while it stays on the carpet. Does no damage itself.',
   stranglerFig:'Rears back, then lashes one huge vine out in a long straight line. The first foe it catches is wrapped up, hoisted into the air, and slammed into the ground twice; while it\'s held up it can\'t move or use moves. Sidestep the vine to escape it.',
   icicleCrash: 'Marks the spot under the foe; it follows them for a moment, then icicles crash down on it, so keep moving to escape. If the foe is frozen or standing on the user\'s ice, the icicles drop almost at once. Hitting a frozen foe shatters the ice for 50% more damage. 30% chance to make the foe flinch (a move it is winding up is cancelled).',
@@ -10285,7 +10302,7 @@ function netControlE(dt){
   }
 }
 function packF(f){
-  const o = {k:f.key, x:r1(f.x), y:r1(f.y), hp:+f.hp.toFixed(2), fl:+f.flash.toFixed(2), ko:f.ko?1:0, kt:+f.koT.toFixed(2), mv:f.moving?1:0, ru:f.rush?1:0, sh:f.shell?1:0, af:f.after?1:0, sn:+(f.snareT||0).toFixed(2), rt:+(f.rootT||0).toFixed(2), rk:f.rootK ? 1 : 0, gp:f.gripping ? 1 : 0, bp:+(f.briarT||0).toFixed(2), lf:+(f.liftT||0).toFixed(2), mk:+(f.markT||0).toFixed(2), cb:f.combo||0, ct:+(f.comboT||0).toFixed(2), wk:f.weak && f.weak.t > 0 ? +f.weak.t.toFixed(2) : 0, ws:f.weak && f.weak.t > 0 ? [f.weak.spd, f.weak.pow] : 0, dd:f.defDown && f.defDown.t > 0 ? [f.defDown.n, +f.defDown.t.toFixed(1), f.defDown.per] : 0, sd:+(f.sandT||0).toFixed(1), hl:+(f.hailT||0).toFixed(1), bz:+(f.blizT||0).toFixed(1), av:+(f.veilT||0).toFixed(1), rv:time - (f.hurtAt ?? -99) < REVENGE_T ? 1 : 0, cf:isConf(f) ? +(f.status.dur - f.status.t).toFixed(2) : 0, lk:isLocked(f)?1:0, cu:f.curl?1:0, hs:f.hasteT > 0 ? [+f.hasteT.toFixed(2), f.hasteK] : 0, jh:f.hop > 0 ? [+f.hop.toFixed(2), f.hopDur || .55] : 0,
+  const o = {k:f.key, x:r1(f.x), y:r1(f.y), hp:+f.hp.toFixed(2), fl:+f.flash.toFixed(2), ko:f.ko?1:0, kt:+f.koT.toFixed(2), mv:f.moving?1:0, ru:f.rush?1:0, sh:f.shell?1:0, af:f.after?1:0, sn:+(f.snareT||0).toFixed(2), rt:+(f.rootT||0).toFixed(2), rk:f.rootK ? 1 : 0, gp:f.gripping ? 1 : 0, th:+(f.thornT||0).toFixed(1), lf:+(f.liftT||0).toFixed(2), mk:+(f.markT||0).toFixed(2), cb:f.combo||0, ct:+(f.comboT||0).toFixed(2), wk:f.weak && f.weak.t > 0 ? +f.weak.t.toFixed(2) : 0, ws:f.weak && f.weak.t > 0 ? [f.weak.spd, f.weak.pow] : 0, dd:f.defDown && f.defDown.t > 0 ? [f.defDown.n, +f.defDown.t.toFixed(1), f.defDown.per] : 0, sd:+(f.sandT||0).toFixed(1), hl:+(f.hailT||0).toFixed(1), bz:+(f.blizT||0).toFixed(1), av:+(f.veilT||0).toFixed(1), rv:time - (f.hurtAt ?? -99) < REVENGE_T ? 1 : 0, cf:isConf(f) ? +(f.status.dur - f.status.t).toFixed(2) : 0, lk:isLocked(f)?1:0, cu:f.curl?1:0, hs:f.hasteT > 0 ? [+f.hasteT.toFixed(2), f.hasteK] : 0, jh:f.hop > 0 ? [+f.hop.toFixed(2), f.hopDur || .55] : 0,
     a: f.act ? [f.act.key, f.act.phase==='wind'?0:1, +f.act.t.toFixed(2), +f.act.dir.x.toFixed(2), +f.act.dir.y.toFixed(2)] : 0,
     cd: f.cd.map(c => +c.toFixed(1)), c2: f.cd2.map(c => +c.toFixed(1)), sl: isAsleep(f) ? +(f.status.dur - f.status.t).toFixed(2) : 0, pz: isPar(f) ? [+(f.status.dur - f.status.t).toFixed(2), +f.status.seize.toFixed(2)] : 0, ps: isPsn(f) ? +(f.status.dur - f.status.t).toFixed(2) : 0,
     fz: isFrozen(f) ? +(f.status.dur - f.status.t).toFixed(2) : 0, fr: +(f.frost||0).toFixed(2), ad: f.accDown && f.accDown.t > 0 ? [f.accDown.n, +f.accDown.t.toFixed(1), f.accDown.per] : 0};
@@ -10303,7 +10320,7 @@ function fitSnapshot(g){
   for(const st of steps){ if(st() && size() <= budget) break; }
   return g;
 }
-const PROJ_KINDS = ['bolt','gust','water','snore','shadow','hypno','rock','slab','cloud','eball','ember','shade','cray','spunch','hex','dream','gale','aslash','snow','mud','ishard','icl','rfall','ivy','root'];
+const PROJ_KINDS = ['bolt','gust','water','snore','shadow','hypno','rock','slab','cloud','eball','ember','shade','cray','spunch','hex','dream','gale','aslash','snow','mud','ishard','icl','rfall','ivy','root','troot'];
 function netSendState(){
   const g = {s: state, ct: +(state==='intro' ? introT : countT).toFixed(2), ...(br ? {F: br.fs.map(packF), pl: br.fs.map(f => f.place || 0)} : {P: packF(P), E: packF(E)}),
     pr: projs.slice(0,8).map(p => [Math.max(0, PROJ_KINDS.indexOf(p.k)), r1(p.x), r1(p.y), Math.round(p.vx), Math.round(p.vy), +p.t.toFixed(2), p.hm ? 1 : 0, p.r|0]),
@@ -10364,8 +10381,8 @@ function guestEvent(e){
     case 'hd': floats.push({x:X, y:mirFY(e.y)-44, t:0, txt:'HELD!', col:'#a6e07a', size:7}); break;
     case 'sa': sapFx(X, Y, br ? Math.atan2(e.dy||0, e.dx||0) : Math.atan2(-(e.dy||0), -(e.dx||0)), e.r||80, e.c||.5); break;
     case 'fs': { const t = whoNet(e.w); if(t) festerFx(t, !!e.b); break; }
-    case 'bs': { const t = whoNet(e.w); if(t) briarFx(t); break; }
-    case 'bt': { const t = whoNet(e.w); if(t) thornFx(t); break; }
+    case 'tr': taprootFx(X, mirFY(e.y)); break;
+    case 'tn': { const t = whoNet(e.w); if(t) thornFx(t); break; }
     case 'fg': { const us = whoNet(e.uw), tg = e.tw === -1 ? null : whoNet(e.tw); if(!us) break; const z = szOf(us), dx = br ? (e.dx||0) : -(e.dx||0), dy = br ? (e.dy||0) : -(e.dy||0);
       fx.push({k:'fig', us, ux0:us.x, uy0:us.y, ox:us.x + dx*6*z, oy:us.y - 14*z, ang:Math.atan2(dy, dx), len:MOVES.stranglerFig.range, tg, t:0, d: tg ? FIG.dur + .25 : .5}); break; }
     case 'fgs': { const t = whoNet(e.w); if(t) figSlamFx(t, !!e.b); break; }
@@ -10418,7 +10435,7 @@ function applyF(f, s, mine, dt){
     }
   }
   if(!mine) f.netRush = !!s.ru;
-  f.shell = !!s.sh; f.after = !!s.af; f.snareT = s.sn || 0; f.rootT = s.rt || 0; f.rootK = s.rk || 0; f.gripping = !!s.gp; f.briarT = s.bp || 0; f.liftT = s.lf || 0; f.markT = s.mk || 0; f.combo = s.cb || 0; f.comboT = s.ct || 0;
+  f.shell = !!s.sh; f.after = !!s.af; f.snareT = s.sn || 0; f.rootT = s.rt || 0; f.rootK = s.rk || 0; f.gripping = !!s.gp; f.thornT = s.th || 0; f.liftT = s.lf || 0; f.markT = s.mk || 0; f.combo = s.cb || 0; f.comboT = s.ct || 0;
   f.defDown = Array.isArray(s.dd) ? {n:s.dd[0], t:s.dd[1], per:s.dd[2] ?? MOVES.tailWhip.debuff.per} : null;
   if(s.wk > 0){ const w = Array.isArray(s.ws) ? {spd:s.ws[0], pow:s.ws[1]} : {spd:1, pow:1}; f.weak = {t:s.wk, spd:w.spd, pow:w.pow}; } else f.weak = null;
   f.sandT = s.sd || 0; f.hailT = s.hl || 0; f.blizT = s.bz || 0; f.veilT = s.av || 0; f.hurtAt = s.rv ? time : -99; f.curl = !!s.cu; if(Array.isArray(s.hs)){ f.hasteT = s.hs[0]; f.hasteK = s.hs[1]; } else f.hasteT = 0;
