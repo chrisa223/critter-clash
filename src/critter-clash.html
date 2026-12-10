@@ -369,6 +369,8 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 /* MY CRITTERS: the collection (cards; locked ones grey) and each critter's own page */
 #collection > *,#monster > *{flex-shrink:0}   /* taller than the screen: scroll, don't squash */
 .card.locked{filter:grayscale(1) brightness(.8)}
+.card.soon{filter:grayscale(1) brightness(.8);cursor:not-allowed}
+.card.soon .art::after{content:"COMING SOON";position:absolute;left:50%;top:50%;translate:-50% -50%;font-family:var(--label);font-size:13px;letter-spacing:.06em;white-space:nowrap;background:var(--ink);color:var(--cream);padding:4px 6px 3px}
 .card.locked .art::after{content:"LOCKED";position:absolute;left:50%;top:50%;translate:-50% -50%;font-family:var(--label);font-size:16px;letter-spacing:.08em;background:var(--ink);color:var(--cream);padding:4px 8px 3px}
 .mon-hero{display:flex;gap:16px;align-items:center;justify-content:center;width:100%;max-width:420px}
 .mon-art{--suit:#f7cf2e;position:relative;flex:none;width:156px;height:156px;padding:0;cursor:pointer;box-shadow:var(--pb2);touch-action:manipulation;
@@ -1090,6 +1092,9 @@ const MOVES = {
   iceShard:    {name:'ICE SHARD',   type:'ICE',     cd:1.8, power:10, kind:'shot',  proj:'ishard', wind:0.03, spd:270, r:4, aiRange:180, poseWind:'cast', poseAct:['cast2']},
   iceFang:     {name:'ICE FANG',    type:'ICE',     cd:2.0, power:14, kind:'bite',  jaws:'ice', flinch:.1, wind:0.12, reach:30, aiRange:36, status:{k:'frz', chance:.1}},
   bulldoze:    {name:'BULLDOZE',    type:'GROUND',  cd:4.0, power:13, kind:'quake', radius:44, edge:.5, slow:{dur:4, spd:.75}, wind:0.35, aiRange:42, poseWind:'stomp1', poseAct:['stomp2']},
+  rootSwat:    {name:'ROOT SWAT',   type:'NORMAL',  cd:1.7, power:11, kind:'lash',   wind:0.16, reach:54, aiRange:58, poseWind:'swatWind', poseAct:['swatAct']},
+  graspingRoot:{name:'GRASPING ROOT',type:'GRASS',  cd:3.4, power:9,  kind:'groot',  wind:0.22, track:0.4, follow:60, delay:0.85, radius:13, hold:0.7, aiRange:170, poseWind:'rootWind', poseAct:['rootAct']},
+  leavesOfThree:{name:'LEAVES OF THREE',type:'POISON',cd:5.0, power:0, kind:'gust',   proj:'ivy', shots:3, spread:.32, range:130, spd:120, r:7, wind:0.2, aiRange:120, status:{k:'psn'}, poseWind:'leafWind', poseAct:['leafAct']},
   icicleCrash: {name:'ICICLE CRASH',type:'ICE',     cd:3.6, power:19, kind:'icicle', flinch:.3, wind:0.2, track:0.35, follow:70, delay:0.7, quick:0.1, shatter:1.5, radius:14, aiRange:190, poseWind:'cast', poseAct:['cast2']},
   icyWind:     {name:'ICY WIND',    type:'ICE',     cd:3.0, power:9,  kind:'icywind', range:100, cone:.55, slow:{dur:3, spd:.8}, wind:0.2, aiRange:95, poseWind:'inhale', poseAct:['blow']},
   hail:        {name:'HAIL',        type:'ICE',     cd:12,  power:0,  kind:'hail', dur:6, tick:1, chip:.025, iceEvery:.45, wind:0.3, aiRange:400, brR:80, poseWind:'cast', poseAct:['cast2']},
@@ -1168,6 +1173,8 @@ const SPECIES = {
   tuskoloss:{name:'TUSKOLOSS', size:1.2, types:['ICE','GROUND'], role:'bulky', tune:{hp:10, speed:6}, pref:44, moves:['hail','icicleCrash','earthquake'], hardMoves:['hail','blizzard','earthquake'],
     passive:{key:'permafrost', name:'PERMAFROST', desc:'', life:5, r:9, burst:30, freezeT:1.2, frzDur:1.5, chip:.08, grip:1.15, max:26},
     blurb:'A woolly giant from the ice age. Its icy attacks leave the ground frozen solid.'},
+  ivlet:{name:'IVLET', size:0.72, types:['GRASS','POISON'], role:'bulky', tune:{hp:-30, speed:-6}, pref:50, moves:['rootSwat','graspingRoot','leavesOfThree'],
+    blurb:'A leafy bud that walks on its roots. It keeps its two vines buried in the dirt, and anything that brushes past it starts to itch.'},
 };
 /* A line shares one passive, but it grows as the critter evolves: the first form has it at 60% power, the second at 80%,
    the final form at full power (the numbers written on the final form). */
@@ -2808,6 +2815,95 @@ function tusklossSide(g, view, o){
 }
 function tint(c,col,a){const t=document.createElement('canvas');t.width=c.width;t.height=c.height;const x=t.getContext('2d');
   x.drawImage(c,0,0);x.globalCompositeOperation='source-atop';x.globalAlpha=a;x.fillStyle=col;x.fillRect(0,0,t.width,t.height);return t;}
+/* ---- IVLET (poison ivy): a round leafy bud on root feet, its two hairy vines down in the ground ---- */
+const IVG='#5fb84a', IVGS='#2f7d3a', IVGH='#a6e07a', IVGDS='#245a2c', IVR='#d8423c', IVV='#6f7d2c', IVVS='#4a5420', IVVH='#9fae4a', IVHR='#a2804e';
+const IVBR='#c9b27a', IVBRS='#9c8352', IVBEL='#d6efa0', IVPS='#a44fd6';
+// a leaf from base to tip: rounded blade, darker midrib, red on the tip (new poison ivy growth)
+function ivLeaf(g, bx, by, tx, ty, w, red=2.6){
+  const dx=tx-bx, dy=ty-by, L=Math.hypot(dx,dy), px=-dy/L, py=dx/L;
+  const at=(f,s)=>[bx+dx*f+px*w*s, by+dy*f+py*w*s];
+  const pts=[at(0,0),at(.18,.7),at(.45,1),at(.75,.65),at(1,0),at(.75,-.65),at(.45,-1),at(.18,-.7)];
+  g.poly(pts, IVG);
+  g.poly(pts, IVGS, null, (x,y)=>((x+.5-bx)*px+(y+.5-by)*py) < -w*.25);
+  if(red) g.poly(pts, IVR, null, (x,y)=>Math.hypot(x+.5-tx, y+.5-ty) < red);
+  for(let f=.08; f<.82; f+=.04){ const [x,y]=at(f,0); g.set(x,y,IVGDS); }
+}
+// leaves of three on one stalk (the middle one on a longer stem); ang tilts the bunch
+function ivTrio(g, cx, cy, s, ang=0){
+  const rot=(x,y)=>[cx + x*Math.cos(ang) - y*Math.sin(ang), cy + x*Math.sin(ang) + y*Math.cos(ang)];
+  for(const [a,b,c,d,w] of [[-1,-1,-8,-5.5,2.8],[1,-1,8,-5.5,2.8],[0,-2,0,-11,3.4]]){ const [bx,by]=rot(a*s,b*s), [tx,ty]=rot(c*s,d*s); ivLeaf(g,bx,by,tx,ty,w*s,2.6*s); }
+}
+const ivBez=(a,b,c,d,t)=>{const u=1-t;return [u*u*u*a[0]+3*u*u*t*b[0]+3*u*t*t*c[0]+t*t*t*d[0], u*u*u*a[1]+3*u*u*t*b[1]+3*u*t*t*c[1]+t*t*t*d[1]];};
+const ivStrand=(g,A,B,C,D,r,c=IVV)=>{ for(let t=0;t<=1;t+=.02){ const [x,y]=ivBez(A,B,C,D,t); g.ell(x,y,r,r,c); } };
+const IVPOSE = {
+  idle0:    {},
+  idle1:    {b:1},
+  walk0:    {st:1},
+  walk1:    {st:-1},
+  swatWind: {b:-1, eyes:'fierce', vines:'up'},     // ROOT SWAT: yanks both vines up out of the ground...
+  swatAct:  {b:1, eyes:'fierce', mouth:'open', vines:'out'},   // ...and flings them forward (the lash itself is drawn in the arena)
+  rootWind: {b:1, eyes:'fierce', vines:'deep'},     // GRASPING ROOT: drives its vines deep...
+  rootAct:  {b:2, eyes:'fierce', mouth:'grit', vines:'deep', clods:1},
+  leafWind: {b:-1, eyes:'fierce', tuft:'raise'},    // LEAVES OF THREE: shakes its leaves loose...
+  leafAct:  {b:1, eyes:'fierce', mouth:'open', tuft:'flick'},
+  hurt:     {b:1, eyes:'squeeze', mouth:'open'},
+  ko:       {b:2, eyes:'x', mouth:'open', tuft:'droop'},
+  cheer:    {b:-1, eyes:'happy', mouth:'open', st:1},
+  sleep:    {b:1, eyes:'closed', tuft:'droop'},
+};
+function ivletEyes(g, L, b, e){
+  if(e==='fierce'){ L(10,18+b); L(11,19+b); L(12,19+b); L(11,20+b); L(12,20+b,WH); L(11,21+b); L(12,21+b); }
+  else if(e==='squeeze'){ L(10,19+b); L(11,20+b); L(12,20+b); L(10,21+b); }
+  else if(e==='closed'){ L(10,20+b); L(11,21+b); L(12,21+b); }
+  else if(e==='x'){ L(10,19+b); L(12,19+b); L(11,20+b); L(10,21+b); L(12,21+b); }
+  else if(e==='happy'){ L(10,21+b); L(11,20+b); L(12,21+b); }
+  else { L(11,19+b); L(12,19+b); L(11,20+b); L(12,20+b,WH); L(11,21+b); L(12,21+b); }
+}
+function ivletDraw(g, view, o){
+  const front = view==='front', b = o.b||0, st = o.st||0, vn = o.vines;
+  const L = (x,y,c=K) => { g.set(x,y,c); g.set(MP(x),y,c); };
+  const after = g.after = [];
+  // root feet
+  g.ell(11.5,29-(st>0?1:0),3,1.8,IVBR,IVBRS); g.ell(20.5,29-(st<0?1:0),3,1.8,IVBR,IVBRS);
+  // its two vines: down into the ground (pulled up for a swat, driven straight down for Grasping Root)
+  for(const m of [false, true]){ const X = x => m ? 32-x : x;
+    g.ell(X(3.5),30.6,2.6,1.1,IVBRS);
+    if(vn==='up'){ ivStrand(g,[X(8),21+b],[X(3),20+b],[X(1.5),13+b],[X(4.5),10+b],.75); after.push([X(4),10+b,IVHR],[X(2),15+b,IVHR]); }
+    else if(vn==='out') ivStrand(g,[X(8),21+b],[X(5),22+b],[X(4),24+b],[X(3.5),25+b],.75);
+    else if(vn==='deep'){ ivStrand(g,[X(8),22+b],[X(5.5),23+b],[X(4),27],[X(3.5),30],.75); g.set(X(3),24+b,IVHR); }
+    else { ivStrand(g,[X(8),21+b],[X(4),19+b],[X(2.5),24],[X(3.5),30],.75); g.set(X(2),24,IVHR); g.set(X(5),19+b,IVHR); }
+    if(o.clods) after.push([X(1),28,IVBR],[X(6),27,IVBRS],[X(2),26,IVBRS]);
+  }
+  // round leafy body with a pale belly
+  g.ell(16,22+b,9,7.5,IVG,IVGS,IVGH);
+  if(front) g.ell(16,24.5+b,5.5,4,IVBEL);
+  // the leaves of three on top
+  const tf = o.tuft;
+  if(tf==='raise'){ g.rect(15,9+b,2,6,IVV); ivTrio(g,16,11+b,1.12); }
+  else if(tf==='flick'){ g.rect(15,12+b,2,3,IVV); ivTrio(g,16,14+b,.82); }
+  else if(tf==='droop'){ g.rect(15,13+b,2,2,IVV); ivLeaf(g,15,14+b,8,17+b,2.6); ivLeaf(g,17,14+b,24,17+b,2.6); ivLeaf(g,16,14+b,16,7+b,3); }
+  else { g.rect(15,11+b,2,4,IVV); ivTrio(g,16,13+b,1); }
+  if(front){
+    ivletEyes(g, L, b, o.eyes);
+    const mo = o.mouth;
+    if(mo==='open'){ g.rect(14,24+b,4,2,K); after.push([15,25+b,'#b8323a'],[16,25+b,'#b8323a']); }
+    else if(mo==='grit'){ g.rect(14,24+b,4,1,K); g.set(15,25+b,K); g.set(16,25+b,K); }
+    else { g.set(15,24+b,K); g.set(16,25+b,K); g.set(17,24+b,K); }
+    L(9,23+b,IVR); L(10,23+b,IVR);   // red-tinged cheeks, like new ivy growth
+  } else { g.rect(15,15+b,2,1,IVGS); g.rect(14,16+b,4,1,IVGS); }
+}
+function ivletSide(g, view, o){
+  const b = o.hd||0, st = o.step||0;
+  g.ell(21,30.6,2.2,1,IVBRS); ivStrand(g,[17,21+b],[20,22+b],[21.5,26],[21,30],.75,IVVS);
+  g.ell(12.5,29-(st<0?1:0),3,1.8,IVBR,IVBRS); g.ell(19.5,29-(st>0?1:0),3,1.8,IVBR,IVBRS);
+  g.ell(15.5,22+b,8.6,7.5,IVG,IVGS,IVGH);
+  g.ell(20,24.5+b,3.8,3.6,IVBEL);
+  g.rect(14,11+b,2,4,IVV); ivTrio(g,15,13+b,1,.1);
+  if(o.eyes==='squeeze'){ g.set(19,19+b,K); g.set(20,20+b,K); g.set(19,21+b,K); }
+  else { g.rect(19,19+b,2,3,K); g.set(20,20+b,WH); }
+  g.set(18,23+b,IVR); g.set(19,23+b,IVR); g.set(22,24+b,K); g.set(23,24+b,K);
+  g.ell(6.5,30.6,2.4,1.1,IVBRS); ivStrand(g,[9,22+b],[6,22+b],[5,26],[6.5,30],.75); g.set(4,25,IVHR); g.set(7,22+b,IVHR);
+}
 function mkSprite(fn){const g=new Grid(32,32);fn(g);g.outline(K);if(g.after)for(const [x,y,c] of g.after)g.set(x,y,c);const img=g.toCanvas();return{img,red:tint(img,'#ff2424',.78),white:tint(img,'#ffffff',.85),yel:tint(img,'#ffe04a',.6)};}
 function framesOf(drawFn, view, poses){
   const frames = {}; for(const k in poses) frames[k] = mkSprite(g => drawFn(g, view, poses[k]));
@@ -2843,6 +2939,7 @@ SPR.tusklet = {front:framesOf(tuskletDraw,'front',TKPOSE), back:framesOf(tusklet
 SPR.tuskhog = {front:framesOf(tuskhogDraw,'front',TKPOSE), back:framesOf(tuskhogDraw,'back',TKPOSE), side:framesOf(tuskhogSide,'side',SIDEPOSE)};
 SPR.tuskoloss = {front:framesOf(tusklossDraw,'front',TKPOSE), back:framesOf(tusklossDraw,'back',TKPOSE), side:framesOf(tusklossSide,'side',SIDEPOSE)};
 SPR.tydfry = {front:framesOf(tydfryDraw,'front',TPOSE), back:framesOf(tydfryDraw,'back',TPOSE), side:framesOf(tydfrySide,'side',SIDEPOSE)};
+SPR.ivlet = {front:framesOf(ivletDraw,'front',IVPOSE), back:framesOf(ivletDraw,'back',IVPOSE), side:framesOf(ivletSide,'side',SIDEPOSE)};
 // ARMOR stages (critters that don't evolve): 'armaven#0' .. 'armaven#2'; the full armor is SPR.armaven
 // each stage also has its own colors: Armor 1 is a fluffy pale chick with no steel, Armor 2 grows steel wings on the
 // fluffy body, Armor 3 is all steel but dull, Armor 4 (SPR.armaven) is the full shining armor
@@ -3168,6 +3265,7 @@ const sfx = {
   rushOn:()=>{ tone(500,2200,.14,'square',.028); noise(.12,.035,3800,.9); tone(1800,2600,.06,'triangle',.02,.1); },
   crackle:()=>{ noise(.035,.012,4800,1.2); },
   statDown:()=>{ tone(900,300,.25,'square',.03); tone(700,240,.25,'triangle',.03,.1); },
+  psn:()=>{ [0,.07,.14].forEach((d,i) => tone(300+i*90, 180+i*60, .09, 'sine', .035, d)); noise(.18,.025,1400,.8,.04); },
   snare:()=>{ tone(1300,520,.14,'square',.03); noise(.1,.05,3400,1.1); tone(2600,2400,.08,'triangle',.02,.06); },
   lockOn:()=>{ tone(1500,1500,.05,'square',.025); tone(2000,2000,.05,'square',.025,.07); },
   grumble:(n)=>{ tone(110 - n*10, 70, .35, 'sawtooth', .04); noise(.3, .04, 260, .6); },
@@ -3417,6 +3515,9 @@ MUS.want = 'title';
 
 /* ---- one sound per move, and a cry for each critter ---- */
 const MOVE_SFX = {
+  rootSwat:    () => { noise(.12,.05,900,1.4); tone(220,90,.12,'square',.04,.06); noise(.06,.04,2400,1,.08); },
+  graspingRoot:() => { noise(.3,.045,500,.8); tone(140,70,.3,'triangle',.05); },
+  leavesOfThree:() => { [0,.06,.12].forEach((d,i) => noise(.07,.03,3200+i*500,1.2,d)); tone(520,780,.14,'sine',.02,.04); },
   icyWind:     () => { noise(.35,.05,4200,1.1); tone(1400,800,.3,'sine',.02); },
   auroraVeil:  () => { tone(660,990,.35,'sine',.03); tone(990,1480,.4,'triangle',.018,.12); tone(1320,1760,.3,'sine',.012,.25); },
   hail:        () => { for(let i=0;i<6;i++) noise(.04,.03,5200,1.4,i*.07); tone(1800,1200,.25,'triangle',.015); },
@@ -3494,6 +3595,7 @@ const MOVE_SFX = {
 };
 function playMoveSfx(key){ (MOVE_SFX[key] || sfx.whoosh)(); }
 const CRY = {
+  ivlet:   () => { tone(520,760,.08,'triangle',.04); tone(760,430,.14,'square',.025,.08); noise(.08,.02,2200,1,.12); },
   voltix:  () => { tone(1200,1800,.08,'square',.035); tone(1800,1350,.1,'square',.03,.08); },
   voltlet: () => { tone(1700,2400,.06,'square',.03); tone(2400,1900,.08,'square',.025,.06); },
   voltraze:() => { tone(700,1100,.12,'square',.04); tone(1100,600,.18,'sawtooth',.03,.1); noise(.15,.03,3000,.9,.05); },
@@ -3687,6 +3789,12 @@ function parStep(f, dt){
 // A status move's projectile landed (Hypnosis): no damage, just the status, unless it can't take hold.
 function statusHit(att, tgt, m){
   if(tgt.ko || state!=='fight' || net.flip) return;
+  if(m.status.k==='psn'){   // a volley of leaves: the first one that lands poisons; the rest just bounce off
+    if(tgt.sp.types.some(t => PSN.immune.includes(t))){ if(!(tgt.psnSaid > time - .6)){ tgt.psnSaid = time; sayF("It doesn't affect %...", tgt); } return; }
+    if(isPsn(tgt)){ if(tgt.status.t > .5 && !(tgt.psnSaid > time - .6)){ tgt.psnSaid = time; sayF('% is already poisoned!', tgt); } return; }
+    if(tgt.status){ if(!(tgt.psnSaid > time - .6)){ tgt.psnSaid = time; say('But it failed!'); } return; }
+    applyStatus(tgt, m.status); return;
+  }
   if(m.status.k==='conf'){ if(isConf(tgt)) sayF('% is already confused!', tgt); else if(tgt.status) say('But it failed!'); else applyStatus(tgt, m.status); return; }
   if(effOf(m.type, tgt.sp.types) === 0){ sayF("It doesn't affect %...", tgt); return; }
   if(isAsleep(tgt)){ say('But it failed!'); return; }
@@ -3701,6 +3809,22 @@ function isFrozen(f){ return !!(f && f.status && f.status.k==='frz'); }
 function isStuck(f){ return isSeized(f) || isFrozen(f); }
 function canFreeze(f){ return !!f && !f.ko && !isFrozen(f) && !isAsleep(f) && !(f.frzCool > 0) && !(f.enterT > 0) && !(f.hop > 0) && !f.sp.types.some(t => FRZ.immune.includes(t)); }
 function thaw(f){ if(!isFrozen(f)) return; f.status = null; f.frzCool = FRZ.cool; f.frost = 0; iceShatterFx(f.x, f.y, szOf(f)); netEvent({k:'ib', x:r1(f.x), y:r1(f.y), z:szOf(f)}); sayF('% thawed out!', f); }
+/* POISONED: loses 3% of its max HP every second for 4 seconds. Poison and Steel types can't be poisoned. Like the other
+   statuses, a critter has only one at a time. Moves that poison: Leaves of Three. */
+const PSN = {dur:4, tick:1, chip:.03, immune:['POISON','STEEL']};
+function isPsn(f){ return !!(f && f.status && f.status.k==='psn'); }
+function psnFx(x, y, z = 1){
+  for(let n=0;n<8;n++) parts.push({k:'bubble', x:x+rand(-8,8)*z, y:y-rand(6,22)*z, vx:rand(-10,10), vy:rand(-30,-12), t:-n*.03, life:.55, col:n%3 ? '#a44fd6' : '#d69cff'});
+  fx.push({k:'ring', x, y:y-12, t:0, d:.35, col:'#a44fd6'}); sfx.psn();
+}
+function psnChip(f){
+  const dmg = Math.max(1, Math.round(f.maxHp*PSN.chip));
+  f.hp = Math.max(0, f.hp - dmg); practiceFloor(f);
+  f.hurtAt = time; f.flash = .18;
+  floats.push({x:f.x+rand(-5,5), y:f.y-4-30*szOf(f), t:0, txt:String(dmg), col:'#d69cff', size:6});
+  netEvent({k:'h', x:r1(f.x), y:r1(f.y-12), c:'#a44fd6', tk:1, txt:String(dmg), fc:'#d69cff', fs:6});
+  if(f.hp <= 0) knockOut(f);
+}
 const SLEEP_COOL = 4;   // after waking from a move's sleep, it can't be put to sleep again for this long
 function applyStatus(f, st){
   if(f.ko) return;
@@ -3717,6 +3841,13 @@ function applyStatus(f, st){
     f.status = {k:'frz', t:0, dur:st.dur || FRZ.dur}; f.act = null; f.frost = 0; f.svx = 0; f.svy = 0;
     freezeFx(f.x, f.y, szOf(f)); netEvent({k:'fz', x:r1(f.x), y:r1(f.y), z:szOf(f)});
     sayF('% was frozen solid!', f);
+    return;
+  }
+  if(st.k === 'psn'){
+    if(f.status || f.sp.types.some(t => PSN.immune.includes(t))) return;
+    f.status = {k:'psn', t:0, dur:PSN.dur, tk:PSN.tick};
+    psnFx(f.x, f.y, szOf(f)); netEvent({k:'pn', x:r1(f.x), y:r1(f.y), z:szOf(f)});
+    sayF('% was poisoned!', f);
     return;
   }
   if(st.k === 'conf'){
@@ -3752,6 +3883,14 @@ function statusTick(f, dt){
     if(net.flip || state!=='fight') return;
     st.t += dt;
     if(st.t >= st.dur){ f.status = null; sayF('% is no longer paralyzed.', f); }
+    return;
+  }
+  if(isPsn(f)){
+    f.zT -= dt; if(f.zT <= 0){ f.zT = .16; const z = szOf(f); parts.push({k:'bubble', x:f.x+rand(-8,8)*z, y:f.y-rand(4,24)*z, vx:rand(-6,6), vy:rand(-22,-10), t:0, life:.6, col:Math.random()<.65 ? '#a44fd6' : '#d69cff'}); }
+    if(net.flip || state!=='fight') return;
+    const st = f.status; st.t += dt; st.tk -= dt;
+    if(st.tk <= 0){ st.tk += PSN.tick; psnChip(f); if(f.ko) return; }
+    if(st.t >= st.dur - 1e-6){ f.status = null; sayF('% is no longer poisoned.', f); }
     return;
   }
   if(isConf(f)){
@@ -3804,6 +3943,9 @@ function windFx(f, a){
     for(let n=0;n<2;n++){ const an=rand(0,6.28), r=rand(10,17);
       parts.push({k:'spark',x:cx+Math.cos(an)*r,y:cy+Math.sin(an)*r,vx:-Math.cos(an)*45,vy:-Math.sin(an)*45,t:0,life:.2,s:1,col}); }
   }
+  if(k==='lash' && Math.random()<.45){ const sd = Math.random()<.5 ? -1 : 1; parts.push({k:'dust', x:f.x+sd*10*szOf(f), y:f.y, vx:sd*rand(4,14), vy:rand(-22,-8), t:0, life:.3, s:1, drag:3}); }   // vines tear up out of the dirt
+  if(k==='groot' && Math.random()<.5){ const sd = Math.random()<.5 ? -1 : 1; parts.push({k:'dust', x:f.x+sd*rand(6,12)*szOf(f), y:f.y+rand(-1,1), vx:rand(-8,8), vy:rand(-14,-4), t:0, life:.3, s:1, drag:3}); }
+  if(a.m.proj==='ivy' && Math.random()<.5) parts.push({k:'spark', x:cx+rand(-5,5), y:cy-12*szOf(f)+rand(-3,3), vx:rand(-14,14), vy:rand(-10,6), t:0, life:.22, s:1, col:Math.random()<.5 ? '#5fb84a' : '#d8423c'});   // its leaves rustle loose
   if(k==='lick' && Math.random()<.5) parts.push({k:'spark', x:cx+a.dir.x*5+rand(-2,2), y:cy-2+a.dir.y*5, vx:rand(-6,6), vy:rand(10,25), t:0, life:.3, s:1, col:'#ff8fd0'});
   if(k==='orb'){ const col = Math.random()<.5 ? '#2a1748' : '#b8a4ff';
     for(let n=0;n<(k==='orb'?2:1);n++){ const an=rand(0,6.28), r=rand(10,17); parts.push({k:'spark',x:cx+Math.cos(an)*r,y:cy+Math.sin(an)*r,vx:-Math.cos(an)*45,vy:-Math.sin(an)*45,t:0,life:.2,s:Math.random()<.5?2:1,col}); } }
@@ -3819,6 +3961,10 @@ function onActive(f, a){
   if(m.kind==='beam'){ a.tickT = 0; a.sndT = 0; }
   if(m.kind==='barrage'){ a.tickT = 0; a.fistT = 0; }
   if(m.type==='ICE' && MELEE_KINDS.includes(m.kind)) iceBurst(f);   // PERMAFROST: an Ice move up close bursts ice around it
+  if(m.kind==='groot'){ const t = opp(f);   // GRASPING ROOT: its vines plunge into the ground and come up under the foe
+    if(t && !t.ko) projs.push({k:'root', o:f, m, x:t.x, y:t.y-12, vx:0, vy:0, r:m.radius, t:0});
+    for(let n=0;n<8;n++){ const sd = n%2 ? -1 : 1; parts.push({k:'spark', x:f.x+sd*rand(6,11)*szOf(f), y:f.y, vx:sd*rand(10,40), vy:rand(-50,-20), t:0, life:.35, s:n%3?1:2, col:n%2 ? '#8a6a3e' : '#c9b27a', drag:2, g:180}); }
+    shake = Math.max(shake, 1.5); }
   if(m.kind==='icicle'){ const t = opp(f);   // on a frozen foe, or one on the user's ice, the icicles drop almost at once
     if(t && !t.ko){ const quick = m.quick && (isFrozen(t) || (permaOf(f) && !!iceAt(t, false))); projs.push({k:'icl', o:f, m, x:t.x, y:t.y-12, vx:0, vy:0, r:m.radius, t: quick ? Math.max(m.track, m.delay - m.quick) : 0}); } }
   if(m.kind==='icywind'){   // ICY WIND: a wide freezing gust in front of the user
@@ -3840,6 +3986,7 @@ function onActive(f, a){
     for(const off of offs){ const an=ang+off*(m.proj==='rock' ? rand(.85,1.15) : 1); projs.push({k:m.proj||'gust',o:f,m,x:cx+Math.cos(an)*12,y:cy+Math.sin(an)*12,vx:Math.cos(an)*m.spd,vy:Math.sin(an)*m.spd,r:m.proj==='slab' ? 10 : 7,t:0, maxT: m.range ? m.range/m.spd : 0, home, hm: home ? 1 : 0}); }
     if(home) sfx.lockOn();
     if(m.proj==='rock' || m.proj==='slab'){ for(let n=0;n<6;n++) dust(f.x+a.dir.x*8, f.y+a.dir.y*8); }
+    else if(m.proj==='ivy'){ for(let n=0;n<10;n++){ const an2=ang+rand(-m.spread-.2,m.spread+.2); parts.push({k:'spark',x:cx,y:cy,vx:Math.cos(an2)*rand(40,90),vy:Math.sin(an2)*rand(40,90),t:0,life:.3,s:Math.random()<.4?2:1,col:['#5fb84a','#a6e07a','#d8423c','#a44fd6'][n%4],drag:4}); } }
     else if(m.proj==='snow'){ for(let n=0;n<12;n++){ const an2=ang+rand(-m.spread-.2,m.spread+.2); parts.push({k:'spark',x:cx,y:cy,vx:Math.cos(an2)*rand(50,110),vy:Math.sin(an2)*rand(50,110),t:0,life:.3,s:Math.random()<.4?2:1,col:Math.random()<.6?'#ffffff':'#bfeaf7',drag:4}); } }
     else for(let n=0;n<10;n++){ const an2=ang+rand(-.8,.8); parts.push({k:'wind',x:cx,y:cy,vx:Math.cos(an2)*rand(60,110),vy:Math.sin(an2)*rand(60,110),t:0,life:.25,s:1,drag:4}); }
     }
@@ -4052,7 +4199,7 @@ function drawDefDown(f){
 function speedNow(f, rushed){
   if(!f) return 1;
   const pa = f.sp.passive;
-  return f.sp.speed * (rushed && pa && pa.key==='lstep' ? pa.speed : 1) * (inDread(f) ? dreadOf(f).sp.passive.slow : 1) * (f.weak && f.weak.t > 0 ? f.weak.spd : 1) * (f.after ? pa.speed : 1) * (f.snareT > 0 ? (f.snareK || SPECIES.armaven.passive.slow) : 1);
+  return f.sp.speed * (rushed && pa && pa.key==='lstep' ? pa.speed : 1) * (inDread(f) ? dreadOf(f).sp.passive.slow : 1) * (f.weak && f.weak.t > 0 ? f.weak.spd : 1) * (f.after ? pa.speed : 1) * (f.snareT > 0 ? (f.snareK || SPECIES.armaven.passive.slow) : 1) * (f.rootT > 0 ? 0 : 1);
 }
 // ELECTRO BALL: the faster it is than its foe, the harder it hits
 function eballMult(f, t, rushed){ const r = speedNow(f, rushed) / Math.max(1, speedNow(t, t && t.rush)); return clamp(.5 + .5*r, .8, 1.6); }
@@ -4159,6 +4306,19 @@ function updateAct(f, dt){
       break;
     }
     case 'quake': if(a.t >= .3) endAct(f); break;
+    case 'lash': {   // ROOT SWAT: both vines whip out in front and crack down on the foe
+      if(!a.hit){
+        a.hit = true;
+        const inReach = hyp(t.x-f.x,t.y-f.y) <= m.reach + t.r, z = szOf(f);
+        const ox = f.x, oy = f.y-9*z;
+        const ex = inReach ? t.x - a.dir.x*2 : f.x+a.dir.x*(m.reach+2), ey = inReach ? t.y-11 - a.dir.y*2 : f.y-11+a.dir.y*(m.reach+2);
+        fx.push({k:'vlash', f, fx0:f.x, fy0:f.y, ox, oy, ex, ey, w:7*z, t:0, d:.32, hit:inReach}); netEvent({k:'vl', ox:r1(ox), oy:r1(oy), x:r1(ex), y:r1(ey), w:r1(7*z), h:inReach?1:0});
+        if(inReach){ const d = aim(f); hitF(f,t,m,d.x*90,d.y*90); swatFx(ex, ey); ult(m, t.x, t.y, {hit:1}); }
+      }
+      if(a.t >= .32) endAct(f);
+      break;
+    }
+    case 'groot': if(a.t >= .3) endAct(f); break;
     case 'lick': {
       if(!a.hit){
         a.hit = true;
@@ -4918,7 +5078,7 @@ function aiUpdate(f, dt){
     }
   }
   // a storm cloud overhead: once it stops following, step out from under it (as often as this difficulty dodges)
-  for(const p of projs){ if((p.k!=='cloud' && p.k!=='icl' && p.k!=='rfall') || p.o===f || p.aiCloud || p.t < (p.k==='icl' ? MOVES.icicleCrash.track : p.k==='rfall' ? MOVES.rockSlide.track : MOVES.thunder.track) - .05) continue;
+  for(const p of projs){ if((p.k!=='cloud' && p.k!=='icl' && p.k!=='rfall' && p.k!=='root') || p.o===f || p.aiCloud || p.t < (p.k==='icl' ? MOVES.icicleCrash.track : p.k==='rfall' ? MOVES.rockSlide.track : p.k==='root' ? MOVES.graspingRoot.track : MOVES.thunder.track) - .05) continue;
     const rx = f.x-p.x, ry = (f.y-12)-p.y, rd = hyp(rx,ry); p.aiCloud = true;
     if(rd < (p.r||15) + f.r + 6 && Math.random() < DIFF.dodge){ const s = rd > .5 ? rd : 1; ai.dodge = .4; ai.dx = rd > .5 ? rx/s : 1; ai.dy = rd > .5 ? ry/s : 0; } }
   const avR = diff==='easy' ? 0 : diff==='medium' ? 18 : 30;   // Easy ignores traps, Medium only notices them up close
@@ -4952,7 +5112,7 @@ function aiUpdate(f, dt){
       if(mv.kind==='whip'){ const n = t.defDown && t.defDown.t > 1.5 ? t.defDown.n : 0; if(d <= mv.aiRange && n < mv.debuff.max){ opts.push(i); wts.push(n ? .8 : 1.6); } return; }
       if(mv.kind==='rest'){ if(f.hp/f.maxHp < .5){ opts.push(i); wts.push(4); } return; }
       if(mv.kind==='spikes'){ if(d <= mv.aiRange && new Set(traps.filter(q => q.o===f && !q.fe).map(q => q.set)).size < mv.maxTraps){ opts.push(i); wts.push(1.5 * multOf(mv, f.sp, t.sp).mult ** 3); } return; }
-      if(!mv.power && mv.status){ if((mv.status.k==='conf' ? !t.status : !isAsleep(t) && !(t.sleepCool > 0) && effOf(mv.type, t.sp.types) !== 0) && d <= mv.aiRange){ opts.push(i); wts.push(smart && pa && pa.key==='nightmare' ? 3.5 : 2); } return; }
+      if(!mv.power && mv.status){ if((mv.status.k==='conf' ? !t.status : mv.status.k==='psn' ? !t.status && !t.sp.types.some(y => PSN.immune.includes(y)) && effOf(mv.type, t.sp.types) !== 0 : !isAsleep(t) && !(t.sleepCool > 0) && effOf(mv.type, t.sp.types) !== 0) && d <= mv.aiRange){ opts.push(i); wts.push(smart && pa && pa.key==='nightmare' ? 3.5 : 2); } return; }
       if(d <= mv.aiRange){ opts.push(i); wts.push((mv.fixed ? 1 : multOf(mv, f.sp, t.sp).mult ** 3) * (mv.hex && t.status ? 3 : 1) * (mv.shatter && isFrozen(t) ? 5 : 1) * (mv.revenge && time - (f.hurtAt ?? -99) < REVENGE_T ? 3 : 1) * (mv.roll ? 1 + rollStack(f, mv)*.5 : 1) * (mv.recoil && f.hp/f.maxHp < .25 ? .3 : 1) * (mv.flail ? 1 + mv.flail*(1 - f.hp/f.maxHp) : 1) * (mv.power > 0 && t.markT > 0 && pa && pa.key==='feather' ? 2 : 1) * (smart && pa && pa.key==='nightmare' && isAsleep(t) ? 1 + mv.power/6 : 1)); }
     });
     const tot = wts.reduce((a,b)=>a+b,0);
@@ -5087,6 +5247,40 @@ function snareFx(x, y){
   for(let n=0;n<10;n++){ const an = rand(0,6.28); parts.push({k:'spark', x:x+Math.cos(an)*9, y:y+Math.sin(an)*5, vx:Math.cos(an)*30, vy:Math.sin(an)*18-20, t:0, life:.3, s:1, col:n%2 ? '#c8d3e2' : '#9fe8ff', drag:3}); }
   sfx.snare();
 }
+// ROOTED (Grasping Root): roots hold its feet for a moment; it can't walk but can still use moves
+function rootIn(f, dur){
+  if(f.ko) return;
+  f.rootT = Math.max(f.rootT || 0, dur); f.rootD = dur;
+  floats.push({x:f.x, y:f.y-44, t:0, txt:'ROOTED!', col:'#a6e07a', size:7}); netEvent({k:'rt', x:r1(f.x), y:r1(f.y)});
+}
+function rootedTick(f, dt){
+  if(!(f.rootT > 0)) return;
+  if(f.ko){ f.rootT = 0; return; }
+  f.rootT = Math.max(0, f.rootT - dt);
+  if(f.moving && Math.random() < dt*10) parts.push({k:'dust', x:f.x+rand(-8,8)*szOf(f), y:f.y+rand(-1,1), vx:rand(-10,10), vy:rand(-12,-4), t:0, life:.25, s:1, drag:3});   // it strains against the roots
+}
+function drawRooted(f){
+  if(f.ko || !(f.rootT > 0)) return;
+  const z = szOf(f), fade = Math.min(1, f.rootT/.12), x0 = Math.round(f.x), y0 = Math.round(f.y), tug = f.moving ? Math.sin(time*40) : 0;
+  ctx.globalAlpha = fade;
+  for(const [dx, h, lean] of [[-9,10,1],[-4,13,.6],[4,12,-.6],[9,10,-1]]){   // roots coiled up around its feet
+    const bx = x0 + dx*z, H = h*z;
+    for(let i=0;i<=H;i++){ const k = i/H, x = bx + lean*Math.sin(k*2.6)*5*z + tug*k*.6, y = y0 + 1 - i;
+      px(x-1, y, 3, 1, '#2b3214'); px(x, y, 1, 1, k > .2 && k < .8 ? '#9fae4a' : '#6f7d2c'); }
+    px(bx + lean*Math.sin(2.6)*5*z - 1, y0 + 1 - H - 1, 3, 2, '#5fb84a'); px(bx + lean*Math.sin(2.6)*5*z, y0 - H - 1, 1, 1, '#d8423c');
+  }
+  for(let i=-10;i<=10;i+=2) px(x0 + i*z, y0 + 1 + (i%4 ? 0 : 1), 2, 1, '#7a5c34');   // churned dirt at the base
+  ctx.globalAlpha = 1;
+}
+function swatFx(x, y){   // ROOT SWAT landing: a crack of dust, torn leaves
+  shake = Math.max(shake, 2); fx.push({k:'ring', x, y, t:0, d:.22, col:'#c9b27a'});
+  for(let n=0;n<8;n++){ const an = rand(0,6.28); parts.push({k:'spark', x, y, vx:Math.cos(an)*rand(30,70), vy:Math.sin(an)*rand(30,70)-10, t:0, life:.3, s:n%3 ? 1 : 2, col:['#5fb84a','#a6e07a','#d8423c','#c9b27a'][n%4], drag:4}); }
+}
+function graspFx(x, y){   // GRASPING ROOT bursting up: dirt flies, the ground shakes a little
+  shake = Math.max(shake, 2.5);
+  for(let n=0;n<14;n++){ const an = rand(3.4,6.0); parts.push({k:'spark', x:x+rand(-8,8), y:y+rand(-2,2), vx:Math.cos(an)*rand(20,70), vy:Math.sin(an)*rand(40,90), t:0, life:.4, s:n%3?1:2, col:n%2 ? '#8a6a3e' : '#c9b27a', drag:2, g:200}); }
+  sfx.dig();
+}
 function hunterTick(f, dt){
   if(f.snareT > 0){ f.snareT = Math.max(0, f.snareT - dt); if(Math.random() < dt*12){ const an = rand(0,6.28); parts.push({k:'spark', x:f.x+Math.cos(an)*9, y:f.y+Math.sin(an)*4, vx:0, vy:-10, t:0, life:.25, s:1, col:'#c8d3e2'}); } }
   if(f.markT > 0) f.markT = Math.max(0, f.markT - dt);
@@ -5196,8 +5390,8 @@ function moveFighter(f, ix, iy, dt){
   const dashing = a && (a.m.kind==='dash'||a.m.kind==='claw') && a.phase==='active';
   if(!dashing){
     let mult = 1;
-    if(a){ if(a.phase==='wind') mult=.4; else if(a.m.kind==='stream') mult=.35; else if(a.m.kind==='swing' || a.m.kind==='bite' || a.m.kind==='lick') mult=.5; else if(a.m.kind==='whip') mult=.6; else if(a.m.kind==='barrage') mult=.8; else if(a.m.kind==='beam') mult=.08; if(a.m.kind==='beam' && a.phase==='wind') mult=.3; }
-    const sp = f.sp.speed*mult*(f.isPlayer ? 1 : DIFF.spd)*(f.rush && !a ? f.sp.passive.speed : 1)*(inDread(f) ? dreadOf(f).sp.passive.slow : 1)*(f.weak && f.weak.t > 0 ? f.weak.spd : 1)*(f.after ? f.sp.passive.speed : 1)*(f.snareT > 0 ? (f.snareK || SPECIES.armaven.passive.slow) : 1)*(f.hasteT > 0 ? f.hasteK : 1);
+    if(a){ if(a.phase==='wind') mult=.4; else if(a.m.kind==='stream') mult=.35; else if(a.m.kind==='swing' || a.m.kind==='bite' || a.m.kind==='lick' || a.m.kind==='lash') mult=.5; else if(a.m.kind==='groot') mult=.2; else if(a.m.kind==='whip') mult=.6; else if(a.m.kind==='barrage') mult=.8; else if(a.m.kind==='beam') mult=.08; if(a.m.kind==='beam' && a.phase==='wind') mult=.3; }
+    const sp = f.sp.speed*mult*(f.isPlayer ? 1 : DIFF.spd)*(f.rush && !a ? f.sp.passive.speed : 1)*(inDread(f) ? dreadOf(f).sp.passive.slow : 1)*(f.weak && f.weak.t > 0 ? f.weak.spd : 1)*(f.after ? f.sp.passive.speed : 1)*(f.snareT > 0 ? (f.snareK || SPECIES.armaven.passive.slow) : 1)*(f.rootT > 0 ? 0 : 1)*(f.hasteT > 0 ? f.hasteK : 1);
     const own = iceAt(f, true), sp2 = own ? sp*permaOf(f).grip : sp;
     let vx = ix*sp2, vy = iy*sp2;
     if(iceAt(f, false) && !isFrozen(f)){ const k = 1 - Math.exp(-ICE_GRIP*dt); f.svx = (f.svx||0) + (vx - (f.svx||0))*k; f.svy = (f.svy||0) + (vy - (f.svy||0))*k; vx = f.svx; vy = f.svy; }   // PERMAFROST: sliding
@@ -5228,7 +5422,7 @@ function update(dt){
       fx.push({k:'ring', x:f.x, y:f.y-12, t:0, d:.35, col:'#ffffff'});
       for(let n=0;n<12;n++){ const an = n/12*6.28; parts.push({k:'spark', x:f.x, y:f.y-12, vx:Math.cos(an)*70, vy:Math.sin(an)*70, t:0, life:.3, s:n%2?1:2, col:n%3 ? '#ffffff' : '#ffe04a', drag:5}); } } }
     if(f.popT > 0) f.popT = Math.max(0, f.popT - dt);
-    rushTick(f, dt); defTick(f, dt); sandTick(f, dt); weatherTick(f, dt); veilTick(f, dt); dreadTick(f, dt); wrathTick(f, dt); shellTick(f, dt); hunterTick(f, dt); comboTick(f, dt); hangryTick(f, dt); hopTick(f, dt); hasteTick(f, dt);
+    rushTick(f, dt); defTick(f, dt); sandTick(f, dt); weatherTick(f, dt); veilTick(f, dt); dreadTick(f, dt); wrathTick(f, dt); shellTick(f, dt); hunterTick(f, dt); rootedTick(f, dt); comboTick(f, dt); hangryTick(f, dt); hopTick(f, dt); hasteTick(f, dt);
     if(f.dropT > 0){ f.dropT -= dt; if(f.dropT <= 0){ f.dropT = 0; for(let n=0;n<8;n++) dust(f.x, f.y); shake = Math.max(shake, 2); } }
     f.dispHp += (f.hp-f.dispHp)*Math.min(1,dt*5);
     if(state==='fight'){ const w = isWrath(f) ? f.sp.passive : null; for(let i=0;i<3;i++){ const cr = w ? wrathRate(w, f.sp.moves[i]) : 1; f.cd[i] = Math.max(0,f.cd[i]-dt*cr); } }
@@ -5320,7 +5514,7 @@ function addIce(o, x, y, r){
   ices.push({o, x, y, r, t:0, life:pa.life});
   const mine = ices.filter(q => q.o === o); if(mine.length > pa.max) ices.splice(ices.indexOf(mine[0]), 1);
 }
-const MELEE_KINDS = ['bite','swing','claw','dash','barrage','lick'];
+const MELEE_KINDS = ['bite','swing','claw','dash','barrage','lick','lash'];
 function iceBurst(f){
   const pa = permaOf(f); if(!pa || net.flip || !pa.burst) return;
   const R = pa.burst; addIce(f, f.x, f.y, 10);
@@ -5380,6 +5574,19 @@ function icicleTick(p, dt){
     addIce(p.o, p.x, p.y+12, 18);
   }
   if(p.struck && p.t > m.delay + .15) p.dead = true;
+}
+// GRASPING ROOT: cracks in the ground follow the foe for a moment, then roots burst up and hold it in place
+function graspTick(p, dt){
+  p.t += dt;
+  const m = MOVES.graspingRoot, t = p.o ? opp(p.o) : null;
+  if(p.t < m.delay && Math.random() < dt*(p.t > m.delay - .25 ? 18 : 6)) parts.push({k:'dust', x:p.x+rand(-8,8), y:p.y+12+rand(-2,2), vx:rand(-6,6), vy:rand(-16,-4), t:0, life:.3, s:1, drag:3});
+  if(net.flip || !p.m) return;
+  if(t && !t.ko && p.t < m.track){ const dx = t.x - p.x, dy = (t.y-12) - p.y, d = hyp(dx,dy); if(d > .5){ const st = Math.min(d, m.follow*dt); p.x += dx/d*st; p.y += dy/d*st; } }
+  if(p.t >= m.delay && !p.struck){
+    p.struck = true; graspFx(p.x, p.y+12); netEvent({k:'gr', x:r1(p.x), y:r1(p.y)}); ult(p.m, p.x, p.y + 12, {hit:1});
+    if(state==='fight') for(const g of foesOf(p.o)) if(hyp(g.x - p.x, (g.y-12) - p.y) < m.radius + g.r && hitF(p.o, g, p.m, 0, 0) && !g.ko) rootIn(g, m.hold);
+  }
+  if(p.struck && p.t > m.delay + .3) p.dead = true;
 }
 // ROCK SLIDE: the marked spot follows the foe for a moment, then five boulders crash down on it, one after another
 const ROCKFALL = [[0,0],[-11,3],[10,-3],[-5,-6],[7,6]], ROCK_GAP = .09;
@@ -5514,6 +5721,7 @@ function updateProjs(dt){
     }
     if(p.k==='cloud'){ cloudTick(p, dt); continue; }
     if(p.k==='icl'){ icicleTick(p, dt); continue; }
+    if(p.k==='root'){ graspTick(p, dt); continue; }
     if(p.k==='rfall'){ rockfallTick(p, dt); continue; }
     if(p.hm && Math.random() < .8) parts.push({k:'spark', x:p.x+rand(-1,1), y:p.y+rand(-1,1), vx:-p.vx*.1, vy:-p.vy*.1, t:0, life:.22, s:1, col:Math.random()<.5 ? '#7fe3d4' : '#ffffff'});
     p.t += dt; p.x += p.vx*dt; p.y += p.vy*dt;
@@ -5535,7 +5743,8 @@ function updateProjs(dt){
     }
     if(t && !t.ko && p.m && !p.m.power && p.m.status && hyp(p.x-t.x, p.y-(t.y-12)) < p.r+t.r){
       p.dead = true; statusHit(p.o, t, p.m); ult(p.m, t.x, t.y, {hit:1, a:Math.atan2(p.vy, p.vx)});
-      for(let n=0;n<12;n++){ const an=rand(0,6.28); parts.push({k:'spark',x:t.x,y:t.y-12,vx:Math.cos(an)*rand(30,70),vy:Math.sin(an)*rand(30,70),t:0,life:.35,s:Math.random()<.5?2:1,col:Math.random()<.5?'#ff8fd0':'#e0c8ff',drag:4}); }
+      const sc = p.m.status.k==='psn' ? ['#a44fd6','#5fb84a'] : ['#ff8fd0','#e0c8ff'];
+      for(let n=0;n<12;n++){ const an=rand(0,6.28); parts.push({k:'spark',x:t.x,y:t.y-12,vx:Math.cos(an)*rand(30,70),vy:Math.sin(an)*rand(30,70),t:0,life:.35,s:Math.random()<.5?2:1,col:sc[Math.random()<.5?0:1],drag:4}); }
       continue;
     }
     if(t && !t.ko && hyp(p.x-t.x, p.y-(t.y-12)) < p.r+t.r){
@@ -5571,6 +5780,7 @@ const SHOT = {
   snow:   {trail:['#ffffff','#e0ffff','#bfeaf7'], hit:'#e0ffff', move:'powderSnow'},
   mud:    {trail:['#7a5232','#a0743a','#5a3a22'], hit:'#a0743a', move:'mudSlap'},
   ishard: {trail:['#e0ffff','#ffffff','#7cc4de'], hit:'#bfeaf7', move:'iceShard'},
+  ivy:    {trail:['#5fb84a','#a6e07a','#a44fd6'], hit:'#a44fd6', move:'leavesOfThree'},
 };
 function drawShot(p){
   const x = Math.round(p.x), y = Math.round(p.y), ang = Math.atan2(p.vy, p.vx), ca = Math.cos(ang), sa = Math.sin(ang);
@@ -5600,6 +5810,13 @@ function drawShot(p){
       for(const [R,c] of [[6,'#9ab8d8'],[5,'#ffffff'],[4,'#cfe9ff']]) for(let ph=-1.1; ph<=1.1; ph+=.12) px(Math.round(x - ca*(6-R) + Math.cos(ang+ph)*R - 3*ca), Math.round(y - sa*(6-R) + Math.sin(ang+ph)*R - 3*sa), 1, 1, c);
       break; }
     case 'gale': drawTwister(x, y + 12, 28, 10, time); break;   // a tornado tearing across the arena
+    case 'ivy': {     // a spinning sprig of poison ivy: three leaflets, red at the tips, outlined so it reads in flight
+      const sp = p.t*11 + (p.vx > 0 ? 0 : 1.5), W = [0,1,1.6,2,1.8,1.2,0];
+      for(const pass of [0, 1]) for(let i=0;i<3;i++){ const an = sp + i*2.094, c = Math.cos(an), s2 = Math.sin(an), nx = -s2, ny = c, L = i ? 5 : 6;
+        for(let d=1; d<=L; d++){ const w = W[Math.round(d/L*6)], lx = x + c*d, ly = y + s2*d*.85;
+          for(let q=-w-pass*0; q<=w+.01; q+=.5){ if(!pass) px(Math.round(lx + nx*q)-1, Math.round(ly + ny*q*.85)-1, 3, 3, '#163a20');
+            else px(Math.round(lx + nx*q), Math.round(ly + ny*q*.85), 1, 1, d >= L-1 ? '#d8423c' : q > .6 ? '#2f7d3a' : q < -.9 ? '#a6e07a' : '#5fb84a'); } } }
+      px(x-1, y-1, 2, 2, '#a44fd6'); break; }
     case 'snow': {    // a clump of snowflakes
       for(const [dx,dy] of [[-2,-1],[2,1],[0,2],[1,-2]]){ const q = (Math.floor(time*10 + dx) % 2); px(x+dx-1, y+dy, 3, 1, q ? '#ffffff' : '#e0ffff'); px(x+dx, y+dy-1, 1, 3, q ? '#e0ffff' : '#ffffff'); }
       px(x, y, 1, 1, '#7cc4de'); break; }
@@ -5894,6 +6111,21 @@ function drawProj(p){
   }
   if(SHOT[p.k]){ drawShot(p); return; }
   if(p.k==='rfall'){ drawRockfall(p); return; }
+  if(p.k==='root'){   // GRASPING ROOT: cracks spread in the dirt under the foe, then roots burst up out of them
+    const m = MOVES.graspingRoot, x = Math.round(p.x), gy = Math.round(p.y + 12), lock = p.t >= m.track, R = m.radius;
+    const grow = clamp(p.t/(m.track + .1), .3, 1);
+    for(let i=0;i<6;i++){ const an = i*1.047 + .3; let cx = x, cy = gy;   // jagged cracks
+      for(let j=1;j<=4;j++){ const L = R*grow*j/4, nx = x + Math.cos(an + (j%2 ? .25 : -.2))*L, ny = gy + Math.sin(an + (j%2 ? .25 : -.2))*L*.55; pline(cx, cy, nx, ny, lock && Math.floor(time*14)%2 ? '#5a3a22' : '#3a2616', 1); cx = nx; cy = ny; } }
+    px(x-2, gy-1, 5, 3, '#3a2616');
+    if(lock && p.t < m.delay) for(let i=0;i<20;i++){ if((i + Math.floor(time*12)) % 2) continue; const an = i/20*6.283; px(x + Math.cos(an)*R, gy + Math.sin(an)*R*.55, 1, 1, '#a6e07a'); }
+    const up = clamp((p.t - m.delay)/.08, 0, 1), sink = clamp((p.t - m.delay - .18)/.12, 0, 1);
+    if(up > 0) for(const [dx, dy, h, lean] of [[-8,2,14,1],[-3,-3,18,.5],[3,3,16,-.5],[8,-1,13,-1],[0,4,11,.2]]){
+      const bx = x + dx, by = gy + dy*.5, H = Math.round(h*up*(1 - sink));
+      for(let i=0;i<=H;i++){ const k = H ? i/H : 0, xx = bx + lean*Math.sin(k*2.4)*5, yy = by - i; px(xx-1, yy, 3, 1, '#2b3214'); px(xx, yy, 1, 1, k > .25 && k < .8 ? '#9fae4a' : '#6f7d2c'); if(i%4===2) px(xx + (lean > 0 ? -2 : 2), yy, 1, 1, '#a2804e'); }
+      if(H > 4){ const tx = bx + lean*Math.sin(2.4)*5; px(tx-1, by-H-2, 3, 2, '#5fb84a'); px(tx, by-H-2, 1, 1, '#d8423c'); }
+    }
+    return;
+  }
   if(p.k==='icl'){   // ICICLE CRASH: a shadow on the floor that firms up, then icicles drop on it
     const m = MOVES.icicleCrash, x = Math.round(p.x), gy = Math.round(p.y + 12), lock = p.t >= m.track, R = m.radius;
     for(let i=0;i<24;i++){ if(!lock && (i + Math.floor(time*12)) % 3 === 0) continue; const an = i/24*6.283; px(x + Math.cos(an)*R, gy + Math.sin(an)*R*.55, 1, 1, lock ? (Math.floor(time*16)%2 ? '#7cc4de' : '#ffffff') : '#2a3f50'); }
@@ -6169,6 +6401,24 @@ function drawFx(e, layer){
     case 'recall': {
       const k = Math.min(1, e.t/e.d); ctx.save(); ctx.globalAlpha = 1-k; ctx.translate(Math.round(e.x), Math.round(e.y - k*10));
       ctx.scale(e.face*(1-k*.85)*(e.z||1), (1-k*.85)*(e.z||1)); ctx.drawImage(e.s.white, -16, -30); ctx.restore(); break; }
+    case 'vlash': {   // ROOT SWAT: two hairy vines whip out from its sides, cross over and crack down on the spot
+      const T = e.t, ext = T < .09 ? 1 - (1 - T/.09)**2 : T < .19 ? 1 : Math.max(0, 1 - (T-.19)/.12);
+      if(ext <= 0) break;
+      const ox = e.f ? e.f.x + (e.ox - e.fx0) : e.ox, oy = e.f ? e.f.y + (e.oy - e.fy0) : e.oy;
+      const dx = e.ex - e.ox, dy = e.ey - e.oy, len = Math.hypot(dx,dy) || 1, ux = dx/len, uy = dy/len, nx = -uy, ny = ux;
+      for(const sd of [-1, 1]){
+        const sx = ox + nx*e.w*sd, sy = oy + ny*e.w*sd;                       // from its side...
+        const cx = sx + nx*sd*len*.38 + ux*len*.35, cy = sy + ny*sd*len*.38 + uy*len*.35 - 6;   // ...arcing wide...
+        const tx = e.ex - nx*sd*2, ty = e.ey - ny*sd*2;                       // ...and down onto the foe
+        const N = Math.max(4, Math.round(len*ext/2)), pts = [];
+        for(let i=0;i<=N;i++){ const k = i/N*ext, u = 1-k; pts.push([u*u*sx + 2*u*k*cx + k*k*tx, u*u*sy + 2*u*k*cy + k*k*ty + Math.sin(k*9 - T*30)*.8*(1-k)]); }
+        for(let i=1;i<pts.length;i++) pline(pts[i-1][0], pts[i-1][1], pts[i][0], pts[i][1], '#2b3214', 4);
+        for(let i=1;i<pts.length;i++){ const k = i/(pts.length-1); pline(pts[i-1][0], pts[i-1][1], pts[i][0], pts[i][1], '#6f7d2c', 2); if(k > .2 && k < .85) px(pts[i][0], pts[i][1]-1, 1, 1, '#9fae4a'); if(i%5===2) px(pts[i][0] + nx*2, pts[i][1] + ny*2, 1, 1, '#a2804e'); }
+        for(const lk of [.4, .7]){ const q = pts[Math.min(pts.length-1, Math.round(lk*(pts.length-1)))]; if(lk > ext) continue; px(q[0]+sd*2-1, q[1]-2, 3, 2, '#2f7d3a'); px(q[0]+sd*2-1, q[1]-2, 2, 1, '#5fb84a'); px(q[0]+sd*2+1, q[1]-3, 1, 1, '#d8423c'); }
+        const [hx, hy] = pts[pts.length-1]; px(hx-1, hy-1, 3, 3, '#2b3214'); px(hx, hy, 1, 1, '#9fae4a');
+      }
+      if(e.hit && T > .08 && T < .2) star4(e.ex, e.ey, 4, '#f4ffd8');
+      break; }
     case 'tongue': {
       const T = e.t, ext = T < .08 ? T/.08 : T < .17 ? 1 : Math.max(0, 1 - (T-.17)/.11);
       if(ext <= 0) break;
@@ -6270,7 +6520,7 @@ function infoBox(x,y,f,k,mine){
     });
   }
   if(f.status && !f.ko){
-    const k = f.status.k, lab = k==='par' ? 'PAR' : k==='conf' ? 'CNF' : k==='frz' ? 'FRZ' : 'SLP', col = k==='par' ? '#f5d020' : k==='conf' ? '#ff9bd0' : k==='frz' ? '#9be3ff' : '#b9a7ff';
+    const k = f.status.k, lab = k==='par' ? 'PAR' : k==='conf' ? 'CNF' : k==='frz' ? 'FRZ' : k==='psn' ? 'PSN' : 'SLP', col = k==='par' ? '#f5d020' : k==='conf' ? '#ff9bd0' : k==='frz' ? '#9be3ff' : k==='psn' ? '#c27be8' : '#b9a7ff';
     const bx = mine ? w-17 : 0, by = mine ? -12 : h+2;
     px(bx,by,17,10,K); px(bx+1,by+1,15,8,col); text(lab, bx+8.5, by+3, 4, K, 'center');
   }
@@ -6360,7 +6610,7 @@ const BRO = 100;               // how much of that the intro's wide shot frames
 let colTorches = [];
 // the statues: each line's final form (8 at most, one per compass point)
 function statueKeys(){
-  const fin = LINE_IDS.map(id => { const L = EVO_LINES.find(l => l.id === id); return L ? L.stages[L.stages.length - 1] : id; }).filter(k => SPR[k]);
+  const fin = PLAY_IDS.map(id => { const L = EVO_LINES.find(l => l.id === id); return L ? L.stages[L.stages.length - 1] : id; }).filter(k => SPR[k]);
   const out = []; for(let i = 0; i < 8 && fin.length; i++) out.push(fin[i % fin.length]); return out;
 }
 // a critter sprite carved in stone: shades of weathered stone by brightness, outlines kept dark
@@ -6708,7 +6958,7 @@ function render0(){
   drawWeather();
   const fs = fighters().filter(Boolean).sort((a,b)=>a.y-b.y);
   for(const f of fs){ drawFighter(f); drawIceBlock(f); }
-  for(const f of fs){ drawHuntMarks(f); drawComboPips(f); drawAnger(f); drawDefDown(f); drawAccDown(f); drawConf(f);
+  for(const f of fs){ drawHuntMarks(f); drawRooted(f); drawComboPips(f); drawAnger(f); drawDefDown(f); drawAccDown(f); drawConf(f);
     const a = f.act; if(a && a.m.proj==='slab' && a.phase==='wind' && !f.ko){ const k = Math.min(1, a.t/a.m.wind); drawSlab(f.x, f.y - 30*szOf(f) - 5 - k*4, 0); } }
   for(const f of fs) if(f.weak && f.weak.t > 0 && !f.ko){ const x = Math.round(f.x), y = Math.round(f.y - 34*szOf(f) - 3 + Math.sin(time*8)*1.5);
     px(x-3,y,7,1,K); px(x-2,y+1,5,1,K); px(x-1,y+2,3,1,K); px(x,y+3,1,1,K); px(x-2,y,5,1,'#7fb2ff'); px(x-1,y+1,3,1,'#7fb2ff'); px(x,y+2,1,1,'#7fb2ff'); }
@@ -6898,6 +7148,7 @@ function makeCard(key, role, form = key){
     <span class="stat">HP<span class="bar"><i style="width:${Math.round(sp.hp/150*100)}%;--c:#58d26b"></i></span></span>
     <span class="stat">SPD<span class="bar"><i style="width:${Math.round(sp.speed/MAX_SPD*100)}%;--c:#4fa3f7"></i></span></span>
     <ul>${mv}</ul><p class="blurb">${sp.blurb}</p>`;
+  if(isSoon(form)){ c.classList.add('soon'); c.disabled = true; c.setAttribute('aria-label', `${sp.name}, coming soon`); }
   c.addEventListener('click', () => role==='col' ? openMonster(form) : chooseCard(role, role==='foe' ? key : form));
   return c;
 }
@@ -7566,6 +7817,11 @@ function lineIdOf(key){ const e = evoLineOf(key); return e ? e.L.id : key; }
 // an online player still on an older copy of the game who brings one doesn't break the match.
 const RETIRED = new Set(['armaven']);
 const LINE_IDS = [...new Set(Object.keys(SPECIES).map(lineIdOf))].filter(id => !RETIRED.has(id));
+// COMING SOON critters: their card is in every critter list, greyed out, but it can't be picked and they never show up as
+// foes, random picks or statues. Dev mode plays them like any other critter.
+const SOON = new Set(['ivlet']);
+const isSoon = key => !DEV && SOON.has(lineIdOf(key));
+const PLAY_IDS = LINE_IDS.filter(id => !isSoon(id));
 let forms = {};
 try{ const f = JSON.parse(STORE.getItem('critterclash.forms') || '{}'); if(f && typeof f === 'object') forms = f; }catch(e){}
 function saveForms(){ try{ STORE.setItem('critterclash.forms', JSON.stringify(forms)); }catch(e){} }
@@ -7595,7 +7851,7 @@ function evolveNow(key){
   loadouts[n.to] = keep; saveLoadouts();
   return n.to;
 }
-function isUnlocked(key){ if(DEV) return true; try{ const u = JSON.parse(STORE.getItem('critterclash.unlocked') || 'null'); return !Array.isArray(u) || u.includes(key) || u.includes(lineIdOf(key)); }catch(e){ return true; } }   // unlocking a line covers all its forms
+function isUnlocked(key){ if(DEV) return true; if(isSoon(key)) return false; try{ const u = JSON.parse(STORE.getItem('critterclash.unlocked') || 'null'); return !Array.isArray(u) || u.includes(key) || u.includes(lineIdOf(key)); }catch(e){ return true; } }   // unlocking a line covers all its forms
 // What each move does: shown only on a critter's own page, when its move is tapped.
 const MOVE_INFO = {
   tackle:      'A quick charge straight at the foe that knocks it back.',
@@ -7666,6 +7922,9 @@ const MOVE_INFO = {
   iceShard:    'Flings a shard of ice almost instantly. Very quick to use again.',
   iceFang:     'Bites up close with freezing fangs. 10% chance to freeze the foe (it can\'t move or attack for a moment) and 10% chance to make it flinch (a move it is winding up is stopped).',
   bulldoze:    'Stomps the ground to hit everything nearby. The foe\'s Speed falls for 4 seconds.',
+  rootSwat:    'Pulls both vines out of the ground and whips them down on the foe in front of it. Reaches farther than a bite or a lick.',
+  graspingRoot:'Sends its roots under the ground toward the foe. The cracks follow them for a moment, then roots burst up on the spot. A foe caught in them is rooted for 0.7 seconds: it can\'t walk, but it can still use moves.',
+  leavesOfThree:'Throws three poison ivy leaves in a spread. If one lands, the foe is poisoned: it loses 3% of its max HP every second for 4 seconds. Poison and Steel types can\'t be poisoned, and it fails on a foe that already has a status. Does no damage.',
   icicleCrash: 'Marks the spot under the foe; it follows them for a moment, then icicles crash down on it, so keep moving to escape. If the foe is frozen or standing on the user\'s ice, the icicles drop almost at once. Hitting a frozen foe shatters the ice for 50% more damage. 30% chance to make the foe flinch (a move it is winding up is cancelled).',
   icyWind:     'A wide, freezing gust in front of the user that is hard to sidestep. Lowers the foe\'s Speed for 3 seconds.',
   auroraVeil:  'A shimmering veil of light that makes the user take less damage for 6 seconds. While hail or a blizzard is falling, it also makes the user harder to hit, more so the higher its level.',
@@ -7694,8 +7953,8 @@ function equipInto(slot, move){
 function buildCollection(){
   const box = $('#colCards'); box.innerHTML = '';
   const keys = LINE_IDS.map(curForm);
-  for(const key of keys){ const c = makeCard(key, 'col'); const open = isUnlocked(key); c.classList.toggle('locked', !open); c.setAttribute('aria-label', `${SPECIES[key].name}${open ? '' : ', locked'}`); box.appendChild(c); }
-  $('#colCount').textContent = `${keys.filter(isUnlocked).length} / ${keys.length} UNLOCKED`;
+  for(const key of keys){ const c = makeCard(key, 'col'); const open = isUnlocked(key); c.classList.toggle('locked', !open && !isSoon(key)); if(!isSoon(key)) c.setAttribute('aria-label', `${SPECIES[key].name}${open ? '' : ', locked'}`); box.appendChild(c); }
+  $('#colCount').textContent = `${keys.filter(isUnlocked).length} / ${keys.filter(k => !isSoon(k)).length} UNLOCKED`;
 }
 function chipHtml(t){ return `<span class="chip" style="--tc:${TYPES[t].c};--tx:${TYPES[t].t}">${t}</span>`; }
 function openMonster(key){
@@ -8011,7 +8270,7 @@ function makeRandomCard(role){
   c.addEventListener('click', () => {
     if(shuffling || (role==='me' && net.on && net.me.ready)) return;
     if(isTeam()){   // a whole random team, revealed one by one
-      const arr = role==='foe' ? foeTeam : pickTeam, keys = LINE_IDS.map(id => role==='foe' ? id : curForm(id));
+      const arr = role==='foe' ? foeTeam : pickTeam, keys = PLAY_IDS.map(id => role==='foe' ? id : curForm(id));
       let next; do { next = keys.slice().sort(() => Math.random() - .5).slice(0, 3); } while(next.join() === arr.join() && keys.length > 3);
       arr.length = 0; shuffling = true; syncCards();
       next.forEach((k, j) => setTimeout(() => {
@@ -8021,7 +8280,7 @@ function makeRandomCard(role){
       }, REDUCED ? 0 : 160 + j*170));
       return;
     }
-    const box = c.parentElement, cur = role==='foe' ? foePick : pick, keys = LINE_IDS.map(id => role==='foe' ? id : curForm(id));
+    const box = c.parentElement, cur = role==='foe' ? foePick : pick, keys = PLAY_IDS.map(id => role==='foe' ? id : curForm(id));
     const choices = keys.filter(k => k !== cur), final = choices[Math.floor(Math.random()*choices.length)];
     const cards = [...box.querySelectorAll('.card:not(.rnd)')];
     if(REDUCED){ chooseCard(role, final); return; }
@@ -8038,6 +8297,8 @@ function makeRandomCard(role){
 }
 let cardsBuilt = false;
 function buildCardGrids(){
+  if(isSoon(pick)) pick = PLAY_IDS[0]; if(isSoon(foePick)) foePick = PLAY_IDS[1] || PLAY_IDS[0];   // a coming-soon critter can't stay picked
+  pickTeam = pickTeam.filter(k => !isSoon(k)); foeTeam = foeTeam.filter(k => !isSoon(k));
   pick = curForm(pick); for(let i=0;i<pickTeam.length;i++) pickTeam[i] = curForm(pickTeam[i]);
   foePick = lineIdOf(foePick); for(let i=0;i<foeTeam.length;i++) foeTeam[i] = lineIdOf(foeTeam[i]);
   const me = $('#cards'), foe = $('#foeCards'), flv = LEVEL.foe[diff] ?? 0; me.innerHTML = ''; foe.innerHTML = '';
@@ -8090,7 +8351,7 @@ function syncCards(){
     const k = c.dataset.key;
     c.setAttribute('aria-pressed', String(k===foePick));
     c.querySelectorAll('.pip').forEach(p => { const on = beaten(k, p.dataset.d); p.classList.toggle('on', on); p.title = `${DIFFS[p.dataset.d].label}: ${on ? 'beaten' : 'not beaten yet'} with ${SPECIES[pick].name}`; });
-    c.setAttribute('aria-label', `${SPECIES[k].name}, beaten on ${DIFF_KEYS.filter(d=>beaten(k,d)).length} of 3 difficulties with ${SPECIES[pick].name}`);
+    if(!c.classList.contains('soon')) c.setAttribute('aria-label', `${SPECIES[k].name}, beaten on ${DIFF_KEYS.filter(d=>beaten(k,d)).length} of 3 difficulties with ${SPECIES[pick].name}`);
   });
   document.querySelectorAll('#cards .card:not(.rnd)').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.key===pick)));
   const tm = isTeam();
@@ -8456,7 +8717,7 @@ function brLobbyRender(){
 }
 function brBuildCards(){
   const box = $('#brCards'); box.innerHTML = '';
-  for(const key of brAvail()){
+  for(const key of LINE_IDS.map(curForm).filter(k => isUnlocked(k) || isSoon(k))){
     const c = makeCard(key, 'me'); c.setAttribute('aria-pressed', String(key === brPick));
     c.addEventListener('click', () => { if(net.me.ready) return; brPick = key; sfx.blip(); if(net.room) pres({team:key}); brLobbyRender(); });
     box.appendChild(c);
@@ -9403,9 +9664,9 @@ function netControlE(dt){
   }
 }
 function packF(f){
-  const o = {k:f.key, x:r1(f.x), y:r1(f.y), hp:+f.hp.toFixed(2), fl:+f.flash.toFixed(2), ko:f.ko?1:0, kt:+f.koT.toFixed(2), mv:f.moving?1:0, ru:f.rush?1:0, sh:f.shell?1:0, af:f.after?1:0, sn:+(f.snareT||0).toFixed(2), mk:+(f.markT||0).toFixed(2), cb:f.combo||0, ct:+(f.comboT||0).toFixed(2), wk:f.weak && f.weak.t > 0 ? +f.weak.t.toFixed(2) : 0, ws:f.weak && f.weak.t > 0 ? [f.weak.spd, f.weak.pow] : 0, dd:f.defDown && f.defDown.t > 0 ? [f.defDown.n, +f.defDown.t.toFixed(1), f.defDown.per] : 0, sd:+(f.sandT||0).toFixed(1), hl:+(f.hailT||0).toFixed(1), bz:+(f.blizT||0).toFixed(1), av:+(f.veilT||0).toFixed(1), rv:time - (f.hurtAt ?? -99) < REVENGE_T ? 1 : 0, cf:isConf(f) ? +(f.status.dur - f.status.t).toFixed(2) : 0, lk:isLocked(f)?1:0, cu:f.curl?1:0, hs:f.hasteT > 0 ? [+f.hasteT.toFixed(2), f.hasteK] : 0, jh:f.hop > 0 ? [+f.hop.toFixed(2), f.hopDur || .55] : 0,
+  const o = {k:f.key, x:r1(f.x), y:r1(f.y), hp:+f.hp.toFixed(2), fl:+f.flash.toFixed(2), ko:f.ko?1:0, kt:+f.koT.toFixed(2), mv:f.moving?1:0, ru:f.rush?1:0, sh:f.shell?1:0, af:f.after?1:0, sn:+(f.snareT||0).toFixed(2), rt:+(f.rootT||0).toFixed(2), mk:+(f.markT||0).toFixed(2), cb:f.combo||0, ct:+(f.comboT||0).toFixed(2), wk:f.weak && f.weak.t > 0 ? +f.weak.t.toFixed(2) : 0, ws:f.weak && f.weak.t > 0 ? [f.weak.spd, f.weak.pow] : 0, dd:f.defDown && f.defDown.t > 0 ? [f.defDown.n, +f.defDown.t.toFixed(1), f.defDown.per] : 0, sd:+(f.sandT||0).toFixed(1), hl:+(f.hailT||0).toFixed(1), bz:+(f.blizT||0).toFixed(1), av:+(f.veilT||0).toFixed(1), rv:time - (f.hurtAt ?? -99) < REVENGE_T ? 1 : 0, cf:isConf(f) ? +(f.status.dur - f.status.t).toFixed(2) : 0, lk:isLocked(f)?1:0, cu:f.curl?1:0, hs:f.hasteT > 0 ? [+f.hasteT.toFixed(2), f.hasteK] : 0, jh:f.hop > 0 ? [+f.hop.toFixed(2), f.hopDur || .55] : 0,
     a: f.act ? [f.act.key, f.act.phase==='wind'?0:1, +f.act.t.toFixed(2), +f.act.dir.x.toFixed(2), +f.act.dir.y.toFixed(2)] : 0,
-    cd: f.cd.map(c => +c.toFixed(1)), c2: f.cd2.map(c => +c.toFixed(1)), sl: isAsleep(f) ? +(f.status.dur - f.status.t).toFixed(2) : 0, pz: isPar(f) ? [+(f.status.dur - f.status.t).toFixed(2), +f.status.seize.toFixed(2)] : 0,
+    cd: f.cd.map(c => +c.toFixed(1)), c2: f.cd2.map(c => +c.toFixed(1)), sl: isAsleep(f) ? +(f.status.dur - f.status.t).toFixed(2) : 0, pz: isPar(f) ? [+(f.status.dur - f.status.t).toFixed(2), +f.status.seize.toFixed(2)] : 0, ps: isPsn(f) ? +(f.status.dur - f.status.t).toFixed(2) : 0,
     fz: isFrozen(f) ? +(f.status.dur - f.status.t).toFixed(2) : 0, fr: +(f.frost||0).toFixed(2), ad: f.accDown && f.accDown.t > 0 ? [f.accDown.n, +f.accDown.t.toFixed(1), f.accDown.per] : 0};
   for(const k in o) if(o[k] === 0 && k !== 'x' && k !== 'y' && k !== 'hp') delete o[k];   // the guest reads a missing field as 0
   return o;
@@ -9421,7 +9682,7 @@ function fitSnapshot(g){
   for(const st of steps){ if(st() && size() <= budget) break; }
   return g;
 }
-const PROJ_KINDS = ['bolt','gust','water','snore','shadow','hypno','rock','slab','cloud','eball','ember','shade','cray','spunch','hex','dream','gale','aslash','snow','mud','ishard','icl','rfall'];
+const PROJ_KINDS = ['bolt','gust','water','snore','shadow','hypno','rock','slab','cloud','eball','ember','shade','cray','spunch','hex','dream','gale','aslash','snow','mud','ishard','icl','rfall','ivy','root'];
 function netSendState(){
   const g = {s: state, ct: +(state==='intro' ? introT : countT).toFixed(2), ...(br ? {F: br.fs.map(packF), pl: br.fs.map(f => f.place || 0)} : {P: packF(P), E: packF(E)}),
     pr: projs.slice(0,8).map(p => [Math.max(0, PROJ_KINDS.indexOf(p.k)), r1(p.x), r1(p.y), Math.round(p.vx), Math.round(p.vy), +p.t.toFixed(2), p.hm ? 1 : 0, p.r|0]),
@@ -9472,6 +9733,10 @@ function guestEvent(e){
     case 'iw': icyWindFx(X, Y, br ? Math.atan2(e.dy||0, e.dx||0) : Math.atan2(-(e.dy||0), -(e.dx||0)), e.r||100, e.c||.55); break;
     case 'ms': missFx(X, mirFY(e.y||0)); break;
     case 'tb': { const ty = mirFY(e.y||0); for(let n=0;n<10;n++){ const an=rand(0,6.28); parts.push({k:'spark',x:X,y:ty-2,vx:Math.cos(an)*rand(40,80),vy:Math.sin(an)*rand(40,80)-30,t:0,life:.3,s:Math.random()<.5?2:1,col:Math.random()<.5?'#8d8577':'#b8afa0',drag:5}); } sfx.spike(); break; }
+    case 'vl': fx.push({k:'vlash', ox:mirX(e.ox), oy:mirPY(e.oy), ex:X, ey:Y, w:e.w || 5, t:0, d:.32, hit:!!e.h}); if(e.h) swatFx(X, Y); break;
+    case 'gr': graspFx(X, Y+12); break;
+    case 'rt': floats.push({x:X, y:mirFY(e.y)-44, t:0, txt:'ROOTED!', col:'#a6e07a', size:7}); break;
+    case 'pn': psnFx(X, mirFY(e.y), e.z || 1); break;
     case 'lk': fx.push({k:'tongue', ox:mirX(e.ox), oy:mirPY(e.oy), ex:X, ey:Y, t:0, d:.3, hit:!!e.h}); if(e.h) slobber(X, Y-1); break;
     case 'hy': fx.push({k:'ring',x:X,y:Y-12,t:0,d:.4,col:'#ff8fd0'}); sfx.yawn(); break;
     case 'pz': for(let n=0;n<10;n++){ const an=rand(0,6.28); parts.push({k:'spark', x:X, y:Y-14, vx:Math.cos(an)*rand(30,70), vy:Math.sin(an)*rand(30,70), t:0, life:rand(.18,.3), s:Math.random()<.5?2:1, col:Math.random()<.6?'#ffe04a':'#ffffff', drag:5}); } sfx.zap(); break;
@@ -9500,7 +9765,7 @@ function applyF(f, s, mine, dt){
   if(mine && Array.isArray(s.c2)) f.cd2 = s.c2.slice();
   f.frost = s.fr || 0;
   f.accDown = Array.isArray(s.ad) ? {n:s.ad[0], t:s.ad[1], per:s.ad[2]} : null;
-  f.status = s.fz > 0 ? {k:'frz', t:0, dur:s.fz} : s.sl > 0 ? {k:'sleep', t:0, dur:s.sl} : Array.isArray(s.pz) ? {k:'par', t:0, dur:s.pz[0], seize:s.pz[1], mv:0} : s.cf > 0 ? {k:'conf', t:0, dur:s.cf} : null;
+  f.status = s.fz > 0 ? {k:'frz', t:0, dur:s.fz} : s.sl > 0 ? {k:'sleep', t:0, dur:s.sl} : Array.isArray(s.pz) ? {k:'par', t:0, dur:s.pz[0], seize:s.pz[1], mv:0} : s.cf > 0 ? {k:'conf', t:0, dur:s.cf} : s.ps > 0 ? {k:'psn', t:0, dur:s.ps, tk:1} : null;
   if(!s.a){ f.act = null; }
   else {
     const [key, ph, t, dx, dy] = s.a, m = MOVES[key];
@@ -9517,7 +9782,7 @@ function applyF(f, s, mine, dt){
     }
   }
   if(!mine) f.netRush = !!s.ru;
-  f.shell = !!s.sh; f.after = !!s.af; f.snareT = s.sn || 0; f.markT = s.mk || 0; f.combo = s.cb || 0; f.comboT = s.ct || 0;
+  f.shell = !!s.sh; f.after = !!s.af; f.snareT = s.sn || 0; f.rootT = s.rt || 0; f.markT = s.mk || 0; f.combo = s.cb || 0; f.comboT = s.ct || 0;
   f.defDown = Array.isArray(s.dd) ? {n:s.dd[0], t:s.dd[1], per:s.dd[2] ?? MOVES.tailWhip.debuff.per} : null;
   if(s.wk > 0){ const w = Array.isArray(s.ws) ? {spd:s.ws[0], pow:s.ws[1]} : {spd:1, pow:1}; f.weak = {t:s.wk, spd:w.spd, pow:w.pow}; } else f.weak = null;
   f.sandT = s.sd || 0; f.hailT = s.hl || 0; f.blizT = s.bz || 0; f.veilT = s.av || 0; f.hurtAt = s.rv ? time : -99; f.curl = !!s.cu; if(Array.isArray(s.hs)){ f.hasteT = s.hs[0]; f.hasteK = s.hs[1]; } else f.hasteT = 0;
@@ -9630,7 +9895,7 @@ function spSteps(){
     {screen:'select', target:()=>$('#cards'), place:'bottom', enter:()=>{ $('#mode3Btn').disabled = false; }, text:'<b>Choose your critter.</b> Cards show types, class, HP and speed. Every critter also has a <b>passive</b>, an always-on bonus. In single player, critters earn <b>XP</b> and <b>level up</b>. Wins earn far more XP than losses, and winning in a row adds a bonus. Critters above the foe&rsquo;s level earn less, so move up a difficulty as they grow. Battling the <b>same foe</b> over and over earns less too, so mix up who you fight. Each level adds HP and damage, and at certain levels they learn <b>new moves</b> you can swap in, and some <b>evolve</b>, which keeps their moves and makes their passive stronger. Harder foes come at higher levels. See it all in <b>MY CRITTERS</b>.'},
     {screen:'select', place:'bottom', text:'Your <b>trainer</b> earns XP from every battle too. In <b>MY TRAINER</b> on the title screen you can change its outfit, see its level and stats, and pick a card background. Got a code? Type it in <b>CODES</b> there.'},
     {screen:'select', target:()=>$('#cards'), place:'bottom', text:`<b>${R.agile.label}</b>: fast but fragile. <b>${R.balanced.label}</b>: in between. <b>${R.bulky.label}</b>: slow, tough, hits hard.`},
-    {screen:'select', target:()=>$('#vsLine'), place:'top', text:'This line shows the picked critter\'s moves. <b>RANDOM</b> picks one for you.'},
+    {screen:'select', target:()=>$('#vsLine'), place:'top', text:'This line shows the picked critter\'s moves. <b>RANDOM</b> picks one for you. Grey <b>COMING SOON</b> cards are critters on the way; they can\'t be picked yet.'},
     {screen:'select', free:true, wait:'meNext', place:'top', text:`<b>Your turn:</b> pick a critter, then ${tapW()} <b>NEXT</b>.`},
     {screen:'selectFoe', target:()=>$('#foeCards'), place:'bottom', text:'<b>Choose your opponent.</b> <b>RANDOM</b> picks a surprise.'},
     {screen:'selectFoe', target:()=>document.querySelector('#foeCards .card[aria-pressed="true"] .pips'), place:'bottom', text:()=>`These three boxes fill in when <b>${SPECIES[pick].name}</b> beats this opponent on <b>Easy</b>, <b>Medium</b> and <b>Hard</b>. Every critter you play has its own set of boxes.`},
