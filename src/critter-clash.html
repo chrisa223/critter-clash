@@ -1178,6 +1178,10 @@ const SPECIES = {
     blurb:'A woolly giant from the ice age. Its icy attacks leave the ground frozen solid.'},
   ivlet:{name:'IVLET', size:0.72, types:['GRASS','POISON'], role:'bulky', tune:{hp:-30, speed:-6}, pref:50, moves:['rootSwat','graspingRoot','leavesOfThree'],
     blurb:'A leafy bud that walks on its roots. It keeps its two vines buried in the dirt, and anything that brushes past it starts to itch.'},
+  tanglivy:{name:'TANGLIVY', size:0.9, types:['GRASS','POISON'], role:'bulky', tune:{hp:5, speed:-4}, pref:56, moves:['stranglehold','blisterSap','uproot'], glide:true,
+    blurb:'Its bottom half is a twisted mass of vines. It glides along on its roots, ploughing a path through the dirt, and grabs anything that wanders too close.'},
+  ivyrath:{name:'IVYRATH', size:1.15, types:['GRASS','POISON'], role:'bulky', tune:{hp:15, speed:-6}, pref:56, moves:['stranglehold','blisterSap','uproot'], glide:true,
+    blurb:'A mask of vines hides its face; only its glowing eyes peek out. Two huge vine whips curl over its shoulders, ready to crack down.'},
 };
 /* A line shares one passive, but it grows as the critter evolves: the first form has it at 60% power, the second at 80%,
    the final form at full power (the numbers written on the final form). */
@@ -2914,6 +2918,189 @@ function ivletSide(g, view, o){
   g.set(18,23+b,IVR); g.set(19,23+b,IVR); g.set(22,24+b,K); g.set(23,24+b,K);
   g.ell(6.5,30.6,2.4,1.1,IVBRS); ivStrand(g,[9,22+b],[6,22+b],[5,26],[6.5,30],.75); g.set(4,25,IVHR); g.set(7,22+b,IVHR);
 }
+/* ---- TANGLIVY and IVYRATH (Ivlet's evolutions): ported from their concept art. They glide on rooted vines (a dirt path
+   trails behind them) and the vines that are up in the air sway. The helpers keep their own palette in this scope. ---- */
+const IVY_EVO = (() => {
+const K='#1a1020', WH='#ffffff';
+const G='#5fb84a', GS='#2f7d3a', GH='#a6e07a', GD='#3d8a3c', GDS='#245a2c', GDD='#163a20';
+const R='#d8423c', RS='#9c2433', V='#6f7d2c', VS='#4a5420', VH='#9fae4a', HR='#a2804e';
+const BR='#c9b27a', BRS='#9c8352', EY='#eaff6a', P='#a44fd6', PS='#6e2a9e', BE='#efe6c2', BEL='#d6efa0';
+const MP = x => 31 - x;
+const mirP = pts => pts.map(([x,y]) => [32 - x, y]);
+
+// a leaf from base to tip: rounded blade, darker midrib, red on the tip (new poison ivy growth)
+function leaf(g, bx, by, tx, ty, w, col=G, sh=GS, red=2.6){
+  const dx=tx-bx, dy=ty-by, L=Math.hypot(dx,dy), px=-dy/L, py=dx/L;
+  const at=(f,s)=>[bx+dx*f+px*w*s, by+dy*f+py*w*s];
+  const pts=[at(0,0),at(.18,.7),at(.45,1),at(.75,.65),at(1,0),at(.75,-.65),at(.45,-1),at(.18,-.7)];
+  g.poly(pts, col);
+  g.poly(pts, sh, null, (x,y)=>((x+.5-bx)*px+(y+.5-by)*py) < -w*.25);   // one half in shade
+  if(red) g.poly(pts, R, null, (x,y)=>Math.hypot(x+.5-tx, y+.5-ty) < red);
+  for(let f=.08; f<.82; f+=.04){ const [x,y]=at(f,0); g.set(x,y, sh===GS ? GDS : GDD); }
+}
+// three leaflets on one stalk: the middle one on a longer stem
+function trio(g, cx, cy, s, ang=0, red=2.6, col=G, sh=GS){
+  const rot=(x,y)=>[cx + x*Math.cos(ang) - y*Math.sin(ang), cy + x*Math.sin(ang) + y*Math.cos(ang)];
+  for(const [a,b,c,d,w] of [[-1,-1,-8,-5.5,2.8],[1,-1,8,-5.5,2.8],[0,-2,0,-11,3.4]]){
+    const [bx,by]=rot(a*s,b*s), [tx,ty]=rot(c*s,d*s); leaf(g,bx,by,tx,ty,w*s,col,sh,red*s);
+  }
+}
+// a thick hairy vine along a path
+function vine(g, pts, w=2, col=V, sh=VS, hair=true){
+  for(let i=0;i<pts.length-1;i++){
+    const [x0,y0]=pts[i],[x1,y1]=pts[i+1];
+    for(let o=0;o<w;o++) g.line(x0+(w>1&&o===1?1:0), y0+(o===2?1:0), x1+(w>1&&o===1?1:0), y1+(o===2?1:0), o ? sh : col);
+    if(hair && i%2===0){ const nx=-(y1-y0), ny=(x1-x0), l=Math.hypot(nx,ny)||1; g.set((x0+x1)/2 + nx/l*(w>1?2:1.4), (y0+y1)/2 + ny/l*(w>1?2:1.4), HR); }
+  }
+}
+const curl=(cx,cy,r,dir=1,turns=1.1,start=0)=>{const pts=[];for(let t=0;t<=turns*Math.PI*2;t+=.45){const rr=r*(1-t/(turns*Math.PI*2)*.75);pts.push([cx+Math.cos(start+t*dir)*rr, cy+Math.sin(start+t*dir)*rr]);}return pts;};
+const both=(g,fn)=>{fn(false);fn(true);};
+const L=(g,x,y,c=K)=>{g.set(x,y,c);g.set(MP(x),y,c);};
+
+const bez=(a,b,c,d,t)=>{const u=1-t;return [u*u*u*a[0]+3*u*u*t*b[0]+3*u*t*t*c[0]+t*t*t*d[0], u*u*u*a[1]+3*u*u*t*b[1]+3*u*t*t*c[1]+t*t*t*d[1]];};
+const strand=(g,A,B,C,D,r,cols=[V,VS,VH])=>{ for(let t=0;t<=1;t+=.02){ const [x,y]=bez(A,B,C,D,t); g.ell(x,y,r,r,...cols); } };
+const trunk=(g,o)=>{
+  const feet=o.feet, n=feet.length, top=o.body||[G,GS,GH];
+  const cols=[[V,VS,VH],[VH,V,'#c2cf6a'],[VS,'#36401a',V]];
+  for(let y=o.y0; y<=30.6; y+=.25){
+    const grow=Math.min(1,(y-o.y0)/2.2), ks=feet.map((f,k)=>{ const cx=o.cx||16, ph=y*o.ph + k*Math.PI*2/n + (o.off||0), sp=Math.max(0,(y-24)/6.6);
+      return {d:Math.cos(ph), x:cx + Math.sin(ph)*o.amp*(1-sp)*grow + (f-cx)*sp}; }).sort((a,b)=>a.d-b.d);
+    for(const k of ks){ const c = y < o.y0+1.6 ? top : k.d>.35 ? cols[1] : k.d<-.35 ? cols[2] : cols[0]; g.ell(k.x,y,o.r*(.55+.45*grow),1.15,c[0],c[1],c[2]); }
+  }
+};
+const sprout=(g,A,B,C,D,r)=>{ for(let t=0;t<=1;t+=.02){ const [x,y]=bez(A,B,C,D,t), c=t<.12?[G,GS,GH]:[V,VS,VH]; g.ell(x,y,r*Math.min(1,.5+t*3),r*Math.min(1,.5+t*3),...c); } };
+const armPts = (m, s, b) => [[8,15],[5,14],[3,12],[4,10],[6,10],[6,12]].map(([x,y],i) => { const f = i/5; return [m ? 32 - x : x, y + b + s*1.7*f]; });
+const whip = (g, A, B, C, E, inward, r=1.35) => {
+  strand(g, A, B, C, E, r);
+  for(let a=0; a<5.2; a+=.14){ const q = 2.3*(1 - a/7.4); g.ell(E[0] + inward*1.8 - inward*Math.cos(a)*q, E[1] + 1.9 - Math.sin(a)*q, .8, .8, V); }
+};
+const faceVines = (g, list, skip) => {
+  for(const [a,b,c,d] of list) for(let t=0; t<=1; t+=.02){ const [x,y] = bez(a,b,c,d,t); for(const dx of [0,1]){ const X = Math.floor(x+dx), Y = Math.floor(y); if(!skip(X,Y)) g.set(X, Y, dx ? VS : V); } }
+};
+
+function D2(g, view, p){   // TANGLIVY: glides on its rooted vines; its arms and tuft sway
+  const b = p.b||0, sw = p.sw||0, sw2 = p.sw2 ?? -sw, off = p.off||0; g.after = [];
+  if(view === 'side'){
+    g.ell(15,14.5+b,8,6.8,G,GS,GH);
+    g.ell(19.6,17.3+b,3.3,2.4,BEL);
+    g.ell(4,30.6,2.8,1.1,BRS); sprout(g,[10,17.5+b],[5,20+b],[3,25],[4,30],1.3); g.set(3,30,HR); g.set(6,31,HR);
+    trunk(g,{y0:18.6+b,cx:15,feet:[9,15,21],amp:3.1,r:1.65,ph:.62,off});
+    g.ell(26,30.6,2.8,1.1,BRS); sprout(g,[20,18.5+b],[25,21+b],[27,25],[26,30],1.3); g.set(27,30,HR); g.set(25,31,HR);
+    leaf(g,25,25,30,22,1.7,G,GS,1.2); g.rect(4,23,2,2,BE); g.set(4,23,WH);
+    vine(g,armPts(false,sw,b),2,V,VS,false); g.set(8,15+b,GS);
+    g.rect(14,6+b,2,3,V); trio(g,15,8.4+b,.9,.1+sw*.05,2.9);
+    g.set(19,11+b,K); g.set(20,11+b,K); g.set(21,12+b,K);
+    if(p.eyes==='squeeze'){ g.set(20,12+b,K); g.set(21,13+b,K); g.set(20,14+b,K); }
+    else { g.set(20,12+b,K); g.set(20,13+b,K); g.set(21,13+b,WH); g.set(20,14+b,K); g.set(21,14+b,K); }
+    g.set(18,15+b,R); g.set(19,15+b,R);
+    g.rect(21,16+b,3,1,K); g.set(22,17+b,WH);
+    return;
+  }
+  const front = view === 'front';
+  g.ell(16,14.5+b,8.3,6.8,G,GS,GH);
+  if(front) g.ell(16,17.3+b,5,2.6,BEL); else for(let y=9; y<19; y++) g.set(16,y+b,GS);
+  trunk(g,{y0:18.6+b,feet:[9.5,16,22.5],amp:3.1,r:1.65,ph:.62,off});
+  both(g,m=>{ const X=x=>m?32-x:x;
+    g.ell(X(3),30.6,2.8,1.1,BRS);
+    sprout(g,[X(10.5),17.5+b],[X(4),20+b],[X(2),25],[X(3),30],1.3);
+    for(const [x,y] of [[2,30],[5,31],[1,29]]) g.set(X(x),y,HR);
+    g.set(X(1.5),23,HR);
+  });
+  for(const x of [8,10,11,15,17,21,23,24]) g.set(x,31,HR);
+  g.rect(5,24,2,2,BE); g.set(5,24,WH); g.rect(25,22,2,2,BE); g.set(25,22,WH); g.set(27,24,BE);
+  leaf(g,24,26,29,23,1.7,G,GS,1.2); leaf(g,8,26,4,22,1.5,G,GS,1);
+  vine(g,armPts(false,sw,b),2,V,VS,false); vine(g,armPts(true,sw2,b),2,V,VS,false);
+  g.set(8,15+b,GS); g.set(24,15+b,GS);
+  g.rect(15,6+b,2,3,V); trio(g,16,8.4+b,.9,sw*.05,2.9);
+  if(front){
+    const e = p.eyes;
+    if(e==='squeeze'){ L(g,10,12+b); L(g,11,13+b); L(g,12,13+b); L(g,10,14+b); }
+    else if(e==='closed'){ L(g,10,13+b); L(g,11,14+b); L(g,12,14+b); }
+    else if(e==='x'){ L(g,10,12+b); L(g,12,12+b); L(g,11,13+b); L(g,10,14+b); L(g,12,14+b); }
+    else if(e==='happy'){ L(g,10,14+b); L(g,11,13+b); L(g,12,14+b); }
+    else { L(g,10,11+b); L(g,11,11+b); L(g,12,12+b); L(g,11,12+b); L(g,11,13+b); L(g,12,13+b,WH); L(g,11,14+b); L(g,12,14+b); }
+    L(g,9,16+b,R); L(g,10,16+b,R);
+    if(p.mouth==='open'){ g.rect(14,16+b,5,2,K); g.after.push([15,17+b,'#b8323a'],[16,17+b,'#b8323a'],[17,16+b,WH]); }
+    else if(p.mouth==='grit'){ g.rect(14,16+b,5,1,K); g.set(15,17+b,K); g.set(17,17+b,WH); }
+    else { g.rect(14,16+b,5,1,K); g.set(17,17+b,WH); }
+    if(p.drip){ g.after.push([15,18+b,P],[16,19+b,P]); if(p.drip > 1) g.after.push([13,18+b,'#d69cff'],[18,18+b,'#d69cff'],[16,20+b,'#d69cff']); }
+  }
+}
+function D3(g, view, p){   // IVYRATH: glides on its rooted trunk; its two big whips sway
+  const b = p.b||0, sw = p.sw||0, sw2 = p.sw2 ?? -sw, off = p.off||0; g.after = [];
+  if(view === 'side'){
+    whip(g,[10,18+b],[2,17+b],[1+sw*.8,8+b],[5+sw*1.4,4.5+b-sw*.5],1);
+    whip(g,[20,18+b],[29,17+b],[30-sw2*.8,8+b],[26-sw2*1.4,4.5+b-sw2*.5],-1);
+    leaf(g,2,13+b,-1,8.5+b,1.8,G,GS,1.4); leaf(g,29,13+b,32,8.5+b,1.8,G,GS,1.4);
+    g.ell(15,12.8+b,8.6,7.2,GD,GDS,G,K);
+    trunk(g,{y0:18.4+b,cx:15,feet:[8,15,22],amp:3.8,r:2.05,ph:.58,body:[GD,GDS,G],off});
+    for(const x of [6,8,10,13,15,17,21,23]) g.set(x,31,HR);
+    g.ell(20.5,13+b,4,3.6,GDD);
+    if(p.eyes==='squeeze') g.rect(20,13+b,3,1,EY); else { g.rect(20,12+b,3,2,EY); g.set(21,12+b,WH); } g.set(21,11+b,K); g.set(22,11+b,K);
+    faceVines(g,[[[16,7+b],[20,10+b],[17.5,14+b],[19,19+b]],[[13,16+b],[17,17.5+b],[21,17.5+b],[24,15.5+b]]],(x,y)=>y>=11+b&&y<=13+b&&x>=19&&x<=23);
+    leaf(g,9,24,3,27,1.9,G,GS,1.4); leaf(g,21,24,27,27,1.9,G,GS,1.4);
+    g.rect(20,20,2,2,BE); g.set(20,20,WH);
+    leaf(g,10,6+b,3,.5+b,2.2,G,GS,2.2); leaf(g,20,6+b,27,.5+b,2.2,G,GS,2.2);
+    g.rect(14,5+b,2,2,V); trio(g,15,7+b,.72,.1+sw*.05,2.6);
+    return;
+  }
+  const front = view === 'front';
+  both(g,m=>{ const X=x=>m?32-x:x, sg=m?1:-1, s=m?sw2:sw;
+    const A=[X(10),19+b], B=[X(1),18+b], C=[X(s*.8),8+b], E=[X(4.5+s*1.4),4.5+b-s*.5];
+    whip(g,A,B,C,E,-sg);
+    const [lx,ly] = bez(A,B,C,E,.42); leaf(g,lx,ly,lx+sg*2.5,ly-4.5,1.8,G,GS,1.4);
+  });
+  g.ell(16,12.8+b,9,7.2,GD,GDS,G,K);
+  trunk(g,{y0:18.4+b,feet:[8,16,24],amp:3.8,r:2.05,ph:.58,body:[GD,GDS,G],off});
+  for(const x of [6,8,10,14,16,18,22,24,26]) g.set(x,31,HR);
+  if(front){
+    const eyeZone=(x,y)=>y>=11+b&&y<=13+b&&((x>=9&&x<=13)||(x>=18&&x<=22));
+    g.ell(16,13+b,6.6,4,GDD);
+    const e = p.eyes;
+    for(const ex of [10,19]){
+      if(e==='x' || e==='closed') g.rect(ex,13+b,3,1,K);                      // the glow goes out
+      else if(e==='squeeze'){ g.rect(ex,13+b,3,1,EY); g.set(ex+1,12+b,K); }
+      else if(e==='happy'){ g.set(ex,13+b,EY); g.set(ex+1,12+b,EY); g.set(ex+2,13+b,EY); }
+      else { g.rect(ex,12+b,3,2,EY); g.set(ex+1,12+b,WH); if(e==='fierce') g.after.push([ex+1,13+b,'#ffffff']); }
+    }
+    g.set(10,11+b,K); g.set(11,11+b,K); g.set(21,11+b,K); g.set(22,11+b,K);
+    faceVines(g,[[[9,7+b],[14,10+b],[15,14+b],[14,19+b]],[[23,7+b],[18,10+b],[17,14+b],[18,19+b]],[[8,16+b],[12,17.5+b],[20,17.5+b],[24,16+b]]],eyeZone);
+  } else {
+    faceVines(g,[[[8,9+b],[13,13+b],[19,12+b],[24,17+b]],[[24,9+b],[19,13+b],[13,12+b],[8,17+b]]],()=>false);
+  }
+  leaf(g,10,24,4,27,1.9,G,GS,1.4); leaf(g,22,24,28,27,1.9,G,GS,1.4);
+  g.rect(21,20,2,2,BE); g.set(21,20,WH); g.set(23,22,BE);
+  leaf(g,11,6+b,4,.5+b,2.2,G,GS,2.2); leaf(g,21,6+b,28,.5+b,2.2,G,GS,2.2);
+  g.rect(15,5+b,2,2,V); trio(g,16,7+b,.72,sw*.05,2.6);
+}
+
+  return {D2, D3};
+})();
+const IVEPOSE = {
+  idle0:     {sw:-1, sw2:1},
+  idle1:     {sw:1, sw2:-1},
+  walk0:     {off:.8, sw:1, sw2:0},
+  walk1:     {off:2.4, sw:-1, sw2:0},
+  swatWind:  {b:-1, sw:-2.5, sw2:-2.5, eyes:'fierce'},
+  swatAct:   {b:1, sw:2.5, sw2:2.5, mouth:'open', eyes:'fierce'},
+  rootWind:  {b:1, sw:2, sw2:2, off:1.2, eyes:'fierce'},
+  rootAct:   {b:1, sw:2.5, sw2:2.5, off:2, mouth:'grit', eyes:'fierce'},
+  leafWind:  {b:-1, sw:-2, sw2:2, eyes:'fierce'},
+  leafAct:   {b:1, sw:2, sw2:-2, mouth:'open', eyes:'fierce'},
+  grabWind:  {b:-1, sw:-2.5, sw2:0, eyes:'fierce'},
+  grabAct:   {b:1, sw:2.5, sw2:1, mouth:'grit', eyes:'fierce'},
+  sapWind:   {b:1, eyes:'squeeze', mouth:'grit', drip:1},
+  sapAct:    {b:-1, mouth:'open', drip:2, eyes:'fierce'},
+  uprootWind:{b:-1, sw:-2.5, sw2:-2.5, mouth:'grit', eyes:'fierce'},
+  uprootAct: {b:1, sw:2.5, sw2:2.5, off:1.6, mouth:'open', eyes:'fierce'},
+  hurt:      {b:1, sw:1, sw2:1, eyes:'squeeze', mouth:'open'},
+  ko:        {b:2, sw:2.5, sw2:2.5, eyes:'x', mouth:'open'},
+  cheer:     {b:-1, sw:-2.5, sw2:-2.5, eyes:'happy', mouth:'open'},
+  sleep:     {b:1, sw:2, sw2:2, eyes:'closed'},
+};
+const ivSidePose = o => ({b:o.hd||0, sw:o.wdy||0, sw2:-(o.wdy||0), off:o.step > 0 ? .8 : o.step < 0 ? 2.4 : 0, eyes:o.eyes});
+const tanglivyDraw = (g, view, o) => IVY_EVO.D2(g, view, o), tanglivySide = (g, view, o) => IVY_EVO.D2(g, 'side', ivSidePose(o));
+const ivyrathDraw = (g, view, o) => IVY_EVO.D3(g, view, o), ivyrathSide = (g, view, o) => IVY_EVO.D3(g, 'side', ivSidePose(o));
 function mkSprite(fn){const g=new Grid(32,32);fn(g);g.outline(K);if(g.after)for(const [x,y,c] of g.after)g.set(x,y,c);const img=g.toCanvas();return{img,red:tint(img,'#ff2424',.78),white:tint(img,'#ffffff',.85),yel:tint(img,'#ffe04a',.6)};}
 function framesOf(drawFn, view, poses){
   const frames = {}; for(const k in poses) frames[k] = mkSprite(g => drawFn(g, view, poses[k]));
@@ -2950,6 +3137,8 @@ SPR.tuskhog = {front:framesOf(tuskhogDraw,'front',TKPOSE), back:framesOf(tuskhog
 SPR.tuskoloss = {front:framesOf(tusklossDraw,'front',TKPOSE), back:framesOf(tusklossDraw,'back',TKPOSE), side:framesOf(tusklossSide,'side',SIDEPOSE)};
 SPR.tydfry = {front:framesOf(tydfryDraw,'front',TPOSE), back:framesOf(tydfryDraw,'back',TPOSE), side:framesOf(tydfrySide,'side',SIDEPOSE)};
 SPR.ivlet = {front:framesOf(ivletDraw,'front',IVPOSE), back:framesOf(ivletDraw,'back',IVPOSE), side:framesOf(ivletSide,'side',SIDEPOSE)};
+SPR.tanglivy = {front:framesOf(tanglivyDraw,'front',IVEPOSE), back:framesOf(tanglivyDraw,'back',IVEPOSE), side:framesOf(tanglivySide,'side',SIDEPOSE)};
+SPR.ivyrath = {front:framesOf(ivyrathDraw,'front',IVEPOSE), back:framesOf(ivyrathDraw,'back',IVEPOSE), side:framesOf(ivyrathSide,'side',SIDEPOSE)};
 // ARMOR stages (critters that don't evolve): 'armaven#0' .. 'armaven#2'; the full armor is SPR.armaven
 // each stage also has its own colors: Armor 1 is a fluffy pale chick with no steel, Armor 2 grows steel wings on the
 // fluffy body, Armor 3 is all steel but dull, Armor 4 (SPR.armaven) is the full shining armor
@@ -3608,6 +3797,8 @@ const MOVE_SFX = {
 };
 function playMoveSfx(key){ (MOVE_SFX[key] || sfx.whoosh)(); }
 const CRY = {
+  tanglivy:() => { tone(380,560,.1,'triangle',.045); tone(560,300,.18,'square',.03,.09); noise(.12,.03,1400,.9,.12); },
+  ivyrath: () => { tone(200,330,.16,'sawtooth',.05); tone(330,150,.28,'square',.035,.14); noise(.25,.04,900,.7,.18); },
   ivlet:   () => { tone(520,760,.08,'triangle',.04); tone(760,430,.14,'square',.025,.08); noise(.08,.02,2200,1,.12); },
   voltix:  () => { tone(1200,1800,.08,'square',.035); tone(1800,1350,.1,'square',.03,.08); },
   voltlet: () => { tone(1700,2400,.06,'square',.03); tone(2400,1900,.08,'square',.025,.06); },
@@ -3981,12 +4172,13 @@ function onActive(f, a){
     sapFx(cx, cy, ang, m.range, m.cone); netEvent({k:'sa', x:r1(cx), y:r1(cy), dx:+a.dir.x.toFixed(2), dy:+a.dir.y.toFixed(2), r:m.range, c:m.cone});
     for(const t of foesOf(f)){ const dx = t.x - f.x, dy = t.y - f.y, d = hyp(dx, dy) || 1, da = Math.abs(Math.atan2(Math.sin(Math.atan2(dy, dx) - ang), Math.cos(Math.atan2(dy, dx) - ang)));
       if(d <= m.range + t.r && (da <= m.cone || d < t.r + 14)) hitF(f, t, m, dx/d*60, dy/d*60); }
+    for(let i=0;i<3;i++){ const an2 = ang + (i-1)*m.cone*.6 + rand(-.1,.1), d = m.range*rand(.45, .85); addPuddle(f, f.x + Math.cos(an2)*d, f.y + Math.sin(an2)*d*.8, rand(7, 9)); }
   }
   if(m.kind==='uproot'){   // UPROOT: both vines tear out of the ground and slam down all around it; a held or rooted foe is torn free for extra damage
     const seed = Math.random()*1e9|0; uprootFx(f.x, f.y, m.radius, seed); netEvent({k:'up', x:r1(f.x), y:r1(f.y), s:seed, r:m.radius});
     for(const t of foesOf(f)){ const dx = t.x-f.x, dy = t.y-f.y, d = hyp(dx,dy) || 1;
       if(d > m.radius + t.r) continue;
-      const torn = t.rootT > 0; if(torn){ t.rootT = 0; t.rootK = 0; }
+      const torn = t.rootT > 0; if(torn){ for(const h of fighters()) if(h && h.grip && h.grip.g === t) releaseGrip(h); t.rootT = 0; t.rootK = 0; }
       if(hitF(f, t, m, dx/d*200, dy/d*200, {scale: (torn ? m.tornFree : 1) * (1 - (1 - m.edge) * clamp(d / (m.radius + t.r), 0, 1))}) && torn){
         floats.push({x:t.x, y:t.y-44, t:0, txt:'TORN FREE!', col:'#ffd23f', size:7}); netEvent({k:'tf', x:r1(t.x), y:r1(t.y)}); }
     }
@@ -4229,7 +4421,7 @@ function drawDefDown(f){
 function speedNow(f, rushed){
   if(!f) return 1;
   const pa = f.sp.passive;
-  return f.sp.speed * (rushed && pa && pa.key==='lstep' ? pa.speed : 1) * (inDread(f) ? dreadOf(f).sp.passive.slow : 1) * (f.weak && f.weak.t > 0 ? f.weak.spd : 1) * (f.after ? pa.speed : 1) * (f.snareT > 0 ? (f.snareK || SPECIES.armaven.passive.slow) : 1) * (f.rootT > 0 ? 0 : 1);
+  return f.sp.speed * (rushed && pa && pa.key==='lstep' ? pa.speed : 1) * (inDread(f) ? dreadOf(f).sp.passive.slow : 1) * (f.weak && f.weak.t > 0 ? f.weak.spd : 1) * (f.after ? pa.speed : 1) * (f.snareT > 0 ? (f.snareK || SPECIES.armaven.passive.slow) : 1) * (f.rootT > 0 || f.gripping ? 0 : 1);
 }
 // ELECTRO BALL: the faster it is than its foe, the harder it hits
 function eballMult(f, t, rushed){ const r = speedNow(f, rushed) / Math.max(1, speedNow(t, t && t.rush)); return clamp(.5 + .5*r, .8, 1.6); }
@@ -4351,31 +4543,15 @@ function updateAct(f, dt){
     case 'groot': if(a.t >= .3) endAct(f); break;
     case 'sap': if(a.t >= .25) endAct(f); break;
     case 'uproot': if(a.t >= .32) endAct(f); break;
-    case 'grab': {   // STRANGLEHOLD: a vine shoots out, wraps the foe and squeezes it 4 times while it can't walk
-      const per = m.hold/m.ticks;
+    case 'grab': {   // STRANGLEHOLD: a vine shoots out and wraps the foe; the squeezing then runs on its own (gripTick)
       if(!a.shot){
-        a.shot = true; const z = szOf(f), inReach = t && !t.ko && hyp(t.x-f.x,t.y-f.y) <= m.reach + t.r, tz = inReach ? szOf(t) : 1;
+        a.shot = true; const z = szOf(f), inReach = t && !t.ko && hyp(t.x-f.x,t.y-f.y) <= m.reach + t.r, tz = inReach ? szOf(t) : 1, per = m.hold/m.ticks;
         const ox = f.x + a.dir.x*4, oy = f.y-9*z, ex = inReach ? t.x : f.x+a.dir.x*(m.reach+2), ey = inReach ? t.y-10*tz-2 : f.y-11+a.dir.y*(m.reach+2);
-        a.fx = {k:'vgrab', ox, oy, ex, ey, z:tz, t:0, d: inReach ? .12 + m.hold + .25 : .35, per, hit:inReach}; fx.push(a.fx);
-        netEvent({k:'vg', ox:r1(ox), oy:r1(oy), x:r1(ex), y:r1(ey), z:+tz.toFixed(2), d:+a.fx.d.toFixed(2), p:+per.toFixed(2), h:inReach?1:0});
-        if(inReach){ a.held = t; a.n = 0; a.tk = .12; }
+        a.fx = {k:'vgrab', ox, oy, ex, ey, z:tz, t:0, d: inReach ? .12 + m.hold + .25 : .35, per, hit:inReach, us:f, ux0:f.x, uy0:f.y, tg: inReach ? t : null}; fx.push(a.fx);
+        netEvent({k:'vg', ox:r1(ox), oy:r1(oy), x:r1(ex), y:r1(ey), z:+tz.toFixed(2), d:+a.fx.d.toFixed(2), p:+per.toFixed(2), h:inReach?1:0, uw:netWho(f), tw: inReach ? netWho(t) : -1});
+        if(inReach){ for(const h of fighters()) if(h && h.grip && h.grip.g === t) releaseGrip(h); f.grip = {g:t, m, n:0, tk:.12, per, fx:a.fx}; f.gripping = true; }
       }
-      const g = a.held;
-      if(g){
-        if(g.ko || state!=='fight'){ a.held = null; a.fx.d = Math.min(a.fx.d, a.fx.t + .25); netEvent({k:'vr'}); }
-        else {
-          g.rootT = Math.max(g.rootT || 0, .12); g.rootK = 1;   // held fast: it can't walk, but it can still use moves
-          a.tk -= dt;
-          if(a.tk <= 0 && a.n < m.ticks){ a.tk += per; a.n++;
-            const ok = hitF(f, g, m, 0, 0, a.n > 1 ? {tick:true} : {});
-            if(a.n === 1){ if(ok){ if(!g.ko){ floats.push({x:g.x, y:g.y-44, t:0, txt:'HELD!', col:'#a6e07a', size:7}); netEvent({k:'hd', x:r1(g.x), y:r1(g.y)}); } ult(m, g.x, g.y, {hit:1}); }
-              else { a.held = null; a.fx.d = Math.min(a.fx.d, a.fx.t + .25); netEvent({k:'vr'}); } }   // it slipped out
-            for(let n=0;n<4;n++) parts.push({k:'spark', x:a.fx.ex+rand(-8,8)*a.fx.z, y:a.fx.ey+rand(-6,6)*a.fx.z, vx:rand(-30,30), vy:rand(-40,-10), t:0, life:.3, s:1, col:n%2 ? '#5fb84a' : '#d8423c', drag:3, g:120});
-          }
-          if(a.n >= m.ticks && a.tk <= per*.5){ a.held = null; }
-        }
-      }
-      if(a.t >= (a.fx.hit ? a.fx.d - .2 : .3)) endAct(f);   // ends as the vine starts to unwind (sooner if the foe slips out)
+      if(a.t >= (a.fx.hit ? .2 : .3)) endAct(f);   // once the vine has hold, the user is free to use its other moves
       break;
     }
     case 'lick': {
@@ -4686,7 +4862,32 @@ function dust(x,y){ parts.push({k:'dust',x:x+rand(-6,6),y:y+rand(-2,1),vx:rand(-
 // ---- ARENA SCARS: scorch marks, craters, cracks, frost, puddles... They stay on their own layer over the floor for
 // the whole battle (older ones fade a little each time a new one lands, so the floor never turns into one dark smear).
 let scarCv = null, scarG = null, scarTmp = null, scarOX = 0, scarOY = 0;
-function scarsReset(){ scarCv = scarG = scarTmp = null; }
+function scarsReset(){ scarCv = scarG = scarTmp = null; trailCv = trailG = null; }
+// GLIDING (Tanglivy, Ivyrath): their rooted vines plough a path of churned dirt behind them that slowly grows back over.
+// Looks only: each screen draws it from where the critters move.
+let trailCv = null, trailG = null, trailFadeAt = 0;
+const TRAIL_DIRT = ['#8a6a3e','#7a5c34','#9c7a48','#6d5230'];
+function drawTrails(){
+  for(const f of fighters()){
+    if(!f || !f.sp.glide || f.ko) continue;
+    const d = hyp(f.x - (f.tlx ?? -1e3), f.y - (f.tly ?? -1e3));
+    if(d < 1.2) continue;
+    if(d < 30){
+      if(!trailG){ scarLayer(); trailCv = document.createElement('canvas'); trailCv.width = scarCv.width; trailCv.height = scarCv.height; trailG = trailCv.getContext('2d'); }
+      const z = szOf(f), rx = 12*z, ry = 4.2*z, X = Math.round(f.x - scarOX), Y = Math.round(f.y - 1 - scarOY);
+      let sd = (Math.floor(f.x)*73856093 ^ Math.floor(f.y)*19349663) >>> 0 || 1;
+      for(let yy = -Math.floor(ry); yy <= Math.floor(ry); yy++){
+        const half = Math.round(rx*Math.sqrt(Math.max(0, 1 - (yy/ry)**2)));
+        for(let xx = -half; xx <= half; xx++){ sd = sd*16807 % 2147483647; const v = sd/2147483647;
+          trailG.fillStyle = TRAIL_DIRT[v < .62 ? 0 : v < .8 ? 1 : v < .93 ? 2 : 3]; trailG.fillRect(X + xx, Y + yy, 1, 1); }
+      }
+    }
+    f.tlx = f.x; f.tly = f.y;
+  }
+  if(!trailCv) return;
+  if(time - trailFadeAt > .1 || time < trailFadeAt){ trailFadeAt = time; trailG.globalCompositeOperation = 'destination-out'; trailG.fillStyle = 'rgba(0,0,0,.035)'; trailG.fillRect(0, 0, trailCv.width, trailCv.height); trailG.globalCompositeOperation = 'source-over'; }
+  ctx.drawImage(trailCv, scarOX, scarOY);
+}
 function scarLayer(){
   if(scarG) return scarG;
   scarCv = document.createElement('canvas'); scarTmp = document.createElement('canvas');
@@ -5142,6 +5343,7 @@ function aiUpdate(f, dt){
     if(rd < (p.r||15) + f.r + 6 && Math.random() < DIFF.dodge){ const s = rd > .5 ? rd : 1; ai.dodge = .4; ai.dx = rd > .5 ? rx/s : 1; ai.dy = rd > .5 ? ry/s : 0; } }
   const avR = diff==='easy' ? 0 : diff==='medium' ? 18 : 30;   // Easy ignores traps, Medium only notices them up close
   if(avR) for(const q of traps){ if(q.o === f || q.t < q.land) continue; const rx = f.x-q.x, ry = f.y-q.y, rd = hyp(rx,ry); if(rd < avR && rd > .01){ mx += rx/rd*1.4*(1-rd/avR); my += ry/rd*1.4*(1-rd/avR); } }
+  if(avR) for(const q of puddles){ if(q.o === f || f.status) continue; const rx = f.x-q.x, ry = f.y-q.y, rd = hyp(rx,ry), R = q.r + avR*.5; if(rd < R && rd > .01){ mx += rx/rd*1.3*(1-rd/R); my += ry/rd*1.3*(1-rd/R); } }
   if(avR) for(const q of ices){ if(q.o === f) continue; const rx = f.x-q.x, ry = f.y-q.y, rd = hyp(rx,ry), R = q.r + avR*.5; if(rd < R && rd > .01){ mx += rx/rd*1.2*(1-rd/R); my += ry/rd*1.2*(1-rd/R); } }
   const mg = 22;
   if(f.x < A.x+mg) mx += .9; if(f.x > A.x+A.w-mg) mx -= .9;
@@ -5306,6 +5508,28 @@ function snareFx(x, y){
   for(let n=0;n<10;n++){ const an = rand(0,6.28); parts.push({k:'spark', x:x+Math.cos(an)*9, y:y+Math.sin(an)*5, vx:Math.cos(an)*30, vy:Math.sin(an)*18-20, t:0, life:.3, s:1, col:n%2 ? '#c8d3e2' : '#9fe8ff', drag:3}); }
   sfx.snare();
 }
+// STRANGLEHOLD's grip: squeezes the held foe on a timer while the user stays planted (it can still use its other moves).
+// Ends after the last squeeze, or early if either one faints, the first squeeze is dodged, or Uproot tears the foe free.
+const netWho = f => br ? f.slot : f===P ? 'h' : 'g';
+const whoNet = w => typeof w === 'number' ? (br && br.fs[w]) || null : w==='h' ? E : w==='g' ? P : null;
+function releaseGrip(f){
+  const G = f.grip; if(!G) return;
+  f.grip = null; f.gripping = false; if(G.fx) G.fx.d = Math.min(G.fx.d, G.fx.t + .25); netEvent({k:'vr'});
+}
+function gripTick(f, dt){
+  const G = f.grip; if(!G || net.flip) return;
+  const g = G.g, m = G.m;
+  if(f.ko || g.ko || state!=='fight'){ releaseGrip(f); return; }
+  g.rootT = Math.max(g.rootT || 0, .12); g.rootK = 1;   // held fast: it can't walk, but it can still use moves
+  G.tk -= dt;
+  if(G.tk <= 0 && G.n < m.ticks){
+    G.tk += G.per; G.n++;
+    const ok = hitF(f, g, m, 0, 0, G.n > 1 ? {tick:true} : {});
+    if(G.n === 1){ if(!ok){ releaseGrip(f); return; } if(!g.ko){ floats.push({x:g.x, y:g.y-44, t:0, txt:'HELD!', col:'#a6e07a', size:7}); netEvent({k:'hd', x:r1(g.x), y:r1(g.y)}); } ult(m, g.x, g.y, {hit:1}); }
+    for(let n=0;n<4;n++) parts.push({k:'spark', x:G.fx.ex+rand(-8,8)*G.fx.z, y:G.fx.ey+rand(-6,6)*G.fx.z, vx:rand(-30,30), vy:rand(-40,-10), t:0, life:.3, s:1, col:n%2 ? '#5fb84a' : '#d8423c', drag:3, g:120});
+  }
+  if(G.n >= m.ticks && G.tk <= G.per*.5) releaseGrip(f);
+}
 // ROOTED (Grasping Root): roots hold its feet for a moment; it can't walk but can still use moves
 function rootIn(f, dur){
   if(f.ko) return;
@@ -5333,7 +5557,6 @@ function drawRooted(f){
 }
 function sapFx(x, y, ang, R, cone){   // BLISTER SAP: a fan of oily droplets, then sticky puddles that fade
   for(let n=0;n<30;n++){ const an = ang + rand(-cone, cone), v = rand(.45, 1.05)*R*2.4; parts.push({k:'spark', x, y, vx:Math.cos(an)*v, vy:Math.sin(an)*v - 10, t:0, life:rand(.25,.4), s:Math.random()<.45?2:1, col:['#a44fd6','#d69cff','#7fbf3f','#a6e07a'][n%4], drag:3.2, g:60}); }
-  for(let i=0;i<3;i++){ const an = ang + (i-1)*cone*.6 + rand(-.1,.1), d = R*rand(.45, .85); fx.push({k:'sappud', x:x + Math.cos(an)*d, y:y + 12 + Math.sin(an)*d*.8, r:rand(4,6), t:-.12 - i*.04, d:2.4, s:Math.random()*1e3|0}); }
 }
 function uprootFx(x, y, R, seed){   // UPROOT: the ground cracks in a ring, dirt erupts and both vines slam down
   paintScar('cracks', x, y, {r:R*.8, al:.4}, seed + 1);
@@ -5461,7 +5684,7 @@ function moveFighter(f, ix, iy, dt){
   if(!dashing){
     let mult = 1;
     if(a){ if(a.phase==='wind') mult=.4; else if(a.m.kind==='stream') mult=.35; else if(a.m.kind==='swing' || a.m.kind==='bite' || a.m.kind==='lick' || a.m.kind==='lash') mult=.5; else if(a.m.kind==='groot') mult=.2; else if(a.m.kind==='grab') mult=0; else if(a.m.kind==='sap' || a.m.kind==='uproot') mult=.3; else if(a.m.kind==='whip') mult=.6; else if(a.m.kind==='barrage') mult=.8; else if(a.m.kind==='beam') mult=.08; if(a.m.kind==='beam' && a.phase==='wind') mult=.3; }
-    const sp = f.sp.speed*mult*(f.isPlayer ? 1 : DIFF.spd)*(f.rush && !a ? f.sp.passive.speed : 1)*(inDread(f) ? dreadOf(f).sp.passive.slow : 1)*(f.weak && f.weak.t > 0 ? f.weak.spd : 1)*(f.after ? f.sp.passive.speed : 1)*(f.snareT > 0 ? (f.snareK || SPECIES.armaven.passive.slow) : 1)*(f.rootT > 0 ? 0 : 1)*(f.hasteT > 0 ? f.hasteK : 1);
+    const sp = f.sp.speed*mult*(f.isPlayer ? 1 : DIFF.spd)*(f.rush && !a ? f.sp.passive.speed : 1)*(inDread(f) ? dreadOf(f).sp.passive.slow : 1)*(f.weak && f.weak.t > 0 ? f.weak.spd : 1)*(f.after ? f.sp.passive.speed : 1)*(f.snareT > 0 ? (f.snareK || SPECIES.armaven.passive.slow) : 1)*(f.rootT > 0 || f.gripping ? 0 : 1)*(f.hasteT > 0 ? f.hasteK : 1);
     const own = iceAt(f, true), sp2 = own ? sp*permaOf(f).grip : sp;
     let vx = ix*sp2, vy = iy*sp2;
     if(iceAt(f, false) && !isFrozen(f)){ const k = 1 - Math.exp(-ICE_GRIP*dt); f.svx = (f.svx||0) + (vx - (f.svx||0))*k; f.svy = (f.svy||0) + (vy - (f.svy||0))*k; vx = f.svx; vy = f.svy; }   // PERMAFROST: sliding
@@ -5492,7 +5715,7 @@ function update(dt){
       fx.push({k:'ring', x:f.x, y:f.y-12, t:0, d:.35, col:'#ffffff'});
       for(let n=0;n<12;n++){ const an = n/12*6.28; parts.push({k:'spark', x:f.x, y:f.y-12, vx:Math.cos(an)*70, vy:Math.sin(an)*70, t:0, life:.3, s:n%2?1:2, col:n%3 ? '#ffffff' : '#ffe04a', drag:5}); } } }
     if(f.popT > 0) f.popT = Math.max(0, f.popT - dt);
-    rushTick(f, dt); defTick(f, dt); sandTick(f, dt); weatherTick(f, dt); veilTick(f, dt); dreadTick(f, dt); wrathTick(f, dt); shellTick(f, dt); hunterTick(f, dt); rootedTick(f, dt); comboTick(f, dt); hangryTick(f, dt); hopTick(f, dt); hasteTick(f, dt);
+    rushTick(f, dt); defTick(f, dt); sandTick(f, dt); weatherTick(f, dt); veilTick(f, dt); dreadTick(f, dt); wrathTick(f, dt); shellTick(f, dt); hunterTick(f, dt); rootedTick(f, dt); gripTick(f, dt); comboTick(f, dt); hangryTick(f, dt); hopTick(f, dt); hasteTick(f, dt);
     if(f.dropT > 0){ f.dropT -= dt; if(f.dropT <= 0){ f.dropT = 0; for(let n=0;n<8;n++) dust(f.x, f.y); shake = Math.max(shake, 2); } }
     f.dispHp += (f.hp-f.dispHp)*Math.min(1,dt*5);
     if(state==='fight'){ const w = isWrath(f) ? f.sp.passive : null; for(let i=0;i<3;i++){ const cr = w ? wrathRate(w, f.sp.moves[i]) : 1; f.cd[i] = Math.max(0,f.cd[i]-dt*cr); } }
@@ -5534,7 +5757,7 @@ function update(dt){
   goT = Math.max(0, goT-dt);
   const amb = MAPS[curMap].amb;
   if(amb){ ambAcc += amb.rate*dt; while(ambAcc >= 1){ ambAcc -= 1; spawnAmb(amb); } }
-  updateProjs(dt); updateTraps(dt); updateIce(dt); updateParts(dt);
+  updateProjs(dt); updateTraps(dt); updateIce(dt); updatePuddles(dt); updateParts(dt);
   for(const e of fx){ e.t += e.k==='tint' ? rawDt : dt; if(e.re!==undefined) e.re -= dt; }
   fx = fx.filter(e => e.t < e.d);
   for(const q of tpops) q.t += dt;
@@ -5568,6 +5791,35 @@ function ambient(f, dt){
    slides (keeps its momentum, slow to stop or turn, knocked back further) and builds up frost; full frost freezes it
    solid for a moment and chips its HP. On its own ice, its owner moves faster. Ice Fang and other Ice moves used up close
    also burst ice all around the user. The host decides frost and freezing; each screen slides its own critter. */
+// BLISTER SAP puddles: sticky sap on the floor. A foe that walks into one is poisoned (if it has no status yet); they
+// shrink as they dry up. The host owns them and sends them to the guest, like the ice.
+const SAP = {life:4.5, dry:1.2, max:6};
+let puddles = [];
+const puddleK = q => Math.min(1, q.t/.15) * (q.t > q.life - SAP.dry ? Math.max(0, (q.life - q.t)/SAP.dry) : 1);
+function addPuddle(o, x, y, r){
+  if(net.flip) return;
+  x = clamp(x, A.x+6, A.x+A.w-6); y = clamp(y, A.y+26, A.y+A.h-3); if(br && brOutside(x, y)) return;
+  puddles.push({o, x, y, r, t:0, life:SAP.life, s:Math.random()*1e3|0});
+  const mine = puddles.filter(q => q.o === o); if(mine.length > SAP.max) puddles.splice(puddles.indexOf(mine[0]), 1);
+}
+function updatePuddles(dt){
+  for(const q of puddles) q.t += dt;
+  puddles = puddles.filter(q => q.t < q.life);
+  if(net.flip || state!=='fight') return;
+  for(const q of puddles){ if(!q.o) continue; const R = q.r*puddleK(q); if(R < 2) continue;
+    for(const g of foesOf(q.o)){ if(g.ko || g.hop > 0 || g.enterT > 0 || g.status || g.sp.types.some(t => PSN.immune.includes(t))) continue;
+      if(hyp(g.x - q.x, (g.y - q.y)*1.8) < R + 3){ applyStatus(g, {k:'psn'}); for(let n=0;n<6;n++) parts.push({k:'spark', x:g.x+rand(-6,6), y:g.y, vx:rand(-20,20), vy:rand(-30,-10), t:0, life:.3, s:1, col:n%2 ? '#a44fd6' : '#d69cff', drag:3}); } } }
+}
+function drawPuddles(){
+  for(const q of puddles){
+    const r = q.r*puddleK(q); if(r < 1) continue;
+    const x = Math.round(q.x), y = Math.round(q.y), ry = Math.max(1, Math.round(r*.5));
+    for(let j=-ry;j<=ry;j++){ const w = Math.round(r*Math.sqrt(Math.max(0, 1 - (j/(ry+.5))**2))); px(x - w - 1, y + j, w*2 + 3, 1, '#3a1a52'); }
+    for(let j=-ry+1;j<=ry-1;j++){ const w = Math.round(r*Math.sqrt(Math.max(0, 1 - (j/(ry+.5))**2))); px(x - w, y + j, w*2 + 1, 1, j < 0 ? '#7a3aa8' : '#5a2a80'); }
+    px(x - Math.round(r*.45), y - Math.max(0, ry-1), 3, 1, '#d69cff');
+    if((q.s + Math.floor(time*2.5)) % 4 === 0){ const bx = x + ((q.s*7) % Math.max(1, Math.round(r))) - Math.round(r/2); px(bx, y - 1, 2, 1, '#a44fd6'); px(bx, y - 2, 1, 1, '#ffffff'); }   // it bubbles
+  }
+}
 let ices = [];
 const ICE_GRIP = 3;   // how fast a sliding critter's speed catches up with where it wants to go (per second)
 function permaOf(f){ const pa = f && f.sp && f.sp.passive; return pa && pa.key==='permafrost' ? pa : null; }
@@ -5968,6 +6220,7 @@ function poseOf(f){
     if(k==='gust') return a.phase==='wind' ? (Math.floor(a.t*22)%2 ? 'flapDown' : 'flapUp') : 'flapDown';
   }
   if(f.flash > .12 || isStuck(f)) return 'hurt';
+  if(f.gripping) return 'grabAct';
   if(f.moving) return Math.floor(f.walk/Math.PI)%2 ? 'walk1' : 'walk0';
   return Math.floor(time*2.2)%2 ? 'idle1' : 'idle0';
 }
@@ -6471,13 +6724,6 @@ function drawFx(e, layer){
     case 'recall': {
       const k = Math.min(1, e.t/e.d); ctx.save(); ctx.globalAlpha = 1-k; ctx.translate(Math.round(e.x), Math.round(e.y - k*10));
       ctx.scale(e.face*(1-k*.85)*(e.z||1), (1-k*.85)*(e.z||1)); ctx.drawImage(e.s.white, -16, -30); ctx.restore(); break; }
-    case 'sappud': {   // a sticky puddle of sap, fading
-      if(e.t < 0) break;
-      const k = Math.min(1, e.t/.12), fade = e.t > e.d - .6 ? (e.d - e.t)/.6 : 1, r = e.r*k;
-      ctx.globalAlpha = .85*fade;
-      for(let j=-2;j<=2;j++){ const w = Math.round(r*Math.sqrt(1 - (j/2.6)**2)); px(e.x - w, e.y + j, w*2 + 1, 1, j < 0 ? '#7a3aa8' : '#5a2a80'); }
-      px(e.x - Math.round(r*.4), e.y - 1, 2, 1, '#d69cff'); if((e.s + Math.floor(e.t*3)) % 3 === 0) px(e.x + Math.round(r*.3), e.y - 2, 1, 1, '#ffffff');
-      ctx.globalAlpha = 1; break; }
     case 'vslam': {   // UPROOT: two big vines arc up from its sides and slam down to either side
       const T = e.t, up = clamp(T/.1, 0, 1), fade = T > .22 ? Math.max(0, 1 - (T-.22)/.18) : 1;
       if(fade <= 0) break; ctx.globalAlpha = fade;
@@ -6493,9 +6739,11 @@ function drawFx(e, layer){
       const T = e.t, reach = 1 - (1 - clamp(T/.12, 0, 1))**2;
       const un = e.hit ? clamp((T - (e.d - .25))/.25, 0, 1) : clamp((T - .2)/.15, 0, 1), ext = reach*(1 - un);
       if(ext <= 0) break;
-      const dx = e.ex - e.ox, dy = e.ey - e.oy, len = Math.hypot(dx, dy) || 1, nx = -dy/len, ny = dx/len;
-      const cx = (e.ox + e.ex)/2 + nx*len*.22, cy = (e.oy + e.ey)/2 + ny*len*.22 - 8, N = Math.max(4, Math.round(len*ext/2)), pts = [];
-      for(let i=0;i<=N;i++){ const k = i/N*ext, u = 1-k; pts.push([u*u*e.ox + 2*u*k*cx + k*k*e.ex, u*u*e.oy + 2*u*k*cy + k*k*e.ey + Math.sin(k*8 + T*12)*.7*(1-k)]); }
+      if(e.tg && !e.tg.ko){ e.ex = e.tg.x; e.ey = e.tg.y - 10*e.z - 2; }   // it follows the held foe (a dash move drags the vine along)
+      const OX = e.us ? e.ox + e.us.x - e.ux0 : e.ox, OY = e.us ? e.oy + e.us.y - e.uy0 : e.oy;
+      const dx = e.ex - OX, dy = e.ey - OY, len = Math.hypot(dx, dy) || 1, nx = -dy/len, ny = dx/len;
+      const cx = (OX + e.ex)/2 + nx*len*.22, cy = (OY + e.ey)/2 + ny*len*.22 - 8, N = Math.max(4, Math.round(len*ext/2)), pts = [];
+      for(let i=0;i<=N;i++){ const k = i/N*ext, u = 1-k; pts.push([u*u*OX + 2*u*k*cx + k*k*e.ex, u*u*OY + 2*u*k*cy + k*k*e.ey + Math.sin(k*8 + T*12)*.7*(1-k)]); }
       for(let i=1;i<pts.length;i++) pline(pts[i-1][0], pts[i-1][1], pts[i][0], pts[i][1], '#2b3214', 4);
       for(let i=1;i<pts.length;i++){ pline(pts[i-1][0], pts[i-1][1], pts[i][0], pts[i][1], '#6f7d2c', 2); if(i%5===2) px(pts[i][0] + nx*2, pts[i][1] + ny*2, 1, 1, '#a2804e'); }
       if(e.hit && T > .1){
@@ -7059,7 +7307,9 @@ function render0(){
     if(net.flip){ ctx.save(); ctx.translate(2*A.x+A.w, 2*A.y+A.h); ctx.rotate(Math.PI); ctx.drawImage(arenaCv, A.x, A.y, A.w, A.h, A.x, A.y, A.w, A.h); ctx.restore(); }
   }
   drawScars();
+  drawTrails();
   drawIce();
+  drawPuddles();
   drawTraps();
   for(const e of fx) drawFx(e,'under');
   for(const f of fighters()) if(f){ drawDread(f); drawSand(f); drawVeil(f); }
@@ -7611,7 +7861,7 @@ function makeBrFighter(ent, i, n, mine){
 }
 function beginBr(ents, me){
   endBr();
-  scarsReset(); fx = []; parts = []; projs = []; floats = []; traps = []; ices = []; msg.t = 0; msgQ = []; tpops = [];
+  scarsReset(); fx = []; parts = []; projs = []; floats = []; traps = []; ices = []; puddles = []; msg.t = 0; msgQ = []; tpops = [];
   team = null; swap = null; closeSwapTray(); fin = null;
   Object.assign(VIEW, {x:A.x, y:A.y, w:A.w, h:A.h});
   br = {fs:[], me, cam:{x:0, y:0, z:1}, order:[], inView:false, spec:null};
@@ -7876,7 +8126,7 @@ const LINE_LEARN = {
   armaven: [{lv:3, move:'nightSlash'}, {lv:6, move:'agility'}, {lv:10, move:'airSlash'}, {lv:14, move:'drillPeck'}, {lv:18, move:'braveBird'}],   // no evolution
   tydrak: [{lv:2, move:'waterGun'}, {lv:3, move:'bite'}, {lv:6, move:'aquaTail'}, {lv:9, move:'dragonRush'}, {lv:12, move:'hydroPump'}, {lv:18, move:'hurricane'}],
   tuskoloss: [{lv:3, move:'icicleCrash'}, {lv:5, move:'bulldoze'}, {lv:7, move:'iceFang'}, {lv:9, move:'icyWind'}, {lv:11, move:'auroraVeil'}, {lv:14, move:'hail'}, {lv:17, move:'earthquake'}, {lv:20, move:'blizzard'}],
-  ivlet: [{lv:3, move:'stranglehold'}, {lv:5, move:'blisterSap'}, {lv:7, move:'uproot'}],   // Tanglivy's moves (coming soon)
+  ivyrath: [{lv:3, move:'stranglehold'}, {lv:5, move:'blisterSap'}, {lv:7, move:'uproot'}, {lv:11, move:null}, {lv:14, move:null}, {lv:17, move:null}],   // coming soon: Ivyrath's three strong moves are still to be designed ("???")
   melochamp: [{lv:3, move:'lowKick'}, {lv:5, move:'revenge'}, {lv:7, move:'seismicToss'}, {lv:11, move:'machPunch'}, {lv:14, move:'closeCombat'}, {lv:17, move:'rockBlast'}],
 };
 // Every move a critter can have, in the same order for every form of its line: its line's earlier forms' moves
@@ -7919,6 +8169,7 @@ const EVO_LINES = [
   {id:'kragoth', stages:['kragling', 'kragpod', 'kragoth'], at:[9, 20]},
   {id:'melochamp', stages:['melokid', 'melobrawl', 'melochamp'], at:[8, 20]},
   {id:'tuskoloss', stages:['tusklet', 'tuskhog', 'tuskoloss'], at:[8, 20]},
+  {id:'ivyrath', stages:['ivlet', 'tanglivy', 'ivyrath'], at:[8, 20]},
 ];
 // One card per line: a line's id is the key its progress is saved under (an existing critter's key).
 function lineIdOf(key){ const e = evoLineOf(key); return e ? e.L.id : key; }
@@ -7928,7 +8179,7 @@ const RETIRED = new Set(['armaven']);
 const LINE_IDS = [...new Set(Object.keys(SPECIES).map(lineIdOf))].filter(id => !RETIRED.has(id));
 // COMING SOON critters: their card is in every critter list, greyed out, but it can't be picked and they never show up as
 // foes, random picks or statues. Dev mode plays them like any other critter.
-const SOON = new Set(['ivlet']);
+const SOON = new Set(['ivyrath']);   // the Ivlet line
 const isSoon = key => !DEV && SOON.has(lineIdOf(key));
 const PLAY_IDS = LINE_IDS.filter(id => !isSoon(id));
 let forms = {};
@@ -8034,8 +8285,8 @@ const MOVE_INFO = {
   rootSwat:    'Pulls both vines out of the ground and whips them down on the foe in front of it. Reaches farther than a bite or a lick.',
   graspingRoot:'Sends its roots under the ground toward the foe. The cracks follow them for a moment, then roots burst up on the spot. A foe caught in them is rooted for 0.7 seconds: it can\'t walk, but it can still use moves.',
   leavesOfThree:'Throws three poison ivy leaves in a spread. If one lands, the foe is poisoned: it loses 3% of its max HP every second for 4 seconds. Poison and Steel types can\'t be poisoned, and it fails on a foe that already has a status. Does no damage.',
-  stranglehold:'A vine shoots out to the foe in front, wraps around it and squeezes 4 times over 1.2 seconds. While held, the foe can\'t walk but can still use moves. The user stays planted while it squeezes.',
-  blisterSap:  'Sprays a short cone of oily sap in front of the user. 40% chance to poison the foe: it loses 3% of its max HP every second for 4 seconds. Poison and Steel types can\'t be poisoned.',
+  stranglehold:'A vine shoots out to the foe in front, wraps around it and squeezes 4 times over 1.2 seconds. While held, the foe can\'t walk but can still use moves. The user stays planted while it squeezes, but it can use its other moves at the same time.',
+  blisterSap:  'Sprays a short cone of oily sap in front of the user. 40% chance to poison the foe: it loses 3% of its max HP every second for 4 seconds. The sap leaves 3 sticky puddles that poison a foe that walks into them, then dry up after a few seconds. Poison and Steel types can\'t be poisoned.',
   uproot:      'Rips both vines out of the ground and slams them down all around the user, hitting anything close with heavy knockback (full damage up close, less at the edge). A foe that is held or rooted takes 50% more damage and is torn free.',
   icicleCrash: 'Marks the spot under the foe; it follows them for a moment, then icicles crash down on it, so keep moving to escape. If the foe is frozen or standing on the user\'s ice, the icicles drop almost at once. Hitting a frozen foe shatters the ice for 50% more damage. 30% chance to make the foe flinch (a move it is winding up is cancelled).',
   icyWind:     'A wide, freezing gust in front of the user that is hard to sidestep. Lowers the foe\'s Speed for 3 seconds.',
@@ -8525,7 +8776,7 @@ function startBattle(){
   const flv = fighterLevel(foePick, false);
   if(teamFight) setupTeams(pickTeam.map(curForm), foeTeam.map(k => foeForm(k, flv))); else { team = null; P = makeFighter(curForm(pick), true); E = makeFighter(foeForm(foePick, flv), false); }
   swap = null; closeSwapTray();
-  scarsReset(); fx = []; parts = []; projs = []; floats = []; traps = []; ices = []; msg.t = 0; msgQ = [];
+  scarsReset(); fx = []; parts = []; projs = []; floats = []; traps = []; ices = []; puddles = []; msg.t = 0; msgQ = [];
   setFoeTrainer();
   buildMoveButtons(); show(null); setControls(true);
   startIntro();
@@ -9652,7 +9903,7 @@ function beginMatch(match){
   net.inMatch = true; net.resultShown = false; net.lastEv = 0; net.lastG = null; net.hostState = null;
   net.matchH = match.h; resize();
   setMap(match.map); musicDuck(1); musicPlay(curMap);
-  scarsReset(); fx = []; parts = []; projs = []; floats = []; traps = []; ices = []; msg.t = 0; msgQ = [];
+  scarsReset(); fx = []; parts = []; projs = []; floats = []; traps = []; ices = []; puddles = []; msg.t = 0; msgQ = [];
   DIFF = NET_DIFF;
   const tm = match.mode==='team' && Array.isArray(match.ht3) && Array.isArray(match.gt3) && match.ht3.length===3 && match.gt3.length===3;
   swap = null; closeSwapTray(); net.swPending = false; net.swLeft = 0;
@@ -9776,7 +10027,7 @@ function netControlE(dt){
   }
 }
 function packF(f){
-  const o = {k:f.key, x:r1(f.x), y:r1(f.y), hp:+f.hp.toFixed(2), fl:+f.flash.toFixed(2), ko:f.ko?1:0, kt:+f.koT.toFixed(2), mv:f.moving?1:0, ru:f.rush?1:0, sh:f.shell?1:0, af:f.after?1:0, sn:+(f.snareT||0).toFixed(2), rt:+(f.rootT||0).toFixed(2), rk:f.rootK ? 1 : 0, mk:+(f.markT||0).toFixed(2), cb:f.combo||0, ct:+(f.comboT||0).toFixed(2), wk:f.weak && f.weak.t > 0 ? +f.weak.t.toFixed(2) : 0, ws:f.weak && f.weak.t > 0 ? [f.weak.spd, f.weak.pow] : 0, dd:f.defDown && f.defDown.t > 0 ? [f.defDown.n, +f.defDown.t.toFixed(1), f.defDown.per] : 0, sd:+(f.sandT||0).toFixed(1), hl:+(f.hailT||0).toFixed(1), bz:+(f.blizT||0).toFixed(1), av:+(f.veilT||0).toFixed(1), rv:time - (f.hurtAt ?? -99) < REVENGE_T ? 1 : 0, cf:isConf(f) ? +(f.status.dur - f.status.t).toFixed(2) : 0, lk:isLocked(f)?1:0, cu:f.curl?1:0, hs:f.hasteT > 0 ? [+f.hasteT.toFixed(2), f.hasteK] : 0, jh:f.hop > 0 ? [+f.hop.toFixed(2), f.hopDur || .55] : 0,
+  const o = {k:f.key, x:r1(f.x), y:r1(f.y), hp:+f.hp.toFixed(2), fl:+f.flash.toFixed(2), ko:f.ko?1:0, kt:+f.koT.toFixed(2), mv:f.moving?1:0, ru:f.rush?1:0, sh:f.shell?1:0, af:f.after?1:0, sn:+(f.snareT||0).toFixed(2), rt:+(f.rootT||0).toFixed(2), rk:f.rootK ? 1 : 0, gp:f.gripping ? 1 : 0, mk:+(f.markT||0).toFixed(2), cb:f.combo||0, ct:+(f.comboT||0).toFixed(2), wk:f.weak && f.weak.t > 0 ? +f.weak.t.toFixed(2) : 0, ws:f.weak && f.weak.t > 0 ? [f.weak.spd, f.weak.pow] : 0, dd:f.defDown && f.defDown.t > 0 ? [f.defDown.n, +f.defDown.t.toFixed(1), f.defDown.per] : 0, sd:+(f.sandT||0).toFixed(1), hl:+(f.hailT||0).toFixed(1), bz:+(f.blizT||0).toFixed(1), av:+(f.veilT||0).toFixed(1), rv:time - (f.hurtAt ?? -99) < REVENGE_T ? 1 : 0, cf:isConf(f) ? +(f.status.dur - f.status.t).toFixed(2) : 0, lk:isLocked(f)?1:0, cu:f.curl?1:0, hs:f.hasteT > 0 ? [+f.hasteT.toFixed(2), f.hasteK] : 0, jh:f.hop > 0 ? [+f.hop.toFixed(2), f.hopDur || .55] : 0,
     a: f.act ? [f.act.key, f.act.phase==='wind'?0:1, +f.act.t.toFixed(2), +f.act.dir.x.toFixed(2), +f.act.dir.y.toFixed(2)] : 0,
     cd: f.cd.map(c => +c.toFixed(1)), c2: f.cd2.map(c => +c.toFixed(1)), sl: isAsleep(f) ? +(f.status.dur - f.status.t).toFixed(2) : 0, pz: isPar(f) ? [+(f.status.dur - f.status.t).toFixed(2), +f.status.seize.toFixed(2)] : 0, ps: isPsn(f) ? +(f.status.dur - f.status.t).toFixed(2) : 0,
     fz: isFrozen(f) ? +(f.status.dur - f.status.t).toFixed(2) : 0, fr: +(f.frost||0).toFixed(2), ad: f.accDown && f.accDown.t > 0 ? [f.accDown.n, +f.accDown.t.toFixed(1), f.accDown.per] : 0};
@@ -9799,6 +10050,7 @@ function netSendState(){
   const g = {s: state, ct: +(state==='intro' ? introT : countT).toFixed(2), ...(br ? {F: br.fs.map(packF), pl: br.fs.map(f => f.place || 0)} : {P: packF(P), E: packF(E)}),
     pr: projs.slice(0,8).map(p => [Math.max(0, PROJ_KINDS.indexOf(p.k)), r1(p.x), r1(p.y), Math.round(p.vx), Math.round(p.vy), +p.t.toFixed(2), p.hm ? 1 : 0, p.r|0]),
     tr: traps.slice(0,12).map(q => [r1(q.x), r1(q.y), r1(q.ox), r1(q.oy), +q.t.toFixed(2), +(q.land + q.life - q.t).toFixed(1), q.fe ? 1 : 0]),
+    pd: puddles.slice(-12).map(q => [Math.round(q.x), Math.round(q.y), Math.round(q.r), +q.t.toFixed(1), q.s]),
     ic: ices.slice(-28).map(q => [Math.round(q.x), Math.round(q.y), q.r, Math.round((q.life - q.t)*10), br ? q.o.slot : q.o === P ? 0 : 1]),
     tm: team ? {h:[team.P.i, +team.P.swCd.toFixed(1), team.P.list.map(f => [Math.ceil(f.hp), f.ko?1:0])], g:[team.E.i, +team.E.swCd.toFixed(1), team.E.list.map(f => [Math.ceil(f.hp), f.ko?1:0])]} : 0,
     sw: swap ? [swap.side==='P' ? 'h' : 'g', +(swap.max - swap.t).toFixed(1)] : 0,
@@ -9811,6 +10063,7 @@ function takeSnapshot(g){
   net.hostState = g;
   projs = (g.pr||[]).map(([k,x,y,vx,vy,t,hm,pr]) => { const kk = PROJ_KINDS[k]||'bolt'; return {k: kk, x: mirX(x), y: mirPY(y), vx: br ? vx : -vx, vy: br ? vy : -vy, r: (kk==='eball' || kk==='cloud') && pr ? pr : SHOT[kk] ? MOVES[SHOT[kk].move].r || 5 : kk==='water' ? MOVES.waterGun.r : kk==='rock' ? 5 : kk==='slab' ? 10 : k ? 7 : 5, t, aiSeen: true, hm: hm ? 1 : 0,
     maxT: SHOT[kk] && MOVES[SHOT[kk].move].range ? MOVES[SHOT[kk].move].range/MOVES[SHOT[kk].move].spd : kk==='snore' ? MOVES.snore.range/MOVES.snore.spd : kk==='hypno' ? MOVES.hypnosis.range/MOVES.hypnosis.spd : 0}; });
+  puddles = (g.pd||[]).map(([x,y,r,t,sd]) => ({x: mirX(x), y: mirFY(y), r, t, life:SAP.life, s:sd|0}));
   ices = (g.ic||[]).map(([x,y,r,left,side]) => ({x: mirX(x), y: mirFY(y), r, t:.2, life: .2 + left/10, o: br ? (br.fs[side] || P) : side ? P : E}));   // the host's own ice is the guest's foe's
   traps = (g.tr||[]).map(([x,y,ox,oy,t,left,fe], i) => { const land = fe ? .55 : .35; return {x: mirX(x), y: mirFY(y), ox: mirX(ox), oy: mirPY(oy), t, land, life: t - land + left, seed: i*1.7, fe: !!fe}; });
   for(const e of (g.ev||[])){ if(e.id > net.lastEv){ net.lastEv = e.id; guestEvent(e); } }
@@ -9845,7 +10098,7 @@ function guestEvent(e){
     case 'iw': icyWindFx(X, Y, br ? Math.atan2(e.dy||0, e.dx||0) : Math.atan2(-(e.dy||0), -(e.dx||0)), e.r||100, e.c||.55); break;
     case 'ms': missFx(X, mirFY(e.y||0)); break;
     case 'tb': { const ty = mirFY(e.y||0); for(let n=0;n<10;n++){ const an=rand(0,6.28); parts.push({k:'spark',x:X,y:ty-2,vx:Math.cos(an)*rand(40,80),vy:Math.sin(an)*rand(40,80)-30,t:0,life:.3,s:Math.random()<.5?2:1,col:Math.random()<.5?'#8d8577':'#b8afa0',drag:5}); } sfx.spike(); break; }
-    case 'vg': fx.push({k:'vgrab', ox:mirX(e.ox), oy:mirPY(e.oy), ex:X, ey:Y, z:e.z || 1, t:0, d:e.d || .35, per:e.p || .3, hit:!!e.h}); break;
+    case 'vg': { const us = whoNet(e.uw), tg = e.h ? whoNet(e.tw) : null; fx.push({k:'vgrab', ox:mirX(e.ox), oy:mirPY(e.oy), ex:X, ey:Y, z:e.z || 1, t:0, d:e.d || .35, per:e.p || .3, hit:!!e.h, us, ux0: us ? us.x : 0, uy0: us ? us.y : 0, tg}); break; }
     case 'vr': { const v = fx.filter(q => q.k==='vgrab').pop(); if(v) v.d = Math.min(v.d, v.t + .25); break; }
     case 'hd': floats.push({x:X, y:mirFY(e.y)-44, t:0, txt:'HELD!', col:'#a6e07a', size:7}); break;
     case 'tf': floats.push({x:X, y:mirFY(e.y)-44, t:0, txt:'TORN FREE!', col:'#ffd23f', size:7}); break;
@@ -9900,7 +10153,7 @@ function applyF(f, s, mine, dt){
     }
   }
   if(!mine) f.netRush = !!s.ru;
-  f.shell = !!s.sh; f.after = !!s.af; f.snareT = s.sn || 0; f.rootT = s.rt || 0; f.rootK = s.rk || 0; f.markT = s.mk || 0; f.combo = s.cb || 0; f.comboT = s.ct || 0;
+  f.shell = !!s.sh; f.after = !!s.af; f.snareT = s.sn || 0; f.rootT = s.rt || 0; f.rootK = s.rk || 0; f.gripping = !!s.gp; f.markT = s.mk || 0; f.combo = s.cb || 0; f.comboT = s.ct || 0;
   f.defDown = Array.isArray(s.dd) ? {n:s.dd[0], t:s.dd[1], per:s.dd[2] ?? MOVES.tailWhip.debuff.per} : null;
   if(s.wk > 0){ const w = Array.isArray(s.ws) ? {spd:s.ws[0], pow:s.ws[1]} : {spd:1, pow:1}; f.weak = {t:s.wk, spd:w.spd, pow:w.pow}; } else f.weak = null;
   f.sandT = s.sd || 0; f.hailT = s.hl || 0; f.blizT = s.bz || 0; f.veilT = s.av || 0; f.hurtAt = s.rv ? time : -99; f.curl = !!s.cu; if(Array.isArray(s.hs)){ f.hasteT = s.hs[0]; f.hasteK = s.hs[1]; } else f.hasteT = 0;
