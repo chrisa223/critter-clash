@@ -589,7 +589,7 @@ html.reduced .drag-ghost{rotate:none}
 .evo-stage{width:200px;height:200px;display:flex;align-items:center;justify-content:center;box-shadow:var(--pb2);
   background:radial-gradient(circle,#3a3150 0 40%,#1e1830 70%)}
 .evo-stage canvas{width:176px;height:176px;image-rendering:pixelated}
-/* MOVES flip (critter-pick screens): a picked card gets a small MOVES tab; it flips the card to show its equipped moves.
+/* MOVES flip (critter-pick screens): a picked card gets a small MOVES tab in its top-right corner; it flips the card to show its equipped moves.
    The tab and the back sit beside the card in a wrapper (a card is a button, so they can't go inside it). */
 .cwrap{position:relative;display:block;transition:opacity .22s ease,filter .22s ease}
 .cwrap.open{z-index:6}
@@ -597,8 +597,9 @@ html.reduced .drag-ghost{rotate:none}
 .cards.flipping:has(> .cwrap.open) > .cwrap:not(.open),.cards.flipping:has(> .cwrap.open) > .card{opacity:.45;filter:saturate(.5)}
 .cwrap > .card{transition:translate .16s ease-out,opacity .22s ease,filter .22s ease}
 .mvtab{position:absolute;left:0;top:0;width:160px;height:224px;zoom:var(--k,1);translate:0 -5px;pointer-events:none}
-.mvtab button{pointer-events:auto;position:absolute;left:9px;bottom:8px;display:flex;gap:4px;align-items:center;border:0;cursor:pointer;
-  font-family:var(--label);font-size:12px;letter-spacing:.06em;line-height:1;background:var(--ink);color:var(--volt);padding:3px 5px 2px}
+.mvtab button{pointer-events:auto;position:absolute;right:6px;top:6px;display:flex;gap:4px;align-items:center;border:0;cursor:pointer;
+  font-family:var(--label);font-size:12px;letter-spacing:.06em;line-height:1;background:var(--ink);color:var(--volt);padding:4px 5px 3px}
+.cwrap:has(> .card .ord) .mvtab button{right:31px}   /* 3V3: sits just left of the team number */
 .mvtab button i{font-style:normal;font-size:11px}
 .mvback{position:absolute;left:0;top:0;width:160px;height:224px;zoom:var(--k,1);translate:0 -5px;display:none;transform-origin:50% 50%;will-change:transform;flex-direction:column;gap:5px;padding:12px 12px 10px;
   background:var(--cream);color:var(--ink);box-shadow:inset 0 0 0 4px var(--cream),inset 0 0 0 6px var(--suit),var(--pb),
