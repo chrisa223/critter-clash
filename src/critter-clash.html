@@ -589,6 +589,33 @@ html.reduced .drag-ghost{rotate:none}
 .evo-stage{width:200px;height:200px;display:flex;align-items:center;justify-content:center;box-shadow:var(--pb2);
   background:radial-gradient(circle,#3a3150 0 40%,#1e1830 70%)}
 .evo-stage canvas{width:176px;height:176px;image-rendering:pixelated}
+/* MOVES flip (critter-pick screens): a picked card gets a small MOVES tab; it flips the card to show its equipped moves.
+   The tab and the back sit beside the card in a wrapper (a card is a button, so they can't go inside it). */
+.cwrap{position:relative;display:block}
+.mvtab{position:absolute;left:0;top:0;width:160px;height:224px;zoom:var(--k,1);translate:0 -5px;pointer-events:none}
+.mvtab button{pointer-events:auto;position:absolute;left:9px;bottom:8px;display:flex;gap:4px;align-items:center;border:0;cursor:pointer;
+  font-family:var(--label);font-size:12px;letter-spacing:.06em;line-height:1;background:var(--ink);color:var(--volt);padding:3px 5px 2px}
+.mvtab button i{font-style:normal;font-size:11px}
+.mvback{position:absolute;left:0;top:0;width:160px;height:224px;zoom:var(--k,1);translate:0 -5px;display:none;flex-direction:column;gap:5px;padding:12px 12px 10px;
+  background:var(--cream);color:var(--ink);box-shadow:inset 0 0 0 4px var(--cream),inset 0 0 0 6px var(--suit),var(--pb),
+    0 -6px 0 0 var(--volt),0 6px 0 0 var(--volt),-6px 0 0 0 var(--volt),6px 0 0 0 var(--volt),0 12px 0 0 rgba(8,4,16,.55)}
+.cwrap.open .mvback{display:flex}
+.cwrap.open > .card{visibility:hidden}
+.mvback h4{margin:2px 0 3px;align-self:center;max-width:100%;font-family:var(--label);font-size:13px;letter-spacing:.04em;font-weight:400;background:var(--ink);color:var(--cream);padding:2px 6px 1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mvback .sub{align-self:center;max-width:100%;font-family:var(--label);font-size:11px;letter-spacing:.06em;color:#5a4f70;margin:-2px 0 1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mvback .list{display:flex;flex-direction:column;gap:5px;overflow:auto;flex:1;padding:2px}
+.mvrow{display:flex;align-items:center;gap:6px;width:100%;flex:none;text-align:left;font-family:var(--label);font-size:12px;letter-spacing:.03em;line-height:1;
+  background:#fffaf0;color:var(--ink);border:0;padding:5px 5px 4px;box-shadow:var(--pb2);cursor:pointer}
+.mvrow b{width:7px;height:7px;background:var(--tc);box-shadow:0 0 0 2px var(--ink);flex:none;margin-left:2px}
+.mvrow span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mvrow em{font-style:normal;color:#8a7fa0;font-size:11px;flex:none}
+.mvrow.lock{background:#e6dfcc;color:#8a7fa0;cursor:default}
+.mvrow.lock b{background:#b8b0c6}
+.mvrow.just{animation:mvJust .5s steps(4)}
+@keyframes mvJust{0%,50%{background:var(--volt)}51%,100%{background:#fffaf0}}
+.mvback .foot{display:flex;justify-content:center}
+.mvback .foot button{font-family:var(--label);font-size:12px;letter-spacing:.08em;background:var(--ink);color:var(--cream);border:0;padding:4px 10px 3px;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.mvrow.just{animation:none}}
 </style>
 
 <div id="app">
@@ -5996,6 +6023,91 @@ function dummyTick(f, dt){
     if(Math.random() < dt*12) dust(f.x, f.y);
   }
 }
+/* MOVES flip: on every critter-pick screen (1V1/3V3, the online lobby, the coliseum) each picked card gets a small
+   MOVES tab. It flips the card over to show its 3 equipped moves; pick one, then a move it knows to put in its place.
+   These are the same equipped moves as MY CRITTERS (no descriptions or damage here: those live in MY CRITTERS). */
+const FLIP = {w:null, slot:null};
+function flipWrap(c){
+  const w = document.createElement('div'); w.className = 'cwrap'; w.appendChild(c);
+  w.insertAdjacentHTML('beforeend', '<div class="mvtab" hidden><button type="button"><i aria-hidden="true">&#8644;</i>MOVES</button></div><div class="mvback" role="group"></div>');
+  const t = w.querySelector('.mvtab button'); t.setAttribute('aria-label', `Change ${SPECIES[c.dataset.key].name}'s moves`);
+  t.addEventListener('click', () => flipOpen(w, true));
+  w.querySelector('.mvback').addEventListener('keydown', e => { if(e.key !== 'Escape') return; e.preventDefault(); e.stopPropagation(); flipBack(w); });
+  return w;
+}
+function flipRow(k, cls = ''){
+  const m = MOVES[k], b = document.createElement('button'); b.type = 'button'; b.className = 'mvrow' + (cls ? ' ' + cls : '');
+  b.style.setProperty('--tc', TYPES[m.type].c); b.innerHTML = `<b aria-hidden="true"></b><span>${m.name}</span>`; return b;
+}
+function flipRender(w, focus){
+  const key = w.querySelector('.card').dataset.key, sp = SPECIES[key], eq = loadoutOf(key), back = w.querySelector('.mvback');
+  back.innerHTML = ''; back.style.setProperty('--suit', TYPES[sp.types[0]].c); back.setAttribute('aria-label', `${sp.name}'s moves`);
+  const list = document.createElement('div'); list.className = 'list'; let first = null;
+  const head = (h, sub) => back.insertAdjacentHTML('beforeend', `<h4>${h}</h4><div class="sub">${sub}</div>`);
+  if(FLIP.slot == null){
+    head(sp.name, `${TOUCH ? 'TAP' : 'CLICK'} A MOVE TO SWAP`);
+    eq.forEach((k, i) => { const r = flipRow(k); r.dataset.slot = i; r.setAttribute('aria-label', `${MOVES[k].name}, ${MOVES[k].type}. Swap it out`);
+      r.addEventListener('click', () => { sfx.blip(); FLIP.slot = i; flipRender(w, true); }); list.appendChild(r); if(!first) first = r; });
+  } else {
+    const out = MOVES[eq[FLIP.slot]].name, known = knownMoves(key);
+    head('SWAP OUT', out);
+    poolOf(key).forEach(e => {
+      if(e.move && eq.includes(e.move)) return;
+      if(e.move && MOVES[e.move] && known.includes(e.move)){
+        const r = flipRow(e.move); r.setAttribute('aria-label', `${MOVES[e.move].name}, ${MOVES[e.move].type}. Put it in place of ${out}`);
+        r.addEventListener('click', () => flipEquip(w, e.move)); list.appendChild(r); if(!first) first = r;
+      } else {
+        const r = document.createElement('div'); r.className = 'mvrow lock';
+        r.innerHTML = `<b aria-hidden="true"></b><span>${e.move && MOVES[e.move] ? MOVES[e.move].name : '???'}</span><em>LV ${e.lv}</em>`;
+        r.setAttribute('role', 'note'); r.setAttribute('aria-label', `Locked move, learns at level ${e.lv}`); list.appendChild(r);
+      }
+    });
+    if(!list.children.length) list.insertAdjacentHTML('beforeend', '<div class="sub">No other moves yet</div>');
+  }
+  back.appendChild(list);
+  const f = document.createElement('div'); f.className = 'foot'; const d = document.createElement('button'); d.type = 'button';
+  d.textContent = FLIP.slot == null ? 'DONE' : 'BACK'; d.addEventListener('click', () => flipBack(w));
+  f.appendChild(d); back.appendChild(f);
+  if(focus) (first || d).focus({preventScroll:true});
+}
+// DONE closes the card; BACK (or Escape) goes from the swap list back to the 3 moves
+function flipBack(w){
+  sfx.blip();
+  if(FLIP.slot == null){ flipOpen(w, false); return; }
+  const s = FLIP.slot; FLIP.slot = null; flipRender(w); const r = w.querySelector(`.mvrow[data-slot="${s}"]`); if(r) r.focus({preventScroll:true});
+}
+function flipEquip(w, move){
+  const key = w.querySelector('.card').dataset.key, l = loadoutOf(key), slot = FLIP.slot, old = l[slot];
+  if(!knownMoves(key).includes(move) || l.includes(move)) return;
+  l[slot] = move; loadouts[key] = l; saveLoadouts();
+  [523,784].forEach((f,i) => tone(f, f, .08, 'square', .035, i*.07));
+  srSay(`Equipped ${MOVES[move].name} in place of ${MOVES[old].name}.`);
+  FLIP.slot = null; flipRender(w);
+  const r = w.querySelector(`.mvrow[data-slot="${slot}"]`); if(r){ r.classList.add('just'); r.focus({preventScroll:true}); }
+  if(!w.closest('#brCards')) syncCards();   // the moves line under the cards
+}
+function flipOpen(w, open, quick){
+  if(open && FLIP.w && FLIP.w !== w) flipOpen(FLIP.w, false, true);   // one card open at a time
+  const card = w.querySelector('.card'), back = w.querySelector('.mvback'), done = () => {
+    w.classList.toggle('open', open); FLIP.w = open ? w : null; FLIP.slot = null;
+    if(open) flipRender(w, true); else { back.innerHTML = ''; flipSync(); if(!quick){ const t = w.querySelector('.mvtab button'); if(t) t.focus({preventScroll:true}); } }
+  };
+  if(quick || matchMedia('(prefers-reduced-motion: reduce)').matches){ done(); return; }
+  sfx.blip();
+  const from = open ? card : back, to = open ? back : card;
+  from.animate([{transform:'scaleX(1)'}, {transform:'scaleX(0)'}], {duration:130, easing:'steps(4)'}).onfinish = () => {
+    done(); to.animate([{transform:'scaleX(0)'}, {transform:'scaleX(1)'}], {duration:130, easing:'steps(4)'});
+  };
+}
+// the tab shows on picked cards only, and not once you're READY (picks are locked then)
+function flipSync(){
+  document.querySelectorAll('.cwrap').forEach(w => {
+    const c = w.querySelector('.card'), box = w.parentElement;
+    const on = c.getAttribute('aria-pressed') === 'true' && !c.classList.contains('soon') && !c.classList.contains('locked') && !(box && box.classList.contains('locked'));
+    if(!on && w.classList.contains('open')) flipOpen(w, false, true);
+    w.querySelector('.mvtab').hidden = !on || w.classList.contains('open');
+  });
+}
 /* ================= AI ================= */
 function aiUpdate(f, dt){
   if(f.sp.dummy){ dummyTick(f, dt); return; }
@@ -9191,7 +9303,7 @@ try{ const l = JSON.parse(STORE.getItem('critterclash.loadout') || '{}'); if(l &
 function saveLoadouts(){ try{ STORE.setItem('critterclash.loadout', JSON.stringify(loadouts)); }catch(e){} }
 function knownMoves(key){ const lv = levelOf(key); return [...SPECIES[key].moves, ...learnsetOf(key).filter(e => e.move && MOVES[e.move] && lv >= e.lv).map(e => e.move)]; }
 // online: the equipped moves each player brings (only for the critters they picked), checked on arrival
-function equipMap(){ const m = {}; for(const k of new Set([pick, ...pickTeam])) if(k && SPECIES[k]) m[k] = loadoutOf(k); return m; }
+function equipMap(){ const m = {}; for(const k of new Set([pick, ...pickTeam, brPick])) if(k && SPECIES[k]) m[k] = loadoutOf(k); return m; }
 function netMoves(key, l, def){
   if(!SPECIES[key] || !Array.isArray(l) || l.length !== 3 || new Set(l).size !== 3) return def;
   const ok = [...SPECIES[key].moves, ...learnsetOf(key).map(e => e.move)];
@@ -9725,7 +9837,7 @@ function buildCardGrids(){
   pick = curForm(pick); for(let i=0;i<pickTeam.length;i++) pickTeam[i] = curForm(pickTeam[i]);
   foePick = lineIdOf(foePick); for(let i=0;i<foeTeam.length;i++) foeTeam[i] = lineIdOf(foeTeam[i]);
   const me = $('#cards'), foe = $('#foeCards'), flv = LEVEL.foe[diff] ?? 0; me.innerHTML = ''; foe.innerHTML = '';
-  for(const id of LINE_IDS){ me.appendChild(makeCard(id, 'me', curForm(id))); foe.appendChild(makeCard(id, 'foe', foeForm(id, flv))); }
+  for(const id of LINE_IDS){ me.appendChild(flipWrap(makeCard(id, 'me', curForm(id)))); foe.appendChild(makeCard(id, 'foe', foeForm(id, flv))); }
   if(DEV) foe.appendChild(makeCard('dummy', 'foe'));   // dev mode: a target dummy to test moves on
   foe.appendChild(makeRandomCard('foe')); me.appendChild(makeRandomCard('me'));
   if(cardsBuilt){ syncCards(); refreshLevelBadges(); layoutCards(); }
@@ -9787,6 +9899,7 @@ function syncCards(){
     else if(o) o.remove();
   });
   $('#foeCards').classList.toggle('team-mode', tm);
+  flipSync();
   $('#modeRow').hidden = !net.on;
   document.querySelectorAll('#modeRow .mbtn').forEach(b => { b.setAttribute('aria-pressed', String((b.dataset.mode==='team') === tm)); b.disabled = net.on && (net.role!=='host' || !!net.me.ready); });
   document.querySelectorAll('#diffRow .dbtn').forEach(b => {
@@ -10138,13 +10251,14 @@ function brLobbyRender(){
   const rb = $('#brReadyBtn'); rb.textContent = net.me.ready ? 'CANCEL READY' : 'READY'; rb.classList.toggle('alt', !!net.me.ready);
   $('#brCards').classList.toggle('locked', !!net.me.ready);
   $('#brCards').querySelectorAll('.card').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.key === brPick)));
+  flipSync();
 }
 function brBuildCards(){
   const box = $('#brCards'); box.innerHTML = '';
   for(const key of LINE_IDS.map(curForm).filter(k => isUnlocked(k) || isSoon(k))){
     const c = makeCard(key, 'me'); c.setAttribute('aria-pressed', String(key === brPick));
     c.addEventListener('click', () => { if(net.me.ready) return; brPick = key; sfx.blip(); if(net.room) pres({team:key}); brLobbyRender(); });
-    box.appendChild(c);
+    box.appendChild(flipWrap(c));
   }
   layoutCards();
 }
@@ -10733,7 +10847,7 @@ async function vsKicked(){
 function vsLobby(){ return !!(net.lob && net.room && !net.br && !net.inMatch); }
 function onBuildCards(){
   const box = $('#onCards'); box.innerHTML = '';
-  for(const id of LINE_IDS) box.appendChild(makeCard(id, 'me', curForm(id)));   // a tap goes through chooseCard, like the critter screen
+  for(const id of LINE_IDS) box.appendChild(flipWrap(makeCard(id, 'me', curForm(id))));   // a tap goes through chooseCard, like the critter screen
   lobbyCardsSync(); layoutCards();
 }
 // the lobby's cards: what's picked (numbered in 3V3) and locked while ready
@@ -10744,7 +10858,7 @@ function lobbyCardsSync(){
     const k = c.dataset.key, n = tm ? pickTeam.indexOf(k) : -1; c.setAttribute('aria-pressed', String(tm ? n >= 0 : k === pick));
     let o = c.querySelector('.ord'); if(n >= 0){ if(!o){ o = document.createElement('span'); o.className = 'ord'; o.setAttribute('aria-hidden', 'true'); c.appendChild(o); } o.textContent = n + 1; } else if(o) o.remove();
   });
-  $('#onCards').classList.toggle('locked', !!net.me.ready);
+  $('#onCards').classList.toggle('locked', !!net.me.ready); flipSync();
   $('#onPickLabel').textContent = tm ? `YOUR TEAM (${pickTeam.length}/3)` : 'YOUR CRITTER';
 }
 function onLobbyRender(){
@@ -11344,7 +11458,7 @@ function spSteps(){
     {screen:'select', target:()=>$('#cards'), place:'bottom', enter:()=>{ $('#mode3Btn').disabled = false; }, text:'<b>Choose your critter.</b> Cards show types, class, HP and speed. Most critters also have a <b>passive</b>, an always-on bonus. In single player, critters earn <b>XP</b> and <b>level up</b>. Wins earn far more XP than losses, and winning in a row adds a bonus. Critters above the foe&rsquo;s level earn less, so move up a difficulty as they grow. Battling the <b>same foe</b> over and over earns less too, so mix up who you fight. Each level adds HP and damage, and at certain levels they learn <b>new moves</b> you can swap in, and some <b>evolve</b>, which keeps their moves and makes their passive stronger. Harder foes come at higher levels. See it all in <b>MY CRITTERS</b>.'},
     {screen:'select', place:'bottom', text:'Your <b>trainer</b> earns XP from every battle too. In <b>MY TRAINER</b> on the title screen you can change its outfit, see its level and stats, and pick a card background. Got a code? Type it in <b>CODES</b> there.'},
     {screen:'select', target:()=>$('#cards'), place:'bottom', text:`<b>${R.agile.label}</b>: fast but fragile. <b>${R.balanced.label}</b>: in between. <b>${R.bulky.label}</b>: slow, tough, hits hard.`},
-    {screen:'select', target:()=>$('#vsLine'), place:'top', text:'This line shows the picked critter\'s moves. <b>RANDOM</b> picks one for you.' + (PLAY_IDS.length < LINE_IDS.length ? ' Grey <b>COMING SOON</b> cards are critters on the way; they can\'t be picked yet.' : '')},
+    {screen:'select', target:()=>$('#vsLine'), place:'top', text:`This line shows the picked critter's moves. To change them, ${tapW()} <b>&#8644; MOVES</b> on its card. <b>RANDOM</b> picks a critter for you.` + (PLAY_IDS.length < LINE_IDS.length ? ' Grey <b>COMING SOON</b> cards are critters on the way; they can\'t be picked yet.' : '')},
     {screen:'select', free:true, wait:'meNext', place:'top', text:`<b>Your turn:</b> pick a critter, then ${tapW()} <b>NEXT</b>.`},
     {screen:'selectFoe', target:()=>$('#foeCards'), place:'bottom', text:'<b>Choose your opponent.</b> <b>RANDOM</b> picks a surprise.'},
     {screen:'selectFoe', target:()=>document.querySelector('#foeCards .card[aria-pressed="true"] .pips'), place:'bottom', text:()=>`These three boxes fill in when <b>${SPECIES[pick].name}</b> beats this opponent on <b>Easy</b>, <b>Medium</b> and <b>Hard</b>. Every critter you play has its own set of boxes.`},
@@ -11383,7 +11497,7 @@ function brSteps(){
   return [
     {screen:'royale', place:'bottom', text:'<b>Coliseum:</b> 2 to 6 players, <b>one critter each</b>, in an arena bigger than the screen. The last critter standing wins.'},
     {screen:'royale', target:()=>$('#brChoice'), place:'bottom', text:'One player <b>hosts</b> and shares the code with everyone. The others <b>join</b> with it.'},
-    {screen:'royale', place:'bottom', text:`In the lobby, pick your critter and ${tapW()} <b>READY</b>. Everyone's pick stays <b>secret</b> until the match starts. When everyone is ready, the trainers throw their critters into the ring.`},
+    {screen:'royale', place:'bottom', text:`In the lobby, pick your critter (<b>&#8644; MOVES</b> on its card changes its moves) and ${tapW()} <b>READY</b>. Everyone's pick stays <b>secret</b> until the match starts. When everyone is ready, the trainers throw their critters into the ring.`},
     {screen:'royale', place:'bottom', text:'The camera follows your critter. Names and HP bars show over the others, arrows at the edge point to foes off screen, and your moves aim at the <b>nearest foe</b>. Attacks that hit an area hit every foe in it.'},
     {screen:'royale', place:'bottom', nextLabel:'GOT IT', text:'<b>Ranking:</b> critters place in the order they faint, and the last one standing is 1st. <b>The higher you place, the more XP your critter and trainer get.</b>'},
   ];

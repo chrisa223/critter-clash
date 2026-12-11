@@ -234,6 +234,12 @@ Both sides use the smart (Medium/Hard) AI with Hard-level dodging; each scenario
 - New monster checklist: name (6–7 letters), class, 1–2 types, 3 moves (new moves get a Moves row), original look, animations (front/back/side; idle ×2, walk ×2, hurt, faint, cheer, sleep, wind-up + attack pose per move), keeps-distance value.
 - Do not tune numbers around specific matchups; monsters fit their class.
 
+## Changing moves before a match (⇄ MOVES)
+- Every critter-pick screen (1V1 and 3V3 in single player, the online lobby, the coliseum lobby): each picked card gets a small ⇄ MOVES tab in its bottom-left corner. Cards that aren't picked show nothing extra.
+- The tab flips the card over. The back shows its 3 equipped moves (name and type color only; descriptions stay in MY CRITTERS, damage numbers in the collection). Tap one, then a move it knows to put in its place; moves not learned yet are greyed out with their level. DONE flips it back (Escape works on a keyboard; BACK leaves the swap list).
+- Same equipped moves as MY CRITTERS, saved the same way. Online and in the coliseum the moves are sent when you're READY, and the tab hides while you're ready.
+- One card is open at a time; picking another critter closes it. In 3V3, each team card has its own tab (tapping the card itself still removes it from the team).
+
 ## Online 1v1 / 3v3 lobby (MULTIPLAYER → VS → HOST or JOIN)
 - MULTIPLAYER shows only VS ("1V1 or 3V3 against a friend."), COLISEUM ("2 to 6 players...") and HOW IT WORKS; each button's line sits right under it. How to connect is explained only in HOW IT WORKS (no tip on any online screen). VS opens a screen with HOST and JOIN; BACK from the join box or the lobby returns to VS, and BACK from VS to MULTIPLAYER. Every code box (VS and coliseum) is labeled MATCH CODE.
 - HOST opens a lobby: the MATCH CODE (with COPY CODE) at the top of the screen, then two player slots (trainer name, HOST / YOU tag, and PICKING or READY; an empty slot says "Waiting for a player..."). The other player's critter stays secret until the fight.
