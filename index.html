@@ -1186,15 +1186,15 @@ const MOVES = {
   // LUNIBUN line: moon moves (its WAXING MOON passive powers up every few moves: see waxUp)
   crescentBoomerang:{name:'CRESCENT BOOMERANG', type:'FAIRY', cd:2.0, power:10, kind:'boom', wind:0.16, spd:210, range:110, r:6, inv:.1, aiRange:115, poseWind:'lwind', poseAct:['lcast']},
   moonstep:    {name:'MOONSTEP',    type:'PSYCHIC', cd:4,   power:0, kind:'blink', wind:0.06, dist:72, safe:.3, burst:8, aiRange:999, poseWind:'lwind', poseAct:['lcast']},
-  dreamDust:   {name:'DREAM DUST',  type:'FAIRY',   cd:7,   power:0, kind:'ddust', proj:'ddust', wind:0.3, spd:55, r:15, range:150, aiRange:140, status:{k:'sleep', dur:2.5}, poseWind:'lwind', poseAct:['lcast']},
+  dreamDust:   {name:'DREAM DUST',  type:'FAIRY',   cd:7,   power:0, kind:'ddust', proj:'ddust', wind:0.3, spd:55, r:15, range:150, aiRange:140, status:{k:'sleep', dur:2.5, rude:1.4}, poseWind:'lwind', poseAct:['lcast']},
   lunarBlessing:{name:'LUNAR BLESSING', type:'FAIRY', cd:9, power:0, kind:'blessing', heal:.22, range:90, wind:0.3, aiRange:999, poseWind:'lwind', poseAct:['lcast']},
   lunarPulse:  {name:'LUNAR PULSE', type:'PSYCHIC', cd:3.6, power:14, kind:'pulse', radius:46, tp:56, wind:0.22, aiRange:48, poseWind:'lwind', poseAct:['lcast']},
   moonbeam:    {name:'MOONBEAM',    type:'FAIRY',   cd:3.2, power:5, kind:'beam', wind:0.25, dur:0.7, range:110, tick:0.14, aiRange:110, halfW:4, allyHeal:.03, spray:'spark', shake:.5, kb:10,
                 look:{outer:'#3b48a6', mid:'#9fb8ff', core:'#ffffff', glow:'#e6f0ff', w:7}, poseWind:'lwind', poseAct:['lcast']},
-  moonSwap:    {name:'MOON SWAP',   type:'PSYCHIC', cd:6,   power:0, kind:'swap', range:170, wind:0.22, aiRange:170, poseWind:'lwind', poseAct:['lcast']},
-  newMoon:     {name:'NEW MOON',    type:'PSYCHIC', cd:7,   power:14, kind:'vanish', dur:1.1, radius:40, wind:0.15, aiRange:999, poseWind:'lwind', poseAct:['lcast']},
+  moonSwap:    {name:'MOON SWAP',   type:'PSYCHIC', cd:6,   power:8, kind:'swap', range:170, wind:0.22, aiRange:170, poseWind:'lwind', poseAct:['lcast']},
+  newMoon:     {name:'NEW MOON',    type:'PSYCHIC', cd:7,   power:18, kind:'vanish', dur:1.1, radius:56, wind:0.15, aiRange:999, poseWind:'lwind', poseAct:['lcast']},
   fullMoon:    {name:'FULL MOON',   type:'FAIRY',   cd:16,  power:0, kind:'fullmoon', heal:.35, range:120, wind:0.5, aiRange:999, poseWind:'lwind', poseAct:['lcast']},
-  eclipse:     {name:'ECLIPSE',     type:'PSYCHIC', cd:18,  power:0, kind:'eclipse', sleep:2, brR:150, wind:0.6, aiRange:999, poseWind:'lwind', poseAct:['lcast']},
+  eclipse:     {name:'ECLIPSE',     type:'PSYCHIC', cd:18,  power:0, kind:'eclipse', sleep:2, rude:1.4, brR:150, wind:0.6, aiRange:999, poseWind:'lwind', poseAct:['lcast']},
   icicleCrash: {name:'ICICLE CRASH',type:'ICE',     cd:3.6, power:19, kind:'icicle', flinch:.3, wind:0.2, track:0.35, follow:70, delay:0.7, quick:0.1, shatter:1.5, radius:14, aiRange:190, poseWind:'cast', poseAct:['cast2']},
   icyWind:     {name:'ICY WIND',    type:'ICE',     cd:3.0, power:9,  kind:'icywind', range:100, cone:.55, slow:{dur:3, spd:.8}, wind:0.2, aiRange:95, poseWind:'inhale', poseAct:['blow']},
   hail:        {name:'HAIL',        type:'ICE',     cd:12,  power:0,  kind:'hail', dur:6, tick:1, chip:.025, iceEvery:.45, wind:0.3, aiRange:400, brR:80, poseWind:'cast', poseAct:['cast2']},
@@ -4514,7 +4514,7 @@ function applyStatus(f, st){
   if(f.ko) return;
   if(st.k === 'sleep'){
     if(isAsleep(f)) return;
-    f.status = {k:'sleep', t:0, dur:st.dur * (f.sp.role==='bulky' ? .75 : 1), heal:0, wake:true};
+    f.status = {k:'sleep', t:0, dur:st.dur * (f.sp.role==='bulky' ? .75 : 1), heal:0, wake:true, rude:st.rude || 0};   // rude: the hit that wakes it does this much more (moon sleep)
     f.act = null; f.zT = 0; f.healAcc = 0;
     fx.push({k:'ring', x:f.x, y:f.y-12, t:0, d:.4, col:GPK}); netEvent({k:'hy', x:r1(f.x), y:r1(f.y)});
     sayF('% fell asleep!', f); sfx.yawn();
@@ -5155,6 +5155,7 @@ function hitF(att, tgt, m, kx, ky, o={}){
   }
   // passives: each monster can have one always-on bonus (SPECIES[...].passive)
   const pas = att.sp.passive, nightmare = !!(pas && pas.key==='nightmare' && isAsleep(tgt) && !o.tick); if(nightmare) dmg *= pas.mult;
+  const rude = !o.tick && isAsleep(tgt) && tgt.status.wake && tgt.status.rude > 0; if(rude) dmg *= tgt.status.rude;   // Dream Dust / Eclipse: a rude awakening
   dmg = Math.max(1, Math.round(dmg));
   dummyHit(tgt, dmg, true); tgt.hp = Math.max(0, tgt.hp - dmg); tgt.hurtAt = time;
   practiceFloor(tgt);
@@ -5172,7 +5173,7 @@ function hitF(att, tgt, m, kx, ky, o={}){
   if(!o.tick) tgt.inv = m.inv ?? .28;
   if(iceAt(tgt, false)){ kx *= 1.4; ky *= 1.4; }   // on slippery ice it slides further
   if(!(isWrath(tgt) && tgt.sp.passive.steady)){ tgt.kx += kx*roleOf(tgt).weight; tgt.ky += ky*roleOf(tgt).weight; }   // a raging TYDRAK can't be knocked back
-  if(isAsleep(tgt) && tgt.status.wake && !o.tick){ tgt.status = null; tgt.sleepCool = SLEEP_COOL; sayF('% woke up!', tgt); }
+  if(isAsleep(tgt) && tgt.status.wake && !o.tick){ tgt.status = null; tgt.sleepCool = SLEEP_COOL; sayF(rude ? '% was jolted awake!' : '% woke up!', tgt); }
   const ftxt = String(dmg)+(eff>1?'!':''), fcol = crit ? '#ffd23f' : eff>1 ? '#ff9b3d' : eff<1 ? '#c9c3d6' : '#ffffff', fsize = eff>=4 ? 10 : eff>1 ? 9 : eff<1 ? 6 : 7;
   floats.push({x:tgt.x+rand(-5,5), y:tgt.y-4-30*szOf(tgt), t:0, txt:ftxt, col:fcol, size:fsize});
   shake = Math.max(shake, o.tick ? 1 : eff>1 ? 4.5 : 3);
@@ -6003,12 +6004,13 @@ function lunaActive(f, a){
         const ux = d > .5 ? dx/d : flipOf(f), uy = d > .5 ? dy/d : 0;
         if(hitF(f, t, m, 0, 0, a.full ? {scale:boost} : {}) && !t.ko && !(t.liftT > 0)) teleportF(t, t.x + ux*m.tp, t.y + uy*m.tp*.8); }
       break; }
-    case 'swap': {   // trade places with the foe; a move it was winding up is lost. Full moon: it's left confused too
+    case 'swap': {   // trade places with the foe and jolt it; a move it was winding up is lost. Full moon: it's left confused too
       const t = opp(f);
       if(!t || t === f || t.ko || isVanished(t) || t.liftT > 0 || hyp(t.x - f.x, t.y - f.y) > m.range){ say('But it failed!'); burstFx(cx, cy, 8, [LCOL.blue, '#ffffff'], 50); break; }
       const x0 = f.x, y0 = f.y; teleportF(f, t.x, t.y); teleportF(t, x0, y0);
       if(t.act && t.act.phase==='wind'){ t.act = null; sayF('% lost its focus!', t); }
       if(a.full) applyStatus(t, {k:'conf', dur:3});
+      hitF(f, t, m, 0, 0);   // and a small jolt as they trade places
       break; }
     case 'vanish': {   // gone into the dark: nothing can hit it until it comes back out (moonEmerge). Full moon: longer, bigger burst
       for(const h of fighters()) if(h && h.grip && (h === f || h.grip.g === f)) releaseGrip(h);
@@ -6019,7 +6021,7 @@ function lunaActive(f, a){
       for(const u of [f, ...alliesOf(f)]) if(!u.ko && hyp(u.x - f.x, u.y - f.y) <= m.range) healF(u, u.maxHp*m.heal*boost, {cure:true, drops:true});
       break; }
     case 'eclipse': {   // the moon goes dark and every foe falls asleep (in the coliseum, the ones close by). Full moon: they sleep longer
-      const sl = Object.assign({}, m, {status:{k:'sleep', dur:m.sleep*boost}});
+      const sl = Object.assign({}, m, {status:{k:'sleep', dur:m.sleep*boost, rude:m.rude}});
       for(const t of foesOf(f)){ if(br && hyp(t.x - f.x, t.y - f.y) > m.brR) continue; statusHit(f, t, sl); }
       break; }
   }
@@ -9607,14 +9609,14 @@ const MOVE_INFO = {
   blizzard:    'Summons a blizzard over the whole arena for 3 seconds (4.5 in hail; in the coliseum, in a large circle around the user). The foe keeps taking small hits wherever it is, and the cold builds up until it freezes solid (it can\'t move or attack for a moment). Fire and Ice types can\'t be frozen.',
   crescentBoomerang:'Throws a crescent blade that flies out, slows down and curves back to the user. It can hit a foe on the way out and again on the way back. Full moon: throws a second one right after the first.',
   moonstep:    'Teleports a short way in the direction the user is moving (or straight away from the foe when standing still), and can\'t be hit for a moment as it lands. Full moon: the spot it leaves bursts and hits any foe there.',
-  dreamDust:   'Blows a big, slow cloud of sleepy dust. A foe it touches falls asleep for 2.5 seconds (any hit wakes it up). It\'s slow enough to walk away from, but hard to slip past. Full moon: a bigger cloud.',
+  dreamDust:   'Blows a big, slow cloud of sleepy dust. A foe it touches falls asleep for 2.5 seconds. Any hit wakes it up, and that hit does ×1.4 damage. It\'s slow enough to walk away from, but hard to slip past. Full moon: a bigger cloud.',
   lunarBlessing:'Moonlight heals the user (or, in team battles, whichever ally close by has the least HP) by 22% of its max HP and cures poison, paralysis, confusion or freezing. Full moon: heals 50% more.',
   lunarPulse:  'A ring of moonlight bursts out around the user. Instead of knocking foes back, it teleports every foe it hits a short way out the same direction. Full moon: a wider ring that hits harder.',
   moonbeam:    'A beam of moonlight that hits the first foe in its path again and again. In team battles, it also heals any ally it passes through. Full moon: lasts longer and hits harder.',
-  moonSwap:    'The user and the foe trade places in a flash. If the foe was winding up a move, the move is lost. Fails if the foe is too far away. Full moon: the foe is left confused too.',
+  moonSwap:    'The user and the foe trade places in a flash, and the foe takes a small hit. If the foe was winding up a move, the move is lost. Fails if the foe is too far away. Full moon: the foe is left confused too.',
   newMoon:     'The user vanishes into the dark for about a second: nothing can hit it, and it can move around unseen. It bursts back out where it ends up, hitting foes close by. Using another move brings it out early. Full moon: stays hidden longer and the burst is bigger.',
   fullMoon:    'A full moon rises over the user, healing 35% of its max HP (and its allies close by in team battles) and clearing any bad status and lowered stats. Full moon: heals 50% more.',
-  eclipse:     'The moon goes dark and every foe falls asleep for 2 seconds (in the coliseum, every foe close by). Any hit wakes them up. Dark types aren\'t affected, and a foe that just woke up can\'t be put back to sleep for a while. Full moon: they sleep longer.',
+  eclipse:     'The moon goes dark and every foe falls asleep for 2 seconds (in the coliseum, every foe close by). Any hit wakes them up, and that hit does ×1.4 damage. Dark types aren\'t affected, and a foe that just woke up can\'t be put back to sleep for a while. Full moon: they sleep longer.',
   seismicToss: 'Grabs the foe and hurls it far. Always does the same damage, whatever the types. Grows with the user\'s level.',
 };
 const KIND_NAME = {whip:'Status', thunder:'Sky strike', icicle:'Sky strike', eball:'Projectile', dash:'Dash', claw:'Dash', bolt:'Projectile', gust:'Projectile', orb:'Projectile', snore:'Projectile', hypno:'Projectile', swing:'Melee', bite:'Melee', lick:'Melee',
