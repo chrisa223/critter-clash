@@ -238,6 +238,7 @@ Both sides use the smart (Medium/Hard) AI with Hard-level dodging; each scenario
 - Every critter-pick screen (1V1 and 3V3 in single player, the online lobby, the coliseum lobby): each picked card gets a small ⇄ MOVES tab in its bottom-left corner. Cards that aren't picked show nothing extra.
 - The tab flips the card over. The back shows its 3 equipped moves (name and type color only; descriptions stay in MY CRITTERS, damage numbers in the collection). Tap one, then a move it knows to put in its place; moves not learned yet are greyed out with their level. DONE flips it back (Escape works on a keyboard; BACK leaves the swap list).
 - Same equipped moves as MY CRITTERS, saved the same way. Online and in the coliseum the moves are sent when you're READY, and the tab hides while you're ready.
+- Looks: the card flips over and grows (up to 1.6x, kept on screen) so the moves are easy to read, and the other cards dim. Each step is animated: the flip and grow, the slide into the swap list and back, the new move sliding into its slot, the tab popping in, and a picked card lifting. The list scrolls without a scrollbar. Reduced-motion settings turn the animations off.
 - One card is open at a time; picking another critter closes it. In 3V3, each team card has its own tab (tapping the card itself still removes it from the team).
 
 ## Online 1v1 / 3v3 lobby (MULTIPLAYER → VS → HOST or JOIN)

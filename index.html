@@ -626,19 +626,24 @@ html.reduced .drag-ghost{rotate:none}
 .evo-stage canvas{width:176px;height:176px;image-rendering:pixelated}
 /* MOVES flip (critter-pick screens): a picked card gets a small MOVES tab; it flips the card to show its equipped moves.
    The tab and the back sit beside the card in a wrapper (a card is a button, so they can't go inside it). */
-.cwrap{position:relative;display:block}
+.cwrap{position:relative;display:block;transition:opacity .22s ease,filter .22s ease}
+.cwrap.open{z-index:6}
+.cards > .card{transition:opacity .22s ease,filter .22s ease}
+.cards.flipping > .cwrap:not(.open),.cards.flipping > .card{opacity:.45;filter:saturate(.5)}
+.cwrap > .card{transition:translate .16s ease-out,opacity .22s ease,filter .22s ease}
 .mvtab{position:absolute;left:0;top:0;width:160px;height:224px;zoom:var(--k,1);translate:0 -5px;pointer-events:none}
 .mvtab button{pointer-events:auto;position:absolute;left:9px;bottom:8px;display:flex;gap:4px;align-items:center;border:0;cursor:pointer;
   font-family:var(--label);font-size:12px;letter-spacing:.06em;line-height:1;background:var(--ink);color:var(--volt);padding:3px 5px 2px}
 .mvtab button i{font-style:normal;font-size:11px}
-.mvback{position:absolute;left:0;top:0;width:160px;height:224px;zoom:var(--k,1);translate:0 -5px;display:none;flex-direction:column;gap:5px;padding:12px 12px 10px;
+.mvback{position:absolute;left:0;top:0;width:160px;height:224px;zoom:var(--k,1);translate:0 -5px;display:none;transform-origin:50% 50%;will-change:transform;flex-direction:column;gap:5px;padding:12px 12px 10px;
   background:var(--cream);color:var(--ink);box-shadow:inset 0 0 0 4px var(--cream),inset 0 0 0 6px var(--suit),var(--pb),
     0 -6px 0 0 var(--volt),0 6px 0 0 var(--volt),-6px 0 0 0 var(--volt),6px 0 0 0 var(--volt),0 12px 0 0 rgba(8,4,16,.55)}
 .cwrap.open .mvback{display:flex}
 .cwrap.open > .card{visibility:hidden}
 .mvback h4{margin:2px 0 3px;align-self:center;max-width:100%;font-family:var(--label);font-size:13px;letter-spacing:.04em;font-weight:400;background:var(--ink);color:var(--cream);padding:2px 6px 1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mvback .sub{align-self:center;max-width:100%;font-family:var(--label);font-size:11px;letter-spacing:.06em;color:#5a4f70;margin:-2px 0 1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mvback .list{display:flex;flex-direction:column;gap:5px;overflow:auto;flex:1;padding:2px}
+.mvback .list{display:flex;flex-direction:column;gap:5px;overflow:auto;flex:1;padding:2px;scrollbar-width:none;overscroll-behavior:contain}
+.mvback .list::-webkit-scrollbar{display:none}
 .mvrow{display:flex;align-items:center;gap:6px;width:100%;flex:none;text-align:left;font-family:var(--label);font-size:12px;letter-spacing:.03em;line-height:1;
   background:#fffaf0;color:var(--ink);border:0;padding:5px 5px 4px;box-shadow:var(--pb2);cursor:pointer}
 .mvrow b{width:7px;height:7px;background:var(--tc);box-shadow:0 0 0 2px var(--ink);flex:none;margin-left:2px}
@@ -646,11 +651,14 @@ html.reduced .drag-ghost{rotate:none}
 .mvrow em{font-style:normal;color:#8a7fa0;font-size:11px;flex:none}
 .mvrow.lock{background:#e6dfcc;color:#8a7fa0;cursor:default}
 .mvrow.lock b{background:#b8b0c6}
-.mvrow.just{animation:mvJust .5s steps(4)}
-@keyframes mvJust{0%,50%{background:var(--volt)}51%,100%{background:#fffaf0}}
+.mvrow{transition:background .15s ease,translate .12s ease}
+.mvrow:not(.lock):hover{background:#fff3c4}
+.mvrow:not(.lock):active{translate:0 1px}
+.mvrow.just{animation:mvJust .7s ease-out}
+@keyframes mvJust{0%{background:var(--volt)}100%{background:#fffaf0}}
 .mvback .foot{display:flex;justify-content:center}
 .mvback .foot button{font-family:var(--label);font-size:12px;letter-spacing:.08em;background:var(--ink);color:var(--cream);border:0;padding:4px 10px 3px;cursor:pointer}
-@media (prefers-reduced-motion:reduce){.mvrow.just{animation:none}}
+@media (prefers-reduced-motion:reduce){.mvrow.just{animation:none}.cwrap,.cwrap > .card,.cards > .card,.mvrow{transition:none}}
 </style>
 
 <div id="app">
@@ -6074,7 +6082,9 @@ function flipRow(k, cls = ''){
   const m = MOVES[k], b = document.createElement('button'); b.type = 'button'; b.className = 'mvrow' + (cls ? ' ' + cls : '');
   b.style.setProperty('--tc', TYPES[m.type].c); b.innerHTML = `<b aria-hidden="true"></b><span>${m.name}</span>`; return b;
 }
-function flipRender(w, focus){
+const flipCalm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+// dir: 1 = going into the swap list, -1 = coming back to the 3 moves; the new view slides in from that side
+function flipRender(w, focus, dir = 0){
   const key = w.querySelector('.card').dataset.key, sp = SPECIES[key], eq = loadoutOf(key), back = w.querySelector('.mvback');
   back.innerHTML = ''; back.style.setProperty('--suit', TYPES[sp.types[0]].c); back.setAttribute('aria-label', `${sp.name}'s moves`);
   const list = document.createElement('div'); list.className = 'list'; let first = null;
@@ -6082,7 +6092,7 @@ function flipRender(w, focus){
   if(FLIP.slot == null){
     head(sp.name, `${TOUCH ? 'TAP' : 'CLICK'} A MOVE TO SWAP`);
     eq.forEach((k, i) => { const r = flipRow(k); r.dataset.slot = i; r.setAttribute('aria-label', `${MOVES[k].name}, ${MOVES[k].type}. Swap it out`);
-      r.addEventListener('click', () => { sfx.blip(); FLIP.slot = i; flipRender(w, true); }); list.appendChild(r); if(!first) first = r; });
+      r.addEventListener('click', () => { sfx.blip(); FLIP.slot = i; flipRender(w, true, 1); }); list.appendChild(r); if(!first) first = r; });
   } else {
     const out = MOVES[eq[FLIP.slot]].name, known = knownMoves(key);
     head('SWAP OUT', out);
@@ -6103,13 +6113,17 @@ function flipRender(w, focus){
   const f = document.createElement('div'); f.className = 'foot'; const d = document.createElement('button'); d.type = 'button';
   d.textContent = FLIP.slot == null ? 'DONE' : 'BACK'; d.addEventListener('click', () => flipBack(w));
   f.appendChild(d); back.appendChild(f);
+  if(dir && !flipCalm()){
+    [...back.children].forEach((el, i) => el.animate([{opacity:0, transform:`translateX(${dir*14}px)`}, {opacity:1, transform:'none'}], {duration:200, delay:i*18, easing:'cubic-bezier(.2,.7,.3,1)', fill:'backwards'}));
+    [...list.children].forEach((el, i) => el.animate([{opacity:0, transform:`translateX(${dir*10}px)`}, {opacity:1, transform:'none'}], {duration:180, delay:40 + i*22, easing:'ease-out', fill:'backwards'}));
+  }
   if(focus) (first || d).focus({preventScroll:true});
 }
 // DONE closes the card; BACK (or Escape) goes from the swap list back to the 3 moves
 function flipBack(w){
   sfx.blip();
   if(FLIP.slot == null){ flipOpen(w, false); return; }
-  const s = FLIP.slot; FLIP.slot = null; flipRender(w); const r = w.querySelector(`.mvrow[data-slot="${s}"]`); if(r) r.focus({preventScroll:true});
+  const s = FLIP.slot; FLIP.slot = null; flipRender(w, false, -1); const r = w.querySelector(`.mvrow[data-slot="${s}"]`); if(r) r.focus({preventScroll:true});
 }
 function flipEquip(w, move){
   const key = w.querySelector('.card').dataset.key, l = loadoutOf(key), slot = FLIP.slot, old = l[slot];
@@ -6117,32 +6131,61 @@ function flipEquip(w, move){
   l[slot] = move; loadouts[key] = l; saveLoadouts();
   [523,784].forEach((f,i) => tone(f, f, .08, 'square', .035, i*.07));
   srSay(`Equipped ${MOVES[move].name} in place of ${MOVES[old].name}.`);
-  FLIP.slot = null; flipRender(w);
-  const r = w.querySelector(`.mvrow[data-slot="${slot}"]`); if(r){ r.classList.add('just'); r.focus({preventScroll:true}); }
+  FLIP.slot = null; flipRender(w, false, -1);
+  const r = w.querySelector(`.mvrow[data-slot="${slot}"]`);
+  if(r){ r.classList.add('just'); r.focus({preventScroll:true}); if(!flipCalm()) r.querySelector('span').animate([{opacity:0, transform:'translateX(-10px)'}, {opacity:1, transform:'none'}], {duration:260, delay:120, easing:'cubic-bezier(.2,.8,.3,1.2)', fill:'backwards'}); }
   if(!w.closest('#brCards')) syncCards();   // the moves line under the cards
+}
+// While its moves are open the card grows so they're easy to read, centered on itself but kept on screen
+function flipGrow(w){
+  const back = w.querySelector('.mvback'); back.style.transform = 'none';
+  const r = back.getBoundingClientRect(), M = 12, W = innerWidth, H = innerHeight;
+  const s = Math.max(1, Math.min(1.6, (W - 2*M) / r.width, (H - 2*M) / r.height));
+  const cx = r.left + r.width/2, cy = r.top + r.height/2, hw = r.width*s/2, hh = r.height*s/2;
+  const tx = Math.min(Math.max(cx, M + hw), W - M - hw) - cx, ty = Math.min(Math.max(cy, M + hh), H - M - hh) - cy;
+  back.style.transform = 'translate(100px, 100px)'; const q = back.getBoundingClientRect(), fx = (q.left - r.left)/100 || 1, fy = (q.top - r.top)/100 || 1;   // page zoom scales translate
+  back.style.transform = 'none';
+  return `translate(${(tx/fx).toFixed(1)}px, ${(ty/fy).toFixed(1)}px) scale(${s.toFixed(3)})`;
 }
 function flipOpen(w, open, quick){
   if(open && FLIP.w && FLIP.w !== w) flipOpen(FLIP.w, false, true);   // one card open at a time
-  const card = w.querySelector('.card'), back = w.querySelector('.mvback'), done = () => {
-    w.classList.toggle('open', open); FLIP.w = open ? w : null; FLIP.slot = null;
-    if(open) flipRender(w, true); else { back.innerHTML = ''; flipSync(); if(!quick){ const t = w.querySelector('.mvtab button'); if(t) t.focus({preventScroll:true}); } }
-  };
-  if(quick || matchMedia('(prefers-reduced-motion: reduce)').matches){ done(); return; }
+  const card = w.querySelector('.card'), back = w.querySelector('.mvback'), box = w.parentElement;
+  const finish = () => { FLIP.slot = null; if(!open){ w.classList.remove('open'); back.innerHTML = ''; back.style.transform = ''; box.classList.remove('flipping'); FLIP.w = null; flipSync(); } };
+  back.getAnimations().forEach(a => a.cancel()); card.getAnimations().forEach(a => a.cancel());
+  if(open){
+    w.classList.add('open'); FLIP.w = w; FLIP.slot = null; box.classList.add('flipping'); flipRender(w);
+    const T = flipGrow(w); back.style.transform = T;
+    if(quick || flipCalm()){ flipRender(w, true); return; }
+    sfx.blip();
+    card.style.visibility = 'visible'; back.style.visibility = 'hidden';
+    card.animate([{transform:'none'}, {transform:'scaleX(0)'}], {duration:140, easing:'cubic-bezier(.5,0,.9,.6)'}).onfinish = () => {
+      card.style.visibility = ''; back.style.visibility = '';
+      back.animate([{transform:'scale(0.001, 1)'}, {transform:T}], {duration:260, easing:'cubic-bezier(.2,.8,.25,1.08)'});
+      const f = back.querySelector('button.mvrow') || back.querySelector('.foot button'); if(f) f.focus({preventScroll:true});
+    };
+    return;
+  }
+  if(quick || flipCalm() || !w.classList.contains('open')){ finish(); return; }
   sfx.blip();
-  const from = open ? card : back, to = open ? back : card;
-  from.animate([{transform:'scaleX(1)'}, {transform:'scaleX(0)'}], {duration:130, easing:'steps(4)'}).onfinish = () => {
-    done(); to.animate([{transform:'scaleX(0)'}, {transform:'scaleX(1)'}], {duration:130, easing:'steps(4)'});
+  const T = back.style.transform || 'none';
+  back.animate([{transform:T}, {transform:'scale(0.001, 1)'}], {duration:170, easing:'cubic-bezier(.5,0,.9,.6)'}).onfinish = () => {
+    finish(); card.animate([{transform:'scaleX(0)'}, {transform:'none'}], {duration:190, easing:'cubic-bezier(.2,.8,.3,1.1)'});
+    const t = w.querySelector('.mvtab button'); if(t) t.focus({preventScroll:true});
   };
+  box.classList.remove('flipping');
 }
-// the tab shows on picked cards only, and not once you're READY (picks are locked then)
+// the tab shows on picked cards only, and not once you're READY (picks are locked then); it pops in when it appears
 function flipSync(){
   document.querySelectorAll('.cwrap').forEach(w => {
-    const c = w.querySelector('.card'), box = w.parentElement;
+    const c = w.querySelector('.card'), box = w.parentElement, tab = w.querySelector('.mvtab');
     const on = c.getAttribute('aria-pressed') === 'true' && !c.classList.contains('soon') && !c.classList.contains('locked') && !(box && box.classList.contains('locked'));
     if(!on && w.classList.contains('open')) flipOpen(w, false, true);
-    w.querySelector('.mvtab').hidden = !on || w.classList.contains('open');
+    const hide = !on || w.classList.contains('open');
+    if(tab.hidden && !hide && !flipCalm()) tab.firstElementChild.animate([{opacity:0, transform:'translateY(5px)'}, {opacity:1, transform:'none'}], {duration:200, delay:80, easing:'cubic-bezier(.2,.8,.3,1.2)', fill:'backwards'});
+    tab.hidden = hide;
   });
 }
+window.addEventListener('resize', () => { if(FLIP.w) flipOpen(FLIP.w, false, true); });
 /* ================= AI ================= */
 function aiUpdate(f, dt){
   if(f.sp.dummy){ dummyTick(f, dt); return; }
