@@ -376,6 +376,17 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 @keyframes huntPulse{50%{filter:brightness(1.25)}}
 @media (prefers-reduced-motion:reduce){.mv.hunt{animation:none}}
 :root.reduced .mv.hunt{animation:none}
+/* Phones held sideways: the game is portrait only, so cover it until the phone is upright again (lockPortrait does a real lock where the browser allows it) */
+#rotate{display:none;position:fixed;inset:0;z-index:10000;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;text-align:center;
+  background:var(--night);color:var(--cream);font-family:var(--body);font-size:15px}
+#rotate b{font-family:var(--label);font-weight:400;font-size:24px;letter-spacing:.08em;color:var(--volt)}
+#rotate span{color:var(--muted);max-width:300px}
+.rot-phone{width:34px;height:58px;border:4px solid var(--cream);box-shadow:0 0 0 3px var(--ink);position:relative;margin-bottom:6px;animation:rotPhone 1.6s steps(1) infinite}
+.rot-phone::after{content:"";position:absolute;left:50%;bottom:3px;width:8px;height:3px;translate:-50% 0;background:var(--cream)}
+@keyframes rotPhone{0%{rotate:-90deg}50%{rotate:0deg}}
+@media (prefers-reduced-motion:reduce){.rot-phone{animation:none}}
+:root.reduced .rot-phone{animation:none}
+@media (orientation:landscape) and (pointer:coarse) and (max-height:540px){#rotate{display:flex}}
 /* MY CRITTERS: the collection (cards; locked ones grey) and each critter's own page */
 #collection > *,#monster > *{flex-shrink:0}   /* taller than the screen: scroll, don't squash */
 .card.locked{filter:grayscale(1) brightness(.8)}
@@ -628,6 +639,7 @@ html.reduced .drag-ghost{rotate:none}
 @media (prefers-reduced-motion:reduce){.mvrow.just{animation:none}.cwrap,.cwrap > .card,.cards > .card,.mvrow{transition:none}}
 </style>
 
+<div id="rotate" role="alert"><div class="rot-phone" aria-hidden="true"></div><b>TURN YOUR PHONE UPRIGHT</b><span>Critter Clash plays with the phone held upright.</span></div>
 <div id="app">
   <canvas id="game" role="img" aria-label="Battle arena. Battle messages are read out as they happen."></canvas>
   <div id="sr" class="sr-only" aria-live="polite" aria-atomic="true"></div>
@@ -8778,7 +8790,14 @@ function fullToggle(){
   if(!req || !FS.can()) return cant();
   try{ const r = req.call(el, {navigationUI:'hide'}); if(r && r.catch) r.catch(cant); }catch(e){ cant(); }
 }
-for(const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(ev, () => { fullSync(); setTimeout(resize, 60); });
+for(const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(ev, () => { fullSync(); if(FS.el()) lockPortrait(); setTimeout(resize, 60); });
+/* Portrait only on phones. A real lock works in fullscreen or from the Home Screen on most Android phones; everywhere else
+   (iPhones can't lock from a web page) turning the phone sideways covers the game with a "turn it upright" note and pauses. */
+function lockPortrait(){ try{ const o = screen.orientation; if(o && o.lock) o.lock('portrait').catch(() => {}); }catch(e){} }
+const SIDEWAYS = matchMedia('(orientation:landscape) and (pointer:coarse) and (max-height:540px)');
+const onSideways = () => { if(!SIDEWAYS.matches) return; dropInput(); pauseGame(); };
+if(SIDEWAYS.addEventListener) SIDEWAYS.addEventListener('change', onSideways); else if(SIDEWAYS.addListener) SIDEWAYS.addListener(onSideways);
+if(FS.standalone()) lockPortrait();
 $('#setFull').addEventListener('click', fullToggle);
 let settingsFrom = 'title';
 function openSettings(from){ settingsFrom = from; applySettings(); show('settings'); }
