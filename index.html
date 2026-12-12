@@ -1205,7 +1205,7 @@ const MOVES = {
   // LUNIBUN line: moon moves (its WAXING MOON passive powers up every few moves: see waxUp)
   crescentBoomerang:{name:'CRESCENT BOOMERANG', type:'FAIRY', cd:2.0, power:10, lvGrow:.4, kind:'boom', wind:0.16, spd:210, range:110, r:6, inv:.1, aiRange:115, poseWind:'lwind', poseAct:['lcast']},
   moonstep:    {name:'MOONSTEP',    type:'PSYCHIC', cd:4,   power:0, kind:'blink', wind:0.06, dist:72, safe:.3, burst:8, path:8, pathW:8, amp:1.3, ampFor:2, ampLast:1.8, aiRange:999, poseWind:'lwind', poseAct:['lcast']},
-  dreamDust:   {name:'DREAM DUST',  type:'FAIRY',   cd:7,   power:0, kind:'ddust', proj:'ddust', wind:0.3, spd:55, r:15, range:150, aiRange:140, status:{k:'sleep', dur:2.5, rude:1.4}, poseWind:'lwind', poseAct:['lcast']},
+  dreamDust:   {name:'DREAM DUST',  type:'FAIRY',   cd:7,   power:0, kind:'ddust', proj:'ddust', wind:0.3, spd:55, r:15, range:150, aiRange:140, settle:3, status:{k:'sleep', dur:2.5, rude:1.4}, poseWind:'lwind', poseAct:['lcast']},
   lunarBlessing:{name:'LUNAR BLESSING', type:'FAIRY', cd:9, power:0, kind:'blessing', heal:.22, range:90, wind:0.3, aiRange:999, poseWind:'lwind', poseAct:['lcast']},
   lunarPulse:  {name:'LUNAR PULSE', type:'PSYCHIC', cd:3.6, power:14, kind:'pulse', radius:46, tp:56, wind:0.22, aiRange:48, poseWind:'lwind', poseAct:['lcast']},
   moonbeam:    {name:'MOONBEAM',    type:'FAIRY',   cd:3.2, power:5, kind:'beam', wind:0.25, dur:0.7, range:110, tick:0.14, aiRange:110, halfW:4, allyHeal:.03, spray:'spark', shake:.5, kb:10,
@@ -6015,6 +6015,32 @@ function drawCrescent(p){
   }
   px(x - Math.round(ox) - 1, y - Math.round(oy) - 1, 1, 1, '#ffffff');
 }
+// DREAM DUST that touched no one settles on the ground for a few seconds; the first foe who walks into it falls asleep
+function dustSettle(p){
+  p.k = 'dpatch'; p.x = clamp(p.x, A.x + 8, A.x + A.w - 8); p.y = clamp(p.y, A.y + 4, A.y + A.h - 16); p.vx = 0; p.vy = 0; p.t = 0; p.life = p.m.settle;
+  for(let n=0;n<10;n++) parts.push({k:'glow', x:p.x+rand(-p.r,p.r), y:p.y+rand(-4,8), vx:rand(-10,10), vy:rand(6,16), t:0, life:.5, s:n%3?1:2, col:n%2 ? '#ff8ad8' : '#ffffff', drag:2});
+}
+function dustPatchTick(p, dt){
+  p.t += dt; const life = p.life || MOVES.dreamDust.settle;
+  if(Math.random() < .25) parts.push({k:'glow', x:p.x+rand(-p.r,p.r), y:p.y+10+rand(-3,3), vx:rand(-4,4), vy:rand(-12,-4), t:0, life:.5, s:1, col:Math.random()<.5 ? '#ff8ad8' : '#ffffff', drag:1});
+  if(net.flip) return;
+  if(p.t >= life){ p.dead = true; return; }
+  for(const t of foesOf(p.o)){
+    if(t.ko || isVanished(t) || isAsleep(t) || t.sleepCool > 0 || t.hop > 0 || effOf(p.m.type, t.sp.types) === 0) continue;
+    if(hyp(p.x - t.x, (p.y + 12) - t.y) < p.r + t.r){ p.dead = true; statusHit(p.o, t, p.m); burstFx(t.x, t.y - 12, 12, ['#ff8ad8', '#e0c8ff', '#ffffff'], 60); return; }
+  }
+}
+function drawDustPatch(p){   // a low drift of sleepy dust on the ground (fades out at the end)
+  const life = p.life || MOVES.dreamDust.settle, left = life - p.t, x = Math.round(p.x), gy = Math.round(p.y + 12), R = p.r || 15, wob = time*2;
+  const a = Math.max(0, Math.min(1, p.t/.25)*Math.min(1, left/.6));
+  ctx.globalAlpha = .6*a;
+  for(const [dx,rr] of [[0,.7],[-.5,.5],[.5,.5],[-.25,.45],[.28,.45]]){ const r = Math.max(2, R*rr + Math.sin(wob + dx*5)*.6), cx = Math.round(x + dx*R), h = Math.max(2, Math.round(r*.45));
+    for(let yy=-h; yy<=h; yy++){ const w = Math.round(r*Math.sqrt(Math.max(0, 1 - (yy/h)*(yy/h)))); px(cx - w, gy - 2 + yy, 2*w + 1, 1, yy < 0 ? '#f3e6ff' : '#d4b8f4'); } }
+  ctx.globalAlpha = a;
+  for(let i=0;i<5;i++){ const an = i*1.3 + time*(1 + i*.15), sx = Math.round(x + Math.cos(an)*R*.7), sy = Math.round(gy - 3 + Math.sin(an)*R*.25);
+    if((Math.floor(time*6) + i) % 3) px(sx, sy, 1, 1, i%2 ? LCOL.pink : '#ffffff'); }
+  ctx.globalAlpha = 1;
+}
 function drawDreamDust(p){   // a big, slow, sparkly cloud of sleep dust
   const x = Math.round(p.x), y = Math.round(p.y), R = p.r || 15, wob = time*3;
   const puffs = [[0,0,.62],[-.42,.12,.45],[.42,.1,.45],[-.18,-.3,.42],[.22,-.28,.4],[0,.3,.42]];
@@ -6392,6 +6418,7 @@ function aiUpdate(f, dt){
   if(avR) for(const q of traps){ if(q.o === f || q.t < q.land) continue; const rx = f.x-q.x, ry = f.y-q.y, rd = hyp(rx,ry); if(rd < avR && rd > .01){ mx += rx/rd*1.4*(1-rd/avR); my += ry/rd*1.4*(1-rd/avR); } }
   if(avR) for(const q of blights){ if(q.o === f) continue; const c = Math.cos(q.ang), sn = Math.sin(q.ang), dx = f.x - q.x, dy = f.y - q.y, u = dx*c + dy*sn, v = -dx*sn + dy*c;
     if(u > -8 && u < q.len*blightGrow(q) + 8 && Math.abs(v) < q.w/2 + 10){ const sg = v < 0 ? -1 : 1; mx += -sn*sg*1.4; my += c*sg*1.4; } }
+  if(avR) for(const q of projs){ if(q.k !== 'dpatch' || q.o === f || isAsleep(f)) continue; const rx = f.x-q.x, ry = f.y-(q.y+12), rd = hyp(rx,ry), R = q.r + f.r + avR*.5; if(rd < R && rd > .01){ mx += rx/rd*1.4*(1-rd/R); my += ry/rd*1.4*(1-rd/R); } }
   if(avR) for(const q of puddles){ if(q.o === f || f.status) continue; const rx = f.x-q.x, ry = f.y-q.y, rd = hyp(rx,ry), R = q.r + avR*.5; if(rd < R && rd > .01){ mx += rx/rd*1.3*(1-rd/R); my += ry/rd*1.3*(1-rd/R); } }
   if(avR) for(const o of fighters()){ if(!o || o === f || o.ko || !vinesOf(o) || !((o.vineR||0) > 6) || ai.melee) continue; const rx = f.x-o.x, ry = f.y-o.y, rd = hyp(rx,ry), R = o.vineR + avR*.4; if(rd < R && rd > .01){ mx += rx/rd*1.2*(1-rd/R); my += ry/rd*1.2*(1-rd/R); } }
   if(avR) for(const q of ices){ if(q.o === f) continue; const rx = f.x-q.x, ry = f.y-q.y, rd = hyp(rx,ry), R = q.r + avR*.5; if(rd < R && rd > .01){ mx += rx/rd*1.2*(1-rd/R); my += ry/rd*1.2*(1-rd/R); } }
@@ -7343,6 +7370,7 @@ function updateProjs(dt){
     if(p.k==='rfall'){ rockfallTick(p, dt); continue; }
     if(p.k==='mfall'){ moonfallTick(p, dt); continue; }
     if(p.k==='crescent'){ crescentTick(p, dt); continue; }
+    if(p.k==='dpatch'){ dustPatchTick(p, dt); continue; }
     if(p.hm && Math.random() < .8) parts.push({k:'spark', x:p.x+rand(-1,1), y:p.y+rand(-1,1), vx:-p.vx*.1, vy:-p.vy*.1, t:0, life:.22, s:1, col:Math.random()<.5 ? '#7fe3d4' : '#ffffff'});
     p.t += dt; p.x += p.vx*dt; p.y += p.vy*dt;
     if(!net.flip && p.m && p.m.type==='ICE' && permaOf(p.o)){ p.iceD = (p.iceD ?? 8) + hyp(p.vx, p.vy)*dt; if(p.iceD >= (p.k==='snow' ? 20 : 13)){ p.iceD = 0; addIce(p.o, p.x, p.y+12, p.k==='snow' ? 9 : 8); } }   // PERMAFROST trail
@@ -7381,6 +7409,7 @@ function updateProjs(dt){
       }
     }
     if(p.x < A.x-4 || p.x > A.x+A.w+4 || p.y < A.y-4 || p.y > A.y+A.h+4 || p.t > (p.maxT || 3) || (br && brOutside(p.x, p.y + 10))){
+      if(p.k==='ddust' && !net.flip && !(br && brOutside(p.x, p.y + 10))){ dustSettle(p); continue; }   // DREAM DUST: it didn't touch anyone, so it settles
       if(!p.ulted && !p.dead && p.m && p.m.power && !p.m.dream) ult(p.m, p.x, p.y + 12, {a:Math.atan2(p.vy, p.vx)});   // it came down somewhere: the showcase moves still leave their mark
       p.dead = true;
       for(let n=0;n<5;n++) parts.push({k:p.k==='gust'?'wind':'spark',x:clamp(p.x,A.x,A.x+A.w),y:clamp(p.y,A.y,A.y+A.h),vx:rand(-40,40),vy:rand(-40,40),t:0,life:.2,s:1,col:SHOT[p.k]?SHOT[p.k].hit:p.k==='water'?'#9be3ff':p.k==='rock'||p.k==='slab'?'#8d8577':p.k==='shadow'?'#8f7cc8':p.k==='hypno'?'#ff8fd0':'#ffe95c',drag:5});
@@ -7712,6 +7741,7 @@ function drawSlab(x0, y0, t){
 function drawProj(p){
   if(p.k==='crescent'){ drawCrescent(p); return; }
   if(p.k==='ddust'){ drawDreamDust(p); return; }
+  if(p.k==='dpatch') return;   // drawn on the ground, under everyone
   if(p.k==='cloud'){
     const m = MOVES.thunder, x = Math.round(p.x), gy = Math.round(p.y + 12), cy = Math.round(p.y - cloudH(p)), lock = p.t >= m.track, R = m.radius;
     // the shaded spot it will strike (dotted ring, solid once it stops following)
@@ -8717,7 +8747,7 @@ function render0(){
   drawScars();
   drawTrails();
   drawIce();
-  drawPuddles(); drawBlights();
+  drawPuddles(); drawBlights(); for(const p of projs) if(p.k==='dpatch') drawDustPatch(p);
   drawTraps();
   for(const e of fx) drawFx(e,'under');
   for(const f of fighters()) if(f){ drawDread(f); drawVines(f); drawSand(f); drawVeil(f); }
@@ -9763,7 +9793,7 @@ const MOVE_INFO = {
   blizzard:    'Summons a blizzard over the whole arena for 3 seconds (4.5 in hail; in the coliseum, in a large circle around the user). The foe keeps taking small hits wherever it is, and the cold builds up until it freezes solid (it can\'t move or attack for a moment). Fire and Ice types can\'t be frozen.',
   crescentBoomerang:'Throws a crescent blade that flies out, slows down and curves back to the user. It can hit a foe on the way out and again on the way back. Full moon: throws a second one right after the first.',
   moonstep:    'Teleports a short way in the direction the user is moving (or straight away from the foe when standing still), and can\'t be hit for a moment as it lands. Any foe it passes through on the way gets slashed. The next move it uses within 2 seconds does ×1.3 damage. Full moon: the spot it leaves bursts and hits any foe there.',
-  dreamDust:   'Blows a big, slow cloud of sleepy dust. A foe it touches falls asleep for 2.5 seconds. Any hit wakes it up, and that hit does ×1.4 damage. It\'s slow enough to walk away from, but hard to slip past. Full moon: a bigger cloud.',
+  dreamDust:   'Blows a big, slow cloud of sleepy dust. A foe it touches falls asleep for 2.5 seconds. Any hit wakes it up, and that hit does ×1.4 damage. It\'s slow enough to walk away from, but hard to slip past. If it doesn\'t touch anyone, it settles on the ground for 3 seconds, and the first foe to walk into it falls asleep. Full moon: a bigger cloud.',
   lunarBlessing:'Moonlight heals the user (or, in team battles, whichever ally close by has the least HP) by 22% of its max HP and cures poison, paralysis, confusion or freezing. Full moon: heals 50% more.',
   lunarPulse:  'A ring of moonlight bursts out around the user. Instead of knocking foes back, it teleports every foe it hits a short way out the same direction. Full moon: a wider ring that hits harder.',
   moonbeam:    'A beam of moonlight that hits the first foe in its path again and again. In team battles, it also heals any ally it passes through. Full moon: lasts longer and hits harder.',
@@ -11536,7 +11566,7 @@ function fitSnapshot(g){
   for(const st of steps){ if(st() && size() <= budget) break; }
   return g;
 }
-const PROJ_KINDS = ['bolt','gust','water','snore','shadow','hypno','rock','slab','cloud','eball','ember','shade','cray','spunch','hex','dream','gale','aslash','snow','mud','ishard','icl','rfall','ivy','root','troot','crescent','ddust','mfall'];
+const PROJ_KINDS = ['bolt','gust','water','snore','shadow','hypno','rock','slab','cloud','eball','ember','shade','cray','spunch','hex','dream','gale','aslash','snow','mud','ishard','icl','rfall','ivy','root','troot','crescent','ddust','mfall','dpatch'];
 function netSendState(){
   const g = {s: state, ct: +(state==='intro' ? introT : countT).toFixed(2), ...(br ? {F: br.fs.map(packF), pl: br.fs.map(f => f.place || 0)} : {P: packF(P), E: packF(E)}),
     pr: projs.slice(0,8).map(p => [Math.max(0, PROJ_KINDS.indexOf(p.k)), r1(p.x), r1(p.y), Math.round(p.vx), Math.round(p.vy), +p.t.toFixed(2), p.hm ? 1 : 0, p.r|0]),
@@ -11553,7 +11583,7 @@ function netSendState(){
 /* ---- guest side ---- */
 function takeSnapshot(g){
   net.hostState = g;
-  projs = (g.pr||[]).map(([k,x,y,vx,vy,t,hm,pr]) => { const kk = PROJ_KINDS[k]||'bolt'; return {k: kk, x: mirX(x), y: mirPY(y), vx: br ? vx : -vx, vy: br ? vy : -vy, r: (kk==='eball' || kk==='cloud' || kk==='crescent' || kk==='ddust' || kk==='mfall') && pr ? pr : SHOT[kk] ? MOVES[SHOT[kk].move].r || 5 : kk==='water' ? MOVES.waterGun.r : kk==='rock' ? 5 : kk==='slab' ? 10 : k ? 7 : 5, t, aiSeen: true, hm: hm ? 1 : 0,
+  projs = (g.pr||[]).map(([k,x,y,vx,vy,t,hm,pr]) => { const kk = PROJ_KINDS[k]||'bolt'; return {k: kk, x: mirX(x), y: mirPY(y), vx: br ? vx : -vx, vy: br ? vy : -vy, r: (kk==='eball' || kk==='cloud' || kk==='crescent' || kk==='ddust' || kk==='mfall' || kk==='dpatch') && pr ? pr : SHOT[kk] ? MOVES[SHOT[kk].move].r || 5 : kk==='water' ? MOVES.waterGun.r : kk==='rock' ? 5 : kk==='slab' ? 10 : k ? 7 : 5, t, aiSeen: true, hm: hm ? 1 : 0,
     maxT: SHOT[kk] && MOVES[SHOT[kk].move].range ? MOVES[SHOT[kk].move].range/MOVES[SHOT[kk].move].spd : kk==='snore' ? MOVES.snore.range/MOVES.snore.spd : kk==='hypno' ? MOVES.hypnosis.range/MOVES.hypnosis.spd : 0}; });
   puddles = (g.pd||[]).map(([x,y,r,t,sd]) => ({x: mirX(x), y: mirFY(y), r, t, life:SAP.life, s:sd|0}));
   { const B = MOVES.creepingBlight, old = blights; blights = (g.bl||[]).map(([x,y,an,t,sd]) => { const q0 = old.find(q => q.s === (sd|0));
