@@ -1192,7 +1192,7 @@ const MOVES = {
   stranglerFig:{name:'STRANGLER FIG', type:'NORMAL', cd:8, power:19, kind:'fig', wind:0.55, range:150, width:10, aiRange:140, poseWind:'figWind', poseAct:['figAct']},
   // LUNIBUN line: moon moves (its WAXING MOON passive powers up every few moves: see waxUp)
   crescentBoomerang:{name:'CRESCENT BOOMERANG', type:'FAIRY', cd:2.0, power:10, lvGrow:.4, kind:'boom', wind:0.16, spd:210, range:110, r:6, inv:.1, aiRange:115, poseWind:'lwind', poseAct:['lcast']},
-  moonstep:    {name:'MOONSTEP',    type:'PSYCHIC', cd:4,   power:0, kind:'blink', wind:0.06, dist:72, safe:.3, burst:8, amp:1.3, ampFor:2, ampLast:1.8, aiRange:999, poseWind:'lwind', poseAct:['lcast']},
+  moonstep:    {name:'MOONSTEP',    type:'PSYCHIC', cd:4,   power:0, kind:'blink', wind:0.06, dist:72, safe:.3, burst:8, path:8, pathW:8, amp:1.3, ampFor:2, ampLast:1.8, aiRange:999, poseWind:'lwind', poseAct:['lcast']},
   dreamDust:   {name:'DREAM DUST',  type:'FAIRY',   cd:7,   power:0, kind:'ddust', proj:'ddust', wind:0.3, spd:55, r:15, range:150, aiRange:140, status:{k:'sleep', dur:2.5, rude:1.4}, poseWind:'lwind', poseAct:['lcast']},
   lunarBlessing:{name:'LUNAR BLESSING', type:'FAIRY', cd:9, power:0, kind:'blessing', heal:.22, range:90, wind:0.3, aiRange:999, poseWind:'lwind', poseAct:['lcast']},
   lunarPulse:  {name:'LUNAR PULSE', type:'PSYCHIC', cd:3.6, power:14, kind:'pulse', radius:46, tp:56, wind:0.22, aiRange:48, poseWind:'lwind', poseAct:['lcast']},
@@ -5928,6 +5928,8 @@ function teleportF(f, x, y){
 }
 // MOONSTEP: the way it's moving, or straight away from the foe when it's standing still
 function blinkDir(f){
+  const thru = f.blinkThru; f.blinkThru = null;
+  if(thru && !thru.ko){ const dx = thru.x - f.x, dy = thru.y - f.y, d = hyp(dx, dy); if(d > .5) return {x:dx/d, y:dy/d}; }   // the computer: straight through the foe
   const v = hyp(f.vx||0, f.vy||0);
   if(f.moving && v > 5) return {x:f.vx/v, y:f.vy/v};
   const t = opp(f); if(!t || t === f) return {x:flipOf(f), y:0};
@@ -6017,6 +6019,21 @@ function crescentThrow(f, m, ang, pw){
   const cx = f.x, cy = f.y - 12, ux = Math.cos(ang), uy = Math.sin(ang);
   projs.push({k:'crescent', o:f, m, x:cx + ux*10, y:cy + uy*10, vx:ux*m.spd, vy:uy*m.spd, ux, uy, r:m.r, t:0, out:m.range/(m.spd*.7), hits:[], back:false, pw});
 }
+// MOONSTEP's moonlit path: every foe on the line it blinked along gets slashed (full moon: harder)
+function moonPath(f, m, x0, y0, boost){
+  const x1 = f.x, y1 = f.y, sx = x1 - x0, sy = y1 - y0, L2 = sx*sx + sy*sy; if(L2 < 1) return;
+  const L = Math.sqrt(L2), hit = Object.assign({}, m, {power:m.path});
+  pathFx(x0, y0, x1, y1); netEvent({k:'lm', x:r1(x0), y:r1(y0), x2:r1(x1), y2:r1(y1)});
+  for(const t of foesOf(f)){
+    const u = clamp(((t.x - x0)*sx + (t.y - y0)*sy)/L2, 0, 1), px_ = x0 + sx*u, py_ = y0 + sy*u;
+    if(hyp(t.x - px_, t.y - py_) <= m.pathW + t.r) hitF(f, t, hit, sx/L*60, sy/L*60, boost > 1 ? {scale:boost} : {});
+  }
+}
+function pathFx(x0, y0, x1, y1){   // a streak of moonlight along the way it blinked
+  const n = Math.max(6, Math.round(hyp(x1 - x0, y1 - y0)/5));
+  for(let i=0;i<=n;i++){ const u = i/n, x = x0 + (x1 - x0)*u, y = y0 - 12 + (y1 - y0)*u;
+    parts.push({k:'glow', x:x+rand(-2,2), y:y+rand(-3,3), vx:rand(-6,6), vy:rand(-14,-4), t:-u*.08, life:rand(.3,.5), s:i%3?1:2, col:[LCOL.cyan, '#ffffff', LCOL.cream][i%3], drag:2}); }
+}
 // MOONSTEP's follow-up: the first move started within 2 seconds of the blink does x1.3 damage (every hit it lands in the next
 // 1.8 seconds, so a boomerang's way back or a beam's ticks count too, but never the next use of a move)
 function stepAmpStart(f, key){
@@ -6036,6 +6053,7 @@ function lunaActive(f, a){
     case 'blink': {   // full moon: the spot it leaves bursts
       const d = blinkDir(f), x0 = f.x, y0 = f.y;
       teleportF(f, f.x + d.x*m.dist, f.y + d.y*m.dist*.8); f.inv = Math.max(f.inv, m.safe);
+      moonPath(f, m, x0, y0, boost);
       f.stepT = time + m.ampFor;   // the next move it uses within ampFor seconds hits harder (see stepAmpStart)
       if(a.full){ const hit = Object.assign({}, m, {power:m.burst});
         shockFx(x0, y0, 30, [LCOL.gold, LCOL.cyan, '#ffffff'], .35, 0, 2); burstFx(x0, y0-12, 12, [LCOL.gold, LCOL.cream, '#ffffff'], 90);
@@ -6093,7 +6111,7 @@ function lunaAiWeight(f, t, mv, d, smart){
   const threat = (t.act && t.act.phase==='wind' && d < 150) || projs.some(q => q.o === t && hyp(q.x - f.x, q.y - (f.y - 12)) < 60);
   const canSleep = !isAsleep(t) && !(t.sleepCool > 0) && effOf(mv.type, t.sp.types) !== 0;
   switch(mv.kind){
-    case 'blink': return d < 42 || threat ? (smart ? 4 : 1.5) : 0;
+    case 'blink': return d < 42 || threat ? (smart ? 4 : 1.5) : mv.path && d < mv.dist - 14 ? (smart ? 2 : 1) : 0;
     case 'ddust': return d <= mv.aiRange && canSleep ? 2.5 : 0;
     case 'blessing': return hp < .4 ? 6 : hp < .7 || (f.status && f.status.k !== 'sleep') ? 2.5 : 0;
     case 'moonfall': return d <= mv.aiRange ? 2*multOf(mv, f.sp, t.sp).mult**3 : 0;
@@ -6410,7 +6428,10 @@ function aiUpdate(f, dt){
     if(opts.length && tot > 0){
       let r = Math.random()*tot, pickI = opts[0];
       for(let n=0;n<opts.length;n++){ r -= wts[n]; if(r <= 0){ pickI = opts[n]; break; } }
-      if(MOVES[f.sp.moves[pickI]].kind==='blink'){ ai.mode = 'retreat'; ai.t = .3; }   // MOONSTEP: step away from the foe
+      const pm = MOVES[f.sp.moves[pickI]];
+      if(pm.kind==='blink'){   // MOONSTEP: through a close foe (lands behind it), otherwise step away
+        if(pm.path && t && hyp(t.x - f.x, t.y - f.y) < pm.dist - 14 && (smart || Math.random() < .5)) f.blinkThru = t;
+        else { ai.mode = 'retreat'; ai.t = .3; } }
       startMove(f, pickI); ai.atk = rand(DIFF.atkMin, DIFF.atkMax); ai.melee = false;
     }
     else { ai.atk = .2; const meleeReady = f.sp.moves.some((k,i)=>f.cd[i]<=0 && MOVES[k].aiRange<80); if(meleeReady && Math.random()<.35){ ai.melee = true; ai.t = 0; } }
@@ -9722,7 +9743,7 @@ const MOVE_INFO = {
   hail:        'Hail falls on the whole arena for 6 seconds (in the coliseum, in a large circle around the user). Every second it chips 2.5% of the HP of every critter that isn\'t Ice type. While it hails, the user\'s ice doesn\'t melt and more ice forms around the arena, and Blizzard lasts longer and freezes faster.',
   blizzard:    'Summons a blizzard over the whole arena for 3 seconds (4.5 in hail; in the coliseum, in a large circle around the user). The foe keeps taking small hits wherever it is, and the cold builds up until it freezes solid (it can\'t move or attack for a moment). Fire and Ice types can\'t be frozen.',
   crescentBoomerang:'Throws a crescent blade that flies out, slows down and curves back to the user. It can hit a foe on the way out and again on the way back. Full moon: throws a second one right after the first.',
-  moonstep:    'Teleports a short way in the direction the user is moving (or straight away from the foe when standing still), and can\'t be hit for a moment as it lands. The next move it uses within 2 seconds does ×1.3 damage. Full moon: the spot it leaves bursts and hits any foe there.',
+  moonstep:    'Teleports a short way in the direction the user is moving (or straight away from the foe when standing still), and can\'t be hit for a moment as it lands. Any foe it passes through on the way gets slashed. The next move it uses within 2 seconds does ×1.3 damage. Full moon: the spot it leaves bursts and hits any foe there.',
   dreamDust:   'Blows a big, slow cloud of sleepy dust. A foe it touches falls asleep for 2.5 seconds. Any hit wakes it up, and that hit does ×1.4 damage. It\'s slow enough to walk away from, but hard to slip past. Full moon: a bigger cloud.',
   lunarBlessing:'Moonlight heals the user (or, in team battles, whichever ally close by has the least HP) by 22% of its max HP and cures poison, paralysis, confusion or freezing. Full moon: heals 50% more.',
   lunarPulse:  'A ring of moonlight bursts out around the user. Instead of knocking foes back, it teleports every foe it hits a short way out the same direction. Full moon: a wider ring that hits harder.',
@@ -9787,7 +9808,9 @@ function openMonster(key){
 // About how much one hit of a move does for this critter at its level: the middle of the random spread, no crit,
 // against a foe its type is neutral to (type bonus for its own type included). Many-hit moves: per hit; multi-shot: per shot x shots.
 function colDmg(key, k){
-  const m = MOVES[k], sp = SPECIES[key]; if(!(m.power > 0)) return null;
+  let m = MOVES[k]; const sp = SPECIES[key];
+  if(!(m.power > 0) && m.path > 0) m = Object.assign({}, m, {power:m.path});   // MOONSTEP: its moonlit path
+  if(!(m.power > 0)) return null;
   if(m.fixed){ const n = Math.round(m.power * lvMult(levelOf(key))); return {n, txt:String(n), say:`${n} damage`}; }
   const n = Math.max(1, Math.round(m.power * .925 * multOf(m, sp, {types:[]}).mult * ROLES[sp.role].pow * lvPow(m, levelOf(key))));
   const many = ['beam','stream','barrage','sand','storm'].includes(m.kind);
@@ -11570,6 +11593,7 @@ function guestEvent(e){
     case 'lt': { const u = whoNet(e.w), z = e.z || 1, x0 = X, y0 = mirFY(e.y||0), x1 = mirX(e.x2||0), y1 = mirFY(e.y2||0);
       if(u) fx.push({k:'ghost', s:sprOf(u), face:flipOf(u), z, x:x0, y:y0, t:0, d:.4, white:true});
       tpFx(x0, y0, x1, y1, z); sfx.blink(); break; }
+    case 'lm': pathFx(X, mirFY(e.y||0), mirX(e.x2||0), mirFY(e.y2||0)); break;
     case 'lb': blessFx(X, mirFY(e.y||0), e.z || 1); break;
     case 'lp': { const y = mirFY(e.y||0); if(e.g){ shockFx(X, y, e.r||30, ['#ffd84a','#5ff3ff','#ffffff'], .35, 0, 2); burstFx(X, y-12, 12, ['#ffd84a','#f6e8b5','#ffffff'], 90); } else pulseFx(X, y, e.r||46); break; }
     case 'lv': vanishFx(X, mirFY(e.y||0), e.z || 1, !!e.e); if(e.e) sfx.emerge(); break;
