@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#120d22">
+<!-- added to the Home Screen (iPhone, Android), the game opens full screen with no browser bars -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Critter Clash">
 <style>
 :root{color-scheme:dark;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 /* the whole page (including the safe-area strips above and below the game) opts out of browser zoom and pan gestures */
@@ -125,7 +130,8 @@ button{border:0;border-radius:0}
 
 .screen{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:16px;
   padding-block:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
-  background:linear-gradient(rgba(18,13,34,.84),rgba(18,13,34,.95));text-align:center;overflow-y:auto}
+  background:linear-gradient(rgba(18,13,34,.84),rgba(18,13,34,.95));text-align:center;overflow-y:auto;
+  overflow-x:hidden;overscroll-behavior-x:none;touch-action:pan-y}   /* menus scroll up and down only: never sideways off the page */
 .logo{font-family:var(--display);line-height:1.15;color:var(--volt);margin:0;font-size:clamp(28px,9vw,46px);
   text-shadow:3px 3px 0 var(--ember),6px 6px 0 var(--ink);text-wrap:balance}
 .logo span{display:block;color:var(--cream);text-shadow:3px 3px 0 #6d5cf0,6px 6px 0 var(--ink)}
@@ -643,7 +649,7 @@ html.reduced .drag-ghost{rotate:none}
 .cwrap.open > .card{visibility:hidden}
 .mvback h4{margin:2px 0 3px;align-self:center;max-width:100%;font-family:var(--label);font-size:13px;letter-spacing:.04em;font-weight:400;background:var(--ink);color:var(--cream);padding:2px 6px 1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mvback .sub{align-self:center;max-width:100%;font-family:var(--label);font-size:11px;letter-spacing:.06em;color:#5a4f70;margin:-2px 0 1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mvback .list{display:flex;flex-direction:column;gap:5px;overflow:auto;flex:1;padding:2px;scrollbar-width:none;overscroll-behavior:contain}
+.mvback .list{display:flex;flex-direction:column;gap:5px;overflow:hidden auto;touch-action:pan-y;flex:1;padding:2px;scrollbar-width:none;overscroll-behavior:contain}
 .mvback .list::-webkit-scrollbar{display:none}
 .mvrow{display:flex;align-items:center;gap:6px;width:100%;flex:none;text-align:left;font-family:var(--label);font-size:12px;letter-spacing:.03em;line-height:1;
   background:#fffaf0;color:var(--ink);border:0;padding:5px 5px 4px;box-shadow:var(--pb2);cursor:pointer}
@@ -905,6 +911,7 @@ html.reduced .drag-ghost{rotate:none}
       <button class="btn alt setbtn" id="setMotion" type="button"><b class="sl">SHAKE &amp; FLASHES<small>Screen shake and bright flashes in battle.</small></b><span></span></button>
       <button class="btn alt setbtn" id="setSound" type="button"><b class="sl">SOUND<small>Hits, moves and menu sounds.</small></b><span></span></button>
       <button class="btn alt setbtn" id="setMusic" type="button"><b class="sl">MUSIC<small>Menu and battle songs.</small></b><span></span></button>
+      <button class="btn alt setbtn" id="setFull" type="button"><b class="sl">FULLSCREEN<small id="setFullHint">Hide the browser bars and fill the screen.</small></b><span></span></button>
     </div>
     <button class="btn alt" id="setDone" type="button">BACK</button>
   </section>
@@ -4013,7 +4020,9 @@ function composeTrack(sp){
     const prog = sec ? sp.progB : sp.prog, mA = motif(sp.busy), mB = motif(sp.busy*.8), mEnd = motif(.2);
     for(let b=0; b<8; b++){
       const bar = (sec*8 + b)*16, c = prog[b], tones = [c, c+2, c+4];
-      // melody
+      // melody: the battle theme's written notes, or one built from motifs
+      if(sp.mel){ for(const [pos, len, deg] of sp.mel[sec*8 + b]) add(bar+pos, 'lead', deg + (sp.leadOct||0)*7, Math.max(1, len - (sp.stacc && len > 1 ? 1 : 0))); }
+      else {
       const m = b===7 ? {r:[[0,4],[4,4],[8,8]], shape:[1,-1,0]} : (b%4===3 ? mB : (b===2 || b===6) && sp.busy > .5 ? mEnd : mA);
       m.r.forEach(([pos,len], i) => {
         let deg;
@@ -4026,6 +4035,7 @@ function composeTrack(sp){
         if(sp.rest && i>0 && R() < sp.rest) { prev = deg; return; }
         add(bar+pos, 'lead', deg, Math.max(1, len - (sp.stacc ? 1 : 0))); prev = deg;
       });
+      }
       // bass
       const bs = sp.bass, br = c - 7 - 7;
       for(let s=0; s<16; s++){
@@ -4094,8 +4104,39 @@ const TRACK_SPECS = {
   STEEL:   {seed:317, bpm:146, root:64, scale:'mixo',    prog:[0,0,6,3,0,0,4,4], progB:[3,3,6,6,3,3,4,4], lead:'square', arp:'up', arpRate:2, bass:'root8', drums:'march', busy:.5, stacc:true},
   FAIRY:   {seed:318, bpm:134, root:67, scale:'major',   prog:[0,2,3,4,0,5,3,4], progB:[3,4,2,5,3,4,1,4], lead:'sine', arp:'updown', arpOct:1, bass:'walk', drums:'bounce', busy:.45},
 };
+// The battle theme (1v1 and 3v3): one melody and chord progression that every arena plays, each in its own key, mode, tempo,
+// lead instrument, bass, arpeggio and drums (from that arena's TRACK_SPECS), so it's the same tune with a different flavour.
+// Melody notes are [step in the bar, length in steps, scale degree] (degree 7 = the octave above the arena's root).
+const BATTLE_THEME = {
+  prog:  [0,5,3,4, 0,5,3,4],
+  progB: [5,3,0,4, 5,3,4,4],
+  mel: [
+    [[0,3,7],[3,3,9],[6,2,11],[8,6,14],[14,2,13]],                      // A: the rising call
+    [[0,2,12],[2,2,11],[4,4,12],[8,4,9],[12,4,7]],
+    [[0,3,10],[3,3,12],[6,2,14],[8,4,12],[12,4,10]],
+    [[0,2,11],[2,2,13],[4,4,15],[8,8,11]],
+    [[0,3,7],[3,3,9],[6,2,11],[8,6,14],[14,2,13]],
+    [[0,2,12],[2,2,14],[4,4,16],[8,4,14],[12,4,12]],
+    [[0,2,14],[2,2,12],[4,2,10],[6,2,12],[8,8,14]],
+    [[0,4,13],[4,4,11],[8,8,11]],
+    [[0,2,12],[2,2,12],[4,2,14],[6,2,12],[8,2,11],[10,2,12],[12,4,9]],  // B: the driving answer
+    [[0,2,10],[2,2,10],[4,2,12],[6,2,10],[8,2,9],[10,2,10],[12,4,7]],
+    [[0,2,7],[2,2,9],[4,2,11],[6,2,14],[8,4,16],[12,4,14]],
+    [[0,6,15],[6,2,13],[8,8,11]],
+    [[0,2,12],[2,2,12],[4,2,14],[6,2,12],[8,2,11],[10,2,12],[12,4,9]],
+    [[0,2,10],[2,2,10],[4,2,12],[6,2,10],[8,2,9],[10,2,10],[12,4,7]],
+    [[0,2,11],[2,2,13],[4,2,15],[6,2,13],[8,8,11]],
+    [[0,3,13],[3,3,14],[6,2,15],[8,8,14]],
+  ],
+};
+const battleMusic = map => 'battle:' + map;   // the music id for a 1v1/3v3 battle in this arena
+function battleSpec(map){   // the theme, flavoured by the arena: tempos are pulled toward 146 so it stays the same piece
+  const base = TRACK_SPECS[map] || TRACK_SPECS.NORMAL;
+  return Object.assign({}, base, {prog: BATTLE_THEME.prog, progB: BATTLE_THEME.progB, mel: BATTLE_THEME.mel, bpm: Math.round(146 + (base.bpm - 140)*.35), rest: 0,
+    leadOct: base.root >= 61 ? -1 : 0});   // high-key arenas sing it an octave lower so it never gets shrill
+}
 const TRACK_CACHE = {};
-function getTrack(id){ if(id==='win' || id==='lose') return jingle(id); return TRACK_CACHE[id] ||= composeTrack(TRACK_SPECS[id]); }
+function getTrack(id){ if(id==='win' || id==='lose') return jingle(id); return TRACK_CACHE[id] ||= composeTrack(id.startsWith('battle:') ? battleSpec(id.slice(7)) : TRACK_SPECS[id]); }
 const MUS = {id:null, want:null, track:null, step:0, t:0, g:null, after:null, duck:1};
 function mVoice(a, t, v, midi, len, spb, sp){
   if(v==='kick'){ const o=a.createOscillator(), g=a.createGain(); o.type='sine'; o.frequency.setValueAtTime(150,t); o.frequency.exponentialRampToValueAtTime(42,t+.12); g.gain.setValueAtTime(.32,t); g.gain.exponentialRampToValueAtTime(.001,t+.14); o.connect(g); g.connect(MUS.g); o.start(t); o.stop(t+.16); return; }
@@ -8685,7 +8726,39 @@ function applySettings(){
   set('#setMotion', settings.motion==='on', settings.motion==='on' ? 'ON' : 'OFF');
   set('#setSound', !!settings.sound, settings.sound ? 'ON' : 'OFF');
   set('#setMusic', !!settings.music, settings.music ? 'ON' : 'OFF');
+  fullSync();
 }
+
+/* ================= FULLSCREEN =================
+   SETTINGS > FULLSCREEN (or the F key on a keyboard) fills the whole screen. Browsers only allow it right after a tap or key
+   press, so it isn't remembered between visits. iPhones have no fullscreen for web pages: there, adding the game to the
+   Home Screen opens it full screen instead, and the setting says how. Inside a frame that doesn't allow it, it says to
+   open the game in its own tab. */
+const FS = {
+  el: () => document.fullscreenElement || document.webkitFullscreenElement || null,
+  can: () => !!(document.fullscreenEnabled || document.webkitFullscreenEnabled),
+  standalone: () => !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)),
+};
+const IS_IOS = /iP(hone|od|ad)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let fullMsg = '';   // why fullscreen can't be turned on here (shown under the setting once it's tapped)
+function fullSync(){
+  const b = $('#setFull'); if(!b) return;
+  const on = !!FS.el() || FS.standalone();
+  b.setAttribute('aria-pressed', String(on)); b.querySelector('span').textContent = on ? 'ON' : 'OFF';
+  $('#setFullHint').textContent = fullMsg || (FS.standalone() ? 'Opened from the Home Screen: already full screen.' : 'Hide the browser bars and fill the screen.');
+}
+function fullToggle(){
+  fullMsg = '';
+  if(FS.el()){ (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+  if(FS.standalone()){ fullSync(); return; }
+  const el = document.documentElement, req = el.requestFullscreen || el.webkitRequestFullscreen;
+  const cant = () => { fullMsg = window.self !== window.top ? 'Open the game in its own browser tab to use fullscreen.'
+    : IS_IOS ? 'On iPhone: tap Share, then Add to Home Screen, and open it from there.' : 'This browser can’t go fullscreen.'; fullSync(); };
+  if(!req || !FS.can()) return cant();
+  try{ const r = req.call(el, {navigationUI:'hide'}); if(r && r.catch) r.catch(cant); }catch(e){ cant(); }
+}
+for(const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(ev, () => { fullSync(); setTimeout(resize, 60); });
+$('#setFull').addEventListener('click', fullToggle);
 let settingsFrom = 'title';
 function openSettings(from){ settingsFrom = from; applySettings(); show('settings'); }
 const movesEl = $('#moves'), pauseBtn = $('#pause');
@@ -9479,7 +9552,7 @@ const EVO_LINES = [
   {id:'melochamp', stages:['melokid', 'melobrawl', 'melochamp'], at:[8, 20]},
   {id:'tuskoloss', stages:['tusklet', 'tuskhog', 'tuskoloss'], at:[8, 20]},
   {id:'ivyrath', stages:['ivlet', 'tanglivy', 'ivyrath'], at:[8, 20]},
-  {id:'eclipshare', stages:['lunibun', 'orbithare', 'eclipshare'], at:[8, 20]},   // COMING SOON (dev mode only for now)
+  {id:'eclipshare', stages:['lunibun', 'orbithare', 'eclipshare'], at:[8, 20]},   // the moon rabbit line
 ];
 // One card per line: a line's id is the key its progress is saved under (an existing critter's key).
 function lineIdOf(key){ const e = evoLineOf(key); return e ? e.L.id : key; }
@@ -9489,7 +9562,7 @@ const RETIRED = new Set(['armaven']);
 const LINE_IDS = [...new Set(Object.keys(SPECIES).map(lineIdOf))].filter(id => !RETIRED.has(id) && !SPECIES[id].dummy);
 // COMING SOON critters: their card is in every critter list, greyed out, but it can't be picked and they never show up as
 // foes, random picks or statues. Dev mode plays them like any other critter.
-const SOON = new Set(['eclipshare']);   // the Lunibun line: in testing (dev mode only)
+const SOON = new Set([]);   // empty right now: every line is out
 // (a line with no moves stays COMING SOON even in dev mode: there's nothing to battle with)
 const isSoon = key => SOON.has(lineIdOf(key)) && (!DEV || !SPECIES[lineIdOf(key)].moves.length);
 const PLAY_IDS = LINE_IDS.filter(id => !isSoon(id));
@@ -10098,7 +10171,7 @@ function startBattle(){
   tut.practice = false; tut.data.foeActive = tut.data.allowKO = false;   // only the tutorial's FIGHT! makes a battle a practice (set right after this)
   DIFF = DIFFS[diff];
   setMap(mapPick === 'RANDOM' ? MAP_ORDER[Math.random()*MAP_ORDER.length|0] : mapPick);
-  musicDuck(1); musicPlay(curMap);
+  musicDuck(1); musicPlay(battleMusic(curMap));
   const teamFight = battleMode==='team' && !tut.on && pickTeam.length===3 && foeTeam.length===3;
   const flv = fighterLevel(foePick, false);
   if(teamFight) setupTeams(pickTeam.map(curForm), foeTeam.map(k => foeForm(k, flv))); else { team = null; P = makeFighter(curForm(pick), true); E = makeFighter(foeForm(foePick, flv), false); }
@@ -10612,6 +10685,7 @@ window.addEventListener('keydown', e => {
   const idx = {KeyJ:0,KeyK:1,KeyL:2}[e.code];
   if(idx !== undefined && P && state==='fight') pressMove(idx);
   if(e.code==='KeyP' || e.code==='Escape'){ state==='paused' ? resumeGame() : pauseGame(); }
+  if(e.code==='KeyF' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) fullToggle();   // F: fullscreen on / off
 });
 window.addEventListener('keyup', e => keys.delete(e.code));
 $('#specPrev').addEventListener('click', () => brSpecCycle(-1));
@@ -11230,7 +11304,7 @@ function beginMatch(match){
   if(net.lob){ net.lob = false; net.lobby = false; $('#app').classList.add('net-on'); }   // straight from the lobby into the arena
   net.inMatch = true; net.resultShown = false; net.lastEv = 0; net.lastG = null; net.hostState = null;
   net.matchH = match.h; resize();
-  setMap(match.map); musicDuck(1); musicPlay(curMap);
+  setMap(match.map); musicDuck(1); musicPlay(battleMusic(curMap));
   scarsReset(); fx = []; parts = []; projs = []; floats = []; traps = []; ices = []; puddles = []; blights = []; msg.t = 0; msgQ = [];
   DIFF = NET_DIFF;
   const tm = match.mode==='team' && Array.isArray(match.ht3) && Array.isArray(match.gt3) && match.ht3.length===3 && match.gt3.length===3;
