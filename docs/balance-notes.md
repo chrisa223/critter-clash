@@ -33,6 +33,8 @@ Every loadout was re-run against hard bots (70,560 fights).
 | Default kit win rate | 63% → 77% | 48% → 53% | 78% → 80% |
 | Average of all loadouts | 56% → 64% | 39% → 43% | 56% → 59% |
 
+- **Dream Dust → Settling Dust:** a cloud that touches no one settles for 3 seconds, and the first foe to walk in falls asleep. Against hard bots it changed nothing measurable (move value −26 / −18 / −19 → −27 / −18 / −18, sleeps per fight 2.52 / 2.10 / 2.44 → 2.56 / 2.09 / 2.44). Settling beside a foe it passed within 40 px (`settleNear`, off in the game) didn't help either: −25 / −18 / −18. Bots walk around the patch, and Dream Dust already lands about 2.5 sleeps a fight. The weak part is what a sleep is worth, not landing it. Next idea to test: putting a foe to sleep makes the next move a full-moon move.
+
 ### Still open
 1. **Eclipse cooldown.** At 10 s the L20 default kit (Moonbeam / Moonfall / Eclipse) wins 78–79% against hard bots: Eclipse comes up twice as often, so Moonbeam lands its full beam on sleeping foes more often. Tested values:
    - 14 s: 65%
