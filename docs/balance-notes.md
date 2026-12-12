@@ -11,31 +11,26 @@ From the hard-bot study: every legal 3-move loadout at L5, L13 and L20, with bot
 - **Moon Swap:** now hits the foe for 8 when they trade places. Swap-in went from −15 to −6 at L20, about 12 damage per use.
 - **Dream Dust / Eclipse:** the hit that wakes a foe from their sleep does ×1.4 ("jolted awake"). ×1.6 pushed the L5 default kit from 42% to 63% against hard bots, so the shipped value is ×1.4.
 
-### To decide
+### Done, round 2 (Dec 2026)
+Every loadout was re-run against hard bots (70,560 fights).
 
-1. **Moonstep.**
-   - An always-on 6-power burst did nothing: swap-in stayed at −28 / −20 / −23, and it lands only 0.3–0.4 times per use.
-   - It needs a new hook, for example resetting the Crescent Boomerang cooldown, or a short damage buff after the blink.
+- **Moonstep:** the next move started within 2 seconds does ×1.3 damage. The L5 default kit went from 49% to 63%. Moonstep's own move value went from −31 / −22 / −25 to −23 / −14 / −18 (L5 / L13 / L20).
+- **Crescent Boomerang:** its level power grows normally up to LV 5, then 40% as fast, so L5 is unchanged and L20 is lower. Move value at L20 went from +45 to +33, and the best L20 loadout from 97% to 92%.
+- **Full Moon → Moonfall:**
+  - Fairy, power 26, cooldown 6. A ring follows the foe for 0.45 s, then a moon shard hits everything within 20 at 0.85 s.
+  - Full moon: the ring is 30% wider, plus the usual ×1.5.
+  - Move value −1, which is in line with the other moves (Full Moon was −4).
+  - Saved loadouts that had Full Moon get Moonfall in that slot.
+- **Eclipse:** cooldown 18 s → 10 s.
 
-2. **Eclipse.**
-   - The weakest move in the line: swap-in −24 before the wake bonus and −26 after.
-   - It sits in Eclipshare's default kit.
-   - Options: shorter cooldown (currently 18 s), damage when it goes off, or merge it with Dream Dust.
-
-3. **Full Moon (move).**
-   - It doubles Lunar Blessing's heal (about 141 vs 151 HP per fight at L20), and its name clashes with the full-moon power-up state.
-   - Replacing it with "Moonfall" (Fairy, power 22, cooldown 6, drops on the foe after 0.8 s) made things worse: swap-in −3 → −9.
-   - Options: keep it as is, or build a stronger Moonfall that the full-moon power-up also boosts.
-
-4. **Crescent Boomerang at L20.**
-   - Loadouts with it average 80% wins at L20, and the best one wins 96%.
-   - Return-trip damage ×0.6 is NOT the fix: it only cut the L20 best from 96% to 93%, but dropped the L5 default kit from 63% to 46%.
-   - It needs a change that only bites at high level.
-
-5. **Default move sets.**
-   - Lunibun (Boomerang / Moonstep / Dream Dust) has only one damaging move.
-   - Eclipshare (Moonbeam / Full Moon / Eclipse) relies on Moonbeam for 99% of its damage, and its default kit ranks 59th of 120 loadouts.
-   - Revisit after 1–3 are settled.
+### Still open
+1. **Eclipse cooldown.** At 10 s the L20 default kit (Moonbeam / Moonfall / Eclipse) wins 78–79% against hard bots: Eclipse comes up twice as often, so Moonbeam lands its full beam on sleeping foes more often. Tested values:
+   - 14 s: 65%
+   - 18 s: 63%
+   - Moonfall power barely matters: 16–26 power all gave 69–74%.
+   - Eclipse's own move value is still −24 overall: it's only strong next to Moonbeam.
+2. **Dream Dust:** still lacking, at −23 / −15 / −16.
+3. **Default move sets:** revisit after 1.
 
 Toughest foes for the line: Pyrkin / Pyrazor / Pyrrak, Tydfry / Tydrak, Patbud, Ivlet / Ivyrath, Grimshade.
 

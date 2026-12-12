@@ -1191,8 +1191,8 @@ const MOVES = {
   creepingBlight:{name:'CREEPING BLIGHT', type:'POISON', cd:7, power:6, kind:'blight', wind:0.35, len:120, w:30, life:6, aiRange:110, poseWind:'blightWind', poseAct:['blightAct']},
   stranglerFig:{name:'STRANGLER FIG', type:'NORMAL', cd:8, power:19, kind:'fig', wind:0.55, range:150, width:10, aiRange:140, poseWind:'figWind', poseAct:['figAct']},
   // LUNIBUN line: moon moves (its WAXING MOON passive powers up every few moves: see waxUp)
-  crescentBoomerang:{name:'CRESCENT BOOMERANG', type:'FAIRY', cd:2.0, power:10, kind:'boom', wind:0.16, spd:210, range:110, r:6, inv:.1, aiRange:115, poseWind:'lwind', poseAct:['lcast']},
-  moonstep:    {name:'MOONSTEP',    type:'PSYCHIC', cd:4,   power:0, kind:'blink', wind:0.06, dist:72, safe:.3, burst:8, aiRange:999, poseWind:'lwind', poseAct:['lcast']},
+  crescentBoomerang:{name:'CRESCENT BOOMERANG', type:'FAIRY', cd:2.0, power:10, lvGrow:.4, kind:'boom', wind:0.16, spd:210, range:110, r:6, inv:.1, aiRange:115, poseWind:'lwind', poseAct:['lcast']},
+  moonstep:    {name:'MOONSTEP',    type:'PSYCHIC', cd:4,   power:0, kind:'blink', wind:0.06, dist:72, safe:.3, burst:8, amp:1.3, ampFor:2, ampLast:1.8, aiRange:999, poseWind:'lwind', poseAct:['lcast']},
   dreamDust:   {name:'DREAM DUST',  type:'FAIRY',   cd:7,   power:0, kind:'ddust', proj:'ddust', wind:0.3, spd:55, r:15, range:150, aiRange:140, status:{k:'sleep', dur:2.5, rude:1.4}, poseWind:'lwind', poseAct:['lcast']},
   lunarBlessing:{name:'LUNAR BLESSING', type:'FAIRY', cd:9, power:0, kind:'blessing', heal:.22, range:90, wind:0.3, aiRange:999, poseWind:'lwind', poseAct:['lcast']},
   lunarPulse:  {name:'LUNAR PULSE', type:'PSYCHIC', cd:3.6, power:14, kind:'pulse', radius:46, tp:56, wind:0.22, aiRange:48, poseWind:'lwind', poseAct:['lcast']},
@@ -1200,8 +1200,8 @@ const MOVES = {
                 look:{outer:'#3b48a6', mid:'#9fb8ff', core:'#ffffff', glow:'#e6f0ff', w:7}, poseWind:'lwind', poseAct:['lcast']},
   moonSwap:    {name:'MOON SWAP',   type:'PSYCHIC', cd:6,   power:8, kind:'swap', range:170, wind:0.22, aiRange:170, poseWind:'lwind', poseAct:['lcast']},
   newMoon:     {name:'NEW MOON',    type:'PSYCHIC', cd:7,   power:18, kind:'vanish', dur:1.1, radius:56, wind:0.15, aiRange:999, poseWind:'lwind', poseAct:['lcast']},
-  fullMoon:    {name:'FULL MOON',   type:'FAIRY',   cd:16,  power:0, kind:'fullmoon', heal:.35, range:120, wind:0.5, aiRange:999, poseWind:'lwind', poseAct:['lcast']},
-  eclipse:     {name:'ECLIPSE',     type:'PSYCHIC', cd:18,  power:0, kind:'eclipse', sleep:2, rude:1.4, brR:150, wind:0.6, aiRange:999, poseWind:'lwind', poseAct:['lcast']},
+  moonfall:    {name:'MOONFALL',    type:'FAIRY',   cd:6,   power:26, kind:'moonfall', wind:0.4, track:0.45, follow:60, delay:0.85, radius:20, aiRange:200, poseWind:'lwind', poseAct:['lcast']},
+  eclipse:     {name:'ECLIPSE',     type:'PSYCHIC', cd:10,  power:0, kind:'eclipse', sleep:2, rude:1.4, brR:150, wind:0.6, aiRange:999, poseWind:'lwind', poseAct:['lcast']},
   icicleCrash: {name:'ICICLE CRASH',type:'ICE',     cd:3.6, power:19, kind:'icicle', flinch:.3, wind:0.2, track:0.35, follow:70, delay:0.7, quick:0.1, shatter:1.5, radius:14, aiRange:190, poseWind:'cast', poseAct:['cast2']},
   icyWind:     {name:'ICY WIND',    type:'ICE',     cd:3.0, power:9,  kind:'icywind', range:100, cone:.55, slow:{dur:3, spd:.8}, wind:0.2, aiRange:95, poseWind:'inhale', poseAct:['blow']},
   hail:        {name:'HAIL',        type:'ICE',     cd:12,  power:0,  kind:'hail', dur:6, tick:1, chip:.025, iceEvery:.45, wind:0.3, aiRange:400, brR:80, poseWind:'cast', poseAct:['cast2']},
@@ -1296,7 +1296,7 @@ const SPECIES = {
     blurb:'A moon rabbit kit with a crescent on its brow. It hops from shadow to shadow and pops up where you least expect it.'},
   orbithare:{name:'ORBITHARE', size:0.86, types:['PSYCHIC','FAIRY'], role:'agile', tune:{hp:-14, speed:6}, pref:72, moves:['lunarBlessing','lunarPulse','moonbeam'], move:'hop',
     blurb:'A trickster that blinks out of sight and reappears right behind whoever is chasing it. One of its ears always flops over.'},
-  eclipshare:{name:'ECLIPSHARE', size:1.1, types:['PSYCHIC','FAIRY'], role:'agile', tune:{hp:6, speed:4}, pref:74, moves:['moonbeam','fullMoon','eclipse'], hardMoves:['crescentBoomerang','moonbeam','eclipse'], move:'hover',
+  eclipshare:{name:'ECLIPSHARE', size:1.1, types:['PSYCHIC','FAIRY'], role:'agile', tune:{hp:6, speed:4}, pref:74, moves:['moonbeam','moonfall','eclipse'], hardMoves:['crescentBoomerang','moonbeam','eclipse'], move:'hover',
     passive:{key:'waxing', name:'WAXING MOON', desc:'', need:4, boost:1.5},
     blurb:'It glides on a crescent moon, never touching the ground. Old stories say it pounds moon herbs into a medicine that can heal any wound.'},
 };
@@ -4230,7 +4230,7 @@ const MOVE_SFX = {
   moonbeam:     () => { tone(800,1250,.25,'sine',.04); tone(1600,1420,.32,'triangle',.02,.05); },
   moonSwap:     () => { tone(500,1500,.1,'sine',.04); tone(1500,500,.12,'sine',.035,.1); },
   newMoon:      () => { tone(420,110,.32,'sine',.05); noise(.3,.03,600,.7); },
-  fullMoon:     () => { [523,659,784,1046].forEach((h, i) => tone(h, h*1.01, .4, 'sine', .032, i*.1)); tone(1568,2093,.4,'triangle',.018,.42); },
+  moonfall:     () => { [523,659,784].forEach((h, i) => tone(h, h*1.01, .3, 'sine', .03, i*.08)); tone(2093,880,.55,'triangle',.02,.3); },
   eclipse:      () => { tone(220,110,.6,'sawtooth',.025); tone(110,55,.9,'sine',.05,.2); noise(.7,.03,400,.6,.1); },
   stranglerFig:() => { noise(.18,.07,1200,1.3); tone(240,70,.3,'sawtooth',.05,.04); noise(.25,.06,500,.6,.12); },
   rootSwat:    () => { noise(.12,.05,900,1.4); tone(220,90,.12,'square',.04,.06); noise(.06,.04,2400,1,.08); },
@@ -4427,6 +4427,9 @@ const xpNeed = L => 40 + 15*L;                                  // XP to go from
 function levelInfo(xp){ let L = 0; xp = Math.max(0, xp|0); while(L < LEVEL.max && xp >= xpNeed(L)){ xp -= xpNeed(L); L++; } return {lv:L, into:xp, need: L < LEVEL.max ? xpNeed(L) : 0}; }
 const levelOf = key => levelInfo(xpData[key] || 0).lv;
 const lvMult = lv => 1 + LEVEL.per*lv;
+// a move with lvGrow gains level power normally up to LV_KNEE, then at that fraction of the speed (CRESCENT BOOMERANG: strong early, not dominant late)
+const LV_KNEE = 5;
+const lvPow = (m, lv) => m.lvGrow === undefined ? lvMult(lv) : 1 + LEVEL.per*(Math.min(lv, LV_KNEE) + Math.max(0, lv - LV_KNEE)*m.lvGrow);
 function fighterLevel(key, isPlayer){
   if(net.on) return 0;
   if(!isPlayer) return tut.on && tut.kind==='sp' ? 0 : (LEVEL.foe[diff] ?? 0);
@@ -4645,7 +4648,7 @@ function startMove(f, i){
   if(alt) f.cd2[i] = m.cd * roleOf(f).cd; else f.cd[i] = cdOf(f, i);
   if(isConf(f) && !net.flip && Math.random() < CONF.self){ confHurt(f); return true; }
   f.act = {m, key, t:0, phase:'wind', dir:aimMove(f), hit:false, trav:0, emit:0, rushed:!!f.rush};
-  waxUp(f, f.act);
+  waxUp(f, f.act); stepAmpStart(f, key);
   sayF(`% used ${m.name}!`, f);
   if(f===P) tutEvent('move');
   return true;
@@ -5105,7 +5108,7 @@ function updateAct(f, dt){
     }
     case 'rest': if(a.t >= .05) endAct(f); break;
     case 'boom': case 'blink': case 'ddust': case 'blessing': case 'pulse': case 'swap': case 'vanish': if(a.t >= .16) endAct(f); break;
-    case 'fullmoon': case 'eclipse': if(a.t >= .4) endAct(f); break;
+    case 'moonfall': case 'eclipse': if(a.t >= .4) endAct(f); break;
     case 'snore': if(a.t >= .12) endAct(f); break;
     case 'barrage': {
       if(t && !t.ko) a.dir = aim(f);
@@ -5180,7 +5183,7 @@ function hitF(att, tgt, m, kx, ky, o={}){
     if(att.after) dmg *= att.sp.passive.pow;
     if(att.combo > 0) dmg *= 1 + att.combo*att.sp.passive.per;
     dmg *= hangryMult(att);
-    dmg *= att.lvMult || 1;   // level power (single player)
+    dmg *= m.lvGrow !== undefined && att.lv !== undefined ? lvPow(m, att.lv) : (att.lvMult || 1);   // level power (single player)
     if(tgt.defDown && tgt.defDown.t > 0) dmg *= 1 + tgt.defDown.n*tgt.defDown.per;   // Tail Whip, Leer, Screech
     if(tgt.veilT > 0) dmg *= MOVES.auroraVeil.def;                                    // Aurora Veil: takes less damage
     if(m.hex && tgt.status) dmg *= m.hex;                                              // Hex: the foe has a status
@@ -5197,6 +5200,7 @@ function hitF(att, tgt, m, kx, ky, o={}){
   // passives: each monster can have one always-on bonus (SPECIES[...].passive)
   const pas = att.sp.passive, nightmare = !!(pas && pas.key==='nightmare' && isAsleep(tgt) && !o.tick); if(nightmare) dmg *= pas.mult;
   const rude = !o.tick && isAsleep(tgt) && tgt.status.wake && tgt.status.rude > 0; if(rude) dmg *= tgt.status.rude;   // Dream Dust / Eclipse: a rude awakening
+  if(att.stepAmp && time < att.stepAmp.until && m.name === att.stepAmp.name) dmg *= att.stepAmp.mult;   // MOONSTEP's follow-up move
   dmg = Math.max(1, Math.round(dmg));
   dummyHit(tgt, dmg, true); tgt.hp = Math.max(0, tgt.hp - dmg); tgt.hurtAt = time;
   practiceFloor(tgt);
@@ -5771,7 +5775,7 @@ const BIG = new Set(['thunder','voltTackle','flamethrower','dragonClaw','dreamEa
   // every move that does something special gets its name called out too (the plain starter hits, bites and stat drops don't)
   'thunderbolt','nuzzle','ironTail','aquaTail','steelWing','airCutter','spikes','nightShade','confuseRay','shadowPunch','hex','sandstorm','ironDefense',
   'seismicToss','revenge','rollout','flail','agility','rest','bulldoze','graspingRoot','leavesOfThree','stranglehold','blisterSap','fester','taprootBarrage','creepingBlight','stranglerFig',
-  'moonstep','dreamDust','lunarBlessing','lunarPulse','moonbeam','moonSwap','newMoon','fullMoon','eclipse']);
+  'moonstep','dreamDust','lunarBlessing','lunarPulse','moonbeam','moonSwap','newMoon','moonfall','eclipse']);
 function ultStart(f, a){
   const key = a.key; if(!f) return;
   const m = MOVES[key], c = CALL_COLS[m.type] || CALL_COLS.NORMAL, cx0 = f.x, cy0 = f.y - 14, ang = a.dir ? Math.atan2(a.dir.y, a.dir.x) : (flipOf(f) < 0 ? Math.PI : 0);
@@ -5809,7 +5813,7 @@ function ultStart(f, a){
   if(key === 'stranglerFig'){ fx.push({k:'tint', col:'#0a1a06', a:.25, t:0, d:.6}); shockFx(f.x, f.y, 20, ['#7fd63a','#c9b27a'], .3); }
   if(key === 'creepingBlight'){ fx.push({k:'tint', col:'#1a0624', a:.18, t:0, d:.8}); }
   // the moon moves: Full Moon rises a full moon over the user; Eclipse slides a shadow across it and the arena goes dark
-  if(key === 'fullMoon'){ const z = szOf(f); fx.push({k:'tint', col:'#05061a', a:.45, t:0, d:1.4}); fx.push({k:'moon', x:f.x, y:f.y - 40*z - 18, R:11, rise:10, t:0, d:1.4}); flashFx(.2, '#fff6d0'); raysFx(f.x, f.y - 14*z, 26*z, 12, ['#f6e8b5','#ffffff','#ffd84a'], .5, .15); }
+  if(key === 'moonfall'){ const z = szOf(f); fx.push({k:'tint', col:'#05061a', a:.45, t:0, d:1.4}); fx.push({k:'moon', x:f.x, y:f.y - 40*z - 18, R:11, rise:10, t:0, d:1.4}); flashFx(.2, '#fff6d0'); raysFx(f.x, f.y - 14*z, 26*z, 12, ['#f6e8b5','#ffffff','#ffd84a'], .5, .15); }
   if(key === 'eclipse'){ const z = szOf(f); fx.push({k:'tint', col:'#000000', a:.62, t:0, d:1.6}); fx.push({k:'moon', x:f.x, y:f.y - 40*z - 18, R:11, ecl:1, t:0, d:1.6}); shakeFx(3); }
   if(key === 'newMoon'){ fx.push({k:'tint', col:'#05030c', a:.3, t:0, d:.6}); }
   if(key === 'moonbeam'){ fx.push({k:'tint', col:'#060a24', a:.2, t:0, d:(m.dur || .7) + .3}); }
@@ -5861,7 +5865,7 @@ function ultWind(f, a){
   else if(key === 'electroBall') gather(['#ffe04a','#ffffff']);
   else if(key === 'stranglerFig'){ if(Math.random() < .5) dust(f.x + rand(-10, 10), f.y); gather(['#7fd63a','#c9b27a']); }
   else if(key === 'creepingBlight') gather(['#a44fd6','#5fb84a']);
-  else if(key === 'fullMoon') gather(['#f6e8b5','#ffffff','#ffd84a'], 2, 14, 26);
+  else if(key === 'moonfall') gather(['#f6e8b5','#ffffff','#ffd84a'], 2, 14, 26);
   else if(key === 'eclipse') gather(['#2a1748','#ffd84a','#222866'], 2, 14, 26);
   else if(key === 'moonbeam') gather(['#9fb8ff','#ffffff']);
   else if(key === 'lunarPulse') gather(['#5ff3ff','#ffffff']);
@@ -5876,7 +5880,7 @@ function ultWind(f, a){
    Teleports (Moonstep, Lunar Pulse on the foe, Moon Swap, New Moon), heals (Lunar Blessing, Full Moon, Moonbeam on allies),
    sleep (Dream Dust, Eclipse) and a returning blade (Crescent Boomerang). The host runs them; the other screen gets the
    effects as events ('lt' teleport, 'lb' blessing, 'lp' pulse, 'lv' vanish/emerge) and the rest in the snapshot. */
-const LUNA_KINDS = ['boom','blink','ddust','blessing','pulse','swap','vanish','fullmoon','eclipse'];
+const LUNA_KINDS = ['boom','blink','ddust','blessing','pulse','swap','vanish','moonfall','eclipse'];
 const LCOL = {gold:'#ffd84a', cream:'#f6e8b5', blue:'#4aa3ff', cyan:'#5ff3ff', pink:'#ff8ad8', lav:'#d6cff5', night:'#222866'};
 const alliesOf = f => [];   // team-mates on the field (none yet: every battle is one-on-one or free-for-all)
 const isVanished = f => !!(f && f.vanishT > 0);
@@ -6013,6 +6017,13 @@ function crescentThrow(f, m, ang, pw){
   const cx = f.x, cy = f.y - 12, ux = Math.cos(ang), uy = Math.sin(ang);
   projs.push({k:'crescent', o:f, m, x:cx + ux*10, y:cy + uy*10, vx:ux*m.spd, vy:uy*m.spd, ux, uy, r:m.r, t:0, out:m.range/(m.spd*.7), hits:[], back:false, pw});
 }
+// MOONSTEP's follow-up: the first move started within 2 seconds of the blink does x1.3 damage (every hit it lands in the next
+// 1.8 seconds, so a boomerang's way back or a beam's ticks count too, but never the next use of a move)
+function stepAmpStart(f, key){
+  if(!(f.stepT > time) || key === 'moonstep') return;
+  const st = MOVES.moonstep; f.stepT = 0; f.stepAmp = {name: MOVES[key].name, until: time + st.ampLast, mult: st.amp};
+  burstFx(f.x, f.y - 14, 8, [LCOL.cyan, '#ffffff', LCOL.gold], 60);
+}
 // what each moon move does the moment it goes off (host / single player)
 function lunaActive(f, a){
   const m = a.m, cx = f.x, cy = f.y - 12, ang = Math.atan2(a.dir.y, a.dir.x), boost = a.full ? waxBoost(f) : 1;
@@ -6025,6 +6036,7 @@ function lunaActive(f, a){
     case 'blink': {   // full moon: the spot it leaves bursts
       const d = blinkDir(f), x0 = f.x, y0 = f.y;
       teleportF(f, f.x + d.x*m.dist, f.y + d.y*m.dist*.8); f.inv = Math.max(f.inv, m.safe);
+      f.stepT = time + m.ampFor;   // the next move it uses within ampFor seconds hits harder (see stepAmpStart)
       if(a.full){ const hit = Object.assign({}, m, {power:m.burst});
         shockFx(x0, y0, 30, [LCOL.gold, LCOL.cyan, '#ffffff'], .35, 0, 2); burstFx(x0, y0-12, 12, [LCOL.gold, LCOL.cream, '#ffffff'], 90);
         netEvent({k:'lp', x:r1(x0), y:r1(y0), r:30, g:1});
@@ -6058,8 +6070,9 @@ function lunaActive(f, a){
       f.vanishT = m.dur*(a.full ? 1.5 : 1); f.vanishFull = !!a.full;
       vanishFx(f.x, f.y, szOf(f), false); netEvent({k:'lv', x:r1(f.x), y:r1(f.y), z:+szOf(f).toFixed(2), e:0});
       break; }
-    case 'fullmoon': {   // heals itself and every team-mate close by, and clears their bad status and stat drops
-      for(const u of [f, ...alliesOf(f)]) if(!u.ko && hyp(u.x - f.x, u.y - f.y) <= m.range) healF(u, u.maxHp*m.heal*boost, {cure:true, drops:true});
+    case 'moonfall': {   // the moon rises over the user and a shard of it falls on the foe's spot (moonfallTick). Full moon: a wider ring, a harder hit
+      const t = opp(f); if(!t || t.ko) break;
+      projs.push({k:'mfall', o:f, m, x:t.x, y:t.y - 12, vx:0, vy:0, r:Math.round(m.radius*(a.full ? 1.3 : 1)), t:0, pw:a.full ? boost : 0});
       break; }
     case 'eclipse': {   // the moon goes dark and every foe falls asleep (in the coliseum, the ones close by). Full moon: they sleep longer
       const sl = Object.assign({}, m, {status:{k:'sleep', dur:m.sleep*boost, rude:m.rude}});
@@ -6083,7 +6096,7 @@ function lunaAiWeight(f, t, mv, d, smart){
     case 'blink': return d < 42 || threat ? (smart ? 4 : 1.5) : 0;
     case 'ddust': return d <= mv.aiRange && canSleep ? 2.5 : 0;
     case 'blessing': return hp < .4 ? 6 : hp < .7 || (f.status && f.status.k !== 'sleep') ? 2.5 : 0;
-    case 'fullmoon': return hp < .45 ? 7 : hp < .65 ? 2.5 : bad ? 1.5 : 0;
+    case 'moonfall': return d <= mv.aiRange ? 2*multOf(mv, f.sp, t.sp).mult**3 : 0;
     case 'pulse': return d <= mv.radius + t.r ? 1.5*multOf(mv, f.sp, t.sp).mult**3 : 0;
     case 'swap': return d <= mv.range && d > 40 && !(t.liftT > 0) ? (t.act && t.act.phase==='wind' ? (smart ? 5 : 2) : .5) : 0;
     case 'vanish': return threat ? (smart ? 3 : 1.2) : hp < .5 ? 1 : .4;
@@ -6342,7 +6355,7 @@ function aiUpdate(f, dt){
     }
   }
   // a storm cloud overhead: once it stops following, step out from under it (as often as this difficulty dodges)
-  for(const p of projs){ if((p.k!=='cloud' && p.k!=='icl' && p.k!=='rfall' && p.k!=='root') || p.o===f || p.aiCloud || p.t < (p.k==='icl' ? MOVES.icicleCrash.track : p.k==='rfall' ? MOVES.rockSlide.track : p.k==='root' ? MOVES.graspingRoot.track : MOVES.thunder.track) - .05) continue;
+  for(const p of projs){ if((p.k!=='cloud' && p.k!=='icl' && p.k!=='rfall' && p.k!=='root' && p.k!=='mfall') || p.o===f || p.aiCloud || p.t < (p.k==='icl' ? MOVES.icicleCrash.track : p.k==='rfall' ? MOVES.rockSlide.track : p.k==='mfall' ? MOVES.moonfall.track : p.k==='root' ? MOVES.graspingRoot.track : MOVES.thunder.track) - .05) continue;
     const rx = f.x-p.x, ry = (f.y-12)-p.y, rd = hyp(rx,ry); p.aiCloud = true;
     if(rd < (p.r||15) + f.r + 6 && Math.random() < DIFF.dodge){ const s = rd > .5 ? rd : 1; ai.dodge = .4; ai.dx = rd > .5 ? rx/s : 1; ai.dy = rd > .5 ? ry/s : 0; } }
   const avR = diff==='easy' ? 0 : diff==='medium' ? 18 : 30;   // Easy ignores traps, Medium only notices them up close
@@ -7151,6 +7164,31 @@ function rockfallTick(p, dt){
   }
   if(p.n >= m.shots && p.t > m.delay + m.shots*ROCK_GAP + .1) p.dead = true;
 }
+// MOONFALL: a ring marks the foe's spot and follows it for a moment, then a shard of the moon crashes down on it
+function moonfallTick(p, dt){
+  p.t += dt;
+  const m = MOVES.moonfall, t = p.o ? opp(p.o) : null, R = p.r || m.radius;
+  if(Math.random() < dt*10 && p.t < m.delay) parts.push({k:'glow', x:p.x + rand(-R, R), y:p.y + 12 + rand(-R, R)*.5, vx:0, vy:rand(-16, -6), t:0, life:.35, s:1, col:Math.random() < .5 ? LCOL.gold : '#ffffff', drag:2});   // moonlight gathers on the ring
+  if(net.flip || !p.m) return;
+  if(t && !t.ko && p.t < m.track){ const dx = t.x - p.x, dy = (t.y-12) - p.y, d = hyp(dx,dy); if(d > .5){ const st = Math.min(d, m.follow*dt); p.x += dx/d*st; p.y += dy/d*st; } }
+  if(p.t >= m.delay && !p.struck){
+    p.struck = true; const gx = p.x, gy = p.y + 12;
+    shockFx(gx, gy, R + 6, [LCOL.gold, LCOL.cream, '#ffffff'], .35, 0, 2); burstFx(gx, gy - 6, 16, [LCOL.gold, LCOL.cream, '#ffffff', LCOL.cyan], 120, {glow:true});
+    shake = Math.max(shake, 5); tone(190, 50, .35, 'square', .05); noise(.4, .07, 500, .7);
+    netEvent({k:'lp', x:r1(gx), y:r1(gy), r:Math.round(R + 6), g:1});
+    if(state==='fight') for(const g of foesOf(p.o)){ const dx = g.x - p.x, dy = (g.y-12) - p.y, d = hyp(dx, dy) || 1; if(d < R + g.r) hitF(p.o, g, p.m, dx/d*110, dy/d*110, p.pw ? {scale:p.pw} : {}); }
+  }
+  if(p.struck && p.t > m.delay + .15) p.dead = true;
+}
+function drawMoonfall(p){
+  const m = MOVES.moonfall, x = Math.round(p.x), gy = Math.round(p.y + 12), lock = p.t >= m.track, R = p.r || m.radius;
+  for(let i=0;i<28;i++){ if(!lock && (i + Math.floor(time*12)) % 3 === 0) continue; const an = i/28*6.283; px(x + Math.cos(an)*R, gy + Math.sin(an)*R*.55, 1, 1, lock ? (Math.floor(time*16)%2 ? LCOL.gold : '#ffffff') : '#3b48a6'); }
+  const k = clamp((p.t - (m.delay - .35))/.35, 0, 1); if(k <= 0 || p.t >= m.delay) return;
+  const sr = Math.round(3 + k*6), sy = Math.round(gy - 8 - (1-k)*(1-k)*150);
+  for(let yy=-1; yy<=1; yy++) px(x - sr + Math.abs(yy), gy + yy, (sr - Math.abs(yy))*2, 1, 'rgba(10,8,30,.4)');   // its shadow grows as it falls
+  for(let i=1;i<=4;i++) px(x - 1, sy - 9 - i*5, 2, 3, i%2 ? LCOL.cream : '#ffffff');   // a streak of moonlight behind it
+  drawCrescent({x, y:sy, r:9, t:p.t*.3});
+}
 // a rough grey boulder, r pixels across the middle
 function drawBoulder(x, y, r, spin){
   x = Math.round(x); y = Math.round(y);
@@ -7270,6 +7308,7 @@ function updateProjs(dt){
     if(p.k==='root'){ graspTick(p, dt); continue; }
     if(p.k==='troot'){ taprootTick(p, dt); continue; }
     if(p.k==='rfall'){ rockfallTick(p, dt); continue; }
+    if(p.k==='mfall'){ moonfallTick(p, dt); continue; }
     if(p.k==='crescent'){ crescentTick(p, dt); continue; }
     if(p.hm && Math.random() < .8) parts.push({k:'spark', x:p.x+rand(-1,1), y:p.y+rand(-1,1), vx:-p.vx*.1, vy:-p.vy*.1, t:0, life:.22, s:1, col:Math.random()<.5 ? '#7fe3d4' : '#ffffff'});
     p.t += dt; p.x += p.vx*dt; p.y += p.vy*dt;
@@ -7700,6 +7739,7 @@ function drawProj(p){
   }
   if(SHOT[p.k]){ drawShot(p); return; }
   if(p.k==='rfall'){ drawRockfall(p); return; }
+  if(p.k==='mfall'){ drawMoonfall(p); return; }
   if(p.k==='troot'){   // TAPROOT BARRAGE: a vine tunnelling through the dirt from the user, arching up out of its furrow, the soil heaving over its tip
     const sp = hyp(p.vx, p.vy) || 1, ux = p.vx/sp, uy = p.vy/sp, x = p.x, gy = p.y + 12, L = p.t*sp + 6;
     tapVine(x - ux*L, gy - uy*L, x, gy, 0, time, 22);
@@ -7851,7 +7891,7 @@ function drawFx(e, layer){
       const ws = [e.w*k + 3, e.w*.6*k + 2, Math.max(1, e.w*.25*k)];
       for(let i = 0; i < 3; i++) px(e.x - ws[i]/2, top, ws[i], e.y - top + 4, e.cols[i]);
       ctx.globalAlpha = 1; break; }
-    case 'moon': {   // a pixel moon over the user (FULL MOON rises one; ECLIPSE slides a shadow across it)
+    case 'moon': {   // a pixel moon over the user (MOONFALL rises one; ECLIPSE slides a shadow across it)
       const k = Math.min(1, p/.25), R = e.R, cx = Math.round(e.x), cy = Math.round(e.y - (e.rise||0)*k), sh = e.ecl ? clamp((p - .08)/.42, 0, 1) : -1;
       ctx.globalAlpha = Math.min(k*1.5, p > .75 ? (1 - p)/.25 : 1);
       for(let yy=-R-3; yy<=R+3; yy++) for(let xx=-R-3; xx<=R+3; xx++){ const d = xx*xx + yy*yy; if(d > (R+3)*(R+3)) continue;
@@ -9508,7 +9548,7 @@ const LINE_LEARN = {
   tydrak: [{lv:2, move:'waterGun'}, {lv:3, move:'bite'}, {lv:6, move:'aquaTail'}, {lv:9, move:'dragonRush'}, {lv:12, move:'hydroPump'}, {lv:18, move:'hurricane'}],
   tuskoloss: [{lv:3, move:'icicleCrash'}, {lv:5, move:'bulldoze'}, {lv:7, move:'iceFang'}, {lv:9, move:'icyWind'}, {lv:11, move:'auroraVeil'}, {lv:14, move:'hail'}, {lv:17, move:'earthquake'}, {lv:20, move:'blizzard'}],
   ivyrath: [{lv:3, move:'stranglehold'}, {lv:5, move:'blisterSap'}, {lv:7, move:'fester'}, {lv:11, move:'taprootBarrage'}, {lv:14, move:'creepingBlight'}, {lv:17, move:'stranglerFig'}],
-  eclipshare: [{lv:3, move:'lunarBlessing'}, {lv:5, move:'lunarPulse'}, {lv:7, move:'moonbeam'}, {lv:11, move:'moonSwap'}, {lv:13, move:'newMoon'}, {lv:15, move:'fullMoon'}, {lv:17, move:'eclipse'}],
+  eclipshare: [{lv:3, move:'lunarBlessing'}, {lv:5, move:'lunarPulse'}, {lv:7, move:'moonbeam'}, {lv:11, move:'moonSwap'}, {lv:13, move:'newMoon'}, {lv:15, move:'moonfall'}, {lv:17, move:'eclipse'}],
   melochamp: [{lv:3, move:'lowKick'}, {lv:5, move:'revenge'}, {lv:7, move:'seismicToss'}, {lv:11, move:'machPunch'}, {lv:14, move:'closeCombat'}, {lv:17, move:'rockBlast'}],
 };
 // Every move a critter can have, in the same order for every form of its line: its line's earlier forms' moves
@@ -9526,6 +9566,7 @@ function poolOf(key){
 function learnsetOf(key){ const own = SPECIES[key].moves; return poolOf(key).filter(x => !own.includes(x.move)); }
 let loadouts = {};
 try{ const l = JSON.parse(STORE.getItem('critterclash.loadout') || '{}'); if(l && typeof l === 'object') loadouts = l; }catch(e){}
+for(const k in loadouts) if(Array.isArray(loadouts[k])) loadouts[k] = loadouts[k].map(m => m === 'fullMoon' ? 'moonfall' : m);   // FULL MOON became MOONFALL: keep the slot
 function saveLoadouts(){ try{ STORE.setItem('critterclash.loadout', JSON.stringify(loadouts)); }catch(e){} }
 function knownMoves(key){ const lv = levelOf(key); return [...SPECIES[key].moves, ...learnsetOf(key).filter(e => e.move && MOVES[e.move] && lv >= e.lv).map(e => e.move)]; }
 // online: the equipped moves each player brings (only for the critters they picked), checked on arrival
@@ -9681,20 +9722,20 @@ const MOVE_INFO = {
   hail:        'Hail falls on the whole arena for 6 seconds (in the coliseum, in a large circle around the user). Every second it chips 2.5% of the HP of every critter that isn\'t Ice type. While it hails, the user\'s ice doesn\'t melt and more ice forms around the arena, and Blizzard lasts longer and freezes faster.',
   blizzard:    'Summons a blizzard over the whole arena for 3 seconds (4.5 in hail; in the coliseum, in a large circle around the user). The foe keeps taking small hits wherever it is, and the cold builds up until it freezes solid (it can\'t move or attack for a moment). Fire and Ice types can\'t be frozen.',
   crescentBoomerang:'Throws a crescent blade that flies out, slows down and curves back to the user. It can hit a foe on the way out and again on the way back. Full moon: throws a second one right after the first.',
-  moonstep:    'Teleports a short way in the direction the user is moving (or straight away from the foe when standing still), and can\'t be hit for a moment as it lands. Full moon: the spot it leaves bursts and hits any foe there.',
+  moonstep:    'Teleports a short way in the direction the user is moving (or straight away from the foe when standing still), and can\'t be hit for a moment as it lands. The next move it uses within 2 seconds does ×1.3 damage. Full moon: the spot it leaves bursts and hits any foe there.',
   dreamDust:   'Blows a big, slow cloud of sleepy dust. A foe it touches falls asleep for 2.5 seconds. Any hit wakes it up, and that hit does ×1.4 damage. It\'s slow enough to walk away from, but hard to slip past. Full moon: a bigger cloud.',
   lunarBlessing:'Moonlight heals the user (or, in team battles, whichever ally close by has the least HP) by 22% of its max HP and cures poison, paralysis, confusion or freezing. Full moon: heals 50% more.',
   lunarPulse:  'A ring of moonlight bursts out around the user. Instead of knocking foes back, it teleports every foe it hits a short way out the same direction. Full moon: a wider ring that hits harder.',
   moonbeam:    'A beam of moonlight that hits the first foe in its path again and again. In team battles, it also heals any ally it passes through. Full moon: lasts longer and hits harder.',
   moonSwap:    'The user and the foe trade places in a flash, and the foe takes a small hit. If the foe was winding up a move, the move is lost. Fails if the foe is too far away. Full moon: the foe is left confused too.',
   newMoon:     'The user vanishes into the dark for about a second: nothing can hit it, and it can move around unseen. It bursts back out where it ends up, hitting foes close by. Using another move brings it out early. Full moon: stays hidden longer and the burst is bigger.',
-  fullMoon:    'A full moon rises over the user, healing 35% of its max HP (and its allies close by in team battles) and clearing any bad status and lowered stats. Full moon: heals 50% more.',
+  moonfall:    'The moon rises over the user and a shard of it falls on the foe. A ring marks the spot and follows the foe for a moment, then the shard crashes down and hits anything inside the ring. Full moon: a wider ring and a harder hit.',
   eclipse:     'The moon goes dark and every foe falls asleep for 2 seconds (in the coliseum, every foe close by). Any hit wakes them up, and that hit does ×1.4 damage. Dark types aren\'t affected, and a foe that just woke up can\'t be put back to sleep for a while. Full moon: they sleep longer.',
   seismicToss: 'Grabs the foe and hurls it far. Always does the same damage, whatever the types. Grows with the user\'s level.',
 };
 const KIND_NAME = {whip:'Status', thunder:'Sky strike', icicle:'Sky strike', eball:'Projectile', dash:'Dash', claw:'Dash', bolt:'Projectile', gust:'Projectile', orb:'Projectile', snore:'Projectile', hypno:'Projectile', swing:'Melee', bite:'Melee', lick:'Melee',
   barrage:'Melee flurry', beam:'Beam', stream:'Stream', spikes:'Trap', quake:'Area', rest:'Support', shot:'Projectile', sand:'Area', harden:'Support', splash:'Support', haste:'Support',
-  boom:'Projectile', blink:'Teleport', ddust:'Projectile', blessing:'Heal', pulse:'Area', swap:'Teleport', vanish:'Teleport', fullmoon:'Heal', eclipse:'Area'};
+  boom:'Projectile', blink:'Teleport', ddust:'Projectile', blessing:'Heal', pulse:'Area', swap:'Teleport', vanish:'Teleport', moonfall:'Area', eclipse:'Area'};
 let monKey = null, monFrame = 0, monTimer = 0, monCheer = 0, monEquip = null;
 // put a move into an equipped slot; only the move lists are redrawn, so the page doesn't scroll
 function equipInto(slot, move){
@@ -9748,7 +9789,7 @@ function openMonster(key){
 function colDmg(key, k){
   const m = MOVES[k], sp = SPECIES[key]; if(!(m.power > 0)) return null;
   if(m.fixed){ const n = Math.round(m.power * lvMult(levelOf(key))); return {n, txt:String(n), say:`${n} damage`}; }
-  const n = Math.max(1, Math.round(m.power * .925 * multOf(m, sp, {types:[]}).mult * ROLES[sp.role].pow * lvMult(levelOf(key))));
+  const n = Math.max(1, Math.round(m.power * .925 * multOf(m, sp, {types:[]}).mult * ROLES[sp.role].pow * lvPow(m, levelOf(key))));
   const many = ['beam','stream','barrage','sand','storm'].includes(m.kind);
   return {n, txt: many ? `${n}/HIT` : m.shots > 1 ? `${n}\u00d7${m.shots}` : String(n), say: `about ${n} damage${many ? ' per hit' : m.shots > 1 ? `, ${m.shots} times` : ''}`};
 }
@@ -11448,7 +11489,7 @@ function fitSnapshot(g){
   for(const st of steps){ if(st() && size() <= budget) break; }
   return g;
 }
-const PROJ_KINDS = ['bolt','gust','water','snore','shadow','hypno','rock','slab','cloud','eball','ember','shade','cray','spunch','hex','dream','gale','aslash','snow','mud','ishard','icl','rfall','ivy','root','troot','crescent','ddust'];
+const PROJ_KINDS = ['bolt','gust','water','snore','shadow','hypno','rock','slab','cloud','eball','ember','shade','cray','spunch','hex','dream','gale','aslash','snow','mud','ishard','icl','rfall','ivy','root','troot','crescent','ddust','mfall'];
 function netSendState(){
   const g = {s: state, ct: +(state==='intro' ? introT : countT).toFixed(2), ...(br ? {F: br.fs.map(packF), pl: br.fs.map(f => f.place || 0)} : {P: packF(P), E: packF(E)}),
     pr: projs.slice(0,8).map(p => [Math.max(0, PROJ_KINDS.indexOf(p.k)), r1(p.x), r1(p.y), Math.round(p.vx), Math.round(p.vy), +p.t.toFixed(2), p.hm ? 1 : 0, p.r|0]),
@@ -11465,7 +11506,7 @@ function netSendState(){
 /* ---- guest side ---- */
 function takeSnapshot(g){
   net.hostState = g;
-  projs = (g.pr||[]).map(([k,x,y,vx,vy,t,hm,pr]) => { const kk = PROJ_KINDS[k]||'bolt'; return {k: kk, x: mirX(x), y: mirPY(y), vx: br ? vx : -vx, vy: br ? vy : -vy, r: (kk==='eball' || kk==='cloud' || kk==='crescent' || kk==='ddust') && pr ? pr : SHOT[kk] ? MOVES[SHOT[kk].move].r || 5 : kk==='water' ? MOVES.waterGun.r : kk==='rock' ? 5 : kk==='slab' ? 10 : k ? 7 : 5, t, aiSeen: true, hm: hm ? 1 : 0,
+  projs = (g.pr||[]).map(([k,x,y,vx,vy,t,hm,pr]) => { const kk = PROJ_KINDS[k]||'bolt'; return {k: kk, x: mirX(x), y: mirPY(y), vx: br ? vx : -vx, vy: br ? vy : -vy, r: (kk==='eball' || kk==='cloud' || kk==='crescent' || kk==='ddust' || kk==='mfall') && pr ? pr : SHOT[kk] ? MOVES[SHOT[kk].move].r || 5 : kk==='water' ? MOVES.waterGun.r : kk==='rock' ? 5 : kk==='slab' ? 10 : k ? 7 : 5, t, aiSeen: true, hm: hm ? 1 : 0,
     maxT: SHOT[kk] && MOVES[SHOT[kk].move].range ? MOVES[SHOT[kk].move].range/MOVES[SHOT[kk].move].spd : kk==='snore' ? MOVES.snore.range/MOVES.snore.spd : kk==='hypno' ? MOVES.hypnosis.range/MOVES.hypnosis.spd : 0}; });
   puddles = (g.pd||[]).map(([x,y,r,t,sd]) => ({x: mirX(x), y: mirFY(y), r, t, life:SAP.life, s:sd|0}));
   { const B = MOVES.creepingBlight, old = blights; blights = (g.bl||[]).map(([x,y,an,t,sd]) => { const q0 = old.find(q => q.s === (sd|0));
