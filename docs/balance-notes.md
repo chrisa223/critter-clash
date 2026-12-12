@@ -23,6 +23,16 @@ Every loadout was re-run against hard bots (70,560 fights).
   - Saved loadouts that had Full Moon get Moonfall in that slot.
 - **Eclipse:** cooldown 18 s → 10 s.
 
+### Done, round 3 (Dec 2026)
+- **Moonstep → Moonlit Path:** any foe on the line it blinks along takes a power-8 hit (×1.5 on a full moon). Bots now blink straight through a close foe instead of always stepping away. Every loadout was re-run against hard bots (70,560 fights):
+
+| | L5 | L13 | L20 |
+|---|---|---|---|
+| Moonstep move value | −23 → −10 | −14 → −2 | −18 → −8 |
+| Moonstep damage per use | 0.7 → 6.4 | 1.1 → 7.0 | 1.2 → 7.5 |
+| Default kit win rate | 63% → 77% | 48% → 53% | 78% → 80% |
+| Average of all loadouts | 56% → 64% | 39% → 43% | 56% → 59% |
+
 ### Still open
 1. **Eclipse cooldown.** At 10 s the L20 default kit (Moonbeam / Moonfall / Eclipse) wins 78–79% against hard bots: Eclipse comes up twice as often, so Moonbeam lands its full beam on sleeping foes more often. Tested values:
    - 14 s: 65%
