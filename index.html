@@ -5788,6 +5788,23 @@ const BIG = new Set(['thunder','voltTackle','flamethrower','dragonClaw','dreamEa
   'thunderbolt','nuzzle','ironTail','aquaTail','steelWing','airCutter','spikes','nightShade','confuseRay','shadowPunch','hex','sandstorm','ironDefense',
   'seismicToss','revenge','rollout','flail','agility','rest','bulldoze','graspingRoot','leavesOfThree','stranglehold','blisterSap','fester','taprootBarrage','creepingBlight','stranglerFig',
   'moonstep','dreamDust','lunarBlessing','lunarPulse','moonbeam','moonSwap','newMoon','moonfall','eclipse']);
+// MOVE NAMES at the top of the arena (over the user in the coliseum), in three sizes:
+//   3: the showcase late unlocks: big, with a dark band across the arena;  2: every other move that does something special (BIG);
+//   1: the plain hits and stat drops: small, in the move's type color.
+// One name at a time: a new one only replaces the one showing if it's at least as big, or the old one is nearly done.
+const HUGE = new Set(['voltTackle','thunder','dragonClaw','flamethrower','dreamEater','rockSlide','earthquake','crunch','hyperBeam','heavySlam','drillPeck','braveBird',
+  'hydroPump','hurricane','hail','blizzard','creepingBlight','stranglerFig','newMoon','moonfall','eclipse','closeCombat','rockBlast']);
+const CALL_D = [0, .85, 1.2, 1.6];
+const CALL_PLAIN = false;   // plain moves already have their name, in their type's color, in the "X used Y!" line at the top: no second label
+const callTier = key => HUGE.has(key) ? 3 : BIG.has(key) ? 2 : 1;
+function callout(f, key){
+  if(br && hyp(f.x - br.cam.x, f.y - br.cam.y) >= 150) return;   // the coliseum: only for moves on your screen
+  const m = MOVES[key], tier = callTier(key), cur = fx.find(e => e.k === 'callout');
+  if(tier === 1 && !CALL_PLAIN) return;
+  if(cur && cur.tier > tier && cur.t < cur.d*.6) return;   // a bigger name is still showing
+  fx = fx.filter(e => e.k !== 'callout');
+  fx.push({k:'callout', f, txt:m.name + (tier > 1 ? '!' : ''), c:CALL_COLS[m.type] || CALL_COLS.NORMAL, tc:(TYPES[m.type] || TYPES.NORMAL).c, tier, t:0, d:CALL_D[tier]});
+}
 function ultStart(f, a){
   const key = a.key; if(!f) return;
   const m = MOVES[key], c = CALL_COLS[m.type] || CALL_COLS.NORMAL, cx0 = f.x, cy0 = f.y - 14, ang = a.dir ? Math.atan2(a.dir.y, a.dir.x) : (flipOf(f) < 0 ? Math.PI : 0);
@@ -5808,11 +5825,8 @@ function ultStart(f, a){
     case 'auroraVeil': fx.push({k:'aurora', f, cols:['#7fe3ff','#a8ff9b','#ff8fd0','#c9b8ff'], t:0, d:1.4}); flashFx(.15, '#bfeaf7'); break;
     case 'icyWind': shockFx(f.x, f.y, 22, ['#ffffff','#bfeaf7'], .4); break;
   }
+  callout(f, key);
   if(!BIG.has(key)) return;
-  if(!br || hyp(f.x - br.cam.x, f.y - br.cam.y) < 150){   // one callout at a time (in the coliseum, only for moves on your screen)
-    fx = fx.filter(e => e.k !== 'callout');
-    fx.push({k:'callout', f, txt:m.name + '!', c, t:0, d:1.2});
-  }
   const cx = f.x + a.dir.x*10, cy = f.y - 14 + a.dir.y*10;
   if(key === 'hyperBeam'){ flashFx(.5, '#fff3c0'); fx.push({k:'tint', col:'#0a0614', a:.4, t:0, d:a.m.dur + .3}); shockFx(f.x, f.y, 26, ['#ffffff','#ffe14d','#ff9b3d'], .4); raysFx(cx, cy, 22, 12, ['#ffffff','#ffe14d','#ff4fd8'], .3); shakeFx(6); }
   if(key === 'hydroPump'){ fx.push({k:'tint', col:'#04122a', a:.25, t:0, d:a.m.dur + .2}); shockFx(f.x, f.y, 20, ['#9be3ff','#ffffff'], .35); }
@@ -8035,11 +8049,28 @@ function drawFx(e, layer){
       const f = e.f; if(!f) break;
       // in a 1v1 it's a banner across the top of the arena (clear of the fight); in the coliseum it rides over the user
       let x = br ? f.x : A.x + A.w/2, y = br ? f.y - 30*szOf(f) - 14 : A.y + 44;
-      const t = e.t, sc = t < .09 ? 2.2 - 1.3*(t/.09) : t < .16 ? .9 + .15*((t - .09)/.07) : t < .22 ? 1.05 - .05*((t - .16)/.06) : 1;
+      const tier = e.tier || 2, t = e.t;
+      if(tier === 1){   // a plain move: small and flat in its type color, a quick fade in and out
+        const al = Math.min(1, t/.08)*(p > .7 ? Math.max(0, 1 - (p - .7)/.3) : 1);
+        ctx.save(); ctx.globalAlpha = al; ctx.translate(Math.round(x), Math.round(y - (p > .7 ? (p - .7)*10 : 0)));
+        ctx.font = canvasFont(7); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#140a1e'; for(let a = 0; a < 8; a++) ctx.fillText(e.txt, Math.cos(a/8*6.283)*1.2, Math.sin(a/8*6.283)*1.2 + .5);
+        ctx.fillStyle = e.tc || e.c[1]; ctx.fillText(e.txt, 0, 0);
+        ctx.restore(); break; }
+      const pop = tier === 3 ? 2.8 : 2.2, sc0 = t < .09 ? pop - (pop - .9)*(t/.09) : t < .16 ? .9 + .15*((t - .09)/.07) : t < .22 ? 1.05 - .05*((t - .16)/.06) : 1;
       if(p > .75) y -= (p - .75)*28;
-      ctx.save(); ctx.globalAlpha = p > .75 ? Math.max(0, 1 - (p - .75)/.25) : 1;
+      const fade = p > .75 ? Math.max(0, 1 - (p - .75)/.25) : 1;
+      ctx.save(); ctx.font = canvasFont(tier === 3 ? 12 : 10);
+      const fit = Math.min(1, (br ? 150 : A.w - 10)/Math.max(1, ctx.measureText(e.txt).width)), sc = sc0*fit;
+      if(tier === 3 && !br){   // a dark band across the arena, edged in the type's color, that opens out from the middle
+        const w = A.w*Math.min(1, t/.14), bx = Math.round(x - w/2), by = Math.round(y - 12);
+        ctx.globalAlpha = .6*fade; px(bx, by, Math.round(w), 24, '#140a1e');
+        ctx.globalAlpha = fade; px(bx, by, Math.round(w), 1, e.c[1]); px(bx, by + 23, Math.round(w), 1, e.c[1]);
+        if(t > .14) for(const sx of [-1, 1]) star4(x + sx*(A.w/2 - 10 - Math.abs(Math.sin(t*5))*6), y, 1 + (Math.floor(t*10) % 2), e.c[0]);
+      }
+      ctx.globalAlpha = fade;
       ctx.translate(Math.round(x), Math.round(y)); ctx.scale(sc, sc);
-      ctx.font = canvasFont(10); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillStyle = '#140a1e'; for(let a = 0; a < 12; a++) ctx.fillText(e.txt, Math.cos(a/12*6.283)*2.2, Math.sin(a/12*6.283)*2.2 + 1);
       ctx.fillStyle = e.c[2]; for(let a = 0; a < 8; a++) ctx.fillText(e.txt, Math.cos(a/8*6.283)*1.1, Math.sin(a/8*6.283)*1.1);
       const gr = ctx.createLinearGradient(0, -7, 0, 6); gr.addColorStop(0, e.c[0]); gr.addColorStop(.45, e.c[0]); gr.addColorStop(.55, e.c[1]); gr.addColorStop(1, e.c[1]);
@@ -8779,7 +8810,7 @@ function render0(){
     if(msg.t>0 && msg.text){
       const sz = settings.text==='large' ? 7 : 6, lines = wrapText(msg.text, sz, A.w - 12);
       ctx.globalAlpha = Math.min(1, msg.t*4);
-      lines.forEach((ln, i) => text(ln, W/2, A.y+8 + i*(sz+4), sz, '#f8f3e3', 'center', K));
+      lines.forEach((ln, i) => msgLine(ln, W/2, A.y+8 + i*(sz+4), sz));
       ctx.globalAlpha = 1;
     }
     const midY = A.y + A.h/2;
@@ -8807,6 +8838,19 @@ function show(name){
 function srSay(t){ const el = $('#sr'); el.textContent = ''; setTimeout(() => { el.textContent = t; }, 30); }
 const hudK = () => settings.text==='large' ? 1.12 : 1;
 // Splits a message into lines that fit maxW at this font size (a word longer than a line is split by letters).
+// the message line: in "X used MOVE!", the move's name is in its type's color (every move, both players)
+let MOVE_NAMES = null;
+function msgLine(ln, x, y, sz){
+  if(!MOVE_NAMES){ MOVE_NAMES = {}; for(const k in MOVES) if(MOVES[k].name) MOVE_NAMES[MOVES[k].name] = MOVES[k].type; }
+  const mt = / used (.+?)!?$/.exec(ln), ty = mt && MOVE_NAMES[mt[1]];
+  if(!ty){ text(ln, x, y, sz, '#f8f3e3', 'center', K); return; }
+  const a = ln.slice(0, mt.index + 6), b = mt[1], c = ln.slice(mt.index + 6 + b.length);
+  ctx.font = canvasFont(sz); const wa = ctx.measureText(a).width, wb = ctx.measureText(b).width, wc = ctx.measureText(c).width;
+  let lx = Math.round(x - (wa + wb + wc)/2);
+  text(a, lx, y, sz, '#f8f3e3', 'left', K); lx += wa;
+  text(b, lx, y, sz, (TYPES[ty] || TYPES.NORMAL).c, 'left', K); lx += wb;
+  if(c) text(c, lx, y, sz, '#f8f3e3', 'left', K);
+}
 function wrapText(str, sz, maxW){
   ctx.font = canvasFont(sz);
   const fits = t => ctx.measureText(t).width <= maxW, out = [];
