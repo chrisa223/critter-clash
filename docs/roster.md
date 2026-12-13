@@ -471,6 +471,8 @@ Every move has its own look. The big late unlocks are over the top; early moves 
 - Every sub-screen leaves with BACK (SETTINGS too); results use MAIN MENU, pause uses QUIT TO MENU.
 - Sound and music are only in SETTINGS (the pause menu has RESUME, SETTINGS, QUIT TO MENU).
 - FULLSCREEN is in SETTINGS (and the F key). It isn't remembered between visits because browsers only allow it after a tap. iPhones can't make a web page fullscreen: the setting tells you to add the game to the Home Screen instead (it then opens full screen). Inside a frame that blocks it, it says to open the game in its own tab.
+- Sprite canvases are made only when first needed (each critter's front, back and side sets, and each frame's red, white and yellow hit flashes): about 36 at startup instead of about 4,800. iPhones stop drawing canvases once a page makes too many, which left card art and the arena behind the menus blank.
+- In a card pack, the NEW! tag of the card underneath stays hidden until that card is on top.
 - Phones are portrait only. In fullscreen or from the Home Screen (most Android phones) the screen locks upright. Everywhere else, including iPhones, which can't lock from a web page, turning the phone sideways covers the game with TURN YOUR PHONE UPRIGHT and pauses a battle (online, the pause menu opens and the match keeps going).
 - Menu screens scroll up and down only, never sideways.
 

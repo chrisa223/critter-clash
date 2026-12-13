@@ -276,6 +276,7 @@ button{border:0;border-radius:0}
 .pknew{position:absolute;top:-11px;left:50%;translate:-50% 0;z-index:3;font-family:var(--display);font-size:11px;letter-spacing:.06em;line-height:1;padding:5px 8px 4px;background:var(--volt);color:var(--ink);box-shadow:var(--pb2),0 3px 0 0 rgba(8,4,16,.5);white-space:nowrap;pointer-events:none}
 .gcw{position:relative}
 .gcw .pknew{zoom:var(--k,1);top:-9px}
+#pkUnder .pknew{display:none}   /* the next card's tag stays hidden until it's on top (it would peek out above this one) */
 #pkSum .gcw.pkpop{animation:pkpop .45s cubic-bezier(.2,.9,.3,1.25) backwards}
 @keyframes pkpop{from{opacity:0;transform:translateY(16px) scale(.85)}}
 :root.reduced .pkline::after,:root.reduced .pkholo,:root.reduced .pkcard.charge,:root.reduced .pkcard.charge .pkback,:root.reduced #pkSum .gcw.pkpop,:root.reduced .pkstack.shine .pkrays{animation:none}
@@ -3590,7 +3591,14 @@ const IVEPOSE = {
 const ivSidePose = o => ({b:o.hd||0, sw:o.wdy||0, sw2:-(o.wdy||0), off:o.step > 0 ? .8 : o.step < 0 ? 2.4 : 0, eyes:o.eyes});
 const tanglivyDraw = (g, view, o) => IVY_EVO.D2(g, view, o), tanglivySide = (g, view, o) => IVY_EVO.D2(g, 'side', ivSidePose(o));
 const ivyrathDraw = (g, view, o) => IVY_EVO.D3(g, view, o), ivyrathSide = (g, view, o) => IVY_EVO.D3(g, 'side', ivSidePose(o));
-function mkSprite(fn){const g=new Grid(32,32);fn(g);g.outline(K);if(g.after)for(const [x,y,c] of g.after)g.set(x,y,c);const img=g.toCanvas();return{img,red:tint(img,'#ff2424',.78),white:tint(img,'#ffffff',.85),yel:tint(img,'#ffe04a',.6)};}
+/* Sprite canvases are made only when they're first needed: the hit flashes (red, white, yellow) of each frame, and each
+   critter's front, back and side sets. iPhones stop drawing canvases once a page has made too many of them (the art on
+   cards and the arena behind the menus came up blank), so the game must not make thousands at startup. */
+const TINTS = [['red', '#ff2424', .78], ['white', '#ffffff', .85], ['yel', '#ffe04a', .6]];
+function lazyProp(o, k, make, en){ Object.defineProperty(o, k, {configurable:true, enumerable:!!en, get(){ const v = make.call(this); Object.defineProperty(this, k, {value:v, writable:true, configurable:true, enumerable:!!en}); return v; }}); return o; }
+function lazyTints(o){ for(const [k, col, a] of TINTS) lazyProp(o, k, function(){ return tint(this.img, col, a); }); return o; }
+function views(f, b, s){ return lazyProp(lazyProp(lazyProp({}, 'front', f, true), 'back', b, true), 'side', s, true); }
+function mkSprite(fn){const g=new Grid(32,32);fn(g);g.outline(K);if(g.after)for(const [x,y,c] of g.after)g.set(x,y,c);return lazyTints({img:g.toCanvas()});}
 /* ---- LUNIBUN line (a moon rabbit from Chinese folklore): LUNIBUN -> ORBITHARE -> ECLIPSHARE. Drawn by hand as 32 rows of
    palette letters per view (front, back, side facing right), carrying their own outline, so they skip the auto outline.
    Parts that float free of the body (Orbithare's tail, Eclipshare's ears and moon) have a bright blue outline.
@@ -3918,48 +3926,48 @@ return {draw, HOP, HOVER};
 })();
 function framesOf(drawFn, view, poses){
   const frames = {}; for(const k in poses) frames[k] = mkSprite(g => drawFn(g, view, poses[k]));
-  return Object.assign({frames}, frames.idle0);
+  return lazyTints(Object.assign({frames}, frames.idle0));
 }
 const SPR = {
-  voltix:{front:framesOf(voltixDraw,'front',VPOSE), back:framesOf(voltixDraw,'back',VPOSE), side:framesOf(voltixSide,'side',SIDEPOSE)},
-  pyrrak:{front:framesOf(pyrrakDraw,'front',PPOSE), back:framesOf(pyrrakDraw,'back',PPOSE), side:framesOf(pyrrakSide,'side',SIDEPOSE)},
-  tydrak:{front:framesOf(serpDraw,'front',TPOSE), back:framesOf(serpDraw,'back',TPOSE), side:framesOf(serpSide,'side',SIDEPOSE)},
-  patlax:{front:framesOf(patlaxDraw,'front',XPOSE), back:framesOf(patlaxDraw,'back',XPOSE), side:framesOf(patlaxSide,'side',SIDEPOSE)},
-  kragoth:{front:framesOf(kragothDraw,'front',KPOSE), back:framesOf(kragothDraw,'back',KPOSE), side:framesOf(kragothSide,'side',SIDEPOSE)},
-  armaven:{front:framesOf(armavenDraw,'front',APOSE), back:framesOf(armavenDraw,'back',APOSE), side:framesOf(armavenSide,'side',SIDEPOSE)},
-  melochamp:{front:framesOf(melochampDraw,'front',MPOSE), back:framesOf(melochampDraw,'back',MPOSE), side:framesOf(melochampSide,'side',SIDEPOSE)},
-  grimble:{front:framesOf(grimbleDraw,'front',GPOSE), back:framesOf(grimbleDraw,'back',GPOSE), side:framesOf(grimbleSide,'side',SIDEPOSE)},
+  voltix:views(() => framesOf(voltixDraw,'front',VPOSE), () => framesOf(voltixDraw,'back',VPOSE), () => framesOf(voltixSide,'side',SIDEPOSE)),
+  pyrrak:views(() => framesOf(pyrrakDraw,'front',PPOSE), () => framesOf(pyrrakDraw,'back',PPOSE), () => framesOf(pyrrakSide,'side',SIDEPOSE)),
+  tydrak:views(() => framesOf(serpDraw,'front',TPOSE), () => framesOf(serpDraw,'back',TPOSE), () => framesOf(serpSide,'side',SIDEPOSE)),
+  patlax:views(() => framesOf(patlaxDraw,'front',XPOSE), () => framesOf(patlaxDraw,'back',XPOSE), () => framesOf(patlaxSide,'side',SIDEPOSE)),
+  kragoth:views(() => framesOf(kragothDraw,'front',KPOSE), () => framesOf(kragothDraw,'back',KPOSE), () => framesOf(kragothSide,'side',SIDEPOSE)),
+  armaven:views(() => framesOf(armavenDraw,'front',APOSE), () => framesOf(armavenDraw,'back',APOSE), () => framesOf(armavenSide,'side',SIDEPOSE)),
+  melochamp:views(() => framesOf(melochampDraw,'front',MPOSE), () => framesOf(melochampDraw,'back',MPOSE), () => framesOf(melochampSide,'side',SIDEPOSE)),
+  grimble:views(() => framesOf(grimbleDraw,'front',GPOSE), () => framesOf(grimbleDraw,'back',GPOSE), () => framesOf(grimbleSide,'side',SIDEPOSE)),
 };
 // Placeholder art for forms that don't have their own sprite yet: another critter's frames, greyed out.
 function placeholderSpr(src){
-  const conv = set => { const frames = {}; for(const k in set.frames){ const img = tint(set.frames[k].img, '#a39bb5', .82); frames[k] = {img, red:tint(img,'#ff2424',.78), white:tint(img,'#ffffff',.85), yel:tint(img,'#ffe04a',.6)}; } return Object.assign({frames}, frames.idle0); };
+  const conv = set => { const frames = {}; for(const k in set.frames){ const img = tint(set.frames[k].img, '#a39bb5', .82); frames[k] = lazyTints({img}); } return lazyTints(Object.assign({frames}, frames.idle0)); };
   return {front:conv(SPR[src].front), back:conv(SPR[src].back), side:conv(SPR[src].side)};
 }
-SPR.voltlet = {front:framesOf(voltletDraw,'front',VPOSE), back:framesOf(voltletDraw,'back',VPOSE), side:framesOf(voltletSide,'side',SIDEPOSE)};
-SPR.voltraze = {front:framesOf(voltrazeDraw,'front',VPOSE), back:framesOf(voltrazeDraw,'back',VPOSE), side:framesOf(voltrazeSide,'side',SIDEPOSE)};
-SPR.pyrkin = {front:framesOf(pyrkinDraw,'front',PPOSE), back:framesOf(pyrkinDraw,'back',PPOSE), side:framesOf(pyrkinSide,'side',SIDEPOSE)};
-SPR.pyrazor = {front:framesOf(pyrazorDraw,'front',PPOSE), back:framesOf(pyrazorDraw,'back',PPOSE), side:framesOf(pyrazorSide,'side',SIDEPOSE)};
-SPR.kragling = {front:framesOf(kraglingDraw,'front',KPOSE), back:framesOf(kraglingDraw,'back',KPOSE), side:framesOf(kraglingSide,'side',SIDEPOSE)};
-SPR.kragpod = {front:framesOf(kragpodDraw,'front',KPOSE), back:framesOf(kragpodDraw,'back',KPOSE), side:framesOf(kragpodSide,'side',SIDEPOSE)};
-SPR.melokid = {front:framesOf(melokidDraw,'front',MPOSE), back:framesOf(melokidDraw,'back',MPOSE), side:framesOf(melokidSide,'side',SIDEPOSE)};
-SPR.melobrawl = {front:framesOf(melobrawlDraw,'front',MPOSE), back:framesOf(melobrawlDraw,'back',MPOSE), side:framesOf(melobrawlSide,'side',SIDEPOSE)};
-SPR.grimwisp = {front:framesOf(grimwispDraw,'front',GPOSE), back:framesOf(grimwispDraw,'back',GPOSE), side:framesOf(grimwispSide,'side',SIDEPOSE)};
-SPR.grimshade = {front:framesOf(grimshadeDraw,'front',GPOSE), back:framesOf(grimshadeDraw,'back',GPOSE), side:framesOf(grimshadeSide,'side',SIDEPOSE)};
-SPR.patbud = {front:framesOf(patbudDraw,'front',XPOSE), back:framesOf(patbudDraw,'back',XPOSE), side:framesOf(patbudSide,'side',SIDEPOSE)};
-SPR.tusklet = {front:framesOf(tuskletDraw,'front',TKPOSE), back:framesOf(tuskletDraw,'back',TKPOSE), side:framesOf(tuskletSide,'side',SIDEPOSE)};
-SPR.tuskhog = {front:framesOf(tuskhogDraw,'front',TKPOSE), back:framesOf(tuskhogDraw,'back',TKPOSE), side:framesOf(tuskhogSide,'side',SIDEPOSE)};
-SPR.tuskoloss = {front:framesOf(tusklossDraw,'front',TKPOSE), back:framesOf(tusklossDraw,'back',TKPOSE), side:framesOf(tusklossSide,'side',SIDEPOSE)};
-SPR.tydfry = {front:framesOf(tydfryDraw,'front',TPOSE), back:framesOf(tydfryDraw,'back',TPOSE), side:framesOf(tydfrySide,'side',SIDEPOSE)};
-SPR.ivlet = {front:framesOf(ivletDraw,'front',IVPOSE), back:framesOf(ivletDraw,'back',IVPOSE), side:framesOf(ivletSide,'side',SIDEPOSE)};
-SPR.tanglivy = {front:framesOf(tanglivyDraw,'front',IVEPOSE), back:framesOf(tanglivyDraw,'back',IVEPOSE), side:framesOf(tanglivySide,'side',SIDEPOSE)};
-SPR.ivyrath = {front:framesOf(ivyrathDraw,'front',IVEPOSE), back:framesOf(ivyrathDraw,'back',IVEPOSE), side:framesOf(ivyrathSide,'side',SIDEPOSE)};
-for(const k of ['lunibun', 'orbithare', 'eclipshare']){ const P = SPECIES[k].move==='hover' ? LUNI.HOVER : LUNI.HOP; SPR[k] = {front:framesOf(LUNI.draw(k),'front',P), back:framesOf(LUNI.draw(k),'back',P), side:framesOf(LUNI.draw(k),'side',P)}; }
+SPR.voltlet = views(() => framesOf(voltletDraw,'front',VPOSE), () => framesOf(voltletDraw,'back',VPOSE), () => framesOf(voltletSide,'side',SIDEPOSE));
+SPR.voltraze = views(() => framesOf(voltrazeDraw,'front',VPOSE), () => framesOf(voltrazeDraw,'back',VPOSE), () => framesOf(voltrazeSide,'side',SIDEPOSE));
+SPR.pyrkin = views(() => framesOf(pyrkinDraw,'front',PPOSE), () => framesOf(pyrkinDraw,'back',PPOSE), () => framesOf(pyrkinSide,'side',SIDEPOSE));
+SPR.pyrazor = views(() => framesOf(pyrazorDraw,'front',PPOSE), () => framesOf(pyrazorDraw,'back',PPOSE), () => framesOf(pyrazorSide,'side',SIDEPOSE));
+SPR.kragling = views(() => framesOf(kraglingDraw,'front',KPOSE), () => framesOf(kraglingDraw,'back',KPOSE), () => framesOf(kraglingSide,'side',SIDEPOSE));
+SPR.kragpod = views(() => framesOf(kragpodDraw,'front',KPOSE), () => framesOf(kragpodDraw,'back',KPOSE), () => framesOf(kragpodSide,'side',SIDEPOSE));
+SPR.melokid = views(() => framesOf(melokidDraw,'front',MPOSE), () => framesOf(melokidDraw,'back',MPOSE), () => framesOf(melokidSide,'side',SIDEPOSE));
+SPR.melobrawl = views(() => framesOf(melobrawlDraw,'front',MPOSE), () => framesOf(melobrawlDraw,'back',MPOSE), () => framesOf(melobrawlSide,'side',SIDEPOSE));
+SPR.grimwisp = views(() => framesOf(grimwispDraw,'front',GPOSE), () => framesOf(grimwispDraw,'back',GPOSE), () => framesOf(grimwispSide,'side',SIDEPOSE));
+SPR.grimshade = views(() => framesOf(grimshadeDraw,'front',GPOSE), () => framesOf(grimshadeDraw,'back',GPOSE), () => framesOf(grimshadeSide,'side',SIDEPOSE));
+SPR.patbud = views(() => framesOf(patbudDraw,'front',XPOSE), () => framesOf(patbudDraw,'back',XPOSE), () => framesOf(patbudSide,'side',SIDEPOSE));
+SPR.tusklet = views(() => framesOf(tuskletDraw,'front',TKPOSE), () => framesOf(tuskletDraw,'back',TKPOSE), () => framesOf(tuskletSide,'side',SIDEPOSE));
+SPR.tuskhog = views(() => framesOf(tuskhogDraw,'front',TKPOSE), () => framesOf(tuskhogDraw,'back',TKPOSE), () => framesOf(tuskhogSide,'side',SIDEPOSE));
+SPR.tuskoloss = views(() => framesOf(tusklossDraw,'front',TKPOSE), () => framesOf(tusklossDraw,'back',TKPOSE), () => framesOf(tusklossSide,'side',SIDEPOSE));
+SPR.tydfry = views(() => framesOf(tydfryDraw,'front',TPOSE), () => framesOf(tydfryDraw,'back',TPOSE), () => framesOf(tydfrySide,'side',SIDEPOSE));
+SPR.ivlet = views(() => framesOf(ivletDraw,'front',IVPOSE), () => framesOf(ivletDraw,'back',IVPOSE), () => framesOf(ivletSide,'side',SIDEPOSE));
+SPR.tanglivy = views(() => framesOf(tanglivyDraw,'front',IVEPOSE), () => framesOf(tanglivyDraw,'back',IVEPOSE), () => framesOf(tanglivySide,'side',SIDEPOSE));
+SPR.ivyrath = views(() => framesOf(ivyrathDraw,'front',IVEPOSE), () => framesOf(ivyrathDraw,'back',IVEPOSE), () => framesOf(ivyrathSide,'side',SIDEPOSE));
+for(const k of ['lunibun', 'orbithare', 'eclipshare']){ const P = SPECIES[k].move==='hover' ? LUNI.HOVER : LUNI.HOP; SPR[k] = views(() => framesOf(LUNI.draw(k),'front',P), () => framesOf(LUNI.draw(k),'back',P), () => framesOf(LUNI.draw(k),'side',P)); }
 /* TARGET DUMMY (dev mode): a straw training dummy on a post, as palette-letter rows. */
 const DUMMY_ART = {pal:{"K": "#1a1020", "w": "#9a6a3e", "d": "#5e3b1f", "y": "#e8c25a", "Y": "#fff0a0", "t": "#d9b77e", "s": "#b08a56", "r": "#7a5232", "R": "#d8423c", "W": "#ffffff", "e": "#2a1a10"},
   front:["...............KKK..............", "..............KyyYK.............", ".............KyyyyyK............", ".............KttttK.............", "............KttttttK............", "...........KttttttttK...........", "...........KtWetttWeK...........", "...........KteettteeK...........", "...........KttttttssK...........", "...........KttrtrsrsK...........", "............KttrsrsK............", "..KKKK.......KssssKK......KKKK..", ".KYyyyKKKKKKKrrrrrrrKKKKKKyyyYK.", ".KyyywwwwwwwwttttttwwwwwwwwyyyK.", "..KyKddddddttttRRttttrdddddKyK..", "..KYyyKKKKKttRRRRRRttKKKKKyyYK..", "...KKK...KttRRWWWWRRtrK...KKK...", ".........KttRWRRRRWRttK.........", ".........KttRWRRRRWRtrK.........", ".........KttRWRRRRWRssK.........", ".........KttRRWWWWRRsrK.........", "..........KttRRRRRRssK..........", "..........KttttRRssssrK.........", "...........KKssssssKKK..........", ".............KKwdKK.............", "..............KwdK..............", "..............KwdK..............", "...........KKKKwdKKKK...........", "..........KwwwwwwwwwwK..........", ".........KddddddddddddK.........", ".........KddddddddddddK.........", "..........KKKKKKKKKKKK.........."],
   back:["...............KKK..............", "..............KyyYK.............", ".............KyyyyyK............", ".............KttttK.............", "............KttttttK............", "...........KttttttttK...........", "...........KttttttttK...........", "...........KttttttttK...........", "...........KttttttssK...........", "...........KttrtrsrsK...........", "............KttrsrsK............", "..KKKK.......KssssKK......KKKK..", ".KYyyyKKKKKKKrrrrrrrKKKKKKyyyYK.", ".KyyywwwwwwwwttttttwwwwwwwwyyyK.", "..KyKddddddttttttttttrdddddKyK..", "..KYyyKKKKKttttttttttKKKKKyyYK..", "...KKK...KtttttttttttrK...KKK...", ".........KttttttttttttK.........", ".........KtttttttttttrK.........", ".........KttttttttttssK.........", ".........KttttttttttsrK.........", "..........KttttttttssK..........", "..........KttttttssssrK.........", "...........KKssssssKKK..........", ".............KKwdKK.............", "..............KwdK..............", "..............KwdK..............", "...........KKKKwdKKKK...........", "..........KwwwwwwwwwwK..........", ".........KddddddddddddK.........", ".........KddddddddddddK.........", "..........KKKKKKKKKKKK.........."]};
 function dummyDraw(view){ return g => { const rows = DUMMY_ART[view==='back' ? 'back' : 'front'], out = []; rows.forEach((r, y) => r.split('').forEach((c, x) => { if(c !== '.') out.push([x, y, DUMMY_ART.pal[c]]); })); g.after = out; }; }
-{ const still = {idle0:{}, idle1:{}, walk0:{}, walk1:{}}; SPR.dummy = {front:framesOf(dummyDraw('front'),'front',still), back:framesOf(dummyDraw('back'),'back',still), side:framesOf(dummyDraw('front'),'side',still)}; }
+{ const still = {idle0:{}, idle1:{}, walk0:{}, walk1:{}}; SPR.dummy = views(() => framesOf(dummyDraw('front'),'front',still), () => framesOf(dummyDraw('back'),'back',still), () => framesOf(dummyDraw('front'),'side',still)); }
 // ARMOR stages (critters that don't evolve): 'armaven#0' .. 'armaven#2'; the full armor is SPR.armaven
 // each stage also has its own colors: Armor 1 is a fluffy pale chick with no steel, Armor 2 grows steel wings on the
 // fluffy body, Armor 3 is all steel but dull, Armor 4 (SPR.armaven) is the full shining armor
@@ -3971,7 +3979,7 @@ const ARMOR_PAL = [
 ];
 const recolor = (g, map) => new Proxy(g, {get(t, k){ const v = t[k]; return typeof v === 'function' ? (...a) => v.apply(t, a.map(x => typeof x === 'string' && map[x] ? map[x] : x)) : v; }});
 for(let st=0; st<3; st++){ const d = fn => (g, v, o) => fn(recolor(g, ARMOR_PAL[st]), v, Object.assign({}, o, {stage:st}));
-  SPR['armaven#'+st] = {front:framesOf(d(armavenDraw),'front',APOSE), back:framesOf(d(armavenDraw),'back',APOSE), side:framesOf(d(armavenSide),'side',SIDEPOSE)}; }
+  SPR['armaven#'+st] = views(() => framesOf(d(armavenDraw),'front',APOSE), () => framesOf(d(armavenDraw),'back',APOSE), () => framesOf(d(armavenSide),'side',SIDEPOSE)); }
 const sprKey = f => f.skin || f.key;
 
 /* ================= WORLD / ARENA ================= */
