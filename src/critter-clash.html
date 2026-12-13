@@ -167,13 +167,60 @@ button{border:0;border-radius:0}
 .gafloor{margin:0;font-family:var(--display);font-size:12px;letter-spacing:.1em;color:var(--muted)}
 .gafloor b{display:block;margin-top:6px;font-size:34px;color:var(--volt);letter-spacing:.04em;text-align:center}
 /* the gauntlet is its own little game: its own ember theme (primary buttons, numbers and the title) */
-#gauntlet{--volt:#ff9a3c}
+#gauntlet,#pack{--volt:#ff9a3c}
 #gaTitle{color:var(--volt)}
 .gahubrow{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .gahubrow .modebig{margin:0}
 .garows{display:grid;grid-template-columns:1fr auto;gap:10px 18px;margin:0;width:100%}
 .garows dt{font-family:var(--display);font-size:9px;letter-spacing:.08em;color:var(--muted);align-self:center}
 .garows dd{margin:0;font-family:var(--label);font-size:22px;color:var(--cream);text-align:right}
+.gapacks{gap:12px}
+.gacards{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%}
+.gcw{display:flex;flex-direction:column;align-items:center;gap:6px}
+.gcbar{zoom:var(--k,1);width:160px;display:flex;flex-direction:column;gap:3px;align-items:stretch}
+.gcbar span{display:block;height:12px;background:#1a1020;box-shadow:0 0 0 2px var(--ink)}
+.gcbar span i{display:block;height:100%;background:#4fa3f7}
+.gcbar.ready span i{background:#7fe08a}
+.gcbar p{margin:0;font-family:var(--display);font-size:13px;letter-spacing:.04em;color:var(--muted);text-align:center}
+.gcbar.ready p{color:#7fe08a}
+.gcw .card .lvb{background:var(--volt);color:var(--ink)}
+.gcw.ready .card{box-shadow:0 0 0 3px #7fe08a,0 0 18px 2px rgba(127,224,138,.45)}
+/* CARD PACK: tear the top off with a swipe (or a click/drag with a mouse), then flip the cards one by one */
+.pkstage{display:flex;flex-direction:column;align-items:center;gap:12px;min-height:300px;justify-content:center}
+.pack{position:relative;width:200px;height:290px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;outline:none;
+  background:linear-gradient(160deg,#ff9a3c 0%,#e0532c 45%,#8a2140 100%);box-shadow:var(--pb),0 10px 0 0 rgba(8,4,16,.55)}
+.pack:focus-visible{outline:3px solid #8fb4f0;outline-offset:6px}
+.pkflap{position:absolute;left:0;right:0;top:0;height:22%;background:linear-gradient(180deg,#ffb35c,#ff8a3d);border-bottom:3px dashed rgba(255,255,255,.65);transform-origin:100% 100%;transition:transform .18s ease-out}
+.pack.drag .pkflap{transition:none}
+.pkcut{position:absolute;bottom:-4px;height:5px;width:0;left:0;background:#fffbe8;box-shadow:0 0 10px 3px rgba(255,251,232,.8)}
+.pkflap.gone{animation:pkfly .45s ease-in forwards}
+@keyframes pkfly{to{transform:translate(var(--fx,40px),-160px) rotate(var(--fr,25deg));opacity:0}}
+.pack.drop{animation:pkdrop .35s ease-in forwards}
+@keyframes pkdrop{to{transform:translateY(120px);opacity:0}}
+.pack.nudge{animation:pknudge .4s ease-in-out}
+@keyframes pknudge{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.pkbody{position:absolute;left:0;right:0;top:22%;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;pointer-events:none}
+.pklogo{font-family:var(--display);font-size:20px;line-height:1.3;text-align:center;color:#ffd23f;text-shadow:2px 2px 0 var(--ink),4px 4px 0 rgba(8,4,16,.5)}
+.pkname{font-family:var(--display);font-size:9px;letter-spacing:.1em;color:var(--cream);text-shadow:1px 1px 0 var(--ink)}
+.pkn{font-family:var(--label);font-size:18px;color:var(--cream);background:rgba(26,16,32,.55);padding:2px 10px}
+.pkreveal{display:flex;flex-direction:column;align-items:center;gap:10px}
+.pkcard{all:unset;cursor:pointer;display:block;width:200px;height:280px;touch-action:pan-y}
+.pkcard:focus-visible{outline:3px solid #8fb4f0;outline-offset:6px}
+.pkcard .card{zoom:1.25;pointer-events:none}
+.pkcard.flip{animation:pkflip .24s ease-in-out}
+@keyframes pkflip{50%{transform:scaleX(0)}}
+.pkcard.rise{animation:pkrise .35s ease-out}
+@keyframes pkrise{from{transform:translateY(90px);opacity:0}}
+.pkback{width:200px;height:280px;box-shadow:var(--pb);background:repeating-linear-gradient(45deg,#3a2c64 0 10px,#2f2352 10px 20px);display:flex;align-items:center;justify-content:center}
+.pkback span{font-family:var(--display);font-size:22px;color:#ffd23f;text-shadow:2px 2px 0 var(--ink);background:#1a1020;padding:14px 10px;box-shadow:0 0 0 3px #ffd23f}
+.card.foil{position:relative}
+.card.foil::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.6) 45%,transparent 60%);background-size:260% 100%;animation:foil 1.8s linear infinite}
+@keyframes foil{from{background-position:130% 0}to{background-position:-130% 0}}
+:root.reduced .card.foil::after{animation:none}
+.pkrar{margin:0;font-family:var(--display);font-size:13px;letter-spacing:.08em;text-shadow:2px 2px 0 var(--ink)}
+.pkcount{margin:0;font-family:var(--display);font-size:9px;color:var(--muted)}
+.pkodds{margin:0;font-family:var(--body);font-weight:700;font-size:13px;color:var(--muted);max-width:36ch;text-align:center;line-height:1.35}
+.pksumtag{zoom:var(--k,1);font-family:var(--display);font-size:13px;text-align:center;margin-top:4px}
 .gamoves{list-style:none;margin:0;padding:0;width:100%;display:flex;flex-direction:column;gap:6px}
 .gamoves li{display:flex;align-items:center;gap:8px;font-family:var(--label);font-size:17px;color:var(--cream)}
 .gamoves li b{width:10px;height:10px;flex:none;background:var(--tc);box-shadow:0 0 0 2px var(--ink)}
@@ -966,13 +1013,27 @@ html.reduced .drag-ghost{rotate:none}
     <div class="menu wide modepick gahub" id="gaHub">
       <button class="btn modebig" id="gaClimbBtn" type="button"><span class="mt">CLIMB</span><small id="gaClimbSub">Start a run.</small></button>
       <div class="gahubrow">
-        <button class="btn alt modebig" id="gaCardsBtn" type="button" disabled><span class="mt">CARDS</span><small>Coming soon.</small></button>
+        <button class="btn alt modebig" id="gaCardsBtn" type="button"><span class="mt">CARDS</span><small id="gaCardsSub">Power up your critters.</small></button>
         <button class="btn alt modebig" id="gaShopBtn" type="button" disabled><span class="mt">SHOP</span><small>Coming soon.</small></button>
       </div>
       <button class="btn alt modebig" id="gaRecBtn" type="button"><span class="mt">RECORDS</span><small>Your best runs.</small></button>
     </div>
     <div class="panelbox garec" id="gaRec" hidden>
       <dl class="garows" id="gaRecRows"></dl>
+    </div>
+    <div class="gacards" id="gaCardsView" hidden>
+      <div class="panelbox gapacks">
+        <p class="gafloor">CARD PACKS <b id="gcPacks">0</b></p>
+        <button class="btn" id="gcOpenBtn" type="button">OPEN A PACK</button>
+        <button class="btn alt small" id="gcFreeBtn" type="button" hidden>FREE PACK (DEV)</button>
+      </div>
+      <p class="hint">Collect copies of a critter's card to raise its GAUNTLET POWER. Tap a card to upgrade it.</p>
+      <div class="cards" id="gcCards"></div>
+    </div>
+    <div class="panelbox gadetail" id="gaCardView" hidden>
+      <div class="gamon"><img id="gcImg" alt=""><div class="gainfo"><p class="ganame" id="gcName"></p><p class="galv" id="gcPw"></p><span class="gahp" aria-hidden="true"><i id="gcBar"></i></span><p class="gahpt" id="gcCount"></p></div></div>
+      <dl class="garows" id="gcRows"></dl>
+      <button class="btn" id="gcUpBtn" type="button">UPGRADE</button>
     </div>
     <div class="gastart" id="gaStart" hidden>
       <p class="label">PICK YOUR STARTER</p>
@@ -994,6 +1055,30 @@ html.reduced .drag-ghost{rotate:none}
     </div>
     <p class="hint" id="gaMsg" aria-live="polite"></p>
     <button class="btn alt" id="gaBackBtn" type="button">BACK</button>
+  </section>
+
+  <section id="pack" class="screen" hidden>
+    <p class="step">GAUNTLET</p>
+    <h2 class="panel-title" id="pkTitle">CARD PACK</h2>
+    <div class="pkstage">
+      <div class="pack" id="pkPack" role="button" tabindex="0" aria-label="Card pack. Swipe across the top to tear it open.">
+        <div class="pkflap" id="pkFlap"><span class="pkcut" id="pkCut"></span></div>
+        <div class="pkbody"><span class="pklogo">CRITTER<br>CLASH</span><span class="pkname">GAUNTLET PACK</span><span class="pkn">5 CARDS</span></div>
+      </div>
+      <div class="pkreveal" id="pkReveal" hidden>
+        <button class="pkcard" id="pkCard" type="button" aria-label="Flip the card"></button>
+        <p class="pkrar" id="pkRar"></p>
+        <p class="pkcount" id="pkCount"></p>
+      </div>
+      <div class="cards" id="pkSum" hidden></div>
+    </div>
+    <p class="hint" id="pkHint" aria-live="polite"></p>
+    <p class="pkodds" id="pkOdds"></p>
+    <div class="row">
+      <button class="btn" id="pkAgainBtn" type="button" hidden>OPEN ANOTHER</button>
+      <button class="btn alt" id="pkSkipBtn" type="button" hidden>SKIP</button>
+    </div>
+    <button class="btn alt" id="pkBackBtn" type="button">BACK</button>
   </section>
 
   <section id="selectMode" class="screen" hidden>
@@ -1100,7 +1185,7 @@ try{ if(localStorage.getItem('critterclash.xpReset') !== XP_RESET){
 let DEV = false;
 try{ DEV = localStorage.getItem('critterclash.devmode') === '1'; }catch(e){}
 const DEV_KEYS = new Set(['critterclash.xp', 'critterclash.forms', 'critterclash.loadout', 'critterclash.armor', 'critterclash.progress2',
-  'critterclash.teamprog', 'critterclash.record', 'critterclash.foerun', 'critterclash.unlocked', 'critterclash.trainerxp', 'critterclash.streak', 'critterclash.usage', 'critterclash.cosmetics', 'critterclash.gauntlet', 'critterclash.gbest', 'critterclash.gstats']);
+  'critterclash.teamprog', 'critterclash.record', 'critterclash.foerun', 'critterclash.unlocked', 'critterclash.trainerxp', 'critterclash.streak', 'critterclash.usage', 'critterclash.cosmetics', 'critterclash.gauntlet', 'critterclash.gbest', 'critterclash.gstats', 'critterclash.gcards']);
 const STORE = {   // every save read and write below goes through here
   key: k => DEV && DEV_KEYS.has(k) ? 'critterclash.dev.' + k.slice('critterclash.'.length) : k,
   getItem(k){ return localStorage.getItem(STORE.key(k)); },
@@ -4462,7 +4547,7 @@ function saveRecord(){ try{ STORE.setItem('critterclash.record', JSON.stringify(
 // GAUNTLET battle state (declared early: makeFighter and show read it); the mode itself is further down
 const ga = {on:false, plv:0, elv:0, prevDiff:null, armed:false, pmoves:null};
 // a run critter's move power (1 = full); P.gaPow maps each of its move objects to its share (set when a gauntlet battle starts)
-const gaMovePow = (att, m) => (ga.on && att && att.gaPow && att.gaPow.get(m)) || 1;
+const gaMovePow = (att, m) => ga.on && att ? ((att.gaPow && att.gaPow.get(m)) || 1) * (att.gaDmg || 1) : 1;   // move growth × GAUNTLET POWER damage
 let gaFromBattle = false;
 const LEVEL = {max:20, per:.02, foe:{easy:5, medium:15, hard:20}, win:{easy:50, medium:80, hard:120}, lose:.4};
 let xpData = {};
@@ -8887,11 +8972,12 @@ function render0(){
 }
 
 /* ================= DOM / UI ================= */
-const screens = {settings:$('#settings'), title:$('#title'), play:$('#play'), gauntlet:$('#gauntlet'), online:$('#online'), royale:$('#royale'), selectFoe:$('#selectFoe'), selectMode:$('#selectMode'), select:$('#select'), selectMap:$('#selectMap'), result:$('#result'), pause:$('#pausemenu'), collection:$('#collection'), monster:$('#monster'), evolve:$('#evolve'), trainer:$('#trainer'), trainerEdit:$('#trainerEdit'), codes:$('#codes'), friends:$('#friends')};
+const screens = {settings:$('#settings'), title:$('#title'), play:$('#play'), gauntlet:$('#gauntlet'), pack:$('#pack'), online:$('#online'), royale:$('#royale'), selectFoe:$('#selectFoe'), selectMode:$('#selectMode'), select:$('#select'), selectMap:$('#selectMap'), result:$('#result'), pause:$('#pausemenu'), collection:$('#collection'), monster:$('#monster'), evolve:$('#evolve'), trainer:$('#trainer'), trainerEdit:$('#trainerEdit'), codes:$('#codes'), friends:$('#friends')};
 function show(name){
   if(Object.keys(screens).find(k => !screens[k].hidden) !== name) flipReset();   // a card left flipped open closes when the screen changes (its moves are already saved)
   else flipHeal();
   for(const k in screens) screens[k].hidden = (k !== name);
+  if(name !== 'title'){ try{ armBack(); }catch(e){} }   // the phone's back gesture presses BACK (see goBack)
   if(name) closeSwapTray();
   musicForScreen(name);
   if((name==='selectFoe' || name==='select') && cardsBuilt) buildCardGrids();
@@ -8899,6 +8985,25 @@ function show(name){
   if(name !== 'monster') monAnimStop();
   if(name && screens[name]){ const h = screens[name].querySelector('h1,h2'); if(h){ h.tabIndex = -1; try{ h.focus({preventScroll:true}); }catch(e){} } }
 }
+/* BACK everywhere: every screen but the title has a BACK (or the button that stands for it). Escape on a computer and
+   the phone's back gesture (standalone page only: inside Claude the page is framed) press it; in a battle they pause. */
+const BACK_BTN = {friends:'#frBackBtn', codes:'#codesBackBtn', collection:'#colBackBtn', monster:'#monBackBtn', trainer:'#tcBackBtn', trainerEdit:'#teCancel',
+  online:'#netBackBtn', royale:'#brBackBtn', settings:'#setDone', select:'#backBtn', play:'#playBackBtn', gauntlet:'#gaBackBtn', pack:'#pkBackBtn',
+  selectMode:'#modeBackBtn', selectFoe:'#foeBackBtn', selectMap:'#mapBackBtn', pause:'#resumeBtn', result:'#menuBtn', evolve:'#evoStop'};
+function goBack(){
+  const k = Object.keys(screens).find(n => !screens[n].hidden);
+  if(!k){ if(state === 'fight' || state === 'count') pauseGame(); return; }
+  if(k === 'evolve' && !$('#evoDone').hidden){ $('#evoDone').click(); return; }
+  const b = BACK_BTN[k] && $(BACK_BTN[k]);
+  if(b && !b.hidden && !b.disabled) b.click();
+}
+const BACK_TRAP = (() => { try{ return window.top === window; }catch(e){ return false; } })();
+let backArmed = false;
+function armBack(){ if(!BACK_TRAP || backArmed) return; try{ history.pushState({cc:1}, ''); backArmed = true; }catch(e){} }
+if(BACK_TRAP) window.addEventListener('popstate', () => {   // on the title the gesture leaves the page as usual
+  backArmed = false; if(!screens.title.hidden) return;
+  goBack(); setTimeout(() => { if(screens.title.hidden) armBack(); }, 0);
+});
 function srSay(t){ const el = $('#sr'); el.textContent = ''; setTimeout(() => { el.textContent = t; }, 30); }
 const hudK = () => settings.text==='large' ? 1.12 : 1;
 // Splits a message into lines that fit maxW at this font size (a word longer than a line is split by letters).
@@ -10309,7 +10414,7 @@ function buildCards(){
 // Lays the cards out in rows of at most 3 (4 cards -> 2x2, 5-6 -> 3+2/3+3) and scales every card by the same
 // amount so they fill the width but still let the whole screen fit without scrolling. Shape never changes.
 function layoutCards(){
-  for(const el of [$('#foeCards'), $('#cards'), $('#colCards'), $('#brCards'), $('#onCards'), $('#gaCards')]){
+  for(const el of [$('#foeCards'), $('#cards'), $('#colCards'), $('#brCards'), $('#onCards'), $('#gaCards'), $('#gcCards'), $('#pkSum')]){
     const scr = el.closest('.screen'), n = el.children.length;
     if(!n || !scr || scr.hidden) continue;
     const BW = 160, BH = 224, GX = 14, avW = Math.min(scr.clientWidth - 32, 620) - 16;
@@ -10631,18 +10736,21 @@ function openGauntlet(){
 function gaMsg(t){ $('#gaMsg').textContent = t || ''; }
 function gaView(v){
   gaV = v;
-  $('#gaHub').hidden = v !== 'hub'; $('#gaRec').hidden = v !== 'rec';
+  $('#gaHub').hidden = v !== 'hub'; $('#gaRec').hidden = v !== 'rec'; $('#gaCardsView').hidden = v !== 'cards'; $('#gaCardView').hidden = v !== 'card';
   $('#gaStart').hidden = v !== 'start'; $('#gaRun').hidden = v !== 'run'; $('#gaOver').hidden = v !== 'over';
-  $('#gaTitle').textContent = {over:'RUN OVER', rec:'RECORDS', start:'CLIMB', run:'CLIMB'}[v] || 'GAUNTLET';
+  $('#gaTitle').textContent = {over:'RUN OVER', rec:'RECORDS', start:'CLIMB', run:'CLIMB', cards:'CARDS', card:'CARDS'}[v] || 'GAUNTLET';
   ga.armed = false; $('#gaQuitBtn').textContent = 'ABANDON RUN';
-  if(v === 'hub') $('#gaClimbSub').textContent = gaRun ? `Continue your run: floor ${gaRun.floor}.` : 'Start a run.';
+  if(v === 'hub'){ $('#gaClimbSub').textContent = gaRun ? `Continue your run: floor ${gaRun.floor}.` : 'Start a run.'; gcLoad(); $('#gaCardsSub').textContent = gc.packs ? `${gc.packs} pack${gc.packs === 1 ? '' : 's'} to open.` : 'Power up your critters.'; }
+  if(v === 'cards') gcRender();
+  if(v === 'card') gcDetail();
   if(v === 'rec') gaRecRender();
   if(v === 'start') gaBuildCards();
   if(v === 'run') gaRender();
 }
 function gaRecRender(){
   const s = gaStats(), fav = Object.entries(s.starts).filter(([id]) => PLAY_IDS.includes(id)).sort((a, b) => b[1] - a[1])[0];
-  const rows = [['BEST', `${gaBest()} floor${gaBest() === 1 ? '' : 's'}`], ['RUNS', s.runs], ['WILD CRITTERS BEATEN', s.beaten], ['FAVORITE STARTER', fav ? SPECIES[curForm(fav[0])].name : 'NONE YET']];
+  gcLoad();
+  const rows = [['BEST', `${gaBest()} floor${gaBest() === 1 ? '' : 's'}`], ['RUNS', s.runs], ['WILD CRITTERS BEATEN', s.beaten], ['FAVORITE STARTER', fav ? SPECIES[curForm(fav[0])].name : 'NONE YET'], ['PACKS OPENED', gc.opened]];
   $('#gaRecRows').innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
 }
 function gaBuildCards(){
@@ -10664,8 +10772,8 @@ function gaRender(){
   $('#gaFloor').textContent = gaRun.floor;
   $('#gaImg').src = SPR[skinKey(key, 0)].front.img.toDataURL();
   $('#gaName').textContent = sp.name;
-  $('#gaLv').textContent = 'LV ' + gaLv(m);
-  const mhp = Math.round(sp.hp * lvMult(gaLv(m))), hp = Math.max(1, Math.round(mhp * m.hp));
+  $('#gaLv').textContent = `LV ${gaLv(m)} · POWER ${gcPower(m.id)}`;
+  const mhp = Math.round(Math.round(sp.hp * lvMult(gaLv(m))) * (1 + gcBonus(gcPower(m.id)).hp)), hp = Math.max(1, Math.round(mhp * m.hp));
   $('#gaHpBar').style.width = Math.round(hp / mhp * 100) + '%';
   $('#gaHpBar').style.background = m.hp > .5 ? '#58d26b' : m.hp > .2 ? '#f4cf3a' : '#e04848';
   $('#gaHp').textContent = `HP ${hp} / ${mhp}`;
@@ -10687,6 +10795,8 @@ function gaBattle(){
   endBr(); tut.practice = false; tut.data.foeActive = tut.data.allowKO = false;
   setMap(f.map); musicDuck(1); musicPlay(battleMusic(curMap));
   team = null; P = makeFighter(gaForm(m), true); E = makeFighter(f.key, false);
+  const pb = gcBonus(gcPower(m.id));   // GAUNTLET POWER: more HP, damage and speed
+  P.maxHp = Math.round(P.maxHp * (1 + pb.hp)); P.gaDmg = 1 + pb.dmg; P.sp = Object.assign({}, P.sp, {speed: P.sp.speed * (1 + pb.spd)});
   P.hp = P.dispHp = Math.max(1, Math.round(P.maxHp * m.hp));
   P.gaPct = {}; P.gaPow = new Map();
   for(const k of P.sp.moves){ const pc = GA.levels === 'run' ? gaPct(m.id, k, ga.plv) : 100; P.gaPct[k] = pc; P.gaPow.set(MOVES[k], pc/100); }
@@ -10736,7 +10846,190 @@ $('#gaQuitBtn').addEventListener('click', () => {
   if(!ga.armed){ ga.armed = true; $('#gaQuitBtn').textContent = 'ABANDON? TAP AGAIN'; sfx.blip(); clearTimeout(ga.armT); ga.armT = setTimeout(() => { ga.armed = false; $('#gaQuitBtn').textContent = 'ABANDON RUN'; }, 3000); return; }
   sfx.blip(); gaRun = null; gaSave(); gaView('hub'); gaMsg('Run abandoned.');
 });
-$('#gaBackBtn').addEventListener('click', () => { sfx.blip(); gaMsg(''); if(gaV === 'hub') openPlay(); else gaView('hub'); });   // the hub goes back to PLAY; every other view back to the hub
+$('#gaBackBtn').addEventListener('click', () => { sfx.blip(); gaMsg(''); if(gaV === 'hub') openPlay(); else gaView(gaV === 'card' ? 'cards' : 'hub'); });   // the hub goes back to PLAY, a card to CARDS, every other view to the hub
+$('#gaCardsBtn').addEventListener('click', () => { sfx.blip(); gaMsg(''); gaView('cards'); gcGift(); });
+/* ---- GAUNTLET POWER and CARDS: every critter line has a power level (1 to GC.max), raised with copies of its card ----
+   Cards come from CARD PACKS. Power only counts in the gauntlet (more HP, damage and speed); it never touches the
+   critter's fighting level. Saved in critterclash.gcards: {v, cards:{line:count}, power:{line:lv}, packs, opened, gift}. */
+const GC = {
+  max: 10, need: [2, 4, 6, 10, 15, 20, 30, 40, 50],   // copies to go from power L to L+1
+  hp: .03, dmg: .03, spd: .01,                         // per power level above 1
+  size: 5, gift: 3,                                    // cards per pack; packs given the first time CARDS opens (until the shop is built)
+  rar: [{k:'COMMON', n:1, w:70, c:'#c9c3d6'}, {k:'RARE', n:2, w:22, c:'#4fa3f7'}, {k:'EPIC', n:4, w:7, c:'#b26cf0'}, {k:'LEGENDARY', n:8, w:1, c:'#ffb02e'}],
+};
+let gc = null, gcSel = null;
+function gcLoad(){
+  let d = null; try{ d = JSON.parse(STORE.getItem('critterclash.gcards') || 'null'); }catch(e){}
+  const ok = d && typeof d === 'object', cards = {}, power = {};
+  if(ok && d.cards && typeof d.cards === 'object') for(const id of PLAY_IDS) if(d.cards[id] > 0) cards[id] = d.cards[id] | 0;
+  if(ok && d.power && typeof d.power === 'object') for(const id of PLAY_IDS) if(d.power[id] > 1) power[id] = clamp(d.power[id] | 0, 1, GC.max);
+  gc = {v:1, cards, power, packs: ok ? Math.max(0, d.packs | 0) : 0, opened: ok ? Math.max(0, d.opened | 0) : 0, gift: ok && d.gift ? 1 : 0};
+}
+function gcSave(){ try{ STORE.setItem('critterclash.gcards', JSON.stringify(gc)); }catch(e){} }
+const gcPower = id => { if(!gc) gcLoad(); return clamp(gc.power[id] | 0 || 1, 1, GC.max); };
+const gcNeed = id => gcPower(id) >= GC.max ? 0 : GC.need[gcPower(id) - 1];
+const gcBonus = pw => ({hp: (pw - 1)*GC.hp, dmg: (pw - 1)*GC.dmg, spd: (pw - 1)*GC.spd});
+const gcReady = id => gcNeed(id) > 0 && (gc.cards[id] | 0) >= gcNeed(id);
+function gcGift(){ gcLoad(); if(gc.gift) return; gc.gift = 1; gc.packs += GC.gift; gcSave(); gcRender(); gaMsg(`Welcome gift: ${GC.gift} card packs! Open them to power up your critters.`); sfx.go(); }
+function gcRender(){
+  if(gaV !== 'cards') return;
+  gcLoad();
+  $('#gcPacks').textContent = gc.packs; $('#gcOpenBtn').disabled = !gc.packs; $('#gcFreeBtn').hidden = !DEV;
+  const box = $('#gcCards'); box.innerHTML = '';
+  for(const id of PLAY_IDS){
+    const w = document.createElement('div'), pw = gcPower(id), need = gcNeed(id), have = gc.cards[id] | 0, rd = gcReady(id);
+    w.className = 'gcw' + (rd ? ' ready' : '');
+    const c = makeCard(curForm(id), 'me').cloneNode(true);
+    const lv = c.querySelector('.lvb'); if(lv){ lv.removeAttribute('data-lvk'); lv.textContent = 'POWER ' + pw; }
+    c.setAttribute('aria-label', `${SPECIES[curForm(id)].name}, power ${pw}${need ? `, ${have} of ${need} cards` : ', max power'}`);
+    c.addEventListener('click', () => { sfx.blip(); gcSel = id; gaMsg(''); gaView('card'); });
+    w.append(c);
+    w.insertAdjacentHTML('beforeend', `<div class="gcbar${rd ? ' ready' : ''}"><span><i style="width:${need ? Math.min(100, Math.round(have/need*100)) : 100}%"></i></span><p>${need ? (rd ? 'UPGRADE READY' : `${have} / ${need}`) : 'MAX POWER'}</p></div>`);
+    box.append(w);
+  }
+  layoutCards();
+}
+function gcDetail(){
+  const id = gcSel; if(!id) return; gcLoad();
+  const key = curForm(id), pw = gcPower(id), need = gcNeed(id), have = gc.cards[id] | 0, b = gcBonus(pw), nb = gcBonus(Math.min(GC.max, pw + 1));
+  $('#gcImg').src = SPR[skinKey(key, 0)].front.img.toDataURL();
+  $('#gcName').textContent = SPECIES[key].name;
+  $('#gcPw').textContent = `GAUNTLET POWER ${pw}${pw >= GC.max ? ' MAX' : ` / ${GC.max}`}`;
+  $('#gcBar').style.width = (need ? Math.min(100, Math.round(have/need*100)) : 100) + '%'; $('#gcBar').style.background = gcReady(id) || !need ? '#7fe08a' : '#4fa3f7';
+  $('#gcCount').textContent = need ? `CARDS ${have} / ${need}` : `CARDS ${have}`;
+  const pc = x => `+${Math.round(x*100)}%`, nxt = (x, y) => pw >= GC.max ? pc(x) : `${pc(x)} → ${pc(y)}`;
+  $('#gcRows').innerHTML = [['HP', nxt(b.hp, nb.hp)], ['DAMAGE', nxt(b.dmg, nb.dmg)], ['SPEED', nxt(b.spd, nb.spd)]].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
+  const up = $('#gcUpBtn'); up.hidden = !need; up.disabled = !gcReady(id);
+  up.textContent = gcReady(id) ? `UPGRADE TO POWER ${pw + 1}` : `NEEDS ${need - have} MORE CARD${need - have === 1 ? '' : 'S'}`;
+}
+function gcUpgrade(){
+  const id = gcSel; gcLoad(); if(!id || !gcReady(id)) return;
+  gc.cards[id] -= gcNeed(id); gc.power[id] = gcPower(id) + 1; gcSave();
+  sfx.go(); gcDetail(); gaMsg(`${SPECIES[curForm(id)].name} is now GAUNTLET POWER ${gc.power[id]}!`);
+}
+$('#gcUpBtn').addEventListener('click', () => { ac(); gcUpgrade(); });
+$('#gcFreeBtn').addEventListener('click', () => { if(!DEV) return; gcLoad(); gc.packs++; gcSave(); sfx.blip(); gcRender(); });
+$('#gcOpenBtn').addEventListener('click', () => { ac(); gcLoad(); if(!gc.packs) return; sfx.blip(); openPack(); });
+/* ---- CARD PACK: tear the top off (touch: swipe across the top; mouse: click the pack, or drag across the top), then flip
+   the cards one at a time (SKIP shows them all). The pack is used, and its cards added, the moment it tears open. ---- */
+const PK = {zone: .42, dist: .6};   // the top share of the pack you can swipe on; how far across a swipe must go (share of its width)
+let pk = {phase:'pack', cards:[], i:0, face:false}, pkDrag = null;
+const pkCoarse = () => matchMedia('(pointer:coarse)').matches;
+function pkRoll(){
+  const tot = GC.rar.reduce((a, r) => a + r.w, 0), roll = () => { let x = Math.random()*tot; for(const r of GC.rar){ if((x -= r.w) < 0) return r; } return GC.rar[0]; };
+  const out = Array.from({length: GC.size}, () => ({id: PLAY_IDS[Math.random()*PLAY_IDS.length|0], r: roll()}));
+  if(!out.some(c => c.r !== GC.rar[0])) out[out.length - 1].r = GC.rar[1];   // at least one RARE in every pack
+  return out.sort((a, b) => GC.rar.indexOf(a.r) - GC.rar.indexOf(b.r));      // the best card comes last
+}
+function openPack(){
+  gcLoad(); if(!gc.packs) return;
+  pk = {phase:'pack', cards:[], i:0, face:false}; pkDrag = null;
+  const pack = $('#pkPack'), flap = $('#pkFlap');
+  pack.className = 'pack'; flap.className = 'pkflap'; flap.style.transform = ''; $('#pkCut').style.width = '0';
+  pack.hidden = false; $('#pkReveal').hidden = true; $('#pkSum').hidden = true; $('#pkSkipBtn').hidden = true; $('#pkAgainBtn').hidden = true;
+  $('#pkTitle').textContent = 'CARD PACK';
+  $('#pkHint').textContent = pkCoarse() ? 'Swipe your finger across the top of the pack to tear it open.' : 'Click the pack, or drag across its top to tear it open.';
+  $('#pkOdds').textContent = GC.rar.map(r => `${r.k} ${r.w}%`).join(' · ') + '. At least one RARE in every pack.';
+  $('#pkOdds').hidden = false;
+  state = 'title'; show('pack');
+}
+function pkTear(p, x0, dx){   // how far the tear has run (0..1), from where the swipe started
+  const pack = $('#pkPack'), W = pack.clientWidth, a = clamp(Math.min(x0, x0 + dx), 0, W), b = clamp(Math.max(x0, x0 + dx), 0, W);
+  $('#pkCut').style.left = a + 'px'; $('#pkCut').style.width = (b - a) + 'px';
+  const flap = $('#pkFlap'); flap.style.transformOrigin = dx >= 0 ? '100% 100%' : '0 100%';
+  flap.style.transform = p > 0 ? `rotate(${(dx >= 0 ? -1 : 1)*p*9}deg) translateY(${-p*5}px)` : '';
+}
+function pkOpen(dir){
+  if(pk.phase !== 'pack') return;
+  gcLoad(); if(!gc.packs) return;
+  pk.phase = 'tearing'; pkDrag = null;
+  pk.cards = pkRoll(); gc.packs--; gc.opened++;
+  for(const c of pk.cards) gc.cards[c.id] = (gc.cards[c.id] | 0) + c.r.n;
+  gcSave();
+  const flap = $('#pkFlap'), W = $('#pkPack').clientWidth;
+  $('#pkCut').style.left = '0'; $('#pkCut').style.width = W + 'px';
+  flap.style.setProperty('--fx', (dir < 0 ? -50 : 50) + 'px'); flap.style.setProperty('--fr', (dir < 0 ? -28 : 28) + 'deg');
+  flap.style.transform = ''; flap.classList.add('gone'); sfx.ballToss();
+  $('#pkHint').textContent = ''; $('#pkOdds').hidden = true;
+  setTimeout(() => { $('#pkPack').classList.add('drop'); }, REDUCED ? 0 : 420);
+  setTimeout(() => { $('#pkPack').hidden = true; pk.phase = 'reveal'; pkShow(); $('#pkSkipBtn').hidden = false; }, REDUCED ? 0 : 780);
+}
+function pkShow(){   // the current card, face down
+  const c = pk.cards[pk.i], el = $('#pkCard'); pk.face = false;
+  $('#pkReveal').hidden = false;
+  el.innerHTML = '<div class="pkback"><span>CC</span></div>'; el.setAttribute('aria-label', 'Flip the card');
+  el.classList.remove('rise'); void el.offsetWidth; el.classList.add('rise');
+  $('#pkRar').textContent = ''; $('#pkCount').textContent = `${pk.i + 1} / ${pk.cards.length}`;
+  $('#pkHint').textContent = `${tapW(true)} the card to flip it.`;
+}
+function pkFlip(){
+  const c = pk.cards[pk.i], el = $('#pkCard'), key = curForm(c.id), ri = GC.rar.indexOf(c.r);
+  pk.face = true; el.classList.remove('flip', 'rise'); void el.offsetWidth; el.classList.add('flip');
+  setTimeout(() => {
+    const card = makeCard(key, 'me').cloneNode(true), lv = card.querySelector('.lvb');
+    if(lv){ lv.removeAttribute('data-lvk'); lv.textContent = '×' + c.r.n; }
+    if(ri > 0) card.classList.add('foil');
+    card.style.boxShadow = `0 0 0 4px ${c.r.c}, 0 0 ${8 + ri*8}px ${2 + ri*2}px ${c.r.c}`;
+    el.innerHTML = ''; el.append(card); el.setAttribute('aria-label', `${SPECIES[key].name}, ${c.r.k}, ${c.r.n} card${c.r.n === 1 ? '' : 's'}. Next card`);
+    $('#pkRar').textContent = `${c.r.k} ×${c.r.n}`; $('#pkRar').style.color = c.r.c;
+  }, REDUCED ? 0 : 120);
+  tone(520 + ri*160, 700 + ri*220, .08 + ri*.04, 'square', .035);
+  if(ri >= 3 && CRY[key] && SND.on) setTimeout(() => CRY[key](), 200);
+  $('#pkHint').textContent = pk.i < pk.cards.length - 1 ? `${tapW(true)} for the next card.` : `${tapW(true)} to see everything you got.`;
+}
+function pkSummary(){
+  pk.phase = 'sum'; gcLoad();
+  $('#pkReveal').hidden = true; $('#pkSkipBtn').hidden = true; $('#pkTitle').textContent = 'YOU GOT';
+  const box = $('#pkSum'); box.innerHTML = ''; box.hidden = false;
+  const got = {}; for(const c of pk.cards){ got[c.id] ||= {n:0, ri:0}; got[c.id].n += c.r.n; got[c.id].ri = Math.max(got[c.id].ri, GC.rar.indexOf(c.r)); }
+  for(const [id, g] of Object.entries(got)){
+    const w = document.createElement('div'); w.className = 'gcw';
+    const card = makeCard(curForm(id), 'me').cloneNode(true), lv = card.querySelector('.lvb'), r = GC.rar[g.ri];
+    if(lv){ lv.removeAttribute('data-lvk'); lv.textContent = '×' + g.n; }
+    if(g.ri > 0) card.classList.add('foil');
+    card.style.boxShadow = `0 0 0 4px ${r.c}`; card.tabIndex = -1;
+    w.append(card);
+    w.insertAdjacentHTML('beforeend', `<p class="pksumtag" style="color:${gcReady(id) ? '#7fe08a' : 'var(--muted)'}">${gcReady(id) ? 'UPGRADE READY' : gcNeed(id) ? `${gc.cards[id] | 0} / ${gcNeed(id)}` : 'MAX POWER'}</p>`);
+    box.append(w);
+  }
+  $('#pkHint').textContent = '';
+  $('#pkAgainBtn').hidden = !gc.packs; $('#pkAgainBtn').textContent = `OPEN ANOTHER (${gc.packs})`;
+  layoutCards();
+}
+function pkNext(){ if(pk.phase !== 'reveal') return; if(!pk.face){ pkFlip(); return; } pk.i++; if(pk.i >= pk.cards.length) pkSummary(); else { sfx.blip(); pkShow(); } }
+(() => {
+  const pack = $('#pkPack');
+  pack.addEventListener('pointerdown', e => {
+    if(pk.phase !== 'pack') return;
+    const r = pack.getBoundingClientRect();
+    pkDrag = {id: e.pointerId, x0: e.clientX - r.left, cx: e.clientX, cy: e.clientY, top: e.clientY - r.top < r.height*PK.zone, mouse: e.pointerType === 'mouse', moved: 0};
+    try{ pack.setPointerCapture(e.pointerId); }catch(_){}
+    pack.classList.add('drag');
+  });
+  pack.addEventListener('pointermove', e => {
+    if(!pkDrag || e.pointerId !== pkDrag.id || pk.phase !== 'pack') return;
+    const dx = e.clientX - pkDrag.cx, dy = e.clientY - pkDrag.cy; pkDrag.moved = Math.max(pkDrag.moved, Math.hypot(dx, dy));
+    if(!pkDrag.top) return;
+    const p = clamp(Math.abs(dx) / (pack.clientWidth*PK.dist), 0, 1);
+    pkTear(p, pkDrag.x0, dx);
+    if(p >= 1) pkOpen(dx < 0 ? -1 : 1);
+  });
+  const end = e => {
+    if(!pkDrag || e.pointerId !== pkDrag.id) return;
+    const d = pkDrag; pkDrag = null; pack.classList.remove('drag');
+    if(pk.phase !== 'pack') return;
+    if(d.mouse && d.moved < 8){ pkOpen(1); return; }   // a mouse click opens it
+    pkTear(0, 0, 0); $('#pkCut').style.width = '0';
+    if(!d.top || d.moved < 8){ pack.classList.remove('nudge'); void pack.offsetWidth; pack.classList.add('nudge'); $('#pkHint').textContent = pkCoarse() ? 'Swipe across the TOP of the pack, from one side to the other.' : 'Click the pack, or drag across its TOP.'; }
+  };
+  pack.addEventListener('pointerup', end); pack.addEventListener('pointercancel', end);
+  pack.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); pkOpen(1); } });
+})();
+$('#pkCard').addEventListener('click', () => { ac(); pkNext(); });
+$('#pkSkipBtn').addEventListener('click', () => { sfx.blip(); if(pk.phase === 'reveal') pkSummary(); });
+$('#pkAgainBtn').addEventListener('click', () => { ac(); sfx.blip(); openPack(); });
+// BACK: an unopened pack stays in your stash; once it's torn, its cards are already yours
+$('#pkBackBtn').addEventListener('click', () => { sfx.blip(); if(pk.phase === 'tearing') return; state = 'title'; show('gauntlet'); gaView('cards'); });
 $('#howBtn').addEventListener('click', () => { ac(); sfx.blip(); if(needTrainer(() => $('#howBtn').click())) return; buildCards(); toModeSelect(); tutStart('sp'); });
 $('#mpBtn').addEventListener('click', () => { ac(); sfx.blip(); if(needTrainer(() => $('#mpBtn').click())) return; buildCards(); openOnline(); if(!tutSeen.mp) tutStart('mp'); });
 $('#mpHelpBtn').addEventListener('click', () => { sfx.blip(); tutStart('mp'); });
@@ -11110,6 +11403,7 @@ window.addEventListener('keydown', e => {
   if(!$('#spec').hidden && (e.code==='ArrowLeft' || e.code==='KeyA' || e.code==='ArrowRight' || e.code==='KeyD')){ brSpecCycle(e.code==='ArrowLeft' || e.code==='KeyA' ? -1 : 1); return; }
   const idx = {KeyJ:0,KeyK:1,KeyL:2}[e.code];
   if(idx !== undefined && P && state==='fight') pressMove(idx);
+  if(e.code==='Escape' && !['fight','count','paused','intro','ko','swap'].includes(state) && !net.pauseOpen){ goBack(); return; }   // menus: Escape = BACK
   if(e.code==='KeyP' || e.code==='Escape'){ state==='paused' ? resumeGame() : pauseGame(); }
   if(e.code==='KeyF' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) fullToggle();   // F: fullscreen on / off
 });
