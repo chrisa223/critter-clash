@@ -10657,7 +10657,9 @@ function gaRender(){
   $('#gaHpBar').style.width = Math.round(hp / mhp * 100) + '%';
   $('#gaHpBar').style.background = m.hp > .5 ? '#58d26b' : m.hp > .2 ? '#f4cf3a' : '#e04848';
   $('#gaHp').textContent = `HP ${hp} / ${mhp}`;
-  $('#gaNext').textContent = `Next: a wild ${SPECIES[f.key].name}, LV ${f.lv}` + (f.mult > 1 ? ` (+${Math.round((f.mult - 1)*100)}% power)` : '') + '.';
+  const first = gaRun.floor === 1;   // the first encounter: BEGIN instead of NEXT
+  $('#gaNext').textContent = `${first ? 'First up' : 'Next'}: a wild ${SPECIES[f.key].name}, LV ${f.lv}` + (f.mult > 1 ? ` (+${Math.round((f.mult - 1)*100)}% power)` : '') + '.';
+  $('#gaFightBtn').textContent = first ? 'BEGIN' : 'NEXT BATTLE';
 }
 function gaStartRun(){
   if(!gaPick || !PLAY_IDS.includes(gaPick)) return;
