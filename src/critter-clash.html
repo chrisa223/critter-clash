@@ -10972,9 +10972,9 @@ $('#playBackBtn').addEventListener('click', () => { sfx.blip(); state = 'title';
    climb goes on forever (ENDLESS) and keeps getting harder. When a run ends it pays EMBERS for the SHOP. */
 const GA = {
   levels: 'run',   // 'run': each critter starts at startLv and gains 1 LV per win (its form follows the run level); 'real': its real level and form
-  startLv: 3, heal: .3, team: 3,
+  startLv: 0, heal: .3, team: 3,   // everyone starts a run at LV 0
   moveMin: .5,     // a move starts at 50% power and grows to 100% at the level its line normally learns it (starting moves: always 100%)
-  foeLv: n => Math.min(LEVEL.max, n + 1),
+  foeLv: n => Math.min(LEVEL.max, Math.max(0, n - 1)),   // floor 1 is LV 0, like your critter; 1 more each floor
   ai: n => n <= 5 ? 'easy' : n <= 14 ? 'medium' : 'hard',
   boss: 30, bossPow: 1.25, bossEmbers: 100,
   // foes reach LV 20 on floor 19; from floor 21 they get +2% HP and damage per floor, and past the champion +4% per floor
@@ -13471,7 +13471,7 @@ function teamSteps(){
 function gaSteps(){
   return [
     {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'<b>The Gauntlet:</b> pick one critter and climb floor after floor of harder battles. HP carries over between battles, and every win heals some of it. Lose your whole team and the run is over.'},
-    {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'Critters start a run at <b>LV 3</b> and grow 1 LV with every win. Yours bring the moves they have equipped. A move learned later than that starts weaker and grows to full power as the run goes on.'},
+    {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'Critters start a run at <b>LV 0</b> and grow 1 LV with every win. Yours bring the moves they have equipped. A move learned later than that starts weaker and grows to full power as the run goes on.'},
     {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'On the way up you find <b>items</b>, pick <b>new teammates</b> (up to 3, even critters you haven\'t unlocked) and earn <b>coins</b> for the run shop. Every 5th floor is a <b>trainer</b>, and the <b>champion</b> waits on floor 30. Beat it and the climb never ends.'},
     {screen:'gauntlet', target:()=>$('#gaShopBtn'), place:'top', text:'When a run ends, you earn <b>embers</b>. Spend them in the <b>SHOP</b> on card packs and the daily cards.'},
     {screen:'gauntlet', target:()=>$('#gaCardsBtn'), place:'top', nextLabel:'GOT IT', text:`In <b>CARDS</b>, collect copies of a critter's card to raise its <b>GAUNTLET POWER</b>: more HP, damage and speed, but only in the Gauntlet. ${tapW(true)} a card to flip it and compare.`},
