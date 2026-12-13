@@ -862,19 +862,28 @@ html.reduced .drag-ghost{rotate:none}
   <section id="royale" class="screen" hidden>
     <h2 class="panel-title">COLISEUM</h2>
     <div class="menu wide" id="brChoice">
-      <button class="btn modebig" id="brHostBtn" type="button"><span class="mt">HOST</span><small>Get a code for 2 to 6 players.</small></button>
-      <button class="btn alt modebig" id="brJoinPickBtn" type="button"><span class="mt">JOIN</span><small>Type in a match code.</small></button>
+      <button class="btn modebig" id="brHostBtn" type="button"><span class="mt">HOST</span><small>Open a lobby for 2 to 6 players, public or private.</small></button>
+      <button class="btn alt modebig" id="brJoinPickBtn" type="button"><span class="mt">JOIN</span><small>Quick join a public coliseum, or use a code.</small></button>
       <button class="btn alt small" id="brHelpBtn" type="button">HOW IT WORKS</button>
     </div>
+    <div class="onjoin" id="brJoinBox" hidden>
+      <button class="btn modebig" id="brQuickBtn" type="button"><span class="mt">QUICK JOIN</span><small id="brQuickSub">Jump into any public coliseum.</small></button>
+    </div>
     <form class="panelbox" id="brJoinForm" autocomplete="off" hidden>
-      <label class="label" for="brCodeInput">MATCH CODE</label>
+      <label class="label" for="brCodeInput">HAVE A CODE?</label>
       <div class="joinrow">
         <input id="brCodeInput" name="code" maxlength="5" inputmode="text" autocapitalize="characters" spellcheck="false" placeholder="CODE" aria-describedby="brMsg">
         <button class="btn small" id="brJoinBtn" type="submit">JOIN</button>
       </div>
     </form>
     <div class="brlobby" id="brLobby" hidden>
-      <div class="panelbox brcodebox"><p class="label">MATCH CODE</p><p class="code" id="brCode">-----</p><button class="btn alt small" id="brCopyBtn" type="button">COPY CODE</button></div>
+      <div class="panelbox brcodebox"><p class="label">MATCH CODE</p><p class="code" id="brCode">-----</p><button class="btn alt small" id="brCopyBtn" type="button">COPY CODE</button>
+        <div class="diff modes" role="group" aria-label="Who can join" id="brPubRow">
+          <button class="mbtn" type="button" data-pub="1"><span>PUBLIC</span><small>QUICK JOIN FINDS IT</small></button>
+          <button class="mbtn" type="button" data-pub="0"><span>PRIVATE</span><small>CODE ONLY</small></button>
+        </div>
+        <p class="hint" id="brPubHint"></p>
+      </div>
       <ol class="brlist" id="brList" aria-label="Players"></ol>
       <p class="label">YOUR CRITTER</p>
       <div class="cards" id="brCards"></div>
@@ -10507,7 +10516,33 @@ const brMyLook = () => { const t = Object.assign({}, myLook()); delete t.title; 
 function brAvail(){ return LINE_IDS.map(curForm).filter(isUnlocked); }
 function brSetView(v){
   brView = v; if(v === 'lobby'){ setTimeout(brBuildCards, 0); setTimeout(() => { if(!colCv) buildColosseum(); }, 400); }   // draw the coliseum while people pick
-  $('#brChoice').hidden = v !== 'choice'; $('#brJoinForm').hidden = v !== 'join'; $('#brLobby').hidden = v !== 'lobby';
+  $('#brChoice').hidden = v !== 'choice'; $('#brJoinForm').hidden = $('#brJoinBox').hidden = v !== 'join'; $('#brLobby').hidden = v !== 'lobby';
+  if(v === 'join'){ frStart(); pubScanStart(); brQuickRender(); } else pubScanStop();
+}
+// PUBLIC (QUICK JOIN can put anyone in) or PRIVATE (code only); the host can switch it until the match starts, and the choice is remembered
+function brPubSet(v){
+  if(net.role !== 'host' || !net.br || !net.room || net.inMatch || net.brPub === v) return;
+  sfx.blip(); net.brPub = v; try{ STORE.setItem('critterclash.brPublic', v ? '1' : '0'); }catch(e){}
+  pres({bpub: v ? 1 : 0}); brLobbyRender(); frPush();
+}
+// every public coliseum with room that I can see (not my own), one per code
+function brPublicMatches(){
+  const out = new Map();
+  for(const c of frAllSeen()){ const v = frSeen(c); if(v && v.st === 'hb' && v.c && !v.pv && v.c !== net.code) out.set(v.c, v.c); }
+  for(const v of PUB.seen.values()) if(v.b && v.c !== net.code) out.set(v.c, v.c);
+  return [...out.values()];
+}
+// JOIN shows no list: QUICK JOIN grays out (and says so) while there's no public coliseum to join
+function brQuickRender(){
+  if(brView !== 'join' || screens.royale.hidden) return;
+  const n = brPublicMatches().length;
+  $('#brQuickBtn').disabled = $('#brJoinBtn').disabled || !n;
+  $('#brQuickSub').textContent = n ? 'Jump into any public coliseum.' : 'No public coliseums right now. Check back soon.';
+}
+function brQuickJoin(){
+  const ms = brPublicMatches();
+  if(!ms.length){ sfx.blip(); brMsg('No public coliseums right now. Go back and HOST one.'); return; }
+  sfx.go(); brJoin(ms[Math.random()*ms.length|0]);
 }
 function brMsg(t){ $('#brMsg').textContent = t || ''; }
 async function openRoyale(noTut){
@@ -10527,9 +10562,10 @@ async function brEnter(code, role){
   net.room = rm;
   net.unsub.push(rm.onPeers(brOnPeers, () => { if(net.room === rm) brMsg('The connection dropped. Go back and try again.'); }));
   if(!brPick || !brAvail().includes(brPick)) brPick = brAvail()[0] || pick;
-  pres({v:1, br:1, role, st:'lobby', ready:false, team:brPick, tr:brMyLook(), arm:armorMap(), eq:equipMap(), in:null, lob: role==='host' ? ['H'] : null, match:null, g:null, res:null, kick:null});
+  pres({v:1, br:1, role, st:'lobby', ready:false, team:brPick, tr:brMyLook(), arm:armorMap(), eq:equipMap(), in:null, lob: role==='host' ? ['H'] : null, bpub: role==='host' ? (net.brPub ? 1 : 0) : null, match:null, g:null, res:null, kick:null});
 }
 async function brHostStart(){
+  try{ net.brPub = STORE.getItem('critterclash.brPublic') !== '0'; }catch(e){ net.brPub = true; }
   sfx.blip(); brSetView('lobby'); $('#brCode').textContent = '-----'; $('#brCopyBtn').disabled = true;
   const code = newCode(); brMsg('Opening a coliseum...');
   try{ await brEnter(code, 'host'); $('#brCode').textContent = code; $('#brCopyBtn').disabled = false; brMsg(`Share this code. 2 to ${BR_MAX} players.`); brLobbyRender(); }
@@ -10538,11 +10574,11 @@ async function brHostStart(){
 async function brJoin(raw){
   const code = (raw||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
   if(code.length !== 5 || [...code].some(c => !CODE_CHARS.includes(c))){ brMsg('Codes are 5 letters and numbers, like K7Q4M.'); return; }
-  $('#brJoinBtn').disabled = true; brMsg(`Looking for coliseum ${code}...`);
+  $('#brJoinBtn').disabled = true; brQuickRender(); brMsg(`Looking for coliseum ${code}...`);
   try{ await brEnter(code, 'guest'); }
-  catch(e){ $('#brJoinBtn').disabled = false; brMsg(`Couldn't reach coliseum ${code}. Check the code and try again.`); return; }
+  catch(e){ $('#brJoinBtn').disabled = false; brQuickRender(); brMsg(`Couldn't reach coliseum ${code}. Check the code and try again.`); return; }
   clearTimeout(net.joinTimer);
-  net.joinTimer = setTimeout(() => { if(net.br && net.role==='guest' && !net.brHost){ leaveRoomOnly(); brSetView('join'); $('#brJoinBtn').disabled = false; brMsg(`No coliseum found for ${code}. Make sure the host is showing this code.`); } }, 7000);
+  net.joinTimer = setTimeout(() => { if(net.br && net.role==='guest' && !net.brHost){ leaveRoomOnly(); brSetView('join'); $('#brJoinBtn').disabled = false; brQuickRender(); brMsg(`No coliseum found for ${code}. It may have filled up or closed. Try QUICK JOIN, or check the code.`); } }, 7000);
 }
 const brPresOf = id => { if(id === 'H'){ const h = (net.brPeers||[]).find(p => p.presence.role==='host'); return h ? h.presence : null; } const p = (net.brPeers||[]).find(q => q.peer === id); return p ? p.presence : null; };
 const brHostPres = () => brPresOf('H') || {};
@@ -10579,14 +10615,14 @@ function brKick(id, name){
   net.brKicked = net.brKicked.concat(id).slice(-30);
   pres({kick: net.brKicked.slice(), lob: (net.me.lob || ['H']).filter(x => x !== id)}); brMsg(`You kicked ${name}.`); brLobbyRender();
 }
-async function brKicked(){ await leaveRoomOnly(); net.br = false; brSetView('join'); $('#brJoinBtn').disabled = false; brMsg('The host removed you from the coliseum.'); }
-async function brFull(){ await leaveRoomOnly(); net.br = false; brSetView('join'); $('#brJoinBtn').disabled = false; brMsg(`That coliseum is full (${BR_MAX} players). Ask for a new code.`); }
+async function brKicked(){ await leaveRoomOnly(); net.br = false; $('#brJoinBtn').disabled = false; brSetView('join'); brMsg('The host removed you from the coliseum.'); }
+async function brFull(){ await leaveRoomOnly(); net.br = false; $('#brJoinBtn').disabled = false; brSetView('join'); brMsg(`That coliseum is full (${BR_MAX} players). Tap QUICK JOIN to find another.`); }
 async function brHostLeft(){
   const inMatch = net.inMatch;
   await leaveRoomOnly(); Object.assign(net, {on:false, br:false, inMatch:false, flip:false}); endMatchView(); setControls(false);
   scarsReset(); fx=[]; parts=[]; projs=[]; floats=[]; msgQ=[]; msg.t=0; demoScene(); restoreResultButtons();
-  state = 'online'; show('royale'); brSetView('join'); $('#brJoinBtn').disabled = false;
-  brMsg((inMatch ? 'The host left the match.' : 'The host left.') + ' Ask them to host again, then type the new code.');
+  state = 'online'; show('royale'); $('#brJoinBtn').disabled = false; brSetView('join');
+  brMsg((inMatch ? 'The host left the match.' : 'The host left.') + ' Tap QUICK JOIN to find another coliseum.');
 }
 function brPlayerLeft(id){
   if(!net.inMatch || !br) return;
@@ -10606,6 +10642,9 @@ function brLobbyRender(){
   for(let i = slots.length; i < BR_MAX; i++){ const li = document.createElement('li'); li.className = 'brl empty'; li.innerHTML = `<span class="brs">${i + 1}</span><span class="brn">Waiting for a player...</span>`; list.appendChild(li); }
   const n = slots.length, all = n >= 2 && slots.every(s => s.pres.ready && SPECIES[s.pres.team]);
   if(net.br && net.room && !net.inMatch) brMsg(n < 2 ? 'Waiting for at least one more player to join...' : all ? 'Everyone is ready! Starting...' : net.me.ready ? 'You\'re ready. Waiting for the others...' : `Pick a critter, then ${tapW()} READY.`);
+  const host = net.role === 'host', pub = host ? !!net.brPub : brHostPres().bpub !== 0;
+  document.querySelectorAll('#brPubRow .mbtn').forEach(b => { b.setAttribute('aria-pressed', String((b.dataset.pub === '1') === pub)); b.disabled = !host || !!net.inMatch; });
+  $('#brPubHint').textContent = pub ? 'Anyone can find this coliseum with QUICK JOIN.' : 'Only players with the code can join.';
   const rb = $('#brReadyBtn'); rb.textContent = net.me.ready ? 'CANCEL READY' : 'READY'; rb.classList.toggle('alt', !!net.me.ready);
   $('#brCards').classList.toggle('locked', !!net.me.ready);
   $('#brCards').querySelectorAll('.card').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.key === brPick)));
@@ -10700,7 +10739,9 @@ function brPlayAgain(){
 
 $('#coBtn').addEventListener('click', () => { ac(); sfx.blip(); if(needTrainer(() => $('#coBtn').click())) return; if(tut.on) tutEnd(); buildCards(); leaveRoomOnly(); openRoyale(); });   // the Coliseum has its own button on the title screen
 $('#brHostBtn').addEventListener('click', () => { ac(); brHostStart(); });
-$('#brJoinPickBtn').addEventListener('click', () => { sfx.blip(); brSetView('join'); $('#brJoinBtn').disabled = false; $('#brCodeInput').value = ''; brMsg('Type the 5-character code on the host\'s screen.'); setTimeout(() => { try{ $('#brCodeInput').focus(); }catch(e){} }, 50); });
+$('#brJoinPickBtn').addEventListener('click', () => { sfx.blip(); $('#brJoinBtn').disabled = false; $('#brCodeInput').value = ''; brSetView('join'); brMsg(''); });
+$('#brQuickBtn').addEventListener('click', () => { ac(); brQuickJoin(); });
+document.querySelectorAll('#brPubRow .mbtn').forEach(b => b.addEventListener('click', () => brPubSet(b.dataset.pub === '1')));
 $('#brCodeInput').addEventListener('input', e => { const v = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5); if(v !== e.target.value) e.target.value = v; });
 $('#brJoinForm').addEventListener('submit', e => { e.preventDefault(); ac(); brJoin($('#brCodeInput').value); });
 $('#brReadyBtn').addEventListener('click', () => brToggleReady());
@@ -10963,7 +11004,7 @@ function frMsg(t){ $('#frMsg').textContent = t; }
 function frStatus(){
   if(net.br && net.room){
     if(net.inMatch) return {st:'m'};
-    if(net.role === 'host' && frValidMatch(net.code)){ const k = brSlots().length; return k < BR_MAX ? {st:'hb', c:net.code, k} : {st:'lb'}; }
+    if(net.role === 'host' && frValidMatch(net.code)){ const k = brSlots().length; return k >= BR_MAX ? {st:'lb'} : net.brPub ? {st:'hb', c:net.code, k} : {st:'hb', pv:1, k}; }
     return {st:'lb'};
   }
   if(net.room){ if(net.on || net.peer) return {st:'m'}; if(net.role === 'host' && frValidMatch(net.code)) return net.pub ? {st:'h1', c:net.code, md: battleMode === 'team' ? 't' : '1'} : {st:'h1', pv:1}; return {st:'on'}; }
@@ -11031,6 +11072,7 @@ function frUnwatch(code){ const w = FR.w.get(code); if(!w) return; FR.w.delete(c
 function frTick(){
   frPush(); FR.tick++; pubSync();
   if(onView === 'join' && !screens.online.hidden){ if(FR.tick % 8 === 0) pubScanAll(); joinListRender(); }
+  if(brView === 'join' && !screens.royale.hidden){ if(FR.tick % 8 === 0) pubScanAll(); brQuickRender(); }
   if(FR.wpeer && FR.tick % 20 === 0) frWatchAll();
 }
 const frAllSeen = () => [...new Set([...FR.seen.keys(), ...FR.wseen.keys(), ...FR.bseen.keys()])];
@@ -11049,7 +11091,7 @@ function frSync(){
   if(added.length && !screens.friends.hidden) frMsg(`${added.join(', ')} added you, so they're on your list too!`);
 }
 function frChanged(){
-  frSync(); joinListRender();
+  frSync(); joinListRender(); brQuickRender();
   let dirty = false;
   for(const f of FR.list){ const v = frSeen(f.c); if(v && v.n && v.n !== f.n){ f.n = v.n; dirty = true; } }
   if(dirty) frSave();
@@ -11075,7 +11117,7 @@ function frRender(){
   for(const f of sorted){
     const v = frSeen(f.c), name = (v && v.n) || f.n || 'FRIEND';
     let status = v ? FR_ST[v.st] || 'ONLINE' : 'OFFLINE';
-    if(v && v.st === 'hb' && v.k) status += ` (${v.k}/${BR_MAX})`;
+    if(v && v.st === 'hb') status = v.pv ? 'HOSTING A PRIVATE COLISEUM' : `HOSTING A COLISEUM${v.k ? ` (${v.k}/${BR_MAX})` : ''}`;
     if(v && v.st === 'h1') status = v.pv ? 'HOSTING A PRIVATE MATCH' : v.md === 't' ? 'HOSTING A 3V3' : 'HOSTING A 1V1';
     const li = row(!v ? 'off' : v.c ? 'host' : 'on', name, `${f.c} · ${status}`);
     li.append(v && v.c ? btn('JOIN', 'join', f.c, 'btn small', `Join ${name}`) : document.createElement('span'));
@@ -11123,8 +11165,13 @@ async function frJoin(fc){
 const PUB_SLOTS = 12, PUB_PEER = 'critterclash-v1-pub-';
 const PUB = {peer:null, claiming:false, retryAt:0, conns:new Set(), last:'', scanP:null, w:new Map(), seen:new Map()};
 const inClaudeRoom = () => !!(window.claude && window.claude.use);
-function pubWant(){ return !inClaudeRoom() && !!window.Peer && net.role === 'host' && !!net.room && !net.br && !net.peer && !net.on && !!net.pub && frValidMatch(net.code); }
-function pubMsg(){ return {t:'m', c:net.code, n:String(trainer && trainer.n || '').slice(0, 16), md: battleMode === 'team' ? 't' : '1'}; }
+function pubWant(){
+  if(inClaudeRoom() || !window.Peer || net.role !== 'host' || !net.room || !frValidMatch(net.code)) return false;
+  if(net.br) return !net.inMatch && !!net.brPub && brSlots().length < BR_MAX;   // a public coliseum with room
+  return !net.peer && !net.on && !!net.pub;
+}
+// a coliseum answers with t:'b' (so a 1V1 QUICK JOIN never picks it), a 1V1/3V3 lobby with t:'m'
+function pubMsg(){ const n = String(trainer && trainer.n || '').slice(0, 16); return net.br ? {t:'b', c:net.code, n} : {t:'m', c:net.code, n, md: battleMode === 'team' ? 't' : '1'}; }
 function pubSync(){   // standalone host: hold a directory slot while hosting a public match that has room
   if(inClaudeRoom()) return;
   const want = pubWant();
@@ -11157,14 +11204,14 @@ function pubScanAll(){ const P = PUB.scanP; if(!P || !P.id) return; for(let k = 
 function pubWatch(k){
   const P = PUB.scanP; let c; try{ c = P.connect(PUB_PEER + k, {serialization:'json'}); }catch(e){ return; }
   const w = {c, open:false}; PUB.w.set(k, w);
-  const drop = () => { if(PUB.w.get(k) !== w) return; clearTimeout(w.to); PUB.w.delete(k); if(PUB.seen.delete(k)) joinListRender(); try{ c.close(); }catch(e){} };
+  const drop = () => { if(PUB.w.get(k) !== w) return; clearTimeout(w.to); PUB.w.delete(k); if(PUB.seen.delete(k)){ joinListRender(); brQuickRender(); } try{ c.close(); }catch(e){} };
   w.to = setTimeout(() => { if(!w.open) drop(); }, 6000);   // an empty slot never answers
   c.on('open', () => { w.open = true; clearTimeout(w.to); });
   c.on('data', m => {   // untrusted: keep only well-formed fields
     if(!m || typeof m !== 'object') return;
     if(m.t === 'x'){ drop(); return; }
-    if(m.t !== 'm' || !frValidMatch(m.c)) return;
-    PUB.seen.set(k, {c:m.c, n: typeof m.n === 'string' ? m.n.slice(0, 16) : '', md: m.md === 't' ? 't' : '1'}); joinListRender();
+    if((m.t !== 'm' && m.t !== 'b') || !frValidMatch(m.c)) return;
+    PUB.seen.set(k, {c:m.c, n: typeof m.n === 'string' ? m.n.slice(0, 16) : '', md: m.md === 't' ? 't' : '1', b: m.t === 'b' ? 1 : 0}); joinListRender(); brQuickRender();
   });
   c.on('close', drop); c.on('error', drop);
 }
@@ -11177,7 +11224,7 @@ function pubScanStop(){
 function publicMatches(){
   const out = new Map();
   for(const c of frAllSeen()){ const v = frSeen(c); if(v && v.st === 'h1' && v.c && !v.pv && v.c !== net.code) out.set(v.c, {c:v.c, n:v.n || 'PLAYER', md:v.md}); }
-  for(const v of PUB.seen.values()) if(v.c !== net.code && !out.has(v.c)) out.set(v.c, {c:v.c, n:v.n || 'PLAYER', md:v.md});
+  for(const v of PUB.seen.values()) if(!v.b && v.c !== net.code && !out.has(v.c)) out.set(v.c, {c:v.c, n:v.n || 'PLAYER', md:v.md});
   return [...out.values()].sort((a, b) => a.n.localeCompare(b.n) || a.c.localeCompare(b.c));
 }
 // PLAY shows no list: QUICK JOIN grays out (and says so) while there's no public match to join
@@ -11951,7 +11998,7 @@ function frSteps(){
 function brSteps(){
   return [
     {screen:'royale', place:'bottom', text:'<b>Coliseum:</b> 2 to 6 players, <b>one critter each</b>, in an arena bigger than the screen. The last critter standing wins.'},
-    {screen:'royale', target:()=>$('#brChoice'), place:'bottom', text:'One player <b>hosts</b> and shares the code with everyone. The others <b>join</b> with it.'},
+    {screen:'royale', target:()=>$('#brChoice'), place:'bottom', text:'One player <b>hosts</b> a lobby, <b>PUBLIC</b> (anyone can find it with QUICK JOIN) or <b>PRIVATE</b> (only players with the code). In <b>JOIN</b>, <b>QUICK JOIN</b> drops you into any public coliseum, and a <b>code</b> gets you into a private one.'},
     {screen:'royale', place:'bottom', text:`In the lobby, pick your critter (<b>&#8644; MOVES</b> on its card changes its moves) and ${tapW()} <b>READY</b>. Everyone's pick stays <b>secret</b> until the match starts. When everyone is ready, the trainers throw their critters into the ring.`},
     {screen:'royale', place:'bottom', text:'The camera follows your critter. Names and HP bars show over the others, arrows at the edge point to foes off screen, and your moves aim at the <b>nearest foe</b>. Attacks that hit an area hit every foe in it.'},
     {screen:'royale', place:'bottom', nextLabel:'GOT IT', text:'<b>Ranking:</b> critters place in the order they faint, and the last one standing is 1st. <b>The higher you place, the more XP your critter and trainer get.</b>'},

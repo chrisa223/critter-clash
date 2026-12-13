@@ -16,7 +16,8 @@ tap the three move buttons in the bottom-left corner to attack.
 - **RANDOM** buttons pick a critter, an opponent or a whole team for you
 - Online 1V1 / 3V3: **Multiplayer → Host** opens a public or private lobby with a 5-character code. **Multiplayer →
   Play** has **Quick Join** (drops you into any public lobby) and a code box for private ones. No accounts needed.
-- Coliseum: 2 to 6 players in one arena, from its own button on the title screen.
+- Coliseum: 2 to 6 players in one arena, from its own button on the title screen. Host a public or private lobby,
+  or join with **Quick Join** or a code.
 - 18 arenas, one for each type, plus a random option
 - Full type chart, same-type bonus and three critter classes (Nimble, Average, Tank)
 - Original chiptune soundtrack made in code: a title theme, a menu theme, a different battle theme for each of the
