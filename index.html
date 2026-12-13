@@ -11313,7 +11313,7 @@ let onView = 'choice';
 function setOnView(v){
   onView = v;
   $('#onChoice').hidden = v!=='choice'; $('#onLobby').hidden = v!=='lobby'; $('#joinForm').hidden = v!=='join'; $('#onJoin').hidden = v!=='join';
-  $('#onTitle').hidden = v==='lobby'; $('#online').classList.toggle('lobby', v==='lobby' || v==='join');   // the lobby: the code is at the top
+  $('#onTitle').hidden = v==='lobby'; $('#online').classList.toggle('lobby', v==='lobby');   // the lobby: the code is at the top (JOIN A MATCH stays centered like the other menus)
   $('#onTitle').textContent = v==='join' ? 'JOIN A MATCH' : 'MULTIPLAYER';
   if(v==='join'){ frStart(); pubScanStart(); joinListRender(); } else pubScanStop();
   if(v==='lobby') onLobbyRender();
