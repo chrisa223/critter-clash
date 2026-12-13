@@ -11418,30 +11418,30 @@ function gcRender(){
     lab();
     fl.addEventListener('click', () => { sfx.blip(); const on = fl.classList.toggle('flipped'); if(on) gcFlipped.add(id); else gcFlipped.delete(id); lab(); });
     w.append(fl);
-    w.append(gcBar(id, false));
+    w.append(gcBar(id));
     box.append(w);
   }
   layoutCards();
 }
 // the bar under a card: the cards you have over the cards the next upgrade needs, written inside it ("20 / 5" when you
-// have more than enough; at max power just the count), and an UPGRADE button under it when it's ready (onPack: on the
-// pack results; null: no button, as in the shop)
-function gcBar(id, onPack){
+// have more than enough; at max power just the count), and an UPGRADE button under it when it's ready (only in CARDS;
+// btn false: just the counts, as in the shop and after a pack)
+function gcBar(id, btn = true){
   gcLoad();
   const bar = document.createElement('div'), have = gc.cards[id] | 0, need = gcNeed(id), rd = gcReady(id), pw = gcPower(id), name = SPECIES[curForm(id)].name;
   bar.className = 'gcbar' + (rd ? ' ready' : '') + (need ? '' : ' max');
   const txt = need ? `${have} / ${need}` : `MAX · ${have}`;
   bar.innerHTML = `<span role="img" aria-label="${need ? `${have} of ${need} cards for the next upgrade` : `max power, ${have} cards`}"><i style="width:${need ? Math.min(100, Math.round(have/need*100)) : 100}%"></i><b>${txt}</b></span>`;
-  if(rd && onPack !== null){ const ub = document.createElement('button'); ub.type = 'button'; ub.className = 'btn small gcup'; ub.textContent = `UPGRADE TO ${pw + 1}`; ub.setAttribute('aria-label', `Upgrade ${name} to gauntlet power ${pw + 1}`); ub.addEventListener('click', () => { ac(); gcUpgrade(id, onPack); }); bar.append(ub); }
+  if(rd && btn){ const ub = document.createElement('button'); ub.type = 'button'; ub.className = 'btn small gcup'; ub.textContent = `UPGRADE TO ${pw + 1}`; ub.setAttribute('aria-label', `Upgrade ${name} to gauntlet power ${pw + 1}`); ub.addEventListener('click', () => { ac(); gcUpgrade(id); }); bar.append(ub); }
   return bar;
 }
-function gcUpgrade(id, onPack){
+function gcUpgrade(id){
   gcLoad(); if(!id || !gcReady(id)) return;
   const have = gc.cards[id] | 0, need = gcNeed(id), from = gcPower(id);
   gc.cards[id] = have - need; gc.power[id] = from + 1; gcSave();
   gcUpShow(id, have, need, from, () => {
     const t = `${SPECIES[curForm(id)].name} is now GAUNTLET POWER ${from + 1}!`;
-    if(onPack){ pkSummary(); $('#pkHint').textContent = `${t} ${tapW(true)} anywhere to continue.`; } else { gcRender(); gaMsg(t); }
+    gcRender(); gaMsg(t);
   });
 }
 /* CARD UPGRADE pop-up: the card pops up big; the bar drains (its count ticks down as sparks fly from it into the card)
@@ -11630,7 +11630,7 @@ function gsRender(){
     const c = makeCard(curForm(o.id), 'me').cloneNode(true), lb = c.querySelector('.lvb');
     if(lb){ lb.removeAttribute('data-lvk'); lb.textContent = '×' + o.n; }
     c.classList.remove('soon'); c.tabIndex = -1; c.style.pointerEvents = 'none'; w.append(c);
-    const bar = gcBar(o.id, null);   // how many you have now, toward the next upgrade
+    const bar = gcBar(o.id, false);   // how many you have now, toward the next upgrade
     const b = document.createElement('button'); b.type = 'button'; b.className = 'btn small gcup'; b.disabled = got || gs.embers < o.cost;
     b.textContent = got ? 'BOUGHT' : `${o.cost} EMBERS`; b.setAttribute('aria-label', got ? `${name} cards, bought today` : `Buy ${o.n} ${name} cards for ${o.cost} embers`);
     b.addEventListener('click', () => gsBuyCards(i));
@@ -11843,8 +11843,7 @@ function pkSummary(){
     card.style.boxShadow = `0 0 0 4px ${r.c}`; card.tabIndex = -1;
     w.append(card);
     if(g.nw){ const n = document.createElement('span'); n.className = 'pknew'; n.textContent = 'NEW!'; w.append(n); }
-    if(gcReady(id)) w.classList.add('ready');
-    w.append(gcBar(id, true)); box.append(w);
+    w.append(gcBar(id, false)); box.append(w);   // just the cards and how many you have: upgrading is done in CARDS
   });
   $('#pkHint').textContent = `${tapW(true)} anywhere to continue.`;
   $('#pkAgainBtn').hidden = !gc.packs; $('#pkAgainBtn').textContent = `OPEN ANOTHER (${gc.packs})`;
