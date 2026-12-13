@@ -1284,7 +1284,7 @@ html.reduced .drag-ghost{rotate:none}
     <h2 class="panel-title" id="pkTitle">CARD PACK</h2>
     <div class="pkstage">
       <div class="pkhold" id="pkHold">
-        <div class="pack" id="pkPack" role="button" tabindex="0" aria-label="Card pack. Swipe across the top to tear it open.">
+        <div class="pack" id="pkPack" role="button" tabindex="0" aria-label="Card pack. Swipe across it or tap it to tear it open.">
           <div class="pkflap" id="pkFlap"><span class="pkcut" id="pkCut"></span></div>
           <div class="pkbody"><span class="pklogo">CRITTER<br>CLASH</span><span class="pkname">GAUNTLET PACK</span><span class="pkn">5 CARDS</span></div>
           <span class="pkshine" aria-hidden="true"></span>
@@ -11587,7 +11587,7 @@ $('#gsBundleBtn').addEventListener('click', () => { ac(); gsBuyPacks(GS.bundleN,
 $('#gsDevBtn').addEventListener('click', () => { if(!DEV) return; gsLoad(); gs.embers += 200; gsSave(); sfx.blip(); gsRender(); });
 /* ---- CARD PACK: tear the top off (touch: swipe across the top; mouse: click the pack, or drag across the top), then flip
    the cards one at a time (SKIP shows them all). The pack is used, and its cards added, the moment it tears open. ---- */
-const PK = {zone: .45, dist: .6, finish: .55, flick: .25};   // the top share of the pack you can swipe on; how far across a full tear goes (share of its width); letting go past `finish` of it (or a quick flick past `flick`) finishes the tear
+const PK = {dist: .45, finish: .45, flick: .15, any: 36};   // the top share of the pack you can swipe on; how far across a full tear goes (share of its width); letting go past `finish` of it (or a quick flick past `flick`) finishes the tear
 let pk = {phase:'pack', cards:[], i:0, rev:true, busy:false, isNew:[], t:[]}, pkDrag = null, pkFrom = 'cards';   // pkFrom: where BACK goes (CARDS, or the SHOP the packs were bought in)
 const pkCoarse = () => matchMedia('(pointer:coarse)').matches;
 function pkRoll(){
@@ -11604,7 +11604,7 @@ function openPack(){
   pack.className = 'pack'; pack.style.transform = ''; flap.className = 'pkflap'; flap.style.transform = ''; flap.style.opacity = ''; $('#pkCut').style.width = '0'; $('#pkReveal').classList.remove('emerge');
   pack.hidden = false; $('#pkReveal').hidden = true; $('#pkSum').hidden = true; $('#pkSkipBtn').hidden = true; $('#pkAgainBtn').hidden = true;
   $('#pkTitle').textContent = 'CARD PACK';
-  $('#pkHint').textContent = pkCoarse() ? 'Swipe your finger across the top of the pack to tear it open.' : 'Click the pack, or drag across its top to tear it open.';
+  $('#pkHint').textContent = pkCoarse() ? 'Swipe across the pack (or tap it) to tear it open.' : 'Click the pack, or drag across it, to tear it open.';
   $('#pkOdds').textContent = GC.rar.map(r => `${r.k} ${r.w}%`).join(' · ') + '. At least one RARE in every pack.';
   $('#pkOdds').hidden = false; $('#pkOdds').style.visibility = '';
   state = 'title'; show('pack');
@@ -11619,10 +11619,19 @@ function pkTear(p, x0, dx){
   pack.style.transform = p > 0 ? `rotate(${clamp(dx*.012, -2.5, 2.5).toFixed(2)}deg)` : '';
 }
 const buzz = ms => { try{ if(navigator.vibrate) navigator.vibrate(ms); }catch(e){} };   // a small tap on phones that can
+function pkAuto(dir){   // a tap, click or key: the cut sweeps across by itself, then the pack opens
+  if(pk.phase !== 'pack' || pk.auto) return;
+  pk.auto = true; pkDrag = null;
+  const pack = $('#pkPack'), W = pack.clientWidth, t0 = performance.now(), dur = REDUCED ? 0 : 200;
+  pack.classList.add('drag');
+  const step = now => { if(pk.phase !== 'pack') return; const k = dur ? Math.min(1, (now - t0) / dur) : 1, e = k*k*(3 - 2*k);
+    pkTear(e, dir > 0 ? 0 : W, dir*e*W); if(k < 1) requestAnimationFrame(step); else pkOpen(dir); };
+  requestAnimationFrame(step);
+}
 function pkOpen(dir){
   if(pk.phase !== 'pack') return;
   gcLoad(); if(!gc.packs) return;
-  pk.phase = 'tearing'; pkDrag = null;
+  pk.phase = 'tearing'; pkDrag = null; pk.auto = false;
   pk.cards = pkRoll(); gc.packs--; gc.opened++;
   const seen = new Set(); pk.isNew = pk.cards.map(c => { const nw = !(gc.cards[c.id] | 0) && !seen.has(c.id); seen.add(c.id); return nw; });   // NEW: critters you had no cards of
   for(const c of pk.cards) gc.cards[c.id] = (gc.cards[c.id] | 0) + c.r.n;
@@ -11755,9 +11764,9 @@ function pkNext(dir){
   const prog = d => clamp(Math.abs(d.dx) / (pack.clientWidth*PK.dist), 0, 1);
   const paint = () => { raf = 0; const d = pkDrag; if(!d || pk.phase !== 'pack' || !d.top) return; const p = prog(d); pkTear(p, d.x0, d.dx); if(p >= 1) pkOpen(d.dx < 0 ? -1 : 1); };
   pack.addEventListener('pointerdown', e => {
-    if(pk.phase !== 'pack') return;
+    if(pk.phase !== 'pack' || pk.auto) return;
     const r = pack.getBoundingClientRect();
-    pkDrag = {id: e.pointerId, x0: e.clientX - r.left, cx: e.clientX, cy: e.clientY, top: e.clientY - r.top < r.height*PK.zone, mouse: e.pointerType === 'mouse', moved: 0, dx: 0, vx: 0, lx: e.clientX, lt: e.timeStamp};
+    pkDrag = {id: e.pointerId, x0: e.clientX - r.left, cx: e.clientX, cy: e.clientY, top: true, mouse: e.pointerType === 'mouse', moved: 0, dx: 0, vx: 0, lx: e.clientX, lt: e.timeStamp};   // anywhere on the pack counts
     try{ pack.setPointerCapture(e.pointerId); }catch(_){}
     pack.classList.add('drag');
     if(pkDrag.top && !pkDrag.mouse) buzz(5);
@@ -11772,15 +11781,14 @@ function pkNext(dir){
     const d = pkDrag; if(!d || e.pointerId !== d.id) return;
     pkDrag = null; if(raf){ cancelAnimationFrame(raf); raf = 0; }
     if(pk.phase !== 'pack'){ pack.classList.remove('drag'); return; }
-    if(d.mouse && d.moved < 8){ pack.classList.remove('drag'); pkOpen(1); return; }   // a mouse click opens it
-    const p = d.top ? prog(d) : 0, flick = Math.abs(d.vx) > .5 && Math.sign(d.vx) === Math.sign(d.dx);
-    if(d.top && (p >= PK.finish || (flick && p >= PK.flick))){ pkOpen(d.dx < 0 ? -1 : 1); return; }   // most of the way, or a quick flick: it finishes tearing by itself
+    if(d.moved < 10){ pkAuto(1); return; }   // a tap or click opens it too
+    const p = prog(d), flick = Math.abs(d.vx) > .3 && Math.sign(d.vx) === Math.sign(d.dx);
+    if(p >= PK.finish || (flick && p >= PK.flick) || d.moved >= PK.any){ const dir = d.dx < 0 ? -1 : 1; if(p >= PK.finish) pkOpen(dir); else pkAuto(dir); return; }   // far enough, a quick flick, or any real swipe (even up or down): it finishes tearing by itself
     pack.classList.remove('drag');
-    pkTear(0, 0, 0); $('#pkCut').style.width = '0';   // eases back (the transitions are on again)
-    if(!d.top || d.moved < 8){ pack.classList.remove('nudge'); void pack.offsetWidth; pack.classList.add('nudge'); $('#pkHint').textContent = pkCoarse() ? 'Swipe across the TOP of the pack, from one side to the other.' : 'Click the pack, or drag across its TOP.'; }
+    pkTear(0, 0, 0); $('#pkCut').style.width = '0';   // a tiny wiggle eases back
   };
   pack.addEventListener('pointerup', end); pack.addEventListener('pointercancel', end);
-  pack.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); pkOpen(1); } });
+  pack.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); pkAuto(1); } });
 })();
 (() => {   // swipe the top card away: it follows the finger and leans; let go far enough (or flick) and it flies off; a tap sends it off too
   const el = $('#pkCard'); let d = null, raf = 0;
