@@ -366,6 +366,7 @@ button{border:0;border-radius:0}
 .gcu-stats dt{font-family:var(--display);font-size:10px;color:var(--muted);align-self:center}
 .gcu-stats dd{margin:0;font-family:var(--label);font-size:20px;color:var(--cream);text-align:right}
 .gcu-stats dd em{font-style:normal;color:#7fe08a}
+.gcu-stats dd.one{grid-column:1/-1;text-align:center}
 .gcu-tap{margin:0;font-family:var(--display);font-size:11px;letter-spacing:.08em;color:var(--cream);opacity:0}
 #gcUp.done .gcu-tap{animation:gcutap 1.2s ease-in-out .5s infinite}
 @keyframes gcutap{0%,100%{opacity:.35}50%{opacity:1}}
@@ -11472,13 +11473,58 @@ function gcUpShow(id, have, need, from, done){
   };
   gcu.raf = requestAnimationFrame(step);
 }
-// a spark flies from the bar up into the card
-function gcSpark(){
+// bought cards: the card lands in the middle of the screen, glows brighter as its bar fills with the new cards (sparks fly
+// from the card into the bar), then bursts with light rays and "+n CARDS"; tap to go back (a tap during it skips to the end)
+function gcGotShow(id, n, before, done){
+  const ov = $('#gcUp'), key = curForm(id), pw = gcPower(id), need = gcNeed(id), after = before + n;
+  if(gcu) gcUpClose(true);
+  gcu = {id, done, phase: 'charge', timers: [], raf: 0};
+  const card = makeCard(key, 'me').cloneNode(true), lb = card.querySelector('.lvb');
+  if(lb){ lb.removeAttribute('data-lvk'); lb.textContent = 'POWER ' + pw; }
+  card.classList.remove('soon'); card.tabIndex = -1;
+  $('#gcuCard').innerHTML = ''; $('#gcuCard').append(card); $('#gcuSparks').innerHTML = '';
+  $('#gcuTitle').textContent = 'YOU GOT';
+  $('#gcuLv').textContent = ''; $('#gcuStats').innerHTML = '';
+  const fill = $('#gcuFill'), txt = $('#gcuTxt');
+  const paint = v => { if(need){ fill.style.background = v >= need ? '#7fe08a' : '#4fa3f7'; fill.style.width = Math.min(100, v/need*100) + '%'; txt.textContent = `${v} / ${need}`; } else { fill.style.background = '#ffb02e'; fill.style.width = '100%'; txt.textContent = `MAX · ${v}`; } };
+  paint(before);
+  ov.className = ''; ov.style.setProperty('--ch', 0); ov.hidden = false; void ov.offsetWidth; ov.classList.add('on');
+  try{ ov.focus({preventScroll:true}); }catch(e){}
+  const finish = () => {
+    if(!gcu || gcu.phase === 'done') return;
+    gcu.phase = 'done'; gcu.timers.forEach(clearTimeout); gcu.timers = []; if(gcu.raf) cancelAnimationFrame(gcu.raf);
+    ov.style.setProperty('--ch', .5); $('#gcuSparks').innerHTML = ''; paint(after);
+    $('#gcuLv').textContent = `+${n} CARD${n === 1 ? '' : 'S'}`;
+    $('#gcuStats').innerHTML = `<dd class="one">${need ? (after >= need ? `<em>Ready to upgrade to POWER ${pw + 1}!</em>` : `${need - after} more to upgrade to POWER ${pw + 1}`) : '<em>MAX POWER</em>'}</dd>`;
+    ov.classList.add('burst', 'done');
+    sfx.go(); tone(620, 1240, .2, 'square', .04); buzz([14, 30, 20]);
+    if(CRY[key] && SND.on) gcu.timers.push(setTimeout(() => CRY[key](), 240));
+    gcu.ready = performance.now() + (REDUCED ? 0 : 350);
+  };
+  gcu.finish = finish;
+  if(REDUCED){ finish(); return; }
+  // the card lands (0.45 s), then over 0.9 s its glow builds while the bar fills up card by card
+  const T0 = performance.now() + 450, D = 900;
+  let last = before;
+  const step = now => {
+    if(!gcu || gcu.phase !== 'charge') return;
+    const k = clamp((now - T0) / D, 0, 1), e = k*k*(3 - 2*k);
+    if(now >= T0){
+      const cur = Math.round(before + n*e); paint(cur); ov.style.setProperty('--ch', e.toFixed(3));
+      if(cur > last){ for(let j = last; j < cur; j++) gcSpark(true); tone(420 + (cur - before)*60, 480 + (cur - before)*60, .05, 'square', .025); last = cur; }
+    }
+    if(k >= 1){ gcu.timers.push(setTimeout(finish, 140)); return; }
+    gcu.raf = requestAnimationFrame(step);
+  };
+  gcu.raf = requestAnimationFrame(step);
+}
+// a spark flies from the bar up into the card (rev: from the card down into the bar)
+function gcSpark(rev){
   const box = $('#gcuSparks'), i = document.createElement('i');
   const bar = $('#gcUp .gcu-bar').getBoundingClientRect(), st = $('#gcUp .gcu-stage').getBoundingClientRect(), o = box.getBoundingClientRect();
   const x0 = bar.left + bar.width*(.2 + Math.random()*.6) - o.left, y0 = bar.top + bar.height/2 - o.top;
   const x1 = st.left + st.width*(.3 + Math.random()*.4) - o.left, y1 = st.top + st.height*(.3 + Math.random()*.35) - o.top;
-  i.style.cssText = `--x0:${x0}px;--y0:${y0}px;--x1:${x1}px;--y1:${y1}px;--d:${(.38 + Math.random()*.2).toFixed(2)}s`;
+  i.style.cssText = rev ? `--x0:${x1}px;--y0:${y1}px;--x1:${x0}px;--y1:${y0}px;--d:${(.38 + Math.random()*.2).toFixed(2)}s` : `--x0:${x0}px;--y0:${y0}px;--x1:${x1}px;--y1:${y1}px;--d:${(.38 + Math.random()*.2).toFixed(2)}s`;
   box.append(i); setTimeout(() => i.remove(), 700);
 }
 function gcUpClose(now){
@@ -11535,8 +11581,9 @@ function gsRender(){
 function gsBuyCards(i){
   gsLoad(); const o = gsOffers()[i]; if(!o || gs.bought.includes(i) || gs.embers < o.cost) return;
   gs.embers -= o.cost; gs.bought.push(i); gsSave();
-  gcLoad(); gc.cards[o.id] = (gc.cards[o.id] | 0) + o.n; gcSave();
-  sfx.go(); gsRender(); gaMsg(`Got ${o.n} ${SPECIES[curForm(o.id)].name} cards!${gcReady(o.id) ? ' It can be upgraded in CARDS.' : ''}`);
+  gcLoad(); const before = gc.cards[o.id] | 0; gc.cards[o.id] = before + o.n; gcSave();
+  sfx.blip(); gsRender();   // the embers count down behind the pop-up
+  gcGotShow(o.id, o.n, before, () => gaMsg(`Got ${o.n} ${SPECIES[curForm(o.id)].name} cards!${gcReady(o.id) ? ' It can be upgraded in CARDS.' : ''}`));
 }
 function gsBuyPacks(n, cost){
   gsLoad(); if(gs.embers < cost) return;
