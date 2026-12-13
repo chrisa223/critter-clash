@@ -9283,6 +9283,8 @@ function goBack(){
   const k = Object.keys(screens).find(n => !screens[n].hidden);
   if(!k){ if(state === 'fight' || state === 'count') pauseGame(); return; }
   if(k === 'evolve' && !$('#evoDone').hidden){ $('#evoDone').click(); return; }
+  if(k === 'pack' && pk.phase === 'sum'){ sfx.blip(); pkLeave(); return; }   // no BACK once a pack is open: back leaves YOU GOT, or skips to it
+  if(k === 'pack' && pk.phase === 'reveal'){ sfx.blip(); pkSummary(); return; }
   const b = BACK_BTN[k] && $(BACK_BTN[k]);
   if(b && !b.hidden && !b.disabled) b.click();
 }
@@ -11454,7 +11456,7 @@ function gcUpgrade(id, onPack){
   gc.cards[id] = have - need; gc.power[id] = from + 1; gcSave();
   gcUpShow(id, have, need, from, () => {
     const t = `${SPECIES[curForm(id)].name} is now GAUNTLET POWER ${from + 1}!`;
-    if(onPack){ pkSummary(); $('#pkHint').textContent = t; } else { gcRender(); gaMsg(t); }
+    if(onPack){ pkSummary(); $('#pkHint').textContent = `${t} ${tapW(true)} anywhere to continue.`; } else { gcRender(); gaMsg(t); }
   });
 }
 /* CARD UPGRADE pop-up: the card pops up big; the bar drains (its count ticks down as sparks fly from it into the card)
@@ -11651,7 +11653,7 @@ function openPack(){
   const pack = $('#pkPack'), flap = $('#pkFlap');
   pack.style.removeProperty('--cc'); $('#pkStack').classList.remove('shine'); $('#pkUnder').innerHTML = ''; $('#pkCard').innerHTML = ''; $('#pkBurst').classList.remove('go');
   pack.className = 'pack'; pack.style.transform = ''; flap.className = 'pkflap'; flap.style.transform = ''; flap.style.opacity = ''; $('#pkCut').style.width = '0'; $('#pkReveal').classList.remove('emerge');
-  pack.hidden = false; $('#pkReveal').hidden = true; $('#pkSum').hidden = true; $('#pkSkipBtn').hidden = true; $('#pkAgainBtn').hidden = true;
+  pack.hidden = false; $('#pkReveal').hidden = true; $('#pkSum').hidden = true; $('#pkSkipBtn').hidden = true; $('#pkAgainBtn').hidden = true; $('#pkBackBtn').hidden = false;
   $('#pkTitle').textContent = 'CARD PACK';
   $('#pkHint').textContent = pkCoarse() ? 'Swipe across the pack (or tap it) to tear it open.' : 'Click the pack, or drag across it, to tear it open.';
   $('#pkOdds').textContent = GC.rar.map(r => `${r.k} ${r.w}%`).join(' · ') + '. At least one RARE in every pack.';
@@ -11680,7 +11682,7 @@ function pkAuto(dir){   // a tap, click or key: the cut sweeps across by itself,
 function pkOpen(dir){
   if(pk.phase !== 'pack') return;
   gcLoad(); if(!gc.packs) return;
-  pk.phase = 'tearing'; pkDrag = null; pk.auto = false;
+  pk.phase = 'tearing'; pkDrag = null; pk.auto = false; $('#pkBackBtn').hidden = true;
   pk.cards = pkRoll(); gc.packs--; gc.opened++;
   const seen = new Set(); pk.isNew = pk.cards.map(c => { const nw = !(gc.cards[c.id] | 0) && !seen.has(c.id); seen.add(c.id); return nw; });   // NEW: critters you had no cards of
   for(const c of pk.cards) gc.cards[c.id] = (gc.cards[c.id] | 0) + c.r.n;
@@ -11796,7 +11798,7 @@ function pkSummary(){
     if(gcReady(id)) w.classList.add('ready');
     w.append(gcBar(id, true)); box.append(w);
   });
-  $('#pkHint').textContent = '';
+  $('#pkHint').textContent = `${tapW(true)} anywhere to continue.`;
   $('#pkAgainBtn').hidden = !gc.packs; $('#pkAgainBtn').textContent = `OPEN ANOTHER (${gc.packs})`;
   layoutCards();
 }
@@ -11883,7 +11885,15 @@ function pkNext(dir){
 $('#pkSkipBtn').addEventListener('click', () => { sfx.blip(); if(pk.phase === 'reveal') pkSummary(); });
 $('#pkAgainBtn').addEventListener('click', () => { ac(); sfx.blip(); openPack(); });
 // BACK: an unopened pack stays in your stash; once it's torn, its cards are already yours
-$('#pkBackBtn').addEventListener('click', () => { sfx.blip(); if(pk.phase === 'tearing') return; state = 'title'; show('gauntlet'); gaView(pkFrom === 'shop' ? 'shop' : 'cards'); });
+function pkLeave(){ state = 'title'; show('gauntlet'); gaView(pkFrom === 'shop' ? 'shop' : 'cards'); }
+$('#pkBackBtn').addEventListener('click', () => { sfx.blip(); if(pk.phase !== 'pack') return; pkLeave(); });   // only before the pack is opened
+// once the pack is open there's no BACK: a tap anywhere shows the next card, and on YOU GOT a tap anywhere leaves
+// (the card being swiped, OPEN ANOTHER, SKIP and the UPGRADE buttons keep their own jobs)
+$('#pack').addEventListener('click', e => {
+  if(e.target.closest('#pkPack, #pkCard, .gcup, #pkAgainBtn, #pkSkipBtn, #pkBackBtn')) return;
+  if(pk.phase === 'sum'){ sfx.blip(); pkLeave(); }
+  else if(pk.phase === 'reveal'){ ac(); pkNext(-1); }
+});
 $('#howBtn').addEventListener('click', () => { ac(); sfx.blip(); if(needTrainer(() => $('#howBtn').click())) return; buildCards(); toModeSelect(); tutStart('sp'); });
 $('#mpBtn').addEventListener('click', () => { ac(); sfx.blip(); if(needTrainer(() => $('#mpBtn').click())) return; buildCards(); openOnline(); if(!tutSeen.mp) tutStart('mp'); });
 $('#mpHelpBtn').addEventListener('click', () => { sfx.blip(); tutStart('mp'); });
