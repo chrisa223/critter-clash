@@ -327,21 +327,39 @@ button{border:0;border-radius:0}
 .pkcount{margin:0;font-family:var(--display);font-size:9px;color:var(--muted)}
 .pkodds{margin:0;font-family:var(--body);font-weight:700;font-size:13px;color:var(--muted);max-width:36ch;text-align:center;line-height:1.35}
 .pksumtag{zoom:var(--k,1);font-family:var(--display);font-size:13px;text-align:center;margin-top:4px}
-.gamoves{list-style:none;margin:0;padding:0;width:100%;display:flex;flex-direction:column;gap:6px}
-.gamoves li{display:flex;align-items:center;gap:8px;font-family:var(--label);font-size:17px;color:var(--cream)}
+/* the run screen: a tidy left-aligned layout (the critter in a framed box, its LV chip and HP, the moves as rows, what's
+   next in its own box); after a battle or an item the numbers move instead of a message (see gaPlay) */
+.garun{gap:14px;text-align:left}
+.gasec{display:flex;flex-direction:column;gap:7px;width:100%}
+.galbl{margin:0;font-family:var(--display);font-size:8px;letter-spacing:.12em;color:var(--muted)}
+.gamoves{list-style:none;margin:0;padding:0;width:100%;display:flex;flex-direction:column;gap:5px}
+.gamoves li{display:flex;align-items:center;gap:10px;padding:8px 10px 7px;background:#241a38;box-shadow:0 0 0 2px var(--ink);font-family:var(--label);font-size:16px;color:var(--cream)}
 .gamoves li b{width:10px;height:10px;flex:none;background:var(--tc);box-shadow:0 0 0 2px var(--ink)}
-.gamoves li span{flex:1;min-width:0}
-.gamoves li i{font-style:normal;font-family:var(--display);font-size:8px;color:var(--volt)}
+.gamoves li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gamoves li i{flex:none;font-style:normal;font-family:var(--display);font-size:8px;color:var(--volt)}
 .gamoves li i.full{color:#7fe08a}
-.gamon{display:flex;align-items:center;gap:14px;width:100%}
-.gamon img{width:80px;height:80px;image-rendering:pixelated;flex:none}
-.gainfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
-.ganame{margin:0;font-family:var(--label);font-size:20px;color:var(--cream)}
-.galv{margin:0;font-family:var(--display);font-size:9px;letter-spacing:.08em;color:#ffd23f}
+.gamon{display:flex;align-items:center;gap:14px;width:100%;padding:12px;background:#241a38;box-shadow:0 0 0 2px var(--ink)}
+.gaart{position:relative;flex:none;display:grid;place-items:center;width:84px;height:84px;background:repeating-conic-gradient(#2f2448 0 25%,#2a2040 0 50%) 0 0/12px 12px;box-shadow:0 0 0 2px var(--ink),inset 0 0 0 2px rgba(255,255,255,.05)}
+.gaart img{width:72px;height:72px;image-rendering:pixelated}
+.gaart.sm{width:52px;height:52px;background-size:8px 8px}
+.gaart.sm img{width:44px;height:44px}
+.gaart.sm img.tr{width:32px;height:42px}
+.gainfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px}
+.ganame{margin:0;font-family:var(--label);font-size:21px;line-height:1;color:var(--cream)}
+.galv{margin:0;line-height:1}
+.galv span:not(.gafx){display:inline-block;font-family:var(--display);font-size:9px;letter-spacing:.08em;color:var(--ink);background:#ffd23f;padding:4px 6px 3px;box-shadow:0 0 0 2px var(--ink)}
 .gahp{display:block;height:10px;background:#1a1020;box-shadow:0 0 0 2px var(--ink)}
 .gahp i{display:block;height:100%;background:#58d26b}
-.gahpt{margin:0;font-family:var(--body);font-weight:700;font-size:14px;color:#bdb6cc}
-.ganext{margin:0;font-family:var(--body);font-weight:700;font-size:15px;color:var(--cream);text-align:center;line-height:1.35}
+.gahpt{margin:0;font-family:var(--body);font-weight:700;font-size:13px;color:#bdb6cc;text-align:right;font-variant-numeric:tabular-nums}
+.ganext{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;background:#1b1430;box-shadow:0 0 0 2px var(--ink)}
+.ganext.boss{box-shadow:0 0 0 2px var(--ink),0 0 0 4px var(--volt)}
+.ganinfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.ganinfo .galbl{color:var(--volt)}
+.gant{margin:0;font-family:var(--label);font-size:17px;line-height:1.1;color:var(--cream)}
+.gans{margin:0;font-family:var(--body);font-weight:700;font-size:13px;line-height:1.3;color:#bdb6cc}
+.garun > .btn{align-self:center}
+.gafx{position:absolute;pointer-events:none;white-space:nowrap;font-family:var(--display);font-size:10px;letter-spacing:.04em;text-shadow:0 2px 0 var(--ink),2px 0 0 var(--ink),-2px 0 0 var(--ink),0 -2px 0 var(--ink);z-index:2}
+.gacoin,.gatop .gafloor,.gainfo,.galv{position:relative}
 .gatop{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;width:100%}
 .gatop .gafloor b{text-align:left}
 .gacoin{text-align:right}
@@ -359,6 +377,7 @@ button{border:0;border-radius:0}
 .gaslot .gahp{width:90%;height:6px}
 .gsk{font-family:var(--display);font-size:6px;color:#ef4b3f}
 .gabag{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}
+.gabag > .galbl{align-self:flex-start}
 .gaitems{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
 .gaitems.wide{grid-template-columns:1fr;max-width:340px}
 .gaitem{margin:0;padding:10px 8px 9px;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}
@@ -1266,11 +1285,11 @@ html.reduced .drag-ghost{rotate:none}
     <div class="panelbox garun" id="gaRun" hidden>
       <div class="gatop"><p class="gafloor">FLOOR <b id="gaFloor">1</b></p><p class="gatag" id="gaTag" hidden></p><p class="gafloor gacoin">COINS <b id="gaCoins">0</b></p></div>
       <div class="gateam" id="gaTeam" aria-label="Your team"></div>
-      <div class="gamon"><img id="gaImg" alt=""><div class="gainfo"><p class="ganame" id="gaName"></p><p class="galv" id="gaLv"></p><span class="gahp" aria-hidden="true"><i id="gaHpBar"></i></span><p class="gahpt" id="gaHp"></p></div></div>
-      <ul class="gamoves" id="gaMoves" aria-label="Moves"></ul>
+      <div class="gamon" id="gaMon"><div class="gaart"><img id="gaImg" alt=""></div><div class="gainfo"><p class="ganame" id="gaName"></p><p class="galv"><span id="gaLv"></span></p><span class="gahp" aria-hidden="true"><i id="gaHpBar"></i></span><p class="gahpt" id="gaHp"></p></div></div>
+      <div class="gasec"><p class="galbl">MOVES</p><ul class="gamoves" id="gaMoves" aria-label="Moves"></ul></div>
       <button class="btn alt small" id="gaLeadBtn" type="button" hidden>MAKE LEAD</button>
-      <div class="gabag" id="gaBagBox" hidden><p class="label">BAG</p><div class="gaitems" id="gaBag"></div><p class="gaheld" id="gaHeld" hidden></p></div>
-      <p class="ganext" id="gaNext"></p>
+      <div class="gabag" id="gaBagBox" hidden><p class="galbl">BAG</p><div class="gaitems" id="gaBag"></div><p class="gaheld" id="gaHeld" hidden></p></div>
+      <div class="ganext" id="gaNextBox"><div class="gaart sm"><img id="gaNextImg" alt=""></div><div class="ganinfo"><p class="galbl" id="gaNextL">NEXT</p><p class="gant" id="gaNextT"></p><p class="gans" id="gaNext"></p></div></div>
       <button class="btn" id="gaFightBtn" type="button">NEXT BATTLE</button>
       <button class="btn alt" id="gaRShopBtn" type="button" hidden>RUN SHOP</button>
       <button class="btn alt small" id="gaQuitBtn" type="button">ABANDON RUN</button>
@@ -9310,6 +9329,7 @@ function goBack(){
   if(k === 'evolve' && !$('#evoDone').hidden){ $('#evoDone').click(); return; }
   if(k === 'pack' && pk.phase === 'sum'){ sfx.blip(); pkLeave(); return; }   // no BACK once a pack is open: back leaves YOU GOT, or skips to it
   if(k === 'pack' && pk.phase === 'reveal'){ sfx.blip(); pkSummary(); return; }
+  if(k === 'gauntlet' && gaV === 'run'){ $('#gaBackBtn').click(); return; }   // the run screen has no BACK button: back goes to the hub
   const b = BACK_BTN[k] && $(BACK_BTN[k]);
   if(b && !b.hidden && !b.disabled) b.click();
 }
@@ -11106,6 +11126,81 @@ function openGauntlet(){
   if(!tutSeen.ga) tutStart('ga');
 }
 function gaMsg(t){ $('#gaMsg').textContent = t || ''; }
+/* RUN SCREEN MOTION: instead of a message, what changed moves. Coming back from a win the rows ease in one by one, then
+   the floor number flips up, the coins count up with a "+n", the HP bar fills from what was left to the healed amount,
+   the LV chip goes up ("LEVEL UP!") and an evolution flashes white into the new form. Items do the same on the picked
+   critter. gaFx holds a battle's changes until the run screen shows (a reward pick can come first). */
+let gaFx = null, gaFxT = [], gaFxA = [];
+function gaFxStop(){
+  for(const t of gaFxT) clearTimeout(t); gaFxT = [];
+  for(const a of gaFxA) a.cancel(); gaFxA = [];
+  for(const el of [$('#gaCoins'), $('#gaHp')]) cancelAnimationFrame(el._tick || 0);
+  document.querySelectorAll('#gaRun .gafx').forEach(e => e.remove());
+  document.querySelectorAll('#gaRun .gahp i').forEach(b => b.style.transition = '');
+}
+const gaLater = (f, ms) => gaFxT.push(setTimeout(f, ms));
+function gaCount(el, from, to, dur, fmt){   // counts a number up (or down), easing out
+  cancelAnimationFrame(el._tick || 0);
+  const t0 = performance.now(), f = fmt || (v => v);
+  const step = now => { const k = Math.min(1, (now - t0) / dur), e = 1 - (1 - k) ** 3; el.textContent = f(Math.round(from + (to - from) * e)); if(k < 1) el._tick = requestAnimationFrame(step); };
+  el._tick = requestAnimationFrame(step);
+}
+function gaPop(el, k){ return el.animate([{scale: k || 1.45, filter:'brightness(1.8)'}, {scale: 1, filter:'brightness(1)'}], {duration:460, easing:'cubic-bezier(.2,1.5,.4,1)'}); }
+function gaFloat(host, text, color, place){   // a little label that rises and fades over a number
+  const e = document.createElement('span'); e.className = 'gafx'; e.textContent = text; e.style.color = color;
+  Object.assign(e.style, place || {right:'0', top:'-4px'}); host.append(e);
+  e.animate([{opacity:0, translate:'0 6px'}, {opacity:1, translate:'0 -6px', offset:.25}, {opacity:1, translate:'0 -14px', offset:.75}, {opacity:0, translate:'0 -22px'}], {duration:1300, easing:'ease-out'}).onfinish = () => e.remove();
+}
+function gaHpFill(bar, from, to, delay){   // an HP bar goes from one share to another (its CSS transition steps aside)
+  if(from === to) return;
+  bar.style.transition = 'none';
+  const a = bar.animate([{width: Math.round(from*100) + '%', background: hpCol(from)}, {width: Math.round(to*100) + '%', background: hpCol(to)}], {duration:750, delay, easing:'cubic-bezier(.3,.7,.2,1)', fill:'backwards'});
+  gaFxA.push(a); a.onfinish = () => { bar.style.transition = ''; };
+}
+function gaEnter(){   // the run screen's rows ease in one after another
+  if(REDUCED) return;
+  [...$('#gaRun').children].filter(c => !c.hidden).forEach((c, i) => gaFxA.push(c.animate([{opacity:0, translate:'0 10px'}, {opacity:1, translate:'0 0'}], {duration:320, delay:40 + i*45, easing:MOTION.ease, fill:'backwards'})));
+}
+function gaSwap(){   // picking another teammate: its details slide in
+  if(REDUCED) return;
+  for(const el of [$('#gaMon'), $('#gaMoves')]) el.animate([{opacity:.25, translate:'8px 0'}, {opacity:1, translate:'0 0'}], {duration:200, easing:MOTION.ease});
+}
+function gaPlay(fx, D){
+  if(!fx || !gaRun || REDUCED) return;
+  const i = gaSel, m = gaRun.team[i], mhp = gaMaxHp(m);
+  if(fx.floor){ const el = $('#gaFloor'); el.textContent = gaRun.floor - 1; gaLater(() => { el.textContent = gaRun.floor; gaPop(el, 1.6); tone(500, 760, .1, 'square', .025); }, D); }
+  if(fx.coins && fx.coins.n){ const el = $('#gaCoins'); cancelAnimationFrame(el._tick || 0); el.textContent = fx.coins.from;
+    gaLater(() => { gaCount(el, fx.coins.from, gaRun.coins, 650); gaFloat(el.parentElement, '+' + fx.coins.n, '#ffd23f', {right:(el.offsetWidth + 8) + 'px', bottom:'6px'}); tone(1100, 1500, .06, 'square', .02); }, D + 180); }
+  // the picked critter's HP bar and number
+  const h0 = fx.hp && fx.hp[i];
+  if(h0 !== undefined && h0 !== m.hp){
+    const t = $('#gaHp'), fmt = v => v <= 0 ? `FAINTED · HP 0 / ${mhp}` : `HP ${v} / ${mhp}`, a = h0 <= 0 ? 0 : Math.max(1, Math.round(mhp*h0)), b = m.hp <= 0 ? 0 : Math.max(1, Math.round(mhp*m.hp));
+    t.textContent = fmt(a); gaHpFill($('#gaHpBar'), h0, m.hp, D + 300);
+    gaLater(() => { gaCount(t, a, b, 750, fmt); if(b > a) gaFloat($('#gaRun .gainfo'), `+${b - a} HP`, '#7fe08a', {left:'0', bottom:'0'}); }, D + 300);
+  }
+  // the team row: every critter's bar, and a pop on the ones that grew or evolved
+  const slots = $('#gaTeam').hidden ? [] : [...$('#gaTeam').children];
+  slots.forEach((sl, k) => { const mk = gaRun.team[k], bar = sl.querySelector('.gahp i'); if(!mk) return;
+    if(fx.hp && fx.hp[k] !== undefined && bar) gaHpFill(bar, fx.hp[k], mk.hp, D + 300);
+    const grew = fx.lv && fx.lv[k] !== undefined && fx.lv[k] < mk.lv, evo = fx.form && fx.form[k] && fx.form[k] !== gaForm(mk);
+    if(grew || evo){ const l = sl.querySelector('.gsl'); if(grew && l){ l.textContent = `LV ${fx.lv[k]}`; gaLater(() => { l.textContent = `LV ${gaLv(mk)}`; gaPop(l); }, D + 520); }
+      if(evo){ const im = sl.querySelector('img'); im.src = SPR[skinKey(fx.form[k], 0)].front.img.toDataURL(); gaLater(() => { im.src = SPR[skinKey(gaForm(mk), 0)].front.img.toDataURL(); gaPop(im, 1.3); }, D + 960); } }
+  });
+  // the LV chip
+  if(fx.lv && fx.lv[i] !== undefined && fx.lv[i] < gaLv(m)){
+    const el = $('#gaLv'); el.textContent = `LV ${fx.lv[i]}`;
+    gaLater(() => { el.textContent = `LV ${gaLv(m)}`; gaPop(el, 1.5); gaFloat(el.parentElement, 'LEVEL UP!', '#ffd23f', {left:(el.offsetWidth + 10) + 'px', top:'1px'}); tone(660, 1320, .16, 'square', .035); }, D + 520);
+  }
+  // an evolution: the old form flashes white and comes out as the new one
+  if(fx.form && fx.form[i] && fx.form[i] !== gaForm(m)){
+    const img = $('#gaImg'), nm = $('#gaName'), old = fx.form[i];
+    img.src = SPR[skinKey(old, 0)].front.img.toDataURL(); nm.textContent = SPECIES[old].name;
+    gaLater(() => { gaFxA.push(img.animate([{filter:'brightness(1)', scale:1}, {filter:'brightness(9)', scale:1.12}], {duration:260, easing:'ease-in', fill:'forwards'})); tone(380, 1150, .3, 'triangle', .04); }, D + 700);
+    gaLater(() => { for(const a of img.getAnimations()) a.cancel(); img.src = SPR[skinKey(gaForm(m), 0)].front.img.toDataURL(); nm.textContent = SPECIES[gaForm(m)].name;
+      img.animate([{filter:'brightness(9)', scale:1.25}, {filter:'brightness(1)', scale:1}], {duration:520, easing:'cubic-bezier(.2,1.4,.4,1)'}); gaPop(nm, 1.2);
+      gaFloat($('#gaRun .gainfo'), 'EVOLVED!', '#ff9a3c', {right:'0', top:'2px'}); }, D + 960);
+  }
+}
 const GA_VIEWS = {hub:'#gaHub', rec:'#gaRec', cards:'#gaCardsView', shop:'#gaShopView', start:'#gaStart', run:'#gaRun', reward:'#gaReward', rshop:'#gaRShop', over:'#gaOver'};
 function gaView(v){
   gaV = v;
@@ -11122,7 +11217,8 @@ function gaView(v){
   if(v === 'shop') gsRender();
   if(v === 'rec') gaRecRender();
   if(v === 'start') gaBuildCards();
-  if(v === 'run') gaRender();
+  $('#gaMsg').hidden = $('#gaBackBtn').hidden = v === 'run';   // the run screen has no message line and no BACK (the back gesture still goes to the hub)
+  if(v === 'run') gaRender(true);
   if(v === 'reward') grRender();
   if(v === 'rshop') rsRender();
   screens.gauntlet.scrollTop = 0;
@@ -11165,18 +11261,19 @@ function gaTeamRow(el, onPick, selIdx){
     el.append(b);
   });
 }
-function gaRender(){
+function gaRender(enter){
   if(!gaRun) return;
+  gaFxStop();
   gaSel = clamp(gaSel, 0, gaRun.team.length - 1);
   const m = gaRun.team[gaSel], key = gaForm(m), sp = SPECIES[key], f = gaFloor(gaRun.floor);
   $('#gaFloor').textContent = gaRun.floor; tickNum($('#gaCoins'), gaRun.coins);
   const tag = f.kind === 'boss' ? 'CHAMPION' : f.kind === 'trainer' ? 'TRAINER' : gaRun.floor > GA.boss ? 'ENDLESS' : '';
   $('#gaTag').textContent = tag; $('#gaTag').hidden = !tag;
   $('#gaTeam').hidden = gaRun.team.length < 2;
-  gaTeamRow($('#gaTeam'), i => { gaSel = i; sfx.blip(); gaRender(); }, gaSel);
+  gaTeamRow($('#gaTeam'), i => { if(i === gaSel) return; gaSel = i; sfx.blip(); gaRender(); gaSwap(); }, gaSel);
   $('#gaImg').src = SPR[skinKey(key, 0)].front.img.toDataURL();
   $('#gaName').textContent = sp.name;
-  $('#gaLv').textContent = `LV ${gaLv(m)} · POWER ${gcPower(m.id)}`;
+  $('#gaLv').textContent = `LV ${gaLv(m)}`;
   const mhp = gaMaxHp(m), hp = m.hp <= 0 ? 0 : Math.max(1, Math.round(mhp * m.hp));
   $('#gaHpBar').style.width = Math.round(hp / mhp * 100) + '%'; $('#gaHpBar').style.background = hpCol(m.hp);
   $('#gaHp').textContent = m.hp <= 0 ? `FAINTED · HP 0 / ${mhp}` : `HP ${hp} / ${mhp}`;
@@ -11195,14 +11292,20 @@ function gaRender(){
   $('#gaHeld').textContent = held.length ? 'HELD: ' + held.join(' · ') : '';
   $('#gaHeld').hidden = !held.length; $('#gaBagBox').hidden = !bag.children.length && !held.length;
   const first = gaRun.floor === 1, n = f.foes.length;   // the first encounter: BEGIN instead of NEXT
-  const pw = f.mult > 1 ? ` (+${Math.round((f.mult - 1)*100)}% power)` : '';
-  $('#gaNext').textContent = f.kind === 'wild' ? `${first ? 'First up' : 'Next'}: a wild ${SPECIES[f.key].name}, LV ${f.lv}${pw}.`
-    : f.kind === 'boss' ? `Next: the GAUNTLET CHAMPION and ${n} critters at LV ${f.lv}${pw}. Win to start ENDLESS mode.`
-    : `Next: trainer ${gaTrName(f)} and ${n} critters, LV ${f.lv}${pw}.`;
+  // what's next, in its own box: the wild critter, or the trainer, with its level and any extra power
+  const pw = f.mult > 1 ? ` · +${Math.round((f.mult - 1)*100)}% POWER` : '', ni = $('#gaNextImg');
+  $('#gaNextBox').classList.toggle('boss', f.kind === 'boss');
+  $('#gaNextL').textContent = first ? 'FIRST UP' : f.kind === 'boss' ? 'FINAL BATTLE' : 'NEXT';
+  if(f.kind === 'wild'){ ni.className = ''; ni.src = SPR[skinKey(f.key, 0)].front.img.toDataURL(); }
+  else { ni.className = 'tr'; ni.src = trainerCanvas(npcLook(f.tr), 'stand').toDataURL(); }
+  $('#gaNextT').textContent = f.kind === 'wild' ? `WILD ${SPECIES[f.key].name}` : f.kind === 'boss' ? 'GAUNTLET CHAMPION' : `TRAINER ${gaTrName(f)}`;
+  $('#gaNext').textContent = f.kind === 'wild' ? `LV ${f.lv}${pw}` : `${n} critters · LV ${f.lv}${pw}${f.kind === 'boss' ? '. Win to start ENDLESS mode.' : ''}`;
   const fb = $('#gaFightBtn'), rw = !!gaRun.reward;
   fb.textContent = rw ? 'CHOOSE YOUR REWARD' : first ? 'BEGIN' : f.kind === 'boss' ? 'FACE THE CHAMPION' : 'NEXT BATTLE';
   fb.dataset.rw = rw ? '1' : '';
   const sb = $('#gaRShopBtn'); sb.hidden = !gaRun.shop; if(gaRun.shop) sb.textContent = `RUN SHOP (${gaRun.coins} COINS)`;
+  if(enter) gaEnter();
+  if(enter && gaFx){ const rf = gaFx; gaFx = null; gaPlay(rf, 260); }
 }
 // why an item can't be used on this critter right now ('' = it can)
 function gaUseWhy(k, m){
@@ -11214,19 +11317,17 @@ function gaUseWhy(k, m){
 }
 function gaUse(k){
   const m = gaRun.team[gaSel], it = GA_ITEMS[k]; if(!m || !(gaRun.bag[k] > 0) || gaUseWhy(k, m)) return;
-  const name = SPECIES[gaForm(m)].name, before = gaForm(m);
+  const before = gaForm(m), ufx = {hp:{[gaSel]: m.hp}, lv:{[gaSel]: m.lv}, form:{[gaSel]: before}};
   if(it.use === 'heal') m.hp = clamp(m.hp + it.amt, 0, 1);
   if(it.use === 'revive') m.hp = it.amt;
   if(it.use === 'lv') m.lv++;
   if(!--gaRun.bag[k]) delete gaRun.bag[k];
-  gaSave(); sfx.go(); gaRender();
-  const evo = gaForm(m) !== before ? ` ${name} evolved into ${SPECIES[gaForm(m)].name}!` : '';
-  gaMsg(it.use === 'heal' ? `${name} healed.` : it.use === 'revive' ? `${name} is back on its feet!` : `${name} grew to LV ${m.lv}.${evo}`);
+  gaSave(); sfx.go(); gaRender(); gaPlay(ufx, 0);   // the bar fills, the LV chip goes up, an evolution flashes in
 }
 function gaStartRun(){
   if(!gaPick || !PLAY_IDS.includes(gaPick)) return;
   gaRun = {v:1, seed: Date.now().toString(36) + (Math.random()*1e6|0), floor:1, team:[{id:gaPick, lv:GA.startLv, hp:1, rec:0}], coins:0, bag:{}, held:{}, reward:null, shop:null, tb:0, champ:0};
-  gaSel = 0; gaSave(); gaStatsAdd(s => { s.runs++; s.starts[gaPick] = (s.starts[gaPick] | 0) + 1; }); sfx.go(); gaMsg(''); gaView('run');
+  gaSel = 0; gaFx = null; gaSave(); gaStatsAdd(s => { s.runs++; s.starts[gaPick] = (s.starts[gaPick] | 0) + 1; }); sfx.go(); gaMsg(''); gaView('run');
 }
 // a critter on your side: its run level and moves, GAUNTLET POWER and held items, and the HP it has left
 function gaMakeP(m, i){
@@ -11287,6 +11388,8 @@ function gaResult(win){
   gaFromBattle = true; state = 'title'; demoScene(); show('gauntlet'); gaFromBattle = false; musicJingle(win);
   if(!win){ gaOver(`${foe[0].toUpperCase() + foe.slice(1)} beat your team.`); return; }
   for(const r of res) if(gaRun.team[r.i]) gaRun.team[r.i].hp = r.left;
+  const rfx = {floor:true, coins:{from: gaRun.coins}, hp:{}, lv:{}, form:{}};   // the run screen counts these up instead of a message
+  gaRun.team.forEach((m, i) => { rfx.hp[i] = m.hp; rfx.lv[i] = m.lv; rfx.form[i] = before[i]; });
   const heal = GA.heal + gaHeld().heal, evos = [], solo = gaRun.team.length === 1; let up = 0;
   gaRun.team.forEach((m, i) => {
     if(m.hp <= 0) return;
@@ -11294,7 +11397,7 @@ function gaResult(win){
     if(GA.levels === 'run' && m.lv < LEVEL.max){ m.lv++; up++; }
     if(gaForm(m) !== before[i]) evos.push(`${SPECIES[before[i]].name} evolved into ${SPECIES[gaForm(m)].name}!`);
   });
-  const coins = Math.round(GA.coins(fl.kind, fl.n) * (1 + gaHeld().coin)); gaRun.coins += coins;
+  const coins = Math.round(GA.coins(fl.kind, fl.n) * (1 + gaHeld().coin)); gaRun.coins += coins; rfx.coins.n = coins; gaFx = rfx;
   if(fl.kind !== 'wild') gaRun.tb++;
   gaRun.floor++; gaRun.reward = null; gaRun.shop = null;
   if(fl.kind !== 'wild') gaRun.shop = {stock: gaShopStock(fl.n), sold: []};
@@ -11314,7 +11417,7 @@ function gaResult(win){
 function gaOver(why){
   const cleared = gaRun.floor - 1, best = gaBest(), em = GA.embers(gaRun);
   if(em) gsAdd(em);
-  gaRun = null; gaSave();
+  gaRun = null; gaFx = null; gaFxStop(); gaSave();
   $('#gaCleared').textContent = cleared;
   $('#gaBest').textContent = cleared >= best && cleared > 0 ? 'A new best!' : `Best: ${best} floor${best === 1 ? '' : 's'}.`;
   $('#gaEmbers').textContent = em ? `+${em} EMBERS for the SHOP` : 'No embers this time. Clear a floor to earn some.';
