@@ -308,14 +308,9 @@ button{border:0;border-radius:0}
 #online.lobby{justify-content:flex-start}
 .onsetup{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;max-width:420px}
 .onsetup .hint{margin:0}
-/* PLAY: the public matches you can join (QUICK JOIN on top, a code box below) */
+/* PLAY: QUICK JOIN on top, a code box below */
 .onjoin{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;max-width:420px}
 .onjoin .modebig{width:100%}
-.pubr{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;background:#2a2240;border:3px solid var(--ink);padding:6px 8px;font-size:15px;color:var(--cream)}
-.pubr .brn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pubr .brn i{font-style:normal;font-size:12px;color:#ffd23f;margin-left:6px;letter-spacing:.06em}
-.pubr .brok{font-size:12px;letter-spacing:.06em;color:#bdb6cc}
-.pubr.empty{display:block;text-align:center;color:#bdb6cc;font-size:14px;padding:12px 8px}
 .brlobby{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%;max-width:620px}
 .brcodebox{display:flex;flex-direction:column;align-items:center;gap:6px}
 .brlist{list-style:none;margin:0;padding:0;width:100%;max-width:420px;display:flex;flex-direction:column;gap:6px}
@@ -861,14 +856,12 @@ html.reduced .drag-ghost{rotate:none}
   <section id="online" class="screen" hidden>
     <h2 class="panel-title" id="onTitle">MULTIPLAYER</h2>
     <div class="menu wide" id="onChoice">
-      <button class="btn modebig" id="joinPickBtn" type="button"><span class="mt">PLAY</span><small>Join a public match, quick join, or use a code.</small></button>
+      <button class="btn modebig" id="joinPickBtn" type="button"><span class="mt">PLAY</span><small>Quick join a public match, or use a code.</small></button>
       <button class="btn alt modebig" id="hostBtn" type="button"><span class="mt">HOST</span><small>Open a lobby: 1V1 or 3V3, public or private.</small></button>
       <button class="btn alt small" id="mpHelpBtn" type="button">HOW IT WORKS</button>
     </div>
     <div class="onjoin" id="onJoin" hidden>
-      <button class="btn modebig" id="quickBtn" type="button"><span class="mt">QUICK JOIN</span><small>Jump into any public match.</small></button>
-      <p class="label">PUBLIC MATCHES</p>
-      <ol class="brlist" id="pubList" aria-label="Public matches" aria-live="polite"></ol>
+      <button class="btn modebig" id="quickBtn" type="button"><span class="mt">QUICK JOIN</span><small id="quickSub">Jump into any public match.</small></button>
     </div>
     <div class="brlobby" id="onLobby" hidden>
       <div class="panelbox brcodebox" id="onHost">
@@ -884,7 +877,7 @@ html.reduced .drag-ghost{rotate:none}
           <button class="mbtn" type="button" data-mode="team"><span>3V3</span><small>TEAM BATTLE</small></button>
         </div>
         <div class="diff modes" role="group" aria-label="Who can join" id="onPubRow">
-          <button class="mbtn" type="button" data-pub="1"><span>PUBLIC</span><small>LISTED IN PLAY</small></button>
+          <button class="mbtn" type="button" data-pub="1"><span>PUBLIC</span><small>QUICK JOIN FINDS IT</small></button>
           <button class="mbtn" type="button" data-pub="0"><span>PRIVATE</span><small>CODE ONLY</small></button>
         </div>
         <p class="hint" id="onPubHint"></p>
@@ -10532,7 +10525,6 @@ $('#mpBtn').addEventListener('click', () => { ac(); sfx.blip(); if(needTrainer((
 $('#mpHelpBtn').addEventListener('click', () => { sfx.blip(); tutStart('mp'); });
 $('#netBackBtn').addEventListener('click', () => { sfx.blip(); if(onView==='choice') leaveOnline(); else { leaveRoomOnly(); leaveLobby(); setOnView('choice'); netMsg(''); } });
 $('#quickBtn').addEventListener('click', () => { ac(); quickJoin(); });
-$('#pubList').addEventListener('click', e => { const b = e.target.closest('button[data-code]'); if(!b) return; ac(); sfx.blip(); joinCode(b.dataset.code); });
 document.querySelectorAll('#onPubRow .mbtn').forEach(b => b.addEventListener('click', () => lobbyPub(b.dataset.pub === '1')));
 $('#onReadyBtn').addEventListener('click', () => { ac(); if(!vsLobby()) return; toggleReady(); });
 document.querySelectorAll('#onModeRow .mbtn').forEach(b => b.addEventListener('click', () => lobbyMode(b.dataset.mode)));
@@ -11228,22 +11220,12 @@ function publicMatches(){
   for(const v of PUB.seen.values()) if(v.c !== net.code && !out.has(v.c)) out.set(v.c, {c:v.c, n:v.n || 'PLAYER', md:v.md});
   return [...out.values()].sort((a, b) => a.n.localeCompare(b.n) || a.c.localeCompare(b.c));
 }
+// PLAY shows no list: QUICK JOIN grays out (and says so) while there's no public match to join
 function joinListRender(){
   if(onView !== 'join' || screens.online.hidden) return;
-  const list = $('#pubList'), ms = publicMatches(), busy = $('#joinBtn').disabled;
-  const key = JSON.stringify([ms, busy]); if(list.dataset.k === key) return; list.dataset.k = key;
-  list.innerHTML = '';
-  for(const m of ms){
-    const li = document.createElement('li'); li.className = 'pubr';
-    const n = document.createElement('span'); n.className = 'brn'; n.textContent = m.n;
-    const t = document.createElement('i'); t.textContent = m.md === 't' ? '3V3' : '1V1'; n.append(t);
-    const st = document.createElement('span'); st.className = 'brok'; st.textContent = '1/2';
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn small'; b.textContent = 'JOIN'; b.dataset.code = m.c; b.disabled = busy;
-    b.setAttribute('aria-label', `Join ${m.n}'s ${m.md === 't' ? '3V3' : '1V1'} match`);
-    li.append(n, st, b); list.append(li);
-  }
-  if(!ms.length){ const li = document.createElement('li'); li.className = 'pubr empty'; li.textContent = 'No public matches right now. Tap BACK, then HOST to open one.'; list.append(li); }
-  $('#quickBtn').disabled = busy || !ms.length;
+  const n = publicMatches().length, busy = $('#joinBtn').disabled;
+  $('#quickBtn').disabled = busy || !n;
+  $('#quickSub').textContent = n ? 'Jump into any public match.' : 'No public matches right now. Check back soon.';
 }
 // QUICK JOIN: straight into any public match that's waiting for a player
 function quickJoin(){
@@ -11388,7 +11370,7 @@ function onLobbyRender(){
   $('#onArenaBtn').hidden = !host; $('#onArenaBtn').disabled = !!net.me.ready;
   const pub = host ? net.pub : o.pub !== 0;
   document.querySelectorAll('#onPubRow .mbtn').forEach(b => { b.setAttribute('aria-pressed', String((b.dataset.pub === '1') === pub)); b.disabled = !host || !!net.peer; });
-  $('#onPubHint').textContent = pub ? 'Anyone can find this match in PLAY.' : 'Only players with the code can join.';
+  $('#onPubHint').textContent = pub ? 'Anyone can find this match with QUICK JOIN.' : 'Only players with the code can join.';
   const rb = $('#onReadyBtn'), tm = isTeam(); rb.textContent = net.me.ready ? 'CANCEL READY' : 'READY'; rb.classList.toggle('alt', !!net.me.ready);
   rb.disabled = !net.room || (!net.me.ready && tm && pickTeam.length < 3);
   if(!$('#onCards').children.length) onBuildCards(); else lobbyCardsSync();
@@ -11468,7 +11450,7 @@ async function joinCode(raw){
   $('#joinBtn').disabled = true; netMsg(`Looking for match ${code}...`); joinListRender();
   try{ await enterRoom(code, 'guest'); }
   catch(e){ joinFail(`Couldn't reach match ${code}. Check the code and try again.`); return; }
-  net.joinTimer = setTimeout(() => { if(net.role==='guest' && !net.peer) joinFail(`No match found for ${code}. It may have filled up or closed. Pick another match, or check the code.`); }, 7000);
+  net.joinTimer = setTimeout(() => { if(net.role==='guest' && !net.peer) joinFail(`No match found for ${code}. It may have filled up or closed. Try QUICK JOIN, or check the code.`); }, 7000);
 }
 function onNetPeers(ch){
   const others = ch.peers.filter(p => !p.sameTab && p.kind==='viewer'), self = ch.peers.find(p => p.isMe || p.sameTab); if(self) net.myPeer = self.peer;
@@ -11480,7 +11462,7 @@ function onNetPeers(ch){
     } else if(net.role==='guest'){
       const h = others.find(p => p.presence && p.presence.role==='host');
       if(h){
-        if(others.some(p => p.presence && p.presence.role==='guest')){ clearTimeout(net.joinTimer); joinFail('That match just filled up. Pick another one, or tap QUICK JOIN.'); return; }
+        if(others.some(p => p.presence && p.presence.role==='guest')){ clearTimeout(net.joinTimer); joinFail('That match just filled up. Tap QUICK JOIN to find another.'); return; }
         clearTimeout(net.joinTimer); net.peer = h.peer; paired();
       }
     }
@@ -11657,7 +11639,7 @@ function friendLeft(){
   state = 'online'; show('online');
   const note = wasMatch ? 'Your friend left the match.' : 'Your friend left.';
   if(net.role==='host') startHosting(note + ' Share your new code to play again.');
-  else joinFail(note + ' Pick another match below.');
+  else joinFail(note + ' Tap QUICK JOIN to find another match.');
 }
 function restoreResultButtons(){ $('#rematchBtn').textContent = 'REMATCH'; $('#rematchBtn').hidden = false; $('#changeBtn').hidden = false; $('#changeBtn').textContent = 'CHANGE CRITTERS'; }
 let queuedMove = -1;   // a move tapped during the intro or countdown goes off at GO instead of being lost
@@ -12019,8 +12001,8 @@ function mpSteps(){
   const standalone = !(window.claude && window.claude.use);
   return [
     {screen:'online', target:()=>$('#onChoice'), place:'bottom', text:'<b>Online play:</b> battle other players, 1V1 or 3V3.'},
-    {screen:'online', target:()=>$('#joinPickBtn'), place:'bottom', text:'<b>PLAY</b> lists the <b>public matches</b> you can join. <b>QUICK JOIN</b> drops you into any of them, and a <b>code</b> gets you into a private match.'},
-    {screen:'online', target:()=>$('#hostBtn'), place:'bottom', text:'<b>HOST</b> opens a lobby with a code. Choose <b>1V1 or 3V3</b>, and <b>PUBLIC</b> (anyone can find it in PLAY) or <b>PRIVATE</b> (only players with the code).'},
+    {screen:'online', target:()=>$('#joinPickBtn'), place:'bottom', text:'<b>PLAY</b> gets you into a match. <b>QUICK JOIN</b> drops you into any <b>public</b> match, and a <b>code</b> gets you into a private one.'},
+    {screen:'online', target:()=>$('#hostBtn'), place:'bottom', text:'<b>HOST</b> opens a lobby with a code. Choose <b>1V1 or 3V3</b>, and <b>PUBLIC</b> (anyone can find it with QUICK JOIN) or <b>PRIVATE</b> (only players with the code).'},
     {screen:'online', place:'bottom', text:'<b>In the lobby</b> everyone picks critters (three each in 3V3) and ' + tapW() + ' <b>READY</b>. When everyone is ready, the fight starts! <b>PLAY AGAIN</b> on the results starts a rematch.'},
     {screen:'online', place:'bottom', text:'<b>COLISEUM</b>, for 2 to 6 players, has its own button on the main menu.'},
     {screen:'online', place:'bottom', nextLabel:'GOT IT', text: standalone
