@@ -286,6 +286,48 @@ button{border:0;border-radius:0}
 .gbt i{font-style:normal;font-family:var(--label);font-size:21px;line-height:1;color:#9fd0ff;text-align:center}
 .gbnote{margin:auto 0 0;font-family:var(--body);font-weight:700;font-size:13px;line-height:1.2;color:var(--cream);text-align:center}
 .gcbar .gcup{margin:4px 0 0;padding:8px 4px;font-size:10px}
+/* CARD UPGRADE pop-up: the bar drains into the card, the card charges up and bursts to its new power; tap to close */
+#gcUp{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(10,6,20,.9);opacity:0;transition:opacity .25s ease;cursor:pointer;--volt:#ff9a3c;--ch:0;overflow:hidden}
+#gcUp.on{opacity:1}
+#gcUp[hidden]{display:none}
+#gcUp:focus{outline:none}
+.gcu-in{display:flex;flex-direction:column;align-items:center;gap:14px;padding:16px;max-width:360px;width:100%}
+.gcu-t{margin:0;font-family:var(--display);font-size:18px;letter-spacing:.08em;color:var(--volt);text-shadow:2px 2px 0 var(--ink)}
+.gcu-stage{position:relative;width:200px;height:280px;display:grid;place-items:center}
+.gcu-card{grid-area:1/1}
+.gcu-card{position:relative;transform:scale(.6);opacity:0;transition:transform .45s cubic-bezier(.2,.9,.25,1.2),opacity .3s ease}
+#gcUp.on .gcu-card{transform:scale(1);opacity:1}
+.gcu-card .card{zoom:1.25;pointer-events:none;box-shadow:0 0 calc(var(--ch)*34px) calc(var(--ch)*10px) rgba(255,190,80,calc(var(--ch)*.9)),0 0 0 calc(var(--ch)*4px) #ffd23f}
+.gcu-card .card::before{content:'';position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(circle at 50% 45%,rgba(255,240,180,calc(var(--ch)*.55)),transparent 70%)}
+#gcUp.charging .gcu-card{animation:gcushake .09s linear infinite}
+@keyframes gcushake{0%{translate:0 0}25%{translate:calc(var(--ch)*-2.5px) calc(var(--ch)*1px)}50%{translate:calc(var(--ch)*2px) calc(var(--ch)*-1.5px)}75%{translate:calc(var(--ch)*-1px) calc(var(--ch)*2px)}100%{translate:0 0}}
+.gcu-flash{position:absolute;left:50%;top:50%;margin:-170px 0 0 -130px;width:260px;height:340px;border-radius:50%;background:radial-gradient(circle,#fff 0,rgba(255,236,170,.9) 30%,transparent 70%);opacity:0;transform:scale(.3);pointer-events:none}
+#gcUp.burst .gcu-flash{animation:gcuflash .6s ease-out}
+@keyframes gcuflash{0%{opacity:0;transform:scale(.3)}20%{opacity:1}100%{opacity:0;transform:scale(1.6)}}
+#gcUp.burst .gcu-card{animation:gcupop .5s cubic-bezier(.2,.9,.25,1.3)}
+@keyframes gcupop{0%{transform:scale(1)}30%{transform:scale(1.14)}100%{transform:scale(1)}}
+.gcu-rays{position:absolute;left:50%;top:50%;margin:-170px 0 0 -170px;width:340px;height:340px;opacity:0;pointer-events:none;background:repeating-conic-gradient(from 0deg,rgba(255,200,90,.22) 0 10deg,transparent 10deg 30deg);border-radius:50%;-webkit-mask:radial-gradient(circle,#000 30%,transparent 70%);mask:radial-gradient(circle,#000 30%,transparent 70%)}
+#gcUp.done .gcu-rays{opacity:1;transition:opacity .5s ease;animation:gcuspin 12s linear infinite}
+@keyframes gcuspin{to{transform:rotate(360deg)}}
+.gcu-sparks{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:3}
+.gcu-sparks i{position:absolute;left:0;top:0;width:6px;height:6px;background:#ffd23f;box-shadow:0 0 6px 2px rgba(255,210,63,.8);animation:gcuspark var(--d,.5s) cubic-bezier(.5,0,.8,.4) forwards}
+@keyframes gcuspark{from{transform:translate(var(--x0),var(--y0)) scale(1);opacity:1}to{transform:translate(var(--x1),var(--y1)) scale(.4);opacity:.2}}
+.gcu-bar{width:220px}
+.gcu-bar span{position:relative;display:block;height:28px;background:#1a1020;box-shadow:0 0 0 3px var(--ink)}
+.gcu-bar i{display:block;height:100%;width:0;background:#7fe08a}
+.gcu-bar b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:14px;color:#fff;text-shadow:2px 2px 0 var(--ink)}
+.gcu-lv{margin:0;min-height:30px;font-family:var(--display);font-size:24px;color:#ffd23f;text-shadow:3px 3px 0 var(--ink);opacity:0;transform:scale(.4)}
+#gcUp.done .gcu-lv{opacity:1;transform:scale(1);transition:transform .4s cubic-bezier(.2,.9,.25,1.4),opacity .2s ease}
+.gcu-stats{display:grid;grid-template-columns:auto auto;gap:6px 18px;margin:0;min-height:78px;opacity:0;transform:translateY(10px)}
+#gcUp.done .gcu-stats{opacity:1;transform:none;transition:opacity .35s ease .15s,transform .35s ease .15s}
+.gcu-stats dt{font-family:var(--display);font-size:10px;color:var(--muted);align-self:center}
+.gcu-stats dd{margin:0;font-family:var(--label);font-size:20px;color:var(--cream);text-align:right}
+.gcu-stats dd em{font-style:normal;color:#7fe08a}
+.gcu-tap{margin:0;font-family:var(--display);font-size:11px;letter-spacing:.08em;color:var(--cream);opacity:0}
+#gcUp.done .gcu-tap{animation:gcutap 1.2s ease-in-out .5s infinite}
+@keyframes gcutap{0%,100%{opacity:.35}50%{opacity:1}}
+:root.reduced #gcUp *,:root.reduced #gcUp{animation:none !important;transition:none !important}
+
 @media (prefers-reduced-motion: reduce){.gcflip > .card,.gcback{transition:none}}
 #playBtn.playbig{font-size:30px;padding:22px 22px 20px;letter-spacing:.08em}   /* the home screen's one way into a battle */
 .modebig{display:flex;flex-direction:column;align-items:center;gap:8px;padding:20px 14px 16px}
@@ -791,6 +833,16 @@ html.reduced .drag-ghost{rotate:none}
     <div id="swapTray" hidden role="dialog" aria-labelledby="swTitle">
       <div class="swHead"><span id="swTitle">CHOOSE WHO SWITCHES IN</span><span id="swTimer"></span><button type="button" id="swClose" aria-label="Cancel switch">X</button></div>
       <div id="swCards"></div>
+    </div>
+  </div>
+  <div id="gcUp" hidden tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="gcuTitle">
+    <div class="gcu-in">
+      <p class="gcu-t" id="gcuTitle">UPGRADING</p>
+      <div class="gcu-stage"><div class="gcu-rays" aria-hidden="true"></div><div class="gcu-card" id="gcuCard"></div><div class="gcu-flash" aria-hidden="true"></div><div class="gcu-sparks" id="gcuSparks" aria-hidden="true"></div></div>
+      <div class="gcu-bar" aria-hidden="true"><span><i id="gcuFill"></i><b id="gcuTxt"></b></span></div>
+      <p class="gcu-lv" id="gcuLv" aria-live="polite"></p>
+      <dl class="gcu-stats" id="gcuStats"></dl>
+      <p class="gcu-tap" id="gcuTap">TAP TO CONTINUE</p>
     </div>
   </div>
   <div id="joy" hidden><div id="knob"></div></div>
@@ -9069,6 +9121,7 @@ const BACK_BTN = {friends:'#frBackBtn', codes:'#codesBackBtn', collection:'#colB
   online:'#netBackBtn', royale:'#brBackBtn', settings:'#setDone', select:'#backBtn', play:'#playBackBtn', gauntlet:'#gaBackBtn', pack:'#pkBackBtn',
   selectMode:'#modeBackBtn', selectFoe:'#foeBackBtn', selectMap:'#mapBackBtn', pause:'#resumeBtn', result:'#menuBtn', evolve:'#evoStop'};
 function goBack(){
+  if(gcu){ gcUpTap(); return; }   // the card upgrade pop-up: skip its animation, or close it
   const k = Object.keys(screens).find(n => !screens[n].hidden);
   if(!k){ if(state === 'fight' || state === 'count') pauseGame(); return; }
   if(k === 'evolve' && !$('#evoDone').hidden){ $('#evoDone').click(); return; }
@@ -11239,10 +11292,92 @@ function gcBar(id, onPack){
 }
 function gcUpgrade(id, onPack){
   gcLoad(); if(!id || !gcReady(id)) return;
-  gc.cards[id] -= gcNeed(id); gc.power[id] = gcPower(id) + 1; gcSave(); sfx.go();
-  const t = `${SPECIES[curForm(id)].name} is now GAUNTLET POWER ${gc.power[id]}!`;
-  if(onPack){ pkSummary(); $('#pkHint').textContent = t; } else { gcRender(); gaMsg(t); }
+  const have = gc.cards[id] | 0, need = gcNeed(id), from = gcPower(id);
+  gc.cards[id] = have - need; gc.power[id] = from + 1; gcSave();
+  gcUpShow(id, have, need, from, () => {
+    const t = `${SPECIES[curForm(id)].name} is now GAUNTLET POWER ${from + 1}!`;
+    if(onPack){ pkSummary(); $('#pkHint').textContent = t; } else { gcRender(); gaMsg(t); }
+  });
 }
+/* CARD UPGRADE pop-up: the card pops up big; the bar drains (its count ticks down as sparks fly from it into the card)
+   while the card glows brighter and shakes harder; then a flash, the card bounces, its corner reads the new power,
+   POWER n → n+1 and the new bonuses come in, and the bar shows the cards left toward the next level. Tap during the
+   charge to skip to the end; tap (or Escape / Enter / the back gesture) once it's done to close. */
+let gcu = null;
+function gcUpShow(id, have, need, from, done){
+  const ov = $('#gcUp'), to = from + 1, key = curForm(id), left = have - need, next = to >= GC.max ? 0 : GC.need[to - 1];
+  if(gcu) gcUpClose(true);
+  gcu = {id, done, phase: 'charge', timers: [], raf: 0};
+  const card = makeCard(key, 'me').cloneNode(true), lb = card.querySelector('.lvb');
+  if(lb){ lb.removeAttribute('data-lvk'); lb.textContent = 'POWER ' + from; }
+  card.classList.remove('soon'); card.tabIndex = -1;
+  $('#gcuCard').innerHTML = ''; $('#gcuCard').append(card); $('#gcuSparks').innerHTML = '';
+  $('#gcuTitle').textContent = 'UPGRADING';
+  $('#gcuLv').textContent = ''; $('#gcuStats').innerHTML = '';
+  const fill = $('#gcuFill'), txt = $('#gcuTxt');
+  fill.style.background = '#7fe08a'; fill.style.width = Math.min(100, have/need*100) + '%'; txt.textContent = `${have} / ${need}`;
+  ov.className = ''; ov.style.setProperty('--ch', 0); ov.hidden = false; void ov.offsetWidth; ov.classList.add('on');
+  try{ ov.focus({preventScroll:true}); }catch(e){}
+  const pb = gcBonus(from), nb = gcBonus(to), pc = x => `+${Math.round(x*100)}%`;
+  const finish = () => {   // the burst and the end state (also where a tap during the charge jumps to)
+    if(!gcu || gcu.phase === 'done') return;
+    gcu.phase = 'done'; gcu.timers.forEach(clearTimeout); gcu.timers = []; if(gcu.raf) cancelAnimationFrame(gcu.raf);
+    ov.classList.remove('charging'); ov.style.setProperty('--ch', .35); $('#gcuSparks').innerHTML = '';
+    if(lb) lb.textContent = 'POWER ' + to;
+    $('#gcuTitle').textContent = to >= GC.max ? 'MAX POWER!' : 'UPGRADED!';
+    $('#gcuLv').textContent = `POWER ${from} → ${to}`;
+    $('#gcuStats').innerHTML = [['HP', pb.hp, nb.hp], ['DAMAGE', pb.dmg, nb.dmg], ['SPEED', pb.spd, nb.spd]].map(([k, a, b]) => `<dt>${k}</dt><dd>${pc(a)} → <em>${pc(b)}</em></dd>`).join('');
+    fill.style.background = next ? (left >= next ? '#7fe08a' : '#4fa3f7') : '#ffb02e';
+    fill.style.width = (next ? Math.min(100, left/next*100) : 100) + '%'; txt.textContent = next ? `${left} / ${next}` : `MAX · ${left}`;
+    ov.classList.add('burst', 'done');
+    sfx.go(); tone(660, 1320, .22, 'square', .045); buzz([18, 30, 26]);
+    if(CRY[key] && SND.on) gcu.timers.push(setTimeout(() => CRY[key](), 260));
+    gcu.ready = performance.now() + (REDUCED ? 0 : 350);   // a beat before a tap can close it
+  };
+  gcu.finish = finish;
+  if(REDUCED){ finish(); return; }
+  // the charge: the bar drains over 1.1 s, sparks fly from it into the card, the glow and shake build up
+  const T0 = performance.now() + 450, D = 1100, ticks = Math.min(need, 14);
+  let lastTick = -1;
+  gcu.timers.push(setTimeout(() => { if(gcu && gcu.phase === 'charge') ov.classList.add('charging'); }, 450));
+  const step = now => {
+    if(!gcu || gcu.phase !== 'charge') return;
+    const k = clamp((now - T0) / D, 0, 1), e = k*k*(3 - 2*k);
+    if(now >= T0){
+      const cur = Math.round(have - need*e);
+      fill.style.width = Math.min(100, cur/need*100) + '%'; txt.textContent = `${cur} / ${need}`;
+      ov.style.setProperty('--ch', (e*1).toFixed(3));
+      const tk = Math.floor(k*ticks);
+      if(tk > lastTick && k < 1){ lastTick = tk; gcSpark(); tone(300 + tk*45, 360 + tk*45, .05, 'square', .025); }
+    }
+    if(k >= 1){ gcu.timers.push(setTimeout(finish, 160)); return; }
+    gcu.raf = requestAnimationFrame(step);
+  };
+  gcu.raf = requestAnimationFrame(step);
+}
+// a spark flies from the bar up into the card
+function gcSpark(){
+  const box = $('#gcuSparks'), i = document.createElement('i');
+  const bar = $('#gcUp .gcu-bar').getBoundingClientRect(), st = $('#gcUp .gcu-stage').getBoundingClientRect(), o = box.getBoundingClientRect();
+  const x0 = bar.left + bar.width*(.2 + Math.random()*.6) - o.left, y0 = bar.top + bar.height/2 - o.top;
+  const x1 = st.left + st.width*(.3 + Math.random()*.4) - o.left, y1 = st.top + st.height*(.3 + Math.random()*.35) - o.top;
+  i.style.cssText = `--x0:${x0}px;--y0:${y0}px;--x1:${x1}px;--y1:${y1}px;--d:${(.38 + Math.random()*.2).toFixed(2)}s`;
+  box.append(i); setTimeout(() => i.remove(), 700);
+}
+function gcUpClose(now){
+  const ov = $('#gcUp'); if(!gcu) return;
+  const g = gcu; gcu = null; g.timers.forEach(clearTimeout); if(g.raf) cancelAnimationFrame(g.raf);
+  ov.classList.remove('on'); setTimeout(() => { if(!gcu){ ov.hidden = true; ov.className = ''; } }, now || REDUCED ? 0 : 250);
+  if(g.done) g.done();
+}
+function gcUpTap(){
+  if(!gcu) return;
+  if(gcu.phase !== 'done'){ gcu.finish(); return; }   // tap during the charge: skip to the end
+  if(performance.now() < gcu.ready) return;
+  sfx.blip(); gcUpClose();
+}
+$('#gcUp').addEventListener('click', e => { e.stopPropagation(); gcUpTap(); });
+$('#gcUp').addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' ' || e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); gcUpTap(); } });
 $('#gcOpenBtn').addEventListener('click', () => { ac(); gcLoad(); if(!gc.packs) return; sfx.blip(); pkFrom = 'cards'; openPack(); });
 /* ---- SHOP: spend EMBERS (earned when a run ends) on card packs, or on today's cards: three critters' cards that change
    every day at midnight, each one bought once a day. Saved in critterclash.gshop: {v, embers, earned, day, bought}. ---- */
