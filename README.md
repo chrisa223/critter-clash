@@ -14,8 +14,9 @@ tap the three move buttons in the bottom-left corner to attack.
     critter faints, you choose who comes in next. Every new critter is thrown in with a ball. All difficulties
     are open in 3V3
 - **RANDOM** buttons pick a critter, an opponent or a whole team for you
-- Online VS: one player taps **Host** and shares a 5-character code, the other taps **Join** and types it.
-  No accounts needed.
+- Online 1V1 / 3V3: **Multiplayer → Host** opens a public or private lobby with a 5-character code. **Multiplayer →
+  Play** lists the public lobbies to join, has **Quick Join**, and takes a code for private ones. No accounts needed.
+- Coliseum: 2 to 6 players in one arena, from its own button on the title screen.
 - 18 arenas, one for each type, plus a random option
 - Full type chart, same-type bonus and three critter classes (Nimble, Average, Tank)
 - Original chiptune soundtrack made in code: a title theme, a menu theme, a different battle theme for each of the
