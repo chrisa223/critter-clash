@@ -1222,6 +1222,7 @@ html.reduced .drag-ghost{rotate:none}
       <div class="panelbox gapacks">
         <p class="gafloor">CARD PACKS <b id="gcPacks">0</b></p>
         <button class="btn" id="gcOpenBtn" type="button">OPEN A PACK</button>
+        <button class="btn alt small" id="gcDevBtn" type="button" hidden>+100 PACKS (DEV)</button>
       </div>
       <p class="hint">Collect copies of a critter's card to raise its GAUNTLET POWER. Tap a card to flip it and compare its fighting level with its gauntlet power.</p>
       <div class="cards" id="gcCards"></div>
@@ -11401,7 +11402,7 @@ const gcPower = id => { if(!gc) gcLoad(); return clamp(gc.power[id] | 0 || 1, 1,
 const gcNeed = id => gcPower(id) >= GC.max ? 0 : GC.need[gcPower(id) - 1];
 const gcBonus = pw => ({hp: (pw - 1)*GC.hp, dmg: (pw - 1)*GC.dmg, spd: (pw - 1)*GC.spd});
 const gcReady = id => gcNeed(id) > 0 && (gc.cards[id] | 0) >= gcNeed(id);
-function gcGift(){ gcLoad(); if(gc.gift) return; gc.gift = 1; gc.packs += GC.gift; gcSave(); gcRender(); gaMsg(`Welcome gift: ${GC.gift} card packs! Open them to power up your critters.`); sfx.go(); }
+function gcGift(){ gcLoad(); if(gc.gift) return; const n = DEV ? 100 : GC.gift; gc.gift = 1; gc.packs += n; gcSave(); gcRender(); gaMsg(`Welcome gift: ${n} card packs! Open them to power up your critters.`); sfx.go(); }   // dev mode starts with 100
 // the back of a card: the critter's fighting level bonus next to its GAUNTLET POWER bonus
 function gcBack(id){
   const key = curForm(id), lv = levelOf(key), pw = gcPower(id), b = gcBonus(pw), fl = lvMult(lv) - 1, pc = x => x > 0 ? `+${Math.round(x*100)}%` : '—';
@@ -11414,7 +11415,7 @@ function gcBack(id){
 function gcRender(){
   if(gaV !== 'cards') return;
   gcLoad();
-  tickNum($('#gcPacks'), gc.packs); $('#gcOpenBtn').disabled = !gc.packs;
+  tickNum($('#gcPacks'), gc.packs); $('#gcDevBtn').hidden = !DEV; $('#gcOpenBtn').disabled = !gc.packs;
   const box = $('#gcCards'); box.innerHTML = '';
   for(const id of PLAY_IDS){
     const w = document.createElement('div'), pw = gcPower(id), need = gcNeed(id), have = gc.cards[id] | 0, rd = gcReady(id), name = SPECIES[curForm(id)].name;
@@ -11584,6 +11585,7 @@ function gsBuyPacks(n, cost){
 }
 $('#gsPackBtn').addEventListener('click', () => { ac(); gsBuyPacks(1, GS.pack); });
 $('#gsBundleBtn').addEventListener('click', () => { ac(); gsBuyPacks(GS.bundleN, GS.bundle); });
+$('#gcDevBtn').addEventListener('click', () => { if(!DEV) return; gcLoad(); gc.packs += 100; gcSave(); sfx.blip(); gcRender(); gaMsg('+100 card packs (dev mode).'); });
 $('#gsDevBtn').addEventListener('click', () => { if(!DEV) return; gsLoad(); gs.embers += 200; gsSave(); sfx.blip(); gsRender(); });
 /* ---- CARD PACK: tear the top off (touch: swipe across the top; mouse: click the pack, or drag across the top), then flip
    the cards one at a time (SKIP shows them all). The pack is used, and its cards added, the moment it tears open. ---- */
