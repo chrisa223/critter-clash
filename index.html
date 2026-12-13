@@ -205,7 +205,21 @@ button{border:0;border-radius:0}
 /* GAUNTLET (work in progress): the starter pick, the run screen between floors, the end of a run */
 .gastart{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%}
 .gafloor{margin:0;font-family:var(--display);font-size:12px;letter-spacing:.1em;color:var(--muted)}
-.gafloor b{display:block;margin-top:6px;font-size:34px;color:#ffd23f;letter-spacing:.04em;text-align:center}
+.gafloor b{display:block;margin-top:6px;font-size:34px;color:var(--volt);letter-spacing:.04em;text-align:center}
+/* the gauntlet is its own little game: its own ember theme (primary buttons, numbers and the title) */
+#gauntlet{--volt:#ff9a3c}
+#gaTitle{color:var(--volt)}
+.gahubrow{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.gahubrow .modebig{margin:0}
+.garows{display:grid;grid-template-columns:1fr auto;gap:10px 18px;margin:0;width:100%}
+.garows dt{font-family:var(--display);font-size:9px;letter-spacing:.08em;color:var(--muted);align-self:center}
+.garows dd{margin:0;font-family:var(--label);font-size:22px;color:var(--cream);text-align:right}
+.gamoves{list-style:none;margin:0;padding:0;width:100%;display:flex;flex-direction:column;gap:6px}
+.gamoves li{display:flex;align-items:center;gap:8px;font-family:var(--label);font-size:17px;color:var(--cream)}
+.gamoves li b{width:10px;height:10px;flex:none;background:var(--tc);box-shadow:0 0 0 2px var(--ink)}
+.gamoves li span{flex:1;min-width:0}
+.gamoves li i{font-style:normal;font-family:var(--display);font-size:8px;color:var(--volt)}
+.gamoves li i.full{color:#7fe08a}
 .gamon{display:flex;align-items:center;gap:14px;width:100%}
 .gamon img{width:80px;height:80px;image-rendering:pixelated;flex:none}
 .gainfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
@@ -989,7 +1003,18 @@ html.reduced .drag-ghost{rotate:none}
   <section id="gauntlet" class="screen" hidden>
     <p class="step">WORK IN PROGRESS</p>
     <h2 class="panel-title" id="gaTitle">GAUNTLET</h2>
-    <div class="gastart" id="gaStart">
+    <div class="menu wide modepick gahub" id="gaHub">
+      <button class="btn modebig" id="gaClimbBtn" type="button"><span class="mt">CLIMB</span><small id="gaClimbSub">Start a run.</small></button>
+      <div class="gahubrow">
+        <button class="btn alt modebig" id="gaCardsBtn" type="button" disabled><span class="mt">CARDS</span><small>Coming soon.</small></button>
+        <button class="btn alt modebig" id="gaShopBtn" type="button" disabled><span class="mt">SHOP</span><small>Coming soon.</small></button>
+      </div>
+      <button class="btn alt modebig" id="gaRecBtn" type="button"><span class="mt">RECORDS</span><small>Your best runs.</small></button>
+    </div>
+    <div class="panelbox garec" id="gaRec" hidden>
+      <dl class="garows" id="gaRecRows"></dl>
+    </div>
+    <div class="gastart" id="gaStart" hidden>
       <p class="label">PICK YOUR STARTER</p>
       <div class="cards" id="gaCards"></div>
       <button class="btn" id="gaGoBtn" type="button" disabled>START RUN</button>
@@ -997,6 +1022,7 @@ html.reduced .drag-ghost{rotate:none}
     <div class="panelbox garun" id="gaRun" hidden>
       <p class="gafloor">FLOOR <b id="gaFloor">1</b></p>
       <div class="gamon"><img id="gaImg" alt=""><div class="gainfo"><p class="ganame" id="gaName"></p><p class="galv" id="gaLv"></p><span class="gahp" aria-hidden="true"><i id="gaHpBar"></i></span><p class="gahpt" id="gaHp"></p></div></div>
+      <ul class="gamoves" id="gaMoves" aria-label="Moves"></ul>
       <p class="ganext" id="gaNext"></p>
       <button class="btn" id="gaFightBtn" type="button">NEXT BATTLE</button>
       <button class="btn alt small" id="gaQuitBtn" type="button">ABANDON RUN</button>
@@ -1114,7 +1140,7 @@ try{ if(localStorage.getItem('critterclash.xpReset') !== XP_RESET){
 let DEV = false;
 try{ DEV = localStorage.getItem('critterclash.devmode') === '1'; }catch(e){}
 const DEV_KEYS = new Set(['critterclash.xp', 'critterclash.forms', 'critterclash.loadout', 'critterclash.armor', 'critterclash.progress2',
-  'critterclash.teamprog', 'critterclash.record', 'critterclash.foerun', 'critterclash.unlocked', 'critterclash.trainerxp', 'critterclash.streak', 'critterclash.usage', 'critterclash.cosmetics', 'critterclash.gauntlet', 'critterclash.gbest']);
+  'critterclash.teamprog', 'critterclash.record', 'critterclash.foerun', 'critterclash.unlocked', 'critterclash.trainerxp', 'critterclash.streak', 'critterclash.usage', 'critterclash.cosmetics', 'critterclash.gauntlet', 'critterclash.gbest', 'critterclash.gstats']);
 const STORE = {   // every save read and write below goes through here
   key: k => DEV && DEV_KEYS.has(k) ? 'critterclash.dev.' + k.slice('critterclash.'.length) : k,
   getItem(k){ return localStorage.getItem(STORE.key(k)); },
@@ -4474,7 +4500,9 @@ function saveRecord(){ try{ STORE.setItem('critterclash.record', JSON.stringify(
 /* LEVELS (single player only): every critter starts at level 0 and earns XP by battling. Each level adds 2% HP and 2%
    damage. Foes come at a level set by the difficulty. Online battles ignore levels so they stay even. */
 // GAUNTLET battle state (declared early: makeFighter and show read it); the mode itself is further down
-const ga = {on:false, plv:0, elv:0, prevDiff:null, armed:false};
+const ga = {on:false, plv:0, elv:0, prevDiff:null, armed:false, pmoves:null};
+// a run critter's move power (1 = full); P.gaPow maps each of its move objects to its share (set when a gauntlet battle starts)
+const gaMovePow = (att, m) => (ga.on && att && att.gaPow && att.gaPow.get(m)) || 1;
 let gaFromBattle = false;
 const LEVEL = {max:20, per:.02, foe:{easy:5, medium:15, hard:20}, win:{easy:50, medium:80, hard:120}, lose:.4};
 let xpData = {};
@@ -4521,7 +4549,7 @@ const foeMoves = sp => (diff==='hard' && !net.on && sp.hardMoves) || sp.moves;
 function makeFighter(key, isPlayer){
   const lv = fighterLevel(key, isPlayer), ast = armorStageFor(key, isPlayer, lv), sp = armorSp(key, ast), mhp = sp.dummy ? sp.hp : Math.round(sp.hp * lvMult(lv));
   const mv = net.on ? netMoves(key, ((isPlayer ? net.eqP : net.eqE) || {})[key], sp.moves)   // online: each side brings its equipped moves
-    : ga.on && isPlayer && GA.levels === 'run' ? sp.moves   // GAUNTLET with run levels: the form's own moves
+    : ga.on && isPlayer && ga.pmoves ? ga.pmoves   // GAUNTLET: the critter's equipped moves (they grow with the run level)
     : isPlayer ? loadoutOf(key) : !(tut.on && tut.kind==='sp') ? foeMoves(sp) : sp.moves;
   const spx = mv.join() === sp.moves.join() ? sp : Object.assign({}, sp, {moves: mv});   // same critter, with its equipped moves
   return {key, sp:spx, skin:skinKey(key, ast), name:sp.name, isPlayer, lv, lvMult:lvMult(lv), hp:mhp, maxHp:mhp, dispHp:mhp,
@@ -5255,11 +5283,12 @@ function hitF(att, tgt, m, kx, ky, o={}){
   const {e:eff0, mult} = multOf(m, att.sp, tgt.sp), eff = m.fixed ? (eff0 === 0 ? 0 : 1) : eff0;
   let dmg, crit = false, shat = false;
   if(m.fixed){   // fixed damage (Night Shade, Seismic Toss): ignores types, stats and stat changes; grows with level
-    dmg = m.power * (eff0 === 0 ? TIER[0] : 1) * (att.isPlayer ? 1 : DIFF.dmg) * (att.lvMult || 1);
+    dmg = m.power * (eff0 === 0 ? TIER[0] : 1) * (att.isPlayer ? 1 : DIFF.dmg) * (att.lvMult || 1) * gaMovePow(att, m);
   } else {
     dmg = m.power * rand(.85, 1) * mult * roleOf(att).pow * (att.isPlayer ? 1 : DIFF.dmg);
     if(!o.tick && Math.random() < (m.crit || .0625)){ dmg *= 1.5; crit = true; }
     if(o.scale) dmg *= o.scale;
+    dmg *= gaMovePow(att, m);   // GAUNTLET: a move grows to full power at the level it's normally learned
     if(m.shatter && !o.tick && isFrozen(tgt)){ dmg *= m.shatter; shat = true; }   // Earthquake, Icicle Crash: shatter a frozen foe
     if(att.weak && att.weak.t > 0) dmg *= att.weak.pow;
     if(att.after) dmg *= att.sp.passive.pow;
@@ -9007,7 +9036,8 @@ function fillMoveButton(b, key){
   const m = MOVES[key], ty = TYPES[m.type];
   b.style.setProperty('--tc', ty.c); b.style.setProperty('--tx', ty.t);
   const tag = m.power > 0 ? effTag(multOf(m, P.sp, E.sp).mult) : '';
-  b.innerHTML = `<span class="nm">${m.name}</span><span class="ty">${m.type}${tag ? ' <em>'+tag+'</em>' : ''}</span><span class="pz" aria-hidden="true"></span><span class="cdn"></span>`;
+  const gp = ga.on && P.gaPct ? P.gaPct[key] : null, gtag = gp && gp < 100 ? ` · ${gp}%` : '';
+  b.innerHTML = `<span class="nm">${m.name}</span><span class="ty">${m.type}${gtag}${tag ? ' <em>'+tag+'</em>' : ''}</span><span class="pz" aria-hidden="true"></span><span class="cdn"></span>`;
   b.setAttribute('aria-label', `${m.name}, ${m.type} move`);
   b._lab = `${m.name}, ${m.type} move`;
   b._key = key;
@@ -10597,13 +10627,14 @@ $('#playBackBtn').addEventListener('click', () => { sfx.blip(); state = 'title';
    same foe. HP carries over between battles (a win heals some of it). Still to come: team and recruits, trainer floors,
    items, run money and the profile shop, foe move sets from simulated win rates, rewards. */
 const GA = {
-  levels: 'run',   // 'run': the critter starts each run at startLv and gains 1 LV per win (it evolves and uses its form's own moves); 'real': its real level, form and equipped moves
+  levels: 'run',   // 'run': the critter starts each run at startLv and gains 1 LV per win (its form follows the run level); 'real': its real level and form
   startLv: 3, heal: .3,
+  moveMin: .5,     // a move starts at 50% power and grows to 100% at the level its line normally learns it (starting moves: always 100%)
   foeLv: n => Math.min(LEVEL.max, n + 1),
   ai: n => n <= 5 ? 'easy' : n <= 14 ? 'medium' : 'hard',
   endless: n => n > 20 ? 1 + .04*(n - 20) : 1,   // past floor 20 (every foe at LV 20) foes get +4% HP and damage per floor
 };
-let gaRun = null, gaPick = null;
+let gaRun = null, gaPick = null, gaV = 'hub';
 function gaLoad(){
   try{ const r = JSON.parse(STORE.getItem('critterclash.gauntlet') || 'null');
     if(r && r.v === 1 && Number.isFinite(r.floor) && Array.isArray(r.team) && r.team.length && r.team.every(m => m && PLAY_IDS.includes(m.id))){
@@ -10617,6 +10648,17 @@ function gaRng(seed){ let h = 2166136261 >>> 0; for(const ch of String(seed)){ h
   return n => { h ^= h << 13; h >>>= 0; h ^= h >>> 17; h ^= h << 5; h >>>= 0; return h % n; }; }
 const gaForm = m => GA.levels === 'run' ? foeForm(m.id, m.lv) : curForm(m.id);
 const gaLv = m => GA.levels === 'run' ? m.lv : levelOf(curForm(m.id));
+// moves: the ones equipped in MY CRITTERS (on the form you have), each at a share of its power by the run level
+const gaMoves = m => loadoutOf(curForm(m.id));
+function gaLearnLv(id, move){ const e = poolOf(id).find(x => x.move === move); return e ? e.lv : 0; }
+function gaPct(id, move, lv){ const L = gaLearnLv(id, move); return L <= 0 || lv >= L ? 100 : Math.round(100*clamp(GA.moveMin + (1 - GA.moveMin)*lv/L, GA.moveMin, 1)); }
+function gaMoveRows(m, lv){
+  return gaMoves(m).map(k => { const mv = MOVES[k], pc = GA.levels === 'run' ? gaPct(m.id, k, lv) : 100;
+    return `<li><b style="--tc:${TYPES[mv.type].c}"></b><span>${mv.name}</span><i class="${pc >= 100 ? 'full' : ''}">${pc >= 100 ? 'FULL' : pc + '%'}</i></li>`; }).join('');
+}
+// RECORDS: runs started, wild critters beaten, and each starter's run count (best floor is its own key)
+function gaStats(){ try{ const s = JSON.parse(STORE.getItem('critterclash.gstats') || 'null'); if(s && typeof s === 'object') return {runs: s.runs|0, beaten: s.beaten|0, starts: s.starts && typeof s.starts === 'object' ? s.starts : {}}; }catch(e){} return {runs:0, beaten:0, starts:{}}; }
+function gaStatsAdd(f){ const s = gaStats(); f(s); try{ STORE.setItem('critterclash.gstats', JSON.stringify(s)); }catch(e){} }
 function gaFloor(n){   // what waits on floor n of this run
   const r = gaRng(gaRun.seed + ':' + n), pool = PLAY_IDS, lv = GA.foeLv(n);
   const id = pool[r(pool.length)];
@@ -10624,15 +10666,24 @@ function gaFloor(n){   // what waits on floor n of this run
 }
 function openGauntlet(){
   if(!DEV) return;
-  gaLoad(); gaFromBattle = false; demoScene(); setControls(false); state = 'title'; show('gauntlet'); gaMsg(''); gaView(gaRun ? 'run' : 'start');
+  gaLoad(); gaFromBattle = false; demoScene(); setControls(false); state = 'title'; show('gauntlet'); gaMsg(''); gaView('hub');
 }
 function gaMsg(t){ $('#gaMsg').textContent = t || ''; }
 function gaView(v){
+  gaV = v;
+  $('#gaHub').hidden = v !== 'hub'; $('#gaRec').hidden = v !== 'rec';
   $('#gaStart').hidden = v !== 'start'; $('#gaRun').hidden = v !== 'run'; $('#gaOver').hidden = v !== 'over';
-  $('#gaTitle').textContent = v === 'over' ? 'RUN OVER' : 'GAUNTLET';
+  $('#gaTitle').textContent = {over:'RUN OVER', rec:'RECORDS', start:'CLIMB', run:'CLIMB'}[v] || 'GAUNTLET';
   ga.armed = false; $('#gaQuitBtn').textContent = 'ABANDON RUN';
+  if(v === 'hub') $('#gaClimbSub').textContent = gaRun ? `Continue your run: floor ${gaRun.floor}.` : 'Start a run.';
+  if(v === 'rec') gaRecRender();
   if(v === 'start') gaBuildCards();
   if(v === 'run') gaRender();
+}
+function gaRecRender(){
+  const s = gaStats(), fav = Object.entries(s.starts).filter(([id]) => PLAY_IDS.includes(id)).sort((a, b) => b[1] - a[1])[0];
+  const rows = [['BEST', `${gaBest()} floor${gaBest() === 1 ? '' : 's'}`], ['RUNS', s.runs], ['WILD CRITTERS BEATEN', s.beaten], ['FAVORITE STARTER', fav ? SPECIES[curForm(fav[0])].name : 'NONE YET']];
+  $('#gaRecRows').innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
 }
 function gaBuildCards(){
   const box = $('#gaCards'); box.innerHTML = '';
@@ -10640,6 +10691,7 @@ function gaBuildCards(){
     const form = GA.levels === 'run' ? foeForm(id, GA.startLv) : curForm(id);
     const c = makeCard(form, 'me').cloneNode(true);   // a copy: the starter pick has its own tap
     const lv = c.querySelector('.lvb'); if(lv){ lv.removeAttribute('data-lvk'); lv.textContent = 'LV ' + (GA.levels === 'run' ? GA.startLv : levelOf(form)); }
+    const ul = c.querySelector('ul'); if(ul) ul.innerHTML = gaMoves({id}).map(k => { const pc = GA.levels === 'run' ? gaPct(id, k, GA.startLv) : 100; return `<li><b style="--tc:${TYPES[MOVES[k].type].c}"></b>${MOVES[k].name}${pc < 100 ? ' ' + pc + '%' : ''}</li>`; }).join('');
     c.dataset.id = id; c.setAttribute('aria-pressed', String(id === gaPick));
     c.addEventListener('click', () => { gaPick = id; sfx.blip(); box.querySelectorAll('.card').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.id === id))); $('#gaGoBtn').disabled = false; });
     box.appendChild(c);
@@ -10657,6 +10709,7 @@ function gaRender(){
   $('#gaHpBar').style.width = Math.round(hp / mhp * 100) + '%';
   $('#gaHpBar').style.background = m.hp > .5 ? '#58d26b' : m.hp > .2 ? '#f4cf3a' : '#e04848';
   $('#gaHp').textContent = `HP ${hp} / ${mhp}`;
+  $('#gaMoves').innerHTML = gaMoveRows(m, gaLv(m));
   const first = gaRun.floor === 1;   // the first encounter: BEGIN instead of NEXT
   $('#gaNext').textContent = `${first ? 'First up' : 'Next'}: a wild ${SPECIES[f.key].name}, LV ${f.lv}` + (f.mult > 1 ? ` (+${Math.round((f.mult - 1)*100)}% power)` : '') + '.';
   $('#gaFightBtn').textContent = first ? 'BEGIN' : 'NEXT BATTLE';
@@ -10664,17 +10717,19 @@ function gaRender(){
 function gaStartRun(){
   if(!gaPick || !PLAY_IDS.includes(gaPick)) return;
   gaRun = {v:1, seed: Date.now().toString(36) + (Math.random()*1e6|0), floor:1, team:[{id:gaPick, lv:GA.startLv, hp:1}]};
-  gaSave(); sfx.go(); gaMsg(''); gaView('run');
+  gaSave(); gaStatsAdd(s => { s.runs++; s.starts[gaPick] = (s.starts[gaPick] | 0) + 1; }); sfx.go(); gaMsg(''); gaView('run');
 }
 function gaBattle(){
   if(!gaRun) return;
   const m = gaRun.team[0], f = gaFloor(gaRun.floor);
   ga.on = true; ga.prevDiff = diff; diff = f.dk; DIFF = Object.assign({}, DIFFS[f.dk], {dmg: DIFFS[f.dk].dmg * f.mult});
-  ga.plv = gaLv(m); ga.elv = f.lv;
+  ga.plv = gaLv(m); ga.elv = f.lv; ga.pmoves = gaMoves(m);
   endBr(); tut.practice = false; tut.data.foeActive = tut.data.allowKO = false;
   setMap(f.map); musicDuck(1); musicPlay(battleMusic(curMap));
   team = null; P = makeFighter(gaForm(m), true); E = makeFighter(f.key, false);
   P.hp = P.dispHp = Math.max(1, Math.round(P.maxHp * m.hp));
+  P.gaPct = {}; P.gaPow = new Map();
+  for(const k of P.sp.moves){ const pc = GA.levels === 'run' ? gaPct(m.id, k, ga.plv) : 100; P.gaPct[k] = pc; P.gaPow.set(MOVES[k], pc/100); }
   if(f.mult > 1){ E.maxHp = E.hp = E.dispHp = Math.round(E.maxHp * f.mult); }
   swap = null; closeSwapTray();
   scarsReset(); fx = []; parts = []; projs = []; floats = []; traps = []; ices = []; puddles = []; blights = []; msg.t = 0; msgQ = [];
@@ -10683,7 +10738,7 @@ function gaBattle(){
   startIntro();
   say(`Floor ${gaRun.floor}`); say(`A wild ${E.name} appeared!`);
 }
-function gaEndBattle(){ ga.on = false; if(ga.prevDiff) diff = ga.prevDiff; DIFF = DIFFS[diff]; ga.prevDiff = null; }
+function gaEndBattle(){ ga.on = false; ga.pmoves = null; if(ga.prevDiff) diff = ga.prevDiff; DIFF = DIFFS[diff]; ga.prevDiff = null; }
 function gaResult(win){
   const m = gaRun.team[0], before = gaForm(m), foe = E.name, name = P.name, left = P.hp / P.maxHp;   // read before demoScene replaces P and E
   gaEndBattle(); countBattle([P.key], curMap);
@@ -10692,7 +10747,7 @@ function gaResult(win){
   if(win){
     m.hp = clamp(left + GA.heal, 0, 1);
     const up = GA.levels === 'run' && m.lv < LEVEL.max; if(up) m.lv++;
-    gaRun.floor++; gaSave();
+    gaRun.floor++; gaSave(); gaStatsAdd(s => { s.beaten++; });
     try{ if(gaRun.floor - 1 > gaBest()) STORE.setItem('critterclash.gbest', String(gaRun.floor - 1)); }catch(e){}
     const evo = gaForm(m) !== before ? ` ${name} evolved into ${SPECIES[gaForm(m)].name}!` : '';
     gaView('run'); gaMsg(`You beat the wild ${foe}!${up ? ` ${name} grew to LV ${m.lv}.` : ''}${evo} Healed ${Math.round(GA.heal*100)}% HP.`);
@@ -10715,11 +10770,13 @@ $('#gaBtn').addEventListener('click', () => { if(!DEV) return; ac(); sfx.blip();
 $('#gaGoBtn').addEventListener('click', () => { ac(); gaStartRun(); });
 $('#gaFightBtn').addEventListener('click', () => { ac(); sfx.go(); gaBattle(); });
 $('#gaNewBtn').addEventListener('click', () => { sfx.blip(); gaMsg(''); gaView('start'); });
+$('#gaClimbBtn').addEventListener('click', () => { sfx.blip(); gaMsg(''); gaView(gaRun ? 'run' : 'start'); });
+$('#gaRecBtn').addEventListener('click', () => { sfx.blip(); gaMsg(''); gaView('rec'); });
 $('#gaQuitBtn').addEventListener('click', () => {
   if(!ga.armed){ ga.armed = true; $('#gaQuitBtn').textContent = 'ABANDON? TAP AGAIN'; sfx.blip(); clearTimeout(ga.armT); ga.armT = setTimeout(() => { ga.armed = false; $('#gaQuitBtn').textContent = 'ABANDON RUN'; }, 3000); return; }
-  sfx.blip(); gaRun = null; gaSave(); gaMsg('Run abandoned.'); gaView('start');
+  sfx.blip(); gaRun = null; gaSave(); gaView('hub'); gaMsg('Run abandoned.');
 });
-$('#gaBackBtn').addEventListener('click', () => { sfx.blip(); openPlay(); });
+$('#gaBackBtn').addEventListener('click', () => { sfx.blip(); gaMsg(''); if(gaV === 'hub') openPlay(); else gaView('hub'); });   // the hub goes back to PLAY; every other view back to the hub
 $('#howBtn').addEventListener('click', () => { ac(); sfx.blip(); if(needTrainer(() => $('#howBtn').click())) return; buildCards(); toModeSelect(); tutStart('sp'); });
 $('#mpBtn').addEventListener('click', () => { ac(); sfx.blip(); if(needTrainer(() => $('#mpBtn').click())) return; buildCards(); openOnline(); if(!tutSeen.mp) tutStart('mp'); });
 $('#mpHelpBtn').addEventListener('click', () => { sfx.blip(); tutStart('mp'); });
