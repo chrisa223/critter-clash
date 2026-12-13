@@ -160,7 +160,7 @@ Both sides use the smart (Medium/Hard) AI with Hard-level dodging; each scenario
 
 ## Home screen and PLAY
 - The home screen (title) has one big PLAY button, then MY CRITTERS, MY TRAINER and FRIENDS, then the small row (HOW TO PLAY, SETTINGS, CODES). The three battle modes moved off it to keep it short.
-- PLAY opens a screen titled PLAY with three big buttons: SINGLE PLAYER ("Battle the computer, 1V1 or 3V3."), MULTIPLAYER ("Battle other players online, 1V1 or 3V3.") and COLISEUM ("2 to 6 players. The last critter standing wins."), then BACK (to the home screen). BACK from each mode's first menu (single player's CHOOSE A MODE, the MULTIPLAYER menu, the COLISEUM menu) comes back to PLAY. Results (MAIN MENU) and pause (QUIT TO MENU) still go straight to the home screen. It plays the title music.
+- PLAY opens a screen titled PLAY with big buttons, all the same cream color: SINGLE PLAYER ("Battle the computer, 1V1 or 3V3."), MULTIPLAYER ("Battle other players online, 1V1 or 3V3.") and COLISEUM ("2 to 6 players. The last critter standing wins."), then BACK (to the home screen). BACK from each mode's first menu (single player's CHOOSE A MODE, the MULTIPLAYER menu, the COLISEUM menu) comes back to PLAY. Results (MAIN MENU) and pause (QUIT TO MENU) still go straight to the home screen. It plays the title music.
 
 ## Gauntlet (PLAY → GAUNTLET)
 - The PLAY screen's fourth button: GAUNTLET, "Climb floor after floor of harder battles." Open to everyone. The first visit runs a 5-step GAUNTLET tutorial (the climb, run levels and move growth, items / teammates / coins / trainers / champion, embers and the SHOP, CARDS and the card flip); it can be skipped and doesn't come back.
