@@ -565,6 +565,10 @@ button{border:0;border-radius:0}
 .setbtn .sl{display:flex;flex-direction:column;gap:3px;font-weight:inherit;min-width:0}
 .setbtn .sl small{font-family:var(--body);font-weight:700;font-size:13px;letter-spacing:.01em;line-height:1.2;color:#6a5f82;text-transform:none}
 .setbtn[aria-pressed="true"] span{background:#1f6b2c}
+.setreset{margin-top:10px}
+.setreset span{background:#a8322c}
+.setreset.armed{background:#ffd9d2;box-shadow:var(--pb2),0 0 0 3px #d8423c}
+.setreset.armed .sl small{color:#8a2a24}
 .rec{font-family:var(--display);font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
 .big{font-family:var(--display);font-size:clamp(26px,8vw,40px);margin:0;color:var(--volt);text-shadow:3px 3px 0 var(--ember),6px 6px 0 var(--ink)}
 .big.lose{color:#9fb0c4;text-shadow:3px 3px 0 #4a3f66,6px 6px 0 var(--ink)}
@@ -1170,6 +1174,7 @@ html.reduced .drag-ghost{rotate:none}
       <button class="btn alt setbtn" id="setSound" type="button"><b class="sl">SOUND<small>Hits, moves and menu sounds.</small></b><span></span></button>
       <button class="btn alt setbtn" id="setMusic" type="button"><b class="sl">MUSIC<small>Menu and battle songs.</small></b><span></span></button>
       <button class="btn alt setbtn" id="setFull" type="button"><b class="sl">FULLSCREEN<small id="setFullHint">Hide the browser bars and fill the screen.</small></b><span></span></button>
+      <button class="btn alt setbtn setreset" id="setReset" type="button"><b class="sl">RESET PROGRESS<small id="setResetHint">Erase your progress and start over.</small></b><span>RESET</span></button>
     </div>
     <button class="btn alt" id="setDone" type="button">BACK</button>
   </section>
@@ -9379,7 +9384,7 @@ if(SIDEWAYS.addEventListener) SIDEWAYS.addEventListener('change', onSideways); e
 if(FS.standalone()) lockPortrait();
 $('#setFull').addEventListener('click', fullToggle);
 let settingsFrom = 'title';
-function openSettings(from){ settingsFrom = from; applySettings(); show('settings'); }
+function openSettings(from){ settingsFrom = from; applySettings(); resetArm(false); $('#setReset').hidden = from === 'pause'; show('settings'); }   // no RESET PROGRESS in the middle of a battle
 const movesEl = $('#moves'), pauseBtn = $('#pause');
 let moveBtns = [], swBtn = null;
 function setControls(on){ movesEl.hidden = !on; pauseBtn.hidden = !on; if(!on) releaseJoy(); }
@@ -12326,7 +12331,26 @@ $('#setText').addEventListener('click', () => { settings.text = settings.text===
 $('#setMotion').addEventListener('click', () => { settings.motion = settings.motion==='on' ? 'off' : 'on'; saveSettings(); applySettings(); sfx.blip(); });
 $('#setSound').addEventListener('click', () => { settings.sound = !settings.sound; saveSettings(); applySettings(); if(SND.on) sfx.blip(); });
 $('#setMusic').addEventListener('click', () => { settings.music = !settings.music; saveSettings(); applySettings(); if(settings.music){ ac(); musicPlay(MUS.want || 'menu'); } else musicStop(); });
-$('#setDone').addEventListener('click', () => { sfx.blip(); show(settingsFrom==='pause' ? 'pause' : 'title'); });
+$('#setDone').addEventListener('click', () => { sfx.blip(); resetArm(false); show(settingsFrom==='pause' ? 'pause' : 'title'); });
+/* RESET PROGRESS (SETTINGS, not from the pause menu): tap once and it turns red and says what it erases; tap again
+   within 4 s to erase it and restart the game. It erases every saved thing (both the normal and the dev-mode save)
+   except the settings, dev mode itself and friends (your friend code and friends list). */
+const RESET_KEEP = new Set(['critterclash.settings', 'critterclash.saveVersion', 'critterclash.xpReset', 'critterclash.devmode', 'critterclash.fcode', 'critterclash.friends', 'critterclash.frblock']);
+let resetT = 0;
+function resetArm(on){
+  clearTimeout(resetT); const b = $('#setReset'); b.classList.toggle('armed', on);
+  $('#setResetHint').textContent = on ? "Tap again to erase everything: critters, levels, Gauntlet, cards, embers, your trainer and tutorials. This can't be undone." : 'Erase your progress and start over.';
+  b.querySelector('span').textContent = on ? 'SURE?' : 'RESET';
+  if(on) resetT = setTimeout(() => resetArm(false), 4000);
+}
+$('#setReset').addEventListener('click', () => {
+  ac();
+  if(!$('#setReset').classList.contains('armed')){ sfx.blip(); resetArm(true); return; }
+  clearTimeout(resetT); sfx.go(); $('#setReset').disabled = true;
+  $('#setResetHint').textContent = 'Resetting...'; $('#setReset').querySelector('span').textContent = '...';
+  try{ for(const k of Object.keys(localStorage)) if(k.startsWith('critterclash.') && !RESET_KEEP.has(k)) localStorage.removeItem(k); }catch(e){}
+  setTimeout(() => { try{ location.reload(); }catch(e){} $('#setResetHint').textContent = 'Close and reopen the game to finish.'; }, 600);
+});
 $('#quitBtn').addEventListener('click', () => { if(net.on){ net.pauseOpen = false; leaveOnline(); return; } if(tut.on) tutEnd(); $('#menuBtn').click(); });
 document.addEventListener('visibilitychange', () => { if(document.hidden && !net.on) pauseGame(); });
 
