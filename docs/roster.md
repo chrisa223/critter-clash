@@ -158,6 +158,10 @@ Both sides use the smart (Medium/Hard) AI with Hard-level dodging; each scenario
 - Switching: when a critter is switched in, that side's trainer pops up in a small box (yours on the right edge, the foe's top-left): on a switch it holds the ball out to call the old critter back, then throws the next one; after a faint it just throws. The ball flies from the trainer's hand. Both sides' switches show it, online too.
 - Results: a scene above YOU WIN! / YOU LOST shows the winning trainer cheering beside the critter that won (yours on violet, the foe's on teal) with both names.
 
+## Home screen and PLAY
+- The home screen (title) has one big PLAY button, then MY CRITTERS, MY TRAINER and FRIENDS, then the small row (HOW TO PLAY, SETTINGS, CODES). The three battle modes moved off it to keep it short.
+- PLAY opens a screen titled PLAY with three big buttons: SINGLE PLAYER ("Battle the computer, 1V1 or 3V3."), MULTIPLAYER ("Battle other players online, 1V1 or 3V3.") and COLISEUM ("2 to 6 players. The last critter standing wins."), then BACK (to the home screen). BACK from each mode's first menu (single player's CHOOSE A MODE, the MULTIPLAYER menu, the COLISEUM menu) comes back to PLAY. Results (MAIN MENU) and pause (QUIT TO MENU) still go straight to the home screen. It plays the title music.
+
 ## Codes (CODES on the title screen)
 - The title screen's small row is HOW TO PLAY, SETTINGS, CODES. CODES opens a screen with one box (letters and digits, up to 24, case and spaces ignored), ENTER and BACK. A wrong code says "That code doesn't work." and clears the box.
 - Codes are never written in the page: only the SHA-256 hash of "critterclash:" + the code is stored, each mapped to an action. The codes themselves are kept by the game's owner, not in this file.
@@ -242,7 +246,7 @@ Both sides use the smart (Medium/Hard) AI with Hard-level dodging; each scenario
 - One card is open at a time; picking another critter closes it. In 3V3, each team card has its own tab (tapping the card itself still removes it from the team).
 
 ## Online 1v1 / 3v3 (MULTIPLAYER → PLAY or HOST)
-- MULTIPLAYER opens a menu with PLAY ("Quick join a public match, or use a code."), HOST ("Open a lobby: 1V1 or 3V3, public or private.") and HOW IT WORKS. The coliseum isn't in this menu: it has its own COLISEUM button on the title screen. BACK from PLAY or the lobby returns to this menu; BACK from it goes to the title.
+- MULTIPLAYER opens a menu with PLAY ("Quick join a public match, or use a code."), HOST ("Open a lobby: 1V1 or 3V3, public or private.") and HOW IT WORKS. The coliseum isn't in this menu: it's the third choice in PLAY. BACK from PLAY or the lobby returns to this menu; BACK from it goes back to PLAY.
 - PLAY (titled JOIN A MATCH) shows just two things: QUICK JOIN (joins a random public match that's waiting for a player; full, private and started matches are skipped) and, below it, HAVE A CODE? with a code box and JOIN, for private matches (or any match). There's no list of lobbies. With no public match waiting, QUICK JOIN is grayed out and reads "No public matches right now. Check back soon."; it lights up as soon as one opens.
 - PUBLIC / PRIVATE (in MATCH SETUP, host only, remembered between visits; new lobbies are PUBLIC): PUBLIC lobbies can be found by anyone's QUICK JOIN ("Anyone can find this match with QUICK JOIN."); PRIVATE ones aren't, and their code isn't shared anywhere ("Only players with the code can join."). Friends see a private host as HOSTING A PRIVATE MATCH with no JOIN button. The setting locks once a player has joined.
 - How the list works: inside Claude, hosts share their public match in the page's shared lobby (the same one FRIENDS uses), so everyone with the game open sees it. The standalone page has no server, so a public host also takes one of 12 fixed directory slots (peer ids critterclash-v1-pub-0 to -11) and answers anyone who connects with its name, code and mode; the PLAY screen connects to every slot (empty ones never answer). If all 12 are taken, the match can still be joined by code and shows to friends.
@@ -254,7 +258,7 @@ Both sides use the smart (Medium/Hard) AI with Hard-level dodging; each scenario
 - If the guest leaves the lobby, the host keeps the same code (and their picks and ready) and the slot goes back to waiting. If the host leaves, the guest goes back to PLAY ("Your friend left. Tap QUICK JOIN to find another match.").
 - The lobby has no gray instruction text (no how-to-connect tip, no waiting/ready messages); the player slots show who joined and who's ready. Only problems (e.g. a friend left) show a line. Joining a friend's 1v1 from FRIENDS lands in this lobby too. The coliseum keeps its own lobby.
 
-## Coliseum mode (title screen → COLISEUM)
+## Coliseum mode (PLAY → COLISEUM)
 - 2 to 6 players, one critter each. One player taps HOST and shares the 5-character code; the others tap JOIN and type it. Room names start with cb- (1v1 online uses cc-), so the two modes never mix.
 - HOST ("Open a lobby for 2 to 6 players, public or private.") and JOIN ("Quick join a public coliseum, or use a code.").
 - PUBLIC / PRIVATE: a row under COPY CODE in the lobby's code box (host only; everyone else sees the host's choice grayed out). New coliseums are PUBLIC; the host's last choice is remembered (separately from 1V1/3V3), and the host can switch it any time before the match starts. PUBLIC: "Anyone can find this coliseum with QUICK JOIN." PRIVATE: "Only players with the code can join." Friends see a private host as HOSTING A PRIVATE COLISEUM with no JOIN button.

@@ -161,6 +161,7 @@ button{border:0;border-radius:0}
 #app.large .screen > .cards{zoom:1}
 #app.tutpad .screen{padding-top:calc(var(--tutpad,0px) + 24px);padding-bottom:calc(var(--tutpad,0px) + 24px)}
 .modepick{gap:18px}
+#playBtn.playbig{font-size:30px;padding:22px 22px 20px;letter-spacing:.08em}   /* the home screen's one way into a battle */
 .modebig{display:flex;flex-direction:column;align-items:center;gap:8px;padding:20px 14px 16px}
 .modebig .mt{font-size:22px}
 .modebig small{font-family:var(--body);font-weight:700;font-size:14px;letter-spacing:.02em;text-transform:none;line-height:1.3}
@@ -686,9 +687,7 @@ html.reduced .drag-ghost{rotate:none}
     <h1 class="logo">CRITTER<span>CLASH</span></h1>
     <p class="devtag" id="devTag" hidden>DEV MODE</p>
     <div class="menu wide">
-      <button class="btn" id="spBtn">SINGLE PLAYER</button>
-      <button class="btn alt" id="mpBtn">MULTIPLAYER</button>
-      <button class="btn alt" id="coBtn" type="button">COLISEUM</button>
+      <button class="btn playbig" id="playBtn" type="button">PLAY</button>
       <button class="btn alt" id="colBtn" type="button">MY CRITTERS</button>
       <button class="btn alt" id="trBtn" type="button">MY TRAINER<span class="newb" id="trNew" hidden>NEW</span></button>
       <button class="btn alt" id="frBtn" type="button">FRIENDS<span class="newb" id="frNew" hidden>0</span></button>
@@ -920,6 +919,16 @@ html.reduced .drag-ghost{rotate:none}
       <button class="btn" id="meNextBtn">NEXT</button>
     </div>
     <div class="rec" id="recSel"></div>
+  </section>
+
+  <section id="play" class="screen" hidden>
+    <h2 class="panel-title">PLAY</h2>
+    <div class="menu wide modepick">
+      <button class="btn modebig" id="spBtn" type="button"><span class="mt">SINGLE PLAYER</span><small>Battle the computer, 1V1 or 3V3.</small></button>
+      <button class="btn alt modebig" id="mpBtn" type="button"><span class="mt">MULTIPLAYER</span><small>Battle other players online, 1V1 or 3V3.</small></button>
+      <button class="btn alt modebig" id="coBtn" type="button"><span class="mt">COLISEUM</span><small>2 to 6 players. The last critter standing wins.</small></button>
+    </div>
+    <button class="btn alt" id="playBackBtn" type="button">BACK</button>
   </section>
 
   <section id="selectMode" class="screen" hidden>
@@ -4170,7 +4179,7 @@ function musicDuck(k){ MUS.duck = k; if(MUS.g && SND.ac) MUS.g.gain.setTargetAtT
 function musicJingle(win){ musicDuck(1); musicPlay(win ? 'win' : 'lose', 'menu'); }
 // which music goes with each screen (battles pick their arena's track when they start)
 function musicForScreen(name){
-  if(name==='title') musicPlay('title');
+  if(name==='title' || name==='play') musicPlay('title');
   else if(['select','selectFoe','selectMap','selectMode','online','collection','monster','evolve','trainer','trainerEdit','codes','friends'].includes(name) || (name==='settings' && !['count','fight','paused','ko'].includes(state))) musicPlay('menu');
   if(name==='pause') musicDuck(.35); else if(name===null || name==='result') musicDuck(1);
 }
@@ -8805,7 +8814,7 @@ function render0(){
 }
 
 /* ================= DOM / UI ================= */
-const screens = {settings:$('#settings'), title:$('#title'), online:$('#online'), royale:$('#royale'), selectFoe:$('#selectFoe'), selectMode:$('#selectMode'), select:$('#select'), selectMap:$('#selectMap'), result:$('#result'), pause:$('#pausemenu'), collection:$('#collection'), monster:$('#monster'), evolve:$('#evolve'), trainer:$('#trainer'), trainerEdit:$('#trainerEdit'), codes:$('#codes'), friends:$('#friends')};
+const screens = {settings:$('#settings'), title:$('#title'), play:$('#play'), online:$('#online'), royale:$('#royale'), selectFoe:$('#selectFoe'), selectMode:$('#selectMode'), select:$('#select'), selectMap:$('#selectMap'), result:$('#result'), pause:$('#pausemenu'), collection:$('#collection'), monster:$('#monster'), evolve:$('#evolve'), trainer:$('#trainer'), trainerEdit:$('#trainerEdit'), codes:$('#codes'), friends:$('#friends')};
 function show(name){
   if(Object.keys(screens).find(k => !screens[k].hidden) !== name) flipReset();   // a card left flipped open closes when the screen changes (its moves are already saved)
   else flipHeal();
@@ -10488,11 +10497,15 @@ function toSelect(){ state = 'select'; scarsReset(); fx=[]; parts=[]; projs=[]; 
 function toModeSelect(){ state = 'select'; scarsReset(); fx=[]; parts=[]; projs=[]; floats=[]; msgQ=[]; msg.t=0; demoScene(); $('#recMode').textContent = recText(); show('selectMode'); }
 $('#spBtn').addEventListener('click', () => { ac(); sfx.blip(); if(needTrainer(() => $('#spBtn').click())) return; buildCards(); toModeSelect(); if(!tutSeen.sp) tutStart('sp'); });
 for(const id of ['#mode1Btn','#mode3Btn']) $(id).addEventListener('click', e => { const m = e.currentTarget.dataset.mode; setMode(m); toSelect(); tutEvent('mode-' + m); });
-$('#modeBackBtn').addEventListener('click', () => { if(tut.on) tutEnd(); demoScene(); setControls(false); state = 'title'; show('title'); });
+$('#modeBackBtn').addEventListener('click', () => { if(tut.on) tutEnd(); openPlay(); });
+// PLAY on the home screen: pick SINGLE PLAYER, MULTIPLAYER or COLISEUM (BACK from each mode's first menu comes back here)
+function openPlay(){ demoScene(); setControls(false); state = 'title'; show('play'); }
+$('#playBtn').addEventListener('click', () => { ac(); sfx.blip(); openPlay(); });
+$('#playBackBtn').addEventListener('click', () => { sfx.blip(); state = 'title'; show('title'); });
 $('#howBtn').addEventListener('click', () => { ac(); sfx.blip(); if(needTrainer(() => $('#howBtn').click())) return; buildCards(); toModeSelect(); tutStart('sp'); });
 $('#mpBtn').addEventListener('click', () => { ac(); sfx.blip(); if(needTrainer(() => $('#mpBtn').click())) return; buildCards(); openOnline(); if(!tutSeen.mp) tutStart('mp'); });
 $('#mpHelpBtn').addEventListener('click', () => { sfx.blip(); tutStart('mp'); });
-$('#netBackBtn').addEventListener('click', () => { sfx.blip(); if(onView==='choice') leaveOnline(); else { leaveRoomOnly(); leaveLobby(); setOnView('choice'); netMsg(''); } });
+$('#netBackBtn').addEventListener('click', () => { sfx.blip(); if(onView==='choice') leaveOnline('play'); else { leaveRoomOnly(); leaveLobby(); setOnView('choice'); netMsg(''); } });
 $('#quickBtn').addEventListener('click', () => { ac(); quickJoin(); });
 document.querySelectorAll('#onPubRow .mbtn').forEach(b => b.addEventListener('click', () => lobbyPub(b.dataset.pub === '1')));
 $('#onReadyBtn').addEventListener('click', () => { ac(); if(!vsLobby()) return; toggleReady(); });
@@ -10737,7 +10750,7 @@ function brPlayAgain(){
   state = 'online'; show('royale'); brSetView('lobby'); brBuildCards(); brLobbyRender();
 }
 
-$('#coBtn').addEventListener('click', () => { ac(); sfx.blip(); if(needTrainer(() => $('#coBtn').click())) return; if(tut.on) tutEnd(); buildCards(); leaveRoomOnly(); openRoyale(); });   // the Coliseum has its own button on the title screen
+$('#coBtn').addEventListener('click', () => { ac(); sfx.blip(); if(needTrainer(() => $('#coBtn').click())) return; if(tut.on) tutEnd(); buildCards(); leaveRoomOnly(); openRoyale(); });   // PLAY → COLISEUM
 $('#brHostBtn').addEventListener('click', () => { ac(); brHostStart(); });
 $('#brJoinPickBtn').addEventListener('click', () => { sfx.blip(); $('#brJoinBtn').disabled = false; $('#brCodeInput').value = ''; brSetView('join'); brMsg(''); });
 $('#brQuickBtn').addEventListener('click', () => { ac(); brQuickJoin(); });
@@ -10746,7 +10759,7 @@ $('#brCodeInput').addEventListener('input', e => { const v = e.target.value.toUp
 $('#brJoinForm').addEventListener('submit', e => { e.preventDefault(); ac(); brJoin($('#brCodeInput').value); });
 $('#brReadyBtn').addEventListener('click', () => brToggleReady());
 $('#brHelpBtn').addEventListener('click', () => { sfx.blip(); tutStart('br'); });
-$('#brBackBtn').addEventListener('click', async () => { sfx.blip(); if(tut.on) tutEnd(); if(brView === 'choice'){ net.br = false; demoScene(); state = 'title'; show('title'); return; } await leaveRoomOnly(); net.br = false; brSetView('choice'); brMsg(''); $('#brHostBtn').disabled = $('#brJoinPickBtn').disabled = false; });
+$('#brBackBtn').addEventListener('click', async () => { sfx.blip(); if(tut.on) tutEnd(); if(brView === 'choice'){ net.br = false; openPlay(); return; } await leaveRoomOnly(); net.br = false; brSetView('choice'); brMsg(''); $('#brHostBtn').disabled = $('#brJoinPickBtn').disabled = false; });
 $('#brCopyBtn').addEventListener('click', e => {
   const b = e.currentTarget, code = $('#brCode').textContent;
   const done = () => { b.textContent = 'COPIED'; setTimeout(() => { b.textContent = 'COPY CODE'; }, 1500); };
@@ -11619,7 +11632,7 @@ function playAgainOnline(){
   else { pres({st:'team', ready:false}); state = 'select'; syncCards(); show('select'); }
   syncReadyBtn(); updateNetbar();
 }
-async function leaveOnline(){
+async function leaveOnline(to){
   clearTimeout(net.joinTimer);
   const rm = net.room; net.room = null;
   net.unsub.forEach(u => { try{ u(); }catch(e){} }); net.unsub = [];
@@ -11628,7 +11641,7 @@ async function leaveOnline(){
   endMatchView(); setScreenMode(); restoreResultButtons();
   DIFF = DIFFS[diff];
   scarsReset(); fx=[]; parts=[]; projs=[]; floats=[]; msgQ=[]; msg.t=0;
-  demoScene(); setControls(false); state = 'title'; show('title');
+  demoScene(); setControls(false); state = 'title'; show(to === 'play' ? 'play' : 'title');
 }
 function friendLeft(){
   const wasMatch = net.inMatch;
@@ -11958,7 +11971,7 @@ function spSteps(){
     {screen:'selectMode', target:()=>$('#mode3Btn'), place:'top', text:'<b>3V3</b>: a team battle. Pick three and switch between them.'},
     {screen:'selectMode', free:true, wait:'mode-1v1', place:'top', enter:()=>{ $('#mode3Btn').disabled = true; }, text:`<b>Your turn:</b> ${tapW()} <b>1V1</b> to learn the basics.`},
     {screen:'select', target:()=>$('#cards'), place:'bottom', enter:()=>{ $('#mode3Btn').disabled = false; }, text:'<b>Choose your critter.</b> Cards show types, class, HP and speed. Most critters also have a <b>passive</b>, an always-on bonus. In single player, critters earn <b>XP</b> and <b>level up</b>. Wins earn far more XP than losses, and winning in a row adds a bonus. Critters above the foe&rsquo;s level earn less, so move up a difficulty as they grow. Battling the <b>same foe</b> over and over earns less too, so mix up who you fight. Each level adds HP and damage, and at certain levels they learn <b>new moves</b> you can swap in, and some <b>evolve</b>, which keeps their moves and makes their passive stronger. Harder foes come at higher levels. See it all in <b>MY CRITTERS</b>.'},
-    {screen:'select', place:'bottom', text:'Your <b>trainer</b> earns XP from every battle too. In <b>MY TRAINER</b> on the title screen you can change its outfit, see its level and stats, and pick a card background. Got a code? Type it in <b>CODES</b> there.'},
+    {screen:'select', place:'bottom', text:'Your <b>trainer</b> earns XP from every battle too. In <b>MY TRAINER</b> on the home screen you can change its outfit, see its level and stats, and pick a card background. Got a code? Type it in <b>CODES</b> there.'},
     {screen:'select', target:()=>$('#cards'), place:'bottom', text:`<b>${R.agile.label}</b>: fast but fragile. <b>${R.balanced.label}</b>: in between. <b>${R.bulky.label}</b>: slow, tough, hits hard.`},
     {screen:'select', target:()=>$('#vsLine'), place:'top', text:`This line shows the picked critter's moves. To change them, ${tapW()} <b>&#8644; MOVES</b> on its card. <b>RANDOM</b> picks a critter for you.` + (PLAY_IDS.length < LINE_IDS.length ? ' Grey <b>COMING SOON</b> cards are critters on the way; they can\'t be picked yet.' : '')},
     {screen:'select', free:true, wait:'meNext', place:'top', text:`<b>Your turn:</b> pick a critter, then ${tapW()} <b>NEXT</b>.`},
@@ -11977,7 +11990,7 @@ function spSteps(){
     {battle:true, place:'top', text:'Nice! Your critter faces the way it walks.'},
     {battle:true, target:()=>$('#moves'), wait:'move', place:'top', text: TOUCH ? '<b>To attack,</b> tap a move. It aims itself. <b>Try it!</b>' : '<b>To attack,</b> press <b>J</b>, <b>K</b> or <b>L</b> for your three moves. They aim themselves. <b>Try it!</b>'},
     {battle:true, target:()=>$('#moves'), place:'top', text:'Used moves go dark and refill. That\'s the <b>cooldown</b>.'},
-    {battle:true, target:()=>$('#moves'), place:'top', text:'Want to know what each move does? Open <b>MY CRITTERS</b> on the title screen and tap a critter.'},
+    {battle:true, target:()=>$('#moves'), place:'top', text:'Want to know what each move does? Open <b>MY CRITTERS</b> on the home screen and tap a critter.'},
     {battle:true, wait:'hit', place:'top', text:'<b>Land a hit!</b> Get close, or line up a shot.'},
     {battle:true, target:()=>$('#moves'), place:'top', text:'<b>Types:</b> every move has one. It\'s shown on its button.'},
     {battle:true, target:()=>$('#moves'), place:'top', text:()=>tutMatchups()},
@@ -12011,7 +12024,7 @@ function mpSteps(){
     {screen:'online', target:()=>$('#joinPickBtn'), place:'bottom', text:'<b>PLAY</b> gets you into a match. <b>QUICK JOIN</b> drops you into any <b>public</b> match, and a <b>code</b> gets you into a private one.'},
     {screen:'online', target:()=>$('#hostBtn'), place:'bottom', text:'<b>HOST</b> opens a lobby with a code. Choose <b>1V1 or 3V3</b>, and <b>PUBLIC</b> (anyone can find it with QUICK JOIN) or <b>PRIVATE</b> (only players with the code).'},
     {screen:'online', place:'bottom', text:'<b>In the lobby</b> everyone picks critters (three each in 3V3) and ' + tapW() + ' <b>READY</b>. When everyone is ready, the fight starts! <b>PLAY AGAIN</b> on the results starts a rematch.'},
-    {screen:'online', place:'bottom', text:'<b>COLISEUM</b>, for 2 to 6 players, has its own button on the main menu.'},
+    {screen:'online', place:'bottom', text:'<b>COLISEUM</b>, for 2 to 6 players, is right next to MULTIPLAYER in <b>PLAY</b>.'},
     {screen:'online', place:'bottom', nextLabel:'GOT IT', text: standalone
       ? '<b>Tip:</b> keep the game open on both phones. Won\'t connect? Try mobile data.'
       : '<b>Tip:</b> share the game with your friend, and keep it open on both phones.'},
