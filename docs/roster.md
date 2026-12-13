@@ -162,6 +162,17 @@ Both sides use the smart (Medium/Hard) AI with Hard-level dodging; each scenario
 - The home screen (title) has one big PLAY button, then MY CRITTERS, MY TRAINER and FRIENDS, then the small row (HOW TO PLAY, SETTINGS, CODES). The three battle modes moved off it to keep it short.
 - PLAY opens a screen titled PLAY with three big buttons: SINGLE PLAYER ("Battle the computer, 1V1 or 3V3."), MULTIPLAYER ("Battle other players online, 1V1 or 3V3.") and COLISEUM ("2 to 6 players. The last critter standing wins."), then BACK (to the home screen). BACK from each mode's first menu (single player's CHOOSE A MODE, the MULTIPLAYER menu, the COLISEUM menu) comes back to PLAY. Results (MAIN MENU) and pause (QUIT TO MENU) still go straight to the home screen. It plays the title music.
 
+## Gauntlet (PLAY → GAUNTLET; work in progress, dev mode only)
+- The PLAY screen's fourth button. In player mode it's grayed out and reads "Work in progress. Coming soon."; in dev mode it reads "Work in progress (dev mode). Climb floor after floor." and opens the mode. The screen has a WORK IN PROGRESS tag over its title.
+- Start: PICK YOUR STARTER (your unlocked critters, shown at the run's starting level) and START RUN.
+- Run screen (between floors): FLOOR n, your critter (sprite, name, LV, HP bar and HP n / max), "Next: a wild NAME, LV n." (with "+n% power" past floor 20), NEXT BATTLE, and ABANDON RUN (tap twice within 3 s). BACK keeps the run: it's saved after every battle, so it continues next time.
+- Floors (placeholder numbers, to be tuned by simulation): every floor is a wild critter (no trainer: the intro shows only your trainer, the wild critter is already in the arena, and "A WILD NAME!" shows where VS would). Foe level = floor + 1 (max 20). AI: Easy on floors 1–5, Medium on 6–14, Hard from 15 (with the HARD move sets). Past floor 20, foes get +4% HP and damage per floor (endless). Each floor's foe, level and arena come from the run's seed, so leaving a battle (QUIT TO MENU) brings you back to the run screen with the same foe waiting and your HP as it was.
+- Levels: GA.levels in the code. 'run' (current): the critter starts every run at LV 3, gains 1 LV per win (max 20), evolves on the way as its line allows, and uses its form's own 3 moves. 'real': its real level, form and equipped moves.
+- HP carries over between battles; a win heals 30% of max HP.
+- Losing ends the run: RUN OVER, FLOORS CLEARED n, "A new best!" or "Best: n floors.", NEW RUN. The best is saved in critterclash.gbest and the run in critterclash.gauntlet (dev mode keeps its own of both).
+- Battles count toward MOST USED and FAVORITE ARENA. No XP, money or items yet.
+- Still to come: recruiting critters after battles (any critter, even locked ones) and a team of up to 3 (team battles with uneven sides), trainer floors that get harder, items every few floors, run money and a run shop, a profile currency earned when a run ends and a shop outside the gauntlet (items and boosts for gauntlet critters), foe move sets picked by their simulated win rates, and where endless starts.
+
 ## Codes (CODES on the title screen)
 - The title screen's small row is HOW TO PLAY, SETTINGS, CODES. CODES opens a screen with one box (letters and digits, up to 24, case and spaces ignored), ENTER and BACK. A wrong code says "That code doesn't work." and clears the box.
 - Codes are never written in the page: only the SHA-256 hash of "critterclash:" + the code is stored, each mapped to an action. The codes themselves are kept by the game's owner, not in this file.
