@@ -196,7 +196,7 @@ button{border:0;border-radius:0}
 .pack{position:relative;width:200px;height:290px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;outline:none;will-change:transform;transition:transform .3s cubic-bezier(.2,.8,.2,1);
   background:linear-gradient(160deg,#ff9a3c 0%,#e0532c 45%,#8a2140 100%);box-shadow:var(--pb),0 10px 0 0 rgba(8,4,16,.55)}
 .pack:focus-visible{outline:3px solid #8fb4f0;outline-offset:6px}
-.pkflap{position:absolute;left:0;right:0;top:0;height:22%;background:linear-gradient(180deg,#ffb35c,#ff8a3d);border-bottom:3px dashed rgba(255,255,255,.65);transform-origin:100% 100%;transition:transform .32s cubic-bezier(.2,.8,.2,1);will-change:transform}
+.pkflap{position:absolute;left:0;right:0;top:0;height:22%;z-index:1;background:linear-gradient(180deg,#ffb35c,#ff8a3d);box-shadow:0 2px 0 0 rgba(255,236,252,.8),0 3px 9px 0 rgba(255,170,236,.6);transform-origin:100% 100%;will-change:transform}   /* a thin lit guide line along its bottom: the cut line */
 .pack.drag,.pack.drag .pkflap,.pack.drag .pkcut{transition:none}
 .pkcut{position:absolute;bottom:-4px;height:5px;width:0;left:0;background:#fffbe8;box-shadow:0 0 10px 3px rgba(255,251,232,.8);transition:width .3s cubic-bezier(.2,.8,.2,1),left .3s cubic-bezier(.2,.8,.2,1)}
 .pkflap.gone{transition:transform .5s cubic-bezier(.3,0,.8,.6),opacity .45s ease-in .05s}
@@ -222,24 +222,25 @@ button{border:0;border-radius:0}
 .card.foil::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.6) 45%,transparent 60%);background-size:260% 100%;animation:foil 1.8s linear infinite}
 @keyframes foil{from{background-position:130% 0}to{background-position:-130% 0}}
 :root.reduced .card.foil::after{animation:none}
-/* the pack floats and leans toward the pointer (a finger while it tears), with a sheen sliding over it; sealed edges top and bottom; a glint runs along the cut line */
-.pkhold{position:relative;animation:pkbob 3.2s ease-in-out infinite;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .3s cubic-bezier(.2,.8,.2,1)}
-@keyframes pkbob{50%{translate:0 -6px}}
+/* the pack stands still; sealed edges top and bottom; a glint runs along the cut line until you start cutting */
+.pkhold{position:relative}
 .pack::after,.pkflap::before{content:'';position:absolute;left:0;right:0;height:9px;pointer-events:none;background:repeating-linear-gradient(90deg,rgba(0,0,0,.22) 0 4px,rgba(255,255,255,.16) 4px 8px)}
 .pack::after{bottom:0}.pkflap::before{top:0}
 .pkflap::after{content:'';position:absolute;bottom:-6px;left:0;width:30px;height:8px;pointer-events:none;background:radial-gradient(closest-side,#fff,rgba(255,255,255,0));animation:pkglint 2.2s ease-in-out infinite}
 @keyframes pkglint{0%{left:-8%;opacity:0}15%,80%{opacity:1}100%{left:92%;opacity:0}}
-.pack.drag .pkflap::after,.pkflap.gone::after{display:none}
-.pkshine{position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.34) 48%,rgba(255,255,255,.1) 55%,transparent 66%);background-size:300% 100%;background-position:var(--sx,110%) 0;animation:pkshine 4s ease-in-out infinite}
-@keyframes pkshine{0%,40%{background-position:110% 0}100%{background-position:-10% 0}}
-.pkhold.hov .pkshine{animation:none;transition:background-position .2s ease-out}
-.pkcut{background:var(--cc,#fffbe8);box-shadow:0 0 10px 3px var(--cc,rgba(255,251,232,.8)),0 0 22px 6px var(--cc,transparent)}
+.pack.drag .pkflap::after,.pack.cutting .pkflap::after{display:none}
+.pkcut{background:var(--cc,#fff);height:4px;bottom:-3px;box-shadow:0 0 6px 2px #fff,0 0 14px 5px var(--cc,rgba(255,170,236,.85)),0 0 28px 8px var(--cc,rgba(255,140,220,.45))}
+/* the bright tip that follows the finger along the cut */
+.pktip{position:absolute;bottom:-17px;left:0;width:46px;height:34px;margin-left:-23px;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .12s ease;
+  background:radial-gradient(closest-side,#fff 0%,#fff 22%,var(--cc,rgba(255,200,246,.85)) 45%,transparent 100%)}
+.pktip.on{opacity:1}
 /* light bursts out of the cut when the pack opens, in the color of the best card inside */
-.pkburst{position:absolute;left:50%;top:calc(50% - 95px);width:380px;height:380px;margin:-190px 0 0 -190px;pointer-events:none;z-index:3;border-radius:50%;opacity:0;background:radial-gradient(closest-side,#fff 0%,var(--bc,#fffbe8) 30%,transparent 100%)}
-.pkburst.go{animation:pkburst .75s ease-out}
-@keyframes pkburst{0%{opacity:1;transform:scale(.15,.05)}35%{opacity:.9}100%{opacity:0;transform:scale(1.35)}}
+.pkburst{position:absolute;left:50%;top:calc(50% - 81px);width:560px;height:14px;margin:-7px 0 0 -280px;pointer-events:none;z-index:3;border-radius:50%;opacity:0;
+  background:linear-gradient(90deg,transparent 0%,#fff 22%,#fff 78%,transparent 100%);box-shadow:0 0 14px 6px #fff,0 0 34px 14px var(--bc,rgba(255,255,255,.7))}
+.pkburst.go{animation:pkbeam .4s ease-out}   /* a flash of white light shoots along the cut, past both sides of the pack */
+@keyframes pkbeam{0%{opacity:1;transform:scaleX(.2)}30%{opacity:1;transform:scaleX(1)}100%{opacity:0;transform:scaleX(1.1) scaleY(.4)}}
 /* the cards come out as a face-up stack: swipe the top one away (or tap) to see the next */
-.pkstack{position:relative;width:200px;height:280px;margin:8px 0 14px;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.pkstack{position:relative;width:200px;height:280px;margin:8px 0 14px}
 .pku,.pkfly{position:absolute;left:0;top:0;width:200px;height:280px;pointer-events:none}
 .pku.e1{translate:5px 6px;filter:brightness(.62)}.pku.e2{translate:10px 12px;filter:brightness(.42)}
 .pkfly{z-index:4}
@@ -263,10 +264,9 @@ button{border:0;border-radius:0}
 .gcw .pknew{zoom:var(--k,1);top:-9px}
 #pkSum .gcw.pkpop{animation:pkpop .45s cubic-bezier(.2,.9,.3,1.25) backwards}
 @keyframes pkpop{from{opacity:0;transform:translateY(16px) scale(.85)}}
-:root.reduced .pkhold,:root.reduced .pkshine,:root.reduced .pkflap::after,:root.reduced .pkholo,:root.reduced .pkcard.charge,:root.reduced .pkcard.charge .pkback,:root.reduced #pkSum .gcw.pkpop,:root.reduced .pkstack.shine .pkrays{animation:none}
+:root.reduced .pkflap::after,:root.reduced .pkholo,:root.reduced .pkcard.charge,:root.reduced .pkcard.charge .pkback,:root.reduced #pkSum .gcw.pkpop,:root.reduced .pkstack.shine .pkrays{animation:none}
 :root.reduced .pkburst{display:none}
-:root.reduced .pkhold,:root.reduced .pkstack{transform:none}
-@media (prefers-reduced-motion:reduce){.pkhold,.pkshine,.pkflap::after,.pkholo,.pkcard.charge,.pkcard.charge .pkback,#pkSum .gcw.pkpop,.pkstack.shine .pkrays{animation:none}.pkburst{display:none}.pkhold,.pkstack{transform:none}}
+@media (prefers-reduced-motion:reduce){.pkflap::after,.pkholo,.pkcard.charge,.pkcard.charge .pkback,#pkSum .gcw.pkpop,.pkstack.shine .pkrays{animation:none}.pkburst{display:none}}
 .pkrar{margin:0;font-family:var(--display);font-size:13px;letter-spacing:.08em;text-shadow:2px 2px 0 var(--ink)}
 .pkcount{margin:0;font-family:var(--display);font-size:9px;color:var(--muted)}
 .pkodds{margin:0;font-family:var(--body);font-weight:700;font-size:13px;color:var(--muted);max-width:36ch;text-align:center;line-height:1.35}
@@ -1247,9 +1247,8 @@ html.reduced .drag-ghost{rotate:none}
     <div class="pkstage">
       <div class="pkhold" id="pkHold">
         <div class="pack" id="pkPack" role="button" tabindex="0" aria-label="Card pack. Swipe across it or tap it to tear it open.">
-          <div class="pkflap" id="pkFlap"><span class="pkcut" id="pkCut"></span></div>
+          <div class="pkflap" id="pkFlap"><span class="pkcut" id="pkCut"></span><span class="pktip" id="pkTip" aria-hidden="true"></span></div>
           <div class="pkbody"><span class="pklogo">CRITTER<br>CLASH</span><span class="pkname">GAUNTLET PACK</span><span class="pkn">5 CARDS</span></div>
-          <span class="pkshine" aria-hidden="true"></span>
         </div>
       </div>
       <div class="pkreveal" id="pkReveal" hidden>
@@ -11609,8 +11608,9 @@ function pkRoll(){
 }
 function openPack(){
   gcLoad(); if(!gc.packs) return;
-  pkClear(); pk = {phase:'pack', cards:[], i:0, rev:true, busy:false, isNew:[], t:[]}; pkDrag = null;
+  pkClear(); if(pk.em) pkEmergeEnd(); pk = {phase:'pack', cards:[], i:0, rev:true, busy:false, isNew:[], t:[]}; pkDrag = null;
   const pack = $('#pkPack'), flap = $('#pkFlap');
+  flap.getAnimations().forEach(a => a.cancel()); pack.style.opacity = ''; $('#pkTip').classList.remove('on'); $('#pkReveal').style.clipPath = ''; $('#pkReveal').style.transform = '';
   pack.style.removeProperty('--cc'); $('#pkStack').classList.remove('shine'); $('#pkUnder').innerHTML = ''; $('#pkCard').innerHTML = ''; $('#pkBurst').classList.remove('go');
   pack.className = 'pack'; pack.style.transform = ''; flap.className = 'pkflap'; flap.style.transform = ''; flap.style.opacity = ''; $('#pkCut').style.width = '0'; $('#pkReveal').classList.remove('emerge');
   pack.hidden = false; $('#pkReveal').hidden = true; $('#pkSum').hidden = true; $('#pkSkipBtn').hidden = true; $('#pkAgainBtn').hidden = true; $('#pkBackBtn').hidden = false;
@@ -11625,9 +11625,8 @@ function openPack(){
 function pkTear(p, x0, dx){
   const pack = $('#pkPack'), W = pack.clientWidth, a = clamp(Math.min(x0, x0 + dx), 0, W), b = clamp(Math.max(x0, x0 + dx), 0, W), sg = dx >= 0 ? 1 : -1;
   $('#pkCut').style.left = a + 'px'; $('#pkCut').style.width = (b - a) + 'px';
-  const flap = $('#pkFlap'); flap.style.transformOrigin = sg > 0 ? '100% 100%' : '0 100%';
-  flap.style.transform = p > 0 ? `translate(${(dx*.1).toFixed(1)}px, ${(-p*10).toFixed(1)}px) rotate(${(-sg*p*16).toFixed(2)}deg)` : '';
-  pack.style.transform = p > 0 ? `rotate(${clamp(dx*.012, -2.5, 2.5).toFixed(2)}deg)` : '';
+  const tip = $('#pkTip'); tip.style.left = clamp(x0 + dx, 0, W) + 'px'; tip.classList.toggle('on', p > 0);
+  pack.classList.toggle('cutting', p > 0);
 }
 const buzz = ms => { try{ if(navigator.vibrate) navigator.vibrate(ms); }catch(e){} };   // a small tap on phones that can
 function pkAuto(dir){   // a tap, click or key: the cut sweeps across by itself, then the pack opens
@@ -11648,21 +11647,50 @@ function pkOpen(dir){
   for(const c of pk.cards) gc.cards[c.id] = (gc.cards[c.id] | 0) + c.r.n;
   gcSave();
   const pack = $('#pkPack'), flap = $('#pkFlap'), W = pack.clientWidth;
-  pack.classList.remove('drag'); pack.style.transform = '';
+  pack.classList.remove('drag'); pack.style.transform = ''; $('#pkTip').classList.remove('on');
   const best = pk.cards[pk.cards.length - 1].r, bi = GC.rar.indexOf(best);   // the light from the cut takes the color of the best card inside (white for COMMON and RARE)
   if(bi >= 2) pack.style.setProperty('--cc', best.c);
   $('#pkCut').style.left = '0'; $('#pkCut').style.width = W + 'px';
-  const bu = $('#pkBurst'); bu.style.setProperty('--bc', bi >= 2 ? best.c : '#fffbe8'); bu.classList.remove('go'); void bu.offsetWidth; bu.classList.add('go');
-  // the flap flies off from wherever the finger left it (no jump back first)
-  void flap.offsetWidth; flap.classList.add('gone');
-  flap.style.transform = `translate(${dir*80}px, -180px) rotate(${dir*38}deg)`; flap.style.opacity = '0';
-  sfx.ballToss(); buzz(14);
+  const bu = $('#pkBurst'); bu.style.setProperty('--bc', bi >= 2 ? best.c : 'rgba(255,255,255,.7)');
   $('#pkHint').textContent = ''; $('#pkOdds').style.visibility = 'hidden';   // keeps its space: nothing on the screen shifts while the pack tears
-  const T = ms => REDUCED ? 0 : ms;
-  setTimeout(() => { pack.classList.add('drop'); }, T(240));
+  sfx.ballToss(); buzz(14);
   if(bi >= 2) tone(400, 900 + bi*200, .3, 'triangle', .04);
-  setTimeout(() => { pk.phase = 'reveal'; pkShow(true); $('#pkSkipBtn').hidden = false; }, T(330));   // the stack rises out as the pack falls away
-  setTimeout(() => { pack.hidden = true; }, T(700));
+  const T = ms => REDUCED ? 0 : ms;
+  // 1. the loose corner of the strip lifts (the end where the cut finished stays on for a moment)
+  flap.style.transformOrigin = dir > 0 ? '100% 100%' : '0 100%';
+  const lift = `translateY(-3px) rotate(${-dir*7}deg)`;
+  if(!REDUCED) flap.animate([{transform: 'none'}, {transform: lift}], {duration: 120, easing: 'ease-out', fill: 'forwards'});
+  // 2. a flash of light along the cut; 3. the strip pops up and flies off the top of the screen, tumbling away
+  setTimeout(() => { bu.classList.remove('go'); void bu.offsetWidth; bu.classList.add('go'); }, T(80));
+  setTimeout(() => {
+    if(REDUCED){ flap.style.opacity = '0'; return; }
+    flap.animate([{transform: lift}, {transform: `translate(${dir*26}px, -48px) rotate(${dir*5}deg)`, offset: .22}, {transform: `translate(${dir*330}px, -460px) rotate(${dir*28}deg) scale(.8)`}],
+      {duration: 640, easing: 'cubic-bezier(.4,0,.75,.55)', fill: 'forwards'});
+  }, T(140));
+  // 4. a beat later the pack slides down and away while the first card rises up out of it
+  setTimeout(() => { pk.phase = 'reveal'; pkShow(true); $('#pkSkipBtn').hidden = false; }, T(640));
+}
+function pkEmergeEnd(){
+  if(pk.em){ cancelAnimationFrame(pk.em); pk.em = 0; }
+  const rv = $('#pkReveal'), pack = $('#pkPack');
+  rv.style.clipPath = ''; rv.style.transform = ''; pack.hidden = true; pack.style.transform = ''; pack.style.opacity = '';
+}
+function pkEmerge(){   // the card rises out of the open pack (hidden below its opened edge) as the pack slides down, then settles with a small bounce
+  const rv = $('#pkReveal'), pack = $('#pkPack'), body = pack.querySelector('.pkbody');
+  if(REDUCED){ pkEmergeEnd(); return; }
+  const t0 = performance.now(), D = 820, back = x => { const c = 1.15; return 1 + (c + 1)*Math.pow(x - 1, 3) + c*Math.pow(x - 1, 2); };
+  const step = now => {
+    if(pk.phase !== 'reveal'){ pkEmergeEnd(); return; }
+    const k = clamp((now - t0) / D, 0, 1);
+    const kp = clamp((k - .08) / .8, 0, 1), ep = kp*kp*kp;   // the pack waits a moment, then slides away faster and faster
+    pack.style.transform = `translateY(${(ep*420).toFixed(1)}px)`; pack.style.opacity = (1 - clamp((kp - .8) / .2, 0, 1)).toFixed(3);   // slides off the bottom, fading only at the very end
+    const kc = clamp(k / .9, 0, 1), ec = back(kc);   // the card comes up and settles with a little overshoot, leaning back as it rises
+    rv.style.transform = `translateY(${(120*(1 - ec)).toFixed(1)}px) perspective(700px) rotateX(${(16*(1 - kc)**2).toFixed(2)}deg) scale(${(.94 + .06*Math.min(1, ec)).toFixed(3)})`;
+    const edge = body.getBoundingClientRect().top, r = rv.getBoundingClientRect();
+    rv.style.clipPath = `inset(-80px -80px ${Math.max(0, r.bottom - edge).toFixed(1)}px -80px)`;   // still inside the pack: only what's above its open top shows
+    if(k < 1) pk.em = requestAnimationFrame(step); else { pk.em = 0; pkEmergeEnd(); }
+  };
+  pk.em = requestAnimationFrame(step);
 }
 const pkT = ms => REDUCED ? 0 : ms;
 const pkSpecial = c => GC.rar.indexOf(c.r) >= 2;   // EPIC and LEGENDARY come out face down, charge up and flip themselves
@@ -11703,7 +11731,7 @@ function pkShow(first){   // the top card of the stack (the first time, the whol
   pk.rev = !pkSpecial(c); pk.busy = false;
   el.innerHTML = ''; el.append(pk.rev ? pkFace(c, pk.i) : pkBack(c));
   pkLayers();
-  if(first){ rv.classList.remove('emerge'); void rv.offsetWidth; rv.classList.add('emerge'); }
+  if(first) pkEmerge();
   $('#pkCount').textContent = `${pk.i + 1} / ${pk.cards.length}`;
   if(pk.rev){
     pkLabel(c); el.setAttribute('aria-label', `${SPECIES[curForm(c.id)].name}, ${c.r.k}, ${c.r.n} card${c.r.n === 1 ? '' : 's'}${pk.isNew[pk.i] ? ', new' : ''}. Next card`);
@@ -11763,7 +11791,7 @@ function pkSummary(){
   layoutCards();
 }
 function pkNext(dir){
-  if(pk.phase !== 'reveal' || pk.busy) return;
+  if(pk.phase !== 'reveal' || pk.busy || pk.em) return;   // not while the first card is still rising out of the pack
   if(!pk.rev){ pkReveal(); return; }   // a special card still face down: flip it now
   pkFly(dir || -1); pk.i++;
   if(pk.i >= pk.cards.length){ pk.busy = true; $('#pkUnder').innerHTML = ''; pkLater(() => { pk.busy = false; if(pk.phase === 'reveal') pkSummary(); }, 260); }
@@ -11829,18 +11857,6 @@ function pkNext(dir){
   };
   el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
   el.addEventListener('click', e => { if(e.detail === 0){ ac(); pkNext(-1); } });   // the keyboard (pointer taps are handled when the finger lifts)
-})();
-(() => {   // the pack and the stack lean toward the mouse, or toward the finger while it tears the pack
-  const stg = $('#pack .pkstage'), h = $('#pkHold'), st = $('#pkStack');
-  const tilt = (x, y) => { for(const t of [h, st]){ t.style.setProperty('--rx', (-y*12).toFixed(2) + 'deg'); t.style.setProperty('--ry', (x*16).toFixed(2) + 'deg'); } h.style.setProperty('--sx', (50 - x*120).toFixed(1) + '%'); h.classList.add('hov'); };
-  const reset = () => { for(const t of [h, st]){ t.style.setProperty('--rx', '0deg'); t.style.setProperty('--ry', '0deg'); } h.classList.remove('hov'); };
-  stg.addEventListener('pointermove', e => {
-    if(REDUCED || (e.pointerType !== 'mouse' && !pkDrag)) return;
-    const r = stg.getBoundingClientRect(); tilt(clamp((e.clientX - r.left) / r.width - .5, -.5, .5), clamp((e.clientY - r.top) / r.height - .5, -.5, .5));
-  });
-  stg.addEventListener('pointerleave', reset);
-  stg.addEventListener('pointerup', e => { if(e.pointerType !== 'mouse') reset(); });
-  stg.addEventListener('pointercancel', reset);
 })();
 $('#pkSkipBtn').addEventListener('click', () => { sfx.blip(); if(pk.phase === 'reveal') pkSummary(); });
 $('#pkAgainBtn').addEventListener('click', () => { ac(); sfx.blip(); openPack(); });
