@@ -178,9 +178,11 @@ button{border:0;border-radius:0}
 .gacards{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%}
 .gcw{display:flex;flex-direction:column;align-items:center;gap:6px}
 .gcbar{zoom:var(--k,1);width:160px;display:flex;flex-direction:column;gap:3px;align-items:stretch}
-.gcbar span{display:block;height:12px;background:#1a1020;box-shadow:0 0 0 2px var(--ink)}
+.gcbar span{position:relative;display:block;height:24px;background:#1a1020;box-shadow:0 0 0 2px var(--ink)}
 .gcbar span i{display:block;height:100%;background:#4fa3f7}
+.gcbar span b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:13px;letter-spacing:.02em;color:#fff;text-shadow:2px 2px 0 var(--ink)}
 .gcbar.ready span i{background:#7fe08a}
+.gcbar.max span i{background:#ffb02e}
 .gcbar p{margin:0;font-family:var(--display);font-size:13px;letter-spacing:.04em;color:var(--muted);text-align:center}
 .gcbar.ready p{color:#7fe08a}
 .gcw .card .lvb{background:var(--volt);color:var(--ink)}
@@ -11218,14 +11220,22 @@ function gcRender(){
     lab();
     fl.addEventListener('click', () => { sfx.blip(); const on = fl.classList.toggle('flipped'); if(on) gcFlipped.add(id); else gcFlipped.delete(id); lab(); });
     w.append(fl);
-    const bar = document.createElement('div'); bar.className = 'gcbar' + (rd ? ' ready' : '');
-    bar.innerHTML = `<span><i style="width:${need ? Math.min(100, Math.round(have/need*100)) : 100}%"></i></span>`;
-    if(rd){ const ub = document.createElement('button'); ub.type = 'button'; ub.className = 'btn small gcup'; ub.textContent = `UPGRADE TO ${pw + 1}`; ub.setAttribute('aria-label', `Upgrade ${name} to gauntlet power ${pw + 1}`); ub.addEventListener('click', () => { ac(); gcUpgrade(id); }); bar.append(ub); }
-    else bar.insertAdjacentHTML('beforeend', `<p>${need ? `${have} / ${need} CARDS` : 'MAX POWER'}</p>`);
-    w.append(bar);
+    w.append(gcBar(id, false));
     box.append(w);
   }
   layoutCards();
+}
+// the bar under a card: the cards you have over the cards the next upgrade needs, written inside it ("20 / 5" when you
+// have more than enough; at max power just the count), and an UPGRADE button under it when it's ready (onPack: on the
+// pack results; null: no button, as in the shop)
+function gcBar(id, onPack){
+  gcLoad();
+  const bar = document.createElement('div'), have = gc.cards[id] | 0, need = gcNeed(id), rd = gcReady(id), pw = gcPower(id), name = SPECIES[curForm(id)].name;
+  bar.className = 'gcbar' + (rd ? ' ready' : '') + (need ? '' : ' max');
+  const txt = need ? `${have} / ${need}` : `MAX · ${have}`;
+  bar.innerHTML = `<span role="img" aria-label="${need ? `${have} of ${need} cards for the next upgrade` : `max power, ${have} cards`}"><i style="width:${need ? Math.min(100, Math.round(have/need*100)) : 100}%"></i><b>${txt}</b></span>`;
+  if(rd && onPack !== null){ const ub = document.createElement('button'); ub.type = 'button'; ub.className = 'btn small gcup'; ub.textContent = `UPGRADE TO ${pw + 1}`; ub.setAttribute('aria-label', `Upgrade ${name} to gauntlet power ${pw + 1}`); ub.addEventListener('click', () => { ac(); gcUpgrade(id, onPack); }); bar.append(ub); }
+  return bar;
 }
 function gcUpgrade(id, onPack){
   gcLoad(); if(!id || !gcReady(id)) return;
@@ -11262,7 +11272,7 @@ function gsRender(){
     const c = makeCard(curForm(o.id), 'me').cloneNode(true), lb = c.querySelector('.lvb');
     if(lb){ lb.removeAttribute('data-lvk'); lb.textContent = '×' + o.n; }
     c.classList.remove('soon'); c.tabIndex = -1; c.style.pointerEvents = 'none'; w.append(c);
-    const bar = document.createElement('div'); bar.className = 'gcbar';
+    const bar = gcBar(o.id, null);   // how many you have now, toward the next upgrade
     const b = document.createElement('button'); b.type = 'button'; b.className = 'btn small gcup'; b.disabled = got || gs.embers < o.cost;
     b.textContent = got ? 'BOUGHT' : `${o.cost} EMBERS`; b.setAttribute('aria-label', got ? `${name} cards, bought today` : `Buy ${o.n} ${name} cards for ${o.cost} embers`);
     b.addEventListener('click', () => gsBuyCards(i));
@@ -11373,12 +11383,8 @@ function pkSummary(){
     if(g.ri > 0) card.classList.add('foil');
     card.style.boxShadow = `0 0 0 4px ${r.c}`; card.tabIndex = -1;
     w.append(card);
-    const bar = document.createElement('div'), have = gc.cards[id] | 0, need = gcNeed(id), rd = gcReady(id); bar.className = 'gcbar' + (rd ? ' ready' : '');
-    bar.innerHTML = `<span><i style="width:${need ? Math.min(100, Math.round(have/need*100)) : 100}%"></i></span>`;
-    if(rd){ const ub = document.createElement('button'); ub.type = 'button'; ub.className = 'btn small gcup'; ub.textContent = `UPGRADE TO ${gcPower(id) + 1}`; ub.setAttribute('aria-label', `Upgrade ${SPECIES[curForm(id)].name} to gauntlet power ${gcPower(id) + 1}`); ub.addEventListener('click', () => { ac(); gcUpgrade(id, true); }); bar.append(ub); }
-    else bar.insertAdjacentHTML('beforeend', `<p>${need ? `${have} / ${need} CARDS` : 'MAX POWER'}</p>`);
-    if(rd) w.classList.add('ready');
-    w.append(bar); box.append(w);
+    if(gcReady(id)) w.classList.add('ready');
+    w.append(gcBar(id, true)); box.append(w);
   }
   $('#pkHint').textContent = '';
   $('#pkAgainBtn').hidden = !gc.packs; $('#pkAgainBtn').textContent = `OPEN ANOTHER (${gc.packs})`;
