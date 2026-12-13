@@ -423,7 +423,15 @@ Damage per hit = power × 1.1 if the move matches a user type × class damage (N
 ## Text layout and motion (menus and results)
 - Results: one REWARDS panel instead of separate boxes. Header strip: REWARDS and the record (or the online / coliseum code), which replaces the loose record line. One row per critter (sprite icon, name, LV, XP bar, "+N XP") and one for the trainer (bust icon, name, TRAINER, gold XP bar, "+N XP"). Badges (LEVEL UP · +x% HP & DMG, NEW MOVE · name, TRAINER LEVEL UP!) sit in the row and pop in once its bar fills. XP modifiers (win streak, same foe) are chips in a footer strip.
 - Results animation: the winner scene pops in, YOU WIN / YOU LOST drops in, then the summary, the panel and the buttons slide up in turn. Each row slides in after the one above; its XP counts up while the bar fills; on a level up the bar fills to the end, the level number bumps to the new level and the bar refills from empty. The level-up jingle plays as it rolls over.
-- Every menu screen fades its parts in top to bottom (opacity only, nothing shifts). The system "reduce motion" setting turns all of this off and shows the final state.
+- Every menu screen fades its parts in top to bottom, each rising a few pixels as it appears.
+- Changing screens: the new screen fades in over the old one, which stays in place underneath (it can't be tapped) and fades out in 0.15 s. Starting a battle fades the menu out over the arena; pause and the other overlay screens fade in and out the same way.
+- Inside a screen: any panel, button or line that appears (e.g. switching between the Gauntlet's hub, CARDS, SHOP and the run) rises and fades in; pop-ups (the swap tray, the tutorial, the online bar) fade and scale in, and fade out when they close. Panels in the page flow vanish at once when they close, so nothing else jumps around.
+- Buttons ease down when pressed and back up on release; on a computer they brighten slightly under the pointer. Other tappable tiles dim slightly while pressed.
+- Numbers (embers, coins, card packs) count up or down to the new value and pop when they land. They're shown as-is when a screen first opens.
+- Status lines (hints and messages under a menu) fade in their new text.
+- The tutorial's highlight and dimmed area glide to the next target on menu steps (in battle they follow it directly); the tutorial box pops in smoothly on each step, and highlights pulse smoothly instead of blinking.
+- HP bars in the Gauntlet slide to their new value.
+- The system "reduce motion" setting (or SETTINGS motion off) turns all of this off and shows the final state.
 - Buttons carry their own one-line description instead of a gray line under them: MULTIPLAYER (VS, COLISEUM), VS (HOST, JOIN), COLISEUM (HOST, JOIN), single player modes, and every SETTINGS toggle (no explanation paragraph).
 - MY CRITTERS page: the picture, types, class, level (with "+x% HP & DMG" under it), XP and stats, plus the critter's blurb, sit together in one framed card. Section headings (EQUIPPED MOVES, MOVE POOL, PASSIVE, EVOLUTION; on MY TRAINER: CARD BACKGROUNDS, TITLES) have a rule on each side. Under MOVE POOL, the controls are three compact hint chips: TAP (CLICK on a computer) "see what it does", HOLD + DRAG "swap in or reorder", and a sample number "damage per hit".
 
