@@ -11171,7 +11171,7 @@ $('#gaCardsBtn').addEventListener('click', () => { sfx.blip(); gaMsg(''); gaView
    damage and speed); it never touches the critter's fighting level. Tap a card to flip it: the back compares the two.
    Saved in critterclash.gcards: {v, cards:{line:count}, power:{line:lv}, packs, opened, gift}. */
 const GC = {
-  max: 10, need: Array.from({length: 9}, (_, i) => Math.round(5 * 1.6**i)),   // copies to go from power L to L+1: 5, 8, 13, 20, 33, 52, 84, 134, 215 (each 1.6 times the last)
+  max: 10, need: Array.from({length: 9}, (_, i) => Math.ceil(Math.round(5 * 1.6**i) / 5) * 5),   // copies to go from power L to L+1: each about 1.6 times the last, rounded up to a 5: 5, 10, 15, 20, 35, 55, 85, 135, 215
   hp: .03, dmg: .03, spd: .01,                         // per power level above 1
   size: 5, gift: 3,                                    // cards per pack; packs given the first time CARDS opens
   rar: [{k:'COMMON', n:1, w:70, c:'#c9c3d6'}, {k:'RARE', n:2, w:22, c:'#4fa3f7'}, {k:'EPIC', n:4, w:7, c:'#b26cf0'}, {k:'LEGENDARY', n:8, w:1, c:'#ffb02e'}],
