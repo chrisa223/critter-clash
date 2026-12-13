@@ -234,9 +234,24 @@ button{border:0;border-radius:0}
 #pkHint{min-height:2.7em;display:flex;align-items:center;justify-content:center}
 #pack > .row{min-height:52px;align-items:center}   /* the pack, the card and the summary share one spot: nothing jumps when one replaces another */
 .pack{position:relative;width:200px;height:290px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;outline:none;will-change:transform;transition:transform .3s cubic-bezier(.2,.8,.2,1);
-  background:linear-gradient(160deg,#ff9a3c 0%,#e0532c 45%,#8a2140 100%);box-shadow:var(--pb),0 10px 0 0 rgba(8,4,16,.55)}
+  /* the pixel outline follows the pack's uneven shape */
+  filter:drop-shadow(3px 0 0 var(--ink)) drop-shadow(-3px 0 0 var(--ink)) drop-shadow(0 3px 0 var(--ink)) drop-shadow(0 -3px 0 var(--ink)) drop-shadow(0 9px 0 rgba(8,4,16,.5))}
+/* foil: fine grain, crinkles running down the pack, a glossy streak, and pillow shading where the foil curves away at the sides */
+.pack{--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 -.2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
+  --foil:linear-gradient(90deg,rgba(26,8,24,.34) 0,rgba(26,8,24,0) 10%,rgba(26,8,24,0) 84%,rgba(26,8,24,.4) 100%),
+    linear-gradient(113deg,transparent 20%,rgba(255,255,255,.28) 29%,rgba(255,255,255,.06) 35%,transparent 43%,transparent 66%,rgba(255,255,255,.12) 71%,transparent 76%),
+    repeating-linear-gradient(93deg,transparent 0 11px,rgba(255,255,255,.1) 13px,transparent 16px,rgba(0,0,0,.08) 19px,transparent 23px),
+    repeating-linear-gradient(85deg,transparent 0 17px,rgba(0,0,0,.07) 21px,transparent 27px,rgba(255,255,255,.07) 32px,transparent 38px)}
+.pkflap{clip-path:polygon(1.5% 6.27%,4.65% 0%,7.59% 8.55%,10.43% 0%,13.85% 7.21%,16.68% 0%,20.06% 5.66%,23.35% 0%,26.19% 5.91%,29.47% 0%,33.25% 6.07%,36.28% 0%,39.82% 9.94%,43.29% 0%,46.53% 10.08%,49.34% 0%,53.17% 6.85%,56.1% 0%,58.99% 6.94%,62.76% 0%,65.74% 8.22%,69.29% 0%,72.5% 8.06%,75.33% 0%,78.16% 6.45%,81.76% 0%,85.04% 6.96%,88.52% 0%,91.84% 6.9%,95.58% 0%,98% 6.63%,98.5% 7.84%,98.8% 47.02%,99.2% 98.43%,97.37% 99.14%,94.54% 98.76%,91.84% 96.04%,89.93% 99.13%,87.8% 99.53%,85.34% 99.47%,82.74% 99.22%,80.57% 97.72%,78.8% 96.75%,77.21% 99.59%,75.34% 99.52%,72.7% 96.07%,70.71% 99.64%,68.8% 96.83%,66.36% 99.7%,64.26% 96%,62.06% 96.29%,60.24% 100%,57.47% 96.1%,55.39% 96.55%,53.29% 96.88%,51.68% 98.82%,49.84% 98.72%,47.28% 96.58%,44.29% 95.93%,42.37% 98.14%,39.87% 97.96%,37.41% 97.88%,34.65% 98.2%,32.45% 99.88%,30.59% 99.22%,29% 97.85%,27.48% 99.36%,25.06% 97.34%,22.11% 96%,20.55% 97.17%,17.83% 99.63%,15.88% 99.62%,13.19% 97.43%,10.92% 99.25%,8.54% 97.93%,6.34% 96.23%,4% 98.16%,1.1% 85.89%,1.2% 47.02%);background:var(--grain),var(--foil),linear-gradient(172deg,#ffb35c,#ff9440 70%,#f5813a)}
+.pkbody{clip-path:polygon(4% 0.8%,6.34% 0.26%,8.54% 0.73%,10.92% 1.1%,13.19% 0.59%,15.88% 1.2%,17.83% 1.21%,20.55% 0.52%,22.11% 0.19%,25.06% 0.57%,27.48% 1.13%,29% 0.71%,30.59% 1.09%,32.45% 1.27%,34.65% 0.81%,37.41% 0.72%,39.87% 0.74%,42.37% 0.79%,44.29% 0.18%,47.28% 0.36%,49.84% 0.95%,51.68% 0.98%,53.29% 0.44%,55.39% 0.35%,57.47% 0.22%,60.24% 1.31%,62.06% 0.28%,64.26% 0.2%,66.36% 1.23%,68.8% 0.43%,70.71% 1.21%,72.7% 0.22%,75.34% 1.18%,77.21% 1.19%,78.8% 0.4%,80.57% 0.67%,82.74% 1.09%,85.34% 1.16%,87.8% 1.18%,89.93% 1.07%,91.84% 0.21%,94.54% 0.96%,97.37% 1.07%,99.2% 0.87%,99.7% 23.12%,100% 49.3%,99.6% 75.48%,98.8% 95.2%,95.33% 99.38%,91.93% 96.53%,88.26% 99.46%,85.15% 96.47%,82.26% 99.53%,78.98% 96.83%,76.04% 99.6%,72.68% 97.84%,69.1% 99.68%,65.39% 97.22%,61.55% 99.76%,58.4% 97.14%,54.91% 99.84%,51.44% 97.53%,47.64% 99.92%,43.71% 97.6%,40.13% 100%,37.3% 97.37%,33.74% 100.07%,29.75% 97.3%,26.64% 100.15%,23.41% 97.57%,20.63% 100.22%,17.31% 98.29%,14.41% 100.29%,11.59% 97.57%,8.67% 100.35%,5.62% 98.13%,1.78% 100.43%,1.5% 98.1%,1.5% 94.76%,0.3% 71.12%,0% 42.76%,0.45% 14.4%,1.1% 5.24%);background:var(--grain),
+  radial-gradient(ellipse 70% 45% at 44% 42%,rgba(255,240,200,.2),transparent 70%),var(--foil),linear-gradient(160deg,#ff9a3c 0%,#e0532c 45%,#8a2140 100%)}
+.pkbody::after{content:'';position:absolute;left:0;right:0;bottom:0;height:11px;pointer-events:none;background:repeating-linear-gradient(90deg,rgba(0,0,0,.24) 0 3px,rgba(255,255,255,.15) 3px 5px,rgba(0,0,0,.1) 5px 7px)}
+/* the cut line: a thin lit line across the pack (with the glint, the glowing cut and the finger's tip on it) */
+.pkline{position:absolute;left:0;right:0;top:22%;height:0;z-index:2;pointer-events:none;transition:opacity .2s ease}
+.pkline::before{content:'';position:absolute;left:4%;right:1%;top:-1px;height:2px;background:rgba(255,236,252,.8);box-shadow:0 0 6px 1px rgba(255,170,236,.6)}
+.pack.opened .pkline{opacity:0}
 .pack:focus-visible{outline:3px solid #8fb4f0;outline-offset:6px}
-.pkflap{position:absolute;left:0;right:0;top:0;height:22%;z-index:1;background:linear-gradient(180deg,#ffb35c,#ff8a3d);box-shadow:0 2px 0 0 rgba(255,236,252,.8),0 3px 9px 0 rgba(255,170,236,.6);transform-origin:100% 100%;will-change:transform}   /* a thin lit guide line along its bottom: the cut line */
+.pkflap{position:absolute;left:0;right:0;top:0;height:22%;z-index:1;transform-origin:100% 100%;will-change:transform}
 .pack.drag,.pack.drag .pkflap,.pack.drag .pkcut{transition:none}
 .pkcut{position:absolute;bottom:-4px;height:5px;width:0;left:0;background:#fffbe8;box-shadow:0 0 10px 3px rgba(255,251,232,.8);transition:width .3s cubic-bezier(.2,.8,.2,1),left .3s cubic-bezier(.2,.8,.2,1)}
 .pkflap.gone{transition:transform .5s cubic-bezier(.3,0,.8,.6),opacity .45s ease-in .05s}
@@ -246,7 +261,7 @@ button{border:0;border-radius:0}
 @keyframes pkemerge{from{transform:translateY(70px) scale(.85);opacity:0}}
 .pack.nudge{animation:pknudge .4s ease-in-out}
 @keyframes pknudge{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-.pkbody{position:absolute;left:0;right:0;top:22%;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;pointer-events:none}
+.pkbody{position:absolute;left:0;right:0;top:calc(22% - 3px);bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;pointer-events:none}
 .pklogo{font-family:var(--display);font-size:20px;line-height:1.3;text-align:center;color:#ffd23f;text-shadow:2px 2px 0 var(--ink),4px 4px 0 rgba(8,4,16,.5)}
 .pkname{font-family:var(--display);font-size:9px;letter-spacing:.1em;color:var(--cream);text-shadow:1px 1px 0 var(--ink)}
 .pkn{font-family:var(--label);font-size:18px;color:var(--cream);background:rgba(26,16,32,.55);padding:2px 10px}
@@ -264,14 +279,13 @@ button{border:0;border-radius:0}
 :root.reduced .card.foil::after{animation:none}
 /* the pack stands still; sealed edges top and bottom; a glint runs along the cut line until you start cutting */
 .pkhold{position:relative}
-.pack::after,.pkflap::before{content:'';position:absolute;left:0;right:0;height:9px;pointer-events:none;background:repeating-linear-gradient(90deg,rgba(0,0,0,.22) 0 4px,rgba(255,255,255,.16) 4px 8px)}
-.pack::after{bottom:0}.pkflap::before{top:0}
-.pkflap::after{content:'';position:absolute;bottom:-6px;left:0;width:30px;height:8px;pointer-events:none;background:radial-gradient(closest-side,#fff,rgba(255,255,255,0));animation:pkglint 2.2s ease-in-out infinite}
-@keyframes pkglint{0%{left:-8%;opacity:0}15%,80%{opacity:1}100%{left:92%;opacity:0}}
-.pack.drag .pkflap::after,.pack.cutting .pkflap::after{display:none}
-.pkcut{background:var(--cc,#fff);height:4px;bottom:-3px;box-shadow:0 0 6px 2px #fff,0 0 14px 5px var(--cc,rgba(255,170,236,.85)),0 0 28px 8px var(--cc,rgba(255,140,220,.45))}
+.pkflap::before{content:'';position:absolute;left:0;right:0;top:0;height:11px;pointer-events:none;background:repeating-linear-gradient(90deg,rgba(0,0,0,.24) 0 3px,rgba(255,255,255,.15) 3px 5px,rgba(0,0,0,.1) 5px 7px)}   /* the heat-sealed crimp */
+.pkline::after{content:'';position:absolute;top:-4px;left:0;width:30px;height:8px;pointer-events:none;background:radial-gradient(closest-side,#fff,rgba(255,255,255,0));animation:pkglint 2.2s ease-in-out infinite}
+@keyframes pkglint{0%{left:8%;opacity:0}15%,80%{opacity:1}100%{left:88%;opacity:0}}
+.pack.drag .pkline::after,.pack.cutting .pkline::after{display:none}
+.pkcut{background:var(--cc,#fff);height:4px;top:-2px;bottom:auto;box-shadow:0 0 6px 2px #fff,0 0 14px 5px var(--cc,rgba(255,170,236,.85)),0 0 28px 8px var(--cc,rgba(255,140,220,.45))}
 /* the bright tip that follows the finger along the cut */
-.pktip{position:absolute;bottom:-17px;left:0;width:46px;height:34px;margin-left:-23px;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .12s ease;
+.pktip{position:absolute;top:-17px;left:0;width:46px;height:34px;margin-left:-23px;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .12s ease;
   background:radial-gradient(closest-side,#fff 0%,#fff 22%,var(--cc,rgba(255,200,246,.85)) 45%,transparent 100%)}
 .pktip.on{opacity:1}
 /* light bursts out of the cut when the pack opens, in the color of the best card inside */
@@ -304,9 +318,9 @@ button{border:0;border-radius:0}
 .gcw .pknew{zoom:var(--k,1);top:-9px}
 #pkSum .gcw.pkpop{animation:pkpop .45s cubic-bezier(.2,.9,.3,1.25) backwards}
 @keyframes pkpop{from{opacity:0;transform:translateY(16px) scale(.85)}}
-:root.reduced .pkflap::after,:root.reduced .pkholo,:root.reduced .pkcard.charge,:root.reduced .pkcard.charge .pkback,:root.reduced #pkSum .gcw.pkpop,:root.reduced .pkstack.shine .pkrays{animation:none}
+:root.reduced .pkline::after,:root.reduced .pkholo,:root.reduced .pkcard.charge,:root.reduced .pkcard.charge .pkback,:root.reduced #pkSum .gcw.pkpop,:root.reduced .pkstack.shine .pkrays{animation:none}
 :root.reduced .pkburst{display:none}
-@media (prefers-reduced-motion:reduce){.pkflap::after,.pkholo,.pkcard.charge,.pkcard.charge .pkback,#pkSum .gcw.pkpop,.pkstack.shine .pkrays{animation:none}.pkburst{display:none}}
+@media (prefers-reduced-motion:reduce){.pkline::after,.pkholo,.pkcard.charge,.pkcard.charge .pkback,#pkSum .gcw.pkpop,.pkstack.shine .pkrays{animation:none}.pkburst{display:none}}
 .pkrar{margin:0;font-family:var(--display);font-size:13px;letter-spacing:.08em;text-shadow:2px 2px 0 var(--ink)}
 .pkcount{margin:0;font-family:var(--display);font-size:9px;color:var(--muted)}
 .pkodds{margin:0;font-family:var(--body);font-weight:700;font-size:13px;color:var(--muted);max-width:36ch;text-align:center;line-height:1.35}
@@ -402,7 +416,9 @@ button{border:0;border-radius:0}
 .gcu-lv{margin:0;min-height:30px;font-family:var(--display);font-size:24px;color:#ffd23f;text-shadow:3px 3px 0 var(--ink);opacity:0;transform:scale(.4)}
 #gcUp.done .gcu-lv{opacity:1;transform:scale(1);transition:transform .4s cubic-bezier(.2,.9,.25,1.4),opacity .2s ease}
 .gcu-stats{display:grid;grid-template-columns:auto auto;gap:6px 18px;margin:0;min-height:78px;opacity:0;transform:translateY(10px)}
-#gcUp.done .gcu-stats{opacity:1;transform:none;transition:opacity .35s ease .15s,transform .35s ease .15s}
+#gcUp.st .gcu-stats{opacity:1;transform:none;transition:opacity .3s ease,transform .3s ease}
+.gcu-stats dd em.up{display:inline-block;animation:gcuup .35s cubic-bezier(.2,.9,.3,1.4)}
+@keyframes gcuup{0%{transform:scale(1.6);color:#fff}}
 .gcu-stats dt{font-family:var(--display);font-size:10px;color:var(--muted);align-self:center}
 .gcu-stats dd{margin:0;font-family:var(--label);font-size:20px;color:var(--cream);text-align:right}
 .gcu-stats dd em{font-style:normal;color:#7fe08a}
@@ -1287,7 +1303,8 @@ html.reduced .drag-ghost{rotate:none}
     <div class="pkstage">
       <div class="pkhold" id="pkHold">
         <div class="pack" id="pkPack" role="button" tabindex="0" aria-label="Card pack. Swipe across it or tap it to tear it open.">
-          <div class="pkflap" id="pkFlap"><span class="pkcut" id="pkCut"></span><span class="pktip" id="pkTip" aria-hidden="true"></span></div>
+          <div class="pkflap" id="pkFlap"></div>
+          <div class="pkline" aria-hidden="true"><span class="pkcut" id="pkCut"></span><span class="pktip" id="pkTip"></span></div>
           <div class="pkbody"><span class="pklogo">CRITTER<br>CLASH</span><span class="pkname">GAUNTLET PACK</span><span class="pkn">5 CARDS</span></div>
         </div>
       </div>
@@ -11485,15 +11502,46 @@ function gcUpShow(id, have, need, from, done){
     if(lb) lb.textContent = 'POWER ' + to;
     $('#gcuTitle').textContent = to >= GC.max ? 'MAX POWER!' : 'UPGRADED!';
     $('#gcuLv').textContent = `POWER ${from} → ${to}`;
-    $('#gcuStats').innerHTML = [['HP', pb.hp, nb.hp], ['DAMAGE', pb.dmg, nb.dmg], ['SPEED', pb.spd, nb.spd]].map(([k, a, b]) => `<dt>${k}</dt><dd>${pc(a)} → <em>${pc(b)}</em></dd>`).join('');
+    $('#gcuStats').innerHTML = [['HP', pb.hp], ['DAMAGE', pb.dmg], ['SPEED', pb.spd]].map(([k, a]) => `<dt>${k}</dt><dd>${pc(a)} → <em>${pc(a)}</em></dd>`).join('');   // filled in when they tap for the stats
+    $('#gcuTap').textContent = 'TAP TO SEE STATS';
     fill.style.background = next ? (left >= next ? '#7fe08a' : '#4fa3f7') : '#ffb02e';
     fill.style.width = (next ? Math.min(100, left/next*100) : 100) + '%'; txt.textContent = next ? `${left} / ${next}` : `MAX · ${left}`;
     ov.classList.add('burst', 'done');
     sfx.go(); tone(660, 1320, .22, 'square', .045); buzz([18, 30, 26]);
     if(CRY[key] && SND.on) gcu.timers.push(setTimeout(() => CRY[key](), 260));
-    gcu.ready = performance.now() + (REDUCED ? 0 : 350);   // a beat before a tap can close it
+    gcu.phase = 'burst'; gcu.ready = performance.now() + (REDUCED ? 0 : 350);   // a beat before a tap moves on
   };
   gcu.finish = finish;
+  // second tap: the stats count up one after another, each popping as it lands; a tap during it shows them all
+  const rows = [[pb.hp, nb.hp], [pb.dmg, nb.dmg], [pb.spd, nb.spd]];
+  const statsDone = () => {
+    if(!gcu || gcu.phase === 'done') return;
+    gcu.phase = 'done'; gcu.timers.forEach(clearTimeout); gcu.timers = []; if(gcu.raf) cancelAnimationFrame(gcu.raf);
+    $('#gcUp .gcu-stats').querySelectorAll('em').forEach((em, j) => { em.textContent = pc(rows[j][1]); });
+    $('#gcuTap').textContent = 'TAP TO CONTINUE';
+    gcu.ready = performance.now() + (REDUCED ? 0 : 300);
+  };
+  gcu.stats = () => {
+    gcu.phase = 'stats'; ov.classList.add('st'); $('#gcuTap').textContent = '';
+    if(REDUCED){ statsDone(); return; }
+    const ems = [...$('#gcUp .gcu-stats').querySelectorAll('em')], t0 = performance.now() + 250, D = 520, gap = 260;
+    const step = now => {
+      if(!gcu || gcu.phase !== 'stats') return;
+      let all = true;
+      ems.forEach((em, j) => {
+        const k = clamp((now - t0 - j*gap) / D, 0, 1), [a, b] = rows[j];
+        if(k < 1) all = false;
+        const v = pc(a + (b - a)*(1 - (1 - k)**3));
+        if(em.textContent !== v) em.textContent = v;
+        if(k >= 1 && !em.dataset.done){ em.dataset.done = 1; em.classList.add('up'); tone(560 + j*140, 760 + j*160, .1, 'square', .035); buzz(8); }
+      });
+      if(all){ gcu.timers.push(setTimeout(statsDone, 150)); return; }
+      gcu.raf = requestAnimationFrame(step);
+    };
+    gcu.raf = requestAnimationFrame(step);
+    sfx.blip();
+  };
+  gcu.statsDone = statsDone;
   if(REDUCED){ finish(); return; }
   // the charge: the bar drains over 1.1 s, sparks fly from it into the card, the glow and shake build up
   const T0 = performance.now() + 450, D = 1100, ticks = Math.min(need, 14);
@@ -11537,7 +11585,7 @@ function gcGotShow(id, n, before, done){
     ov.style.setProperty('--ch', .5); $('#gcuSparks').innerHTML = ''; paint(after);
     $('#gcuLv').textContent = `+${n} CARD${n === 1 ? '' : 'S'}`;
     $('#gcuStats').innerHTML = `<dd class="one">${need ? (after >= need ? `<em>Ready to upgrade to POWER ${pw + 1}!</em>` : `${need - after} more to upgrade to POWER ${pw + 1}`) : '<em>MAX POWER</em>'}</dd>`;
-    ov.classList.add('burst', 'done');
+    ov.classList.add('burst', 'done', 'st'); $('#gcuTap').textContent = 'TAP TO CONTINUE';
     sfx.go(); tone(620, 1240, .2, 'square', .04); buzz([14, 30, 20]);
     if(CRY[key] && SND.on) gcu.timers.push(setTimeout(() => CRY[key](), 240));
     gcu.ready = performance.now() + (REDUCED ? 0 : 350);
@@ -11576,8 +11624,10 @@ function gcUpClose(now){
 }
 function gcUpTap(){
   if(!gcu) return;
-  if(gcu.phase !== 'done'){ gcu.finish(); return; }   // tap during the charge: skip to the end
+  if(gcu.phase === 'charge'){ gcu.finish(); return; }   // tap during the charge: skip to the burst
+  if(gcu.phase === 'stats'){ gcu.statsDone(); return; }   // tap while the stats count: show them all
   if(performance.now() < gcu.ready) return;
+  if(gcu.phase === 'burst' && gcu.stats){ gcu.stats(); return; }   // upgrade: the next tap shows the stats going up
   sfx.blip(); gcUpClose();
 }
 $('#gcUp').addEventListener('click', e => { e.stopPropagation(); gcUpTap(); });
@@ -11699,6 +11749,7 @@ function pkOpen(dir){
   // 1. the loose corner of the strip lifts (the end where the cut finished stays on for a moment)
   flap.style.transformOrigin = dir > 0 ? '100% 100%' : '0 100%';
   const lift = `translateY(-3px) rotate(${-dir*7}deg)`;
+  setTimeout(() => pack.classList.add('opened'), T(140));
   if(!REDUCED) flap.animate([{transform: 'none'}, {transform: lift}], {duration: 120, easing: 'ease-out', fill: 'forwards'});
   // 2. a flash of light along the cut; 3. the strip pops up and flies off the top of the screen, tumbling away
   setTimeout(() => { bu.classList.remove('go'); void bu.offsetWidth; bu.classList.add('go'); }, T(80));
