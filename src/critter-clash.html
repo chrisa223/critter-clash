@@ -169,11 +169,14 @@ button{border:0;border-radius:0}
 /* the gauntlet is its own little game: its own ember theme (primary buttons, numbers and the title) */
 #gauntlet,#pack{--volt:#ff9a3c}
 #gaTitle{color:var(--volt)}
-.gahubrow{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.gahubrow{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:0 3px}   /* lines up with the buttons above and below (they have a 3 px margin) */
 .gahubrow .modebig{margin:0}
-.garows{display:grid;grid-template-columns:1fr auto;gap:10px 18px;margin:0;width:100%}
-.garows dt{font-family:var(--display);font-size:9px;letter-spacing:.08em;color:var(--muted);align-self:center}
-.garows dd{margin:0;font-family:var(--label);font-size:22px;color:var(--cream);text-align:right}
+.garows{display:grid;grid-template-columns:1fr auto;gap:0;margin:0;width:100%}
+.garows dt,.garows dd{padding:11px 0 10px;border-bottom:2px solid rgba(255,255,255,.06)}
+.garows dt:last-of-type,.garows dd:last-of-type{border-bottom:0}
+.garows dt{font-family:var(--display);font-size:10px;line-height:1.4;letter-spacing:.08em;color:var(--muted);text-align:left;padding-right:18px;align-self:stretch;display:flex;align-items:center}
+.garows dd{margin:0;font-family:var(--label);font-size:20px;line-height:1;color:var(--cream);text-align:right;display:flex;align-items:center;justify-content:flex-end}
+.garows dd:first-of-type{color:var(--volt)}
 .gapacks{gap:12px}
 .gacards{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%}
 .gcw{display:flex;flex-direction:column;align-items:center;gap:6px}
@@ -338,15 +341,33 @@ button{border:0;border-radius:0}
 .gsk{font-family:var(--display);font-size:6px;color:#ef4b3f}
 .gabag{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}
 .gabag > .galbl{align-self:flex-start}
-.gaitems{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
-.gaitems.wide{grid-template-columns:1fr;max-width:340px}
-.gaitem{margin:0;padding:10px 8px 9px;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}
-.gaitem .mt{font-size:12px;display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
-.gaitem .mt b{font-size:10px;color:#b4501a}
-.gaitem small{font-family:var(--body);font-weight:700;font-size:12px;letter-spacing:0;text-transform:none;line-height:1.25}
+/* items (bag, item reward, run shop): a pixel icon, the name and what it does, and a chip on the right (price, count, USE) */
+.gaitems{display:grid;grid-template-columns:1fr;gap:8px;width:100%}
+.gaitems.wide{max-width:340px}
+.gaitem{margin:0;padding:9px 10px;display:flex;flex-direction:row;align-items:center;gap:12px;min-width:0;text-align:left}
+.gaitem .gi{flex:none;display:grid;place-items:center;width:40px;height:40px;background:repeating-conic-gradient(#efe6d0 0 25%,#e6dcc4 0 50%) 0 0/8px 8px;box-shadow:0 0 0 2px var(--ink)}
+.gaitem .gi img{width:30px;height:30px;image-rendering:pixelated}
+.gaitem .gt{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.gaitem .mt{font-size:12px;line-height:1.2}
+.gaitem small{font-family:var(--body);font-weight:700;font-size:12px;letter-spacing:0;text-transform:none;line-height:1.25;color:#5a4f72}
+.gaitem .gp{flex:none;font-family:var(--display);font-size:8px;letter-spacing:.06em;line-height:1;padding:5px 6px 4px;background:var(--ink);color:var(--cream);white-space:nowrap}
+.gaitem .gp.coin{color:#ffd23f}
+.gaitem .gp.ok{background:#1f6b2c}
 .gaitem[aria-pressed="true"]{box-shadow:var(--pb),0 0 0 4px var(--volt)}
+#gsPackBtn,#gsBundleBtn{width:100%;max-width:260px}
+.btn.gaitem:disabled{opacity:1;background:#d9d2c0}
+.btn.gaitem:disabled > *{opacity:.5;filter:grayscale(.7)}
 .gaheld{margin:0;font-family:var(--display);font-size:8px;line-height:1.6;color:#7fe08a;text-align:center}
-.gaember{margin:0;font-family:var(--display);font-size:10px;line-height:1.5;color:#ffd23f;text-align:center}
+.gaember{margin:0;font-family:var(--display);font-size:9px;letter-spacing:.06em;line-height:1;color:var(--cream);text-align:center;padding:8px 10px 7px;background:#1b1430;box-shadow:0 0 0 2px var(--ink)}
+.gaember b{color:#ffd23f;font-size:12px;margin-right:6px}
+.gaover{gap:14px}
+.gabtns{display:flex;gap:10px;width:100%;max-width:340px}
+.gabtns .btn{margin:0;min-width:0;flex:1;padding-left:8px;padding-right:8px}
+.gabtns .btn:first-child{flex:2}
+.gaover .gafloor b{font-size:46px}
+.gabest{margin:0;font-family:var(--body);font-weight:700;font-size:14px;color:#bdb6cc;text-align:center}
+.gabest.new{font-family:var(--display);font-size:10px;letter-spacing:.08em;color:var(--ink);background:#ffd23f;padding:6px 8px 5px;box-shadow:0 0 0 2px var(--ink)}
+.gawhy{margin:0;font-family:var(--body);font-weight:700;font-size:14px;line-height:1.35;color:var(--cream);text-align:center}
 #gaReward .card[aria-pressed="true"]{box-shadow:0 0 0 4px var(--volt),0 0 18px 2px rgba(255,154,60,.5)}
 .gcflip{position:relative;perspective:900px;cursor:pointer}
 .gcflip > .card,.gcback{transition:transform .38s ease;backface-visibility:hidden;-webkit-backface-visibility:hidden}
@@ -1265,8 +1286,7 @@ html.reduced .drag-ghost{rotate:none}
       <div class="cards" id="grCards"></div>
       <div class="gaitems wide" id="grItems"></div>
       <div class="panelbox" id="grSwap" hidden><p class="label">WHO LEAVES?</p><div class="gateam" id="grTeam"></div></div>
-      <button class="btn" id="grTakeBtn" type="button" disabled>TAKE</button>
-      <button class="btn alt small" id="grSkipBtn" type="button">SKIP</button>
+      <div class="gabtns"><button class="btn" id="grTakeBtn" type="button" disabled>TAKE</button><button class="btn alt" id="grSkipBtn" type="button">SKIP</button></div>
     </div>
     <div class="panelbox garshop" id="gaRShop" hidden>
       <p class="gafloor">COINS <b id="rsCoins">0</b></p>
@@ -1274,8 +1294,9 @@ html.reduced .drag-ghost{rotate:none}
       <p class="hint">Open until your next battle.</p>
     </div>
     <div class="panelbox gaover" id="gaOver" hidden>
+      <p class="gawhy" id="gaWhy"></p>
       <p class="gafloor">FLOORS CLEARED <b id="gaCleared">0</b></p>
-      <p class="ganext" id="gaBest"></p>
+      <p class="gabest" id="gaBest"></p>
       <p class="gaember" id="gaEmbers"></p>
       <button class="btn" id="gaNewBtn" type="button">NEW RUN</button>
     </div>
@@ -11041,6 +11062,30 @@ const GA_ITEMS = {
   herb:    {name:'HEALING HERB',  held:'heal', amt:.1,  cost:90,  w:2, max:3, desc:'Heal 10% more HP after each win.'},
   lucky:   {name:'LUCKY COIN',    held:'coin', amt:.5,  cost:90,  w:2, max:3, desc:'50% more coins from battles.'},
 };
+/* ITEM ICONS: 12 × 12 pixel art for each run item (drawn once, shown at 30 px) */
+const GA_ICON_PAL = {K:'#1a1020', c:'#a0703a', w:'#cfe8f0', W:'#ffffff', r:'#e8483c', b:'#5a7bea', y:'#f4c430', Y:'#fff3a8', d:'#a06a1a', p:'#f07cb4', P:'#ffd0e6',
+  o:'#ff9a3c', O:'#ffd6a8', s:'#4fc3b8', S:'#bff2ec', D:'#2a8a80', f:'#e3ebf8', F:'#ffffff', q:'#a0703a', g:'#58c04a', G:'#b8f08a'};
+const GA_BOTTLE = ['....KKKK....','....KccK....','.....KK.....','....KwwK....','...KwwwwK...','..KrrrrrrK..','.KrWrrrrrrK.','.KrWrrrrrrK.','.KrrrrrrrrK.','.KrrrrrrrrK.','..KrrrrrrK..','...KKKKKK...'];
+const GA_ICON = {
+  potion: GA_BOTTLE,
+  superp: GA_BOTTLE.map(r => r.replace(/r/g, 'b')),
+  revive: ['.....KK.....','....KyyK....','....KyyK....','KKKKKyyKKKKK','KyyyyyyyyyyK','.KyyYyyyyyK.','..KyyyyyyK..','..KyyyyyyK..','.KyyyKKyyyK.','.KyyK..KyyK.','KyyK....KyyK','KKK......KKK'],
+  candy:  ['............','............','............','KK..KKKK..KK','KpKKpPppKKpK','KppKpPppKppK','KpKKppppKKpK','KK..KKKK..KK','............','............','............','............'],
+  band:   ['............','...KKKKKK...','..KooooooK..','.KoOKKKKooK.','.KoK....KoK.','.KoK....KoK.','.KoK....KoK.','.KoK....KoK.','.KooKKKKooK.','..KooooooK..','...KKKKKK...','............'],
+  shell:  ['............','............','....KKKK....','..KKsSssKK..','.KsSssDsssK.','.KsSsDsDssK.','KsSsDsDsDssK','KssDsDsDsssK','KKKKKKKKKKKK','...KssssK...','....KKKK....','............'],
+  feather:['..........KK','.........KfK','........KffK','.......KfFfK','......KfFfK.','.....KfFfK..','....KfFfK...','...KfFfK....','..KfffK.....','.KffKK......','.KqK........','KK..........'],
+  herb:   ['............','.......KKKK.','.....KKgGGK.','....KgggGgK.','...KggggggK.','..KgggggKK..','..KggggK....','.KgKKKK.....','.KK.........','KK..........','............','............'],
+  lucky:  ['............','...KKKKKK...','..KyyyyyyK..','.KyYyyyyyyK.','.KyYyKKyyyK.','.KyyKyyyyyK.','.KyyKyyyyyK.','.KyyyKKyydK.','.KyyyyyyddK.','..KyyyyddK..','...KKKKKK...','............'],
+};
+const gaIconUrl = {};
+function gaItemIcon(k){
+  if(gaIconUrl[k]) return gaIconUrl[k];
+  const rows = GA_ICON[k] || GA_BOTTLE, c = document.createElement('canvas'); c.width = c.height = 12;
+  const x = c.getContext('2d'); rows.forEach((r, y) => [...r].forEach((ch, i) => { if(GA_ICON_PAL[ch]){ x.fillStyle = GA_ICON_PAL[ch]; x.fillRect(i, y, 1, 1); } }));
+  return gaIconUrl[k] = c.toDataURL();
+}
+// an item row's inside: icon, name, what it does, and a chip on the right
+const gaItemRow = (k, name, line, chip, chipCls) => `<span class="gi"><img alt="" src="${gaItemIcon(k)}"></span><span class="gt"><span class="mt">${name}</span><small>${line}</small></span>${chip ? `<span class="gp ${chipCls || ''}">${chip}</span>` : ''}`;
 let gaRun = null, gaPick = null, gaV = 'hub', gaSel = 0, grPick = null, grOut = null;
 function gaLoad(){
   try{ const r = JSON.parse(STORE.getItem('critterclash.gauntlet') || 'null');
@@ -11183,6 +11228,8 @@ function gaView(v){
   if(v === 'rec') gaRecRender();
   if(v === 'start') gaBuildCards();
   $('#gaMsg').hidden = $('#gaBackBtn').hidden = v === 'run';   // the run screen has no message line and no BACK (the back gesture still goes to the hub)
+  if(v === 'over') $('#gaMsg').hidden = true;   // RUN OVER says why inside its panel
+  if(v !== 'run' && v !== 'over') gaFxStop();
   if(v === 'run') gaRender(true);
   if(v === 'reward') grRender();
   if(v === 'rshop') rsRender();
@@ -11249,7 +11296,7 @@ function gaRender(enter){
   for(const [k, n] of Object.entries(gaRun.bag)){
     const it = GA_ITEMS[k], b = document.createElement('button'), why = gaUseWhy(k, m);
     b.type = 'button'; b.className = 'btn alt gaitem'; b.disabled = !!why;
-    b.innerHTML = `<span class="mt">${it.name} ×${n}</span><small>${why || 'Use on ' + sp.name + '.'}</small>`;
+    b.innerHTML = gaItemRow(k, it.name, why || `Use on ${sp.name}.`, why ? `×${n}` : `USE · ×${n}`, why ? '' : 'ok');
     b.addEventListener('click', () => gaUse(k));
     bag.append(b);
   }
@@ -11383,10 +11430,18 @@ function gaOver(why){
   const cleared = gaRun.floor - 1, best = gaBest(), em = GA.embers(gaRun);
   if(em) gsAdd(em);
   gaRun = null; gaFx = null; gaFxStop(); gaSave();
+  const nb = cleared >= best && cleared > 0;
+  $('#gaWhy').textContent = why || '';
   $('#gaCleared').textContent = cleared;
-  $('#gaBest').textContent = cleared >= best && cleared > 0 ? 'A new best!' : `Best: ${best} floor${best === 1 ? '' : 's'}.`;
-  $('#gaEmbers').textContent = em ? `+${em} EMBERS for the SHOP` : 'No embers this time. Clear a floor to earn some.';
-  gaView('over'); gaMsg(why);
+  $('#gaBest').textContent = nb ? 'A NEW BEST!' : `Best: ${best} floor${best === 1 ? '' : 's'}.`; $('#gaBest').classList.toggle('new', nb);
+  $('#gaEmbers').innerHTML = em ? `<b>+${em}</b>EMBERS FOR THE SHOP` : 'No embers this time. Clear a floor to earn some.';
+  gaView('over'); gaMsg('');
+  // the floors count up, then the best and the embers pop in
+  if(!REDUCED && cleared > 0){
+    const c = $('#gaCleared'); c.textContent = 0; gaLater(() => gaCount(c, 0, cleared, Math.min(900, 300 + cleared*40)), 350);
+    gaLater(() => { gaPop(c, 1.3); if(nb){ gaPop($('#gaBest'), 1.4); tone(660, 1320, .18, 'square', .035); } }, 400 + Math.min(900, 300 + cleared*40));
+    gaFxA.push($('#gaEmbers').animate([{opacity:0, scale:.8}, {opacity:1, scale:1}], {duration:360, delay:600 + Math.min(900, 300 + cleared*40), easing:'cubic-bezier(.2,1.4,.4,1)', fill:'backwards'}));
+  }
 }
 // QUIT TO MENU in a gauntlet battle: back to the run screen; the floor (same foes) and your HP are as they were before it
 function gaLeaveBattle(){
@@ -11409,7 +11464,7 @@ function grRender(){
   } else for(const k of rw.opts){
     const it = GA_ITEMS[k], b = document.createElement('button'), have = (it.held ? gaRun.held[k] : gaRun.bag[k]) | 0;
     b.type = 'button'; b.className = 'btn alt gaitem'; b.setAttribute('aria-pressed', String(grPick === k));
-    b.innerHTML = `<span class="mt">${it.name}</span><small>${it.desc}${have ? ` You have ${have}.` : ''}</small>`;
+    b.innerHTML = gaItemRow(k, it.name, it.desc, have ? `HAVE ${have}` : it.held ? 'HELD' : '');
     b.addEventListener('click', () => { grPick = k; sfx.blip(); grRender(); });
     items.append(b);
   }
@@ -11446,7 +11501,7 @@ function rsRender(){
   sh.stock.forEach((k, i) => {
     const it = GA_ITEMS[k], b = document.createElement('button'), sold = sh.sold.includes(i), maxed = it.held && (gaRun.held[k] | 0) >= it.max;
     b.type = 'button'; b.className = 'btn alt gaitem'; b.disabled = sold || maxed || gaRun.coins < it.cost;
-    b.innerHTML = `<span class="mt">${it.name}<b>${sold ? 'SOLD' : maxed ? 'MAX' : it.cost + ' COINS'}</b></span><small>${it.desc}</small>`;
+    b.innerHTML = gaItemRow(k, it.name, it.desc, sold ? 'SOLD' : maxed ? 'MAX' : `${it.cost} COINS`, sold || maxed ? '' : 'coin');
     b.addEventListener('click', () => rsBuy(i));
     box.append(b);
   });
