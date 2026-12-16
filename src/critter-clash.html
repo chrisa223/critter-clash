@@ -719,7 +719,35 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 .tc-sl{font-family:var(--display);font-size:8px;letter-spacing:.1em;color:#6a5f80}
 .tc-sv{font-family:var(--label);font-size:17px;letter-spacing:.04em;line-height:1.1;word-break:break-word}
 .tc-sn{font-family:var(--label);font-size:14px;color:#5a4f70;letter-spacing:.03em}
-#tcMonCv{width:48px;height:48px;image-rendering:pixelated}
+#tcMonCv,#tcFavCv{width:48px;height:48px;image-rendering:pixelated}
+.tc-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+/* FAVORITE CRITTER picker (MY TRAINER) and button (a critter's own page) */
+.favgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px;width:100%;max-width:420px}
+.favb{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 4px 5px;border:0;cursor:pointer;background:var(--cream);color:var(--ink);box-shadow:var(--pb2);font-family:var(--label);font-size:12px;letter-spacing:.03em;line-height:1;position:relative}
+.favb canvas{width:48px;height:48px;image-rendering:pixelated}
+.favb span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.favb[aria-pressed="true"]{background:#fff3c4;box-shadow:0 0 0 3px var(--volt),var(--pb2)}
+.favb[aria-pressed="true"]::after{content:'\2605';position:absolute;top:3px;right:5px;color:#d49a1c;font-size:13px}
+.monfav{align-self:center}
+.monfav[aria-pressed="true"]{background:var(--volt);color:var(--ink)}
+/* HOME: the trainer and the favorite critter in a little pixel scene at the top of the menu */
+.home{display:flex;flex-direction:column;margin:0 0 2px}
+.hs-stage{position:relative;width:100%;aspect-ratio:128/72;background:#1a1540;box-shadow:0 0 0 3px var(--ink),0 0 0 5px #6f5aa5,0 8px 0 3px rgba(8,4,16,.5);overflow:hidden}
+.hs-stage canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
+.hs-hit{position:absolute;bottom:6%;padding:0;margin:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.hs-tr{left:10%;width:24%;height:62%}
+.hs-mon{left:52%;width:28%;height:48%}
+.hs-hit:focus-visible{outline:2px dashed var(--volt);outline-offset:1px}
+.hs-say{position:absolute;right:4%;top:7%;max-width:56%;margin:0;padding:5px 7px 4px;background:var(--cream);color:var(--ink);font-family:var(--label);font-size:13px;letter-spacing:.03em;line-height:1.15;text-align:left;box-shadow:0 0 0 2px var(--ink);pointer-events:none;transition:opacity .35s ease,translate .35s ease}
+.hs-say::after{content:'';position:absolute;left:24%;bottom:-7px;width:8px;height:7px;background:var(--cream);clip-path:polygon(0 0,100% 0,0 100%);box-shadow:none}
+.hs-say.off{opacity:0;translate:0 5px}
+.hs-plate{margin:5px 0 0;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 9px 5px;background:var(--ink);box-shadow:0 0 0 3px var(--ink);font-family:var(--label);font-size:14px;letter-spacing:.05em;line-height:1}
+.hs-who{display:flex;gap:7px;align-items:baseline;min-width:0;white-space:nowrap;overflow:hidden}
+.hs-who b{font-weight:400;color:var(--cream)}
+.hs-who span{color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis}
+.hs-fav{flex:none;color:var(--volt);white-space:nowrap}
+#title .logo{font-size:clamp(26px,8vw,40px)}
+:root.reduced .hs-say{transition:none}
 #tcMapCv{width:72px;height:45px;image-rendering:pixelated;box-shadow:0 0 0 2px var(--ink)}
 .bg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:12px;width:100%}
 .bgtile{position:relative;display:flex;flex-direction:column;gap:6px;align-items:stretch;padding:5px 5px 7px;margin:2px;cursor:pointer;background:var(--cream);color:var(--ink);box-shadow:var(--pb2);touch-action:pan-y;font-family:var(--label);font-size:14px;letter-spacing:.04em;line-height:1.1}
@@ -974,7 +1002,16 @@ html.reduced .drag-ghost{rotate:none}
     <h1 class="logo">CRITTER<span>CLASH</span></h1>
     <p class="devtag" id="devTag" hidden>DEV MODE</p>
     <div class="menu wide">
-      <button class="btn playbig" id="playBtn" type="button">PLAY</button>
+      <div class="home" id="home">
+        <div class="hs-stage">
+          <canvas id="hsCv" width="128" height="72" aria-hidden="true"></canvas>
+          <p class="hs-say off" id="hsSay" aria-live="polite"></p>
+          <button class="hs-hit hs-tr" id="hsTr" type="button" aria-label="Wave"></button>
+          <button class="hs-hit hs-mon" id="hsMon" type="button" aria-label="Say hi"></button>
+        </div>
+        <p class="hs-plate"><span class="hs-who"><b id="hsName"></b><span id="hsTitle"></span></span><span class="hs-fav" id="hsFav"></span></p>
+      </div>
+      <button class="btn playbig" id="playBtn" type="button">PLAY<span class="newb" id="playNew" hidden>!</span></button>
       <button class="btn alt" id="colBtn" type="button">MY CRITTERS</button>
       <button class="btn alt" id="trBtn" type="button">MY TRAINER<span class="newb" id="trNew" hidden>NEW</span></button>
       <button class="btn alt" id="frBtn" type="button">FRIENDS<span class="newb" id="frNew" hidden>0</span></button>
@@ -1044,6 +1081,7 @@ html.reduced .drag-ghost{rotate:none}
     </div>
     <p class="mon-blurb" id="monBlurb"></p>
     </div>
+    <button class="btn alt small monfav" id="monFavBtn" type="button" aria-pressed="false">&#9733; MAKE FAVORITE</button>
     <p class="label mon-h">EQUIPPED MOVES</p>
     <div class="mon-list" id="monMoves" role="group" aria-label="Equipped moves"></div>
     <p class="label mon-h">MOVE POOL</p>
@@ -1071,11 +1109,14 @@ html.reduced .drag-ghost{rotate:none}
         <span class="tc-rec" id="tcRec"></span>
       </div>
       <div class="tc-stats">
+        <div class="tc-stat"><span class="tc-sl">FAVORITE</span><canvas id="tcFavCv" width="32" height="32"></canvas><span class="tc-sv" id="tcFav"></span><span class="tc-sn" id="tcFavN"></span></div>
         <div class="tc-stat"><span class="tc-sl">MOST USED</span><canvas id="tcMonCv" width="32" height="32"></canvas><span class="tc-sv" id="tcMon"></span><span class="tc-sn" id="tcMonN"></span></div>
         <div class="tc-stat"><span class="tc-sl">FAVORITE ARENA</span><canvas id="tcMapCv" width="96" height="60"></canvas><span class="tc-sv" id="tcMap"></span><span class="tc-sn" id="tcMapN"></span></div>
       </div>
     </div>
     <button class="btn" id="tcEditBtn" type="button">CHANGE OUTFIT</button>
+    <p class="label mon-h">FAVORITE CRITTER</p>
+    <div class="favgrid" id="tcFavs" role="group" aria-label="Favorite critter"></div>
     <p class="label mon-h">CARD BACKGROUNDS</p>
     <div class="tc-titles"><div class="bg-grid" id="tcBgs"></div><p class="hint" id="bgMsg" aria-live="polite"></p></div>
     <p class="label mon-h">TITLES</p>
@@ -1433,7 +1474,7 @@ try{ if(localStorage.getItem('critterclash.xpReset') !== XP_RESET){
 let DEV = false;
 try{ DEV = localStorage.getItem('critterclash.devmode') === '1'; }catch(e){}
 const DEV_KEYS = new Set(['critterclash.xp', 'critterclash.forms', 'critterclash.loadout', 'critterclash.armor', 'critterclash.progress2',
-  'critterclash.teamprog', 'critterclash.record', 'critterclash.foerun', 'critterclash.unlocked', 'critterclash.trainerxp', 'critterclash.streak', 'critterclash.usage', 'critterclash.cosmetics', 'critterclash.gauntlet', 'critterclash.gbest', 'critterclash.gstats', 'critterclash.gcards', 'critterclash.gshop', 'critterclash.gmoves']);
+  'critterclash.teamprog', 'critterclash.record', 'critterclash.foerun', 'critterclash.unlocked', 'critterclash.trainerxp', 'critterclash.streak', 'critterclash.usage', 'critterclash.cosmetics', 'critterclash.gauntlet', 'critterclash.gbest', 'critterclash.gstats', 'critterclash.gcards', 'critterclash.gshop', 'critterclash.gmoves', 'critterclash.fav']);
 const STORE = {   // every save read and write below goes through here
   key: k => DEV && DEV_KEYS.has(k) ? 'critterclash.dev.' + k.slice('critterclash.'.length) : k,
   getItem(k){ return localStorage.getItem(STORE.key(k)); },
@@ -9246,6 +9287,7 @@ function show(name){
   if((name==='selectFoe' || name==='select') && cardsBuilt) buildCardGrids();
   if(name==='selectFoe' || name==='select' || name==='collection'){ refreshLevelBadges(); layoutCards(); }
   if(name !== 'monster') monAnimStop();
+  if(name === 'title') setTimeout(homeStart, 0);   // the home scene (it stops by itself when the screen changes)
   if(name && screens[name]){ const h = screens[name].querySelector('h1,h2'); if(h){ h.tabIndex = -1; try{ h.focus({preventScroll:true}); }catch(e){} } }
 }
 /* ================= MOTION =================
@@ -10061,9 +10103,205 @@ function openTrainer(){
   $('#tcRec').textContent = `WINS ${record.w} · LOSSES ${record.l}`;
   const owned = Object.keys(TITLES);
   $('#tcTitles').innerHTML = owned.length ? '' : '<p class="hint">No titles yet. Titles you earn will show up here, and you can pick one to show under your name.</p>';
-  syncTrainerStats(); syncCardBg(); $('#bgMsg').textContent = ''; buildBgTiles();
+  syncTrainerStats(); favStat(); favGrid(); syncCardBg(); $('#bgMsg').textContent = ''; buildBgTiles();
   trCheer = 0; drawTrainerCv('#tcCv', L); show('trainer'); screens.trainer.scrollTop = 0; trAnim();
 }
+/* FAVORITE CRITTER: one unlocked critter line the player picks (on its page in MY CRITTERS, or in MY TRAINER). It stands
+   with the trainer on the home screen and shows on the trainer card, in its current form. Saved in critterclash.fav
+   (a line id). None picked yet: the most used critter, else the first unlocked one. */
+let favLine = null;
+try{ favLine = STORE.getItem('critterclash.fav'); }catch(e){}
+const favOk = id => !!id && PLAY_IDS.includes(id) && isUnlocked(id);
+function favOf(){
+  if(favOk(favLine)) return favLine;
+  const mu = mostUsed(), m = mu && lineIdOf(mu.k);
+  return favOk(m) ? m : (PLAY_IDS.find(favOk) || PLAY_IDS[0]);
+}
+function setFav(id){
+  if(!favOk(id)) return; favLine = id; try{ STORE.setItem('critterclash.fav', id); }catch(e){}
+  const f = curForm(id); [523,659,784].forEach((h,i) => tone(h, h, .08, 'square', .035, i*.06));
+  srSay(`${SPECIES[f].name} is your favorite critter.`);
+}
+const favImg = (f, pose) => { const sp = SPR[skinKey(f, armorStage(f))] || SPR[f], fr = sp && sp.front; return fr ? ((fr.frames && fr.frames[pose || 'idle0']) || fr).img : null; };
+function favStat(){   // the trainer card's FAVORITE box
+  const id = favOf(), f = curForm(id), c = $('#tcFavCv').getContext('2d'); c.clearRect(0, 0, 32, 32); c.imageSmoothingEnabled = false;
+  const im = favImg(f); if(im) c.drawImage(im, 0, 0);
+  $('#tcFav').textContent = SPECIES[f].name; $('#tcFavN').textContent = `LV ${levelOf(f)}`;
+}
+function favGrid(){   // MY TRAINER: every unlocked critter, tap one to make it the favorite
+  const box = $('#tcFavs'), cur = favOf(); box.innerHTML = '';
+  for(const id of PLAY_IDS.filter(favOk)){
+    const f = curForm(id), b = document.createElement('button'); b.type = 'button'; b.className = 'favb';
+    b.setAttribute('aria-pressed', String(id === cur)); b.setAttribute('aria-label', `${SPECIES[f].name}${id === cur ? ', your favorite' : ''}`);
+    const cv = document.createElement('canvas'); cv.width = cv.height = 32; const x = cv.getContext('2d'); x.imageSmoothingEnabled = false;
+    const im = favImg(f); if(im) x.drawImage(im, 0, 0);
+    const n = document.createElement('span'); n.textContent = SPECIES[f].name; b.append(cv, n);
+    b.addEventListener('click', () => { if(id === favOf()){ sfx.blip(); return; } setFav(id); favGrid(); favStat(); });
+    box.append(b);
+  }
+}
+function monFavSync(){   // a critter's own page: MAKE FAVORITE / FAVORITE
+  const b = $('#monFavBtn'), id = monKey && lineIdOf(monKey), on = !!id && favOf() === id;
+  b.hidden = !favOk(id); b.setAttribute('aria-pressed', String(on));
+  b.innerHTML = on ? '&#9733; YOUR FAVORITE' : '&#9733; MAKE FAVORITE';
+}
+$('#monFavBtn').addEventListener('click', () => { const id = monKey && lineIdOf(monKey); if(!favOk(id)) return; if(favOf() === id){ sfx.blip(); return; } setFav(id); monFavSync(); });
+
+/* ================= HOME SCENE =================
+   The home screen opens on a little pixel scene: your trainer and your favorite critter on a grassy hill. The sky follows
+   the phone's clock (morning, day, sunset, night: sun, clouds, moon and stars). Each critter line idles in its own way
+   (HOME_ACT: Voltlet hops with sparks, Patbud naps, Grimwisp floats and fades...). Tap the critter: it cheers and cries;
+   tap the trainer: a wave. A speech bubble cycles short lines (packs to open, a run waiting, the critter's own line).
+   Under it a name plate: the trainer's name and title, and the favorite. It only animates while the home screen shows. */
+const HOME_W = 128, HOME_H = 72, HOME_TR = {x:16, y:20}, HOME_MON = {x:70, y:32};
+const HOME_ACT = {voltix:'spark', pyrrak:'ember', tydrak:'splash', patlax:'nap', grimble:'float', kragoth:'dig', melochamp:'box', tuskoloss:'frost', ivyrath:'leaf', eclipshare:'moon'};
+const HOME_SAY = {spark:'Bzzt! I feel all charged up!', ember:"I'm all fired up!", splash:'Splish, splash!', nap:'Zzz... five more minutes...', float:'Boo! Did I scare you?',
+  dig:'Dig, dig, dig!', box:'One more round!', frost:'Brr! Nice and chilly!', leaf:'Growing stronger every day!', moon:'The moon looks so bright!'};
+const HOME_SKY = {
+  morning:{sky:['#8fcaff','#acd8ff','#ffe2bf','#ffcb9e'], far:'#86c27e', near:'#62a75e', ground:'#6cbf5c', dark:'#4f9a4a', tuft:'#8fd879', orb:'#fff1a0'},
+  day:    {sky:['#4fa9f5','#6db9fb','#8fcbff','#b6deff'], far:'#76b971', near:'#539f55', ground:'#5fb350', dark:'#468f43', tuft:'#86d06e', orb:'#ffe45c'},
+  sunset: {sky:['#3d2f78','#7a4592','#d8697a','#ffa866'], far:'#6c4f80', near:'#4f3c68', ground:'#56704a', dark:'#41593a', tuft:'#6f8f5c', orb:'#ff8a4a'},
+  night:  {sky:['#100c28','#171338','#1f1a4a','#28225c'], far:'#28284e', near:'#1e1e3e', ground:'#2c4636', dark:'#20352a', tuft:'#3a5a46', orb:'#f2efd6'},
+};
+const homeTime = () => { const h = new Date().getHours(); return h >= 5 && h < 10 ? 'morning' : h < 17 && h >= 10 ? 'day' : h >= 17 && h < 20 ? 'sunset' : 'night'; };
+const HOME_STARS = Array.from({length: 26}, (_, i) => ({x: (i * 47 + 13) % HOME_W, y: 2 + (i * 29 + 7) % 34, p: i * 1.7}));
+const HOME = {raf:0, last:0, next:0, parts:[], cheer:0, wave:0, say:0, sayI:0, lines:[], fav:null, tod:'day'};
+const hpx = (c, x, y, w, h, col) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), w, h); };
+function homeOrb(c, x, y, r, col, moon){   // a pixel circle; the moon gets a bite out of it
+  for(let dy = -r; dy <= r; dy++) for(let dx = -r; dx <= r; dx++){
+    if(dx*dx + dy*dy > r*r + r*.6) continue;
+    if(moon && (dx - 3)*(dx - 3) + (dy + 2)*(dy + 2) <= r*r - 2) continue;
+    hpx(c, x + dx, y + dy, 1, 1, col);
+  }
+}
+function homeCloud(c, x, y, col){ hpx(c, x + 3, y, 9, 2, col); hpx(c, x, y + 2, 16, 3, col); hpx(c, x + 6, y - 2, 5, 2, col); }
+function homeLetter(c, x, y, big, col){   // a little z (or a bigger Z) for a napping critter
+  const s = big ? 4 : 3; hpx(c, x, y, s, 1, col); hpx(c, x, y + s - 1, s, 1, col);
+  for(let i = 1; i < s - 1; i++) hpx(c, x + s - 1 - i, y + i, 1, 1, col);
+}
+function homeBg(c, t){
+  const P = HOME_SKY[HOME.tod], night = HOME.tod === 'night';
+  P.sky.forEach((col, i) => hpx(c, 0, i * 13, HOME_W, 13, col));
+  hpx(c, 0, 52, HOME_W, 6, P.sky[3]);
+  for(let i = 1; i < 4; i++) for(let x = (i % 2); x < HOME_W; x += 2) hpx(c, x, i * 13 - 1, 1, 1, P.sky[i]);   // dithered band edges
+  if(night || HOME.tod === 'sunset') for(const st of HOME_STARS){ if(!night && st.y > 18) continue;
+    const on = Math.sin(t * 1.6 + st.p) > (night ? -.2 : .5); if(on) hpx(c, st.x, st.y, 1, 1, Math.sin(t * 2.3 + st.p) > .7 ? '#ffffff' : '#a9a3d8'); }
+  const ox = {morning:30, day:20, sunset:104, night:22}[HOME.tod], oy = {morning:12, day:9, sunset:40, night:10}[HOME.tod];   // clear of the speech bubble
+  homeOrb(c, ox, oy, night ? 6 : 7, P.orb, night);
+  if(!night){ const col = HOME.tod === 'sunset' ? '#f0a8a0' : '#ffffff';
+    homeCloud(c, ((t * 2.2) % (HOME_W + 40)) - 30, 10, col); homeCloud(c, ((t * 1.4 + 70) % (HOME_W + 40)) - 30, 22, col); }
+  for(let x = 0; x < HOME_W; x++){   // two rows of rolling hills
+    const f = 44 + Math.round(Math.sin(x * .07) * 3 + Math.sin(x * .19 + 1) * 1.5); hpx(c, x, f, 1, 58 - f, P.far);
+    const n = 50 + Math.round(Math.sin(x * .05 + 2) * 2.5 + Math.sin(x * .23) * 1); hpx(c, x, n, 1, 58 - n, P.near);
+  }
+  hpx(c, 0, 56, HOME_W, HOME_H - 56, P.ground);
+  for(let x = 0; x < HOME_W; x += 2) hpx(c, x + ((x / 2) % 2), 56, 1, 1, P.dark);
+  for(let i = 0; i < 18; i++){ const x = (i * 37 + 5) % HOME_W, y = 59 + (i * 13) % 12; hpx(c, x, y, 1, 2, P.tuft); hpx(c, x + 1, y + 1, 1, 1, P.tuft); }
+  for(let i = 0; i < 10; i++){ const x = (i * 53 + 21) % HOME_W, y = 60 + (i * 7) % 10; hpx(c, x, y, 2, 1, P.dark); }
+}
+function homeShadow(c, x, y, w, col){ hpx(c, x - w/2 + 2, y, w - 4, 1, col); hpx(c, x - w/2, y + 1, w, 1, col); hpx(c, x - w/2 + 2, y + 2, w - 4, 1, col); }
+function homePart(o){ if(HOME.parts.length < 60) HOME.parts.push(Object.assign({vx:0, vy:0, g:0, age:0, life:1, k:'px'}, o)); }
+// the critter's idle for its line: where it stands, which pose, and the bits it gives off
+function homeMon(t, dt, act, has){
+  let dx = 0, dy = 0, pose = Math.floor(t / .45) % 2 ? 'idle1' : 'idle0', alpha = 1;
+  const M = HOME_MON, cx = M.x + 16, R = Math.random, emit = (rate) => R() < rate * dt;
+  if(HOME.cheer > t){ const k = HOME.cheer - t; pose = has('cheer') ? 'cheer' : 'idle1'; dy = -Math.round(Math.abs(Math.sin(k * 7.5)) * 5); return {dx, dy, pose, alpha}; }
+  if(REDUCED) return {dx, dy, pose: act === 'nap' && has('sleep') ? 'sleep' : pose, alpha};
+  switch(act){
+    case 'spark': case 'moon': { const ph = t % 2.6; if(ph < .4) dy = -Math.round(Math.sin(ph / .4 * Math.PI) * 4);
+      if(act === 'spark' && emit(5)) homePart({x: cx - 12 + R()*24, y: M.y + 4 + R()*22, life:.22, col: R() < .5 ? '#ffe45c' : '#ffffff', k: R() < .3 ? 'plus' : 'px'});
+      if(act === 'moon' && emit(2.2)) homePart({x: cx - 12 + R()*24, y: M.y - 2 + R()*16, life:.7, col: R() < .5 ? '#fff3a8' : '#cdbdff', k:'plus'});
+      break; }
+    case 'ember': dy = Math.round(Math.sin(t * 2.4)); if(emit(4)) homePart({x: cx - 6 + R()*12, y: M.y + 8 + R()*8, vx: (R() - .5) * 4, vy: -10 - R()*6, life: 1 + R()*.6, col: R() < .5 ? '#ffb02e' : '#ff6a2e'}); break;
+    case 'splash': dy = Math.round(Math.sin(t * 2.2)); if(emit(2.4)) for(let i = 0; i < 2; i++) homePart({x: cx - 8 + R()*16, y: M.y + 29, vx: (R() - .5) * 26, vy: -18 - R()*10, g: 70, life: .8, col: R() < .5 ? '#6ac8ff' : '#bfe8ff'}); break;
+    case 'nap': pose = has('sleep') ? 'sleep' : 'idle0'; dy = Math.floor(t / 1.3) % 2; if(emit(.75)) homePart({x: cx + 8, y: M.y + 6, vx: 4, vy: -5, life: 2.2, col: '#ffffff', k:'z'}); break;
+    case 'float': dy = Math.round(Math.sin(t * 1.6) * 3) - 3; alpha = .62 + .38 * (Math.sin(t * .9) * .5 + .5);
+      if(emit(1.6)) homePart({x: cx - 10 + R()*20, y: M.y + 20 + R()*8, vy: -6, life: 1.4, col: '#b8a8ff'}); break;
+    case 'dig': { const ph = t % 3.2; if(ph < 1){ dx = Math.floor(ph * 16) % 2 ? 1 : -1; pose = has('idle1') ? 'idle1' : 'idle0';
+        if(emit(14)) homePart({x: cx - 8 + R()*16, y: M.y + 30, vx: (R() - .5) * 30, vy: -14 - R()*12, g: 80, life: .6, col: R() < .5 ? '#a0703a' : '#7a5230'}); } break; }
+    case 'box': { const ph = t % 2.8; if(ph < 1.4){ const k = Math.floor(ph / .28), hit = k % 2 === 1;
+        pose = hit ? (has('tackle') ? 'tackle' : 'idle1') : (has('wind') ? 'wind' : 'idle0'); dx = hit ? 2 : -1;
+        if(hit && Math.floor((ph - dt) / .28) !== k) for(let i = 0; i < 3; i++) homePart({x: M.x + 34, y: M.y + 12 + i * 3, vx: 14, vy: (i - 1) * 6, life: .18, col: '#ffffff'}); } break; }
+    case 'frost': dy = Math.round(Math.sin(t * 2)); if(emit(4)) homePart({x: cx + 4, y: M.y + 15, vx: 10 + R()*6, vy: -3 - R()*3, life: 1.1, col: R() < .5 ? '#d6f2ff' : '#ffffff'}); break;
+    case 'leaf': dx = Math.round(Math.sin(t * 1.3) * 1.5); if(emit(1.1)) homePart({x: cx - 18 + R()*36, y: M.y - 6, vy: 7, sway: R() * 6, life: 3.2, col: R() < .5 ? '#58c04a' : '#8ad86a', k:'leaf'}); break;
+    default: dy = Math.round(Math.sin(t * 2));
+  }
+  return {dx, dy, pose, alpha};
+}
+function homeFrame(now){
+  if(screens.title.hidden){ HOME.raf = 0; return; }
+  HOME.raf = requestAnimationFrame(homeFrame);
+  if(now < HOME.next) return;
+  HOME.next = now + (REDUCED ? 450 : 33);
+  const t = now / 1000, dt = Math.min(.1, HOME.last ? t - HOME.last : 0); HOME.last = t;
+  const cv = $('#hsCv'); if(!cv) return; const c = cv.getContext('2d'); c.imageSmoothingEnabled = false;
+  homeBg(c, t);
+  const P = HOME_SKY[HOME.tod], shade = 'rgba(10,6,20,.28)', f = curForm(HOME.fav), sp = SPR[skinKey(f, armorStage(f))] || SPR[f], fr = sp && sp.front;
+  const has = k => !!(fr && fr.frames && fr.frames[k]), act = HOME_ACT[HOME.fav] || 'bob';
+  // the trainer: a wave after a tap, else a slow breath
+  const tr = trainerCanvas(myLook(), HOME.wave > t ? 'cheer' : 'stand');
+  homeShadow(c, HOME_TR.x + 16, HOME_TR.y + 40, 18, shade);
+  c.drawImage(tr, HOME_TR.x, HOME_TR.y + (HOME.wave > t || REDUCED ? 0 : Math.floor(t / .9) % 2));
+  // the favorite critter
+  const m = homeMon(t, dt, act, has);
+  if(act === 'splash'){ hpx(c, HOME_MON.x + 4, HOME_MON.y + 30, 24, 2, '#4f9fe0'); hpx(c, HOME_MON.x + 7, HOME_MON.y + 29, 18, 1, '#8fd0ff'); }
+  else homeShadow(c, HOME_MON.x + 16, HOME_MON.y + 29, m.dy < -1 ? 14 : 20, shade);
+  if(fr){ const im = ((fr.frames && fr.frames[m.pose]) || fr).img; c.globalAlpha = m.alpha; c.drawImage(im, HOME_MON.x + m.dx, HOME_MON.y + m.dy); c.globalAlpha = 1; }
+  // the bits it gives off
+  HOME.parts = HOME.parts.filter(q => (q.age += dt) < q.life);
+  for(const q of HOME.parts){
+    q.vy += q.g * dt; q.x += (q.vx + (q.sway ? Math.sin(q.age * 3) * q.sway : 0)) * dt; q.y += q.vy * dt;
+    const fade = 1 - q.age / q.life; c.globalAlpha = Math.max(0, Math.min(1, fade * 1.6));
+    if(q.k === 'z') homeLetter(c, q.x, q.y, q.age > q.life * .45, q.col);
+    else if(q.k === 'plus'){ hpx(c, q.x, q.y - 1, 1, 3, q.col); hpx(c, q.x - 1, q.y, 3, 1, q.col); }
+    else if(q.k === 'leaf'){ hpx(c, q.x, q.y, 2, 1, q.col); hpx(c, q.x + 1, q.y + 1, 1, 1, q.col); }
+    else if(q.k === 'heart'){ hpx(c, q.x - 1, q.y, 1, 1, q.col); hpx(c, q.x + 1, q.y, 1, 1, q.col); hpx(c, q.x - 1, q.y + 1, 3, 1, q.col); hpx(c, q.x, q.y + 2, 1, 1, q.col); }
+    else hpx(c, q.x, q.y, 1, 1, q.col);
+  }
+  c.globalAlpha = 1;
+  if(t > HOME.say) homeSay(t);
+}
+// the speech bubble: a short line now and then (what's waiting for you first, then the critter's own line)
+function homeLines(){
+  const out = [], tod = HOME.tod, act = HOME_ACT[HOME.fav];
+  try{ gcLoad(); if(gc && gc.packs) out.push(gc.packs === 1 ? 'A card pack is waiting for us!' : `${gc.packs} card packs are waiting for us!`); }catch(e){}
+  try{ const r = JSON.parse(STORE.getItem('critterclash.gauntlet') || 'null'); if(r && r.floor) out.push(`Our Gauntlet run is waiting on floor ${r.floor}!`); }catch(e){}
+  if(!trainer) out.push('Make your trainer in MY TRAINER!');
+  out.push(act === 'moon' && tod !== 'night' ? 'Hop, hop! Ready to go!' : HOME_SAY[act] || 'Ready to battle!');
+  out.push(tod === 'morning' ? 'Good morning! Ready to battle?' : tod === 'night' ? 'One more battle before bed?' : tod === 'sunset' ? 'What a sunset! Battle time?' : "Let's battle!");
+  return out;
+}
+function homeSay(t){
+  const el = $('#hsSay'); if(!el) return;
+  if(!el.classList.contains('off')){ el.classList.add('off'); HOME.say = t + 2.2; return; }   // a pause between lines
+  if(!HOME.lines.length) HOME.lines = homeLines();
+  el.textContent = HOME.lines[HOME.sayI++ % HOME.lines.length]; el.classList.remove('off'); HOME.say = t + 4.5;
+}
+// the plate and badges are filled each time the home screen shows
+function homeSync(){
+  HOME.fav = favOf(); HOME.tod = homeTime(); HOME.lines = homeLines(); HOME.sayI = 0; HOME.parts = [];
+  const f = curForm(HOME.fav), L = myLook();
+  $('#hsName').textContent = trainer ? L.n : 'NEW TRAINER'; $('#hsTitle').textContent = trainer && trainer.title && TITLES[trainer.title] ? TITLES[trainer.title].name : '';   // no title yet: just the name
+  $('#hsFav').innerHTML = `&#9733; ${esc(SPECIES[f].name)}`;
+  $('#hsMon').setAttribute('aria-label', `Say hi to ${SPECIES[f].name}`); $('#hsTr').setAttribute('aria-label', trainer ? `${L.n}: wave` : 'Wave');
+  let packs = 0, run = false; try{ gcLoad(); packs = gc ? gc.packs | 0 : 0; }catch(e){}
+  try{ const r = JSON.parse(STORE.getItem('critterclash.gauntlet') || 'null'); run = !!(r && r.floor); }catch(e){}
+  $('#playNew').hidden = !(packs || run);   // something waits in PLAY: packs to open or a run to finish
+  $('#playBtn').setAttribute('aria-label', packs || run ? `Play, ${packs ? 'card packs to open' : 'a Gauntlet run to finish'}` : 'Play');
+}
+function homeStart(){
+  if(screens.title.hidden) return;
+  homeSync(); const el = $('#hsSay'); el.classList.add('off'); HOME.say = performance.now() / 1000 + 1.2;
+  if(!HOME.raf){ HOME.last = 0; HOME.next = 0; HOME.raf = requestAnimationFrame(homeFrame); }
+  if(trainer && !tut.on && !tutSeen.home) setTimeout(() => { if(!tut.on && !screens.title.hidden && !tutSeen.home) tutStart('home'); }, 900);
+}
+$('#hsMon').addEventListener('click', () => {
+  ac(); const t = performance.now() / 1000; HOME.cheer = t + 1.1; const f = curForm(HOME.fav);
+  if(CRY[f] && SND.on) CRY[f](); else sfx.blip();
+  if(!REDUCED) for(let i = 0; i < 6; i++) homePart({x: HOME_MON.x + 16, y: HOME_MON.y + 8, vx: Math.cos(i / 6 * Math.PI * 2) * 22, vy: Math.sin(i / 6 * Math.PI * 2) * 16 - 10, life: .9, col: i % 2 ? '#ff7aa8' : '#ffe45c', k: i % 2 ? 'heart' : 'plus'});
+});
+$('#hsTr').addEventListener('click', () => { ac(); sfx.blip(); HOME.wave = performance.now() / 1000 + 1.2; });
+setTimeout(homeStart, 0);   // the game opens on the home screen
 const TE_ROWS = [
   {k:'b', label:'BODY', opts:TR_OPT.b},
   {k:'sk', label:'SKIN TONE', cols:TR_SKIN},
@@ -10392,7 +10630,7 @@ function openMonster(key){
   closeMonInfo();
   $('#monTip').innerHTML = `<span class="kh"><b>${TOUCH ? 'TAP' : 'CLICK'}</b>see what it does</span><span class="kh"><b>HOLD + DRAG</b>swap in or reorder</span><span class="kh"><b class="kn">17</b>damage per hit</span>`;
   show('monster'); screens.monster.scrollTop = 0;
-  monFrame = 0; monCheer = 0; drawMon(); monAnimStart();
+  monFrame = 0; monCheer = 0; drawMon(); monAnimStart(); monFavSync();
 }
 // About how much one hit of a move does for this critter at its level: the middle of the random spread, no crit,
 // against a foe its type is neutral to (type bonus for its own type included). Many-hit moves: per hit; multi-shot: per shot x shots.
@@ -13664,6 +13902,12 @@ function teamSteps(){
     {screen:'select', place:'bottom', nextLabel:'GOT IT', text: TOUCH ? 'When a critter faints, the icons light up: <b>tap who comes in next</b> (5 seconds). Faint all three foes to win.' : 'When a critter faints, the icons light up: press <b>Q</b> (top) or <b>E</b> (bottom) for who comes in next (5 seconds). Faint all three foes to win.'},
   ];
 }
+function homeSteps(){
+  return [
+    {screen:'title', target:()=>$('#home'), place:'bottom', text:`Your trainer and your <b>favorite critter</b> hang out here. ${tapW(true)} either one to say hi!`},
+    {screen:'title', target:()=>$('#home'), place:'bottom', nextLabel:'GOT IT', text:'Pick your favorite on its page in <b>MY CRITTERS</b>, or in <b>MY TRAINER</b>. It shows on your trainer card too.'},
+  ];
+}
 function gaSteps(){
   return [
     {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'<b>The Gauntlet:</b> pick one critter and climb floor after floor of harder battles. HP carries over between battles, and every win heals some of it. Lose your whole team and the run is over.'},
@@ -13674,14 +13918,14 @@ function gaSteps(){
   ];
 }
 function tutStart(kind){
-  Object.assign(tut, {on:true, kind, i:0, steps: kind==='sp' ? spSteps() : kind==='team' ? teamSteps() : kind==='br' ? brSteps() : kind==='fr' ? frSteps() : kind==='ga' ? gaSteps() : mpSteps(), practice:false, data:{moved:0}});
+  Object.assign(tut, {on:true, kind, i:0, steps: kind==='sp' ? spSteps() : kind==='team' ? teamSteps() : kind==='br' ? brSteps() : kind==='fr' ? frSteps() : kind==='ga' ? gaSteps() : kind==='home' ? homeSteps() : mpSteps(), practice:false, data:{moved:0}});
   $('#coachSkip').hidden = false;   // every tutorial can be skipped
   tutEl.root.hidden = false; tutShow();
 }
 function tutShow(){
   const s = tut.steps[tut.i]; if(!s){ tutEnd(); return; }
   if(s.enter) s.enter();
-  tutEl.step.textContent = `${tut.kind==='sp' ? 'HOW TO PLAY' : tut.kind==='team' ? 'TEAM BATTLES' : tut.kind==='br' ? 'COLISEUM' : tut.kind==='fr' ? 'FRIENDS' : tut.kind==='ga' ? 'GAUNTLET' : 'PLAYING ONLINE'} · ${tut.i+1}/${tut.steps.length}`;
+  tutEl.step.textContent = `${tut.kind==='sp' ? 'HOW TO PLAY' : tut.kind==='team' ? 'TEAM BATTLES' : tut.kind==='br' ? 'COLISEUM' : tut.kind==='fr' ? 'FRIENDS' : tut.kind==='ga' ? 'GAUNTLET' : tut.kind==='home' ? 'HOME' : 'PLAYING ONLINE'} · ${tut.i+1}/${tut.steps.length}`;
   tutEl.text.innerHTML = typeof s.text === 'function' ? s.text() : s.text;
   const waits = !!(s.wait || s.until);
   tutEl.next.hidden = waits || !!s.noNext;
