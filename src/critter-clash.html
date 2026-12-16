@@ -742,14 +742,33 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 .tdrop-p[hidden]{display:none}
 .tdrop-p .hint{margin:0;max-width:none}
 /* HOME: the trainer and the favorite critter in a little pixel scene at the top of the menu */
-.home{display:flex;flex-direction:column;margin:0 0 2px}
-.hs-stage{position:relative;width:100%;aspect-ratio:128/72;background:#1a1540;box-shadow:0 0 0 3px var(--ink),0 0 0 5px #6f5aa5,0 8px 0 3px rgba(8,4,16,.5);overflow:hidden}
+.home{display:flex;flex-direction:column;margin:0 0 2px;width:100%;align-self:center;max-width:100%}
+/* the home screen always fits without scrolling: on a short screen the gaps, logo and buttons tighten (by screen height),
+   and homeFit() shrinks the scene just enough for the rest; a phone held sideways puts the scene left and the buttons right */
+#title{padding-block:clamp(10px,3vh,24px);gap:clamp(6px,2vh,16px)}
+#title .menu{gap:clamp(6px,1.7vh,16px)}
+#title .menu > .btn{margin-block:0}
+#title .menu > .btn.alt:not(.small){padding-block:clamp(9px,1.8vh,14px)}
+#title #playBtn.playbig{font-size:clamp(22px,3.8vh,30px);padding-block:clamp(11px,2.6vh,22px) clamp(9px,2.4vh,20px)}
+#title .menu > .row{margin:0}
+@media (orientation:landscape) and (max-height:560px){
+  #title{display:grid;grid-template-columns:minmax(0,340px) minmax(0,300px);justify-content:center;align-content:center;column-gap:clamp(16px,4vw,40px);row-gap:8px}
+  #title .menu.wide{display:contents}
+  #title .logo{grid-column:1;grid-row:1}
+  #title #devTag{grid-column:1;grid-row:2}
+  #title #home{grid-column:1;grid-row:3 / span 4;align-self:start;margin:0}
+  #title #playBtn{grid-column:2;grid-row:1 / span 2;align-self:stretch}
+  #title #colBtn{grid-column:2;grid-row:3} #title #trBtn{grid-column:2;grid-row:4} #title #frBtn{grid-column:2;grid-row:5}
+  #title .menu > .row{grid-column:2;grid-row:6;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  #title .menu > .row .btn{margin:0;padding-inline:4px;min-width:0}
+}
+.hs-stage{position:relative;container-type:inline-size;width:100%;aspect-ratio:128/72;background:#1a1540;box-shadow:0 0 0 3px var(--ink),0 0 0 5px #6f5aa5,0 8px 0 3px rgba(8,4,16,.5);overflow:hidden}
 .hs-stage canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
 .hs-hit{position:absolute;bottom:6%;padding:0;margin:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .hs-tr{left:10%;width:24%;height:62%}
 .hs-mon{left:52%;width:28%;height:48%}
 .hs-hit:focus-visible{outline:2px dashed var(--volt);outline-offset:1px}
-.hs-say{position:absolute;left:0;bottom:calc(61% + 9px);max-width:60%;margin:0;padding:5px 7px 4px;background:var(--cream);color:var(--ink);font-family:var(--label);font-size:13px;letter-spacing:.03em;line-height:1.15;text-align:left;box-shadow:0 0 0 2px var(--ink);pointer-events:none;transition:opacity .35s ease,translate .35s ease}
+.hs-say{position:absolute;left:0;bottom:calc(61% + 9px);max-width:60%;margin:0;padding:5px 7px 4px;background:var(--cream);color:var(--ink);font-family:var(--label);font-size:clamp(10px,4.6cqw,13px);letter-spacing:.03em;line-height:1.15;text-align:left;box-shadow:0 0 0 2px var(--ink);pointer-events:none;transition:opacity .35s ease,translate .35s ease}
 .hs-say::before,.hs-say::after{content:'';position:absolute;clip-path:polygon(0 0,100% 0,50% 100%)}
 .hs-say::before{left:calc(var(--tail,24px) - 3px);bottom:-10px;width:16px;height:10px;background:var(--ink)}
 .hs-say::after{left:var(--tail,24px);bottom:-6px;width:10px;height:7px;background:var(--cream)}
@@ -759,7 +778,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 .hs-who b{font-weight:400;color:var(--cream)}
 .hs-who span{color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis}
 .hs-fav{flex:none;color:var(--volt);white-space:nowrap}
-#title .logo{font-size:clamp(26px,8vw,40px)}
+#title .logo{font-size:clamp(20px,min(8vw,5.2vh),40px)}
 :root.reduced .hs-say{transition:none}
 #tcMapCv{width:72px;height:45px;image-rendering:pixelated;box-shadow:0 0 0 2px var(--ink)}
 .bg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:12px;width:100%}
@@ -10352,7 +10371,16 @@ function homeSayAim(){
   const left = Math.max(4, Math.min(sw - bw - 4, cx - bw / 2));
   el.style.left = left + 'px'; el.style.setProperty('--tail', Math.max(6, Math.min(bw - 16, cx - left - 5)) + 'px');
 }
-addEventListener('resize', () => { if(!screens.title.hidden) homeSayAim(); });
+// shrinks the home scene (never below 60% of its full size) until the home screen needs no scrolling
+function homeFit(){
+  const t = screens.title, h = $('#home'); if(!t || t.hidden || !h) return;
+  h.style.removeProperty('--hsw'); h.style.width = '';
+  const full = h.getBoundingClientRect().width, st = h.querySelector('.hs-stage').getBoundingClientRect().height;
+  const over = t.scrollHeight - t.clientHeight;
+  if(over > 0 && full > 0){ const w = Math.max(full * .6, (st - over - 2) * 128 / 72); h.style.width = Math.floor(w) + 'px'; }
+  homeSayAim();
+}
+addEventListener('resize', () => { if(!screens.title.hidden) homeFit(); });
 // the plate and badges are filled each time the home screen shows
 function homeSync(){
   HOME.pet = petForm(); HOME.fav = lineIdOf(HOME.pet); HOME.tod = homeTime(); HOME.lines = homeLines(); HOME.sayI = 0; HOME.parts = [];
@@ -10367,7 +10395,7 @@ function homeSync(){
 }
 function homeStart(){
   if(screens.title.hidden) return;
-  homeSync(); const el = $('#hsSay'); el.classList.add('off'); HOME.say = performance.now() / 1000 + 1.2;
+  homeSync(); homeFit(); const el = $('#hsSay'); el.classList.add('off'); HOME.say = performance.now() / 1000 + 1.2;
   if(!HOME.raf){ HOME.last = 0; HOME.next = 0; HOME.raf = requestAnimationFrame(homeFrame); }
   if(trainer && !tut.on && !tutSeen.home) setTimeout(() => { if(!tut.on && !screens.title.hidden && !tutSeen.home) tutStart('home'); }, 900);
 }
