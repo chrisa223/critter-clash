@@ -771,8 +771,9 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 .xpfoot{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:5px 6px;min-height:18px}
 .xpg{margin-left:auto;font-family:var(--label);font-size:15px;letter-spacing:.05em;line-height:1;color:#7fd6ff;white-space:nowrap;font-variant-numeric:tabular-nums}
 .xprow.tr .xpg{color:var(--volt)}
-.xptag{font-family:var(--label);font-size:14px;letter-spacing:.04em;line-height:1;padding:3px 6px 2px;color:var(--ink);background:var(--volt);box-shadow:var(--pb2);opacity:0;scale:.5}
+.xptag{white-space:nowrap;font-family:var(--label);font-size:14px;letter-spacing:.04em;line-height:1;padding:3px 6px 2px;color:var(--ink);background:var(--volt);box-shadow:var(--pb2);opacity:0;scale:.5}
 .xptag.mv{background:#7fd6c4}
+#resSub:empty{display:none}
 .xptag.on{animation:tagpop .45s cubic-bezier(.2,.8,.3,1.5) forwards}
 .xpmods{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 8px;padding:8px 12px 9px;background:#1f1833;border-top:3px solid var(--ink);animation:xpin .5s cubic-bezier(.2,.8,.2,1) var(--d,0ms) both}
 .xpmod{display:inline-flex;align-items:baseline;gap:7px;padding:4px 8px 3px;background:var(--ink);font-family:var(--label);font-size:15px;letter-spacing:.05em;line-height:1;color:var(--cream)}
@@ -1385,7 +1386,7 @@ html.reduced .drag-ghost{rotate:none}
       <button class="btn" id="nextBtn" hidden>TRY MEDIUM</button>
       <button class="btn" id="rematchBtn">REMATCH</button>
       <button class="btn alt" id="changeBtn">CHANGE CRITTERS</button>
-      <button class="btn alt" id="menuBtn">MAIN MENU</button>
+      <button class="btn" id="menuBtn">CONTINUE</button>
     </div>
   </section>
 
@@ -9924,7 +9925,7 @@ function brShowResult(){
   countBattle([P.key], null);
   if(net.on) net.resultShown = true;
   const t = $('#resTitle'); t.textContent = me === 1 ? '1ST PLACE!' : `${ordinal(me)} PLACE`; t.classList.toggle('lose', me !== 1);
-  $('#resSub').textContent = me === 1 ? `${P.name} was the last critter standing!` : `${P.name} placed ${ordinal(me)} of ${n}.`;
+  $('#resSub').textContent = '';   // the ranking below says it
   const box = $('#brRank'); box.innerHTML = '';
   for(const f of ranked){ const li = document.createElement('li'); li.className = 'brr' + (f === P ? ' me' : '');
     li.innerHTML = `<span class="brp">${ordinal(f.place || 1)}</span><span class="brn">${esc(f.trName)}</span><span class="brc">${esc(f.name)}</span>`; box.appendChild(li); }
@@ -10849,11 +10850,11 @@ function showResult(){
   let extra = '', nextD = null;
   if(team){
     if(win){ const first = !teamBeaten(diff); teamProg[diff] = true; saveTeamProg(); nextD = DIFF_KEYS[DIFF_KEYS.indexOf(diff)+1] || null; if(first && DIFF_KEYS.every(teamBeaten)) extra = ' You have won 3V3 on every difficulty!'; }
-    $('#rematchBtn').hidden = false; $('#changeBtn').textContent = 'CHANGE TEAMS';
+    $('#rematchBtn').hidden = $('#changeBtn').hidden = true;   // single player: one CONTINUE button back to the home screen
     const tt = $('#resTitle'); tt.textContent = win ? 'YOU WIN!' : 'YOU LOST'; tt.classList.toggle('lose', !win);
-    $('#resSub').textContent = (win ? `The foe team is out on ${DIFF.label}! ` : 'Your whole team fainted. ') + 'Your team: ' + teamSummary(team.P.list) + '.' + extra;
-    const nb2 = $('#nextBtn'); nb2.hidden = !nextD; if(nextD){ nb2.textContent = `TRY ${DIFFS[nextD].label}`; nb2.dataset.d = nextD; }
-    $('#recRes').textContent = recText(); closeSwapTray();
+    $('#resSub').textContent = '';   // no summary line under the title: the rewards panel says it
+    $('#nextBtn').hidden = true;
+    $('#recRes').textContent = ''; closeSwapTray();
     const st = settleStreak(win), rp = settleRepeat();
     showXp(awardXp(pickTeam.slice(), win, st.mult*rp.mult)); showTrainerXp(awardTrainerXp(TRAINER_LV.win[diff], win, st.mult*rp.mult, TRAINER_LV.win.easy)); showStreak(st); showRepeat(rp); showWinner(win ? 'P' : 'E', win ? P : E);
     state = 'result'; show('result'); setControls(false); musicJingle(win);
@@ -10867,12 +10868,11 @@ function showResult(){
     nextD = DIFF_KEYS[DIFF_KEYS.indexOf(diff)+1] || null;
     if(first) extra = nextD ? ` ${DIFFS[nextD].label} vs ${E.name} is now unlocked for ${P.name}.` : ` All three circles vs ${E.name} are filled for ${P.name}!`;
   }
-  $('#rematchBtn').hidden = false; $('#changeBtn').textContent = 'CHANGE CRITTERS';
+  $('#rematchBtn').hidden = $('#changeBtn').hidden = true;   // single player: one CONTINUE button back to the home screen
   const t = $('#resTitle'); t.textContent = win ? 'YOU WIN!' : 'YOU LOST'; t.classList.toggle('lose', !win);
-  $('#resSub').textContent = (win ? `Foe ${E.name} fainted on ${DIFF.label}. ${P.name} has ${Math.ceil(P.hp)} HP left.` : `${P.name} fainted. Foe ${E.name} had ${Math.ceil(E.hp)} HP left.`) + extra;
-  const nb = $('#nextBtn'); nb.hidden = !nextD;
-  if(nextD){ nb.textContent = `TRY ${DIFFS[nextD].label}`; nb.dataset.d = nextD; }
-  $('#recRes').textContent = recText();
+  $('#resSub').textContent = '';   // no summary line under the title: the rewards panel says it
+  $('#nextBtn').hidden = true;
+  $('#recRes').textContent = '';   // no win / loss record on the result screen
   const st = settleStreak(win), rp = settleRepeat();
   showXp(awardXp([P.key], win, st.mult*rp.mult)); showTrainerXp(awardTrainerXp(TRAINER_LV.win[diff], win, st.mult*rp.mult, TRAINER_LV.win.easy)); showStreak(st); showRepeat(rp); showWinner(win ? 'P' : 'E', win ? P : E);
   state = 'result'; show('result'); setControls(false);
@@ -10943,7 +10943,7 @@ function showXp(rows){
   rows.forEach(r => {
     const up = r.after.lv > r.before.lv, maxed = r.after.lv >= LEVEL.max;
     const learned = up ? learnsetOf(r.k).filter(e => e.move && MOVES[e.move] && e.lv > r.before.lv && e.lv <= r.after.lv).map(e => MOVES[e.move].name) : [];
-    const tags = (up ? [{t: `LEVEL UP \u00b7 +${(r.after.lv - r.before.lv)*LEVEL.per*100|0}% HP &amp; DMG`}] : []).concat(learned.map(n => ({t: `NEW MOVE \u00b7 ${n}`, c: 'mv'})));
+    const tags = (up ? [{t: 'LEVEL UP!'}] : []).concat(learned.map(n => ({t: `NEW MOVE \u00b7 ${n}`, c: 'mv'})));
     xpEntry({icon: critterIcon(r.k), name: SPECIES[r.k].name, lv0: r.before.lv, lv1: r.after.lv, maxed, up,
       from: up ? (r.before.need ? r.before.into / r.before.need * 100 : 100) : (r.before.need ? r.before.into / r.before.need * 100 : 100), to: maxed ? 100 : r.after.into / r.after.need * 100,
       gain: r.gain, tags});
@@ -13242,8 +13242,7 @@ function showOnlineResult(win){
   countBattle(team ? team.P.list.map(f => f.key) : [P.key], curMap);
   net.resultShown = true;
   const t = $('#resTitle'); t.textContent = win ? 'YOU WIN!' : 'YOU LOST'; t.classList.toggle('lose', !win);
-  $('#resSub').textContent = team ? (win ? 'The foe team is out! ' : 'Your whole team fainted. ') + 'Your team: ' + teamSummary(team.P.list) + '.'
-    : win ? `Foe ${E.name} fainted. ${P.name} has ${Math.ceil(P.hp)} HP left.` : `${P.name} fainted. Foe ${E.name} had ${Math.ceil(E.hp)} HP left.`;
+  $('#resSub').textContent = '';   // no summary line under the title
   $('#recRes').textContent = 'ONLINE MATCH · CODE ' + net.code; closeSwapTray();
   $('#nextBtn').hidden = true; $('#rematchBtn').textContent = 'PLAY AGAIN'; $('#changeBtn').hidden = true;
   showXp([]); showTrainerXp(awardTrainerXp(TRAINER_LV.online, win, win ? 1 : XP_PAY.loseBase + XP_PAY.loseClose * foeDamageShare())); showWinner(win ? 'P' : 'E', win ? P : E);
