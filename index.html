@@ -930,7 +930,8 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 .xpg{margin-left:auto;font-family:var(--label);font-size:15px;letter-spacing:.05em;line-height:1;color:#7fd6ff;white-space:nowrap;font-variant-numeric:tabular-nums}
 .xprow.tr .xpg{color:var(--volt)}
 .xptag{white-space:nowrap;font-family:var(--label);font-size:14px;letter-spacing:.04em;line-height:1;padding:3px 6px 2px;color:var(--ink);background:var(--volt);box-shadow:var(--pb2);opacity:0;scale:.5}
-.xptag.mv{background:#7fd6c4}
+.xptag.xmv{background:#7fd6c4}
+.xptag.xst{background:#ffb02e}
 #resSub:empty{display:none}
 .xptag.on{animation:tagpop .45s cubic-bezier(.2,.8,.3,1.5) forwards}
 .xpmods{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 8px;padding:8px 12px 9px;background:#1f1833;border-top:3px solid var(--ink);animation:xpin .5s cubic-bezier(.2,.8,.2,1) var(--d,0ms) both}
@@ -1081,6 +1082,83 @@ html.reduced .drag-ghost{rotate:none}
 .tick{display:inline-block}
 :root.reduced :where(.btn,.screen button,.gahp i),:root.reduced #coach .blk,:root.reduced #coachSpot{transition:none}
 @media (prefers-reduced-motion:reduce){:where(.btn,.screen button,.gahp i),#coach .blk,#coachSpot{transition:none}}
+
+/* BEACON RUN SCREEN, kept short so NEXT BATTLE stays on screen: the moves sit side by side as 3 tiles */
+#gaMoves{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#gaMoves li{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:7px 5px 6px 11px;font-size:13px;line-height:1.1;letter-spacing:.01em}
+#gaMoves li b{position:absolute;left:0;top:0;bottom:0;width:5px;height:auto;box-shadow:none}   /* the move's type color, as a strip down the left edge */
+#gaMoves li span{flex:none;max-width:100%;white-space:normal;overflow:visible}
+#gaRun{gap:8px;padding-block:12px}
+#gaRun .gatop .gafloor b{margin-top:3px;font-size:28px}
+#gaRun .gasec{gap:5px}
+#gaRun .gamon{padding:9px 10px}
+#gaRun:has(#gaTeam .gaslot + .gaslot) .gamon .gaart{display:none}   /* the team strip already shows each critter's picture */
+#gaRun .gaact{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 8px;width:100%}
+#gaRun .gaact .btn{margin:3px 0}
+#gaRun .gaact .btn:not(.small){padding-inline:16px}
+#gaRun:has(#gaTeam .gaslot + .gaslot) .gainfo{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 10px}   /* no picture: name and LV on one line, HP bar and HP on the next */
+#gaRun:has(#gaTeam .gaslot + .gaslot) .gainfo .gahpt{white-space:nowrap}
+#gaRun .ganext .gaart.sm{width:42px;height:42px}
+#gaRun .ganext .gaart.sm img{width:36px;height:36px}
+#gaRun .ganext .gaart.sm img.tr{width:27px;height:36px}
+#gaRun .gamon .gaart{width:68px;height:68px}
+#gaRun .gamon .gaart img{width:60px;height:60px}
+#gaRun .gaslot{padding:6px 4px 5px}
+#gaRun .gaslot img{width:38px;height:38px}
+#gaBag .gaitem{padding:6px 9px;gap:10px}
+#gaBag .gaitem .gi{width:34px;height:34px}
+#gaBag .gaitem .gi img{width:26px;height:26px}
+#gaBag .gaitem .gt{gap:2px}
+#gaRun .ganext{padding-block:7px}
+
+/* SHORT SCREENS: menus fit without scrolling (lists to pick from may still scroll). Tall phones keep the roomy layout;
+   shorter ones (a phone browser with its bars showing, small phones) tighten the spacing, then the sizes. */
+@media (max-height:760px){
+  .screen{gap:12px;padding-block:16px}
+  .menu{gap:12px}
+  .modebig{padding:15px 12px 12px;gap:6px}
+  .setrow{gap:10px}
+  .setbtn{padding-block:10px}
+  .garows dt,.garows dd{padding:8px 0 7px}
+  .bchero,.brhero{max-width:300px}
+  .step{margin-bottom:-6px}
+  #gaRun{gap:6px;padding-block:10px}
+  #gaRun .gaslot img{width:34px;height:34px}
+  #gaRun .gatop .gafloor b{font-size:24px}
+}
+@media (max-height:640px){
+  .screen{gap:9px;padding-block:12px}
+  .menu{gap:9px}
+  .modebig{padding:11px 10px 9px;gap:4px}
+  .modebig .mt{font-size:24px}
+  .modebig small{font-size:13px}
+  .setrow{gap:7px}
+  .setbtn{padding-block:7px}
+  .garows dt,.garows dd{padding:6px 0 5px}
+  .garows dd{font-size:18px}
+  .bchero,.brhero{max-width:250px}
+  .tcard{zoom:.86}
+  .garun{zoom:.94}
+  .te-band{zoom:.8}
+  .step{margin-bottom:-4px}
+}
+@media (max-height:640px){
+  .winscene canvas{width:184px;height:120px}
+  .xprow{padding-block:7px}
+  .garun{gap:9px}
+  .gamon{padding:9px}
+  .gamoves li{padding-block:6px 5px}
+  .ganext{padding-block:7px}
+}
+@media (max-height:580px){
+  .tcard{zoom:.78}
+  .screen{gap:8px}
+  .winscene canvas{width:150px;height:98px}
+  .xprow{padding-block:5px}
+  .garun{gap:7px}
+  .gamoves li{padding-block:4px 3px}
+  .garun{zoom:.84}
+}
 </style>
 
 <div id="rotate" role="alert"><div class="rot-phone" aria-hidden="true"></div><b>TURN YOUR PHONE UPRIGHT</b><span>Critter Clash plays with the phone held upright.</span></div>
@@ -1447,9 +1525,9 @@ html.reduced .drag-ghost{rotate:none}
       <button class="btn alt small" id="gaLeadBtn" type="button" hidden>MAKE LEAD</button>
       <div class="gabag" id="gaBagBox" hidden><p class="galbl">BAG</p><div class="gaitems" id="gaBag"></div><p class="gaheld" id="gaHeld" hidden></p></div>
       <div class="ganext" id="gaNextBox"><div class="gaart sm"><img id="gaNextImg" alt=""></div><div class="ganinfo"><p class="galbl" id="gaNextL">NEXT</p><p class="gant" id="gaNextT"></p><p class="gans" id="gaNext"></p></div></div>
-      <button class="btn" id="gaFightBtn" type="button">NEXT BATTLE</button>
+      <div class="gaact"><button class="btn" id="gaFightBtn" type="button">NEXT BATTLE</button>
       <button class="btn alt" id="gaRShopBtn" type="button" hidden>SUPPLY BOAT</button>
-      <button class="btn alt small" id="gaQuitBtn" type="button">ABANDON CLIMB</button>
+      <button class="btn alt small" id="gaQuitBtn" type="button">ABANDON CLIMB</button></div>
     </div>
     <div class="gastart" id="gaReward" hidden>
       <p class="label" id="grTitle">PICK A NEW TEAMMATE</p>
@@ -10065,7 +10143,7 @@ function showTrainerXp(r){
   xpEntry({icon: xpIcon(tc, 0, 3, 32, 32), name: myLook().n, cls: 'tr', lvp: 'TRAINER', noLv: true,   // the trainer level itself only shows on MY TRAINER
     lv0: up ? b.lv : a.lv, lv1: a.lv, maxed, up,
     from: up ? (b.need ? b.into / b.need * 100 : 100) : (b.need ? b.into / b.need * 100 : 100), to: maxed ? 100 : a.into / a.need * 100,
-    gain: r.gain, tags: up ? [{t: 'TRAINER LEVEL UP!'}, {t: `+${starsUpTo(a.lv) - starsUpTo(b.lv)} ★ ${UNL.name}`, c: 'mv'}] : []});
+    gain: r.gain, tags: up ? [{t: 'TRAINER LEVEL UP!'}, {t: `+${starsUpTo(a.lv) - starsUpTo(b.lv)} ★ ${UNL.name}`, c: 'xst'}] : []});
 }
 /* REWARDS PANEL on the result screen (see the CSS): xpPanel() builds it on first use, xpEntry() adds a critter or trainer
    row and plays its bar, count-up and badges in turn, xpMod() adds a chip to the footer. */
@@ -11784,7 +11862,7 @@ function showXp(rows){
   rows.forEach(r => {
     const up = r.after.lv > r.before.lv, maxed = r.after.lv >= LEVEL.max;
     const learned = up ? learnsetOf(r.k).filter(e => e.move && MOVES[e.move] && e.lv > r.before.lv && e.lv <= r.after.lv).map(e => MOVES[e.move].name) : [];
-    const tags = (up ? [{t: 'LEVEL UP!'}] : []).concat(learned.map(n => ({t: `NEW MOVE \u00b7 ${n}`, c: 'mv'})));
+    const tags = (up ? [{t: 'LEVEL UP!'}] : []).concat(learned.map(n => ({t: `NEW MOVE \u00b7 ${n}`, c: 'xmv'})));
     xpEntry({icon: critterIcon(r.k), name: SPECIES[r.k].name, lv0: r.before.lv, lv1: r.after.lv, maxed, up,
       from: up ? (r.before.need ? r.before.into / r.before.need * 100 : 100) : (r.before.need ? r.before.into / r.before.need * 100 : 100), to: maxed ? 100 : r.after.into / r.after.need * 100,
       gain: r.gain, tags});
@@ -11926,7 +12004,7 @@ function gaItemIcon(k){
   return gaIconUrl[k] = c.toDataURL();
 }
 // an item row's inside: icon, name, what it does, and a chip on the right
-const gaItemRow = (k, name, line, chip, chipCls) => `<span class="gi"><img alt="" src="${gaItemIcon(k)}"></span><span class="gt"><span class="mt">${name}</span><small>${line}</small></span>${chip ? `<span class="gp ${chipCls || ''}">${chip}</span>` : ''}`;
+const gaItemRow = (k, name, line, chip, chipCls) => `<span class="gi"><img alt="" src="${gaItemIcon(k)}"></span><span class="gt"><span class="mt">${name}</span>${line ? `<small>${line}</small>` : ''}</span>${chip ? `<span class="gp ${chipCls || ''}">${chip}</span>` : ''}`;
 /* ITEMS AND KEEPSAKES: bought with embers in the SHOP (critterclash.gear: {v, own:{item:count}, held:{line:item}, ks:[keepsakes], ksOn}).
    An ITEM is held by one critter (picked in MY CRITTERS) and works in your 1V1 and 3V3 battles; each copy is held by one critter.
    A KEEPSAKE is bought once; the one you pick on the Beacon's starter screen goes with you on every run. */
@@ -12330,7 +12408,8 @@ function gaRender(enter){
   for(const [k, n] of Object.entries(gaRun.bag)){
     const it = GA_ITEMS[k], b = document.createElement('button'), why = gaUseWhy(k, m);
     b.type = 'button'; b.className = 'btn alt gaitem'; b.disabled = !!why;
-    b.innerHTML = gaItemRow(k, it.name, why || `Use on ${sp.name}.`, why ? `×${n}` : `USE · ×${n}`, why ? '' : 'ok');
+    b.innerHTML = gaItemRow(k, it.name, why || '', why ? `×${n}` : `USE · ×${n}`, why ? '' : 'ok');   // a usable item needs no line: its USE chip says it
+    b.setAttribute('aria-label', why ? `${it.name}, ${n} left. ${why}` : `Use ${it.name} on ${sp.name}, ${n} left`);
     b.addEventListener('click', () => gaUse(k));
     bag.append(b);
   }
