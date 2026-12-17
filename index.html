@@ -415,6 +415,10 @@ button{border:0;border-radius:0}
 .gaitem[aria-pressed="true"]{box-shadow:var(--pb),0 0 0 4px var(--volt)}
 .btn.gaitem:disabled{opacity:1;background:#d9d2c0}
 .btn.gaitem:disabled > *{opacity:.5;filter:grayscale(.7)}
+.shop .gaitems{max-width:420px;margin-inline:auto}
+.monitem,.gaks{width:100%;max-width:420px;margin:14px auto 0}
+.gaks{margin:4px auto 12px}
+.tdrop .gaitem .gp:empty{display:none}
 .gaheld{margin:0;font-family:var(--display);font-size:8px;line-height:1.6;color:#7fe08a;text-align:center}
 .gaember{margin:0;font-family:var(--display);font-size:9px;letter-spacing:.06em;line-height:1;color:var(--cream);text-align:center;padding:8px 10px 7px;background:#1b1430;box-shadow:0 0 0 2px var(--ink)}
 .gaember b{color:#ffd23f;font-size:12px;margin-right:6px}
@@ -1192,6 +1196,8 @@ html.reduced .drag-ghost{rotate:none}
     <p class="label mon-h" id="monEvoH">EVOLUTION</p>
     <div class="evo-chain" id="monEvo" role="group" aria-label="Evolution"></div>
     <button class="btn" id="monEvoBtn" type="button" hidden>EVOLVE!</button>
+    <div class="tdrop monitem" id="monItem"><button class="tdrop-h" type="button" aria-expanded="false" aria-controls="monItemP"><span class="tdl">HELD ITEM</span><span class="tdv" id="monItemV">NONE</span><i aria-hidden="true"></i></button>
+      <div class="tdrop-p" id="monItemP" data-still hidden><p class="hint" id="monItemHint"></p><div class="gaitems" id="monItems" role="group" aria-label="Held item"></div></div></div>
     <div class="mon-info" id="monInfo" aria-live="polite" hidden></div>
     <button class="btn alt" id="monBackBtn" type="button">BACK</button>
   </section>
@@ -1392,6 +1398,8 @@ html.reduced .drag-ghost{rotate:none}
     <div class="gastart" id="gaStart" hidden>
       <p class="label">PICK YOUR STARTER</p>
       <div class="cards" id="gaCards"></div>
+      <div class="tdrop gaks" id="gaKs"><button class="tdrop-h" type="button" aria-expanded="false" aria-controls="gaKsP"><span class="tdl">KEEPSAKE</span><span class="tdv" id="gaKsV">NONE</span><i aria-hidden="true"></i></button>
+        <div class="tdrop-p" id="gaKsP" data-still hidden><p class="hint" id="gaKsHint"></p><div class="gaitems" id="gaKsList" role="group" aria-label="Keepsake"></div></div></div>
       <button class="btn" id="gaGoBtn" type="button" disabled>START RUN</button>
     </div>
     <div class="panelbox garun" id="gaRun" hidden>
@@ -1482,6 +1490,12 @@ html.reduced .drag-ghost{rotate:none}
       <p class="label">TODAY'S CARDS</p>
       <p class="hint" id="gsTimer"></p>
       <div class="cards" id="gsCards"></div>
+      <p class="label">ITEMS</p>
+      <p class="hint">Give an item to a critter in MY CRITTERS. It works in your 1V1 and 3V3 battles.</p>
+      <div class="gaitems wide" id="shItems" role="group" aria-label="Items"></div>
+      <p class="label">KEEPSAKES</p>
+      <p class="hint">Bought once. Pick one before each Gauntlet run.</p>
+      <div class="gaitems wide" id="shKs" role="group" aria-label="Keepsakes"></div>
     </div>
     <p class="hint" id="shMsg" aria-live="polite"></p>
     <button class="btn alt" id="shBackBtn" type="button">BACK</button>
@@ -1591,7 +1605,7 @@ try{ if(localStorage.getItem('critterclash.xpReset') !== XP_RESET){
 let DEV = false;
 try{ DEV = localStorage.getItem('critterclash.devmode') === '1'; }catch(e){}
 const DEV_KEYS = new Set(['critterclash.xp', 'critterclash.forms', 'critterclash.loadout', 'critterclash.armor', 'critterclash.progress2',
-  'critterclash.teamprog', 'critterclash.record', 'critterclash.foerun', 'critterclash.unlocked', 'critterclash.trainerxp', 'critterclash.streak', 'critterclash.usage', 'critterclash.cosmetics', 'critterclash.gauntlet', 'critterclash.gbest', 'critterclash.gstats', 'critterclash.gcards', 'critterclash.gshop', 'critterclash.gmoves', 'critterclash.fav', 'critterclash.pet', 'critterclash.focus']);
+  'critterclash.teamprog', 'critterclash.record', 'critterclash.foerun', 'critterclash.unlocked', 'critterclash.trainerxp', 'critterclash.streak', 'critterclash.usage', 'critterclash.cosmetics', 'critterclash.gauntlet', 'critterclash.gbest', 'critterclash.gstats', 'critterclash.gcards', 'critterclash.gshop', 'critterclash.gmoves', 'critterclash.fav', 'critterclash.pet', 'critterclash.focus', 'critterclash.gear']);
 const STORE = {   // every save read and write below goes through here
   key: k => DEV && DEV_KEYS.has(k) ? 'critterclash.dev.' + k.slice('critterclash.'.length) : k,
   getItem(k){ return localStorage.getItem(STORE.key(k)); },
@@ -5778,6 +5792,8 @@ function hitF(att, tgt, m, kx, ky, o={}){
   const pas = att.sp.passive, nightmare = !!(pas && pas.key==='nightmare' && isAsleep(tgt) && !o.tick); if(nightmare) dmg *= pas.mult;
   const rude = !o.tick && isAsleep(tgt) && tgt.status.wake && tgt.status.rude > 0; if(rude) dmg *= tgt.status.rude;   // Dream Dust / Eclipse: a rude awakening
   if(att.stepAmp && time < att.stepAmp.until && m.name === att.stepAmp.name) dmg *= att.stepAmp.mult;   // MOONSTEP's follow-up move
+  if(att.gear && att.gear.dmg) dmg *= 1 + att.gear.dmg;     // held items: THORNBAND
+  if(tgt.gear && tgt.gear.take) dmg *= 1 - tgt.gear.take;   // STEELBARK
   dmg = Math.max(1, Math.round(dmg));
   dummyHit(tgt, dmg, true); tgt.hp = Math.max(0, tgt.hp - dmg); tgt.hurtAt = time;
   practiceFloor(tgt);
@@ -7607,7 +7623,7 @@ function update1(dt){
     rushTick(f, dt); defTick(f, dt); sandTick(f, dt); weatherTick(f, dt); veilTick(f, dt); dreadTick(f, dt); wrathTick(f, dt); shellTick(f, dt); hunterTick(f, dt); rootedTick(f, dt); gripTick(f, dt); liftTick(f, dt); thornTick(f, dt); comboTick(f, dt); hangryTick(f, dt); hopTick(f, dt); hasteTick(f, dt); lunaTick(f, dt); vineTick(f, dt);
     if(f.dropT > 0){ f.dropT -= dt; if(f.dropT <= 0){ f.dropT = 0; for(let n=0;n<8;n++) dust(f.x, f.y); shake = Math.max(shake, 2); } }
     f.dispHp += (f.hp-f.dispHp)*Math.min(1,dt*5);
-    if(inFight()){ const w = isWrath(f) ? f.sp.passive : null; for(let i=0;i<3;i++){ const cr = w ? wrathRate(w, f.sp.moves[i]) : 1; f.cd[i] = Math.max(0,f.cd[i]-dt*cr); } }
+    if(inFight()){ const w = isWrath(f) ? f.sp.passive : null; for(let i=0;i<3;i++){ const cr = (w ? wrathRate(w, f.sp.moves[i]) : 1) * (f.gear && f.gear.cd ? 1 + f.gear.cd : 1); f.cd[i] = Math.max(0,f.cd[i]-dt*cr); } }
     if(inFight()) for(let i=0;i<3;i++) f.cd2[i] = Math.max(0,f.cd2[i]-dt);
     statusTick(f, dt);
     ambient(f, dt);
@@ -10319,7 +10335,7 @@ function tdropSync(){
   $('#tdBgV').textContent = bg ? bg.name : 'OFF';
   const tt = trainer && trainer.title && TITLES[trainer.title]; $('#tdTitleV').textContent = tt ? tt.name : 'NONE';
 }
-function tdropClose(){ document.querySelectorAll('#trainer .tdrop-h').forEach(h => { h.setAttribute('aria-expanded', 'false'); const p = $('#' + h.getAttribute('aria-controls')); p.getAnimations().forEach(a => a.cancel()); p.hidden = true; }); }
+function tdropClose(sc = '#trainer'){ document.querySelectorAll(sc + ' .tdrop-h').forEach(h => { h.setAttribute('aria-expanded', 'false'); const p = $('#' + h.getAttribute('aria-controls')); p.getAnimations().forEach(a => a.cancel()); p.hidden = true; }); }
 // opening: the panel grows from nothing to its full height while its contents fade and slide down into place;
 // closing: the same in reverse, then it hides. A tap mid-way turns it around from where it is.
 function tdropToggle(h){
@@ -10835,6 +10851,7 @@ function openMonster(key){
   if(sp.passive){ const b = document.createElement('button'); b.type = 'button'; b.className = 'mrow pas'; b.innerHTML = `<span>${sp.passive.name}</span>`;
     b.setAttribute('aria-expanded', 'false'); b.addEventListener('click', () => showMonInfo(b, 'passive')); pa.appendChild(b); }
   renderEvoChain(key);
+  tdropClose('#monster'); monItemSync(key);
   closeMonInfo();
   $('#monTip').innerHTML = `<span class="kh"><b>${TOUCH ? 'TAP' : 'CLICK'}</b>see what it does</span><span class="kh"><b>HOLD + DRAG</b>swap in or reorder</span><span class="kh"><b class="kn">17</b>damage per hit</span>`;
   show('monster'); screens.monster.scrollTop = 0;
@@ -11298,6 +11315,7 @@ function startBattle(){
   const teamFight = battleMode==='team' && !tut.on && pickTeam.length===3 && foeTeam.length===3;
   const flv = fighterLevel(foePick, false);
   if(teamFight) setupTeams(pickTeam.map(curForm), foeTeam.map(k => foeForm(k, flv))); else { team = null; P = makeFighter(curForm(pick), true); E = makeFighter(foeForm(foePick, flv), false); }
+  if(!tut.on) (team ? team.P.list : [P]).forEach(gearFighter);   // held items
   swap = null; closeSwapTray();
   scarsReset(); fx = []; parts = []; projs = []; floats = []; traps = []; ices = []; puddles = []; blights = []; msg.t = 0; msgQ = [];
   setFoeTrainer();
@@ -11403,7 +11421,7 @@ function showStreak(st){
 function awardXp(keys, win, mult){
   if(mult === undefined) mult = win ? 1 : LEVEL.lose;
   const base = (win ? LEVEL.win[diff] : LEVEL.win.easy) * mult, foeLv = foeLevelNow();
-  const out = keys.map(k => { const before = levelInfo(xpData[k] || 0), gain = Math.max(1, Math.round(base * gapMult(before.lv, foeLv, win))); xpData[k] = (xpData[k] || 0) + gain; const after = levelInfo(xpData[k]); return {k, gain, before, after}; });
+  const out = keys.map(k => { const before = levelInfo(xpData[k] || 0), gain = Math.max(1, Math.round(base * gapMult(before.lv, foeLv, win) * (1 + ((gearOf(k) || {}).xp || 0)))); xpData[k] = (xpData[k] || 0) + gain; const after = levelInfo(xpData[k]); return {k, gain, before, after}; });
   saveXp(); return out;
 }
 function showXp(rows){
@@ -11554,12 +11572,106 @@ function gaItemIcon(k){
 }
 // an item row's inside: icon, name, what it does, and a chip on the right
 const gaItemRow = (k, name, line, chip, chipCls) => `<span class="gi"><img alt="" src="${gaItemIcon(k)}"></span><span class="gt"><span class="mt">${name}</span><small>${line}</small></span>${chip ? `<span class="gp ${chipCls || ''}">${chip}</span>` : ''}`;
+/* ITEMS AND KEEPSAKES: bought with embers in the SHOP (critterclash.gear: {v, own:{item:count}, held:{line:item}, ks:[keepsakes], ksOn}).
+   An ITEM is held by one critter (picked in MY CRITTERS) and works in your 1V1 and 3V3 battles; each copy is held by one critter.
+   A KEEPSAKE is bought once; the one you pick on the Gauntlet's starter screen goes with you on every run. */
+const GEAR = {
+  items: {
+    thorn:  {name:'THORNBAND',    cost:150, dmg:.08,  desc:'Deals 8% more damage.'},
+    oak:    {name:'OAKHEART',     cost:150, hp:.08,   desc:'Has 8% more max HP.'},
+    wind:   {name:'WINDLEAF',     cost:150, spd:.06,  desc:'Moves 6% faster.'},
+    bark:   {name:'STEELBARK',    cost:150, take:.08, desc:'Takes 8% less damage.'},
+    root:   {name:'QUICKROOT',    cost:200, cd:.08,   desc:'Its moves recharge 8% faster.'},
+    clover: {name:'LUCKY CLOVER', cost:200, xp:.25,   desc:'Earns 25% more XP.'},
+  },
+  ks: {
+    stick:   {name:'WALKING STICK',     cost:250, desc:'Your team deals 8% more damage.'},
+    pouch:   {name:'COIN POUCH',        cost:250, desc:'50% more coins from battles.'},
+    pack:    {name:"PEDDLER'S PACK",    cost:300, desc:'The run shop has 2 more items.'},
+    journal: {name:'OLD FIELD JOURNAL', cost:300, desc:'Your starter begins 3 LV higher.'},
+    lantern: {name:'OLD LANTERN',       cost:400, desc:'Once per run, after a lost battle your team gets up with 50% HP to try the floor again.'},
+  },
+};
+Object.assign(GA_ICON_PAL, {n:'#6a4422', e:'#8a8f9c', E:'#c8ccd6'});
+Object.assign(GA_ICON, {
+  none:   Array(12).fill('............'),
+  thorn:  ['....K..K....','...KgKKgK...','..KggggggK..','.KgKKKKKKgK.','KgK......KgK','.Kg......gK.','.Kg......gK.','KgK......KgK','.KgKKKKKKgK.','..KggggggK..','...KgKKgK...','....K..K....'],
+  oak:    ['............','..KKK..KKK..','.KgGgKKgggK.','KgGggggggggK','KggggggggggK','.KggggggggK.','..KggggggK..','...KggggK...','....KggK....','.....KK.....','............','............'],
+  wind:   ['..........KK','........KKGK','......KKGggK','.....KGgggK.','....KGgggK..','...KGgggK...','..KGgggK....','..KgggK.....','.KggKK......','.KKK........','KK..ww..ww..','..ww..ww....'],
+  bark:   ['.KKKKKKKKKK.','.KEeeeeeeeK.','.KEennnneeK.','.KEeeeeeeeK.','.KEennnneeK.','.KEeeeeeeeK.','..KEnnnneK..','..KEeeeeeK..','...KEeeeK...','....KeeK....','.....KK.....','............'],
+  root:   ['...KKKKK....','..KgGggK....','...KKgKK....','...KcccK....','..KcccccK...','..KcncccK.yy','...KcccK.yy.','...KcncK....','....KccK.yy.','....KcK..yy.','.....KK.....','............'],
+  clover: ['...KK..KK...','..KGgKKgGK..','..KggKKggK..','...KggggK...','.KKKgKKgKKK.','KGggKKKKggGK','KgggKggKgggK','.KKKggggKKK.','....KKgK....','......KgK...','.......KgK..','........KK..'],
+  stick:  ['.......KKK..','......KnnnK.','.....KnKKnK.','.....KnK.KK.','....KnK.....','....KnK.....','...KnK......','...KnK......','..KnK.......','..KnK.......','.KnK........','.KKK........'],
+  pouch:  ['....K..K....','.....KK.....','....KrrK....','...KccccK...','..KccccccK..','.KccccccccK.','.KcccKKKccK.','.KccKyyyKcK.','.KccKyYyKcK.','.KcccKKKccK.','..KccccccK..','...KKKKKK...'],
+  pack:   ['....KKKK....','...KK..KK...','..KKKKKKKK..','.KbbbbbbbbK.','.KbbbbbbbbK.','.KbKKKKKKbK.','.KbKwwwwKbK.','.KbKwwwwKbK.','.KbKKKKKKbK.','.KbbbbbbbbK.','.KKKKKKKKKK.','............'],
+  journal:['............','.KKKKKKKKK..','.KnnnnnnnWK.','.KnyyyyynWK.','.KnnnnnnnWK.','.KnnnnnnnWK.','.KnnyyynnWK.','.KnnnnnnnWK.','.KnnnnnnnWK.','.KnnnnnnnWK.','.KKKKKKKKKK.','............'],
+  lantern:['.....KK.....','....K..K....','...KKKKKK...','...KeeeeK...','..KeYYYYeK..','..KeYooYeK..','..KeYooYeK..','..KeYYYYeK..','..KeeeeeeK..','...KKKKKK...','....KeeK....','....KKKK....'],
+});
+let gear = {v:1, own:{}, held:{}, ks:[], ksOn:''};
+function gearLoad(){
+  const g0 = {v:1, own:{}, held:{}, ks:[], ksOn:''};
+  try{ const g = JSON.parse(STORE.getItem('critterclash.gear') || 'null');
+    if(g && typeof g === 'object'){
+      if(g.own && typeof g.own === 'object') for(const k in g.own) if(GEAR.items[k] && g.own[k] > 0) g0.own[k] = Math.min(99, g.own[k]|0);
+      const used = {};   // never more critters holding an item than copies owned
+      if(g.held && typeof g.held === 'object') for(const id in g.held){ const k = g.held[id]; if(PLAY_IDS.includes(id) && g0.own[k] && (used[k] = (used[k]|0) + 1) <= g0.own[k]) g0.held[id] = k; }
+      if(Array.isArray(g.ks)) for(const k of g.ks) if(GEAR.ks[k] && !g0.ks.includes(k)) g0.ks.push(k);
+      if(g0.ks.includes(g.ksOn)) g0.ksOn = g.ksOn;
+    } }catch(e){}
+  gear = g0;
+}
+function gearSave(){ try{ STORE.setItem('critterclash.gear', JSON.stringify(gear)); }catch(e){} }
+gearLoad();
+const gearFree = k => (gear.own[k] | 0) - Object.values(gear.held).filter(x => x === k).length;   // copies no critter holds
+const gearOf = key => GEAR.items[gear.held[lineIdOf(key)]] || null;   // the item a critter holds (by its line)
+// a held item at the start of a 1V1 or 3V3 battle (damage, damage taken and recharge are read during the battle)
+function gearFighter(f){
+  const it = gearOf(f.key); if(!it) return; f.gear = it;
+  if(it.hp) f.maxHp = f.hp = f.dispHp = Math.round(f.maxHp * (1 + it.hp));
+  if(it.spd) f.sp = Object.assign({}, f.sp, {speed: f.sp.speed * (1 + it.spd)});
+}
+// a row in a picker (MY CRITTERS' HELD ITEM, the Gauntlet's KEEPSAKE): tap to pick it
+function gearRow(box, k, name, line, chip, cls, on, go){
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'btn gaitem'; b.setAttribute('aria-pressed', String(on));
+  b.innerHTML = gaItemRow(k, name, line, chip, cls); b.addEventListener('click', go); box.append(b);
+}
+// MY CRITTERS: the item this critter holds (unlocked critters only)
+function monItemSync(key){
+  gearLoad(); const open = isUnlocked(key); $('#monItem').hidden = !open; if(!open) return;
+  const id = lineIdOf(key), cur = gear.held[id] || '', owned = Object.keys(GEAR.items).filter(k => gear.own[k] > 0), box = $('#monItems');
+  $('#monItemV').textContent = cur ? GEAR.items[cur].name : 'NONE';
+  $('#monItemHint').textContent = owned.length ? 'Works in your 1V1 and 3V3 battles. Each copy can be held by one critter.' : 'You have no items yet. Buy them in the SHOP.';
+  box.innerHTML = ''; box.hidden = !owned.length; if(!owned.length) return;
+  gearRow(box, 'none', 'NONE', 'Hold no item.', cur ? '' : 'ON', 'ok', !cur, () => monGive(key, ''));
+  for(const k of owned){
+    const it = GEAR.items[k], free = gearFree(k), mine = cur === k, other = !mine && !free ? Object.keys(gear.held).find(x => gear.held[x] === k) : null;
+    gearRow(box, k, it.name, it.desc + (other ? ` ${SPECIES[curForm(other)].name} has it.` : ''), mine ? 'HOLDING' : free ? `GIVE · ×${free}` : 'TAKE', mine ? 'ok' : '', mine, () => monGive(key, k));
+  }
+}
+function monGive(key, k){
+  gearLoad(); const id = lineIdOf(key);
+  if((gear.held[id] || '') === k){ sfx.blip(); return; }
+  if(k && gearFree(k) <= 0){ const o = Object.keys(gear.held).find(x => x !== id && gear.held[x] === k); if(o) delete gear.held[o]; }   // TAKE: from the critter that has it
+  if(k) gear.held[id] = k; else delete gear.held[id];
+  gearSave(); sfx.go(); monItemSync(key);
+}
+// the Gauntlet starter screen: the keepsake for the next run
+function gaKsSync(){
+  gearLoad(); const box = $('#gaKsList'), cur = gear.ksOn;
+  $('#gaKsV').textContent = cur ? GEAR.ks[cur].name : 'NONE';
+  $('#gaKsHint').textContent = gear.ks.length ? 'It goes with you on the run.' : 'You have no keepsakes yet. Buy them in the SHOP.';
+  box.innerHTML = ''; box.hidden = !gear.ks.length; if(!gear.ks.length) return;
+  const pick = k => { gearLoad(); if(gear.ksOn === k){ sfx.blip(); return; } gear.ksOn = k; gearSave(); sfx.go(); gaKsSync(); };
+  gearRow(box, 'none', 'NONE', 'Climb with no keepsake.', cur ? '' : 'ON', 'ok', !cur, () => pick(''));
+  for(const k of Object.keys(GEAR.ks).filter(k => gear.ks.includes(k))) gearRow(box, k, GEAR.ks[k].name, GEAR.ks[k].desc, cur === k ? 'ON' : '', 'ok', cur === k, () => pick(k));
+}
 let gaRun = null, gaPick = null, gaV = 'hub', gaSel = 0, grPick = null, grOut = null;
 function gaLoad(){
   try{ const r = JSON.parse(STORE.getItem('critterclash.gauntlet') || 'null');
     if(r && r.v === 1 && Number.isFinite(r.floor) && Array.isArray(r.team) && r.team.length && r.team.length <= GA.team && r.team.every(m => m && PLAY_IDS.includes(m.id))){
       r.team.forEach(m => { m.lv = clamp(m.lv|0, 0, LEVEL.max); m.hp = clamp(+m.hp || 0, 0, 1); m.rec = m.rec ? 1 : 0; });
       r.floor = Math.max(1, r.floor|0); r.coins = Math.max(0, r.coins|0); r.tb = Math.max(0, r.tb|0); r.txp = Math.max(0, r.txp|0); r.champ = r.champ ? 1 : 0;
+      r.ks = GEAR.ks[r.ks] ? r.ks : ''; r.lant = r.lant ? 1 : 0;   // the run's keepsake, and whether the OLD LANTERN was used
       const items = o => { const out = {}; if(o && typeof o === 'object') for(const k in o) if(GA_ITEMS[k] && o[k] > 0) out[k] = Math.min(GA_ITEMS[k].max || 99, o[k]|0); return out; };
       r.bag = items(r.bag); r.held = items(r.held);
       if(!(r.reward && (r.reward.k === 'recruit' || r.reward.k === 'item') && Array.isArray(r.reward.opts) && r.reward.opts.every(x => r.reward.k === 'item' ? GA_ITEMS[x] : PLAY_IDS.includes(x)))) r.reward = null;
@@ -11603,7 +11715,9 @@ function gaMoveRows(m, lv){
     return `<li><b style="--tc:${TYPES[mv.type].c}"></b><span>${mv.name}</span><i class="${pc >= 100 ? 'full' : ''}">${pc >= 100 ? 'FULL' : pc + '%'}</i></li>`; }).join('');
 }
 // the held items' total bonuses for the run
-function gaHeld(){ const h = {dmg:0, hp:0, spd:0, heal:0, coin:0}; if(gaRun) for(const k in gaRun.held){ const it = GA_ITEMS[k]; if(it && it.held) h[it.held] += it.amt * gaRun.held[k]; } return h; }
+function gaHeld(){ const h = {dmg:0, hp:0, spd:0, heal:0, coin:0}; if(gaRun) for(const k in gaRun.held){ const it = GA_ITEMS[k]; if(it && it.held) h[it.held] += it.amt * gaRun.held[k]; }
+  if(gaRun && gaRun.ks === 'stick') h.dmg += .08; if(gaRun && gaRun.ks === 'pouch') h.coin += .5;   // keepsakes
+  return h; }
 const gaMaxHp = m => { const sp = SPECIES[gaForm(m)]; return Math.round(Math.round(sp.hp * lvMult(gaLv(m))) * (1 + gcBonus(gcPower(m.id)).hp + gaHeld().hp)); };
 // RECORDS: runs started, wild critters and trainers beaten, champion wins, each starter's run count (best floor is its own key)
 function gaStats(){ try{ const s = JSON.parse(STORE.getItem('critterclash.gstats') || 'null'); if(s && typeof s === 'object') return {runs: s.runs|0, beaten: s.beaten|0, trainers: s.trainers|0, champs: s.champs|0, starts: s.starts && typeof s.starts === 'object' ? s.starts : {}}; }catch(e){} return {runs:0, beaten:0, trainers:0, champs:0, starts:{}}; }
@@ -11714,7 +11828,7 @@ function gaView(v){
   }
   if(v === 'cards') gcRender();
   if(v === 'rec') gaRecRender();
-  if(v === 'start') gaBuildCards();
+  if(v === 'start'){ gaBuildCards(); tdropClose('#gaStart'); gaKsSync(); }
   $('#gaMsg').hidden = $('#gaBackBtn').hidden = v === 'run';   // the run screen has no message line and no BACK (the back gesture still goes to the hub)
   if(v === 'over') $('#gaMsg').hidden = true;   // RUN OVER says why inside its panel
   if(v !== 'run' && v !== 'over') gaFxStop();
@@ -11794,8 +11908,9 @@ function gaRender(enter){
     bag.append(b);
   }
   const held = Object.entries(gaRun.held).map(([k, n]) => `${GA_ITEMS[k].name}${n > 1 ? ' ×' + n : ''}`);
-  $('#gaHeld').textContent = held.length ? 'HELD: ' + held.join(' · ') : '';
-  $('#gaHeld').hidden = !held.length; $('#gaBagBox').hidden = !bag.children.length && !held.length;
+  const ks = GEAR.ks[gaRun.ks], line = [ks ? `KEEPSAKE: ${ks.name}${gaRun.ks === 'lantern' && gaRun.lant ? ' (USED)' : ''}` : '', held.length ? 'HELD: ' + held.join(' · ') : ''].filter(Boolean);
+  $('#gaHeld').textContent = line.join(' · ');
+  $('#gaHeld').hidden = !line.length; $('#gaBagBox').hidden = !bag.children.length && !line.length;
   const first = gaRun.floor === 1, n = f.foes.length;   // the first encounter: BEGIN instead of NEXT
   // what's next, in its own box: the wild critter, or the trainer, with its level and any extra power
   const pw = f.mult > 1 ? ` · +${Math.round((f.mult - 1)*100)}% POWER` : '', ni = $('#gaNextImg');
@@ -11831,7 +11946,8 @@ function gaUse(k){
 }
 function gaStartRun(){
   if(!gaPick || !PLAY_IDS.includes(gaPick)) return;
-  gaRun = {v:1, seed: Date.now().toString(36) + (Math.random()*1e6|0), floor:1, team:[{id:gaPick, lv:GA.startLv, hp:1, rec:0}], coins:0, bag:{}, held:{}, reward:null, shop:null, tb:0, champ:0};
+  gearLoad(); const ks = gear.ksOn || '';   // the keepsake picked for this run
+  gaRun = {v:1, seed: Date.now().toString(36) + (Math.random()*1e6|0), floor:1, team:[{id:gaPick, lv:Math.min(LEVEL.max, GA.startLv + (ks === 'journal' ? 3 : 0)), hp:1, rec:0}], coins:0, bag:{}, held:{}, reward:null, shop:null, tb:0, champ:0, ks, lant:0};
   gaSel = 0; gaFx = null; gaSave(); gaStatsAdd(s => { s.runs++; s.starts[gaPick] = (s.starts[gaPick] | 0) + 1; }); sfx.go(); gaMsg(''); gaView('run');
 }
 // a critter on your side: its run level and moves, GAUNTLET POWER and held items, and the HP it has left
@@ -11883,7 +11999,7 @@ function gaWeighted(r, keys, n){   // n different items, more common ones more o
   return out;
 }
 const gaItemOpts = n => gaWeighted(gaRng(gaRun.seed + ':it' + n), gaItemPool(), 3);
-const gaShopStock = n => ['potion', ...gaWeighted(gaRng(gaRun.seed + ':sh' + n), gaItemPool().filter(k => k !== 'potion'), 3)];
+const gaShopStock = n => ['potion', ...gaWeighted(gaRng(gaRun.seed + ':sh' + n), gaItemPool().filter(k => k !== 'potion'), gaRun.ks === 'pack' ? 5 : 3)];
 function gaResult(win){
   const fl = gaFloor(gaRun.floor), list = team ? team.P.list : [P], before = gaRun.team.map(gaForm);
   const res = list.map(x => ({i: x.gaIdx, left: x.ko ? 0 : clamp(x.hp / x.maxHp, 0, 1)}));   // read before demoScene replaces P and E
@@ -11891,6 +12007,9 @@ function gaResult(win){
   gaEndBattle(); countBattle(list.map(x => x.key), curMap);
   scarsReset(); fx=[]; parts=[]; projs=[]; floats=[]; msgQ=[]; msg.t=0; setControls(false);
   gaFromBattle = true; state = 'title'; demoScene(); show('gauntlet'); gaFromBattle = false; musicJingle(win);
+  if(!win && gaRun.ks === 'lantern' && !gaRun.lant){   // OLD LANTERN: once per run, the team gets up to try the floor again
+    gaRun.lant = 1; gaRun.team.forEach(m => { m.hp = .5; }); gaFx = null; gaSave(); gaSel = 0; gaView('run');
+    gaMsg(`${foe[0].toUpperCase() + foe.slice(1)} beat your team, but your OLD LANTERN glows! Your team gets up with 50% HP. Try the floor again.`); return; }
   if(!win){ gaOver(`${foe[0].toUpperCase() + foe.slice(1)} beat your team.`); return; }
   for(const r of res) if(gaRun.team[r.i]) gaRun.team[r.i].hp = r.left;
   const rfx = {floor:true, coins:{from: gaRun.coins}, hp:{}, lv:{}, form:{}};   // the run screen counts these up instead of a message
@@ -12330,7 +12449,33 @@ function shRender(){
     b.addEventListener('click', () => gsBuyCards(i));
     bar.append(b); w.append(bar); dc.append(w);
   });
+  shGear();
   layoutCards();
+}
+// ITEMS (buy any number) and KEEPSAKES (buy once)
+function shGear(){
+  gearLoad();
+  const ib = $('#shItems'); ib.innerHTML = '';
+  for(const k in GEAR.items){
+    const it = GEAR.items[k], n = gear.own[k] | 0, b = document.createElement('button'); b.type = 'button'; b.className = 'btn gaitem'; b.disabled = gs.embers < it.cost;
+    b.innerHTML = gaItemRow(k, it.name, it.desc + (n ? ` You have ${n}.` : ''), String(it.cost), 'coin');
+    b.setAttribute('aria-label', `${it.name}: ${it.desc} Buy for ${it.cost} embers.${n ? ` You have ${n}.` : ''}`);
+    b.addEventListener('click', () => { ac(); gsLoad(); if(gs.embers < it.cost) return; gs.embers -= it.cost; gsSave(); gearLoad(); gear.own[k] = (gear.own[k] | 0) + 1; gearSave();
+      sfx.go(); shRender(); shMsg(`You bought ${it.name}! Give it to a critter in MY CRITTERS.`); });
+    ib.append(b);
+  }
+  const kb = $('#shKs'); kb.innerHTML = '';
+  for(const k in GEAR.ks){
+    const it = GEAR.ks[k], got = gear.ks.includes(k), b = document.createElement('button'); b.type = 'button'; b.className = 'btn gaitem';
+    b.disabled = !got && gs.embers < it.cost; if(got) b.setAttribute('aria-disabled', 'true');
+    b.innerHTML = gaItemRow(k, it.name, it.desc, got ? 'OWNED' : String(it.cost), got ? 'ok' : 'coin');
+    b.setAttribute('aria-label', `${it.name}: ${it.desc} ${got ? 'You have it.' : `Buy for ${it.cost} embers.`}`);
+    b.addEventListener('click', () => {
+      if(gear.ks.includes(k)){ sfx.blip(); shMsg(`You have ${it.name}. Pick it on the Gauntlet's starter screen.`); return; }
+      ac(); gsLoad(); if(gs.embers < it.cost) return; gs.embers -= it.cost; gsSave(); gearLoad(); gear.ks.push(k); if(!gear.ksOn) gear.ksOn = k; gearSave();
+      sfx.go(); shRender(); shMsg(`You bought ${it.name}! Pick it on the Gauntlet's starter screen.`); });
+    kb.append(b);
+  }
 }
 function openShop(from){
   if(from) shFrom = from;
@@ -14233,7 +14378,8 @@ function shopSteps(){
   return [
     {screen:'shop', target:()=>$('#shEmb'), place:'bottom', text:'<b>Embers</b> buy card packs. You earn them by winning battles in every mode, and in the Gauntlet.'},
     {screen:'shop', target:()=>$('#shFocus'), place:'bottom', text:'Pick a <b>focus critter</b>. Every pack has at least 1 of its cards.'},
-    {screen:'shop', target:()=>$('#shPacks'), place:'top', nextLabel:'GOT IT', text:'Every card gives its critter <b>XP</b>, and its copies raise its <b>Gauntlet power</b>. Winning a battle can also drop <b>bond cards</b> of a critter that fought.'},
+    {screen:'shop', target:()=>$('#shPacks'), place:'top', text:'Every card gives its critter <b>XP</b>, and its copies raise its <b>Gauntlet power</b>. Winning a battle can also drop <b>bond cards</b> of a critter that fought.'},
+    {screen:'shop', target:()=>$('#shItems'), place:'top', nextLabel:'GOT IT', text:'<b>Items</b> are held by one critter: give one in MY CRITTERS. <b>Keepsakes</b> are bought once; pick one before each Gauntlet run.'},
   ];
 }
 function tutStart(kind){
