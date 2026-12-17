@@ -1638,7 +1638,7 @@ try{
    DO NOT CHANGE without the game owner asking for a wipe (see SAVE_VERSION above). */
 const XP_RESET = '2';
 try{ if(localStorage.getItem('critterclash.xpReset') !== XP_RESET){
-  for(const k of ['critterclash.stars', 'critterclash.xp', 'critterclash.forms', 'critterclash.loadout', 'critterclash.armor', 'critterclash.grant.voltletMax',
+  for(const k of ['critterclash.stars', 'critterclash.emfresh', 'critterclash.xp', 'critterclash.forms', 'critterclash.loadout', 'critterclash.armor', 'critterclash.grant.voltletMax',
                   'critterclash.progress', 'critterclash.progress2', 'critterclash.teamprog', 'critterclash.record', 'critterclash.tutorial', 'critterclash.unlocked', 'critterclash.trainerxp', 'critterclash.streak', 'critterclash.usage', 'critterclash.cosmetics']) localStorage.removeItem(k);
   localStorage.setItem('critterclash.xpReset', XP_RESET); } }catch(e){}
 /* DEV MODE: a code on the CODES screen switches the game between player mode and dev mode. Dev mode plays from its own
@@ -1646,7 +1646,7 @@ try{ if(localStorage.getItem('critterclash.xpReset') !== XP_RESET){
    the player's progress untouched. Settings, arena, battle mode, tutorials and the trainer's look are shared. */
 let DEV = false;
 try{ DEV = localStorage.getItem('critterclash.devmode') === '1'; }catch(e){}
-const DEV_KEYS = new Set(['critterclash.stars', 'critterclash.pwrefund', 'critterclash.xp', 'critterclash.forms', 'critterclash.loadout', 'critterclash.armor', 'critterclash.progress2',
+const DEV_KEYS = new Set(['critterclash.stars', 'critterclash.emfresh', 'critterclash.pwrefund', 'critterclash.xp', 'critterclash.forms', 'critterclash.loadout', 'critterclash.armor', 'critterclash.progress2',
   'critterclash.teamprog', 'critterclash.record', 'critterclash.foerun', 'critterclash.unlocked', 'critterclash.trainerxp', 'critterclash.streak', 'critterclash.usage', 'critterclash.cosmetics', 'critterclash.gauntlet', 'critterclash.gbest', 'critterclash.gstats', 'critterclash.gcards', 'critterclash.gshop', 'critterclash.gmoves', 'critterclash.fav', 'critterclash.pet', 'critterclash.focus', 'critterclash.gear']);
 const STORE = {   // every save read and write below goes through here
   key: k => DEV && DEV_KEYS.has(k) ? 'critterclash.dev.' + k.slice('critterclash.'.length) : k,
@@ -12841,8 +12841,7 @@ $('#gcOpenBtn').addEventListener('click', () => { ac(); gcLoad(); if(!gc.packs) 
    and paid for when it tears open (BACK before that costs nothing): CARD PACK (5 cards) and MEGA PACK (10 cards, at least
    one EPIC). Every pack has at least 1 card of your FOCUS CRITTER. Packs you own (gifts) open from here or
    CARDS. Today's cards: three critters' cards that change every day at midnight, each bought once a day.
-   Every card gives its critter fighting XP too (unlocked critters, in their current form), so packs level critters for
-   every mode: the copies power up the Beacon, the XP levels the critter everywhere else.
+   Cards level critters up (MY CRITTERS), in every mode. Battle embers depend on variety (SAME CRITTER / FRESH, below).
    Saved in critterclash.gshop: {v, embers, earned, day, bought}; the focus critter in critterclash.focus (a line id). ---- */
 const GS = {daily: [{n:3, cost:30}, {n:6, cost:55}, {n:12, cost:100}]};
 const SH = {
@@ -12850,6 +12849,10 @@ const SH = {
           {k:'mega', name:'MEGA PACK', n:10, focus:1, cost:120, desc:'10 cards. At least 1 is your focus critter, and at least 1 EPIC.'}],
   embers: {win:{easy:8, medium:12, hard:16}, lose:3, team:1.5, online:{win:15, lose:5}, royale:{win:15, other:5}},
   bond: {chance:.35, n:2},                                           // BOND CARDS: a win can drop cards of a critter that fought
+  // VARIETY: the same critter battle after battle in a row pays fewer embers (by its count in a row: full for the first
+  // `free`, then `tired[...]`, never below the last); a battle without it resets it. A critter that sat out the last
+  // `rest` battles is FRESH (+`fresh`). A team pays the average of its critters.
+  vary: {free:3, tired:[.75, .5, .25], rest:5, fresh:.25},
 };
 const shPack = k => SH.packs.find(p => p.k === k) || SH.packs[0];
 let gs = null, shFrom = 'title';
@@ -12960,8 +12963,27 @@ function gsBuyCards(i){
 }
 
 // battle rewards on the result screen: embers for playing, and BOND CARDS (a win can drop cards of a critter that fought)
+// critterclash.emfresh: {b: battles fought, l: {line: {n: battles in a row, at: battle number}}}
+function shVariety(keys){
+  let d = null; try{ d = JSON.parse(STORE.getItem('critterclash.emfresh') || 'null'); }catch(e){}
+  if(!d || typeof d !== 'object' || typeof d.l !== 'object' || !d.l) d = {b:0, l:{}};
+  const V = SH.vary, b = (d.b | 0) + 1, ids = [...new Set(keys.map(lineIdOf))].filter(id => PLAY_IDS.includes(id));
+  let sum = 0, n = 0, fresh = ids.length > 0;
+  for(const id of ids){
+    const r = d.l[id], inRow = r && r.at === b - 1 ? (r.n | 0) + 1 : 1, isFresh = !r || b - r.at > V.rest;
+    sum += isFresh ? 1 + V.fresh : inRow <= V.free ? 1 : V.tired[Math.min(inRow - V.free, V.tired.length) - 1];
+    fresh = fresh && isFresh; n = Math.max(n, inRow); d.l[id] = {n: inRow, at: b};
+  }
+  d.b = b; try{ STORE.setItem('critterclash.emfresh', JSON.stringify(d)); }catch(e){}
+  return {mult: ids.length ? sum / ids.length : 1, n, fresh, team: ids.length > 1};
+}
 function shReward(win, keys, em){
-  if(em > 0){ gsAdd(em); xpMod('EMBERS', `+${em}`, 'good'); }
+  const v = shVariety(keys);
+  if(em > 0){ em = Math.max(1, Math.round(em * v.mult)); gsAdd(em); xpMod('EMBERS', `+${em}`, 'good'); }
+  const who = v.team ? 'CRITTERS' : 'CRITTER';
+  if(v.fresh) xpMod(`FRESH ${who}`, `+${Math.round(SH.vary.fresh*100)}% EMBERS`, 'good');
+  else if(v.mult < 1) xpMod(`SAME ${who} \u00d7${v.n}`, `\u2212${Math.round((1 - v.mult)*100)}% EMBERS`, 'bad', `Switch critters for full embers.`);
+  else if(v.n >= SH.vary.free) xpMod(`SAME ${who} \u00d7${v.n}`, 'NEXT: FEWER EMBERS', 'flat', `Switch critters for full embers.`);
   if(!win) return;
   gcLoad(); const got = [];
   for(const id of [...new Set(keys.map(lineIdOf))]) if(PLAY_IDS.includes(id) && Math.random() < SH.bond.chance * (1 + ((gearOf(id) || {}).bond || 0))){ gc.cards[id] = (gc.cards[id] | 0) + SH.bond.n; got.push(id); }
@@ -14886,7 +14908,7 @@ function colSteps(){
 }
 function shopSteps(){
   return [
-    {screen:'shop', target:()=>$('#shEmb'), place:'bottom', text:'<b>Embers</b> buy card packs. You earn them by winning battles in every mode, and in the Beacon.'},
+    {screen:'shop', target:()=>$('#shEmb'), place:'bottom', text:'<b>Embers</b> buy card packs. You earn them by winning battles in every mode, and in the Beacon. Mix up your critters: the same one battle after battle earns fewer, and one that has rested earns more.'},
     {screen:'shop', target:()=>$('#shFocus'), place:'bottom', text:'Pick a <b>focus critter</b>. Every pack has at least 1 of its cards.'},
     {screen:'shop', target:()=>$('#shPacks'), place:'top', text:'Copies of a critter\'s card <b>level it up</b>: upgrade it in <b>MY CRITTERS</b>. Winning a battle can also drop <b>bond cards</b> of a critter that fought.'},
     {screen:'shop', target:()=>$('#shItems'), place:'top', nextLabel:'GOT IT', text:'<b>Items</b> are held by one critter: give one in MY CRITTERS. <b>Keepsakes</b> are bought once; pick one before each Beacon climb.'},
