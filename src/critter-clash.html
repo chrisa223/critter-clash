@@ -923,6 +923,13 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
   #result > *,.xprow,.xpmods,.xplv b.bump{animation:none}
   .xptag{opacity:1;scale:1}.xptag.on{animation:none}.xpbar i{transition:none}
 }
+.card .lvb.cost{background:#ffd23f;color:var(--ink)}
+.card .lvb.rdy{background:#7fe08a;color:var(--ink)}
+.card.locked .lvb.cost{filter:none}
+.monup{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;max-width:420px}
+.monup .btn{width:100%;max-width:340px}
+.monup .hint{margin:0;text-align:center}
+.mon-xp i.rd{background:#7fe08a}
 .card .lvb{position:absolute;left:6px;top:6px;z-index:2;font-family:var(--label);font-size:14px;line-height:1;background:var(--ink);color:var(--volt);padding:3px 5px 2px}
 .dbtn .dlv{display:block;font-style:normal;font-family:var(--label);font-size:13px;opacity:.8;margin-top:2px}
 .mon-lv{font-family:var(--label);font-size:16px;color:var(--volt);letter-spacing:.06em}
@@ -1176,6 +1183,7 @@ html.reduced .drag-ghost{rotate:none}
     </div>
     <p class="mon-blurb" id="monBlurb"></p>
     </div>
+    <div class="monup" id="monUp"><button class="btn" id="monUpBtn" type="button"></button><p class="hint" id="monUpHint"></p></div>
     <p class="label mon-h">EQUIPPED MOVES</p>
     <div class="mon-list" id="monMoves" role="group" aria-label="Equipped moves"></div>
     <p class="label mon-h">MOVE POOL</p>
@@ -1384,7 +1392,7 @@ html.reduced .drag-ghost{rotate:none}
         <button class="btn" id="gcOpenBtn" type="button">OPEN A PACK</button>
         <button class="btn alt small" id="gcDevBtn" type="button" hidden>+100 PACKS (DEV)</button>
       </div>
-      <p class="hint">Collect copies of a critter's card to raise its BEACON POWER. Tap a card to see its power and change its Beacon moves.</p>
+      <p class="hint">Collect copies of a critter's card to level it up. Its level counts everywhere, the Beacon too. Tap a card to change its Beacon moves.</p>
       <div class="cards" id="gcCards"></div>
     </div>
     <div class="gastart" id="gaStart" hidden>
@@ -1590,7 +1598,7 @@ try{
    DO NOT CHANGE without the game owner asking for a wipe (see SAVE_VERSION above). */
 const XP_RESET = '2';
 try{ if(localStorage.getItem('critterclash.xpReset') !== XP_RESET){
-  for(const k of ['critterclash.xp', 'critterclash.forms', 'critterclash.loadout', 'critterclash.armor', 'critterclash.grant.voltletMax',
+  for(const k of ['critterclash.stars', 'critterclash.xp', 'critterclash.forms', 'critterclash.loadout', 'critterclash.armor', 'critterclash.grant.voltletMax',
                   'critterclash.progress', 'critterclash.progress2', 'critterclash.teamprog', 'critterclash.record', 'critterclash.tutorial', 'critterclash.unlocked', 'critterclash.trainerxp', 'critterclash.streak', 'critterclash.usage', 'critterclash.cosmetics']) localStorage.removeItem(k);
   localStorage.setItem('critterclash.xpReset', XP_RESET); } }catch(e){}
 /* DEV MODE: a code on the CODES screen switches the game between player mode and dev mode. Dev mode plays from its own
@@ -1598,7 +1606,7 @@ try{ if(localStorage.getItem('critterclash.xpReset') !== XP_RESET){
    the player's progress untouched. Settings, arena, battle mode, tutorials and the trainer's look are shared. */
 let DEV = false;
 try{ DEV = localStorage.getItem('critterclash.devmode') === '1'; }catch(e){}
-const DEV_KEYS = new Set(['critterclash.xp', 'critterclash.forms', 'critterclash.loadout', 'critterclash.armor', 'critterclash.progress2',
+const DEV_KEYS = new Set(['critterclash.stars', 'critterclash.pwrefund', 'critterclash.xp', 'critterclash.forms', 'critterclash.loadout', 'critterclash.armor', 'critterclash.progress2',
   'critterclash.teamprog', 'critterclash.record', 'critterclash.foerun', 'critterclash.unlocked', 'critterclash.trainerxp', 'critterclash.streak', 'critterclash.usage', 'critterclash.cosmetics', 'critterclash.gauntlet', 'critterclash.gbest', 'critterclash.gstats', 'critterclash.gcards', 'critterclash.gshop', 'critterclash.gmoves', 'critterclash.fav', 'critterclash.pet', 'critterclash.focus', 'critterclash.gear']);
 const STORE = {   // every save read and write below goes through here
   key: k => DEV && DEV_KEYS.has(k) ? 'critterclash.dev.' + k.slice('critterclash.'.length) : k,
@@ -6947,8 +6955,8 @@ function flipRender(w, focus, dir = 0){
   const head = (h, sub) => back.insertAdjacentHTML('beforeend', `<h4>${h}</h4><div class="sub">${sub}</div>`);
   if(FLIP.slot == null){
     head(sp.name, `${TOUCH ? 'TAP' : 'CLICK'} A MOVE TO SWAP`);
-    if(ga){ const pw = gcPower(ga), b = gcBonus(pw), pc = x => x > 0 ? `+${Math.round(x*100)}%` : '—';   // its Beacon power and what it adds
-      back.insertAdjacentHTML('beforeend', `<div class="gapw" role="note" aria-label="Beacon power ${pw}: HP ${pc(b.hp)}, damage ${pc(b.dmg)}, speed ${pc(b.spd)}"><span>${pw}<small>PWR</small></span><span>${pc(b.hp)}<small>HP</small></span><span>${pc(b.dmg)}<small>DMG</small></span><span>${pc(b.spd)}<small>SPD</small></span></div>`); }
+    if(ga){ const pw = gcPower(ga), b = gcBonus(pw), pc = x => x > 0 ? `+${Math.round(x*100)}%` : '—';   // its level and what it adds in the Beacon
+      back.insertAdjacentHTML('beforeend', `<div class="gapw" role="note" aria-label="Level ${pw}, in the Beacon: HP ${pc(b.hp)}, damage ${pc(b.dmg)}, speed ${pc(b.spd)}"><span>${pw}<small>LV</small></span><span>${pc(b.hp)}<small>HP</small></span><span>${pc(b.dmg)}<small>DMG</small></span><span>${pc(b.spd)}<small>SPD</small></span></div>`); }
     eq.forEach((k, i) => { const r = lvTag(flipRow(k), k); r.dataset.slot = i; r.setAttribute('aria-label', `${MOVES[k].name}, ${MOVES[k].type}. Swap it out`);
       r.addEventListener('click', () => { sfx.blip(); FLIP.slot = i; flipRender(w, true, 1); }); list.appendChild(r); if(!first) first = r; });
   } else {
@@ -9864,6 +9872,7 @@ function makeCard(key, role, form = key){
     <span class="stat">SPD<span class="bar"><i style="width:${Math.round(sp.speed/MAX_SPD*100)}%;--c:#4fa3f7"></i></span></span>
     <ul>${mv}</ul><p class="blurb">${sp.blurb}</p>`;
   if(isSoon(form)){ c.classList.add('soon'); c.disabled = true; c.setAttribute('aria-label', `${sp.name}, coming soon`); }
+  else if(role === 'me' && !isUnlocked(form)){ c.classList.add('locked'); c.disabled = true; c.setAttribute('aria-label', `${sp.name}, locked. Unlock it in MY CRITTERS`); }
   c.addEventListener('click', () => role==='col' ? openMonster(form) : chooseCard(role, role==='foe' ? key : form));
   return c;
 }
@@ -10020,7 +10029,7 @@ function showTrainerXp(r){
   xpEntry({icon: xpIcon(tc, 0, 3, 32, 32), name: myLook().n, cls: 'tr', lvp: 'TRAINER', noLv: true,   // the trainer level itself only shows on MY TRAINER
     lv0: up ? b.lv : a.lv, lv1: a.lv, maxed, up,
     from: up ? (b.need ? b.into / b.need * 100 : 100) : (b.need ? b.into / b.need * 100 : 100), to: maxed ? 100 : a.into / a.need * 100,
-    gain: r.gain, tags: up ? [{t: 'TRAINER LEVEL UP!'}] : []});
+    gain: r.gain, tags: up ? [{t: 'TRAINER LEVEL UP!'}, {t: `+${starsUpTo(a.lv) - starsUpTo(b.lv)} ★ ${UNL.name}`, c: 'mv'}] : []});
 }
 /* REWARDS PANEL on the result screen (see the CSS): xpPanel() builds it on first use, xpEntry() adds a critter or trainer
    row and plays its bar, count-up and badges in turn, xpMod() adds a chip to the footer. */
@@ -10264,7 +10273,7 @@ function brShowResult(){
   $('#recRes').textContent = net.on ? 'COLISEUM · CODE ' + net.code : 'COLISEUM';
   closeSwapTray();
   $('#nextBtn').hidden = true; $('#rematchBtn').textContent = 'PLAY AGAIN'; $('#rematchBtn').hidden = !net.on; $('#changeBtn').hidden = true;
-  showXp(awardBrXp(P.key, brXpMult(me, n))); showTrainerXp(awardTrainerXp(TRAINER_LV.online, me === 1, brXpMult(me, n), TRAINER_LV.online)); shReward(me === 1, [P.key], me === 1 ? SH.embers.royale.win : SH.embers.royale.other);
+  showXp([]); showTrainerXp(awardTrainerXp(TRAINER_LV.online, me === 1, brXpMult(me, n), TRAINER_LV.online)); shReward(me === 1, [P.key], me === 1 ? SH.embers.royale.win : SH.embers.royale.other);
   const w = ranked[0]; showWinner(w === P ? 'P' : 'E', w, w.trL);
   state = 'result'; show('result'); setControls(false);
   if(net.on) brResultSent();
@@ -10721,6 +10730,8 @@ function homeLines(){
   try{ gcLoad(); if(gc && gc.packs) out.push(gc.packs === 1 ? 'A card pack is waiting for us!' : `${gc.packs} card packs are waiting for us!`); }catch(e){}
   try{ const r = JSON.parse(STORE.getItem('critterclash.gauntlet') || 'null'); if(r && r.floor) out.push(`Our Beacon climb is waiting on floor ${r.floor}!`); }catch(e){}
   if(!trainer) out.push('Make your trainer in MY TRAINER!');
+  try{ const c = unlCheapest(); if(c && starsHave() >= c) out.push('We can unlock a new critter in MY CRITTERS!');
+    gcLoad(); const up = PLAY_IDS.find(id => isUnlocked(id) && gcReady(id)); if(up) out.push(`${SPECIES[curForm(up)].name} can level up in MY CRITTERS!`); }catch(e){}
   out.push(act === 'moon' && tod !== 'night' ? 'Hop, hop! Ready to go!' : HOME_SAY[act] || 'Ready to battle!');
   out.push(tod === 'morning' ? 'Good morning! Ready to battle?' : tod === 'night' ? 'One more battle before bed?' : tod === 'sunset' ? 'What a sunset! Battle time?' : "Let's battle!");
   return out;
@@ -10956,7 +10967,39 @@ function evolveNow(key){
   loadouts[n.to] = keep; saveLoadouts();
   return n.to;
 }
-function isUnlocked(key){ if(DEV) return true; if(isSoon(key)) return false; try{ const u = JSON.parse(STORE.getItem('critterclash.unlocked') || 'null'); return !Array.isArray(u) || u.includes(key) || u.includes(lineIdOf(key)); }catch(e){ return true; } }   // unlocking a line covers all its forms
+/* CRITTER UNLOCKS: a new trainer starts with three lines (UNL.start). Every other line is unlocked in MY CRITTERS with
+   STARS, the trainer's reward money: each trainer level up gives UNL.per (UNL.bonus on every 5th level). Stars are worked
+   out from the trainer level (so levels reached before stars existed count too) minus what was spent (critterclash.stars:
+   {spent}). Unlocked lines: critterclash.unlocked (a list of line ids; unlocking a line covers all its forms). A save from
+   before unlocks keeps every line it has any XP in. Dev mode has everything. */
+const UNL = {name:'STARS', start:['voltix', 'pyrrak', 'tydrak'], per:100, bonus:250,
+  cost:{patlax:200, melochamp:200, grimble:300, kragoth:300, tuskoloss:300, ivyrath:400, armaven:400, eclipshare:400}, def:300};
+const unlCost = id => UNL.cost[lineIdOf(id)] ?? UNL.def;
+const starsAt = L => L % 5 === 0 ? UNL.bonus : UNL.per;   // stars for reaching trainer level L
+const starsUpTo = lv => { let t = 0; for(let L = 2; L <= lv; L++) t += starsAt(L); return t; };
+let starSpent = 0;
+try{ starSpent = Math.max(0, (JSON.parse(STORE.getItem('critterclash.stars') || '{}') || {}).spent | 0); }catch(e){}
+const starsHave = () => Math.max(0, starsUpTo(trLevel(trainerXp).lv) - starSpent);
+let unlList = null;
+function unlLoad(){
+  if(unlList) return unlList;
+  let u = null; try{ u = JSON.parse(STORE.getItem('critterclash.unlocked') || 'null'); }catch(e){}
+  if(!Array.isArray(u)){   // first time: the starters, plus every line this save already has XP in
+    const had = new Set(UNL.start);
+    for(const k in xpData) if((xpData[k] | 0) > 0 && SPECIES[k]) had.add(lineIdOf(k));
+    u = [...had]; try{ STORE.setItem('critterclash.unlocked', JSON.stringify(u)); }catch(e){}
+  }
+  return unlList = u.filter(x => typeof x === 'string');
+}
+function isUnlocked(key){ if(DEV) return true; if(isSoon(key)) return false; const u = unlLoad(); return u.includes(lineIdOf(key)) || u.includes(key); }
+function unlockLine(id){
+  id = lineIdOf(id); if(isUnlocked(id) || isSoon(id) || starsHave() < unlCost(id)) return false;
+  starSpent += unlCost(id); unlLoad().push(id);
+  try{ STORE.setItem('critterclash.stars', JSON.stringify({spent: starSpent})); STORE.setItem('critterclash.unlocked', JSON.stringify(unlList)); }catch(e){}
+  if(cardsBuilt) buildCardGrids();
+  return true;
+}
+const unlCheapest = () => { const l = PLAY_IDS.filter(id => !isUnlocked(id)).map(unlCost); return l.length ? Math.min(...l) : 0; };
 // What each move does: shown only on a critter's own page, when its move is tapped.
 const MOVE_INFO = {
   tackle:      'A quick charge straight at the foe that knocks it back.',
@@ -11075,8 +11118,13 @@ function equipInto(slot, move){
 function buildCollection(){
   const box = $('#colCards'); box.innerHTML = '';
   const keys = LINE_IDS.map(curForm);
-  for(const key of keys){ const c = makeCard(key, 'col'); const open = isUnlocked(key); c.classList.toggle('locked', !open && !isSoon(key)); if(!isSoon(key)) c.setAttribute('aria-label', `${SPECIES[key].name}${open ? '' : ', locked'}`); box.appendChild(c); }
-  $('#colCount').textContent = `${keys.filter(isUnlocked).length} / ${keys.filter(k => !isSoon(k)).length} UNLOCKED`;
+  gcLoad();
+  for(const key of keys){ const c = makeCard(key, 'col'); const open = isUnlocked(key), id = lineIdOf(key), rd = open && gcReady(id); c.classList.toggle('locked', !open && !isSoon(key));
+    const lb = c.querySelector('.lvb');
+    if(lb && !open && !isSoon(key)){ lb.removeAttribute('data-lvk'); lb.textContent = `★ ${unlCost(id)}`; lb.classList.add('cost'); }   // locked: what it costs to unlock
+    if(lb && rd){ lb.removeAttribute('data-lvk'); lb.textContent = `LV ${levelOf(key)} ▲`; lb.classList.add('rdy'); }   // enough cards to upgrade
+    if(!isSoon(key)) c.setAttribute('aria-label', `${SPECIES[key].name}${open ? (rd ? ', ready to upgrade' : '') : `, locked, ${unlCost(id)} stars to unlock`}`); box.appendChild(c); }
+  $('#colCount').textContent = `${keys.filter(isUnlocked).length} / ${keys.filter(k => !isSoon(k)).length} UNLOCKED · ★ ${starsHave()} ${UNL.name}`;
 }
 function chipHtml(t){ return `<span class="chip" style="--tc:${TYPES[t].c};--tx:${TYPES[t].t}">${t}</span>`; }
 function openMonster(key){
@@ -11087,8 +11135,11 @@ function openMonster(key){
   $('#monRole').textContent = `${ro.label} CLASS`;
   const li = levelInfo(xpData[key] || 0), hpNow = Math.round(sp.hp * lvMult(li.lv));
   $('#monLv').innerHTML = `LEVEL ${li.lv}${li.lv >= LEVEL.max ? ' MAX' : ''}<small>+${Math.round(li.lv*LEVEL.per*100)}% HP &amp; DMG</small>`;
-  $('#monXpBar').style.width = (li.lv >= LEVEL.max ? 100 : Math.round(li.into/li.need*100)) + '%';
-  $('#monXpTxt').textContent = li.lv >= LEVEL.max ? 'MAX LEVEL' : `XP ${li.into} / ${li.need} TO LEVEL ${li.lv+1}`;
+  gcLoad(); const cid = lineIdOf(key), cHave = gc.cards[cid] | 0, cNeed = gcNeedAt(li.lv);   // cards toward the next level
+  $('#monXpBar').style.width = (!cNeed ? 100 : Math.min(100, Math.round(cHave/cNeed*100))) + '%';
+  $('#monXpBar').classList.toggle('rd', open && cNeed > 0 && cHave >= cNeed);
+  $('#monXpTxt').textContent = !cNeed ? `MAX LEVEL · ${cHave} CARDS` : `CARDS ${cHave} / ${cNeed} TO LEVEL ${li.lv+1}`;
+  monUpSync(key);
   $('#monHp').textContent = hpNow; $('#monSpd').textContent = sp.speed;
   Object.assign($('#monHpBar').style, {width: Math.min(100, Math.round(hpNow/200*100)) + '%', background:'#58d26b'});
   Object.assign($('#monSpdBar').style, {width: Math.round(sp.speed/MAX_SPD*100) + '%', background:'#4fa3f7'});
@@ -11369,11 +11420,39 @@ function drawMon(){
 function monAnimStart(){ monAnimStop(); monTimer = setInterval(() => { if(screens.monster.hidden){ monAnimStop(); return; } monFrame++; if(monCheer > 0) monCheer--; drawMon(); }, 450); }
 function monAnimStop(){ if(monTimer){ clearInterval(monTimer); monTimer = 0; } }
 $('#monArt').addEventListener('click', () => { if(!monKey) return; monCheer = 3; drawMon(); if(CRY[monKey] && SND.on) CRY[monKey](); });
-$('#colBtn').addEventListener('click', () => { ac(); buildCollection(); show('collection'); });
+$('#colBtn').addEventListener('click', () => { ac(); buildCollection(); show('collection'); if(!tutSeen.col) setTimeout(() => { if(!screens.collection.hidden && !tut.on) tutStart('col'); }, 350); });
 $('#colBackBtn').addEventListener('click', () => { demoScene(); state = 'title'; show('title'); });
 $('#monBackBtn').addEventListener('click', () => { buildCollection(); show('collection'); });
+// the button under the critter: UNLOCK (locked: costs stars) or UPGRADE (costs only cards)
+function monUpSync(key, note){
+  const id = lineIdOf(key), b = $('#monUpBtn'), h = $('#monUpHint');
+  $('#monUp').hidden = isSoon(key); if(isSoon(key)) return;
+  if(!isUnlocked(id)){
+    const cost = unlCost(id), have = starsHave();
+    b.dataset.act = 'unlock'; b.disabled = have < cost; b.textContent = `UNLOCK · ★ ${cost}`;
+    h.textContent = note || `You have ★ ${have} ${UNL.name}.${have < cost ? ' Level up your trainer to earn more.' : ''}`;
+    return;
+  }
+  gcLoad(); const need = gcNeed(id), have = gc.cards[id] | 0;
+  b.dataset.act = 'up';
+  if(!need){ b.disabled = true; b.textContent = 'MAX LEVEL'; h.textContent = note || 'Fully leveled up.'; return; }
+  b.disabled = have < need; b.textContent = have >= need ? `UPGRADE TO LV ${gcPower(id) + 1}` : `${need - have} MORE CARD${need - have === 1 ? '' : 'S'} TO UPGRADE`;
+  h.textContent = note || (have >= need ? `Uses ${need} cards.` : 'Get cards from packs in the SHOP and bond cards from wins.');
+}
+$('#monUpBtn').addEventListener('click', () => {
+  const b = $('#monUpBtn'), id = lineIdOf(monKey); if(b.disabled || !id) return;
+  ac();
+  if(b.dataset.act === 'unlock'){
+    if(!unlockLine(id)) return;
+    sfx.go(); buzz([18, 30, 26]); if(CRY[monKey] && SND.on) CRY[monKey]();
+    openMonster(curForm(id)); monUpSync(monKey, `${SPECIES[monKey].name} is unlocked! It can battle in every mode now.`); srSay(`${SPECIES[monKey].name} unlocked.`);
+    return;
+  }
+  gcUpgrade(id, t => { openMonster(curForm(id)); monUpSync(monKey, t); srSay(t); });
+});
 function refreshLevelBadges(){ document.querySelectorAll('.card .lvb').forEach(b => { b.textContent = 'LV ' + levelOf(b.dataset.lvk); }); }
 function chooseCard(role, key){
+  if(role === 'me' && !isUnlocked(key)) return;
   if(isTeam()){
     if(role==='me' && (net.on || vsLobby()) && net.me.ready) return;
     const arr = role==='foe' ? foeTeam : pickTeam, i = arr.indexOf(key);
@@ -11396,7 +11475,7 @@ function makeRandomCard(role){
   c.addEventListener('click', () => {
     if(shuffling || (role==='me' && net.on && net.me.ready)) return;
     if(isTeam()){   // a whole random team, revealed one by one
-      const arr = role==='foe' ? foeTeam : pickTeam, keys = PLAY_IDS.map(id => role==='foe' ? id : curForm(id));
+      const arr = role==='foe' ? foeTeam : pickTeam, keys = PLAY_IDS.filter(id => role==='foe' || isUnlocked(id)).map(id => role==='foe' ? id : curForm(id));
       let next; do { next = keys.slice().sort(() => Math.random() - .5).slice(0, 3); } while(next.join() === arr.join() && keys.length > 3);
       arr.length = 0; shuffling = true; syncCards();
       next.forEach((k, j) => setTimeout(() => {
@@ -11406,7 +11485,7 @@ function makeRandomCard(role){
       }, REDUCED ? 0 : 160 + j*170));
       return;
     }
-    const box = c.parentElement, cur = role==='foe' ? foePick : pick, keys = PLAY_IDS.map(id => role==='foe' ? id : curForm(id));
+    const box = c.parentElement, cur = role==='foe' ? foePick : pick, keys = PLAY_IDS.filter(id => role==='foe' || isUnlocked(id)).map(id => role==='foe' ? id : curForm(id));
     const choices = keys.filter(k => k !== cur), final = choices[Math.floor(Math.random()*choices.length)];
     const cards = [...box.querySelectorAll('.card:not(.rnd)')];
     if(REDUCED){ chooseCard(role, final); return; }
@@ -11425,6 +11504,7 @@ let cardsBuilt = false;
 function buildCardGrids(){
   if(isSoon(pick)) pick = PLAY_IDS[0]; if(isSoon(foePick) || (foePick === 'dummy' && !DEV)) foePick = PLAY_IDS[1] || PLAY_IDS[0];   // a coming-soon critter can't stay picked
   pickTeam = pickTeam.filter(k => !isSoon(k)); foeTeam = foeTeam.filter(k => !isSoon(k));
+  pickFix();
   pick = curForm(pick); for(let i=0;i<pickTeam.length;i++) pickTeam[i] = curForm(pickTeam[i]);
   foePick = lineIdOf(foePick); for(let i=0;i<foeTeam.length;i++) foeTeam[i] = lineIdOf(foeTeam[i]);
   flipReset(); const me = $('#cards'), foe = $('#foeCards'), flv = LEVEL.foe[diff] ?? 0; me.innerHTML = ''; foe.innerHTML = '';
@@ -11591,7 +11671,7 @@ function showResult(){
     $('#nextBtn').hidden = true;
     $('#recRes').textContent = ''; closeSwapTray();
     const st = settleStreak(win), rp = settleRepeat();
-    showXp(awardXp(pickTeam.slice(), win, st.mult*rp.mult)); showTrainerXp(awardTrainerXp(TRAINER_LV.win[diff], win, st.mult*rp.mult, TRAINER_LV.win.easy)); showStreak(st); showRepeat(rp); shReward(win, pickTeam.slice(), shWinEmbers(win, true)); showWinner(win ? 'P' : 'E', win ? P : E);
+    showXp([]); showTrainerXp(awardTrainerXp(TRAINER_LV.win[diff], win, st.mult*rp.mult, TRAINER_LV.win.easy)); showStreak(st); showRepeat(rp); shReward(win, pickTeam.slice(), shWinEmbers(win, true)); showWinner(win ? 'P' : 'E', win ? P : E);
     state = 'result'; show('result'); setControls(false); musicJingle(win);
     return;
   }
@@ -11609,7 +11689,7 @@ function showResult(){
   $('#nextBtn').hidden = true;
   $('#recRes').textContent = '';   // no win / loss record on the result screen
   const st = settleStreak(win), rp = settleRepeat();
-  showXp(awardXp([P.key], win, st.mult*rp.mult)); showTrainerXp(awardTrainerXp(TRAINER_LV.win[diff], win, st.mult*rp.mult, TRAINER_LV.win.easy)); showStreak(st); showRepeat(rp); shReward(win, [P.key], shWinEmbers(win, false)); showWinner(win ? 'P' : 'E', win ? P : E);
+  showXp([]); showTrainerXp(awardTrainerXp(TRAINER_LV.win[diff], win, st.mult*rp.mult, TRAINER_LV.win.easy)); showStreak(st); showRepeat(rp); shReward(win, [P.key], shWinEmbers(win, false)); showWinner(win ? 'P' : 'E', win ? P : E);
   state = 'result'; show('result'); setControls(false);
   musicJingle(win);
 }
@@ -11830,7 +11910,7 @@ const GEAR = {
     wind:   {name:'WINDLEAF',     cost:150, spd:.06,  desc:'Moves 6% faster.'},
     bark:   {name:'STEELBARK',    cost:150, take:.08, desc:'Takes 8% less damage.'},
     root:   {name:'QUICKROOT',    cost:200, cd:.08,   desc:'Its moves recharge 8% faster.'},
-    clover: {name:'LUCKY CLOVER', cost:200, xp:.25,   desc:'Earns 25% more XP.'},
+    clover: {name:'LUCKY CLOVER', cost:200, bond:1,   desc:'Twice the chance of bond cards after a win.'},
   },
   ks: {
     stick:   {name:"CAPTAIN'S CANE",    cost:250, desc:'Your team deals 8% more damage.'},
@@ -12475,14 +12555,17 @@ $('#gaQuitBtn').addEventListener('click', () => {
 // BACK: the hub goes to PLAY; a reward or the run shop goes to the run; every other view goes to the hub
 $('#gaBackBtn').addEventListener('click', () => { sfx.blip(); gaMsg(''); if(gaV === 'hub') openPlay(); else gaView((gaV === 'reward' || gaV === 'rshop') && gaRun ? 'run' : 'hub'); });
 $('#gaCardsBtn').addEventListener('click', () => { sfx.blip(); gaMsg(''); gaView('cards'); gcGift(); });
-/* ---- BEACON POWER and CARDS: every critter line has a power level (1 to GC.max), raised with copies of its card ----
-   Cards come from CARD PACKS (bought in the SHOP) and the SHOP's daily cards. Power only counts in the gauntlet (more HP,
-   damage and speed); it never touches the critter's fighting level. Tap a card (or its MOVES tab) to see its power and change its
-   Beacon moveset, which is separate from MY CRITTERS.
-   Saved in critterclash.gcards: {v, cards:{line:count}, power:{line:lv}, packs, opened, gift}. */
+/* ---- CARDS LEVEL CRITTERS: a critter's level (0 to LEVEL.max, the one level used everywhere) goes up only by spending
+   copies of its card: UPGRADE (in MY CRITTERS and the Beacon's CARDS) is free and needs only the cards (GC.need). Battles
+   give no critter XP. Cards come from CARD PACKS (bought in the SHOP with embers), the SHOP's daily cards and bond cards.
+   The level also powers a critter up in the Beacon (GC.hp/dmg/spd per level). Locked critters collect cards but can't
+   upgrade until they're unlocked. The level is kept as XP (critterclash.xp), so moves, evolutions and old saves work as before.
+   Saved in critterclash.gcards: {v, cards:{line:count}, power (old Beacon power, no longer used), packs, opened, gift}.
+   Old Beacon power: the copies spent on it come back as cards once (critterclash.pwrefund). */
 const GC = {
-  max: 10, need: Array.from({length: 9}, (_, i) => Math.ceil(Math.round(5 * 1.6**i) / 5) * 5),   // copies to go from power L to L+1: each about 1.6 times the last, rounded up to a 5: 5, 10, 15, 20, 35, 55, 85, 135, 215
-  hp: .03, dmg: .03, spd: .01,                         // per power level above 1
+  max: LEVEL.max, need: L => 2 + (L >> 1),           // cards to go from level L to L+1: 2, 2, 3, 3 ... 11, 11 (130 from 0 to 20)
+  oldNeed: [5, 10, 15, 20, 35, 55, 85, 135, 215],      // what the old Beacon power levels cost (refunded)
+  hp: .0135, dmg: .0135, spd: .0045,                   // in the Beacon, per level (LV 20: +27% HP and damage, +9% speed)
   size: 5, gift: 3,                                    // cards per pack; packs given the first time CARDS opens
   rar: [{k:'COMMON', n:1, w:70, c:'#c9c3d6'}, {k:'RARE', n:2, w:22, c:'#4fa3f7'}, {k:'EPIC', n:4, w:7, c:'#b26cf0'}, {k:'LEGENDARY', n:8, w:1, c:'#ffb02e'}],
 };
@@ -12494,13 +12577,22 @@ function gcLoad(){
   if(ok && d.cards && typeof d.cards === 'object') for(const id of PLAY_IDS) if(d.cards[id] > 0) cards[id] = d.cards[id] | 0;
   if(ok && d.power && typeof d.power === 'object') for(const id of PLAY_IDS) if(d.power[id] > 1) power[id] = clamp(d.power[id] | 0, 1, GC.max);
   gc = {v:1, cards, power, packs: ok ? Math.max(0, d.packs | 0) : 0, opened: ok ? Math.max(0, d.opened | 0) : 0, gift: ok && d.gift ? 1 : 0};
+  let done = false; try{ done = STORE.getItem('critterclash.pwrefund') === '1'; }catch(e){}
+  if(!done){   // once: the copies spent on old Beacon power come back as cards
+    let any = false;
+    for(const id in power){ const n = GC.oldNeed.slice(0, power[id] - 1).reduce((a, b) => a + b, 0); if(n > 0){ cards[id] = (cards[id] | 0) + n; any = true; } }
+    try{ STORE.setItem('critterclash.pwrefund', '1'); }catch(e){}
+    if(any) gcSave();
+  }
 }
 function gcSave(){ try{ STORE.setItem('critterclash.gcards', JSON.stringify(gc)); }catch(e){} }
-const gcPower = id => { if(!gc) gcLoad(); return clamp(gc.power[id] | 0 || 1, 1, GC.max); };
-const gcNeed = id => gcPower(id) >= GC.max ? 0 : GC.need[gcPower(id) - 1];
-const gcBonus = pw => ({hp: (pw - 1)*GC.hp, dmg: (pw - 1)*GC.dmg, spd: (pw - 1)*GC.spd});
-const gcReady = id => gcNeed(id) > 0 && (gc.cards[id] | 0) >= gcNeed(id);
-function gcGift(){ gcLoad(); if(gc.gift) return; const n = DEV ? 100 : GC.gift; gc.gift = 1; gc.packs += n; gcSave(); gcRender(); gaMsg(`Welcome gift: ${n} card packs! Open them to power up your critters.`); sfx.go(); }   // dev mode starts with 100
+const gcPower = id => levelOf(curForm(id));   // a line's level (its current form's)
+const gcNeedAt = L => L >= GC.max ? 0 : GC.need(L);
+const gcNeed = id => gcNeedAt(gcPower(id));
+const gcBonus = lv => ({hp: lv*GC.hp, dmg: lv*GC.dmg, spd: lv*GC.spd});
+const gcReady = id => { if(!gc) gcLoad(); return isUnlocked(id) && gcNeed(id) > 0 && (gc.cards[id] | 0) >= gcNeed(id); };
+const xpTo = L => { let t = 0; for(let i = 0; i < L; i++) t += xpNeed(i); return t; };   // the XP that is exactly level L
+function gcGift(){ gcLoad(); if(gc.gift) return; const n = DEV ? 100 : GC.gift; gc.gift = 1; gc.packs += n; gcSave(); gcRender(); gaMsg(`Welcome gift: ${n} card packs! Open them to level up your critters.`); sfx.go(); }   // dev mode starts with 100
 function gcRender(){
   if(gaV !== 'cards') return;
   gcLoad(); flipReset();
@@ -12510,9 +12602,9 @@ function gcRender(){
     const w = document.createElement('div'), pw = gcPower(id), need = gcNeed(id), have = gc.cards[id] | 0, rd = gcReady(id), name = SPECIES[gaBase(id)].name;
     w.className = 'gcw' + (rd ? ' ready' : '');
     const c = makeCard(gaBase(id), 'me').cloneNode(true);   // the critter as it starts a run, with its Beacon power and moveset
-    const lv = c.querySelector('.lvb'); if(lv){ lv.removeAttribute('data-lvk'); lv.textContent = 'POWER ' + pw; }
+    const lv = c.querySelector('.lvb'); if(lv){ lv.removeAttribute('data-lvk'); lv.textContent = 'LV ' + pw; }
     c.classList.remove('soon'); c.disabled = false; c.removeAttribute('aria-pressed'); c.dataset.id = id; gaFillMoves(c, id, GA.startLv);
-    c.setAttribute('aria-label', `${name}, Beacon power ${pw}${need ? `, ${have} of ${need} cards` : ', max power'}. Open its Beacon moves`);
+    c.setAttribute('aria-label', `${name}, level ${pw}${need ? `, ${have} of ${need} cards` : ', max level'}. Open its Beacon moves`);
     const fw = flipWrap(c); fw.dataset.ga = id; fw.dataset.always = '1';   // the MOVES tab is always there; a tap on the card opens it too
     c.addEventListener('click', () => flipOpen(fw, true));
     w.append(fw, gcBar(id));
@@ -12528,17 +12620,21 @@ function gcBar(id, btn = true){
   const bar = document.createElement('div'), have = gc.cards[id] | 0, need = gcNeed(id), rd = gcReady(id), pw = gcPower(id), name = SPECIES[gaBase(id)].name;
   bar.className = 'gcbar' + (rd ? ' ready' : '') + (need ? '' : ' max');
   const txt = need ? `${have} / ${need}` : `MAX · ${have}`;
-  bar.innerHTML = `<span role="img" aria-label="${need ? `${have} of ${need} cards for the next upgrade` : `max power, ${have} cards`}"><i style="width:${need ? Math.min(100, Math.round(have/need*100)) : 100}%"></i><b>${txt}</b></span>`;
-  if(rd && btn){ const ub = document.createElement('button'); ub.type = 'button'; ub.className = 'btn small gcup'; ub.textContent = `UPGRADE TO ${pw + 1}`; ub.setAttribute('aria-label', `Upgrade ${name} to Beacon power ${pw + 1}`); ub.addEventListener('click', () => { ac(); gcUpgrade(id); }); bar.append(ub); }
+  bar.innerHTML = `<span role="img" aria-label="${need ? `${have} of ${need} cards for the next upgrade` : `max level, ${have} cards`}"><i style="width:${need ? Math.min(100, Math.round(have/need*100)) : 100}%"></i><b>${txt}</b></span>`;
+  if(rd && btn){ const ub = document.createElement('button'); ub.type = 'button'; ub.className = 'btn small gcup'; ub.textContent = `UPGRADE TO LV ${pw + 1}`; ub.setAttribute('aria-label', `Upgrade ${name} to level ${pw + 1}`); ub.addEventListener('click', () => { ac(); gcUpgrade(id); }); bar.append(ub); }
   return bar;
 }
-function gcUpgrade(id){
+// UPGRADE: spend the cards, the critter (its current form) goes up one level; then the pop-up, and after it the screen it
+// came from redraws (MY CRITTERS or CARDS)
+function gcUpgrade(id, after){
   gcLoad(); if(!id || !gcReady(id)) return;
-  const have = gc.cards[id] | 0, need = gcNeed(id), from = gcPower(id);
-  gc.cards[id] = have - need; gc.power[id] = from + 1; gcSave();
+  const have = gc.cards[id] | 0, need = gcNeed(id), from = gcPower(id), k = curForm(id);
+  gc.cards[id] = have - need; gcSave();
+  xpData[k] = Math.max(xpData[k] || 0, xpTo(from + 1)); saveXp(); refreshLevelBadges();
   gcUpShow(id, have, need, from, () => {
-    const t = `${SPECIES[gaBase(id)].name} is now BEACON POWER ${from + 1}!`;
-    gcRender(); gaMsg(t);
+    const learned = learnsetOf(k).filter(e => e.move && MOVES[e.move] && e.lv === from + 1).map(e => MOVES[e.move].name);
+    const t = `${SPECIES[k].name} is now LV ${from + 1}!${learned.length ? ` Learned ${learned.join(' and ')}!` : ''}${canEvolve(k) ? ` It can ${armorDef(k) ? 'armor up' : 'evolve'} in MY CRITTERS!` : ''}`;
+    if(after) after(t); else { gcRender(); gaMsg(t); }
   });
 }
 /* CARD UPGRADE pop-up: the card pops up big; the bar drains (its count ticks down as sparks fly from it into the card)
@@ -12547,11 +12643,11 @@ function gcUpgrade(id){
    charge to skip to the end; tap (or Escape / Enter / the back gesture) once it's done to close. */
 let gcu = null;
 function gcUpShow(id, have, need, from, done){
-  const ov = $('#gcUp'), to = from + 1, key = gaBase(id), left = have - need, next = to >= GC.max ? 0 : GC.need[to - 1];
+  const ov = $('#gcUp'), to = from + 1, key = curForm(id), left = have - need, next = gcNeedAt(to);
   if(gcu) gcUpClose(true);
   gcu = {id, done, phase: 'charge', timers: [], raf: 0};
   const card = makeCard(key, 'me').cloneNode(true), lb = card.querySelector('.lvb');
-  if(lb){ lb.removeAttribute('data-lvk'); lb.textContent = 'POWER ' + from; }
+  if(lb){ lb.removeAttribute('data-lvk'); lb.textContent = 'LV ' + from; }
   card.classList.remove('soon'); card.tabIndex = -1;
   $('#gcuCard').innerHTML = ''; $('#gcuCard').append(card); $('#gcuSparks').innerHTML = '';
   $('#gcuTitle').textContent = 'UPGRADING';
@@ -12560,15 +12656,17 @@ function gcUpShow(id, have, need, from, done){
   fill.style.background = '#7fe08a'; fill.style.width = Math.min(100, have/need*100) + '%'; txt.textContent = `${have} / ${need}`;
   ov.className = ''; ov.style.setProperty('--ch', 0); ov.hidden = false; void ov.offsetWidth; ov.classList.add('on');
   try{ ov.focus({preventScroll:true}); }catch(e){}
-  const pb = gcBonus(from), nb = gcBonus(to), pc = x => `+${Math.round(x*100)}%`;
+  const pc = x => `+${Math.round(x*100)}%`, rows = [[from*LEVEL.per, to*LEVEL.per], [from*LEVEL.per, to*LEVEL.per]];   // HP and damage
+  const learned = learnsetOf(key).filter(e => e.move && MOVES[e.move] && e.lv === to).map(e => MOVES[e.move].name);
+  const extra = learned.map(n => `<dd class="one"><em>NEW MOVE · ${esc(n)}</em></dd>`).join('') + (canEvolve(key) ? `<dd class="one"><em>CAN ${armorDef(key) ? 'ARMOR UP' : 'EVOLVE'}!</em></dd>` : '');
   const finish = () => {   // the burst and the end state (also where a tap during the charge jumps to)
     if(!gcu || gcu.phase === 'done') return;
     gcu.phase = 'done'; gcu.timers.forEach(clearTimeout); gcu.timers = []; if(gcu.raf) cancelAnimationFrame(gcu.raf);
     ov.classList.remove('charging'); ov.style.setProperty('--ch', .35); $('#gcuSparks').innerHTML = '';
-    if(lb) lb.textContent = 'POWER ' + to;
-    $('#gcuTitle').textContent = to >= GC.max ? 'MAX POWER!' : 'UPGRADED!';
-    $('#gcuLv').textContent = `POWER ${from} → ${to}`;
-    $('#gcuStats').innerHTML = [['HP', pb.hp], ['DAMAGE', pb.dmg], ['SPEED', pb.spd]].map(([k, a]) => `<dt>${k}</dt><dd>${pc(a)} → <em>${pc(a)}</em></dd>`).join('');   // filled in when they tap for the stats
+    if(lb) lb.textContent = 'LV ' + to;
+    $('#gcuTitle').textContent = to >= GC.max ? 'MAX LEVEL!' : 'LEVEL UP!';
+    $('#gcuLv').textContent = `LV ${from} → ${to}`;
+    $('#gcuStats').innerHTML = [['HP', rows[0][0]], ['DAMAGE', rows[1][0]]].map(([k, a]) => `<dt>${k}</dt><dd>${pc(a)} → <em class="sv">${pc(a)}</em></dd>`).join('') + extra;   // filled in when they tap for the stats
     $('#gcuTap').textContent = 'TAP TO SEE STATS';
     fill.style.background = next ? (left >= next ? '#7fe08a' : '#4fa3f7') : '#ffb02e';
     fill.style.width = (next ? Math.min(100, left/next*100) : 100) + '%'; txt.textContent = next ? `${left} / ${next}` : `MAX · ${left}`;
@@ -12579,18 +12677,17 @@ function gcUpShow(id, have, need, from, done){
   };
   gcu.finish = finish;
   // second tap: the stats count up one after another, each popping as it lands; a tap during it shows them all
-  const rows = [[pb.hp, nb.hp], [pb.dmg, nb.dmg], [pb.spd, nb.spd]];
   const statsDone = () => {
     if(!gcu || gcu.phase === 'done') return;
     gcu.phase = 'done'; gcu.timers.forEach(clearTimeout); gcu.timers = []; if(gcu.raf) cancelAnimationFrame(gcu.raf);
-    $('#gcUp .gcu-stats').querySelectorAll('em').forEach((em, j) => { em.textContent = pc(rows[j][1]); });
+    $('#gcUp .gcu-stats').querySelectorAll('em.sv').forEach((em, j) => { em.textContent = pc(rows[j][1]); });
     $('#gcuTap').textContent = 'TAP TO CONTINUE';
     gcu.ready = performance.now() + (REDUCED ? 0 : 300);
   };
   gcu.stats = () => {
     gcu.phase = 'stats'; ov.classList.add('st'); $('#gcuTap').textContent = '';
     if(REDUCED){ statsDone(); return; }
-    const ems = [...$('#gcUp .gcu-stats').querySelectorAll('em')], t0 = performance.now() + 250, D = 520, gap = 260;
+    const ems = [...$('#gcUp .gcu-stats').querySelectorAll('em.sv')], t0 = performance.now() + 250, D = 520, gap = 260;
     const step = now => {
       if(!gcu || gcu.phase !== 'stats') return;
       let all = true;
@@ -12631,11 +12728,11 @@ function gcUpShow(id, have, need, from, done){
 // bought cards: the card lands in the middle of the screen, glows brighter as its bar fills with the new cards (sparks fly
 // from the card into the bar), then bursts with light rays and "+n CARDS"; tap to go back (a tap during it skips to the end)
 function gcGotShow(id, n, before, done){
-  const ov = $('#gcUp'), key = gaBase(id), pw = gcPower(id), need = gcNeed(id), after = before + n;
+  const ov = $('#gcUp'), key = curForm(id), pw = gcPower(id), need = gcNeed(id), after = before + n, open = isUnlocked(id);
   if(gcu) gcUpClose(true);
   gcu = {id, done, phase: 'charge', timers: [], raf: 0};
   const card = makeCard(key, 'me').cloneNode(true), lb = card.querySelector('.lvb');
-  if(lb){ lb.removeAttribute('data-lvk'); lb.textContent = 'POWER ' + pw; }
+  if(lb){ lb.removeAttribute('data-lvk'); lb.textContent = 'LV ' + pw; }
   card.classList.remove('soon'); card.tabIndex = -1;
   $('#gcuCard').innerHTML = ''; $('#gcuCard').append(card); $('#gcuSparks').innerHTML = '';
   $('#gcuTitle').textContent = 'YOU GOT';
@@ -12650,7 +12747,7 @@ function gcGotShow(id, n, before, done){
     gcu.phase = 'done'; gcu.timers.forEach(clearTimeout); gcu.timers = []; if(gcu.raf) cancelAnimationFrame(gcu.raf);
     ov.style.setProperty('--ch', .5); $('#gcuSparks').innerHTML = ''; paint(after);
     $('#gcuLv').textContent = `+${n} CARD${n === 1 ? '' : 'S'}`;
-    $('#gcuStats').innerHTML = `<dd class="one">${need ? (after >= need ? `<em>Ready to upgrade to POWER ${pw + 1}!</em>` : `${need - after} more to upgrade to POWER ${pw + 1}`) : '<em>MAX POWER</em>'}</dd>`;
+    $('#gcuStats').innerHTML = `<dd class="one">${!open ? 'Unlock it in MY CRITTERS to level it up.' : need ? (after >= need ? `<em>Ready to upgrade to LV ${pw + 1}!</em>` : `${need - after} more to upgrade to LV ${pw + 1}`) : '<em>MAX LEVEL</em>'}</dd>`;
     ov.classList.add('burst', 'done', 'st'); $('#gcuTap').textContent = 'TAP TO CONTINUE';
     sfx.go(); tone(620, 1240, .2, 'square', .04); buzz([14, 30, 20]);
     if(CRY[key] && SND.on) gcu.timers.push(setTimeout(() => CRY[key](), 240));
@@ -12711,7 +12808,6 @@ const GS = {daily: [{n:3, cost:30}, {n:6, cost:55}, {n:12, cost:100}]};
 const SH = {
   packs: [{k:'card', name:'CARD PACK', n:5, focus:1, cost:50, desc:'5 cards. At least 1 is your focus critter.'},
           {k:'mega', name:'MEGA PACK', n:10, focus:1, cost:120, desc:'10 cards. At least 1 is your focus critter, and at least 1 EPIC.'}],
-  cardXp: 20,                                                        // fighting XP per card (a RARE ×2 gives 40)
   embers: {win:{easy:8, medium:12, hard:16}, lose:3, team:1.5, online:{win:15, lose:5}, royale:{win:15, other:5}},
   bond: {chance:.35, n:2},                                           // BOND CARDS: a win can drop cards of a critter that fought
 };
@@ -12819,24 +12915,16 @@ function gsBuyCards(i){
   gsLoad(); const o = gsOffers()[i]; if(!o || gs.bought.includes(i) || gs.embers < o.cost) return;
   gs.embers -= o.cost; gs.bought.push(i); gsSave();
   gcLoad(); const before = gc.cards[o.id] | 0; gc.cards[o.id] = before + o.n; gcSave();
-  const xp = shCardXp([{id: o.id, n: o.n}])[o.id];
   sfx.blip(); shRender();   // the embers count down behind the pop-up
-  gcGotShow(o.id, o.n, before, () => shMsg(`Got ${o.n} ${SPECIES[gaBase(o.id)].name} cards!${xp ? ` +${xp.gain} XP${xp.after.lv > xp.before.lv ? `, now LV ${xp.after.lv}` : ''}.` : ''}${gcReady(o.id) ? ' It can be upgraded in the Beacon\'s CARDS.' : ''}`));
+  gcGotShow(o.id, o.n, before, () => shMsg(`Got ${o.n} ${SPECIES[gaBase(o.id)].name} cards!${gcReady(o.id) ? ' It can be upgraded in MY CRITTERS.' : ''}`));
 }
-// cards give their critters fighting XP (unlocked lines only, in their current form): {line: {k, gain, before, after}}
-function shCardXp(list){
-  const tot = {}, out = {};
-  for(const c of list) if(isUnlocked(c.id)) tot[c.id] = (tot[c.id] | 0) + c.n * SH.cardXp;
-  for(const id in tot){ const k = curForm(id), before = levelInfo(xpData[k] || 0); xpData[k] = (xpData[k] || 0) + tot[id]; out[id] = {k, gain: tot[id], before, after: levelInfo(xpData[k])}; }
-  if(Object.keys(out).length) saveXp();
-  return out;
-}
+
 // battle rewards on the result screen: embers for playing, and BOND CARDS (a win can drop cards of a critter that fought)
 function shReward(win, keys, em){
   if(em > 0){ gsAdd(em); xpMod('EMBERS', `+${em}`, 'good'); }
   if(!win) return;
   gcLoad(); const got = [];
-  for(const id of [...new Set(keys.map(lineIdOf))]) if(PLAY_IDS.includes(id) && Math.random() < SH.bond.chance){ gc.cards[id] = (gc.cards[id] | 0) + SH.bond.n; got.push(id); }
+  for(const id of [...new Set(keys.map(lineIdOf))]) if(PLAY_IDS.includes(id) && Math.random() < SH.bond.chance * (1 + ((gearOf(id) || {}).bond || 0))){ gc.cards[id] = (gc.cards[id] | 0) + SH.bond.n; got.push(id); }
   if(got.length){ gcSave(); for(const id of got) xpMod(`BOND · ${esc(SPECIES[gaBase(id)].name)}`, `+${SH.bond.n} CARDS`, 'good'); }
 }
 const shWinEmbers = (win, isTeam) => Math.round((win ? SH.embers.win[diff] || SH.embers.win.medium : SH.embers.lose) * (isTeam ? SH.embers.team : 1));
@@ -12904,7 +12992,6 @@ function pkOpen(dir){
   const seen = new Set(); pk.isNew = pk.cards.map(c => { const nw = !(gc.cards[c.id] | 0) && !seen.has(c.id); seen.add(c.id); return nw; });   // NEW: critters you had no cards of
   for(const c of pk.cards) gc.cards[c.id] = (gc.cards[c.id] | 0) + c.r.n;
   gcSave();
-  pk.xp = shCardXp(pk.cards.map(c => ({id: c.id, n: c.r.n})));   // and fighting XP for every mode
   const pack = $('#pkPack'), flap = $('#pkFlap'), W = pack.clientWidth;
   pack.classList.remove('drag'); pack.style.transform = ''; $('#pkTip').classList.remove('on');
   const best = pk.cards[pk.cards.length - 1].r, bi = GC.rar.indexOf(best);   // the light from the cut takes the color of the best card inside (white for COMMON and RARE)
@@ -13044,8 +13131,8 @@ function pkSummary(){
     w.append(card);
     if(g.nw){ const n = document.createElement('span'); n.className = 'pknew'; n.textContent = 'NEW!'; w.append(n); }
     w.append(gcBar(id, false));   // just the cards and how many you have: upgrading is done in CARDS
-    const x = pk.xp[id], xl = document.createElement('p'); xl.className = 'pkxp';   // the fighting XP the cards gave
-    if(x) xl.innerHTML = `+${x.gain} XP${x.after.lv > x.before.lv ? ` · <b>LV ${x.after.lv}!</b>` : ''}`; else xl.textContent = 'LOCKED: NO XP';
+    const xl = document.createElement('p'); xl.className = 'pkxp';   // what the cards are good for now
+    if(!isUnlocked(id)) xl.textContent = 'LOCKED'; else if(gcReady(id)) xl.innerHTML = '<b>READY TO UPGRADE!</b>'; else xl.textContent = gcNeed(id) ? `LV ${gcPower(id)}` : 'MAX LEVEL';
     w.append(xl); box.append(w);
   });
   $('#pkHint').textContent = `${tapW(true)} anywhere to continue.`;
@@ -14038,8 +14125,10 @@ async function vsKicked(){
   state = 'online'; show('online'); await joinFail('The host removed you from the match.');
 }
 function vsLobby(){ return !!(net.lob && net.room && !net.br && !net.inMatch); }
+// your picks must be unlocked critters
+function pickFix(){ if(!isUnlocked(pick)) pick = curForm(PLAY_IDS.find(isUnlocked) || PLAY_IDS[0]); pickTeam = pickTeam.filter(k => isUnlocked(k)); }
 function onBuildCards(){
-  flipReset(); const box = $('#onCards'); box.innerHTML = '';
+  pickFix(); flipReset(); const box = $('#onCards'); box.innerHTML = '';
   for(const id of LINE_IDS) box.appendChild(flipWrap(makeCard(id, 'me', curForm(id))));   // a tap goes through chooseCard, like the critter screen
   lobbyCardsSync(); layoutCards();
 }
@@ -14657,8 +14746,8 @@ function spSteps(){
     {screen:'selectMode', target:()=>$('#mode1Btn'), place:'bottom', text:'<b>1V1</b>: one critter each. A classic duel.'},
     {screen:'selectMode', target:()=>$('#mode3Btn'), place:'top', text:'<b>3V3</b>: a team battle. Pick three and switch between them.'},
     {screen:'selectMode', free:true, wait:'mode-1v1', place:'top', enter:()=>{ $('#mode3Btn').disabled = true; }, text:`<b>Your turn:</b> ${tapW()} <b>1V1</b> to learn the basics.`},
-    {screen:'select', target:()=>$('#cards'), place:'bottom', enter:()=>{ $('#mode3Btn').disabled = false; }, text:'<b>Choose your critter.</b> Cards show types, class, HP and speed. Most critters also have a <b>passive</b>, an always-on bonus. In single player, critters earn <b>XP</b> and <b>level up</b>. Wins earn far more XP than losses, and winning in a row adds a bonus. Critters above the foe&rsquo;s level earn less, so move up a difficulty as they grow. Battling the <b>same foe</b> over and over earns less too, so mix up who you fight. Each level adds HP and damage, and at certain levels they learn <b>new moves</b> you can swap in, and some <b>evolve</b>, which keeps their moves and makes their passive stronger. Harder foes come at higher levels. See it all in <b>MY CRITTERS</b>.'},
-    {screen:'select', place:'bottom', text:'Your <b>trainer</b> earns XP from every battle too. In <b>MY TRAINER</b> on the home screen you can change its outfit, see its level and stats, and pick a card background. Got a code? Type it in <b>CODES</b> there.'},
+    {screen:'select', target:()=>$('#cards'), place:'bottom', enter:()=>{ $('#mode3Btn').disabled = false; }, text:'<b>Choose your critter.</b> Cards show types, class, HP and speed. Most critters also have a <b>passive</b>, an always-on bonus. Critters <b>level up with cards</b>: collect copies of a critter&rsquo;s card and <b>UPGRADE</b> it in <b>MY CRITTERS</b>. Each level adds HP and damage, and at certain levels they learn <b>new moves</b> you can swap in, and some <b>evolve</b>, which keeps their moves and makes their passive stronger. Harder foes come at higher levels. See it all in <b>MY CRITTERS</b>.'},
+    {screen:'select', place:'bottom', text:'Your <b>trainer</b> earns XP from every battle. Wins earn far more than losses, and winning in a row adds a bonus, but battling the <b>same foe</b> over and over earns less. Every trainer level up gives <b>★ STARS</b> to unlock new critters. In <b>MY TRAINER</b> on the home screen you can change its outfit, see its level and stats, and pick a card background. Got a code? Type it in <b>CODES</b> there.'},
     {screen:'select', target:()=>$('#cards'), place:'bottom', text:`<b>${R.agile.label}</b>: fast but fragile. <b>${R.balanced.label}</b>: in between. <b>${R.bulky.label}</b>: slow, tough, hits hard.`},
     {screen:'select', target:()=>$('#vsLine'), place:'top', text:`This line shows the picked critter's moves. To change them, ${tapW()} <b>&#8644; MOVES</b> on its card. <b>RANDOM</b> picks a critter for you.` + (PLAY_IDS.length < LINE_IDS.length ? ' Grey <b>COMING SOON</b> cards are critters on the way; they can\'t be picked yet.' : '')},
     {screen:'select', free:true, wait:'meNext', place:'top', text:`<b>Your turn:</b> pick a critter, then ${tapW()} <b>NEXT</b>.`},
@@ -14701,7 +14790,7 @@ function brSteps(){
     {screen:'royale', target:()=>$('#brChoice'), place:'bottom', text:'One player <b>hosts</b> a lobby, <b>PUBLIC</b> (anyone can find it with QUICK JOIN) or <b>PRIVATE</b> (only players with the code). In <b>JOIN</b>, <b>QUICK JOIN</b> drops you into any public coliseum, and a <b>code</b> gets you into a private one.'},
     {screen:'royale', place:'bottom', text:`In the lobby, pick your critter (<b>&#8644; MOVES</b> on its card changes its moves) and ${tapW()} <b>READY</b>. Everyone's pick stays <b>secret</b> until the match starts. When everyone is ready, the trainers throw their critters into the ring.`},
     {screen:'royale', place:'bottom', text:'The camera follows your critter. Names and HP bars show over the others, arrows at the edge point to foes off screen, and your moves aim at the <b>nearest foe</b>. Attacks that hit an area hit every foe in it.'},
-    {screen:'royale', place:'bottom', nextLabel:'GOT IT', text:'<b>Ranking:</b> critters place in the order they faint, and the last one standing is 1st. <b>The higher you place, the more XP your critter and trainer get.</b>'},
+    {screen:'royale', place:'bottom', nextLabel:'GOT IT', text:'<b>Ranking:</b> critters place in the order they faint, and the last one standing is 1st. <b>The higher you place, the more your trainer earns.</b>'},
   ];
 }
 function mpSteps(){
@@ -14745,26 +14834,33 @@ function gaSteps(){
     {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'On the way up you find <b>items</b>, pick <b>new teammates</b> (up to 3, even critters you haven\'t unlocked) and earn <b>sparks</b> for the <b>supply boat</b>. Every 5th floor is a <b>trainer</b>, and <b>the Keeper</b> waits at the top. Beat it to light the lamp.'},
     ...bcSteps(),
     {screen:'gauntlet', target:()=>$('#gaCardsBtn'), place:'top', text:'Every win also gives your trainer <b>trainer XP</b>. When a climb ends, you earn <b>embers</b>. Spend them in the <b>SHOP</b> on the home screen on card packs and the daily cards.'},
-    {screen:'gauntlet', target:()=>$('#gaCardsBtn'), place:'top', nextLabel:'GOT IT', text:`In <b>CARDS</b>, collect copies of a critter's card to raise its <b>BEACON POWER</b>: more HP, damage and speed, but only in the Beacon. ${tapW(true)} a card to see its power and change its Beacon moves.`},
+    {screen:'gauntlet', target:()=>$('#gaCardsBtn'), place:'top', nextLabel:'GOT IT', text:`In <b>CARDS</b>, collect copies of a critter's card to <b>level it up</b>. Its level counts everywhere, the Beacon too. ${tapW(true)} a card to change its Beacon moves.`},
+  ];
+}
+// MY CRITTERS, the first time it opens: leveling with cards, and unlocking with stars
+function colSteps(){
+  return [
+    {screen:'collection', target:()=>$('#colCards'), place:'top', text:'Critters <b>level up with cards</b>. Get them from packs in the <b>SHOP</b> and as bond cards from wins, then open a critter and tap <b>UPGRADE</b>. It costs nothing but the cards. A green <b>▲</b> means one is ready.'},
+    {screen:'collection', target:()=>$('#colCount'), place:'bottom', nextLabel:'GOT IT', text:'<b>Locked</b> critters cost <b>★ STARS</b>. Your trainer earns stars every time it levels up. Open a locked critter to unlock it.'},
   ];
 }
 function shopSteps(){
   return [
     {screen:'shop', target:()=>$('#shEmb'), place:'bottom', text:'<b>Embers</b> buy card packs. You earn them by winning battles in every mode, and in the Beacon.'},
     {screen:'shop', target:()=>$('#shFocus'), place:'bottom', text:'Pick a <b>focus critter</b>. Every pack has at least 1 of its cards.'},
-    {screen:'shop', target:()=>$('#shPacks'), place:'top', text:'Every card gives its critter <b>XP</b>, and its copies raise its <b>Beacon power</b>. Winning a battle can also drop <b>bond cards</b> of a critter that fought.'},
+    {screen:'shop', target:()=>$('#shPacks'), place:'top', text:'Copies of a critter\'s card <b>level it up</b>: upgrade it in <b>MY CRITTERS</b>. Winning a battle can also drop <b>bond cards</b> of a critter that fought.'},
     {screen:'shop', target:()=>$('#shItems'), place:'top', nextLabel:'GOT IT', text:'<b>Items</b> are held by one critter: give one in MY CRITTERS. <b>Keepsakes</b> are bought once; pick one before each Beacon climb.'},
   ];
 }
 function tutStart(kind){
-  Object.assign(tut, {on:true, kind, i:0, steps: kind==='sp' ? spSteps() : kind==='team' ? teamSteps() : kind==='br' ? brSteps() : kind==='fr' ? frSteps() : kind==='ga' ? gaSteps() : kind==='home' ? homeSteps() : kind==='shop' ? shopSteps() : kind==='bc' ? bcSteps() : mpSteps(), practice:false, data:{moved:0}});
+  Object.assign(tut, {on:true, kind, i:0, steps: kind==='sp' ? spSteps() : kind==='team' ? teamSteps() : kind==='br' ? brSteps() : kind==='fr' ? frSteps() : kind==='ga' ? gaSteps() : kind==='home' ? homeSteps() : kind==='shop' ? shopSteps() : kind==='bc' ? bcSteps() : kind==='col' ? colSteps() : mpSteps(), practice:false, data:{moved:0}});
   $('#coachSkip').hidden = false;   // every tutorial can be skipped
   tutEl.root.hidden = false; tutShow();
 }
 function tutShow(){
   const s = tut.steps[tut.i]; if(!s){ tutEnd(); return; }
   if(s.enter) s.enter();
-  tutEl.step.textContent = `${tut.kind==='sp' ? 'HOW TO PLAY' : tut.kind==='team' ? 'TEAM BATTLES' : tut.kind==='br' ? 'COLISEUM' : tut.kind==='fr' ? 'FRIENDS' : tut.kind==='ga' ? 'BEACON' : tut.kind==='bc' ? 'BEACON NIGHTS' : tut.kind==='home' ? 'HOME' : tut.kind==='shop' ? 'SHOP' : 'PLAYING ONLINE'} · ${tut.i+1}/${tut.steps.length}`;
+  tutEl.step.textContent = `${tut.kind==='sp' ? 'HOW TO PLAY' : tut.kind==='team' ? 'TEAM BATTLES' : tut.kind==='br' ? 'COLISEUM' : tut.kind==='fr' ? 'FRIENDS' : tut.kind==='ga' ? 'BEACON' : tut.kind==='bc' ? 'BEACON NIGHTS' : tut.kind==='home' ? 'HOME' : tut.kind==='shop' ? 'SHOP' : tut.kind==='col' ? 'MY CRITTERS' : 'PLAYING ONLINE'} · ${tut.i+1}/${tut.steps.length}`;
   tutEl.text.innerHTML = typeof s.text === 'function' ? s.text() : s.text;
   const waits = !!(s.wait || s.until);
   tutEl.next.hidden = waits || !!s.noNext;
