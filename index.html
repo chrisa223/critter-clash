@@ -230,8 +230,6 @@ button{border:0;border-radius:0}
 .pkxp{margin:2px 0 0;font-family:var(--label);font-size:14px;letter-spacing:.04em;color:#9fd0ff;text-align:center;line-height:1.1}
 .pkxp b{color:var(--volt);font-weight:400}
 #gaTitle{color:var(--volt)}
-.gahubrow{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:0 3px}   /* lines up with the buttons above and below (they have a 3 px margin) */
-.gahubrow .modebig{margin:0}
 .garows{display:grid;grid-template-columns:1fr auto;gap:0;margin:0;width:100%}
 .garows dt,.garows dd{padding:11px 0 10px;border-bottom:2px solid rgba(255,255,255,.06)}
 .garows dt:last-of-type,.garows dd:last-of-type{border-bottom:0}
@@ -1376,10 +1374,7 @@ html.reduced .drag-ghost{rotate:none}
     <h2 class="panel-title" id="gaTitle">GAUNTLET</h2>
     <div class="menu wide modepick gahub" id="gaHub">
       <button class="btn modebig" id="gaClimbBtn" type="button"><span class="mt">CLIMB</span><small id="gaClimbSub">Start a run.</small></button>
-      <div class="gahubrow">
-        <button class="btn alt modebig" id="gaCardsBtn" type="button"><span class="mt">CARDS</span><small id="gaCardsSub">Power up your critters.</small></button>
-        <button class="btn alt modebig" id="gaShopBtn" type="button"><span class="mt">SHOP</span><small id="gaShopSub">Packs and daily cards.</small></button>
-      </div>
+      <button class="btn alt modebig" id="gaCardsBtn" type="button"><span class="mt">CARDS</span><small id="gaCardsSub">Power up your critters.</small></button>
       <button class="btn alt modebig" id="gaRecBtn" type="button"><span class="mt">RECORDS</span><small>Your best runs.</small></button>
     </div>
     <div class="panelbox garec" id="gaRec" hidden>
@@ -5027,6 +5022,12 @@ function makeFighter(key, isPlayer){
    foesOf(f) is every foe an area move can hit; foeAt(f, x, y) is the foe nearest a point (what a shot runs into). */
 let br = null;
 const fighters = () => br ? br.fs : [P,E];
+/* MENU BATTLE: behind every menu, two computer-run critters battle in the arena. Nothing counts: no sound, no messages,
+   no damage numbers, no XP, no result. When one faints, a new round starts: on the battle setup screens it's the critters
+   you picked, everywhere else a random pair (in a random arena, on the home screen). It runs only while a menu is up
+   and no real battle, online match, coliseum or tutorial is going. */
+const demo = {on:false, t:0, wait:.8, endT:0};
+const inFight = () => state === 'fight' || demo.on;
 function nearestTo(f, x, y){ let best = null, bd = 1e9; for(const o of br.fs){ if(o === f || o.ko) continue; const d = hyp(o.x - x, o.y - y); if(d < bd){ bd = d; best = o; } } return best; }
 const opp = f => br ? (nearestTo(f, f.x, f.y) || br.fs.find(o => o !== f) || f) : f === P ? E : P;
 const foesOf = f => br ? br.fs.filter(o => o !== f && !o.ko && !(o.vanishT > 0)) : [opp(f)].filter(o => o && !o.ko && !(o.vanishT > 0));
@@ -5084,13 +5085,13 @@ function parBurst(f){
 // Counts time spent moving while paralyzed and locks the critter up when it reaches PAR.moveFor (host / single player only).
 function parStep(f, dt){
   const st = f.status;
-  if(!isPar(f) || st.seize > 0 || net.flip || state!=='fight') return;
+  if(!isPar(f) || st.seize > 0 || net.flip || !inFight()) return;
   st.mv += dt;
   if(st.mv >= PAR.moveFor){ st.mv = 0; st.seize = PAR.freeze; parBurst(f); netEvent({k:'pz', x:r1(f.x), y:r1(f.y)}); if(f===P) srSay(`${P.name} locked up!`); }
 }
 // A status move's projectile landed (Hypnosis): no damage, just the status, unless it can't take hold.
 function statusHit(att, tgt, m){
-  if(tgt.ko || state!=='fight' || net.flip || isVanished(tgt)) return;
+  if(tgt.ko || !inFight() || net.flip || isVanished(tgt)) return;
   if(m.status.k==='psn'){   // a volley of leaves: each one that lands stings a little; the first poisons, or restarts a poison that's wearing off
     if(m.chip){ hitF(att, tgt, Object.assign({}, m, {power:m.chip}), 0, 0, {tick:true}); if(tgt.ko) return; }
     if(tgt.sp.types.some(t => PSN.immune.includes(t))){ if(!(tgt.psnSaid > time - .6)){ tgt.psnSaid = time; sayF("It doesn't affect %...", tgt); } return; }
@@ -5174,7 +5175,7 @@ function statusTick(f, dt){
   if(f.frzCool > 0) f.frzCool -= dt;
   if(!f.status || f.ko) return;
   if(isFrozen(f)){
-    if(net.flip || state!=='fight') return;
+    if(net.flip || !inFight()) return;
     const st = f.status; st.t += dt;
     if(st.t >= st.dur) thaw(f);
     return;
@@ -5183,28 +5184,28 @@ function statusTick(f, dt){
     const st = f.status; st.seize = Math.max(0, st.seize - dt);
     f.zT -= dt;
     if(f.zT <= 0){ f.zT = st.seize > 0 ? .05 : .22; parts.push({k:'spark', x:f.x+rand(-9,9), y:f.y-rand(6,26), vx:rand(-20,20), vy:rand(-30,5), t:0, life:rand(.12,.24), s:st.seize > 0 || Math.random()<.4 ? 2 : 1, col:Math.random()<.7?'#ffe04a':'#ffffff', drag:4}); }
-    if(net.flip || state!=='fight') return;
+    if(net.flip || !inFight()) return;
     st.t += dt;
     if(st.t >= st.dur){ f.status = null; sayF('% is no longer paralyzed.', f); }
     return;
   }
   if(isPsn(f)){
     f.zT -= dt; if(f.zT <= 0){ f.zT = .16; const z = szOf(f); parts.push({k:'bubble', x:f.x+rand(-8,8)*z, y:f.y-rand(4,24)*z, vx:rand(-6,6), vy:rand(-22,-10), t:0, life:.6, col:Math.random()<.65 ? '#a44fd6' : '#d69cff'}); }
-    if(net.flip || state!=='fight') return;
+    if(net.flip || !inFight()) return;
     const st = f.status; st.t += dt; st.tk -= dt;
     if(st.tk <= 0){ st.tk += PSN.tick; psnChip(f); if(f.ko) return; }
     if(st.t >= st.dur - 1e-6){ f.status = null; sayF('% is no longer poisoned.', f); }
     return;
   }
   if(isConf(f)){
-    if(net.flip || state!=='fight') return;
+    if(net.flip || !inFight()) return;
     const st = f.status; st.t += dt;
     if(st.t >= st.dur){ f.status = null; sayF('% snapped out of its confusion!', f); }
     return;
   }
   if(!isAsleep(f)) return;
   f.zT -= dt; if(f.zT <= 0){ f.zT = .45; parts.push({k:'z', x:f.x+4*szOf(f)+rand(-1,1), y:f.y-32*szOf(f), vx:rand(6,12), vy:-16, t:0, life:1.5}); }
-  if(net.flip || state!=='fight') return;
+  if(net.flip || !inFight()) return;
   const st = f.status; st.t += dt;
   if(st.heal){
     const amt = Math.min(st.heal*dt/st.dur, f.maxHp - f.hp); f.hp += amt; f.healAcc += amt;
@@ -5213,7 +5214,7 @@ function statusTick(f, dt){
   if(st.t >= st.dur){ if(st.wake) f.sleepCool = SLEEP_COOL; f.status = null; sayF('% woke up!', f); }
 }
 function startMove(f, i){
-  if(state!=='fight' || f.ko || f.act) return false;
+  if(!inFight() || f.ko || f.act) return false;
   const base = f.sp.moves[i], asleep = isAsleep(f);
   if(asleep && !MOVES[base].alt) return false;
   const key = moveKeyOf(f, i), m = MOVES[key], alt = key !== base;
@@ -5391,7 +5392,7 @@ function sandTick(f, dt){
   const m = f.sandM || MOVES.sandstorm;
   f.sandT = Math.max(0, f.sandT - dt);
   if(Math.random() < dt*30){ const an = rand(0,6.28), R = m.radius*rand(.4,1); parts.push({k:'spark', x:f.x+Math.cos(an)*R, y:f.y-6+Math.sin(an)*R*.6, vx:-Math.sin(an)*70, vy:Math.cos(an)*42, t:0, life:.3, s:Math.random()<.4?2:1, col:Math.random()<.5?'#c9a46a':'#e8cf98', drag:1}); }
-  if(net.flip || state!=='fight') return;
+  if(net.flip || !inFight()) return;
   f.sandTk = (f.sandTk||0) - dt;
   if(f.sandTk <= 0){ const ts = foesOf(f).filter(t => hyp(t.x-f.x, t.y-f.y) <= m.radius + t.r); if(ts.length){ f.sandTk = m.tick; for(const t of ts) hitF(f, t, m, 0, 0, {tick:true}); } }
 }
@@ -5421,7 +5422,7 @@ function weatherTick(f, dt){
     if(f.ko){ f.hailT = 0; }
     else {
       f.hailT = Math.max(0, f.hailT - dt);
-      if(!net.flip && state==='fight'){
+      if(!net.flip && inFight()){
         const m = MOVES.hail, t = opp(f);
         f.hailTk -= dt; if(f.hailTk <= 0){ f.hailTk += m.tick; for(const g of fighters()) if(g && !g.ko && !(g.hop > 0) && !(g.enterT > 0) && !g.sp.types.includes('ICE') && wxIn(f, g, m)) hailChip(g, m); }
         f.hailIce -= dt; if(f.hailIce <= 0){ f.hailIce = m.iceEvery; const [x, y] = wxSpot(f, t, m); addIce(f, x, y, rand(9, 13)); }
@@ -5432,7 +5433,7 @@ function weatherTick(f, dt){
   if(f.blizT > 0){
     if(f.ko){ f.blizT = 0; return; }
     f.blizT = Math.max(0, f.blizT - dt);
-    if(net.flip || state!=='fight') return;
+    if(net.flip || !inFight()) return;
     const m = MOVES.blizzard, t = opp(f), ts = foesOf(f).filter(g => !(g.enterT > 0) && wxIn(f, g, m));
     f.blizTk -= dt;
     if(f.blizTk <= 0 && ts.length){
@@ -5454,7 +5455,7 @@ function veilTick(f, dt){
   if(!(f.veilT > 0)) return;
   if(f.ko){ f.veilT = 0; return; }
   f.veilT = Math.max(0, f.veilT - dt);
-  if(f.veilT <= 0 && !net.flip && state==='fight') sayF("%'s AURORA VEIL wore off.", f);
+  if(f.veilT <= 0 && !net.flip && inFight()) sayF("%'s AURORA VEIL wore off.", f);
 }
 const VEIL_COLS = ['#7cf0c4', '#8fd8ff', '#c9a6ff', '#ff9fd6'];
 function veilFx(x, y, z){
@@ -5549,7 +5550,7 @@ function cloudTick(p, dt){
     flashA = REDUCED ? .12 : .38; flashCol = '#fff7b0'; shake = Math.max(shake, 4); sfx.thunder();
     for(let n=0;n<10;n++){ const an=rand(3.4,6.0); parts.push({k:'spark', x:p.x+rand(-6,6), y:p.y+12, vx:Math.cos(an)*rand(30,70), vy:Math.sin(an)*rand(30,70), t:0, life:.3, s:n%3?1:2, col:n%2?'#ffe95c':'#ffffff', drag:4}); }
     ult(m, p.x, p.y + 12);
-    if(state==='fight' && p.o) for(const g of foesOf(p.o)) if(hyp(g.x - p.x, (g.y-12) - p.y) < m.radius + g.r) hitF(p.o, g, m, 0, 0);
+    if(inFight() && p.o) for(const g of foesOf(p.o)) if(hyp(g.x - p.x, (g.y-12) - p.y) < m.radius + g.r) hitF(p.o, g, m, 0, 0);
   }
   if(p.struck && p.t > m.delay + .2) p.dead = true;
 }
@@ -5726,7 +5727,7 @@ function hopTick(f, dt){
   f.hop = Math.max(0, f.hop - dt);
   if(f.hop > 0) return;
   splash(f.x, f.y); for(let n=0;n<6;n++) dust(f.x, f.y);
-  if(!net.flip && state==='fight' && !f.hopDodged && !f.ko) say('But nothing happened!');
+  if(!net.flip && inFight() && !f.hopDodged && !f.ko) say('But nothing happened!');
   f.hopDodged = false;
 }
 /* AGILITY: moves faster for a while; white speed lines trail it. */
@@ -5734,10 +5735,10 @@ function hasteTick(f, dt){
   if(!(f.hasteT > 0)) return;
   f.hasteT = Math.max(0, f.hasteT - dt);
   if(f.moving && !f.ko && Math.random() < dt*25) parts.push({k:'wind', x:f.x+rand(-7,7), y:f.y-12+rand(-9,9), vx:-(f.vx||0)*.6, vy:-(f.vy||0)*.6, t:0, life:.18, s:1, drag:2});
-  if(f.hasteT <= 0 && !net.flip && state==='fight' && !f.ko) sayF("%'s Speed went back to normal.", f);
+  if(f.hasteT <= 0 && !net.flip && inFight() && !f.ko) sayF("%'s Speed went back to normal.", f);
 }
 function hitF(att, tgt, m, kx, ky, o={}){
-  if(tgt.ko || state!=='fight' || net.flip) return false;
+  if(tgt.ko || !inFight() || net.flip) return false;
   if(isVanished(tgt)) return false;   // NEW MOON: gone into the dark
   if(tgt.hop > 0){ if(!tgt.hopDodged){ tgt.hopDodged = true; dodgeFx(tgt.x, tgt.y - 12); netEvent({k:'dg', x:r1(tgt.x), y:r1(tgt.y - 12)}); } return false; }   // SPLASH: in the air, nothing hits
   if(!o.tick && tgt.inv > 0) return false;
@@ -5826,6 +5827,7 @@ function hitF(att, tgt, m, kx, ky, o={}){
 let koN = 0;   // the order critters faint in (a double KO goes to the one that fainted last, like recoil in the originals)
 function knockOut(f){
   if(f.sp.dummy){ f.hp = Math.max(1, f.hp); return; }   // TARGET DUMMY: can't faint
+  if(demo.on){ f.koN = ++koN; f.ko = true; f.act = null; f.koT = 0; f.defDown = null; f.accDown = null; f.frost = 0; const o = opp(f); if(o) o.act = null; demo.endT = 2.4; return; }   // a menu battle: the next round starts soon
   f.koN = ++koN; f.ko = true; f.act = null; f.koT = 0; f.defDown = null; f.accDown = null; f.frost = 0;
   if(!br){ const o = opp(f); if(o) o.act = null; }
   sayF('% fainted!', f); sfx.ko();
@@ -6743,20 +6745,20 @@ function lunaTick(f, dt){
   if(f.tpT > 0) f.tpT = Math.max(0, f.tpT - dt);
   if(f.boomQ){   // the full-moon second crescent, aimed at the nearest foe when it's thrown
     const q = f.boomQ;
-    if(f.ko || state !== 'fight' || net.flip) f.boomQ = null;
+    if(f.ko || !inFight() || net.flip) f.boomQ = null;
     else if((q.t -= dt) <= 0){ f.boomQ = null;
       const fo = foesOf(f).sort((x, y) => hyp(x.x - f.x, x.y - f.y) - hyp(y.x - f.x, y.y - f.y))[0];
       crescentThrow(f, q.m, fo ? Math.atan2(fo.y - 12 - (f.y - 12), fo.x - f.x) : q.ang, q.pw);
       if(MOVE_SFX.crescentBoomerang) MOVE_SFX.crescentBoomerang(); }
   }
   if(f.vanishT > 0){
-    if(f.ko || (state !== 'fight' && !net.flip)){ f.vanishT = 0; f.vanishFull = false; }
+    if(f.ko || (!inFight() && !net.flip)){ f.vanishT = 0; f.vanishFull = false; }
     else {
       if(Math.random() < dt*10) parts.push({k:'spark', x:f.x+rand(-8,8)*szOf(f), y:f.y-rand(2,24)*szOf(f), vx:rand(-6,6), vy:rand(-16,-6), t:0, life:.4, s:1, col:Math.random()<.5 ? LCOL.night : LCOL.blue, drag:1});
       if(!net.flip){ f.vanishT -= dt; if(f.vanishT <= 0) moonEmerge(f); }
     }
   }
-  if(waxReady(f) && !f.ko && !isVanished(f) && state==='fight' && Math.random() < dt*5){ const z = szOf(f);
+  if(waxReady(f) && !f.ko && !isVanished(f) && inFight() && Math.random() < dt*5){ const z = szOf(f);
     parts.push({k:'glow', x:f.x+rand(-9,9)*z, y:f.y-rand(4,26)*z, vx:rand(-5,5), vy:rand(-22,-10), t:0, life:.45, s:1, col:Math.random()<.6 ? LCOL.gold : '#ffffff', drag:1}); }
 }
 
@@ -7067,13 +7069,13 @@ function rushTick(f, dt){
   const pas = f.sp.passive;
   if(!pas || pas.key!=='lstep'){ f.rush = false; return; }
   const was = !!f.rush;
-  if(net.on && f===E) f.rush = !!f.netRush && state==='fight' && !f.ko;
+  if(net.on && f===E) f.rush = !!f.netRush && inFight() && !f.ko;
   else {
     // it has to actually cover ground: pushing into a wall doesn't count
     const moved = f.lastPos ? hyp(f.x - f.lastPos[0], f.y - f.lastPos[1]) : 0; f.lastPos = [f.x, f.y];
-    const go = state==='fight' && f.moving && moved > f.sp.speed*dt*.4 && !f.act && !f.ko && !(f.enterT > 0) && !isAsleep(f) && !isStuck(f);
+    const go = inFight() && f.moving && moved > f.sp.speed*dt*.4 && !f.act && !f.ko && !(f.enterT > 0) && !isAsleep(f) && !isStuck(f);
     if(go){ f.runT = (f.runT||0) + dt; f.stopT = 0; }
-    else { f.stopT = (f.stopT||0) + dt; if(f.act || f.ko || state!=='fight' || f.stopT > .15) f.runT = 0; }
+    else { f.stopT = (f.stopT||0) + dt; if(f.act || f.ko || !inFight() || f.stopT > .15) f.runT = 0; }
     f.rush = f.runT >= pas.after;
   }
   if(f.rush && !was){   // charged: a crackle of light
@@ -7089,7 +7091,7 @@ function rushTick(f, dt){
   if(Math.random() < dt*3) sfx.crackle();
 }
 /* DRAGON'S DREAD (passive): foes inside the ring around it walk slower. Off while it sleeps or is still in its ball. */
-function dreadActive(o){ return !!(o && o.sp.passive && o.sp.passive.key==='dread' && !o.ko && !isAsleep(o) && !(o.enterT > 0) && state==='fight'); }
+function dreadActive(o){ return !!(o && o.sp.passive && o.sp.passive.key==='dread' && !o.ko && !isAsleep(o) && !(o.enterT > 0) && inFight()); }
 function dreadOf(f){ if(!f || f.ko) return null; for(const o of (br ? foesOf(f) : [opp(f)])) if(o && dreadActive(o) && hyp(f.x - o.x, (f.y - o.y)/.85) <= o.sp.passive.radius) return o; return null; }
 const inDread = f => !!dreadOf(f);
 function dreadTick(f, dt){
@@ -7123,14 +7125,14 @@ const vineSlow = f => { const o = vineOf(f); return o ? o.sp.passive.slow : 1; }
 function vineTick(f, dt){
   const pa = vinesOf(f); if(!pa) return;
   if(!net.flip){
-    const on = state==='fight' && !f.ko && !(f.enterT > 0) && !isVanished(f);
+    const on = inFight() && !f.ko && !(f.enterT > 0) && !isVanished(f);
     const still = on && !f.moving && !(f.act && (f.act.m.kind==='dash' || f.act.m.kind==='claw') && f.act.phase==='active');
     f.vineStill = still ? (f.vineStill||0) + dt : 0;
     if(!on) f.vineR = 0;
     else if(f.vineStill >= pa.still) f.vineR = Math.min(pa.radius, (f.vineR||0) + pa.grow*dt);
     else if(f.vineR > 0) f.vineR = Math.max(0, f.vineR - 180*dt);   // moving: they whip back in
   }
-  if(f.vineR > 0 && !f._vr && state==='fight'){ sfx.rustle(); for(let n=0;n<6;n++) dust(f.x + rand(-10,10), f.y + rand(-3,3)); }
+  if(f.vineR > 0 && !f._vr && inFight()){ sfx.rustle(); for(let n=0;n<6;n++) dust(f.x + rand(-10,10), f.y + rand(-3,3)); }
   f._vr = f.vineR > 0;
   // each foe that gets caught: the vines snap around its feet
   for(const t of (br ? br.fs : [opp(f)])){ if(!t || t === f) continue; const caught = !t.ko && vineOf(t) === f, k = '_vc' + (br ? f.slot : f === P ? 'p' : 'e');
@@ -7174,7 +7176,7 @@ function wrathTick(f, dt){
     for(let n=0;n<14;n++){ const an = rand(0,6.28); parts.push({k:'spark', x:f.x, y:f.y-16, vx:Math.cos(an)*rand(40,90), vy:Math.sin(an)*rand(40,90), t:0, life:.35, s:2, col:n%2 ? '#ff3b3b' : '#e8eef5', drag:4}); }
   }
   f.wrathOn = on;
-  if(on && state==='fight' && Math.random() < dt*10){ const z = szOf(f); parts.push({k:'spark', x:f.x+rand(-8,8)*z, y:f.y-rand(10,26)*z, vx:rand(-5,5), vy:rand(-28,-16), t:0, life:rand(.45,.7), s:2, col:Math.random()<.8 ? '#dfe7ef' : '#ff5a4a', drag:1}); }
+  if(on && inFight() && Math.random() < dt*10){ const z = szOf(f); parts.push({k:'spark', x:f.x+rand(-8,8)*z, y:f.y-rand(10,26)*z, vx:rand(-5,5), vy:rand(-28,-16), t:0, life:rand(.45,.7), s:2, col:Math.random()<.8 ? '#dfe7ef' : '#ff5a4a', drag:1}); }
 }
 /* AFTERSHOCK (passive): stand still 1 s -> a stone shell that halves the next hit (a whole beam/flame if that's what
    breaks it). When it shatters: faster and harder-hitting until a new shell grows (6 s recharge, then stand still again).
@@ -7183,8 +7185,8 @@ function shellTick(f, dt){
   const pa = f.sp.passive, as = !!(pa && pa.key==='aftershock');
   if(as && !net.flip){
     f.shellCd = Math.max(0, (f.shellCd||0) - dt);
-    const still = state==='fight' && !f.moving && !f.ko && !(f.enterT > 0);
-    if(!f.shell && f.shellCd <= 0 && state==='fight'){ f.stillT = still ? (f.stillT||0) + dt : 0; if(f.stillT >= pa.still){ f.shell = true; f.after = false; f.stillT = 0; } }
+    const still = inFight() && !f.moving && !f.ko && !(f.enterT > 0);
+    if(!f.shell && f.shellCd <= 0 && inFight()){ f.stillT = still ? (f.stillT||0) + dt : 0; if(f.stillT >= pa.still){ f.shell = true; f.after = false; f.stillT = 0; } }
   }
   if(f.shell && !f._sh && f.curl){   // DEFENSE CURL: curls up with a soft white glow instead of stone
     f.shellGrowT = 0; fx.push({k:'ring', x:f.x, y:f.y-12, t:0, d:.3, col:'#ffffff'});
@@ -7200,7 +7202,7 @@ function shellTick(f, dt){
   }
   f._sh = !!f.shell;
   if(f.shellGrowT > 0) f.shellGrowT = Math.max(0, f.shellGrowT - dt);
-  if(f.after && f.moving && state==='fight' && Math.random() < dt*10) dust(f.x, f.y);
+  if(f.after && f.moving && inFight() && Math.random() < dt*10) dust(f.x, f.y);
 }
 // NIGHTMARE (Grimble): a ghostly face over the sleeper, purple smoke and a dark flash when the bonus lands
 function nightmareFx(x, y){
@@ -7243,7 +7245,7 @@ function releaseGrip(f){
 function gripTick(f, dt){
   const G = f.grip; if(!G || net.flip) return;
   const g = G.g, m = G.m;
-  if(f.ko || g.ko || state!=='fight'){ releaseGrip(f); return; }
+  if(f.ko || g.ko || !inFight()){ releaseGrip(f); return; }
   g.rootT = Math.max(g.rootT || 0, .12); g.rootK = 1;   // held fast: it can't walk, but it can still use moves
   G.tk -= dt;
   if(G.tk <= 0 && G.n < m.ticks){
@@ -7328,7 +7330,7 @@ function taprootTick(p, dt){
   if(Math.random() < dt*30) parts.push({k:'dust', x:p.x + rand(-3,3), y:p.y + 12 + rand(-1,1), vx:rand(-8,8), vy:rand(-14,-4), t:0, life:.25, s:1, drag:3});
   if(net.flip || !p.m) return;
   let hit = null;
-  if(state==='fight') for(const g of foesOf(p.o)) if(!g.ko && !(g.hop > 0) && !(g.enterT > 0) && hyp(g.x - p.x, (g.y - 12 - p.y)*1.4) < g.r + 7){ hit = g; break; }
+  if(inFight()) for(const g of foesOf(p.o)) if(!g.ko && !(g.hop > 0) && !(g.enterT > 0) && hyp(g.x - p.x, (g.y - 12 - p.y)*1.4) < g.r + 7){ hit = g; break; }
   if(!hit && p.t < p.life) return;
   p.dead = true; const gx = hit ? hit.x : p.x, gy = hit ? hit.y : p.y + 12;
   const tsp = hyp(p.vx, p.vy) || 1, tL = p.t*tsp + 6, ox = p.x - p.vx/tsp*tL, oy = p.y + 12 - p.vy/tsp*tL;
@@ -7382,7 +7384,7 @@ function liftTick(f, dt){
   f.rootT = Math.max(f.rootT || 0, .1); f.rootK = 1;
   if(net.flip) return;
   const L = f.lift; f.liftT = Math.max(0, f.liftT - dt);
-  if(!L || f.ko || L.by.ko || state !== 'fight'){ f.liftT = 0; f.lift = null; return; }
+  if(!L || f.ko || L.by.ko || !inFight()){ f.liftT = 0; f.lift = null; return; }
   const e = FIG.dur - f.liftT;
   while(L.n < FIG.slam.length && e >= FIG.slam[L.n]){ const last = ++L.n === FIG.slam.length;
     figSlamFx(f, last); netEvent({k:'fgs', w:netWho(f), b:last ? 1 : 0});
@@ -7417,7 +7419,7 @@ function updateBlights(dt){
     if(q.t < BLIGHT.grow && Math.random() < dt*18){ const u = q.len*blightGrow(q), x = q.x + Math.cos(q.ang)*u, y = q.y + Math.sin(q.ang)*u;   // dirt kicked up at the creeping edge
       parts.push({k:'spark', x:x + rand(-q.w/2, q.w/2)*-Math.sin(q.ang), y:y + rand(-q.w/2, q.w/2)*Math.cos(q.ang), vx:rand(-10,10), vy:rand(-26,-8), t:0, life:.3, s:1, col:Math.random() < .5 ? '#8a6a3e' : '#a44fd6', drag:2}); } }
   blights = blights.filter(q => q.t < q.life);
-  if(net.flip || state!=='fight') return;
+  if(net.flip || !inFight()) return;
   for(const g of fighters()) if(g && g.blightOn !== undefined && time - g.blightOn > .05){ g.blightTk = .15; g.blightOn = undefined; }   // stepped off: the next one stings soon after stepping back on
   for(const q of blights){ if(!q.o) continue;
     for(const g of foesOf(q.o)){ if(g.ko || g.hop > 0 || g.enterT > 0 || !onBlight(q, g)) continue;
@@ -7507,7 +7509,7 @@ function comboUpFx(f){
 }
 function comboTick(f, dt){
   const pa = f.sp.passive; if(!pa || pa.key!=='relentless') return;
-  if(!net.flip && f.combo > 0 && state==='fight'){ f.comboT -= dt; if(f.comboT <= 0){ f.combo = 0; f.comboAct = null; for(let n=0;n<6;n++) dust(f.x+rand(-6,6), f.y-rand(4,20)); } }
+  if(!net.flip && f.combo > 0 && inFight()){ f.comboT -= dt; if(f.comboT <= 0){ f.combo = 0; f.comboAct = null; for(let n=0;n<6;n++) dust(f.x+rand(-6,6), f.y-rand(4,20)); } }
   if(net.flip && f.combo > (f._cb||0)) comboUpFx(f);   // the other screen: show each new stack too
   f._cb = f.combo||0;
   // fighting spirit: flames rising off it, more and hotter with each stack
@@ -7529,10 +7531,10 @@ function hangryLevel(f){ const m = hangryMult(f); return m >= 1.1 ? 3 : m >= 1 ?
 function hangryTick(f, dt){
   const pa = f.sp.passive; if(!pa || pa.key!=='hangry') return;
   const lvl = f.ko ? 0 : hangryLevel(f);
-  if(lvl > (f._hg||0) && state==='fight'){ sfx.grumble(lvl); for(let n=0;n<4+lvl*2;n++) parts.push({k:'spark', x:f.x+rand(-8,8), y:f.y-30*szOf(f)+rand(-3,3), vx:rand(-30,30), vy:rand(-40,-15), t:0, life:.35, s:2, col:'#ff4a3d', drag:3}); }
+  if(lvl > (f._hg||0) && inFight()){ sfx.grumble(lvl); for(let n=0;n<4+lvl*2;n++) parts.push({k:'spark', x:f.x+rand(-8,8), y:f.y-30*szOf(f)+rand(-3,3), vx:rand(-30,30), vy:rand(-40,-15), t:0, life:.35, s:2, col:'#ff4a3d', drag:3}); }
   f._hg = lvl;
   // steam puffing off its head, more the angrier it is
-  if(lvl > 0 && state==='fight' && Math.random() < dt*lvl*3){ const z = szOf(f); parts.push({k:'spark', x:f.x+rand(-6,6)*z, y:f.y-30*z, vx:rand(-8,8), vy:rand(-26,-14), t:0, life:rand(.4,.6), s:2, col:Math.random()<.7 ? '#f0ecf4' : '#c9c3d6', drag:1}); }
+  if(lvl > 0 && inFight() && Math.random() < dt*lvl*3){ const z = szOf(f); parts.push({k:'spark', x:f.x+rand(-6,6)*z, y:f.y-30*z, vx:rand(-8,8), vy:rand(-26,-14), t:0, life:rand(.4,.6), s:2, col:Math.random()<.7 ? '#f0ecf4' : '#c9c3d6', drag:1}); }
 }
 function drawAnger(f){
   if(f.ko || !f.sp.passive || f.sp.passive.key!=='hangry') return;
@@ -7590,6 +7592,12 @@ const input = {jx:0, jy:0}, keys = new Set();
 function update(dt){
   time += dt;
   if(state==='paused') return;
+  demo.on = (state === 'title' || state === 'select') && !net.on && !br && !tut.on && !!P && !!E;
+  const sndWas = SND.on; if(demo.on) SND.on = false;   // the menu battle is silent
+  try{ update1(dt); } finally { SND.on = sndWas; }
+  if(demo.on){ msgQ.length = 0; msg.t = 0; floats = []; shake = 0; flashA = 0; }
+}
+function update1(dt){
   for(const f of fighters()){ if(!f) continue;
     f.flash = Math.max(0,f.flash-dt); f.inv = Math.max(0,f.inv-dt); f.tick = Math.max(0,f.tick-dt);
     if(f.enterT > 0){ f.enterT -= dt; if(f.enterT <= 0){ f.enterT = 0; f.popT = .22; sfx.swapIn();
@@ -7599,8 +7607,8 @@ function update(dt){
     rushTick(f, dt); defTick(f, dt); sandTick(f, dt); weatherTick(f, dt); veilTick(f, dt); dreadTick(f, dt); wrathTick(f, dt); shellTick(f, dt); hunterTick(f, dt); rootedTick(f, dt); gripTick(f, dt); liftTick(f, dt); thornTick(f, dt); comboTick(f, dt); hangryTick(f, dt); hopTick(f, dt); hasteTick(f, dt); lunaTick(f, dt); vineTick(f, dt);
     if(f.dropT > 0){ f.dropT -= dt; if(f.dropT <= 0){ f.dropT = 0; for(let n=0;n<8;n++) dust(f.x, f.y); shake = Math.max(shake, 2); } }
     f.dispHp += (f.hp-f.dispHp)*Math.min(1,dt*5);
-    if(state==='fight'){ const w = isWrath(f) ? f.sp.passive : null; for(let i=0;i<3;i++){ const cr = w ? wrathRate(w, f.sp.moves[i]) : 1; f.cd[i] = Math.max(0,f.cd[i]-dt*cr); } }
-    if(state==='fight') for(let i=0;i<3;i++) f.cd2[i] = Math.max(0,f.cd2[i]-dt);
+    if(inFight()){ const w = isWrath(f) ? f.sp.passive : null; for(let i=0;i<3;i++){ const cr = w ? wrathRate(w, f.sp.moves[i]) : 1; f.cd[i] = Math.max(0,f.cd[i]-dt*cr); } }
+    if(inFight()) for(let i=0;i<3;i++) f.cd2[i] = Math.max(0,f.cd2[i]-dt);
     statusTick(f, dt);
     ambient(f, dt);
   }
@@ -7633,7 +7641,7 @@ function update(dt){
     koT += dt;
     for(const f of fighters()){ if(f.ko) f.koT += dt; moveFighter(f,0,0,dt); }
     if(koT > 1.9) showResult();
-  }
+  } else if(demo.on) demoTick(dt);
   if(br){ brCamTick(dt); brSpecSync(); } else if(!$('#spec').hidden) $('#spec').hidden = true;
   goT = Math.max(0, goT-dt);
   const amb = MAPS[curMap].amb;
@@ -7686,7 +7694,7 @@ function addPuddle(o, x, y, r){
 function updatePuddles(dt){
   for(const q of puddles) q.t += dt;
   puddles = puddles.filter(q => q.t < q.life);
-  if(net.flip || state!=='fight') return;
+  if(net.flip || !inFight()) return;
   for(const q of puddles){ if(!q.o) continue; const R = q.r*puddleK(q); if(R < 2) continue;
     for(const g of foesOf(q.o)){ if(g.ko || g.hop > 0 || g.enterT > 0 || g.status || g.sp.types.some(t => PSN.immune.includes(t))) continue;
       if(hyp(g.x - q.x, (g.y - q.y)*1.8) < R + 3){ applyStatus(g, {k:'psn'}); for(let n=0;n<6;n++) parts.push({k:'spark', x:g.x+rand(-6,6), y:g.y, vx:rand(-20,20), vy:rand(-30,-10), t:0, life:.3, s:1, col:n%2 ? '#a44fd6' : '#d69cff', drag:3}); } } }
@@ -7729,7 +7737,7 @@ function updateIce(dt){
   ices = ices.filter(q => q.t < q.life);
   for(const f of fighters()){ if(!f || f.ko) continue;
     if(f.frost > 0 && Math.random() < dt*18*f.frost) parts.push({k:'spark', x:f.x+rand(-8,8), y:f.y-rand(0,10)*szOf(f), vx:rand(-6,6), vy:rand(-14,-4), t:0, life:.35, s:1, col:Math.random()<.5 ? '#e0ffff' : '#ffffff', drag:2});
-    if(net.flip || state!=='fight') continue;
+    if(net.flip || !inFight()) continue;
     const q = iceAt(f, false), pa = q ? permaOf(q.o) : null;
     if(q && pa && canFreeze(f)){ f.frost = (f.frost||0) + dt/pa.freezeT; if(f.frost >= 1){ f.frost = 0; frostBite(f, pa); } }
     else if(f.frost > 0) f.frost = Math.max(0, f.frost - dt*.2);
@@ -7773,7 +7781,7 @@ function icicleTick(p, dt){
   if(t && !t.ko && p.t < m.track){ const dx = t.x - p.x, dy = (t.y-12) - p.y, d = hyp(dx,dy); if(d > .5){ const st = Math.min(d, m.follow*dt); p.x += dx/d*st; p.y += dy/d*st; } }
   if(p.t >= m.delay && !p.struck){
     p.struck = true; icicleCrashFx(p.x, p.y+12); netEvent({k:'ic', x:r1(p.x), y:r1(p.y)}); ult(p.m, p.x, p.y + 12, {hit:1});
-    if(state==='fight') for(const g of foesOf(p.o)) if(hyp(g.x - p.x, (g.y-12) - p.y) < m.radius + g.r) hitF(p.o, g, p.m, 0, 0);
+    if(inFight()) for(const g of foesOf(p.o)) if(hyp(g.x - p.x, (g.y-12) - p.y) < m.radius + g.r) hitF(p.o, g, p.m, 0, 0);
     addIce(p.o, p.x, p.y+12, 18);
   }
   if(p.struck && p.t > m.delay + .15) p.dead = true;
@@ -7787,7 +7795,7 @@ function graspTick(p, dt){
   if(t && !t.ko && p.t < m.track){ const dx = t.x - p.x, dy = (t.y-12) - p.y, d = hyp(dx,dy); if(d > .5){ const st = Math.min(d, m.follow*dt); p.x += dx/d*st; p.y += dy/d*st; } }
   if(p.t >= m.delay && !p.struck){
     p.struck = true; graspFx(p.x, p.y+12); netEvent({k:'gr', x:r1(p.x), y:r1(p.y)}); ult(p.m, p.x, p.y + 12, {hit:1});
-    if(state==='fight') for(const g of foesOf(p.o)) if(hyp(g.x - p.x, (g.y-12) - p.y) < m.radius + g.r && hitF(p.o, g, p.m, 0, 0) && !g.ko) rootIn(g, m.hold);
+    if(inFight()) for(const g of foesOf(p.o)) if(hyp(g.x - p.x, (g.y-12) - p.y) < m.radius + g.r && hitF(p.o, g, p.m, 0, 0) && !g.ko) rootIn(g, m.hold);
   }
   if(p.struck && p.t > m.delay + .3) p.dead = true;
 }
@@ -7804,7 +7812,7 @@ function rockfallTick(p, dt){
   while(p.n < m.shots && p.t >= m.delay + p.n*ROCK_GAP){
     const [dx, dy] = rockOff(p.n), rx = p.x + dx, ry = p.y + dy; p.n++;
     ult(p.m, rx, ry + 12, {hit:1});
-    if(state==='fight') for(const g of foesOf(p.o)) if(hyp(g.x - rx, (g.y-12) - ry) < m.rockR + g.r) hitF(p.o, g, p.m, rand(-30, 30), rand(-30, 30));
+    if(inFight()) for(const g of foesOf(p.o)) if(hyp(g.x - rx, (g.y-12) - ry) < m.rockR + g.r) hitF(p.o, g, p.m, rand(-30, 30), rand(-30, 30));
   }
   if(p.n >= m.shots && p.t > m.delay + m.shots*ROCK_GAP + .1) p.dead = true;
 }
@@ -7820,7 +7828,7 @@ function moonfallTick(p, dt){
     shockFx(gx, gy, R + 6, [LCOL.gold, LCOL.cream, '#ffffff'], .35, 0, 2); burstFx(gx, gy - 6, 16, [LCOL.gold, LCOL.cream, '#ffffff', LCOL.cyan], 120, {glow:true});
     shake = Math.max(shake, 5); tone(190, 50, .35, 'square', .05); noise(.4, .07, 500, .7);
     netEvent({k:'lp', x:r1(gx), y:r1(gy), r:Math.round(R + 6), g:1});
-    if(state==='fight') for(const g of foesOf(p.o)){ const dx = g.x - p.x, dy = (g.y-12) - p.y, d = hyp(dx, dy) || 1; if(d < R + g.r) hitF(p.o, g, p.m, dx/d*110, dy/d*110, p.pw ? {scale:p.pw} : {}); }
+    if(inFight()) for(const g of foesOf(p.o)){ const dx = g.x - p.x, dy = (g.y-12) - p.y, d = hyp(dx, dy) || 1; if(d < R + g.r) hitF(p.o, g, p.m, dx/d*110, dy/d*110, p.pw ? {scale:p.pw} : {}); }
   }
   if(p.struck && p.t > m.delay + .15) p.dead = true;
 }
@@ -7889,7 +7897,7 @@ function drawIceBlock(f){
 function updateTraps(dt){
   for(const q of traps){
     q.t += dt;
-    if(net.flip || q.dead || q.t < q.land + .2 || state!=='fight') continue;   // a short moment after landing to step off
+    if(net.flip || q.dead || q.t < q.land + .2 || !inFight()) continue;   // a short moment after landing to step off
     if(q.t > q.land + q.life){ q.dead = true; continue; }
     const t = foeAt(q.o, q.x, q.y);
     if(t && !t.ko && hyp(t.x - q.x, (t.y - q.y)*1.4) < 15){
@@ -7975,7 +7983,7 @@ function updateProjs(dt){
     else if(Math.random()<.6) parts.push({k:'wind',x:p.x+rand(-4,4),y:p.y+rand(-4,4),vx:-p.vx*.15,vy:-p.vy*.15,t:0,life:.2,s:1});
     const t0 = foeAt(p.o, p.x, p.y + 12), t = isVanished(t0) ? null : t0;   // NEW MOON: shots pass through it
     if(t && !t.ko && p.m && p.m.dream && !isAsleep(t) && hyp(p.x-t.x, p.y-(t.y-12)) < p.r+t.r){   // Dream Eater on a foe that's awake: fizzles
-      p.dead = true; if(!net.flip && state==='fight') sayF("It doesn't affect %...", t);
+      p.dead = true; if(!net.flip && inFight()) sayF("It doesn't affect %...", t);
       for(let n=0;n<6;n++) parts.push({k:'spark', x:p.x, y:p.y, vx:rand(-40,40), vy:rand(-40,40), t:0, life:.25, s:1, col:'#ffd6f0', drag:5});
       continue;
     }
@@ -8091,7 +8099,7 @@ function updateParts(dt){
         const s = 1.5 + (p.t/p.life)*4;
         if(hyp(p.x-t.x, p.y-(t.y-12)) < t.r + s*.6){
           p.spent = true; p.vx*=.25; p.vy*=.25;
-          if(t.tick <= 0 && state==='fight'){ t.tick = .13; hitF(p.o, t, p.m, p.dx*18, p.dy*18, {tick:true}); }
+          if(t.tick <= 0 && inFight()){ t.tick = .13; hitF(p.o, t, p.m, p.dx*18, p.dy*18, {tick:true}); }
         }
       }
     }
@@ -11257,6 +11265,29 @@ function demoScene(){
   endBr();
   P = makeFighter(pick, true); E = makeFighter(foePick, false);
   P.y = A.y + A.h*.72; E.y = A.y + A.h*.3;
+  demo.t = 0; demo.wait = .8; demo.endT = 0;
+}
+// the menu battle, one step: both critters run on the computer's AI; a short pause before each round, a few seconds after a faint
+function demoTick(dt){
+  if(demo.endT > 0){
+    demo.endT -= dt; for(const f of [P, E]){ if(f.ko) f.koT += dt; moveFighter(f, 0, 0, dt); }
+    if(demo.endT <= 0) demoNext();
+    return;
+  }
+  if(demo.wait > 0){ demo.wait -= dt; moveFighter(P, 0, 0, dt); moveFighter(E, 0, 0, dt); return; }
+  demo.t += dt;
+  aiUpdate(P, dt); updateAct(P, dt); aiUpdate(E, dt); updateAct(E, dt); separate(P, E);
+  if(demo.t > 75) demoNext();   // a long stalemate: start over
+}
+function demoNext(){
+  fx = []; parts = []; projs = []; floats = []; traps = []; ices = []; puddles = []; blights = []; scarsReset();
+  if(state !== 'title'){ demoScene(); return; }
+  const ids = PLAY_IDS.filter(id => !isSoon(id)), a = ids[Math.random()*ids.length|0];
+  let b = ids[Math.random()*ids.length|0]; if(ids.length > 1) while(b === a) b = ids[Math.random()*ids.length|0];
+  setMap(MAP_ORDER[Math.random()*MAP_ORDER.length|0]);
+  endBr(); P = makeFighter(curForm(a), true); E = makeFighter(foeForm(b, LEVEL.foe[diff] ?? 0), false);
+  P.y = A.y + A.h*.72; E.y = A.y + A.h*.3;
+  demo.t = 0; demo.wait = .8; demo.endT = 0;
 }
 function startBattle(){
   endBr();
@@ -11680,7 +11711,6 @@ function gaView(v){
   if(v === 'hub'){
     $('#gaClimbSub').textContent = gaRun ? `Continue your run: floor ${gaRun.floor}.` : 'Start a run.';
     gcLoad(); $('#gaCardsSub').textContent = gc.packs ? `${gc.packs} pack${gc.packs === 1 ? '' : 's'} to open.` : 'Power up your critters.';
-    gsLoad(); $('#gaShopSub').textContent = `${gs.embers} embers. Packs and daily cards.`;
   }
   if(v === 'cards') gcRender();
   if(v === 'rec') gaRecRender();
@@ -11988,7 +12018,6 @@ $('#grSkipBtn').addEventListener('click', grSkip);
 $('#gaNewBtn').addEventListener('click', () => { sfx.blip(); gaMsg(''); gaView('start'); });
 $('#gaClimbBtn').addEventListener('click', () => { sfx.blip(); gaMsg(''); gaView(gaRun ? (gaRun.reward ? 'reward' : 'run') : 'start'); });
 $('#gaRecBtn').addEventListener('click', () => { sfx.blip(); gaMsg(''); gaView('rec'); });
-$('#gaShopBtn').addEventListener('click', () => { sfx.blip(); gaMsg(''); openShop('gauntlet'); });
 $('#gaQuitBtn').addEventListener('click', () => {
   if(!ga.armed){ ga.armed = true; $('#gaQuitBtn').textContent = 'ABANDON? TAP AGAIN'; sfx.blip(); clearTimeout(ga.armT); ga.armT = setTimeout(() => { ga.armed = false; $('#gaQuitBtn').textContent = 'ABANDON RUN'; }, 3000); return; }
   sfx.blip(); gaOver('Run abandoned.');
@@ -14196,7 +14225,7 @@ function gaSteps(){
     {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'<b>The Gauntlet:</b> pick one critter and climb floor after floor of harder battles. HP carries over between battles, and every win heals some of it. Lose your whole team and the run is over.'},
     {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'Critters start a run at <b>LV 0</b> and grow 1 LV with every win. The Gauntlet has its own moves for each critter, separate from the rest of the game. A move learned at a higher LV starts weaker and reaches full power at that LV.'},
     {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'On the way up you find <b>items</b>, pick <b>new teammates</b> (up to 3, even critters you haven\'t unlocked) and earn <b>coins</b> for the run shop. Every 5th floor is a <b>trainer</b>, and the <b>champion</b> waits on floor 30. Beat it and the climb never ends.'},
-    {screen:'gauntlet', target:()=>$('#gaShopBtn'), place:'top', text:'Every win also gives your trainer <b>trainer XP</b>. When a run ends, you earn <b>embers</b>. Spend them in the <b>SHOP</b> (also on the home screen) on card packs and the daily cards.'},
+    {screen:'gauntlet', target:()=>$('#gaCardsBtn'), place:'top', text:'Every win also gives your trainer <b>trainer XP</b>. When a run ends, you earn <b>embers</b>. Spend them in the <b>SHOP</b> on the home screen on card packs and the daily cards.'},
     {screen:'gauntlet', target:()=>$('#gaCardsBtn'), place:'top', nextLabel:'GOT IT', text:`In <b>CARDS</b>, collect copies of a critter's card to raise its <b>GAUNTLET POWER</b>: more HP, damage and speed, but only in the Gauntlet. ${tapW(true)} a card to see its power and change its Gauntlet moves.`},
   ];
 }
