@@ -181,12 +181,9 @@ button{border:0;border-radius:0}
 .shpk{position:relative;width:44px;height:62px;background:linear-gradient(160deg,#ff9a3c 0%,#e0532c 45%,#8a2140 100%);box-shadow:0 0 0 2px var(--ink),inset 0 13px 0 rgba(255,255,255,.14);display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
 .shpk::before{content:'';position:absolute;left:0;right:0;top:13px;height:2px;background:rgba(255,236,252,.7)}
 .shpk span{font-family:var(--display);font-size:7px;color:#ffd23f;text-shadow:1px 1px 0 var(--ink);margin-bottom:6px;line-height:1.3;text-align:center}
-.shpk canvas{position:absolute;left:6px;top:16px;width:32px;height:32px;image-rendering:pixelated}
-/* the three packs: CARD (orange), MEGA (purple), CRITTER (teal, with the critter on it) */
+/* the packs: CARD (orange), MEGA (purple) */
 .pack.mega,.shpk.mega{--pkb:linear-gradient(160deg,#b77cff 0%,#7a3fd0 45%,#341a6e 100%);--pkf:linear-gradient(172deg,#c89bff,#a46cf0 70%,#9358e6)}
-.pack.crit,.shpk.crit{--pkb:linear-gradient(160deg,#4fd8c4 0%,#1f9a8f 45%,#174a5e 100%);--pkf:linear-gradient(172deg,#7ae6d6,#46d0bd 70%,#36bfae)}
-.shpk.mega,.shpk.crit{background:var(--pkb)}
-.pkbody .pkmon{width:64px;height:64px;image-rendering:pixelated;filter:drop-shadow(2px 2px 0 var(--ink))}
+.shpk.mega{background:var(--pkb)}
 .shown{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .shown .gafloor{margin:0}
 .shown .btn{margin:0}
@@ -757,10 +754,15 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 .tdrop-h{display:flex;align-items:center;gap:10px;width:100%;margin:0;padding:13px 14px 12px;border:0;background:none;color:var(--cream);cursor:pointer;text-align:left}
 .tdrop-h .tdl{font-family:var(--display);font-size:10px;letter-spacing:.08em;color:var(--muted);flex:none}
 .tdrop-h .tdv{flex:1;min-width:0;text-align:right;font-family:var(--label);font-size:16px;letter-spacing:.04em;line-height:1;color:var(--volt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tdrop-h i{flex:none;width:0;height:0;border:6px solid transparent;border-top:7px solid var(--cream);border-bottom:0;transition:rotate .2s ease}
+.tdrop{transition:box-shadow .2s ease}
+.tdrop:has(> .tdrop-h[aria-expanded="true"]){box-shadow:0 0 0 3px var(--ink),0 0 0 5px #6f5aa5}
+.tdrop-h i{flex:none;width:0;height:0;border:6px solid transparent;border-top:7px solid var(--cream);border-bottom:0;transition:rotate .28s cubic-bezier(.2,.8,.2,1)}
+.tdrop-h{transition:background-color .15s ease,box-shadow .2s ease}
+.tdrop-h:active{background:rgba(255,255,255,.06)}
+.tdrop-p{overflow:hidden}
 .tdrop-h[aria-expanded="true"] i{rotate:180deg}
 .tdrop-h[aria-expanded="true"]{box-shadow:inset 0 -2px 0 #3a3150}
-.tdrop-h:hover{background:rgba(255,255,255,.03)}
+.tdrop-h:hover{background:rgba(255,255,255,.035)}
 .tdrop-p{padding:12px 14px 14px;display:flex;flex-direction:column;gap:10px}
 .tdrop-p[hidden]{display:none}
 .tdrop-p .hint{margin:0;max-width:none}
@@ -1178,15 +1180,15 @@ html.reduced .drag-ghost{rotate:none}
     <div class="tdrops">
       <div class="tdrop">
         <button class="tdrop-h" type="button" aria-expanded="false" aria-controls="tdFavP"><span class="tdl">FAVORITE CRITTER</span><span class="tdv" id="tdFavV"></span><i aria-hidden="true"></i></button>
-        <div class="tdrop-p" id="tdFavP" hidden><p class="hint">Any form you've reached counts, earlier forms too.</p><div class="favgrid" id="tcFavs" role="group" aria-label="Favorite critter"></div></div>
+        <div class="tdrop-p" id="tdFavP" data-still hidden><p class="hint">Any form you've reached counts, earlier forms too.</p><div class="favgrid" id="tcFavs" role="group" aria-label="Favorite critter"></div></div>
       </div>
       <div class="tdrop">
         <button class="tdrop-h" type="button" aria-expanded="false" aria-controls="tdBgP"><span class="tdl">CARD BACKGROUND</span><span class="tdv" id="tdBgV"></span><i aria-hidden="true"></i></button>
-        <div class="tdrop-p" id="tdBgP" hidden><div class="bg-grid" id="tcBgs"></div><p class="hint" id="bgMsg" aria-live="polite"></p></div>
+        <div class="tdrop-p" id="tdBgP" data-still hidden><div class="bg-grid" id="tcBgs"></div><p class="hint" id="bgMsg" aria-live="polite"></p></div>
       </div>
       <div class="tdrop">
         <button class="tdrop-h" type="button" aria-expanded="false" aria-controls="tdTitleP"><span class="tdl">TITLE</span><span class="tdv" id="tdTitleV"></span><i aria-hidden="true"></i></button>
-        <div class="tdrop-p" id="tdTitleP" hidden><div id="tcTitles"></div></div>
+        <div class="tdrop-p" id="tdTitleP" data-still hidden><div id="tcTitles"></div></div>
       </div>
     </div>
     <button class="btn alt" id="tcBackBtn" type="button">BACK</button>
@@ -1437,7 +1439,7 @@ html.reduced .drag-ghost{rotate:none}
       </div>
       <div class="tdrop" id="shFocus">
         <button class="tdrop-h" type="button" aria-expanded="false" aria-controls="shFocP"><span class="tdl">FOCUS CRITTER</span><span class="tdv" id="shFocV"></span><i aria-hidden="true"></i></button>
-        <div class="tdrop-p" id="shFocP" hidden><p class="hint">Every Card Pack and Mega Pack has its cards. A Critter Pack is all its cards.</p><div class="favgrid" id="shFocs" role="group" aria-label="Focus critter"></div></div>
+        <div class="tdrop-p" id="shFocP" data-still hidden><p class="hint">Every pack has at least 1 of its cards.</p><div class="favgrid" id="shFocs" role="group" aria-label="Focus critter"></div></div>
       </div>
       <p class="label">CARD PACKS</p>
       <div class="shpacks" id="shPacks"></div>
@@ -10269,11 +10271,23 @@ function tdropSync(){
   $('#tdBgV').textContent = bg ? bg.name : 'OFF';
   const tt = trainer && trainer.title && TITLES[trainer.title]; $('#tdTitleV').textContent = tt ? tt.name : 'NONE';
 }
-function tdropClose(){ document.querySelectorAll('#trainer .tdrop-h').forEach(h => { h.setAttribute('aria-expanded', 'false'); $('#' + h.getAttribute('aria-controls')).hidden = true; }); }
-document.querySelectorAll('#trainer .tdrop-h').forEach(h => h.addEventListener('click', () => {
-  const open = h.getAttribute('aria-expanded') !== 'true'; sfx.blip();
-  h.setAttribute('aria-expanded', String(open)); $('#' + h.getAttribute('aria-controls')).hidden = !open;
-}));
+function tdropClose(){ document.querySelectorAll('#trainer .tdrop-h').forEach(h => { h.setAttribute('aria-expanded', 'false'); const p = $('#' + h.getAttribute('aria-controls')); p.getAnimations().forEach(a => a.cancel()); p.hidden = true; }); }
+// opening: the panel grows from nothing to its full height while its contents fade and slide down into place;
+// closing: the same in reverse, then it hides. A tap mid-way turns it around from where it is.
+function tdropToggle(h){
+  const p = $('#' + h.getAttribute('aria-controls')), open = h.getAttribute('aria-expanded') !== 'true'; sfx.blip();
+  h.setAttribute('aria-expanded', String(open));
+  const from = p.hidden ? 0 : p.getBoundingClientRect().height;
+  p.getAnimations().forEach(a => a.cancel()); [...p.children].forEach(c => c.getAnimations().forEach(a => a.cancel()));
+  if(REDUCED){ p.hidden = !open; return; }
+  p.hidden = false; const full = p.scrollHeight, to = open ? full : 0;
+  const ms = Math.round(Math.min(380, 200 + Math.abs(to - from) * .35)), ease = 'cubic-bezier(.2,.8,.2,1)';
+  const a = p.animate([{height: from + 'px', paddingTop: (open && !from ? 0 : 12) + 'px', paddingBottom: (open && !from ? 0 : 14) + 'px'}, {height: to + 'px', paddingTop: (open ? 12 : 0) + 'px', paddingBottom: (open ? 14 : 0) + 'px'}], {duration: ms, easing: open ? ease : 'cubic-bezier(.4,0,.6,1)'});
+  [...p.children].forEach((c, i) => c.animate(open ? [{opacity: 0, translate: '0 -6px'}, {opacity: 1, translate: '0 0'}] : [{opacity: 1}, {opacity: 0}],
+    {duration: open ? ms : ms * .6, delay: open ? 40 + i * 40 : 0, easing: ease, fill: 'backwards'}));
+  a.onfinish = () => { if(!open) p.hidden = true; };
+}
+document.querySelectorAll('.tdrop-h').forEach(h => h.addEventListener('click', () => tdropToggle(h)));
 
 /* ================= HOME SCENE =================
    The home screen opens on a little pixel scene: your trainer and your favorite critter on a grassy hill. The sky follows
@@ -12167,18 +12181,17 @@ $('#gcUp').addEventListener('click', e => { e.stopPropagation(); gcUpTap(); });
 $('#gcUp').addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' ' || e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); gcUpTap(); } });
 $('#gcOpenBtn').addEventListener('click', () => { ac(); gcLoad(); if(!gc.packs) return; sfx.blip(); pkFrom = 'cards'; openPack('card', 0); });
 /* ---- SHOP (its own screen, from the home screen or the Gauntlet hub): spend EMBERS on card packs or today's cards.
-   Embers come from every mode: battle wins (and a few for a loss) and Gauntlet runs. Three packs, each opened on the spot
-   and paid for when it tears open (BACK before that costs nothing): CARD PACK (5 cards, 1 of your FOCUS CRITTER), MEGA PACK
-   (10 cards, 2 of it, at least one EPIC) and CRITTER PACK (5 cards, all of it). Packs you own (gifts) open from here or
+   Embers come from every mode: battle wins (and a few for a loss) and Gauntlet runs. Two packs, each opened on the spot
+   and paid for when it tears open (BACK before that costs nothing): CARD PACK (5 cards) and MEGA PACK (10 cards, at least
+   one EPIC). Every pack has at least 1 card of your FOCUS CRITTER. Packs you own (gifts) open from here or
    CARDS. Today's cards: three critters' cards that change every day at midnight, each bought once a day.
    Every card gives its critter fighting XP too (unlocked critters, in their current form), so packs level critters for
    every mode: the copies power up the Gauntlet, the XP levels the critter everywhere else.
    Saved in critterclash.gshop: {v, embers, earned, day, bought}; the focus critter in critterclash.focus (a line id). ---- */
 const GS = {daily: [{n:3, cost:30}, {n:6, cost:55}, {n:12, cost:100}]};
 const SH = {
-  packs: [{k:'card', name:'CARD PACK', n:5, focus:1, cost:50, desc:'5 cards. 1 is your focus critter.'},
-          {k:'mega', name:'MEGA PACK', n:10, focus:2, cost:120, desc:'10 cards. 2 are your focus critter. At least 1 EPIC.'},
-          {k:'crit', name:'CRITTER PACK', n:5, focus:5, cost:90, desc:'5 cards, all your focus critter.'}],
+  packs: [{k:'card', name:'CARD PACK', n:5, focus:1, cost:50, desc:'5 cards. At least 1 is your focus critter.'},
+          {k:'mega', name:'MEGA PACK', n:10, focus:1, cost:120, desc:'10 cards. At least 1 is your focus critter, and at least 1 EPIC.'}],
   cardXp: 20,                                                        // fighting XP per card (a RARE ×2 gives 40)
   embers: {win:{easy:8, medium:12, hard:16}, lose:3, team:1.5, online:{win:15, lose:5}, royale:{win:15, other:5}},
   bond: {chance:.35, n:2},                                           // BOND CARDS: a win can drop cards of a critter that fought
@@ -12203,10 +12216,9 @@ const shFocus = () => PLAY_IDS.includes(shFocusId) ? shFocusId : (PLAY_IDS.inclu
 function shSetFocus(id){ if(!PLAY_IDS.includes(id)) return; shFocusId = id; try{ STORE.setItem('critterclash.focus', id); }catch(e){} }
 const shMsg = t => { $('#shMsg').textContent = t; };
 const shImg = id => { const sp = SPR[skinKey(gaBase(id), 0)] || SPR[gaBase(id)]; return sp && sp.front ? sp.front.img : null; };
-function shPackArt(p){   // the small pack beside each offer (the CRITTER PACK shows its critter)
+function shPackArt(p){   // the small pack beside each offer
   const a = document.createElement('div'); a.className = 'shpk ' + p.k; a.setAttribute('aria-hidden', 'true');
-  if(p.k === 'crit'){ const cv = document.createElement('canvas'); cv.width = cv.height = 32; const x = cv.getContext('2d'); x.imageSmoothingEnabled = false; const im = shImg(shFocus()); if(im) x.drawImage(im, 0, 0); a.append(cv); }
-  const t = document.createElement('span'); t.innerHTML = p.k === 'crit' ? '' : 'CC'; a.append(t);
+  const t = document.createElement('span'); t.textContent = 'CC'; a.append(t);
   return a;
 }
 function shRender(){
@@ -12228,8 +12240,8 @@ function shRender(){
   const box = $('#shPacks'); box.innerHTML = '';
   for(const p of SH.packs){
     const r = document.createElement('div'); r.className = 'shrow';
-    const tx = document.createElement('div'), nm = p.k === 'crit' ? `${fname} PACK` : p.name;
-    tx.innerHTML = `<p class="shn">${esc(nm)}</p><p class="shd">${esc(p.k === 'crit' ? `5 cards, all ${fname}.` : p.desc)}</p>`;
+    const tx = document.createElement('div'), nm = p.name;
+    tx.innerHTML = `<p class="shn">${esc(nm)}</p><p class="shd">${esc(p.desc)}</p>`;
     const b = document.createElement('button'); b.type = 'button'; b.className = 'btn small'; b.disabled = gs.embers < p.cost; b.textContent = String(p.cost);
     b.setAttribute('aria-label', `Buy a ${nm} for ${p.cost} embers`);
     b.addEventListener('click', () => { ac(); gsLoad(); if(gs.embers < p.cost) return; sfx.go(); shMsg(''); pkFrom = 'shop'; openPack(p.k, p.cost); });
@@ -12286,10 +12298,6 @@ const shWinEmbers = (win, isTeam) => Math.round((win ? SH.embers.win[diff] || SH
 $('#shopBtn').addEventListener('click', () => { ac(); sfx.blip(); openShop('title'); });
 $('#shBackBtn').addEventListener('click', shBack);
 $('#shOpenBtn').addEventListener('click', () => { ac(); gcLoad(); if(!gc.packs) return; sfx.blip(); pkFrom = 'shop'; openPack('card', 0); });
-document.querySelectorAll('#shop .tdrop-h').forEach(h => h.addEventListener('click', () => {
-  const open = h.getAttribute('aria-expanded') !== 'true'; sfx.blip();
-  h.setAttribute('aria-expanded', String(open)); $('#' + h.getAttribute('aria-controls')).hidden = !open;
-}));
 $('#gcDevBtn').addEventListener('click', () => { if(!DEV) return; gcLoad(); gc.packs += 100; gcSave(); sfx.blip(); gcRender(); gaMsg('+100 card packs (dev mode).'); });
 $('#gsDevBtn').addEventListener('click', () => { if(!DEV) return; gsLoad(); gs.embers += 200; gsSave(); sfx.blip(); shRender(); });
 /* ---- CARD PACK: tear the top off (touch: swipe across the top; mouse: click the pack, or drag across the top), then flip
@@ -12314,12 +12322,9 @@ function openPack(kind, cost){
   pack.style.removeProperty('--cc'); $('#pkStack').classList.remove('shine'); $('#pkUnder').innerHTML = ''; $('#pkCard').innerHTML = ''; $('#pkBurst').classList.remove('go');
   pack.className = 'pack ' + kind; pack.style.transform = ''; flap.className = 'pkflap'; flap.style.transform = ''; flap.style.opacity = ''; $('#pkCut').style.width = '0'; $('#pkReveal').classList.remove('emerge');
   pack.hidden = false; $('#pkReveal').hidden = true; $('#pkSum').hidden = true; $('#pkSkipBtn').hidden = true; $('#pkAgainBtn').hidden = true; $('#pkBackBtn').hidden = false;
-  const P = shPack(kind), fn = SPECIES[gaBase(shFocus())].name, nm = kind === 'crit' ? `${fn} PACK` : P.name;
+  const P = shPack(kind), nm = P.name;
   $('#pkTitle').textContent = nm; $('#pkStep').textContent = pkFrom === 'shop' ? 'SHOP' : 'GAUNTLET';
   $('#pkName').textContent = nm; $('#pkN').textContent = `${P.n} CARDS`;
-  const logo = pack.querySelector('.pklogo'), old = pack.querySelector('.pkmon'); if(old) old.remove();
-  logo.hidden = kind === 'crit';
-  if(kind === 'crit'){ const cv = document.createElement('canvas'); cv.width = cv.height = 32; cv.className = 'pkmon'; const x = cv.getContext('2d'); x.imageSmoothingEnabled = false; const im = shImg(shFocus()); if(im) x.drawImage(im, 0, 0); logo.after(cv); }
   pack.setAttribute('aria-label', `${nm}${cost ? `, ${cost} embers` : ''}. Swipe across it or tap it to tear it open.`);
   $('#pkHint').textContent = pkCoarse() ? 'Swipe across the pack (or tap it) to tear it open.' : 'Click the pack, or drag across it, to tear it open.';
   $('#pkOdds').textContent = GC.rar.map(r => `${r.k} ${r.w}%`).join(' · ') + (kind === 'mega' ? '. At least one EPIC.' : '. At least one RARE in every pack.') + (cost ? ` Paid when it opens: ${cost} embers.` : '');
@@ -14158,7 +14163,7 @@ function gaSteps(){
 function shopSteps(){
   return [
     {screen:'shop', target:()=>$('#shEmb'), place:'bottom', text:'<b>Embers</b> buy card packs. You earn them by winning battles in every mode, and in the Gauntlet.'},
-    {screen:'shop', target:()=>$('#shFocus'), place:'bottom', text:'Pick a <b>focus critter</b>. Every Card Pack and Mega Pack has its cards, and a Critter Pack is all its cards.'},
+    {screen:'shop', target:()=>$('#shFocus'), place:'bottom', text:'Pick a <b>focus critter</b>. Every pack has at least 1 of its cards.'},
     {screen:'shop', target:()=>$('#shPacks'), place:'top', nextLabel:'GOT IT', text:'Every card gives its critter <b>XP</b>, and its copies raise its <b>Gauntlet power</b>. Winning a battle can also drop <b>bond cards</b> of a critter that fought.'},
   ];
 }
