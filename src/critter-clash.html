@@ -167,7 +167,23 @@ button{border:0;border-radius:0}
 .gafloor{margin:0;font-family:var(--display);font-size:12px;letter-spacing:.1em;color:var(--muted)}
 .gafloor b{display:block;margin-top:6px;font-size:34px;color:var(--volt);letter-spacing:.04em;text-align:center}
 /* the gauntlet is its own little game: its own ember theme (primary buttons, numbers and the title) */
-#gauntlet,#pack,#shop{--volt:#ff9a3c}
+#pack,#shop{--volt:#ff9a3c}
+/* BEACON's own look: night at sea. Lamp-yellow light (buttons, numbers, title), sea-blue panels and boxes */
+#gauntlet{--volt:#ffd45a;--panel:#162246;--muted:#a9b8d8;background:linear-gradient(rgba(8,14,36,.86),rgba(6,12,30,.96))}
+#gauntlet .panel-title{color:var(--volt);text-shadow:2px 2px 0 var(--ink),0 0 12px rgba(255,212,90,.35)}
+#gauntlet .panelbox{box-shadow:var(--pb),0 7px 0 0 rgba(4,8,20,.6)}
+#gauntlet .tdrop{box-shadow:0 0 0 3px var(--ink),0 0 0 5px #2e4a7a}
+#gauntlet .tdrop:has(> .tdrop-h[aria-expanded="true"]){box-shadow:0 0 0 3px var(--ink),0 0 0 5px #4a74b8}
+#gauntlet .tdrop-h[aria-expanded="true"]{box-shadow:inset 0 -2px 0 #24365e}
+#gauntlet .gamon,#gauntlet .gamoves li,#gauntlet .gaslot{background:#1c2c52}
+#gauntlet .gaslot.sel{background:#28406e}
+#gauntlet .ganext{background:#121c38}
+#gauntlet .gaart{background:repeating-conic-gradient(#22345e 0 25%,#1d2d54 0 50%) 0 0/12px 12px}
+#gauntlet .gaart.sm{background-size:8px 8px}
+#gauntlet .garows dt,#gauntlet .garows dd{border-bottom-color:rgba(160,190,255,.08)}
+/* the hub's picture: the lighthouse on its cliff at night, its beam sweeping over the sea */
+.bchero{display:block;width:100%;max-width:360px;aspect-ratio:128/56;margin:0 auto 4px;image-rendering:pixelated;box-shadow:var(--pb),0 7px 0 0 rgba(4,8,20,.6)}
+@media (max-height:520px){.bchero{max-width:220px}}
 /* SHOP: embers, the focus critter, the packs for sale (a small pack, its name and what's inside, its price), packs you own, today's cards */
 .shop{display:flex;flex-direction:column;gap:14px;width:100%;max-width:420px;align-items:stretch}
 .shop > .label,.shop > .hint{margin:0;text-align:center}
@@ -1343,9 +1359,10 @@ html.reduced .drag-ghost{rotate:none}
     <p class="step" id="gaStep">PLAY</p>
     <h2 class="panel-title" id="gaTitle">BEACON</h2>
     <div class="menu wide modepick gahub" id="gaHub">
-      <button class="btn modebig" id="gaClimbBtn" type="button"><span class="mt">CLIMB</span><small id="gaClimbSub">Start a run.</small></button>
+      <canvas class="bchero" id="bcHero" width="128" height="56" aria-hidden="true"></canvas>
+      <button class="btn modebig" id="gaClimbBtn" type="button"><span class="mt">CLIMB</span><small id="gaClimbSub">Start a climb.</small></button>
       <button class="btn alt modebig" id="gaCardsBtn" type="button"><span class="mt">CARDS</span><small id="gaCardsSub">Power up your critters.</small></button>
-      <button class="btn alt modebig" id="gaRecBtn" type="button"><span class="mt">RECORDS</span><small>Your best runs.</small></button>
+      <button class="btn alt modebig" id="gaRecBtn" type="button"><span class="mt">LOGBOOK</span><small>Your best climbs.</small></button>
     </div>
     <div class="panelbox garec" id="gaRec" hidden>
       <dl class="garows" id="gaRecRows"></dl>
@@ -1364,7 +1381,7 @@ html.reduced .drag-ghost{rotate:none}
       <div class="cards" id="gaCards"></div>
       <div class="tdrop gaks" id="gaKs"><button class="tdrop-h" type="button" aria-expanded="false" aria-controls="gaKsP"><span class="tdl">KEEPSAKE</span><span class="tdv" id="gaKsV">NONE</span><i aria-hidden="true"></i></button>
         <div class="tdrop-p" id="gaKsP" data-still hidden><p class="hint" id="gaKsHint"></p><div class="gaitems" id="gaKsList" role="group" aria-label="Keepsake"></div></div></div>
-      <button class="btn" id="gaGoBtn" type="button" disabled>START RUN</button>
+      <button class="btn" id="gaGoBtn" type="button" disabled>START CLIMB</button>
     </div>
     <div class="panelbox garun" id="gaRun" hidden>
       <div class="gatop"><p class="gafloor">FLOOR <b id="gaFloor">1</b></p><p class="gatag" id="gaTag" hidden></p><p class="gafloor gacoin">SPARKS <b id="gaCoins">0</b></p></div>
@@ -1376,8 +1393,8 @@ html.reduced .drag-ghost{rotate:none}
       <div class="gabag" id="gaBagBox" hidden><p class="galbl">BAG</p><div class="gaitems" id="gaBag"></div><p class="gaheld" id="gaHeld" hidden></p></div>
       <div class="ganext" id="gaNextBox"><div class="gaart sm"><img id="gaNextImg" alt=""></div><div class="ganinfo"><p class="galbl" id="gaNextL">NEXT</p><p class="gant" id="gaNextT"></p><p class="gans" id="gaNext"></p></div></div>
       <button class="btn" id="gaFightBtn" type="button">NEXT BATTLE</button>
-      <button class="btn alt" id="gaRShopBtn" type="button" hidden>RUN SHOP</button>
-      <button class="btn alt small" id="gaQuitBtn" type="button">ABANDON RUN</button>
+      <button class="btn alt" id="gaRShopBtn" type="button" hidden>SUPPLY BOAT</button>
+      <button class="btn alt small" id="gaQuitBtn" type="button">ABANDON CLIMB</button>
     </div>
     <div class="gastart" id="gaReward" hidden>
       <p class="label" id="grTitle">PICK A NEW TEAMMATE</p>
@@ -1390,7 +1407,7 @@ html.reduced .drag-ghost{rotate:none}
     <div class="panelbox garshop" id="gaRShop" hidden>
       <p class="gafloor">SPARKS <b id="rsCoins">0</b></p>
       <div class="gaitems wide" id="rsItems"></div>
-      <p class="hint">Open until your next battle.</p>
+      <p class="hint">Docked until your next battle.</p>
     </div>
     <div class="panelbox gaover" id="gaOver" hidden>
       <p class="gawhy" id="gaWhy"></p>
@@ -1399,7 +1416,7 @@ html.reduced .drag-ghost{rotate:none}
       <p class="gabest gareach" id="gaReach" hidden></p>
       <p class="gaember" id="gaEmbers"></p>
       <p class="gaember gatxp" id="gaTxp" hidden></p>
-      <button class="btn" id="gaNewBtn" type="button">NEW RUN</button>
+      <button class="btn" id="gaNewBtn" type="button">NEW CLIMB</button>
     </div>
     <p class="hint" id="gaMsg" aria-live="polite"></p>
     <button class="btn alt" id="gaBackBtn" type="button">BACK</button>
@@ -1460,7 +1477,7 @@ html.reduced .drag-ghost{rotate:none}
       <p class="hint">Give an item to a critter in MY CRITTERS. It works in your 1V1 and 3V3 battles.</p>
       <div class="gaitems wide" id="shItems" role="group" aria-label="Items"></div>
       <p class="label">KEEPSAKES</p>
-      <p class="hint">Bought once. Pick one before each Beacon run.</p>
+      <p class="hint">Bought once. Pick one before each Beacon climb.</p>
       <div class="gaitems wide" id="shKs" role="group" aria-label="Keepsakes"></div>
     </div>
     <p class="hint" id="shMsg" aria-live="polite"></p>
@@ -10559,7 +10576,7 @@ function homeFrame(now){
 function homeLines(){
   const out = [], tod = HOME.tod, act = HOME_ACT[HOME.fav];
   try{ gcLoad(); if(gc && gc.packs) out.push(gc.packs === 1 ? 'A card pack is waiting for us!' : `${gc.packs} card packs are waiting for us!`); }catch(e){}
-  try{ const r = JSON.parse(STORE.getItem('critterclash.gauntlet') || 'null'); if(r && r.floor) out.push(`Our Beacon run is waiting on floor ${r.floor}!`); }catch(e){}
+  try{ const r = JSON.parse(STORE.getItem('critterclash.gauntlet') || 'null'); if(r && r.floor) out.push(`Our Beacon climb is waiting on floor ${r.floor}!`); }catch(e){}
   if(!trainer) out.push('Make your trainer in MY TRAINER!');
   out.push(act === 'moon' && tod !== 'night' ? 'Hop, hop! Ready to go!' : HOME_SAY[act] || 'Ready to battle!');
   out.push(tod === 'morning' ? 'Good morning! Ready to battle?' : tod === 'night' ? 'One more battle before bed?' : tod === 'sunset' ? 'What a sunset! Battle time?' : "Let's battle!");
@@ -10598,7 +10615,7 @@ function homeSync(){
   let packs = 0, run = false; try{ gcLoad(); packs = gc ? gc.packs | 0 : 0; }catch(e){}
   try{ const r = JSON.parse(STORE.getItem('critterclash.gauntlet') || 'null'); run = !!(r && r.floor); }catch(e){}
   $('#playNew').hidden = !run;   // something waits in PLAY: a Beacon run to finish
-  $('#playBtn').setAttribute('aria-label', run ? 'Play, a Beacon run to finish' : 'Play');
+  $('#playBtn').setAttribute('aria-label', run ? 'Play, a Beacon climb to finish' : 'Play');
   $('#shopNew').hidden = !packs; $('#shopBtn').setAttribute('aria-label', packs ? 'Shop, card packs to open' : 'Shop');   // packs you own open in the SHOP
 }
 function homeStart(){
@@ -11626,15 +11643,15 @@ function gaFoeMoves(id, lv){
 /* RUN ITEMS: use = used from the bag on the critter you've picked on the run screen; held = always on for the whole team
    (they stack up to max). Found as a pick after some floors, or bought with coins in the run shop after each trainer. */
 const GA_ITEMS = {
-  potion:  {name:'POTION',        use:'heal',   amt:.5, cost:30, w:5, desc:'Heals 50% HP.'},
-  superp:  {name:'SUPER POTION',  use:'heal',   amt:1,  cost:55, w:3, desc:'Heals all HP.'},
-  revive:  {name:'REVIVE',        use:'revive', amt:.5, cost:70, w:3, desc:'Brings back a fainted critter with 50% HP.'},
-  candy:   {name:'LEVEL CANDY',   use:'lv',             cost:80, w:2, desc:'+1 LV for one critter.'},
-  band:    {name:'POWER BAND',    held:'dmg',  amt:.08, cost:100, w:2, max:3, desc:'Your team deals 8% more damage.'},
+  potion:  {name:'KELP TONIC',    use:'heal',   amt:.5, cost:30, w:5, desc:'Heals 50% HP.'},
+  superp:  {name:"KEEPER'S STEW", use:'heal',   amt:1,  cost:55, w:3, desc:'Heals all HP.'},
+  revive:  {name:'FOGHORN',       use:'revive', amt:.5, cost:70, w:3, desc:'Wakes a fainted critter with 50% HP.'},
+  candy:   {name:'SEA GLASS',     use:'lv',             cost:80, w:2, desc:'+1 LV for one critter.'},
+  band:    {name:'ANCHOR CHARM',    held:'dmg',  amt:.08, cost:100, w:2, max:3, desc:'Your team deals 8% more damage.'},
   shell:   {name:'TOUGH SHELL',   held:'hp',   amt:.08, cost:100, w:2, max:3, desc:'Your team gets 8% more max HP.'},
-  feather: {name:'SWIFT FEATHER', held:'spd',  amt:.05, cost:100, w:2, max:3, desc:'Your team moves 5% faster.'},
-  herb:    {name:'HEALING HERB',  held:'heal', amt:.1,  cost:90,  w:2, max:3, desc:'Heal 10% more HP after each win.'},
-  lucky:   {name:'LUCKY CHARM',   held:'coin', amt:.5,  cost:90,  w:2, max:3, desc:'50% more sparks from battles.'},
+  feather: {name:'GULL FEATHER',  held:'spd',  amt:.05, cost:100, w:2, max:3, desc:'Your team moves 5% faster.'},
+  herb:    {name:'SEA MOSS',      held:'heal', amt:.1,  cost:90,  w:2, max:3, desc:'Heal 10% more HP after each win.'},
+  lucky:   {name:'FLINT STONE',    held:'coin', amt:.5,  cost:90,  w:2, max:3, desc:'50% more sparks from battles.'},
 };
 /* ITEM ICONS: 12 × 12 pixel art for each run item (drawn once, shown at 30 px) */
 const GA_ICON_PAL = {K:'#1a1020', c:'#a0703a', w:'#cfe8f0', W:'#ffffff', r:'#e8483c', b:'#5a7bea', y:'#f4c430', Y:'#fff3a8', d:'#a06a1a', p:'#f07cb4', P:'#ffd0e6',
@@ -11673,16 +11690,24 @@ const GEAR = {
     clover: {name:'LUCKY CLOVER', cost:200, xp:.25,   desc:'Earns 25% more XP.'},
   },
   ks: {
-    stick:   {name:'WALKING STICK',     cost:250, desc:'Your team deals 8% more damage.'},
+    stick:   {name:"CAPTAIN'S CANE",    cost:250, desc:'Your team deals 8% more damage.'},
     pouch:   {name:'TINDER POUCH',      cost:250, desc:'50% more sparks from battles.'},
-    pack:    {name:"PEDDLER'S PACK",    cost:300, desc:'The run shop has 2 more items.'},
-    journal: {name:'OLD FIELD JOURNAL', cost:300, desc:'Your starter begins 3 LV higher.'},
-    lantern: {name:'OLD LANTERN',       cost:400, desc:'Once per run, after a lost battle your team gets up with 50% HP to try the floor again.'},
+    pack:    {name:"SMUGGLER'S SATCHEL", cost:300, desc:'The supply boat brings 2 more items.'},
+    journal: {name:'OLD SEA CHART',     cost:300, desc:'Your starter begins 3 LV higher.'},
+    lantern: {name:'OLD LANTERN',       cost:400, desc:'Once per climb, after a lost battle your team gets up with 50% HP to try the floor again.'},
   },
 };
 Object.assign(GA_ICON_PAL, {n:'#6a4422', e:'#8a8f9c', E:'#c8ccd6'});
-Object.assign(GA_ICON, {
-  none:   Array(12).fill('............'),
+Object.assign(GA_ICON, {   // the Beacon's sea-themed run items
+  potion: GA_BOTTLE.map(r => r.replace(/r/g, 'g')),
+  superp: ['...w...w....','....w...w...','...w...w....','............','.KKKKKKKKKK.','KoOoOooOoOoK','KcccccccccnK','.KcccccccnK.','..KcccccnK..','...KKKKKK...','............','............'],
+  revive: ['............','.........KK.','.......KKyK.','.....KKyyyK.','KKKKKyyyyyK.','KddyyyyyYyK.','KddyyyyyyyK.','KKKKKyyyyyK.','.....KKyyyK.','.......KKyK.','.........KK.','............'],
+  candy:  ['............','............','.....KK.....','....KSSK....','...KSsSsK...','..KSsssssK..','..KsSssssK..','...KssssK...','....KsDK....','.....KK.....','............','............'],
+  band:   ['....KKKK....','....KEEK....','....KKKK....','..KKKEEKKK..','..KEEEEEEK..','..KKKEEKKK..','....KEEK....','K...KEEK...K','KEK.KEEK.KEK','.KEKKEEKKEK.','..KEEEEEEK..','...KKKKKK...'],
+  lucky:  ['............','.y.......y..','..y..Y..y...','.....y......','...KKKKK....','..KEEeeeK...','.KEeeeeeeK..','.KeeeeeeeeK.','.KeeeeeeneK.','..KeeeennK..','...KKKKKK...','............'],
+  journal:['............','.KKKKKKKKKK.','KqYYYYYYYYqK','KqbbYYYYYYqK','KqbbbYrYYrqK','KqbbYYYrrYqK','KqbYYYYrrYqK','KqYYYYrYYrqK','KqYYbbYYYYqK','KqYbbbbYYYqK','.KKKKKKKKKK.','............'],
+  none:
+   Array(12).fill('............'),
   thorn:  ['....K..K....','...KgKKgK...','..KggggggK..','.KgKKKKKKgK.','KgK......KgK','.Kg......gK.','.Kg......gK.','KgK......KgK','.KgKKKKKKgK.','..KggggggK..','...KgKKgK...','....K..K....'],
   oak:    ['............','..KKK..KKK..','.KgGgKKgggK.','KgGggggggggK','KggggggggggK','.KggggggggK.','..KggggggK..','...KggggK...','....KggK....','.....KK.....','............','............'],
   wind:   ['..........KK','........KKGK','......KKGggK','.....KGgggK.','....KGgggK..','...KGgggK...','..KGgggK....','..KgggK.....','.KggKK......','.KKK........','KK..ww..ww..','..ww..ww....'],
@@ -11692,7 +11717,6 @@ Object.assign(GA_ICON, {
   stick:  ['.......KKK..','......KnnnK.','.....KnKKnK.','.....KnK.KK.','....KnK.....','....KnK.....','...KnK......','...KnK......','..KnK.......','..KnK.......','.KnK........','.KKK........'],
   pouch:  ['....K..K....','.....KK.....','....KrrK....','...KccccK...','..KccccccK..','.KccccccccK.','.KcccKKKccK.','.KccKyyyKcK.','.KccKyYyKcK.','.KcccKKKccK.','..KccccccK..','...KKKKKK...'],
   pack:   ['....KKKK....','...KK..KK...','..KKKKKKKK..','.KbbbbbbbbK.','.KbbbbbbbbK.','.KbKKKKKKbK.','.KbKwwwwKbK.','.KbKwwwwKbK.','.KbKKKKKKbK.','.KbbbbbbbbK.','.KKKKKKKKKK.','............'],
-  journal:['............','.KKKKKKKKK..','.KnnnnnnnWK.','.KnyyyyynWK.','.KnnnnnnnWK.','.KnnnnnnnWK.','.KnnyyynnWK.','.KnnnnnnnWK.','.KnnnnnnnWK.','.KnnnnnnnWK.','.KKKKKKKKKK.','............'],
   lantern:['.....KK.....','....K..K....','...KKKKKK...','...KeeeeK...','..KeYYYYeK..','..KeYooYeK..','..KeYooYeK..','..KeYYYYeK..','..KeeeeeeK..','...KKKKKK...','....KeeK....','....KKKK....'],
 });
 let gear = {v:1, own:{}, held:{}, ks:[], ksOn:''};
@@ -11747,7 +11771,7 @@ function monGive(key, k){
 function gaKsSync(){
   gearLoad(); const box = $('#gaKsList'), cur = gear.ksOn;
   $('#gaKsV').textContent = cur ? GEAR.ks[cur].name : 'NONE';
-  $('#gaKsHint').textContent = gear.ks.length ? 'It goes with you on the run.' : 'You have no keepsakes yet. Buy them in the SHOP.';
+  $('#gaKsHint').textContent = gear.ks.length ? 'It goes with you on the climb.' : 'You have no keepsakes yet. Buy them in the SHOP.';
   box.innerHTML = ''; box.hidden = !gear.ks.length; if(!gear.ks.length) return;
   const pick = k => { gearLoad(); if(gear.ksOn === k){ sfx.blip(); return; } gear.ksOn = k; gearSave(); sfx.go(); gaKsSync(); };
   gearRow(box, 'none', 'NONE', 'Climb with no keepsake.', cur ? '' : 'ON', 'ok', !cur, () => pick(''));
@@ -11931,17 +11955,50 @@ function gaPlay(fx, D){
   }
 }
 const GA_VIEWS = {hub:'#gaHub', rec:'#gaRec', cards:'#gaCardsView', start:'#gaStart', run:'#gaRun', reward:'#gaReward', rshop:'#gaRShop', over:'#gaOver'};
+/* BEACON HUB SCENE: a little pixel picture over CLIMB: the lighthouse on its cliff at night with the keeper's cottage, its
+   beam sweeping over the sea, stars twinkling, waves rolling and a boat bobbing. It only animates while the hub shows. */
+const BCH_W = 128, BCH_H = 56, BCH_STARS = Array.from({length:34}, (_, i) => [(i*53 + 7) % BCH_W, (i*29 + 3) % 34, i]).filter(([x, y]) => !(x > 98 && x < 114 && y < 16));
+let bchRaf = 0;
+function bcHeroDraw(t){
+  const g = $('#bcHero').getContext('2d'), r = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); };
+  const sky = ['#080d26', '#0b1230', '#0f1739', '#131d43', '#18244e'];
+  for(let y = 0; y < 40; y++) r(0, y, BCH_W, 1, sky[Math.min(4, y/8 | 0)]);
+  for(const [x, y, p] of BCH_STARS) if(Math.sin(t*1.7 + p*1.3) > -.4) r(x, y, 1, 1, p % 3 ? '#bfd0ff' : '#ffffff');
+  r(104, 5, 6, 7, '#f4f0d8'); r(103, 6, 8, 5, '#f4f0d8'); r(108, 6, 2, 2, '#d8d2b0'); r(105, 9, 2, 1, '#d8d2b0');   // the moon
+  for(let y = 40; y < BCH_H; y++) r(0, y, BCH_W, 1, y < 44 ? '#17365f' : y < 49 ? '#132d53' : '#0f2445');   // the sea
+  for(let i = 0; i < 16; i++){ const y = 41 + (i*5) % 14, sp = 4 + (i % 3)*3, x = ((i*37 + t*sp) % (BCH_W + 12)) - 6; r(x, y, 3 + i % 3, 1, i % 4 ? '#2f5f9a' : '#5a8ac8'); }
+  const bx = 96 + Math.sin(t*.4)*5, by = 44 + Math.round(Math.sin(t*1.5));   // a little boat
+  r(bx - 5, by, 11, 2, '#5a3a22'); r(bx - 4, by + 2, 9, 1, '#3a2414'); r(bx, by - 7, 1, 7, '#3a2414'); r(bx + 1, by - 6, 4, 5, '#f0ece0'); r(bx + 1, by - 6, 1, 5, '#cfc8b8');
+  // the beam: it turns, so it swings from side to side and is widest and brightest when it points at you
+  const a = Math.sin(t*.8), lx = 34, ly = 10, ex = lx + a*118, w = 3 + 9*(1 - Math.abs(a));
+  g.save(); g.globalAlpha = .16 + .2*(1 - Math.abs(a)); g.fillStyle = '#ffe9a0';
+  g.beginPath(); g.moveTo(lx, ly - 1); g.lineTo(ex, ly - 3 - w); g.lineTo(ex, ly - 3 + w); g.lineTo(lx, ly + 1); g.closePath(); g.fill();
+  g.globalAlpha = .25 + .25*(1 - Math.abs(a)); g.beginPath(); g.arc(lx, ly, 5 + 3*(1 - Math.abs(a)), 0, Math.PI*2); g.fill(); g.restore();
+  for(let x = 0; x < 58; x++){ const top = 29 + Math.round(Math.sin(x*.45)*1.2) + (x > 40 ? Math.round((x - 40)*1.4) : 0);   // the cliff
+    if(top < BCH_H){ r(x, top, 1, BCH_H - top, '#232739'); r(x, top, 1, 1, '#3a4058'); if(x % 7 === 3) r(x, top + 4, 1, 3, '#1a1d2c'); } }
+  r(8, 24, 11, 6, '#d8d0c0'); r(8, 24, 11, 1, '#b8ae9a'); r(7, 22, 13, 2, '#8a2a24'); r(9, 21, 9, 1, '#8a2a24'); r(15, 26, 2, 2, '#ffd45a'); r(10, 26, 2, 4, '#5a3a22');   // the keeper's cottage
+  for(let y = 13; y < 30; y++){ const wd = 6 + Math.round((y - 13)/17*4), x0 = lx - (wd >> 1);   // the tower, red and white
+    r(x0 - 1, y, wd + 2, 1, '#120d1c'); r(x0, y, wd, 1, ((y - 13) >> 2) % 2 ? '#c8483c' : '#f0ece0'); r(x0 + wd - 2, y, 2, 1, ((y - 13) >> 2) % 2 ? '#9a3028' : '#cfc8b8'); }
+  r(lx - 1, 20, 2, 2, '#ffd45a');   // a lit window
+  r(lx - 6, 12, 12, 2, '#120d1c'); for(let k = 0; k < 6; k++) r(lx - 5 + k*2, 11, 1, 1, '#120d1c');   // the gallery and its railing
+  const fl = .85 + .15*Math.sin(t*9); g.globalAlpha = fl; r(lx - 3, 7, 6, 4, '#ffe36a'); r(lx - 2, 8, 4, 2, '#ffffff'); g.globalAlpha = 1;   // the lamp
+  r(lx - 4, 7, 1, 4, '#120d1c'); r(lx + 3, 7, 1, 4, '#120d1c');
+  r(lx - 4, 6, 8, 1, '#8a2a24'); r(lx - 3, 5, 6, 1, '#8a2a24'); r(lx - 2, 4, 4, 1, '#8a2a24'); r(lx - 1, 3, 2, 1, '#120d1c');   // the roof
+}
+function bcHeroTick(now){ bchRaf = 0; if(screens.gauntlet.hidden || gaV !== 'hub') return; bcHeroDraw(now/1000); if(!REDUCED) bchRaf = requestAnimationFrame(bcHeroTick); }
+function bcHeroStart(){ if(REDUCED) bcHeroDraw(0); else if(!bchRaf) bchRaf = requestAnimationFrame(bcHeroTick); }
 function gaView(v){
   gaV = v;
   for(const k in GA_VIEWS) $(GA_VIEWS[k]).hidden = k !== v;
-  $('#gaTitle').textContent = {over:'RUN OVER', rec:'RECORDS', start:'CLIMB', run:'CLIMB', reward:'REWARD', rshop:'RUN SHOP', cards:'CARDS', shop:'SHOP'}[v] || 'BEACON';
+  $('#gaTitle').textContent = {over:'LIGHTS OUT', rec:'LOGBOOK', start:'CLIMB', run:'CLIMB', reward:'REWARD', rshop:'SUPPLY BOAT', cards:'CARDS', shop:'SHOP'}[v] || 'BEACON';
   $('#gaStep').textContent = v === 'hub' ? 'PLAY' : 'BEACON';
-  ga.armed = false; $('#gaQuitBtn').textContent = 'ABANDON RUN';
+  ga.armed = false; $('#gaQuitBtn').textContent = 'ABANDON CLIMB';
   if(v === 'hub'){
-    $('#gaClimbSub').textContent = gaRun ? `Continue your run: floor ${gaRun.floor}.` : 'Start a run.';
+    $('#gaClimbSub').textContent = gaRun ? `Continue your climb: floor ${gaRun.floor}.` : 'Start a climb.';
     gcLoad(); $('#gaCardsSub').textContent = gc.packs ? `${gc.packs} pack${gc.packs === 1 ? '' : 's'} to open.` : 'Power up your critters.';
   }
   if(v === 'cards') gcRender();
+  if(v === 'hub'){ bcHeroDraw(performance.now()/1000); bcHeroStart(); }
   if(v === 'rec') gaRecRender();
   if(v === 'start'){ gaBuildCards(); tdropClose('#gaStart'); gaKsSync(); }
   $('#gaMsg').hidden = $('#gaBackBtn').hidden = v === 'run';   // the run screen has no message line and no BACK (the back gesture still goes to the hub)
@@ -11955,7 +12012,7 @@ function gaView(v){
 function gaRecRender(){
   const s = gaStats(), fav = Object.entries(s.starts).filter(([id]) => PLAY_IDS.includes(id)).sort((a, b) => b[1] - a[1])[0];
   gcLoad(); gsLoad();
-  const rows = [['BEST', `${gaBest()} floor${gaBest() === 1 ? '' : 's'}`], ['RUNS', s.runs], ['WILD CRITTERS BEATEN', s.beaten], ['TRAINERS BEATEN', s.trainers], ['KEEPER BEATEN', s.champs ? `${s.champs} time${s.champs === 1 ? '' : 's'}` : 'NOT YET'], ['FURTHEST LIGHTHOUSE', s.lh > 1 ? `${s.lh} · ${BC.nights[(s.lh - 2) % BC.nights.length].lh}` : '1 · BEACON'], ['MOST NIGHTS SURVIVED', s.nights],
+  const rows = [['BEST', `${gaBest()} floor${gaBest() === 1 ? '' : 's'}`], ['CLIMBS', s.runs], ['WILD CRITTERS BEATEN', s.beaten], ['TRAINERS BEATEN', s.trainers], ['KEEPER BEATEN', s.champs ? `${s.champs} time${s.champs === 1 ? '' : 's'}` : 'NOT YET'], ['FURTHEST LIGHTHOUSE', s.lh > 1 ? `${s.lh} · ${BC.nights[(s.lh - 2) % BC.nights.length].lh}` : '1 · BEACON'], ['MOST NIGHTS SURVIVED', s.nights],
     ['FAVORITE STARTER', fav ? SPECIES[gaBase(fav[0])].name : 'NONE YET'], ['PACKS OPENED', gc.opened], ['EMBERS EARNED', gs.earned]];
   $('#gaRecRows').innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
 }
@@ -12044,16 +12101,16 @@ function gaRender(enter){
   const fb = $('#gaFightBtn'), rw = !!gaRun.reward;
   fb.textContent = rw ? 'CHOOSE YOUR REWARD' : first ? 'BEGIN' : f.kind === 'boss' ? 'FACE THE KEEPER' : f.kind === 'defend' ? 'DEFEND THE LAMP' : 'NEXT BATTLE';
   fb.dataset.rw = rw ? '1' : '';
-  const sb = $('#gaRShopBtn'); sb.hidden = !gaRun.shop; if(gaRun.shop) sb.textContent = `RUN SHOP (${gaRun.coins} SPARKS)`;
+  const sb = $('#gaRShopBtn'); sb.hidden = !gaRun.shop; if(gaRun.shop) sb.textContent = `SUPPLY BOAT (${gaRun.coins} SPARKS)`;
   if(enter) gaEnter();
   if(enter && gaFx){ const rf = gaFx; gaFx = null; gaPlay(rf, 260); }
 }
 // why an item can't be used on this critter right now ('' = it can)
 function gaUseWhy(k, m){
   const it = GA_ITEMS[k];
-  if(it.use === 'heal') return m.hp <= 0 ? 'Fainted: needs a REVIVE.' : m.hp >= 1 ? 'Already at full HP.' : '';
+  if(it.use === 'heal') return m.hp <= 0 ? 'Fainted: needs a FOGHORN.' : m.hp >= 1 ? 'Already at full HP.' : '';
   if(it.use === 'revive') return m.hp > 0 ? 'Only for a fainted critter.' : '';
-  if(it.use === 'lv') return m.hp <= 0 ? 'Fainted: needs a REVIVE.' : m.lv >= LEVEL.max ? 'Already at the top level.' : '';
+  if(it.use === 'lv') return m.hp <= 0 ? 'Fainted: needs a FOGHORN.' : m.lv >= LEVEL.max ? 'Already at the top level.' : '';
   return '';
 }
 function gaUse(k){
@@ -12167,7 +12224,7 @@ function gaResult(win){
   const lead = gaRun.team[0], grow = !up ? '' : solo ? ` ${SPECIES[gaForm(lead)].name} grew to LV ${lead.lv}.` : ' Your team grew 1 LV.';
   gaSel = 0;
   gaView(gaRun.reward ? 'reward' : 'run');
-  gaMsg(`You beat ${foe}! +${coins} sparks.${grow}${evos.length ? ' ' + evos.join(' ') : ''}${heal > 0 ? ` Healed ${Math.round(heal*100)}% HP.` : ' No healing until dawn.'}${champ}${gaRun.shop ? ' The run shop is open until your next battle.' : ''}`);
+  gaMsg(`You beat ${foe}! +${coins} sparks.${grow}${evos.length ? ' ' + evos.join(' ') : ''}${heal > 0 ? ` Healed ${Math.round(heal*100)}% HP.` : ' No healing until dawn.'}${champ}${gaRun.shop ? ' The supply boat is docked until your next battle.' : ''}`);
 }
 // the run ends (lost, or abandoned): it pays embers for the floors cleared and trainers beaten
 function gaOver(why){
@@ -12180,7 +12237,7 @@ function gaOver(why){
   $('#gaCleared').textContent = cleared;
   $('#gaBest').textContent = nb ? 'A NEW BEST!' : `Best: ${best} floor${best === 1 ? '' : 's'}.`; $('#gaBest').classList.toggle('new', nb);
   $('#gaEmbers').innerHTML = em ? `<b>+${em}</b>EMBERS FOR THE SHOP` : 'No embers this time. Clear a floor to earn some.';
-  $('#gaTxp').hidden = !txp; $('#gaTxp').innerHTML = `<b>+${txp}</b>TRAINER XP THIS RUN`;
+  $('#gaTxp').hidden = !txp; $('#gaTxp').innerHTML = `<b>+${txp}</b>TRAINER XP THIS CLIMB`;
   gaView('over'); gaMsg('');
   // the floors count up, then the best and the embers pop in
   if(!REDUCED && cleared > 0){
@@ -12256,7 +12313,7 @@ function rsRender(){
 function rsBuy(i){
   const sh = gaRun && gaRun.shop, k = sh && sh.stock[i], it = GA_ITEMS[k]; if(!it || sh.sold.includes(i) || gaRun.coins < it.cost) return;
   if(it.held){ if((gaRun.held[k] | 0) >= it.max) return; gaRun.held[k] = (gaRun.held[k] | 0) + 1; } else gaRun.bag[k] = (gaRun.bag[k] | 0) + 1;
-  gaRun.coins -= it.cost; sh.sold.push(i); gaSave(); sfx.go(); rsRender(); gaMsg(`Bought a ${it.name}.`);
+  gaRun.coins -= it.cost; sh.sold.push(i); gaSave(); sfx.go(); rsRender(); gaMsg(`Bought ${it.name}.`);
 }
 $('#gaBtn').addEventListener('click', () => { ac(); sfx.blip(); if(needTrainer(() => $('#gaBtn').click())) return; if(tut.on) tutEnd(); buildCards(); openBeacon(); });
 $('#gaGoBtn').addEventListener('click', () => { ac(); gaStartRun(); });
@@ -12269,8 +12326,8 @@ $('#gaNewBtn').addEventListener('click', () => { sfx.blip(); gaMsg(''); gaView('
 $('#gaClimbBtn').addEventListener('click', () => { sfx.blip(); gaMsg(''); gaView(gaRun ? (gaRun.reward ? 'reward' : 'run') : 'start'); });
 $('#gaRecBtn').addEventListener('click', () => { sfx.blip(); gaMsg(''); gaView('rec'); });
 $('#gaQuitBtn').addEventListener('click', () => {
-  if(!ga.armed){ ga.armed = true; $('#gaQuitBtn').textContent = 'ABANDON? TAP AGAIN'; sfx.blip(); clearTimeout(ga.armT); ga.armT = setTimeout(() => { ga.armed = false; $('#gaQuitBtn').textContent = 'ABANDON RUN'; }, 3000); return; }
-  sfx.blip(); gaOver('Run abandoned.');
+  if(!ga.armed){ ga.armed = true; $('#gaQuitBtn').textContent = 'ABANDON? TAP AGAIN'; sfx.blip(); clearTimeout(ga.armT); ga.armT = setTimeout(() => { ga.armed = false; $('#gaQuitBtn').textContent = 'ABANDON CLIMB'; }, 3000); return; }
+  sfx.blip(); gaOver('Climb abandoned.');
 });
 // BACK: the hub goes to PLAY; a reward or the run shop goes to the run; every other view goes to the hub
 $('#gaBackBtn').addEventListener('click', () => { sfx.blip(); gaMsg(''); if(gaV === 'hub') openPlay(); else gaView((gaV === 'reward' || gaV === 'rshop') && gaRun ? 'run' : 'hub'); });
@@ -14505,11 +14562,11 @@ function bcSteps(){
 }
 function gaSteps(){
   return [
-    {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'<b>The Beacon</b> is an old lighthouse. Pick one critter and climb it floor by floor, through harder and harder battles. HP carries over between battles, and every win heals some of it. Lose your whole team and the run is over.'},
-    {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'Critters start a run at <b>LV 0</b> and grow 1 LV with every win. The Beacon has its own moves for each critter, separate from the rest of the game. A move learned at a higher LV starts weaker and reaches full power at that LV.'},
-    {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'On the way up you find <b>items</b>, pick <b>new teammates</b> (up to 3, even critters you haven\'t unlocked) and earn <b>sparks</b> for the run shop. Every 5th floor is a <b>trainer</b>, and <b>the Keeper</b> waits at the top. Beat it to light the lamp.'},
+    {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'<b>The Beacon</b> is an old lighthouse. Pick one critter and climb it floor by floor, through harder and harder battles. HP carries over between battles, and every win heals some of it. Lose your whole team and the climb is over.'},
+    {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'Critters start a climb at <b>LV 0</b> and grow 1 LV with every win. The Beacon has its own moves for each critter, separate from the rest of the game. A move learned at a higher LV starts weaker and reaches full power at that LV.'},
+    {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'On the way up you find <b>items</b>, pick <b>new teammates</b> (up to 3, even critters you haven\'t unlocked) and earn <b>sparks</b> for the <b>supply boat</b>. Every 5th floor is a <b>trainer</b>, and <b>the Keeper</b> waits at the top. Beat it to light the lamp.'},
     ...bcSteps(),
-    {screen:'gauntlet', target:()=>$('#gaCardsBtn'), place:'top', text:'Every win also gives your trainer <b>trainer XP</b>. When a run ends, you earn <b>embers</b>. Spend them in the <b>SHOP</b> on the home screen on card packs and the daily cards.'},
+    {screen:'gauntlet', target:()=>$('#gaCardsBtn'), place:'top', text:'Every win also gives your trainer <b>trainer XP</b>. When a climb ends, you earn <b>embers</b>. Spend them in the <b>SHOP</b> on the home screen on card packs and the daily cards.'},
     {screen:'gauntlet', target:()=>$('#gaCardsBtn'), place:'top', nextLabel:'GOT IT', text:`In <b>CARDS</b>, collect copies of a critter's card to raise its <b>BEACON POWER</b>: more HP, damage and speed, but only in the Beacon. ${tapW(true)} a card to see its power and change its Beacon moves.`},
   ];
 }
@@ -14518,7 +14575,7 @@ function shopSteps(){
     {screen:'shop', target:()=>$('#shEmb'), place:'bottom', text:'<b>Embers</b> buy card packs. You earn them by winning battles in every mode, and in the Beacon.'},
     {screen:'shop', target:()=>$('#shFocus'), place:'bottom', text:'Pick a <b>focus critter</b>. Every pack has at least 1 of its cards.'},
     {screen:'shop', target:()=>$('#shPacks'), place:'top', text:'Every card gives its critter <b>XP</b>, and its copies raise its <b>Beacon power</b>. Winning a battle can also drop <b>bond cards</b> of a critter that fought.'},
-    {screen:'shop', target:()=>$('#shItems'), place:'top', nextLabel:'GOT IT', text:'<b>Items</b> are held by one critter: give one in MY CRITTERS. <b>Keepsakes</b> are bought once; pick one before each Beacon run.'},
+    {screen:'shop', target:()=>$('#shItems'), place:'top', nextLabel:'GOT IT', text:'<b>Items</b> are held by one critter: give one in MY CRITTERS. <b>Keepsakes</b> are bought once; pick one before each Beacon climb.'},
   ];
 }
 function tutStart(kind){
