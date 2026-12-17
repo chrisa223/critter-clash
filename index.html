@@ -202,7 +202,7 @@ button{border:0;border-radius:0}
 #app.tutpad .screen{padding-top:calc(var(--tutpad,0px) + 24px);padding-bottom:calc(var(--tutpad,0px) + 24px)}
 .modepick{gap:18px}
 #play .modepick{gap:14px}
-/* GAUNTLET (work in progress): the starter pick, the run screen between floors, the end of a run */
+/* BEACON (work in progress): the starter pick, the run screen between floors, the end of a run */
 .gastart{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%}
 .gafloor{margin:0;font-family:var(--display);font-size:12px;letter-spacing:.1em;color:var(--muted)}
 .gafloor b{display:block;margin-top:6px;font-size:34px;color:var(--volt);letter-spacing:.04em;text-align:center}
@@ -419,6 +419,10 @@ button{border:0;border-radius:0}
 .monitem,.gaks{width:100%;max-width:420px;margin:14px auto 0}
 .gaks{margin:4px auto 12px}
 .tdrop .gaitem .gp:empty{display:none}
+.gawhere{margin:0;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;font-family:var(--display);font-size:8px;letter-spacing:.06em;line-height:1.5;color:#ffcf7a}
+.gawhere.night{color:#9fc8ff}
+.gawhere small{font-family:var(--body);font-weight:700;font-size:12px;letter-spacing:0;line-height:1.25;color:#cfd8f0;text-transform:none}
+.gareach{color:#9fc8ff}
 .gaheld{margin:0;font-family:var(--display);font-size:8px;line-height:1.6;color:#7fe08a;text-align:center}
 .gaember{margin:0;font-family:var(--display);font-size:9px;letter-spacing:.06em;line-height:1;color:var(--cream);text-align:center;padding:8px 10px 7px;background:#1b1430;box-shadow:0 0 0 2px var(--ink)}
 .gaember b{color:#ffd23f;font-size:12px;margin-right:6px}
@@ -1370,14 +1374,14 @@ html.reduced .drag-ghost{rotate:none}
       <button class="btn alt modebig" id="spBtn" type="button"><span class="mt">SINGLE PLAYER</span><small>Battle the computer, 1V1 or 3V3.</small></button>
       <button class="btn alt modebig" id="mpBtn" type="button"><span class="mt">MULTIPLAYER</span><small>Battle other players online, 1V1 or 3V3.</small></button>
       <button class="btn alt modebig" id="coBtn" type="button"><span class="mt">COLISEUM</span><small>2 to 6 players. The last critter standing wins.</small></button>
-      <button class="btn alt modebig" id="gaBtn" type="button"><span class="mt">GAUNTLET</span><small id="gaSub">Climb floor after floor of harder battles.</small></button>
+      <button class="btn alt modebig" id="gaBtn" type="button"><span class="mt">BEACON</span><small id="gaSub">Climb a stormy lighthouse, floor by floor.</small></button>
     </div>
     <button class="btn alt" id="playBackBtn" type="button">BACK</button>
   </section>
 
   <section id="gauntlet" class="screen" hidden>
     <p class="step" id="gaStep">PLAY</p>
-    <h2 class="panel-title" id="gaTitle">GAUNTLET</h2>
+    <h2 class="panel-title" id="gaTitle">BEACON</h2>
     <div class="menu wide modepick gahub" id="gaHub">
       <button class="btn modebig" id="gaClimbBtn" type="button"><span class="mt">CLIMB</span><small id="gaClimbSub">Start a run.</small></button>
       <button class="btn alt modebig" id="gaCardsBtn" type="button"><span class="mt">CARDS</span><small id="gaCardsSub">Power up your critters.</small></button>
@@ -1392,7 +1396,7 @@ html.reduced .drag-ghost{rotate:none}
         <button class="btn" id="gcOpenBtn" type="button">OPEN A PACK</button>
         <button class="btn alt small" id="gcDevBtn" type="button" hidden>+100 PACKS (DEV)</button>
       </div>
-      <p class="hint">Collect copies of a critter's card to raise its GAUNTLET POWER. Tap a card to see its power and change its gauntlet moves.</p>
+      <p class="hint">Collect copies of a critter's card to raise its BEACON POWER. Tap a card to see its power and change its Beacon moves.</p>
       <div class="cards" id="gcCards"></div>
     </div>
     <div class="gastart" id="gaStart" hidden>
@@ -1403,7 +1407,8 @@ html.reduced .drag-ghost{rotate:none}
       <button class="btn" id="gaGoBtn" type="button" disabled>START RUN</button>
     </div>
     <div class="panelbox garun" id="gaRun" hidden>
-      <div class="gatop"><p class="gafloor">FLOOR <b id="gaFloor">1</b></p><p class="gatag" id="gaTag" hidden></p><p class="gafloor gacoin">COINS <b id="gaCoins">0</b></p></div>
+      <div class="gatop"><p class="gafloor">FLOOR <b id="gaFloor">1</b></p><p class="gatag" id="gaTag" hidden></p><p class="gafloor gacoin">SPARKS <b id="gaCoins">0</b></p></div>
+      <p class="gawhere" id="gaWhere"><span id="gaPlace"></span><small id="gaTwist" hidden></small></p>
       <div class="gateam" id="gaTeam" aria-label="Your team"></div>
       <div class="gamon" id="gaMon"><div class="gaart"><img id="gaImg" alt=""></div><div class="gainfo"><p class="ganame" id="gaName"></p><p class="galv"><span id="gaLv"></span></p><span class="gahp" aria-hidden="true"><i id="gaHpBar"></i></span><p class="gahpt" id="gaHp"></p></div></div>
       <div class="gasec"><p class="galbl">MOVES</p><ul class="gamoves" id="gaMoves" aria-label="Moves"></ul></div>
@@ -1423,7 +1428,7 @@ html.reduced .drag-ghost{rotate:none}
       <div class="gabtns"><button class="btn" id="grTakeBtn" type="button" disabled>TAKE</button><button class="btn alt" id="grSkipBtn" type="button">SKIP</button></div>
     </div>
     <div class="panelbox garshop" id="gaRShop" hidden>
-      <p class="gafloor">COINS <b id="rsCoins">0</b></p>
+      <p class="gafloor">SPARKS <b id="rsCoins">0</b></p>
       <div class="gaitems wide" id="rsItems"></div>
       <p class="hint">Open until your next battle.</p>
     </div>
@@ -1431,6 +1436,7 @@ html.reduced .drag-ghost{rotate:none}
       <p class="gawhy" id="gaWhy"></p>
       <p class="gafloor">FLOORS CLEARED <b id="gaCleared">0</b></p>
       <p class="gabest" id="gaBest"></p>
+      <p class="gabest gareach" id="gaReach" hidden></p>
       <p class="gaember" id="gaEmbers"></p>
       <p class="gaember gatxp" id="gaTxp" hidden></p>
       <button class="btn" id="gaNewBtn" type="button">NEW RUN</button>
@@ -1477,7 +1483,7 @@ html.reduced .drag-ghost{rotate:none}
     <div class="shop">
       <div class="panelbox gapacks shembers" id="shEmb">
         <p class="gafloor">EMBERS <b id="gsEmbers">0</b></p>
-        <p class="hint">Win battles in any mode, or climb the Gauntlet, to earn embers.</p>
+        <p class="hint">Win battles in any mode, or climb the Beacon, to earn embers.</p>
         <button class="btn alt small" id="gsDevBtn" type="button" hidden>+200 EMBERS (DEV)</button>
       </div>
       <div class="tdrop" id="shFocus">
@@ -1494,7 +1500,7 @@ html.reduced .drag-ghost{rotate:none}
       <p class="hint">Give an item to a critter in MY CRITTERS. It works in your 1V1 and 3V3 battles.</p>
       <div class="gaitems wide" id="shItems" role="group" aria-label="Items"></div>
       <p class="label">KEEPSAKES</p>
-      <p class="hint">Bought once. Pick one before each Gauntlet run.</p>
+      <p class="hint">Bought once. Pick one before each Beacon run.</p>
       <div class="gaitems wide" id="shKs" role="group" aria-label="Keepsakes"></div>
     </div>
     <p class="hint" id="shMsg" aria-live="polite"></p>
@@ -4366,6 +4372,75 @@ const MAPS = {
         for(let k=0;k<8;k++){ const an=k/8*Math.PI*2; T.r(x+Math.cos(an)*(R+1.5)-1.5, y+Math.sin(an)*(R+1.5)-1.5, 3, 3, '#4a5466'); }
         T.blob(x,y,R,R,'#6a7486','#4a5466','#22283a'); T.blob(x,y,R*.4,R*.4,'#9aa6b6'); }
       for(let i=0;i<4;i++){ const [x,y]=T.spot(10); T.blob(x,y,8,4,'#3a3f4a','#2c3038'); T.r(x-3,y-1,4,1,'#6a5a8a'); } }},
+  // BEACON only (not in MAP_ORDER): the six parts of the lighthouse, bottom to top
+  SHORE:{name:'SHORE ROCKS', desc:'Wet rocks at the foot of the lighthouse.', seed:191,
+    frame:['#3a4a5a','#5a6a7a','#1a222c'], line:'#e6f0f6', crest:['#5d6a78','#536070'], star:['#ffd23f',K],
+    amb:{mode:'drift', rate:8, cols:['#e6f6ff','#bfe0f0']},
+    floor(T){ noiseCells(T,5,['#4a5560','#525e6a','#46505a','#4e5964']); speckle(T,200,['#3a434c','#66727e'],.3);
+      for(let y=A.y;y<A.y+34;y++) T.r(A.x,y,A.w,1, y < A.y+18 ? '#1f4f86' : '#2a62a0');   // the sea along the top
+      for(let y=A.y+4;y<A.y+30;y+=6) for(let x=A.x+(y*5)%9;x<A.x+A.w;x+=12+(T.rnd()*6|0)) T.r(x,y,4,1,'#5aa2e6');
+      for(let x=A.x;x<A.x+A.w;x++){ const fy = A.y+32+Math.round(Math.sin(x/7)*2 + Math.sin(x/3)); T.r(x,fy,1,3,'#e6f6ff'); T.r(x,fy+3,1,1,'#9fc8e0'); }   // foam
+      for(let i=0;i<5;i++){ const [x,y]=T.spot(12); if(y < A.y+46) continue; T.blob(x,y,8+T.rnd()*6,4+T.rnd()*3,'#2f6fae','#285f98','#2a323a'); T.r(x-2,y-1,3,1,'#7ab8ec'); } },   // tide pools
+    props(T){ for(let i=0;i<5;i++){ const [x,y]=T.spot(14); if(y < A.y+44) continue; const rx=6+T.rnd()*6, ry=4+T.rnd()*3; T.blob(x,y,rx,ry,'#6a7682','#4e5864','#1a222c'); T.blob(x-rx*.3,y-ry*.35,rx*.3,ry*.25,'#8a96a2'); }
+      for(let i=0;i<6;i++){ const [x,y]=T.spot(8); if(y < A.y+44) continue; for(let k=0;k<4;k++) T.r(x+k-2, y-(k%2), 1, 3, '#3f8a4a'); }   // seaweed
+      for(let i=0;i<3;i++){ const [x,y]=T.spot(10); if(y < A.y+44) continue; T.r(x-2,y,5,2,'#e8483c'); T.r(x-3,y-1,1,1,'#e8483c'); T.r(x+3,y-1,1,1,'#e8483c'); T.r(x-1,y-1,1,1,K); T.r(x+1,y-1,1,1,K); }   // crabs
+      // the lighthouse's striped stone base in the corner
+      const bx=A.x+A.w-4, by=A.y+A.h-4; T.blob(bx,by,36,32,'#e8e0d0','#c8beaa','#2a2620');
+      for(const k of [0,1]){ const y=by-24+k*12; for(let x=bx-36;x<bx;x++){ const dx=(x-bx)/36, dy=(y-by)/32; if(dx*dx+dy*dy<=1) T.r(x,y,1,5,'#c8483c'); } }
+      T.r(bx-14,by-30,7,9,'#2a2620'); T.r(bx-13,by-29,5,8,'#5a3a22'); }},
+  CELLAR:{name:'CELLAR', desc:'Old stone bricks, barrels and cobwebs.', seed:197,
+    frame:['#4a3a2e','#6a5644','#241a12'], line:'#e8d8b8', crest:['#6a5a4a','#5e4f40'], star:['#ffb84a',K],
+    amb:{mode:'fall', rate:2, cols:['#7ab8ec'], slow:true},
+    floor(T){ for(let row=0,y=A.y;y<A.y+A.h;y+=8,row++) for(let x=A.x-(row%2)*8;x<A.x+A.w;x+=16){ T.r(x,y,16,8,'#2a2018'); T.r(x+1,y+1,14,6,pick1(T,['#5e4f40','#665646','#584a3c'])); T.r(x+1,y+1,14,1,'#7a6a58'); }
+      speckle(T,90,['#4a3e32','#7a6a58'],.2);
+      for(let i=0;i<3;i++){ const [x,y]=T.spot(12); T.blob(x,y,10,5,'#3a4a5a','#33424f'); T.r(x-4,y-1,4,1,'#6a8aa8'); } },   // puddles
+    props(T){ for(const [x,y] of [[A.x+16,A.y+26],[A.x+31,A.y+19],[A.x+A.w-18,A.y+A.h-30]]){ T.blob(x,y,7,7,'#8a5a32','#6a4424','#1a1008'); T.r(x-7,y-3,14,1,'#3a3a40'); T.r(x-7,y+3,14,1,'#3a3a40'); T.blob(x,y,3,3,'#a8743f'); }   // barrels
+      for(const [x,y] of [[A.x+A.w-32,A.y+16],[A.x+12,A.y+A.h-34]]){ T.r(x-1,y-1,16,16,'#1a1008'); T.r(x,y,14,14,'#a8783f'); T.r(x,y,14,1,'#c8985a'); for(let k=1;k<13;k++) T.r(x+k,y+k,1,1,'#7a5228'); T.r(x,y+6,14,1,'#7a5228'); }   // crates
+      for(const [x,y,sx] of [[A.x,A.y+A.h-1,1],[A.x+A.w-1,A.y+A.h-1,-1]]){   // cobwebs in the bottom corners
+        for(let a=0;a<=4;a++){ const an=a/4*Math.PI/2; for(let d=0;d<18;d++) T.r(x+sx*Math.cos(an)*d, y-Math.sin(an)*d,1,1,'#b8b8c4'); }
+        for(const rr of [6,11,16]) for(let k=0;k<=14;k++){ const an=k/14*Math.PI/2; T.r(x+sx*Math.cos(an)*rr, y-Math.sin(an)*rr,1,1,'#b8b8c4'); } }
+      for(let i=0;i<2;i++){ const [x,y]=T.spot(12); T.r(x-2,y,5,1,'#3a3020'); T.r(x-1,y-5,3,6,'#f0e8d0'); T.r(x,y-7,1,2,'#ffcf3a'); T.r(x,y-8,1,1,'#fff59a'); } }},   // candles
+  STAIRS:{name:'SPIRAL STAIRS', desc:'Stone steps winding up the old tower.', seed:211,
+    frame:['#5a5462','#7a7486','#26222e'], line:'#f0ecf6', crest:['#4a4458','#403a4e'], star:['#ffd23f',K],
+    floor(T){ const N=20;
+      for(let y=A.y;y<A.y+A.h;y++) for(let x=A.x;x<A.x+A.w;x++){ const dx=x+.5-T.cx, dy=(y+.5-T.cy)*.6, d=Math.hypot(dx,dy);
+        if(d > 86){ T.r(x,y,1,1, ((y>>2)+((x>>3)&1))%3 ? '#3a3446' : '#2e2a38'); continue; }   // the tower wall
+        const k=((Math.atan2(dy,dx)/Math.PI/2+1.25)%1)*N, i=k|0, f=k-i, v=84+i*5;   // each step a little lighter: they climb around
+        T.r(x,y,1,1, f < .07 ? 'rgb(52,46,64)' : f > .86 ? `rgb(${v+28},${v+22},${v+38})` : `rgb(${v},${v-6},${v+10})`); } },
+    props(T){ for(const [x,y] of [[A.x+5,A.y+60],[A.x+A.w-6,A.y+60],[A.x+5,A.y+A.h-60],[A.x+A.w-6,A.y+A.h-60]]){ T.r(x-1,y-1,3,5,'#2a2018'); T.blob(x,y-4,2,3,'#ff8a1a','#e63b10'); T.r(x,y-5,1,2,'#ffe95c'); }   // wall torches
+      for(const [x,y] of [[A.x+3,T.cy-8],[A.x+A.w-5,T.cy-8]]){ T.r(x-1,y-1,4,18,'#1a1620'); T.r(x,y,2,16,'#1c2a56'); T.r(x,y+3,1,1,'#ffffff'); T.r(x+1,y+9,1,1,'#bfd0ff'); } }},   // slit windows
+  QUARTERS:{name:"KEEPER'S QUARTERS", desc:'A cozy room with a rug, a bed and old sea charts.', seed:223,
+    frame:['#5a3a2a','#8a5a3a','#2a180e'], line:'#f4e4c4', crest:['#a8343a','#962c32'], star:['#ffd23f',K],
+    floor(T){ const P=7; let row=0;
+      for(let y=A.y;y<A.y+A.h;y+=P,row++){ let x=A.x-(row%4)*9; while(x<A.x+A.w){ const len=26+(T.rnd()*24|0); T.r(x,y,len,P,pick1(T,['#8a5a36','#94623c','#80522f'])); T.r(x,y+P-1,len,1,'#5a3820'); T.r(x+len-1,y,1,P,'#5a3820'); x+=len; } }
+      T.blob(T.cx,T.cy,62,48,'#a8343a','#962c32','#3a1418'); T.blob(T.cx,T.cy,54,41,'#c8483c'); T.blob(T.cx,T.cy,50,37,'#a8343a');   // the round rug
+      for(let k=0;k<26;k++){ const an=k/26*Math.PI*2; T.r(T.cx+Math.cos(an)*52, T.cy+Math.sin(an)*39, 2, 2, '#ffd23f'); } },
+    props(T){ const bx=A.x+8, by=A.y+10;   // the bed
+      T.r(bx-1,by-1,34,48,'#2a180e'); T.r(bx,by,32,46,'#6a4424'); T.r(bx+2,by+2,28,42,'#e8e0d0'); T.r(bx+2,by+16,28,28,'#3a6aaa'); T.r(bx+2,by+16,28,2,'#5a8acc'); T.r(bx+5,by+4,22,9,'#ffffff');
+      const dx=A.x+A.w-34, dy=A.y+14;   // the desk, a sea chart and an oil lamp
+      T.r(dx-1,dy-1,30,20,'#2a180e'); T.r(dx,dy,28,18,'#7a4e2a'); T.r(dx,dy,28,1,'#9a6a3a'); T.r(dx+3,dy+3,15,11,'#e8d8a8'); T.r(dx+5,dy+5,9,1,'#3a6aaa'); T.r(dx+5,dy+8,6,1,'#8a6a3a'); T.r(dx+12,dy+10,1,2,'#c8483c'); T.blob(dx+23,dy+8,3,3,'#ffd23f','#e0a020');
+      const sx=A.x+A.w-50, sy=A.y+A.h-16; T.r(sx-1,sy-1,46,13,'#2a180e'); T.r(sx,sy,44,11,'#6a4424');   // bookshelf
+      for(let k=0;k<14;k++) T.r(sx+2+k*3, sy+2, 2, 7, pick1(T,['#c8483c','#3a6aaa','#4f9a3a','#e0a020','#8a5ab0']));
+      const cx0=A.x+12, cy0=A.y+A.h-28; T.r(cx0-1,cy0-1,20,14,'#2a180e'); T.r(cx0,cy0,18,12,'#8a5a32'); T.r(cx0,cy0+4,18,1,'#5a3820'); T.r(cx0+8,cy0+3,2,3,'#ffd23f'); }},   // a chest
+  LENS:{name:'LENS ROOM', desc:'Brass gears and glass that bends the light.', seed:229,
+    frame:['#6a5a2a','#c9a24a','#2a2410'], line:'#fff3c4', crest:['#2e4a5e','#284254'], star:['#fff3a8',K],
+    amb:{mode:'flicker', rate:5, cols:['#fff3a8','#ffffff']},
+    floor(T){ T.r(A.x,A.y,A.w,A.h,'#24384a');
+      for(let y=A.y;y<A.y+A.h;y+=14) for(let x=A.x;x<A.x+A.w;x+=14){ T.r(x,y,14,14,'#2a4054'); T.r(x,y,14,1,'#36506a'); T.r(x,y,1,14,'#36506a'); T.r(x+6,y+6,2,2,'#c9a24a'); }
+      for(let i=0;i<4;i++){ const x0=A.x-30+i*52; for(let y=A.y;y<A.y+A.h;y++){ const x=x0+(y-A.y)*.35|0; for(let w=0;w<10;w++) if((x+w+y)%2===0) T.r(x+w,y,1,1,'rgba(255,243,168,.14)'); } } },   // light through the glass
+    props(T){ for(let i=0;i<3;i++){ const [x,y]=T.spot(18), R=6+T.rnd()*4;   // brass gears
+        for(let k=0;k<10;k++){ const an=k/10*Math.PI*2; T.r(x+Math.cos(an)*(R+1.5)-1.5, y+Math.sin(an)*(R+1.5)-1.5, 3, 3, '#8a6a20'); }
+        T.blob(x,y,R,R,'#c9a24a','#a8822a','#2a2410'); T.blob(x,y,R*.35,R*.35,'#24384a'); }
+      for(let i=0;i<4;i++){ const [x,y]=T.spot(14); T.r(x-5,y+3,11,2,'#a8822a'); for(let k=0;k<9;k++) T.r(x-4+(k>>1), y+2-k, 9-k, 1, k<3 ? '#bfeaff' : '#8fd4f0'); T.r(x-1,y-4,1,4,'#ffffff'); } }},   // prisms
+  LAMP:{name:'THE LAMP', desc:'The top of the lighthouse, where the great lamp burns.', seed:233,
+    frame:['#2a2e4a','#4a5280','#10121e'], line:'#ffe9a8', crest:['#ffcf5a','#f0b840'], star:['#ffffff','#a86a10'],
+    amb:{mode:'flicker', rate:6, cols:['#ffe95c','#fff3c4']},
+    floor(T){ T.r(A.x,A.y,A.w,A.h,'#141a36'); speckle(T,60,['#ffffff','#bfd0ff'],.1);   // the night sky past the railing
+      for(let y=A.y;y<A.y+A.h;y++) for(let x=A.x;x<A.x+A.w;x++){ const dx=x+.5-T.cx, dy=(y+.5-T.cy)*.6, d=Math.hypot(dx,dy);
+        if(d < 82) T.r(x,y,1,1, (x%4===0||y%4===0) ? '#2a2e3a' : '#4a5060'); else if(d < 85) T.r(x,y,1,1,'#1a1c26');   // the round iron grate
+        if(d < 72 && (d < 40 || (x+y)%2===0)) T.r(x,y,1,1,`rgba(255,214,110,${(.3*(1-d/72)).toFixed(3)})`); } },   // the lamp's glow
+    props(T){ for(let k=0;k<220;k++){ const an=k/220*Math.PI*2; T.r(T.cx+Math.cos(an)*80, T.cy+Math.sin(an)*80/.6, 1, 1, '#c9a24a'); }   // the railing
+      for(let k=0;k<32;k++){ const an=k/32*Math.PI*2, x=T.cx+Math.cos(an)*80, y=T.cy+Math.sin(an)*80/.6; T.r(x-1,y-1,3,3,'#0c0e16'); T.r(x,y,1,1,'#ffd23f'); } }},
   // BATTLE ROYALE only (not in MAP_ORDER, so it can't be picked): the screen frame around the colosseum camera
   COLOSSEUM:{name:'THE COLISEUM', desc:'A huge sand ring for the coliseum mode.', seed:5,
     frame:['#6b5a3e','#8a7552','#3a2f20'], line:'#b08a55', crest:null, star:['#e6c88e',K],
@@ -4971,12 +5046,63 @@ function saveRecord(){ try{ STORE.setItem('critterclash.record', JSON.stringify(
 
 /* LEVELS (single player only): every critter starts at level 0 and earns XP by battling. Each level adds 2% HP and 2%
    damage. Foes come at a level set by the difficulty. Online battles ignore levels so they stay even. */
-// GAUNTLET battle state (declared early: makeFighter and show read it); the mode itself is further down
-const ga = {on:false, plv:0, elv:0, prevDiff:null, armed:false, pmoves:null};
+// BEACON battle state (declared early: makeFighter and show read it); the mode itself is further down
+const ga = {on:false, plv:0, elv:0, prevDiff:null, armed:false, pmoves:null, tw:null, dark:0, bossName:''};
+/* BEACON NIGHTS: each night's weather in a battle (ga.tw). FOG: a mist hides everything but the space around your critter.
+   SNOW: everyone is slower (set when the fighters are made). LIGHTNING: every few seconds a glow marks a spot near a critter,
+   then a bolt hits it (10% max HP to anyone standing there, foe or not). BLOOD MOON: foes hit harder (DIFF). AURORA: a trainer
+   on every floor (gaKind), under a shimmering sky. ga.dark darkens the arena: BEACON gets stormier the higher you climb. */
+const BC_TW = {snow:.85, blood:1.2, bolt:.1, boltR:20, warn:1.1};
+const bcStorm = {t:3, marks:[]};
+const BC_AMB = {fog:{mode:'drift', rate:5, cols:['#c8d0dc','#e0e6ee'], slow:true, big:true}, snow:{mode:'fall', rate:20, cols:['#ffffff','#e6f6ff']},
+  storm:{mode:'rain', rate:28, cols:['#7a8ab8','#a8b4d8']}, blood:{mode:'rise', rate:5, cols:['#ff5a5a','#a01828'], slow:true}, aurora:{mode:'rise', rate:5, cols:['#8affc8','#c8a0ff'], slow:true}};
+function bcStormTick(dt){
+  bcStorm.t -= dt;
+  if(bcStorm.t <= 0){ bcStorm.t = rand(4.5, 7);
+    const live = fighters().filter(f => f && !f.ko);
+    if(live.length){ const f = live[Math.random()*live.length | 0];
+      bcStorm.marks.push({x: clamp(f.x + rand(-16, 16), A.x + 12, A.x + A.w - 12), y: clamp(f.y + rand(-12, 12), A.y + 16, A.y + A.h - 10), t:0, hit:false}); } }
+  for(const mk of bcStorm.marks){ mk.t += dt;
+    if(mk.hit || mk.t < BC_TW.warn) continue;
+    mk.hit = true; mk.pts = [];
+    for(let y = A.y, x = mk.x + rand(-10, 10); y < mk.y - 4; y += 8){ mk.pts.push([x, y]); x += rand(-6, 6); }
+    mk.pts.push([mk.x, mk.y - 2]);
+    flashFx(.5, '#eef4ff'); shake = Math.max(shake, 3); sfx.thunder();
+    for(const f of fighters()) if(f && !f.ko && hyp(f.x - mk.x, f.y - mk.y) < BC_TW.boltR){
+      const dmg = Math.max(1, Math.round(f.maxHp*BC_TW.bolt));
+      dummyHit(f, dmg); f.hp = Math.max(0, f.hp - dmg); f.hurtAt = time; f.flash = .3;
+      floats.push({x:f.x + rand(-5, 5), y:f.y - 4 - 30*szOf(f), t:0, txt:String(dmg), col:'#ffe95c', size:7});
+      if(f.hp <= 0) knockOut(f); }
+  }
+  bcStorm.marks = bcStorm.marks.filter(mk => mk.t < BC_TW.warn + .35);
+}
+function drawNight(layer){
+  if(!ga.on) return;
+  const tw = ga.tw;
+  if(layer === 'under'){
+    if(ga.dark > 0){ ctx.globalAlpha = ga.dark; px(A.x, A.y, A.w, A.h, '#0a0c24'); }
+    if(tw === 'blood'){ ctx.globalAlpha = .16; px(A.x, A.y, A.w, A.h, '#b01020'); }
+    if(tw === 'snow'){ ctx.globalAlpha = .1; px(A.x, A.y, A.w, A.h, '#e8f2ff'); }
+    if(tw === 'aurora') for(let i = 0; i < 3; i++){ ctx.globalAlpha = .13; const c = ['#6affb8', '#9a8aff', '#6ae0ff'][i];
+      for(let x = A.x; x < A.x + A.w; x += 2) px(x, Math.round(A.y + 34 + i*80 + Math.sin((x + time*18)/17 + i*2)*9), 2, 12, c); }
+    ctx.globalAlpha = 1;
+    if(tw === 'storm') for(const mk of bcStorm.marks) if(!mk.hit){ const k = mk.t / BC_TW.warn, r = BC_TW.boltR*(.5 + .5*k);
+      ctx.globalAlpha = .18 + .3*k*(.6 + .4*Math.sin(time*30)); ctx.fillStyle = '#ffe95c'; ctx.beginPath(); ctx.ellipse(mk.x, mk.y, r, r*.55, 0, 0, Math.PI*2); ctx.fill();
+      ctx.globalAlpha = .9; ctx.strokeStyle = '#fff59a'; ctx.lineWidth = 1; ctx.stroke(); ctx.globalAlpha = 1; }
+    return;
+  }
+  if(tw === 'storm') for(const mk of bcStorm.marks) if(mk.hit && mk.pts){ ctx.globalAlpha = 1 - (mk.t - BC_TW.warn)/.35;
+    for(const [w, c] of [[3, '#ffe95c'], [1, '#ffffff']]){ ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); mk.pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke(); }
+    ctx.globalAlpha = 1; }
+  if(tw === 'fog'){ const f = P && !P.ko ? P : null, cx = f ? f.x : A.x + A.w/2, cy = f ? f.y - 10 : A.y + A.h/2;
+    const r = 30 + Math.sin(time*.9)*3, g = ctx.createRadialGradient(cx, cy, r, cx, cy, r + 58);   // clear around your critter, thicker farther out
+    g.addColorStop(0, 'rgba(205,214,226,0)'); g.addColorStop(1, 'rgba(205,214,226,.88)');
+    ctx.fillStyle = g; ctx.fillRect(A.x, A.y, A.w, A.h); }
+}
 // a run critter's move power (1 = full); P.gaPow maps each of its move objects to its share (set when a gauntlet battle starts)
-// GAUNTLET: a move that doesn't deal damage grows by recharging faster: at 50% power its cooldown is 1.5 times as long
+// BEACON: a move that doesn't deal damage grows by recharging faster: at 50% power its cooldown is 1.5 times as long
 const gaCdMult = (f, k) => { if(!ga.on || !f || !f.gaPct || MOVES[k].power) return 1; const pc = f.gaPct[k]; return pc && pc < 100 ? 2 - pc/100 : 1; };
-const gaMovePow = (att, m) => ga.on && att ? ((att.gaPow && att.gaPow.get(m)) || 1) * (att.gaDmg || 1) : 1;   // move growth × GAUNTLET POWER damage
+const gaMovePow = (att, m) => ga.on && att ? ((att.gaPow && att.gaPow.get(m)) || 1) * (att.gaDmg || 1) : 1;   // move growth × BEACON POWER damage
 let gaFromBattle = false;
 const LEVEL = {max:20, per:.02, foe:{easy:5, medium:15, hard:20}, win:{easy:50, medium:80, hard:120}, lose:.4};
 let xpData = {};
@@ -5014,7 +5140,7 @@ const LV_KNEE = 5;
 const lvPow = (m, lv) => m.lvGrow === undefined ? lvMult(lv) : 1 + LEVEL.per*(Math.min(lv, LV_KNEE) + Math.max(0, lv - LV_KNEE)*m.lvGrow);
 function fighterLevel(key, isPlayer){
   if(net.on) return 0;
-  if(ga.on && !br) return isPlayer ? ga.plv : ga.elv;   // GAUNTLET: the run's levels
+  if(ga.on && !br) return isPlayer ? ga.plv : ga.elv;   // BEACON: the run's levels
   if(!isPlayer) return tut.on && tut.kind==='sp' ? 0 : (LEVEL.foe[diff] ?? 0);
   return levelOf(key);
 }
@@ -5023,7 +5149,7 @@ const foeMoves = sp => (diff==='hard' && !net.on && sp.hardMoves) || sp.moves;
 function makeFighter(key, isPlayer){
   const lv = fighterLevel(key, isPlayer), ast = armorStageFor(key, isPlayer, lv), sp = armorSp(key, ast), mhp = sp.dummy ? sp.hp : Math.round(sp.hp * lvMult(lv));
   const mv = net.on ? netMoves(key, ((isPlayer ? net.eqP : net.eqE) || {})[key], sp.moves)   // online: each side brings its equipped moves
-    : ga.on && isPlayer && ga.pmoves ? ga.pmoves   // GAUNTLET: the critter's equipped moves (they grow with the run level)
+    : ga.on && isPlayer && ga.pmoves ? ga.pmoves   // BEACON: the critter's equipped moves (they grow with the run level)
     : isPlayer ? loadoutOf(key) : !(tut.on && tut.kind==='sp') ? foeMoves(sp) : sp.moves;
   const spx = mv.join() === sp.moves.join() ? sp : Object.assign({}, sp, {moves: mv});   // same critter, with its equipped moves
   return {key, sp:spx, skin:skinKey(key, ast), name:sp.name, isPlayer, lv, lvMult:lvMult(lv), hp:mhp, maxHp:mhp, dispHp:mhp,
@@ -5768,7 +5894,7 @@ function hitF(att, tgt, m, kx, ky, o={}){
     dmg = m.power * rand(.85, 1) * mult * roleOf(att).pow * (att.isPlayer ? 1 : DIFF.dmg);
     if(!o.tick && Math.random() < (m.crit || .0625)){ dmg *= 1.5; crit = true; }
     if(o.scale) dmg *= o.scale;
-    dmg *= gaMovePow(att, m);   // GAUNTLET: a move grows to full power at the level it's normally learned
+    dmg *= gaMovePow(att, m);   // BEACON: a move grows to full power at the level it's normally learned
     if(m.shatter && !o.tick && isFrozen(tgt)){ dmg *= m.shatter; shat = true; }   // Earthquake, Icicle Crash: shatter a frozen foe
     if(att.weak && att.weak.t > 0) dmg *= att.weak.pow;
     if(att.after) dmg *= att.sp.passive.pow;
@@ -6809,7 +6935,7 @@ function dummyTick(f, dt){
 /* MOVES flip: on every critter-pick screen (1V1/3V3, the online lobby, the coliseum) each picked card gets a small
    MOVES tab. It flips the card over to show its 3 equipped moves; pick one, then a move it knows to put in its place.
    These are the same equipped moves as MY CRITTERS (no descriptions or damage here: those live in MY CRITTERS).
-   In the GAUNTLET (the wrap has data-ga = the line id) the same flip edits the line's own gauntlet moveset instead. */
+   In the BEACON (the wrap has data-ga = the line id) the same flip edits the line's own Beacon moveset instead. */
 const FLIP = {w:null, slot:null};
 function flipWrap(c){
   const w = document.createElement('div'); w.className = 'cwrap'; w.appendChild(c);
@@ -6833,8 +6959,8 @@ function flipRender(w, focus, dir = 0){
   const head = (h, sub) => back.insertAdjacentHTML('beforeend', `<h4>${h}</h4><div class="sub">${sub}</div>`);
   if(FLIP.slot == null){
     head(sp.name, `${TOUCH ? 'TAP' : 'CLICK'} A MOVE TO SWAP`);
-    if(ga){ const pw = gcPower(ga), b = gcBonus(pw), pc = x => x > 0 ? `+${Math.round(x*100)}%` : '—';   // its gauntlet power and what it adds
-      back.insertAdjacentHTML('beforeend', `<div class="gapw" role="note" aria-label="Gauntlet power ${pw}: HP ${pc(b.hp)}, damage ${pc(b.dmg)}, speed ${pc(b.spd)}"><span>${pw}<small>PWR</small></span><span>${pc(b.hp)}<small>HP</small></span><span>${pc(b.dmg)}<small>DMG</small></span><span>${pc(b.spd)}<small>SPD</small></span></div>`); }
+    if(ga){ const pw = gcPower(ga), b = gcBonus(pw), pc = x => x > 0 ? `+${Math.round(x*100)}%` : '—';   // its Beacon power and what it adds
+      back.insertAdjacentHTML('beforeend', `<div class="gapw" role="note" aria-label="Beacon power ${pw}: HP ${pc(b.hp)}, damage ${pc(b.dmg)}, speed ${pc(b.spd)}"><span>${pw}<small>PWR</small></span><span>${pc(b.hp)}<small>HP</small></span><span>${pc(b.dmg)}<small>DMG</small></span><span>${pc(b.spd)}<small>SPD</small></span></div>`); }
     eq.forEach((k, i) => { const r = lvTag(flipRow(k), k); r.dataset.slot = i; r.setAttribute('aria-label', `${MOVES[k].name}, ${MOVES[k].type}. Swap it out`);
       r.addEventListener('click', () => { sfx.blip(); FLIP.slot = i; flipRender(w, true, 1); }); list.appendChild(r); if(!first) first = r; });
   } else {
@@ -6873,7 +6999,7 @@ function flipEquip(w, move){
   const card = w.querySelector('.card'), key = card.dataset.key, ga = w.dataset.ga, l = ga ? gaSet(ga) : loadoutOf(key), slot = FLIP.slot, old = l[slot];
   if(!(ga ? gaPool(ga).some(e => e.move === move) : knownMoves(key).includes(move)) || l.includes(move)) return;
   l[slot] = move;
-  if(ga){ gaMv[lineIdOf(ga)] = l; gaMvSave(); gaFillMoves(card, ga, card.dataset.galv != null ? +card.dataset.galv : GA.startLv); }   // the gauntlet moveset: MY CRITTERS is untouched
+  if(ga){ gaMv[lineIdOf(ga)] = l; gaMvSave(); gaFillMoves(card, ga, card.dataset.galv != null ? +card.dataset.galv : GA.startLv); }   // the Beacon moveset: MY CRITTERS is untouched
   else { loadouts[key] = l; saveLoadouts(); }
   [523,784].forEach((f,i) => tone(f, f, .08, 'square', .035, i*.07));
   srSay(`Equipped ${MOVES[move].name} in place of ${MOVES[old].name}.`);
@@ -7660,7 +7786,8 @@ function update1(dt){
   } else if(demo.on) demoTick(dt);
   if(br){ brCamTick(dt); brSpecSync(); } else if(!$('#spec').hidden) $('#spec').hidden = true;
   goT = Math.max(0, goT-dt);
-  const amb = MAPS[curMap].amb;
+  const amb = (ga.on && ga.tw && BC_AMB[ga.tw]) || MAPS[curMap].amb;
+  if(ga.on && ga.tw === 'storm' && state === 'fight') bcStormTick(dt);
   if(amb){ ambAcc += amb.rate*dt; while(ambAcc >= 1){ ambAcc -= 1; spawnAmb(amb); } }
   updateProjs(dt); updateTraps(dt); updateIce(dt); updatePuddles(dt); updateBlights(dt); updateParts(dt);
   for(const e of fx){ e.t += e.k==='tint' ? rawDt : dt; if(e.re!==undefined) e.re -= dt; }
@@ -9381,7 +9508,7 @@ function render0(){
   drawTraps();
   for(const e of fx) drawFx(e,'under');
   for(const f of fighters()) if(f){ drawDread(f); drawVines(f); drawSand(f); drawVeil(f); }
-  drawWeather();
+  drawWeather(); drawNight('under');
   const fs = fighters().filter(Boolean).sort((a,b)=>a.y-b.y);
   for(const f of fs){ drawFighter(f); drawIceBlock(f); }
   for(const f of fs){ drawHuntMarks(f); drawRooted(f); drawThorns(f); drawComboPips(f); drawVineCoil(f); drawWax(f); drawAnger(f); drawDefDown(f); drawAccDown(f); drawConf(f);
@@ -9391,6 +9518,7 @@ function render0(){
   drawParts();
   for(const p of projs) drawProj(p);
   for(const f of fighters()) if(f && !f.ko && f.act && f.act.m.kind==='beam' && f.act.phase==='active') drawBeam(f, f.act);
+  drawNight('over');
   if(br) drawBrTags();
   if(state==='intro'){ if(br) brDrawIntro(); else drawIntro(); }
   for(const e of fx) if(e.k !== 'callout') drawFx(e,'over');
@@ -9985,8 +10113,8 @@ function npcCard(seed){
 }
 function setFoeTrainer(){
   if(net.on){ const o = (net.other || {}).tr; trs.E = o ? cleanLook(o) : npcLook('online' + (net.code || '')); cards.E = cleanCard((net.other || {}).card) || {lv:1, w:0, l:0, ti:'NO TITLE', bg:''}; }
-  else if(ga.on && ga.tr){ trs.E = npcLook(ga.tr); cards.E = npcCard(ga.tr); if(ga.boss){ trs.E = Object.assign({}, trs.E, {n:'CHAMPION'}); cards.E = Object.assign({}, cards.E, {ti:'GAUNTLET CHAMPION'}); } }   // GAUNTLET: a trainer floor
-  else if(ga.on){ trs.E = null; cards.E = null; }   // GAUNTLET: a wild critter has no trainer
+  else if(ga.on && ga.tr){ trs.E = npcLook(ga.tr); cards.E = npcCard(ga.tr); if(ga.boss){ trs.E = Object.assign({}, trs.E, {n:'KEEPER'}); cards.E = Object.assign({}, cards.E, {ti: ga.bossName || 'THE KEEPER'}); } }   // BEACON: a trainer floor
+  else if(ga.on){ trs.E = null; cards.E = null; }   // BEACON: a wild critter has no trainer
   else { const seed = battleMode==='team' && foeTeam.length ? foeTeam.map(lineIdOf).join() + diff : lineIdOf(foePick) + diff; trs.E = npcLook(seed); cards.E = npcCard(seed); }
   trs.P = myLook(); cards.P = myCard();
   for(const c of [cards.P, cards.E]) if(c) c.art = c.bg ? mapArt(c.bg) : null;   // built now, before the intro draws
@@ -10471,7 +10599,7 @@ function homeFrame(now){
 function homeLines(){
   const out = [], tod = HOME.tod, act = HOME_ACT[HOME.fav];
   try{ gcLoad(); if(gc && gc.packs) out.push(gc.packs === 1 ? 'A card pack is waiting for us!' : `${gc.packs} card packs are waiting for us!`); }catch(e){}
-  try{ const r = JSON.parse(STORE.getItem('critterclash.gauntlet') || 'null'); if(r && r.floor) out.push(`Our Gauntlet run is waiting on floor ${r.floor}!`); }catch(e){}
+  try{ const r = JSON.parse(STORE.getItem('critterclash.gauntlet') || 'null'); if(r && r.floor) out.push(`Our Beacon run is waiting on floor ${r.floor}!`); }catch(e){}
   if(!trainer) out.push('Make your trainer in MY TRAINER!');
   out.push(act === 'moon' && tod !== 'night' ? 'Hop, hop! Ready to go!' : HOME_SAY[act] || 'Ready to battle!');
   out.push(tod === 'morning' ? 'Good morning! Ready to battle?' : tod === 'night' ? 'One more battle before bed?' : tod === 'sunset' ? 'What a sunset! Battle time?' : "Let's battle!");
@@ -10509,8 +10637,8 @@ function homeSync(){
   $('#hsMon').setAttribute('aria-label', `Say hi to ${SPECIES[f].name}`); $('#hsTr').setAttribute('aria-label', trainer ? `${L.n}: wave` : 'Wave');
   let packs = 0, run = false; try{ gcLoad(); packs = gc ? gc.packs | 0 : 0; }catch(e){}
   try{ const r = JSON.parse(STORE.getItem('critterclash.gauntlet') || 'null'); run = !!(r && r.floor); }catch(e){}
-  $('#playNew').hidden = !run;   // something waits in PLAY: a Gauntlet run to finish
-  $('#playBtn').setAttribute('aria-label', run ? 'Play, a Gauntlet run to finish' : 'Play');
+  $('#playNew').hidden = !run;   // something waits in PLAY: a Beacon run to finish
+  $('#playBtn').setAttribute('aria-label', run ? 'Play, a Beacon run to finish' : 'Play');
   $('#shopNew').hidden = !packs; $('#shopBtn').setAttribute('aria-label', packs ? 'Shop, card packs to open' : 'Shop');   // packs you own open in the SHOP
 }
 function homeStart(){
@@ -11494,7 +11622,7 @@ $('#modeBackBtn').addEventListener('click', () => { if(tut.on) tutEnd(); openPla
 function openPlay(){ demoScene(); setControls(false); state = 'title'; show('play'); }
 $('#playBtn').addEventListener('click', () => { ac(); sfx.blip(); openPlay(); });
 $('#playBackBtn').addEventListener('click', () => { sfx.blip(); state = 'title'; show('title'); });
-/* ---- GAUNTLET: pick a critter and climb floor after floor of harder battles ----
+/* ---- BEACON: pick a critter and climb floor after floor of harder battles ----
    A run: {v, seed, floor, team:[{id (line), lv (run level), hp (share of max HP; 0 = fainted), rec (a recruit)}],
    coins, bag:{item:count}, held:{item:stacks}, reward (a pick waiting after a win), shop (the run shop after a trainer),
    tb (trainers beaten), champ}, saved after every battle so it can be continued. Each floor (its foes, level and arena)
@@ -11510,8 +11638,8 @@ const GA = {
   boss: 30, bossPow: 1.25, bossEmbers: 100,
   // foes reach LV 20 on floor 19; from floor 21 they get +2% HP and damage per floor, and past the champion +4% per floor
   power: n => 1 + .02*Math.max(0, Math.min(n, 30) - 20) + .04*Math.max(0, n - 30),
-  coins: (k, n) => k === 'wild' ? 8 + n : k === 'trainer' ? 25 + 2*n : 120,
-  trXp: (k, n) => k === 'boss' ? 150 : Math.round((10 + n) * (k === 'trainer' ? 1.5 : 1)),   // TRAINER XP for each win (shown on the run screen and the RUN OVER panel)
+  coins: (k, n) => k === 'wild' ? 8 + n : k === 'defend' ? 12 + n : k === 'trainer' ? 25 + 2*n : 120,
+  trXp: (k, n) => k === 'boss' ? 150 : Math.round((10 + n) * (k === 'wild' ? 1 : 1.5)),   // TRAINER XP for each win (shown on the run screen and the RUN OVER panel)
   embers: r => 4*Math.max(0, r.floor - 1) + 10*(r.tb | 0),   // paid when a run ends (the champion pays its own on the spot)
 };
 /* FOE MOVE SETS: the set that won the most simulated battles for each line at each level (AI against every other line at
@@ -11546,7 +11674,7 @@ const GA_ITEMS = {
   shell:   {name:'TOUGH SHELL',   held:'hp',   amt:.08, cost:100, w:2, max:3, desc:'Your team gets 8% more max HP.'},
   feather: {name:'SWIFT FEATHER', held:'spd',  amt:.05, cost:100, w:2, max:3, desc:'Your team moves 5% faster.'},
   herb:    {name:'HEALING HERB',  held:'heal', amt:.1,  cost:90,  w:2, max:3, desc:'Heal 10% more HP after each win.'},
-  lucky:   {name:'LUCKY COIN',    held:'coin', amt:.5,  cost:90,  w:2, max:3, desc:'50% more coins from battles.'},
+  lucky:   {name:'LUCKY CHARM',   held:'coin', amt:.5,  cost:90,  w:2, max:3, desc:'50% more sparks from battles.'},
 };
 /* ITEM ICONS: 12 × 12 pixel art for each run item (drawn once, shown at 30 px) */
 const GA_ICON_PAL = {K:'#1a1020', c:'#a0703a', w:'#cfe8f0', W:'#ffffff', r:'#e8483c', b:'#5a7bea', y:'#f4c430', Y:'#fff3a8', d:'#a06a1a', p:'#f07cb4', P:'#ffd0e6',
@@ -11574,7 +11702,7 @@ function gaItemIcon(k){
 const gaItemRow = (k, name, line, chip, chipCls) => `<span class="gi"><img alt="" src="${gaItemIcon(k)}"></span><span class="gt"><span class="mt">${name}</span><small>${line}</small></span>${chip ? `<span class="gp ${chipCls || ''}">${chip}</span>` : ''}`;
 /* ITEMS AND KEEPSAKES: bought with embers in the SHOP (critterclash.gear: {v, own:{item:count}, held:{line:item}, ks:[keepsakes], ksOn}).
    An ITEM is held by one critter (picked in MY CRITTERS) and works in your 1V1 and 3V3 battles; each copy is held by one critter.
-   A KEEPSAKE is bought once; the one you pick on the Gauntlet's starter screen goes with you on every run. */
+   A KEEPSAKE is bought once; the one you pick on the Beacon's starter screen goes with you on every run. */
 const GEAR = {
   items: {
     thorn:  {name:'THORNBAND',    cost:150, dmg:.08,  desc:'Deals 8% more damage.'},
@@ -11586,7 +11714,7 @@ const GEAR = {
   },
   ks: {
     stick:   {name:'WALKING STICK',     cost:250, desc:'Your team deals 8% more damage.'},
-    pouch:   {name:'COIN POUCH',        cost:250, desc:'50% more coins from battles.'},
+    pouch:   {name:'TINDER POUCH',      cost:250, desc:'50% more sparks from battles.'},
     pack:    {name:"PEDDLER'S PACK",    cost:300, desc:'The run shop has 2 more items.'},
     journal: {name:'OLD FIELD JOURNAL', cost:300, desc:'Your starter begins 3 LV higher.'},
     lantern: {name:'OLD LANTERN',       cost:400, desc:'Once per run, after a lost battle your team gets up with 50% HP to try the floor again.'},
@@ -11630,7 +11758,7 @@ function gearFighter(f){
   if(it.hp) f.maxHp = f.hp = f.dispHp = Math.round(f.maxHp * (1 + it.hp));
   if(it.spd) f.sp = Object.assign({}, f.sp, {speed: f.sp.speed * (1 + it.spd)});
 }
-// a row in a picker (MY CRITTERS' HELD ITEM, the Gauntlet's KEEPSAKE): tap to pick it
+// a row in a picker (MY CRITTERS' HELD ITEM, the Beacon's KEEPSAKE): tap to pick it
 function gearRow(box, k, name, line, chip, cls, on, go){
   const b = document.createElement('button'); b.type = 'button'; b.className = 'btn gaitem'; b.setAttribute('aria-pressed', String(on));
   b.innerHTML = gaItemRow(k, name, line, chip, cls); b.addEventListener('click', go); box.append(b);
@@ -11655,7 +11783,7 @@ function monGive(key, k){
   if(k) gear.held[id] = k; else delete gear.held[id];
   gearSave(); sfx.go(); monItemSync(key);
 }
-// the Gauntlet starter screen: the keepsake for the next run
+// the Beacon starter screen: the keepsake for the next run
 function gaKsSync(){
   gearLoad(); const box = $('#gaKsList'), cur = gear.ksOn;
   $('#gaKsV').textContent = cur ? GEAR.ks[cur].name : 'NONE';
@@ -11671,7 +11799,7 @@ function gaLoad(){
     if(r && r.v === 1 && Number.isFinite(r.floor) && Array.isArray(r.team) && r.team.length && r.team.length <= GA.team && r.team.every(m => m && PLAY_IDS.includes(m.id))){
       r.team.forEach(m => { m.lv = clamp(m.lv|0, 0, LEVEL.max); m.hp = clamp(+m.hp || 0, 0, 1); m.rec = m.rec ? 1 : 0; });
       r.floor = Math.max(1, r.floor|0); r.coins = Math.max(0, r.coins|0); r.tb = Math.max(0, r.tb|0); r.txp = Math.max(0, r.txp|0); r.champ = r.champ ? 1 : 0;
-      r.ks = GEAR.ks[r.ks] ? r.ks : ''; r.lant = r.lant ? 1 : 0;   // the run's keepsake, and whether the OLD LANTERN was used
+      r.ks = GEAR.ks[r.ks] ? r.ks : ''; r.lant = r.lant ? 1 : 0; r.dawns = Math.max(0, r.dawns|0);   // the run's keepsake, and whether the OLD LANTERN was used
       const items = o => { const out = {}; if(o && typeof o === 'object') for(const k in o) if(GA_ITEMS[k] && o[k] > 0) out[k] = Math.min(GA_ITEMS[k].max || 99, o[k]|0); return out; };
       r.bag = items(r.bag); r.held = items(r.held);
       if(!(r.reward && (r.reward.k === 'recruit' || r.reward.k === 'item') && Array.isArray(r.reward.opts) && r.reward.opts.every(x => r.reward.k === 'item' ? GA_ITEMS[x] : PLAY_IDS.includes(x)))) r.reward = null;
@@ -11685,7 +11813,7 @@ function gaRng(seed){ let h = 2166136261 >>> 0; for(const ch of String(seed)){ h
   return n => { h ^= h << 13; h >>>= 0; h ^= h >>> 17; h ^= h << 5; h >>>= 0; return h % n; }; }
 // a critter as it starts a run: its line's first form (the gauntlet never shows the main game's form or level)
 const gaBase = id => foeForm(id, GA.startLv);
-/* GAUNTLET MOVESET: 3 moves per line, separate from MY CRITTERS. Any move the line can learn can be picked; one learned
+/* BEACON MOVESET: 3 moves per line, separate from MY CRITTERS. Any move the line can learn can be picked; one learned
    after LV 0 starts weaker and reaches full power at its LV in the run. Saved in critterclash.gmoves: {line:[3 moves]}. */
 const GA_POOL = new Map();
 function gaPool(id){   // every move the line can learn, with its LV (a later form's own moves come at that form's evolution LV)
@@ -11698,14 +11826,14 @@ function gaPool(id){   // every move the line can learn, with its LV (a later fo
 let gaMv = {};
 try{ const g = JSON.parse(STORE.getItem('critterclash.gmoves') || '{}'); if(g && typeof g === 'object') gaMv = g; }catch(e){}
 function gaMvSave(){ try{ STORE.setItem('critterclash.gmoves', JSON.stringify(gaMv)); }catch(e){} }
-function gaSet(id){   // the line's gauntlet moveset (its first form's starting moves until you change it)
+function gaSet(id){   // the line's Beacon moveset (its first form's starting moves until you change it)
   id = lineIdOf(id); const l = gaMv[id], ok = gaPool(id).map(x => x.move);
   if(Array.isArray(l) && l.length === 3 && new Set(l).size === 3 && l.every(m => ok.includes(m))) return l.slice();
   return SPECIES[gaBase(id)].moves.slice();
 }
 const gaForm = m => GA.levels === 'run' ? foeForm(m.id, m.lv) : curForm(m.id);
 const gaLv = m => GA.levels === 'run' ? m.lv : levelOf(curForm(m.id));
-// moves: a critter you have brings its GAUNTLET MOVESET (its own, not MY CRITTERS'), each at a share of its power by the run level;
+// moves: a critter you have brings its BEACON MOVESET (its own, not MY CRITTERS'), each at a share of its power by the run level;
 // a recruit you haven't unlocked brings its line's best set for its level
 const gaMoves = m => m.rec && !isUnlocked(m.id) ? gaFoeMoves(m.id, gaLv(m)) : gaSet(m.id);
 function gaLearnLv(id, move){ const e = gaPool(id).find(x => x.move === move); return e ? e.lv : 0; }
@@ -11720,22 +11848,49 @@ function gaHeld(){ const h = {dmg:0, hp:0, spd:0, heal:0, coin:0}; if(gaRun) for
   return h; }
 const gaMaxHp = m => { const sp = SPECIES[gaForm(m)]; return Math.round(Math.round(sp.hp * lvMult(gaLv(m))) * (1 + gcBonus(gcPower(m.id)).hp + gaHeld().hp)); };
 // RECORDS: runs started, wild critters and trainers beaten, champion wins, each starter's run count (best floor is its own key)
-function gaStats(){ try{ const s = JSON.parse(STORE.getItem('critterclash.gstats') || 'null'); if(s && typeof s === 'object') return {runs: s.runs|0, beaten: s.beaten|0, trainers: s.trainers|0, champs: s.champs|0, starts: s.starts && typeof s.starts === 'object' ? s.starts : {}}; }catch(e){} return {runs:0, beaten:0, trainers:0, champs:0, starts:{}}; }
+function gaStats(){ try{ const s = JSON.parse(STORE.getItem('critterclash.gstats') || 'null'); if(s && typeof s === 'object') return {runs: s.runs|0, beaten: s.beaten|0, trainers: s.trainers|0, champs: s.champs|0, lh: Math.max(1, s.lh|0), nights: s.nights|0, keepers: s.keepers|0, starts: s.starts && typeof s.starts === 'object' ? s.starts : {}}; }catch(e){} return {runs:0, beaten:0, trainers:0, champs:0, lh:1, nights:0, keepers:0, starts:{}}; }
 function gaStatsAdd(f){ const s = gaStats(); f(s); try{ STORE.setItem('critterclash.gstats', JSON.stringify(s)); }catch(e){} }
-const gaKind = n => n === GA.boss ? 'boss' : n % 5 === 0 ? 'trainer' : 'wild';
+/* BEACON: the climb is a lighthouse. Floors 1-30 climb the first one, BEACON, through six parts of 5 floors; THE KEEPER waits
+   at the top, and beating it lights the lamp. The light shows another lighthouse across the sea: each one is a NIGHT with its
+   own weather (BC.nights, in turn): a 10-floor climb with that lighthouse's keeper on top, then the LAMP DEFENSE, 3 battles in
+   a row with no healing between them (1, 2, then 3 wild critters). Survive it and dawn comes, then on to the next light. */
+const BC = {
+  parts: [{k:'SHORE', name:'SHORE ROCKS'}, {k:'CELLAR', name:'CELLAR'}, {k:'STAIRS', name:'SPIRAL STAIRS'}, {k:'QUARTERS', name:"KEEPER'S QUARTERS"}, {k:'LENS', name:'LENS ROOM'}, {k:'LAMP', name:'THE LAMP'}],
+  climb: 10, waves: 3, dawnHeal: .5, dawnEmbers: 40, keeperEmbers: 50,
+  nights: [
+    {k:'fog',    lh:'FOGWATCH',     name:'FOG',        line:'Thick fog: foes are hard to see.'},
+    {k:'snow',   lh:'FROSTHOLD',    name:'SNOW',       line:'Snow: everyone moves slower.'},
+    {k:'storm',  lh:'STORMPOINT',   name:'LIGHTNING',  line:'Lightning strikes the arena. Move away from the glow!'},
+    {k:'blood',  lh:'REDMOON ROCK', name:'BLOOD MOON', line:'Blood moon: foes hit harder.'},
+    {k:'aurora', lh:'AURORA ISLE',  name:'AURORA',     line:'Aurora: a trainer on every floor.'},
+  ],
+};
+// where floor n is: lighthouse (1 = BEACON; 2+ = a night), floor in it, part (its arena), lamp defense wave (0 = climbing), weather
+function bcWhere(n){
+  if(n <= GA.boss) return {lh:1, step:n, part:Math.min(5, (n - 1)/5 | 0), defend:0, tw:null};
+  const m = n - GA.boss - 1, per = BC.climb + BC.waves, lh = 2 + (m/per | 0), s = m % per + 1;
+  return {lh, step:s, part: s > BC.climb ? 5 : Math.min(5, (s - 1)*.6 | 0), defend: s > BC.climb ? s - BC.climb : 0, tw: BC.nights[(lh - 2) % BC.nights.length]};
+}
+const bcLh = w => w.lh === 1 ? 'BEACON' : w.tw.lh;   // the lighthouse's name
+const bcKeeper = w => w.lh === 1 ? 'THE KEEPER' : `THE ${w.tw.lh} KEEPER`;
+const gaKind = n => { const w = bcWhere(n);
+  if(w.defend) return 'defend';
+  if(w.lh === 1 ? n === GA.boss : w.step === BC.climb) return 'boss';
+  if(w.lh > 1 && w.tw.k === 'aurora') return 'trainer';   // AURORA: a trainer on every floor
+  return w.step % 5 === 0 ? 'trainer' : 'wild'; };
 function gaFloor(n){   // what waits on floor n of this run
-  const r = gaRng(gaRun.seed + ':' + n), kind = gaKind(n), lv = kind === 'boss' ? LEVEL.max : GA.foeLv(n);
-  const pool = PLAY_IDS.slice(), size = kind === 'wild' ? 1 : kind === 'boss' || n >= 10 ? 3 : 2, ids = [];
+  const r = gaRng(gaRun.seed + ':' + n), kind = gaKind(n), lv = kind === 'boss' ? LEVEL.max : GA.foeLv(n), w = bcWhere(n);
+  const pool = PLAY_IDS.slice(), size = kind === 'wild' ? 1 : kind === 'defend' ? w.defend : kind === 'boss' || n >= 10 ? 3 : 2, ids = [];
   for(let i = 0; i < size && pool.length; i++) ids.push(pool.splice(r(pool.length), 1)[0]);
   const foes = ids.map(id => ({id, lv, key: foeForm(id, lv)}));
-  const dk = kind === 'boss' ? 'hard' : kind === 'trainer' ? GA.ai(n + 5) : GA.ai(n);   // trainers fight a step smarter than the wild critters around them
+  const dk = kind === 'boss' || kind === 'defend' ? 'hard' : kind === 'trainer' ? GA.ai(n + 5) : GA.ai(n);   // trainers fight a step smarter than the wild critters around them
   const mult = GA.power(n) * (kind === 'boss' ? GA.bossPow : 1);
-  return {n, kind, foes, id: ids[0], key: foes[0].key, lv, dk, mult, map: MAP_ORDER[r(MAP_ORDER.length)], tr: kind === 'wild' ? null : gaRun.seed + ':tr' + n};
+  return {n, kind, foes, id: ids[0], key: foes[0].key, lv, dk, mult, w, map: BC.parts[w.part].k, tr: kind === 'wild' || kind === 'defend' ? null : gaRun.seed + ':tr' + n};
 }
-const gaTrName = f => f.kind === 'boss' ? 'CHAMPION' : npcLook(f.tr).n;
-function openGauntlet(){
+const gaTrName = f => f.kind === 'boss' ? 'KEEPER' : npcLook(f.tr).n;
+function openBeacon(){
   gaLoad(); gaFromBattle = false; demoScene(); setControls(false); state = 'title'; show('gauntlet'); gaMsg(''); gaView('hub');
-  if(!tutSeen.ga) tutStart('ga');
+  if(!tutSeen.ga) tutStart('ga'); else if(!tutSeen.bc) tutStart('bc');
 }
 function gaMsg(t){ $('#gaMsg').textContent = t || ''; }
 /* RUN SCREEN MOTION: instead of a message, what changed moves. Coming back from a win the rows ease in one by one, then
@@ -11819,8 +11974,8 @@ const GA_VIEWS = {hub:'#gaHub', rec:'#gaRec', cards:'#gaCardsView', start:'#gaSt
 function gaView(v){
   gaV = v;
   for(const k in GA_VIEWS) $(GA_VIEWS[k]).hidden = k !== v;
-  $('#gaTitle').textContent = {over:'RUN OVER', rec:'RECORDS', start:'CLIMB', run:'CLIMB', reward:'REWARD', rshop:'RUN SHOP', cards:'CARDS', shop:'SHOP'}[v] || 'GAUNTLET';
-  $('#gaStep').textContent = v === 'hub' ? 'PLAY' : 'GAUNTLET';
+  $('#gaTitle').textContent = {over:'RUN OVER', rec:'RECORDS', start:'CLIMB', run:'CLIMB', reward:'REWARD', rshop:'RUN SHOP', cards:'CARDS', shop:'SHOP'}[v] || 'BEACON';
+  $('#gaStep').textContent = v === 'hub' ? 'PLAY' : 'BEACON';
   ga.armed = false; $('#gaQuitBtn').textContent = 'ABANDON RUN';
   if(v === 'hub'){
     $('#gaClimbSub').textContent = gaRun ? `Continue your run: floor ${gaRun.floor}.` : 'Start a run.';
@@ -11840,7 +11995,7 @@ function gaView(v){
 function gaRecRender(){
   const s = gaStats(), fav = Object.entries(s.starts).filter(([id]) => PLAY_IDS.includes(id)).sort((a, b) => b[1] - a[1])[0];
   gcLoad(); gsLoad();
-  const rows = [['BEST', `${gaBest()} floor${gaBest() === 1 ? '' : 's'}`], ['RUNS', s.runs], ['WILD CRITTERS BEATEN', s.beaten], ['TRAINERS BEATEN', s.trainers], ['CHAMPION BEATEN', s.champs ? `${s.champs} time${s.champs === 1 ? '' : 's'}` : 'NOT YET'],
+  const rows = [['BEST', `${gaBest()} floor${gaBest() === 1 ? '' : 's'}`], ['RUNS', s.runs], ['WILD CRITTERS BEATEN', s.beaten], ['TRAINERS BEATEN', s.trainers], ['KEEPER BEATEN', s.champs ? `${s.champs} time${s.champs === 1 ? '' : 's'}` : 'NOT YET'], ['FURTHEST LIGHTHOUSE', s.lh > 1 ? `${s.lh} · ${BC.nights[(s.lh - 2) % BC.nights.length].lh}` : '1 · BEACON'], ['MOST NIGHTS SURVIVED', s.nights],
     ['FAVORITE STARTER', fav ? SPECIES[gaBase(fav[0])].name : 'NONE YET'], ['PACKS OPENED', gc.opened], ['EMBERS EARNED', gs.earned]];
   $('#gaRecRows').innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
 }
@@ -11886,8 +12041,12 @@ function gaRender(enter){
   gaSel = clamp(gaSel, 0, gaRun.team.length - 1);
   const m = gaRun.team[gaSel], key = gaForm(m), sp = SPECIES[key], f = gaFloor(gaRun.floor);
   $('#gaFloor').textContent = gaRun.floor; tickNum($('#gaCoins'), gaRun.coins);
-  const tag = f.kind === 'boss' ? 'CHAMPION' : f.kind === 'trainer' ? 'TRAINER' : gaRun.floor > GA.boss ? 'ENDLESS' : '';
+  const w = f.w, tag = f.kind === 'boss' ? 'KEEPER' : f.kind === 'trainer' ? 'TRAINER' : f.kind === 'defend' ? `WAVE ${w.defend}/${BC.waves}` : '';
   $('#gaTag').textContent = tag; $('#gaTag').hidden = !tag;
+  // where the run is: the lighthouse (and its night), the part of it, and the night's weather
+  $('#gaPlace').textContent = (w.lh === 1 ? 'BEACON' : `NIGHT ${w.lh} · ${bcLh(w)}`) + ' · ' + (w.defend ? 'LAMP DEFENSE' : BC.parts[w.part].name);
+  $('#gaTwist').textContent = w.tw ? `${w.tw.name}: ${w.tw.line.replace(/^[^:]*: /, '')}` : ''; $('#gaTwist').hidden = !w.tw;
+  $('#gaWhere').classList.toggle('night', w.lh > 1);
   $('#gaTeam').hidden = gaRun.team.length < 2;
   gaTeamRow($('#gaTeam'), i => { if(i === gaSel) return; gaSel = i; sfx.blip(); gaRender(); gaSwap(); }, gaSel);
   $('#gaImg').src = SPR[skinKey(key, 0)].front.img.toDataURL();
@@ -11915,15 +12074,17 @@ function gaRender(enter){
   // what's next, in its own box: the wild critter, or the trainer, with its level and any extra power
   const pw = f.mult > 1 ? ` · +${Math.round((f.mult - 1)*100)}% POWER` : '', ni = $('#gaNextImg');
   $('#gaNextBox').classList.toggle('boss', f.kind === 'boss');
-  $('#gaNextL').textContent = first ? 'FIRST UP' : f.kind === 'boss' ? 'FINAL BATTLE' : 'NEXT';
+  $('#gaNextL').textContent = first ? 'FIRST UP' : f.kind === 'boss' ? 'TOP OF THE LIGHTHOUSE' : f.kind === 'defend' ? `LAMP DEFENSE · WAVE ${w.defend} OF ${BC.waves}` : 'NEXT';
   if(f.kind === 'wild'){ ni.className = ''; ni.src = SPR[skinKey(f.key, 0)].front.img.toDataURL(); }
   else { ni.className = 'tr'; ni.src = trainerCanvas(npcLook(f.tr), 'stand').toDataURL(); }
-  $('#gaNextT').textContent = f.kind === 'wild' ? `WILD ${SPECIES[f.key].name}` : f.kind === 'boss' ? 'GAUNTLET CHAMPION' : `TRAINER ${gaTrName(f)}`;
-  $('#gaNext').textContent = f.kind === 'wild' ? `LV ${f.lv}${pw}` : `${n} critters · LV ${f.lv}${pw}${f.kind === 'boss' ? '. Win to start ENDLESS mode.' : ''}`;
+  if(f.kind === 'defend'){ ni.className = ''; ni.src = SPR[skinKey(f.key, 0)].front.img.toDataURL(); }
+  $('#gaNextT').textContent = f.kind === 'wild' ? `WILD ${SPECIES[f.key].name}` : f.kind === 'defend' ? (n > 1 ? `${n} WILD CRITTERS` : `WILD ${SPECIES[f.key].name}`) : f.kind === 'boss' ? bcKeeper(w) : `TRAINER ${gaTrName(f)}`;
+  $('#gaNext').textContent = f.kind === 'wild' ? `LV ${f.lv}${pw}` : f.kind === 'defend' ? `LV ${f.lv}${pw}. No healing until dawn.`
+    : `${n} critters · LV ${f.lv}${pw}${f.kind === 'boss' ? (w.lh === 1 ? '. Win to light the lamp.' : '. Win to light the lamp, then defend it.') : ''}`;
   const fb = $('#gaFightBtn'), rw = !!gaRun.reward;
-  fb.textContent = rw ? 'CHOOSE YOUR REWARD' : first ? 'BEGIN' : f.kind === 'boss' ? 'FACE THE CHAMPION' : 'NEXT BATTLE';
+  fb.textContent = rw ? 'CHOOSE YOUR REWARD' : first ? 'BEGIN' : f.kind === 'boss' ? 'FACE THE KEEPER' : f.kind === 'defend' ? 'DEFEND THE LAMP' : 'NEXT BATTLE';
   fb.dataset.rw = rw ? '1' : '';
-  const sb = $('#gaRShopBtn'); sb.hidden = !gaRun.shop; if(gaRun.shop) sb.textContent = `RUN SHOP (${gaRun.coins} COINS)`;
+  const sb = $('#gaRShopBtn'); sb.hidden = !gaRun.shop; if(gaRun.shop) sb.textContent = `RUN SHOP (${gaRun.coins} SPARKS)`;
   if(enter) gaEnter();
   if(enter && gaFx){ const rf = gaFx; gaFx = null; gaPlay(rf, 260); }
 }
@@ -11950,12 +12111,12 @@ function gaStartRun(){
   gaRun = {v:1, seed: Date.now().toString(36) + (Math.random()*1e6|0), floor:1, team:[{id:gaPick, lv:Math.min(LEVEL.max, GA.startLv + (ks === 'journal' ? 3 : 0)), hp:1, rec:0}], coins:0, bag:{}, held:{}, reward:null, shop:null, tb:0, champ:0, ks, lant:0};
   gaSel = 0; gaFx = null; gaSave(); gaStatsAdd(s => { s.runs++; s.starts[gaPick] = (s.starts[gaPick] | 0) + 1; }); sfx.go(); gaMsg(''); gaView('run');
 }
-// a critter on your side: its run level and moves, GAUNTLET POWER and held items, and the HP it has left
+// a critter on your side: its run level and moves, BEACON POWER and held items, and the HP it has left
 function gaMakeP(m, i){
   ga.plv = gaLv(m); ga.pmoves = gaMoves(m);
   const f = makeFighter(gaForm(m), true), pb = gcBonus(gcPower(m.id)), h = gaHeld();
   f.maxHp = Math.round(f.maxHp * (1 + pb.hp + h.hp)); f.gaDmg = (1 + pb.dmg) * (1 + h.dmg);
-  f.sp = Object.assign({}, f.sp, {speed: f.sp.speed * (1 + pb.spd + h.spd)});
+  f.sp = Object.assign({}, f.sp, {speed: f.sp.speed * (1 + pb.spd + h.spd) * (ga.tw === 'snow' ? BC_TW.snow : 1)});
   f.hp = f.dispHp = Math.max(1, Math.round(f.maxHp * m.hp));
   f.gaPct = {}; f.gaPow = new Map();
   for(const k of f.sp.moves){ const pc = GA.levels === 'run' ? gaPct(m.id, k, ga.plv) : 100; f.gaPct[k] = pc; f.gaPow.set(MOVES[k], pc/100); }
@@ -11963,7 +12124,7 @@ function gaMakeP(m, i){
 }
 function gaMakeE(o, fl){
   ga.elv = o.lv; const e = makeFighter(o.key, false);
-  e.sp = Object.assign({}, e.sp, {moves: gaFoeMoves(o.id, o.lv)});
+  e.sp = Object.assign({}, e.sp, {moves: gaFoeMoves(o.id, o.lv), speed: e.sp.speed * (ga.tw === 'snow' ? BC_TW.snow : 1)});
   if(fl.mult !== 1) e.maxHp = e.hp = e.dispHp = Math.round(e.maxHp * fl.mult);
   return e;
 }
@@ -11973,7 +12134,9 @@ function gaBattle(){
   if(!alive.length) return;
   gaRun.shop = null; gaSave();   // the run shop closes once the next battle starts
   ga.on = true; ga.prevDiff = diff; diff = f.dk; DIFF = Object.assign({}, DIFFS[f.dk], {dmg: DIFFS[f.dk].dmg * f.mult});
-  ga.tr = f.tr; ga.boss = f.kind === 'boss';
+  ga.tr = f.tr; ga.boss = f.kind === 'boss'; ga.bossName = ga.boss ? bcKeeper(f.w) : '';
+  ga.tw = f.w.tw ? f.w.tw.k : null; bcStorm.t = 3; bcStorm.marks = []; ga.dark = f.w.lh === 1 ? f.w.part*.035 : .14;   // the night's weather
+  if(ga.tw === 'blood') DIFF.dmg *= BC_TW.blood;
   endBr(); tut.practice = false; tut.data.foeActive = tut.data.allowKO = false;
   setMap(f.map); musicDuck(1); musicPlay(battleMusic(curMap));
   const pl = alive.map(o => gaMakeP(o.m, o.i)), el = f.foes.map(o => gaMakeE(o, f));
@@ -11987,9 +12150,10 @@ function gaBattle(){
   buildMoveButtons(); show(null); setControls(true);
   startIntro();
   say(`Floor ${gaRun.floor}`);
-  say(f.kind === 'wild' ? `A wild ${E.name} appeared!` : f.kind === 'boss' ? `The GAUNTLET CHAMPION leads with ${E.name}!` : `Trainer ${gaTrName(f)} sends out ${E.name}!`);
+  if(f.w.tw && (f.w.step === 1 || f.kind === 'defend')) say(f.w.tw.line);
+  say(f.kind === 'wild' ? `A wild ${E.name} appeared!` : f.kind === 'defend' ? `Wave ${f.w.defend}: wild critters rush the lamp!` : f.kind === 'boss' ? `${bcKeeper(f.w)} leads with ${E.name}!` : `Trainer ${gaTrName(f)} sends out ${E.name}!`);
 }
-function gaEndBattle(){ ga.on = false; ga.pmoves = null; ga.tr = null; ga.boss = false; if(ga.prevDiff) diff = ga.prevDiff; DIFF = DIFFS[diff]; ga.prevDiff = null; }
+function gaEndBattle(){ ga.on = false; ga.pmoves = null; ga.tr = null; ga.boss = false; ga.bossName = ''; ga.tw = null; ga.dark = 0; bcStorm.marks = []; if(ga.prevDiff) diff = ga.prevDiff; DIFF = DIFFS[diff]; ga.prevDiff = null; }
 const gaPickN = (r, arr, n) => { const pool = arr.slice(), out = []; while(out.length < n && pool.length) out.push(pool.splice(r(pool.length), 1)[0]); return out; };
 function gaRecruitOpts(n){ return gaPickN(gaRng(gaRun.seed + ':rc' + n), PLAY_IDS.filter(id => !gaRun.team.some(m => m.id === id)), 3); }
 function gaItemPool(){ return Object.keys(GA_ITEMS).filter(k => !GA_ITEMS[k].max || (gaRun.held[k] | 0) < GA_ITEMS[k].max); }
@@ -12003,7 +12167,7 @@ const gaShopStock = n => ['potion', ...gaWeighted(gaRng(gaRun.seed + ':sh' + n),
 function gaResult(win){
   const fl = gaFloor(gaRun.floor), list = team ? team.P.list : [P], before = gaRun.team.map(gaForm);
   const res = list.map(x => ({i: x.gaIdx, left: x.ko ? 0 : clamp(x.hp / x.maxHp, 0, 1)}));   // read before demoScene replaces P and E
-  const foe = fl.kind === 'wild' ? `the wild ${E.name}` : fl.kind === 'boss' ? 'the GAUNTLET CHAMPION' : `trainer ${gaTrName(fl)}`;
+  const foe = fl.kind === 'wild' ? `the wild ${E.name}` : fl.kind === 'defend' ? 'the wild critters' : fl.kind === 'boss' ? bcKeeper(fl.w).replace(/^THE/, 'the') : `trainer ${gaTrName(fl)}`;
   gaEndBattle(); countBattle(list.map(x => x.key), curMap);
   scarsReset(); fx=[]; parts=[]; projs=[]; floats=[]; msgQ=[]; msg.t=0; setControls(false);
   gaFromBattle = true; state = 'title'; demoScene(); show('gauntlet'); gaFromBattle = false; musicJingle(win);
@@ -12014,7 +12178,8 @@ function gaResult(win){
   for(const r of res) if(gaRun.team[r.i]) gaRun.team[r.i].hp = r.left;
   const rfx = {floor:true, coins:{from: gaRun.coins}, hp:{}, lv:{}, form:{}};   // the run screen counts these up instead of a message
   gaRun.team.forEach((m, i) => { rfx.hp[i] = m.hp; rfx.lv[i] = m.lv; rfx.form[i] = before[i]; });
-  const heal = GA.heal + gaHeld().heal, evos = [], solo = gaRun.team.length === 1; let up = 0;
+  const dawn = fl.kind === 'defend' && fl.w.defend === BC.waves;   // the last wave of the lamp defense: dawn
+  const heal = fl.kind === 'defend' && !dawn ? 0 : (dawn ? BC.dawnHeal : GA.heal) + gaHeld().heal, evos = [], solo = gaRun.team.length === 1; let up = 0;
   gaRun.team.forEach((m, i) => {
     if(m.hp <= 0) return;
     m.hp = clamp(m.hp + heal, 0, 1);
@@ -12024,24 +12189,30 @@ function gaResult(win){
   const coins = Math.round(GA.coins(fl.kind, fl.n) * (1 + gaHeld().coin)); gaRun.coins += coins; rfx.coins.n = coins; gaFx = rfx;
   const txp = awardTrainerXp(GA.trXp(fl.kind, fl.n), true, 1).gain; gaRun.txp = (gaRun.txp | 0) + txp; rfx.txp = txp;   // trainer XP: the same pool as every other mode
   { const lead = gaRun.team[0]; if(lead && Math.random() < SH.bond.chance){ gcLoad(); gc.cards[lead.id] = (gc.cards[lead.id] | 0) + SH.bond.n; gcSave(); rfx.bond = SH.bond.n; } }   // BOND CARDS: the lead may drop its cards
-  if(fl.kind !== 'wild') gaRun.tb++;
+  if(fl.kind === 'trainer' || fl.kind === 'boss') gaRun.tb++;
   gaRun.floor++; gaRun.reward = null; gaRun.shop = null;
-  if(fl.kind !== 'wild') gaRun.shop = {stock: gaShopStock(fl.n), sold: []};
-  if(fl.n % 5 === 3) gaRun.reward = {k:'recruit', opts: gaRecruitOpts(fl.n)};
-  else if(fl.n % 5 === 2) gaRun.reward = {k:'item', opts: gaItemOpts(fl.n)};
+  if(fl.kind === 'trainer' || fl.kind === 'boss' || dawn) gaRun.shop = {stock: gaShopStock(fl.n), sold: []};   // no shop between the waves of a lamp defense
+  if(fl.kind !== 'defend' && fl.kind !== 'boss' && fl.n % 5 === 3) gaRun.reward = {k:'recruit', opts: gaRecruitOpts(fl.n)};
+  else if(fl.kind !== 'defend' && fl.kind !== 'boss' && fl.n % 5 === 2) gaRun.reward = {k:'item', opts: gaItemOpts(fl.n)};
   let champ = '';
-  if(fl.kind === 'boss'){ gsAdd(GA.bossEmbers); gaRun.champ = 1; champ = ` You are the GAUNTLET CHAMPION! +${GA.bossEmbers} embers. ENDLESS mode starts now.`; }
+  const nx = bcWhere(gaRun.floor);
+  if(fl.kind === 'boss' && fl.w.lh === 1){ gsAdd(GA.bossEmbers); gaRun.champ = 1; champ = ` You lit BEACON's lamp! +${GA.bossEmbers} embers. Across the sea another light appears: NIGHT 2 at ${bcLh(nx)} begins.`; }
+  else if(fl.kind === 'boss'){ gsAdd(BC.keeperEmbers); champ = ` You lit ${bcLh(fl.w)}'s lamp! +${BC.keeperEmbers} embers. Now defend it until dawn: ${BC.waves} battles with no healing.`; }
+  else if(fl.kind === 'defend' && !dawn) champ = ` Wave ${fl.w.defend + 1} of ${BC.waves} is coming.`;
+  if(dawn){ gsAdd(BC.dawnEmbers); gaRun.dawns = (gaRun.dawns | 0) + 1; champ = ` Dawn breaks over ${bcLh(fl.w)}! You survived NIGHT ${fl.w.lh}. +${BC.dawnEmbers} embers. Another light shines across the sea: NIGHT ${nx.lh} at ${bcLh(nx)}.`; }
   gaSave();
-  gaStatsAdd(s => { if(fl.kind === 'wild') s.beaten++; else s.trainers++; if(fl.kind === 'boss') s.champs++; });
+  gaStatsAdd(s => { if(fl.kind === 'wild' || fl.kind === 'defend') s.beaten += fl.foes.length; else s.trainers++; if(fl.kind === 'boss' && fl.w.lh === 1) s.champs++; if(fl.kind === 'boss' && fl.w.lh > 1) s.keepers = (s.keepers | 0) + 1;
+    s.lh = Math.max(s.lh | 0, nx.lh); s.nights = Math.max(s.nights | 0, gaRun.dawns | 0); });
   try{ if(gaRun.floor - 1 > gaBest()) STORE.setItem('critterclash.gbest', String(gaRun.floor - 1)); }catch(e){}
   const lead = gaRun.team[0], grow = !up ? '' : solo ? ` ${SPECIES[gaForm(lead)].name} grew to LV ${lead.lv}.` : ' Your team grew 1 LV.';
   gaSel = 0;
   gaView(gaRun.reward ? 'reward' : 'run');
-  gaMsg(`You beat ${foe}! +${coins} coins.${grow}${evos.length ? ' ' + evos.join(' ') : ''} Healed ${Math.round(heal*100)}% HP.${champ}${gaRun.shop ? ' The run shop is open until your next battle.' : ''}`);
+  gaMsg(`You beat ${foe}! +${coins} sparks.${grow}${evos.length ? ' ' + evos.join(' ') : ''}${heal > 0 ? ` Healed ${Math.round(heal*100)}% HP.` : ' No healing until dawn.'}${champ}${gaRun.shop ? ' The run shop is open until your next battle.' : ''}`);
 }
 // the run ends (lost, or abandoned): it pays embers for the floors cleared and trainers beaten
 function gaOver(why){
-  const cleared = gaRun.floor - 1, best = gaBest(), em = GA.embers(gaRun), txp = gaRun.txp | 0;
+  const cleared = gaRun.floor - 1, best = gaBest(), em = GA.embers(gaRun), txp = gaRun.txp | 0, w = bcWhere(gaRun.floor), dawns = gaRun.dawns | 0;
+  $('#gaReach').hidden = w.lh < 2; $('#gaReach').textContent = w.lh < 2 ? '' : `REACHED NIGHT ${w.lh} · ${bcLh(w)}${dawns ? ` · ${dawns} NIGHT${dawns === 1 ? '' : 'S'} SURVIVED` : ''}`;
   if(em) gsAdd(em);
   gaRun = null; gaFx = null; gaFxStop(); gaSave();
   const nb = cleared >= best && cleared > 0;
@@ -12117,7 +12288,7 @@ function rsRender(){
   sh.stock.forEach((k, i) => {
     const it = GA_ITEMS[k], b = document.createElement('button'), sold = sh.sold.includes(i), maxed = it.held && (gaRun.held[k] | 0) >= it.max;
     b.type = 'button'; b.className = 'btn alt gaitem'; b.disabled = sold || maxed || gaRun.coins < it.cost;
-    b.innerHTML = gaItemRow(k, it.name, it.desc, sold ? 'SOLD' : maxed ? 'MAX' : `${it.cost} COINS`, sold || maxed ? '' : 'coin');
+    b.innerHTML = gaItemRow(k, it.name, it.desc, sold ? 'SOLD' : maxed ? 'MAX' : `${it.cost} SPARKS`, sold || maxed ? '' : 'coin');
     b.addEventListener('click', () => rsBuy(i));
     box.append(b);
   });
@@ -12127,7 +12298,7 @@ function rsBuy(i){
   if(it.held){ if((gaRun.held[k] | 0) >= it.max) return; gaRun.held[k] = (gaRun.held[k] | 0) + 1; } else gaRun.bag[k] = (gaRun.bag[k] | 0) + 1;
   gaRun.coins -= it.cost; sh.sold.push(i); gaSave(); sfx.go(); rsRender(); gaMsg(`Bought a ${it.name}.`);
 }
-$('#gaBtn').addEventListener('click', () => { ac(); sfx.blip(); if(needTrainer(() => $('#gaBtn').click())) return; if(tut.on) tutEnd(); buildCards(); openGauntlet(); });
+$('#gaBtn').addEventListener('click', () => { ac(); sfx.blip(); if(needTrainer(() => $('#gaBtn').click())) return; if(tut.on) tutEnd(); buildCards(); openBeacon(); });
 $('#gaGoBtn').addEventListener('click', () => { ac(); gaStartRun(); });
 $('#gaFightBtn').addEventListener('click', e => { ac(); if(e.currentTarget.dataset.rw){ sfx.blip(); gaMsg(''); gaView('reward'); return; } sfx.go(); gaMsg(''); gaBattle(); });
 $('#gaLeadBtn').addEventListener('click', () => { if(!gaRun || !gaSel || gaRun.team[gaSel].hp <= 0) return; const [m] = gaRun.team.splice(gaSel, 1); gaRun.team.unshift(m); gaSel = 0; gaSave(); sfx.blip(); gaRender(); gaMsg(`${SPECIES[gaForm(m)].name} will lead.`); });
@@ -12144,10 +12315,10 @@ $('#gaQuitBtn').addEventListener('click', () => {
 // BACK: the hub goes to PLAY; a reward or the run shop goes to the run; every other view goes to the hub
 $('#gaBackBtn').addEventListener('click', () => { sfx.blip(); gaMsg(''); if(gaV === 'hub') openPlay(); else gaView((gaV === 'reward' || gaV === 'rshop') && gaRun ? 'run' : 'hub'); });
 $('#gaCardsBtn').addEventListener('click', () => { sfx.blip(); gaMsg(''); gaView('cards'); gcGift(); });
-/* ---- GAUNTLET POWER and CARDS: every critter line has a power level (1 to GC.max), raised with copies of its card ----
+/* ---- BEACON POWER and CARDS: every critter line has a power level (1 to GC.max), raised with copies of its card ----
    Cards come from CARD PACKS (bought in the SHOP) and the SHOP's daily cards. Power only counts in the gauntlet (more HP,
    damage and speed); it never touches the critter's fighting level. Tap a card (or its MOVES tab) to see its power and change its
-   gauntlet moveset, which is separate from MY CRITTERS.
+   Beacon moveset, which is separate from MY CRITTERS.
    Saved in critterclash.gcards: {v, cards:{line:count}, power:{line:lv}, packs, opened, gift}. */
 const GC = {
   max: 10, need: Array.from({length: 9}, (_, i) => Math.ceil(Math.round(5 * 1.6**i) / 5) * 5),   // copies to go from power L to L+1: each about 1.6 times the last, rounded up to a 5: 5, 10, 15, 20, 35, 55, 85, 135, 215
@@ -12178,10 +12349,10 @@ function gcRender(){
   for(const id of PLAY_IDS){
     const w = document.createElement('div'), pw = gcPower(id), need = gcNeed(id), have = gc.cards[id] | 0, rd = gcReady(id), name = SPECIES[gaBase(id)].name;
     w.className = 'gcw' + (rd ? ' ready' : '');
-    const c = makeCard(gaBase(id), 'me').cloneNode(true);   // the critter as it starts a run, with its gauntlet power and moveset
+    const c = makeCard(gaBase(id), 'me').cloneNode(true);   // the critter as it starts a run, with its Beacon power and moveset
     const lv = c.querySelector('.lvb'); if(lv){ lv.removeAttribute('data-lvk'); lv.textContent = 'POWER ' + pw; }
     c.classList.remove('soon'); c.disabled = false; c.removeAttribute('aria-pressed'); c.dataset.id = id; gaFillMoves(c, id, GA.startLv);
-    c.setAttribute('aria-label', `${name}, gauntlet power ${pw}${need ? `, ${have} of ${need} cards` : ', max power'}. Open its gauntlet moves`);
+    c.setAttribute('aria-label', `${name}, Beacon power ${pw}${need ? `, ${have} of ${need} cards` : ', max power'}. Open its Beacon moves`);
     const fw = flipWrap(c); fw.dataset.ga = id; fw.dataset.always = '1';   // the MOVES tab is always there; a tap on the card opens it too
     c.addEventListener('click', () => flipOpen(fw, true));
     w.append(fw, gcBar(id));
@@ -12198,7 +12369,7 @@ function gcBar(id, btn = true){
   bar.className = 'gcbar' + (rd ? ' ready' : '') + (need ? '' : ' max');
   const txt = need ? `${have} / ${need}` : `MAX · ${have}`;
   bar.innerHTML = `<span role="img" aria-label="${need ? `${have} of ${need} cards for the next upgrade` : `max power, ${have} cards`}"><i style="width:${need ? Math.min(100, Math.round(have/need*100)) : 100}%"></i><b>${txt}</b></span>`;
-  if(rd && btn){ const ub = document.createElement('button'); ub.type = 'button'; ub.className = 'btn small gcup'; ub.textContent = `UPGRADE TO ${pw + 1}`; ub.setAttribute('aria-label', `Upgrade ${name} to gauntlet power ${pw + 1}`); ub.addEventListener('click', () => { ac(); gcUpgrade(id); }); bar.append(ub); }
+  if(rd && btn){ const ub = document.createElement('button'); ub.type = 'button'; ub.className = 'btn small gcup'; ub.textContent = `UPGRADE TO ${pw + 1}`; ub.setAttribute('aria-label', `Upgrade ${name} to Beacon power ${pw + 1}`); ub.addEventListener('click', () => { ac(); gcUpgrade(id); }); bar.append(ub); }
   return bar;
 }
 function gcUpgrade(id){
@@ -12206,7 +12377,7 @@ function gcUpgrade(id){
   const have = gc.cards[id] | 0, need = gcNeed(id), from = gcPower(id);
   gc.cards[id] = have - need; gc.power[id] = from + 1; gcSave();
   gcUpShow(id, have, need, from, () => {
-    const t = `${SPECIES[gaBase(id)].name} is now GAUNTLET POWER ${from + 1}!`;
+    const t = `${SPECIES[gaBase(id)].name} is now BEACON POWER ${from + 1}!`;
     gcRender(); gaMsg(t);
   });
 }
@@ -12368,13 +12539,13 @@ function gcUpTap(){
 $('#gcUp').addEventListener('click', e => { e.stopPropagation(); gcUpTap(); });
 $('#gcUp').addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' ' || e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); gcUpTap(); } });
 $('#gcOpenBtn').addEventListener('click', () => { ac(); gcLoad(); if(!gc.packs) return; sfx.blip(); pkFrom = 'cards'; openPack('card', 0); });
-/* ---- SHOP (its own screen, from the home screen or the Gauntlet hub): spend EMBERS on card packs or today's cards.
-   Embers come from every mode: battle wins (and a few for a loss) and Gauntlet runs. Two packs, each opened on the spot
+/* ---- SHOP (its own screen, from the home screen or the Beacon hub): spend EMBERS on card packs or today's cards.
+   Embers come from every mode: battle wins (and a few for a loss) and Beacon runs. Two packs, each opened on the spot
    and paid for when it tears open (BACK before that costs nothing): CARD PACK (5 cards) and MEGA PACK (10 cards, at least
    one EPIC). Every pack has at least 1 card of your FOCUS CRITTER. Packs you own (gifts) open from here or
    CARDS. Today's cards: three critters' cards that change every day at midnight, each bought once a day.
    Every card gives its critter fighting XP too (unlocked critters, in their current form), so packs level critters for
-   every mode: the copies power up the Gauntlet, the XP levels the critter everywhere else.
+   every mode: the copies power up the Beacon, the XP levels the critter everywhere else.
    Saved in critterclash.gshop: {v, embers, earned, day, bought}; the focus critter in critterclash.focus (a line id). ---- */
 const GS = {daily: [{n:3, cost:30}, {n:6, cost:55}, {n:12, cost:100}]};
 const SH = {
@@ -12471,15 +12642,15 @@ function shGear(){
     b.innerHTML = gaItemRow(k, it.name, it.desc, got ? 'OWNED' : String(it.cost), got ? 'ok' : 'coin');
     b.setAttribute('aria-label', `${it.name}: ${it.desc} ${got ? 'You have it.' : `Buy for ${it.cost} embers.`}`);
     b.addEventListener('click', () => {
-      if(gear.ks.includes(k)){ sfx.blip(); shMsg(`You have ${it.name}. Pick it on the Gauntlet's starter screen.`); return; }
+      if(gear.ks.includes(k)){ sfx.blip(); shMsg(`You have ${it.name}. Pick it on the Beacon's starter screen.`); return; }
       ac(); gsLoad(); if(gs.embers < it.cost) return; gs.embers -= it.cost; gsSave(); gearLoad(); gear.ks.push(k); if(!gear.ksOn) gear.ksOn = k; gearSave();
-      sfx.go(); shRender(); shMsg(`You bought ${it.name}! Pick it on the Gauntlet's starter screen.`); });
+      sfx.go(); shRender(); shMsg(`You bought ${it.name}! Pick it on the Beacon's starter screen.`); });
     kb.append(b);
   }
 }
 function openShop(from){
   if(from) shFrom = from;
-  $('#shStep').textContent = shFrom === 'gauntlet' ? 'GAUNTLET' : 'HOME';
+  $('#shStep').textContent = shFrom === 'gauntlet' ? 'BEACON' : 'HOME';
   state = 'title'; show('shop'); shMsg(''); shRender(); screens.shop.scrollTop = 0;
   if(!tut.on && !tutSeen.shop) setTimeout(() => { if(!tut.on && !screens.shop.hidden && !tutSeen.shop) tutStart('shop'); }, 500);
 }
@@ -12490,7 +12661,7 @@ function gsBuyCards(i){
   gcLoad(); const before = gc.cards[o.id] | 0; gc.cards[o.id] = before + o.n; gcSave();
   const xp = shCardXp([{id: o.id, n: o.n}])[o.id];
   sfx.blip(); shRender();   // the embers count down behind the pop-up
-  gcGotShow(o.id, o.n, before, () => shMsg(`Got ${o.n} ${SPECIES[gaBase(o.id)].name} cards!${xp ? ` +${xp.gain} XP${xp.after.lv > xp.before.lv ? `, now LV ${xp.after.lv}` : ''}.` : ''}${gcReady(o.id) ? ' It can be upgraded in the Gauntlet\'s CARDS.' : ''}`));
+  gcGotShow(o.id, o.n, before, () => shMsg(`Got ${o.n} ${SPECIES[gaBase(o.id)].name} cards!${xp ? ` +${xp.gain} XP${xp.after.lv > xp.before.lv ? `, now LV ${xp.after.lv}` : ''}.` : ''}${gcReady(o.id) ? ' It can be upgraded in the Beacon\'s CARDS.' : ''}`));
 }
 // cards give their critters fighting XP (unlocked lines only, in their current form): {line: {k, gain, before, after}}
 function shCardXp(list){
@@ -12537,7 +12708,7 @@ function openPack(kind, cost){
   pack.className = 'pack ' + kind; pack.style.transform = ''; flap.className = 'pkflap'; flap.style.transform = ''; flap.style.opacity = ''; $('#pkCut').style.width = '0'; $('#pkReveal').classList.remove('emerge');
   pack.hidden = false; $('#pkReveal').hidden = true; $('#pkSum').hidden = true; $('#pkSkipBtn').hidden = true; $('#pkAgainBtn').hidden = true; $('#pkBackBtn').hidden = false;
   const P = shPack(kind), nm = P.name;
-  $('#pkTitle').textContent = nm; $('#pkStep').textContent = pkFrom === 'shop' ? 'SHOP' : 'GAUNTLET';
+  $('#pkTitle').textContent = nm; $('#pkStep').textContent = pkFrom === 'shop' ? 'SHOP' : 'BEACON';
   $('#pkName').textContent = nm; $('#pkN').textContent = `${P.n} CARDS`;
   pack.setAttribute('aria-label', `${nm}${cost ? `, ${cost} embers` : ''}. Swipe across it or tap it to tear it open.`);
   $('#pkHint').textContent = pkCoarse() ? 'Swipe across the pack (or tap it) to tear it open.' : 'Click the pack, or drag across it, to tear it open.';
@@ -13105,7 +13276,7 @@ const RESET_KEEP = new Set(['critterclash.settings', 'critterclash.saveVersion',
 let resetT = 0;
 function resetArm(on){
   clearTimeout(resetT); const b = $('#setReset'); b.classList.toggle('armed', on);
-  $('#setResetHint').textContent = on ? "Tap again to erase everything: critters, levels, Gauntlet, cards, embers, your trainer and tutorials. This can't be undone." : 'Erase your progress and start over.';
+  $('#setResetHint').textContent = on ? "Tap again to erase everything: critters, levels, Beacon, cards, embers, your trainer and tutorials. This can't be undone." : 'Erase your progress and start over.';
   b.querySelector('span').textContent = on ? 'SURE?' : 'RESET';
   if(on) resetT = setTimeout(() => resetArm(false), 4000);
 }
@@ -14365,32 +14536,40 @@ function homeSteps(){
     {screen:'title', target:()=>$('#home'), place:'bottom', nextLabel:'GOT IT', text:'Pick your favorite critter in <b>MY TRAINER</b>. Any form you have reached works, even an earlier one. It shows on your trainer card too.'},
   ];
 }
+// after the first lamp: the nights (shown on their own to players who saw the Beacon's tutorial before the nights came)
+function bcSteps(){
+  return [
+    {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'Once the lamp is lit, another lighthouse shines across the sea. Each one is a <b>night</b> with its own weather, like fog, snow or lightning, and its own keeper at the top.'},
+    {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'After each keeper comes the <b>Lamp Defense</b>: battles in a row with no healing between them. Survive until <b>dawn</b>, then sail on to the next light.'},
+  ];
+}
 function gaSteps(){
   return [
-    {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'<b>The Gauntlet:</b> pick one critter and climb floor after floor of harder battles. HP carries over between battles, and every win heals some of it. Lose your whole team and the run is over.'},
-    {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'Critters start a run at <b>LV 0</b> and grow 1 LV with every win. The Gauntlet has its own moves for each critter, separate from the rest of the game. A move learned at a higher LV starts weaker and reaches full power at that LV.'},
-    {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'On the way up you find <b>items</b>, pick <b>new teammates</b> (up to 3, even critters you haven\'t unlocked) and earn <b>coins</b> for the run shop. Every 5th floor is a <b>trainer</b>, and the <b>champion</b> waits on floor 30. Beat it and the climb never ends.'},
+    {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'<b>The Beacon</b> is an old lighthouse. Pick one critter and climb it floor by floor, through harder and harder battles. HP carries over between battles, and every win heals some of it. Lose your whole team and the run is over.'},
+    {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'Critters start a run at <b>LV 0</b> and grow 1 LV with every win. The Beacon has its own moves for each critter, separate from the rest of the game. A move learned at a higher LV starts weaker and reaches full power at that LV.'},
+    {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'On the way up you find <b>items</b>, pick <b>new teammates</b> (up to 3, even critters you haven\'t unlocked) and earn <b>sparks</b> for the run shop. Every 5th floor is a <b>trainer</b>, and <b>the Keeper</b> waits at the top. Beat it to light the lamp.'},
+    ...bcSteps(),
     {screen:'gauntlet', target:()=>$('#gaCardsBtn'), place:'top', text:'Every win also gives your trainer <b>trainer XP</b>. When a run ends, you earn <b>embers</b>. Spend them in the <b>SHOP</b> on the home screen on card packs and the daily cards.'},
-    {screen:'gauntlet', target:()=>$('#gaCardsBtn'), place:'top', nextLabel:'GOT IT', text:`In <b>CARDS</b>, collect copies of a critter's card to raise its <b>GAUNTLET POWER</b>: more HP, damage and speed, but only in the Gauntlet. ${tapW(true)} a card to see its power and change its Gauntlet moves.`},
+    {screen:'gauntlet', target:()=>$('#gaCardsBtn'), place:'top', nextLabel:'GOT IT', text:`In <b>CARDS</b>, collect copies of a critter's card to raise its <b>BEACON POWER</b>: more HP, damage and speed, but only in the Beacon. ${tapW(true)} a card to see its power and change its Beacon moves.`},
   ];
 }
 function shopSteps(){
   return [
-    {screen:'shop', target:()=>$('#shEmb'), place:'bottom', text:'<b>Embers</b> buy card packs. You earn them by winning battles in every mode, and in the Gauntlet.'},
+    {screen:'shop', target:()=>$('#shEmb'), place:'bottom', text:'<b>Embers</b> buy card packs. You earn them by winning battles in every mode, and in the Beacon.'},
     {screen:'shop', target:()=>$('#shFocus'), place:'bottom', text:'Pick a <b>focus critter</b>. Every pack has at least 1 of its cards.'},
-    {screen:'shop', target:()=>$('#shPacks'), place:'top', text:'Every card gives its critter <b>XP</b>, and its copies raise its <b>Gauntlet power</b>. Winning a battle can also drop <b>bond cards</b> of a critter that fought.'},
-    {screen:'shop', target:()=>$('#shItems'), place:'top', nextLabel:'GOT IT', text:'<b>Items</b> are held by one critter: give one in MY CRITTERS. <b>Keepsakes</b> are bought once; pick one before each Gauntlet run.'},
+    {screen:'shop', target:()=>$('#shPacks'), place:'top', text:'Every card gives its critter <b>XP</b>, and its copies raise its <b>Beacon power</b>. Winning a battle can also drop <b>bond cards</b> of a critter that fought.'},
+    {screen:'shop', target:()=>$('#shItems'), place:'top', nextLabel:'GOT IT', text:'<b>Items</b> are held by one critter: give one in MY CRITTERS. <b>Keepsakes</b> are bought once; pick one before each Beacon run.'},
   ];
 }
 function tutStart(kind){
-  Object.assign(tut, {on:true, kind, i:0, steps: kind==='sp' ? spSteps() : kind==='team' ? teamSteps() : kind==='br' ? brSteps() : kind==='fr' ? frSteps() : kind==='ga' ? gaSteps() : kind==='home' ? homeSteps() : kind==='shop' ? shopSteps() : mpSteps(), practice:false, data:{moved:0}});
+  Object.assign(tut, {on:true, kind, i:0, steps: kind==='sp' ? spSteps() : kind==='team' ? teamSteps() : kind==='br' ? brSteps() : kind==='fr' ? frSteps() : kind==='ga' ? gaSteps() : kind==='home' ? homeSteps() : kind==='shop' ? shopSteps() : kind==='bc' ? bcSteps() : mpSteps(), practice:false, data:{moved:0}});
   $('#coachSkip').hidden = false;   // every tutorial can be skipped
   tutEl.root.hidden = false; tutShow();
 }
 function tutShow(){
   const s = tut.steps[tut.i]; if(!s){ tutEnd(); return; }
   if(s.enter) s.enter();
-  tutEl.step.textContent = `${tut.kind==='sp' ? 'HOW TO PLAY' : tut.kind==='team' ? 'TEAM BATTLES' : tut.kind==='br' ? 'COLISEUM' : tut.kind==='fr' ? 'FRIENDS' : tut.kind==='ga' ? 'GAUNTLET' : tut.kind==='home' ? 'HOME' : tut.kind==='shop' ? 'SHOP' : 'PLAYING ONLINE'} · ${tut.i+1}/${tut.steps.length}`;
+  tutEl.step.textContent = `${tut.kind==='sp' ? 'HOW TO PLAY' : tut.kind==='team' ? 'TEAM BATTLES' : tut.kind==='br' ? 'COLISEUM' : tut.kind==='fr' ? 'FRIENDS' : tut.kind==='ga' ? 'BEACON' : tut.kind==='bc' ? 'BEACON NIGHTS' : tut.kind==='home' ? 'HOME' : tut.kind==='shop' ? 'SHOP' : 'PLAYING ONLINE'} · ${tut.i+1}/${tut.steps.length}`;
   tutEl.text.innerHTML = typeof s.text === 'function' ? s.text() : s.text;
   const waits = !!(s.wait || s.until);
   tutEl.next.hidden = waits || !!s.noNext;
@@ -14431,7 +14610,7 @@ function tutEvent(name){ if(!tut.on) return; const s = tut.steps[tut.i]; if(s &&
 function tutEnd(toMenus){
   if(!tut.on) return;
   const wasPractice = tut.practice, kind = tut.kind, finished = tut.i >= tut.steps.length;
-  tut.on = false; tut.practice = false; tutEl.root.hidden = true; tutMarkSeen(kind); if(kind==='team' && (finished || toMenus===true)) tutMarkSeen('teamDone');   // finished or skipped: don't show it again app.classList.remove('tutpad'); $('#mode3Btn').disabled = false;
+  tut.on = false; tut.practice = false; tutEl.root.hidden = true; tutMarkSeen(kind); if(kind==='ga') tutMarkSeen('bc'); if(kind==='team' && (finished || toMenus===true)) tutMarkSeen('teamDone');   // finished or skipped: don't show it again app.classList.remove('tutpad'); $('#mode3Btn').disabled = false;
   if(wasPractice && toMenus){ setControls(false); fx=[]; parts=[]; projs=[]; toSelect(); }
   else if(wasPractice && E && E.ai && E.ai.atk > 99) E.ai.atk = 1.2;   // never leave the practice foe frozen
 }
