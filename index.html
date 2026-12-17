@@ -207,7 +207,31 @@ button{border:0;border-radius:0}
 .gafloor{margin:0;font-family:var(--display);font-size:12px;letter-spacing:.1em;color:var(--muted)}
 .gafloor b{display:block;margin-top:6px;font-size:34px;color:var(--volt);letter-spacing:.04em;text-align:center}
 /* the gauntlet is its own little game: its own ember theme (primary buttons, numbers and the title) */
-#gauntlet,#pack{--volt:#ff9a3c}
+#gauntlet,#pack,#shop{--volt:#ff9a3c}
+/* SHOP: embers, the focus critter, the packs for sale (a small pack, its name and what's inside, its price), packs you own, today's cards */
+.shop{display:flex;flex-direction:column;gap:14px;width:100%;max-width:420px;align-items:stretch}
+.shop > .label,.shop > .hint{margin:0;text-align:center}
+.shop > .cards{align-self:center}
+.shop .tdrop{max-width:none}
+.shpacks{display:flex;flex-direction:column;gap:10px}
+.shrow{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:12px;padding:10px 12px;background:var(--panel);box-shadow:0 0 0 3px var(--ink),0 0 0 5px #4a4066;text-align:left}
+.shrow .shn{margin:0;font-family:var(--display);font-size:11px;letter-spacing:.06em;color:var(--cream)}
+.shrow .shd{margin:4px 0 0;font-family:var(--label);font-size:14px;line-height:1.15;color:var(--muted)}
+.shrow .btn{margin:0;min-width:76px;padding-inline:10px}
+.shpk{position:relative;width:44px;height:62px;background:linear-gradient(160deg,#ff9a3c 0%,#e0532c 45%,#8a2140 100%);box-shadow:0 0 0 2px var(--ink),inset 0 13px 0 rgba(255,255,255,.14);display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+.shpk::before{content:'';position:absolute;left:0;right:0;top:13px;height:2px;background:rgba(255,236,252,.7)}
+.shpk span{font-family:var(--display);font-size:7px;color:#ffd23f;text-shadow:1px 1px 0 var(--ink);margin-bottom:6px;line-height:1.3;text-align:center}
+.shpk canvas{position:absolute;left:6px;top:16px;width:32px;height:32px;image-rendering:pixelated}
+/* the three packs: CARD (orange), MEGA (purple), CRITTER (teal, with the critter on it) */
+.pack.mega,.shpk.mega{--pkb:linear-gradient(160deg,#b77cff 0%,#7a3fd0 45%,#341a6e 100%);--pkf:linear-gradient(172deg,#c89bff,#a46cf0 70%,#9358e6)}
+.pack.crit,.shpk.crit{--pkb:linear-gradient(160deg,#4fd8c4 0%,#1f9a8f 45%,#174a5e 100%);--pkf:linear-gradient(172deg,#7ae6d6,#46d0bd 70%,#36bfae)}
+.shpk.mega,.shpk.crit{background:var(--pkb)}
+.pkbody .pkmon{width:64px;height:64px;image-rendering:pixelated;filter:drop-shadow(2px 2px 0 var(--ink))}
+.shown{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.shown .gafloor{margin:0}
+.shown .btn{margin:0}
+.pkxp{margin:2px 0 0;font-family:var(--label);font-size:14px;letter-spacing:.04em;color:#9fd0ff;text-align:center;line-height:1.1}
+.pkxp b{color:var(--volt);font-weight:400}
 #gaTitle{color:var(--volt)}
 .gahubrow{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:0 3px}   /* lines up with the buttons above and below (they have a 3 px margin) */
 .gahubrow .modebig{margin:0}
@@ -246,9 +270,9 @@ button{border:0;border-radius:0}
     linear-gradient(113deg,transparent 20%,rgba(255,255,255,.28) 29%,rgba(255,255,255,.06) 35%,transparent 43%,transparent 66%,rgba(255,255,255,.12) 71%,transparent 76%),
     repeating-linear-gradient(93deg,transparent 0 11px,rgba(255,255,255,.1) 13px,transparent 16px,rgba(0,0,0,.08) 19px,transparent 23px),
     repeating-linear-gradient(85deg,transparent 0 17px,rgba(0,0,0,.07) 21px,transparent 27px,rgba(255,255,255,.07) 32px,transparent 38px)}
-.pkflap{clip-path:polygon(1.5% 6.27%,4.65% 0%,7.59% 8.55%,10.43% 0%,13.85% 7.21%,16.68% 0%,20.06% 5.66%,23.35% 0%,26.19% 5.91%,29.47% 0%,33.25% 6.07%,36.28% 0%,39.82% 9.94%,43.29% 0%,46.53% 10.08%,49.34% 0%,53.17% 6.85%,56.1% 0%,58.99% 6.94%,62.76% 0%,65.74% 8.22%,69.29% 0%,72.5% 8.06%,75.33% 0%,78.16% 6.45%,81.76% 0%,85.04% 6.96%,88.52% 0%,91.84% 6.9%,95.58% 0%,98% 6.63%,98.5% 7.84%,98.8% 47.02%,99.2% 98.43%,97.37% 99.14%,94.54% 98.76%,91.84% 96.04%,89.93% 99.13%,87.8% 99.53%,85.34% 99.47%,82.74% 99.22%,80.57% 97.72%,78.8% 96.75%,77.21% 99.59%,75.34% 99.52%,72.7% 96.07%,70.71% 99.64%,68.8% 96.83%,66.36% 99.7%,64.26% 96%,62.06% 96.29%,60.24% 100%,57.47% 96.1%,55.39% 96.55%,53.29% 96.88%,51.68% 98.82%,49.84% 98.72%,47.28% 96.58%,44.29% 95.93%,42.37% 98.14%,39.87% 97.96%,37.41% 97.88%,34.65% 98.2%,32.45% 99.88%,30.59% 99.22%,29% 97.85%,27.48% 99.36%,25.06% 97.34%,22.11% 96%,20.55% 97.17%,17.83% 99.63%,15.88% 99.62%,13.19% 97.43%,10.92% 99.25%,8.54% 97.93%,6.34% 96.23%,4% 98.16%,1.1% 85.89%,1.2% 47.02%);background:var(--grain),var(--foil),linear-gradient(172deg,#ffb35c,#ff9440 70%,#f5813a)}
+.pkflap{clip-path:polygon(1.5% 6.27%,4.65% 0%,7.59% 8.55%,10.43% 0%,13.85% 7.21%,16.68% 0%,20.06% 5.66%,23.35% 0%,26.19% 5.91%,29.47% 0%,33.25% 6.07%,36.28% 0%,39.82% 9.94%,43.29% 0%,46.53% 10.08%,49.34% 0%,53.17% 6.85%,56.1% 0%,58.99% 6.94%,62.76% 0%,65.74% 8.22%,69.29% 0%,72.5% 8.06%,75.33% 0%,78.16% 6.45%,81.76% 0%,85.04% 6.96%,88.52% 0%,91.84% 6.9%,95.58% 0%,98% 6.63%,98.5% 7.84%,98.8% 47.02%,99.2% 98.43%,97.37% 99.14%,94.54% 98.76%,91.84% 96.04%,89.93% 99.13%,87.8% 99.53%,85.34% 99.47%,82.74% 99.22%,80.57% 97.72%,78.8% 96.75%,77.21% 99.59%,75.34% 99.52%,72.7% 96.07%,70.71% 99.64%,68.8% 96.83%,66.36% 99.7%,64.26% 96%,62.06% 96.29%,60.24% 100%,57.47% 96.1%,55.39% 96.55%,53.29% 96.88%,51.68% 98.82%,49.84% 98.72%,47.28% 96.58%,44.29% 95.93%,42.37% 98.14%,39.87% 97.96%,37.41% 97.88%,34.65% 98.2%,32.45% 99.88%,30.59% 99.22%,29% 97.85%,27.48% 99.36%,25.06% 97.34%,22.11% 96%,20.55% 97.17%,17.83% 99.63%,15.88% 99.62%,13.19% 97.43%,10.92% 99.25%,8.54% 97.93%,6.34% 96.23%,4% 98.16%,1.1% 85.89%,1.2% 47.02%);background:var(--grain),var(--foil),var(--pkf,linear-gradient(172deg,#ffb35c,#ff9440 70%,#f5813a))}
 .pkbody{clip-path:polygon(4% 0.8%,6.34% 0.26%,8.54% 0.73%,10.92% 1.1%,13.19% 0.59%,15.88% 1.2%,17.83% 1.21%,20.55% 0.52%,22.11% 0.19%,25.06% 0.57%,27.48% 1.13%,29% 0.71%,30.59% 1.09%,32.45% 1.27%,34.65% 0.81%,37.41% 0.72%,39.87% 0.74%,42.37% 0.79%,44.29% 0.18%,47.28% 0.36%,49.84% 0.95%,51.68% 0.98%,53.29% 0.44%,55.39% 0.35%,57.47% 0.22%,60.24% 1.31%,62.06% 0.28%,64.26% 0.2%,66.36% 1.23%,68.8% 0.43%,70.71% 1.21%,72.7% 0.22%,75.34% 1.18%,77.21% 1.19%,78.8% 0.4%,80.57% 0.67%,82.74% 1.09%,85.34% 1.16%,87.8% 1.18%,89.93% 1.07%,91.84% 0.21%,94.54% 0.96%,97.37% 1.07%,99.2% 0.87%,99.7% 23.12%,100% 49.3%,99.6% 75.48%,98.8% 95.2%,95.33% 99.38%,91.93% 96.53%,88.26% 99.46%,85.15% 96.47%,82.26% 99.53%,78.98% 96.83%,76.04% 99.6%,72.68% 97.84%,69.1% 99.68%,65.39% 97.22%,61.55% 99.76%,58.4% 97.14%,54.91% 99.84%,51.44% 97.53%,47.64% 99.92%,43.71% 97.6%,40.13% 100%,37.3% 97.37%,33.74% 100.07%,29.75% 97.3%,26.64% 100.15%,23.41% 97.57%,20.63% 100.22%,17.31% 98.29%,14.41% 100.29%,11.59% 97.57%,8.67% 100.35%,5.62% 98.13%,1.78% 100.43%,1.5% 98.1%,1.5% 94.76%,0.3% 71.12%,0% 42.76%,0.45% 14.4%,1.1% 5.24%);background:var(--grain),
-  radial-gradient(ellipse 70% 45% at 44% 42%,rgba(255,240,200,.2),transparent 70%),var(--foil),linear-gradient(160deg,#ff9a3c 0%,#e0532c 45%,#8a2140 100%)}
+  radial-gradient(ellipse 70% 45% at 44% 42%,rgba(255,240,200,.2),transparent 70%),var(--foil),var(--pkb,linear-gradient(160deg,#ff9a3c 0%,#e0532c 45%,#8a2140 100%))}
 .pkbody::after{content:'';position:absolute;left:0;right:0;bottom:0;height:11px;pointer-events:none;background:repeating-linear-gradient(90deg,rgba(0,0,0,.24) 0 3px,rgba(255,255,255,.15) 3px 5px,rgba(0,0,0,.1) 5px 7px)}
 /* the cut line: a thin lit line across the pack (with the glint, the glowing cut and the finger's tip on it) */
 .pkline{position:absolute;left:0;right:0;top:22%;height:0;z-index:2;pointer-events:none;transition:opacity .2s ease}
@@ -394,7 +418,6 @@ button{border:0;border-radius:0}
 .gaitem .gp.coin{color:#ffd23f}
 .gaitem .gp.ok{background:#1f6b2c}
 .gaitem[aria-pressed="true"]{box-shadow:var(--pb),0 0 0 4px var(--volt)}
-#gsPackBtn,#gsBundleBtn{width:100%;max-width:260px}
 .btn.gaitem:disabled{opacity:1;background:#d9d2c0}
 .btn.gaitem:disabled > *{opacity:.5;filter:grayscale(.7)}
 .gaheld{margin:0;font-family:var(--display);font-size:8px;line-height:1.6;color:#7fe08a;text-align:center}
@@ -791,6 +814,9 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 #title .menu > .btn.alt:not(.small){padding-block:clamp(9px,1.8vh,14px)}
 #title #playBtn.playbig{font-size:clamp(22px,3.8vh,30px);padding-block:clamp(11px,2.6vh,22px) clamp(9px,2.4vh,20px)}
 #title .menu > .row{margin:0}
+.hrow2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(6px,1.7vh,16px);margin-inline:3px}
+.hrow2 .btn{margin:0;padding-inline:8px}
+#title .hrow2 .btn{padding-block:clamp(9px,1.8vh,14px)}
 @media (orientation:landscape) and (max-height:560px){
   #title{display:grid;grid-template-columns:minmax(0,340px) minmax(0,300px);justify-content:center;align-content:center;column-gap:clamp(16px,4vw,40px);row-gap:8px}
   #title .menu.wide{display:contents}
@@ -798,7 +824,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
   #title #devTag{grid-column:1;grid-row:2}
   #title #home{grid-column:1;grid-row:3 / span 4;align-self:start;margin:0}
   #title #playBtn{grid-column:2;grid-row:1 / span 2;align-self:stretch}
-  #title #colBtn{grid-column:2;grid-row:3} #title #trBtn{grid-column:2;grid-row:4} #title #frBtn{grid-column:2;grid-row:5}
+  #title #colBtn{grid-column:2;grid-row:3} #title #trBtn{grid-column:2;grid-row:4} #title .hrow2{grid-column:2;grid-row:5}
   #title .menu > .row{grid-column:2;grid-row:6;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
   #title .menu > .row .btn{margin:0;padding-inline:4px;min-width:0}
 }
@@ -1086,7 +1112,10 @@ html.reduced .drag-ghost{rotate:none}
       <button class="btn playbig" id="playBtn" type="button">PLAY<span class="newb" id="playNew" hidden>!</span></button>
       <button class="btn alt" id="colBtn" type="button">MY CRITTERS</button>
       <button class="btn alt" id="trBtn" type="button">MY TRAINER<span class="newb" id="trNew" hidden>NEW</span></button>
-      <button class="btn alt" id="frBtn" type="button">FRIENDS<span class="newb" id="frNew" hidden>0</span></button>
+      <div class="hrow2">
+        <button class="btn alt" id="shopBtn" type="button">SHOP<span class="newb" id="shopNew" hidden>!</span></button>
+        <button class="btn alt" id="frBtn" type="button">FRIENDS<span class="newb" id="frNew" hidden>0</span></button>
+      </div>
       <div class="row">
         <button class="btn alt small" id="howBtn" type="button">HOW TO PLAY</button>
         <button class="btn alt small" id="setBtn" type="button">SETTINGS</button>
@@ -1363,18 +1392,6 @@ html.reduced .drag-ghost{rotate:none}
       <p class="hint">Collect copies of a critter's card to raise its GAUNTLET POWER. Tap a card to see its power and change its gauntlet moves.</p>
       <div class="cards" id="gcCards"></div>
     </div>
-    <div class="gacards" id="gaShopView" hidden>
-      <div class="panelbox gapacks">
-        <p class="gafloor">EMBERS <b id="gsEmbers">0</b></p>
-        <p class="hint">Earn embers when a run ends: more for every floor cleared and every trainer beaten.</p>
-        <button class="btn" id="gsPackBtn" type="button">1 CARD PACK · 50 EMBERS</button>
-        <button class="btn alt" id="gsBundleBtn" type="button">3 CARD PACKS · 135 EMBERS</button>
-        <button class="btn alt small" id="gsDevBtn" type="button" hidden>+200 EMBERS (DEV)</button>
-      </div>
-      <p class="label">TODAY'S CARDS</p>
-      <p class="hint" id="gsTimer"></p>
-      <div class="cards" id="gsCards"></div>
-    </div>
     <div class="gastart" id="gaStart" hidden>
       <p class="label">PICK YOUR STARTER</p>
       <div class="cards" id="gaCards"></div>
@@ -1418,14 +1435,14 @@ html.reduced .drag-ghost{rotate:none}
   </section>
 
   <section id="pack" class="screen" hidden>
-    <p class="step">GAUNTLET</p>
+    <p class="step" id="pkStep">SHOP</p>
     <h2 class="panel-title" id="pkTitle">CARD PACK</h2>
     <div class="pkstage">
       <div class="pkhold" id="pkHold">
         <div class="pack" id="pkPack" role="button" tabindex="0" aria-label="Card pack. Swipe across it or tap it to tear it open.">
           <div class="pkflap" id="pkFlap"></div>
           <div class="pkline" aria-hidden="true"><span class="pkcut" id="pkCut"></span><span class="pktip" id="pkTip"></span></div>
-          <div class="pkbody"><span class="pklogo">CRITTER<br>CLASH</span><span class="pkname">GAUNTLET PACK</span><span class="pkn">5 CARDS</span></div>
+          <div class="pkbody"><span class="pklogo">CRITTER<br>CLASH</span><span class="pkname" id="pkName">CARD PACK</span><span class="pkn" id="pkN">5 CARDS</span></div>
         </div>
       </div>
       <div class="pkreveal" id="pkReveal" hidden>
@@ -1447,6 +1464,30 @@ html.reduced .drag-ghost{rotate:none}
       <button class="btn alt" id="pkSkipBtn" type="button" hidden>SKIP</button>
     </div>
     <button class="btn alt" id="pkBackBtn" type="button">BACK</button>
+  </section>
+
+  <section id="shop" class="screen" hidden>
+    <p class="step" id="shStep">HOME</p>
+    <h2 class="panel-title">SHOP</h2>
+    <div class="shop">
+      <div class="panelbox gapacks shembers" id="shEmb">
+        <p class="gafloor">EMBERS <b id="gsEmbers">0</b></p>
+        <p class="hint">Win battles in any mode, or climb the Gauntlet, to earn embers.</p>
+        <button class="btn alt small" id="gsDevBtn" type="button" hidden>+200 EMBERS (DEV)</button>
+      </div>
+      <div class="tdrop" id="shFocus">
+        <button class="tdrop-h" type="button" aria-expanded="false" aria-controls="shFocP"><span class="tdl">FOCUS CRITTER</span><span class="tdv" id="shFocV"></span><i aria-hidden="true"></i></button>
+        <div class="tdrop-p" id="shFocP" hidden><p class="hint">Every Card Pack and Mega Pack has its cards. A Critter Pack is all its cards.</p><div class="favgrid" id="shFocs" role="group" aria-label="Focus critter"></div></div>
+      </div>
+      <p class="label">CARD PACKS</p>
+      <div class="shpacks" id="shPacks"></div>
+      <div class="panelbox shown" id="shOwn" hidden><p class="gafloor">YOUR PACKS <b id="shOwnN">0</b></p><button class="btn small" id="shOpenBtn" type="button">OPEN</button></div>
+      <p class="label">TODAY'S CARDS</p>
+      <p class="hint" id="gsTimer"></p>
+      <div class="cards" id="gsCards"></div>
+    </div>
+    <p class="hint" id="shMsg" aria-live="polite"></p>
+    <button class="btn alt" id="shBackBtn" type="button">BACK</button>
   </section>
 
   <section id="selectMode" class="screen" hidden>
@@ -1553,7 +1594,7 @@ try{ if(localStorage.getItem('critterclash.xpReset') !== XP_RESET){
 let DEV = false;
 try{ DEV = localStorage.getItem('critterclash.devmode') === '1'; }catch(e){}
 const DEV_KEYS = new Set(['critterclash.xp', 'critterclash.forms', 'critterclash.loadout', 'critterclash.armor', 'critterclash.progress2',
-  'critterclash.teamprog', 'critterclash.record', 'critterclash.foerun', 'critterclash.unlocked', 'critterclash.trainerxp', 'critterclash.streak', 'critterclash.usage', 'critterclash.cosmetics', 'critterclash.gauntlet', 'critterclash.gbest', 'critterclash.gstats', 'critterclash.gcards', 'critterclash.gshop', 'critterclash.gmoves', 'critterclash.fav', 'critterclash.pet']);
+  'critterclash.teamprog', 'critterclash.record', 'critterclash.foerun', 'critterclash.unlocked', 'critterclash.trainerxp', 'critterclash.streak', 'critterclash.usage', 'critterclash.cosmetics', 'critterclash.gauntlet', 'critterclash.gbest', 'critterclash.gstats', 'critterclash.gcards', 'critterclash.gshop', 'critterclash.gmoves', 'critterclash.fav', 'critterclash.pet', 'critterclash.focus']);
 const STORE = {   // every save read and write below goes through here
   key: k => DEV && DEV_KEYS.has(k) ? 'critterclash.dev.' + k.slice('critterclash.'.length) : k,
   getItem(k){ return localStorage.getItem(STORE.key(k)); },
@@ -9355,7 +9396,7 @@ function render0(){
 }
 
 /* ================= DOM / UI ================= */
-const screens = {settings:$('#settings'), title:$('#title'), play:$('#play'), gauntlet:$('#gauntlet'), pack:$('#pack'), online:$('#online'), royale:$('#royale'), selectFoe:$('#selectFoe'), selectMode:$('#selectMode'), select:$('#select'), selectMap:$('#selectMap'), result:$('#result'), pause:$('#pausemenu'), collection:$('#collection'), monster:$('#monster'), evolve:$('#evolve'), trainer:$('#trainer'), trainerEdit:$('#trainerEdit'), codes:$('#codes'), friends:$('#friends')};
+const screens = {settings:$('#settings'), title:$('#title'), play:$('#play'), gauntlet:$('#gauntlet'), pack:$('#pack'), online:$('#online'), royale:$('#royale'), selectFoe:$('#selectFoe'), selectMode:$('#selectMode'), select:$('#select'), selectMap:$('#selectMap'), result:$('#result'), pause:$('#pausemenu'), collection:$('#collection'), monster:$('#monster'), evolve:$('#evolve'), trainer:$('#trainer'), trainerEdit:$('#trainerEdit'), codes:$('#codes'), friends:$('#friends'), shop:$('#shop')};
 let scrStack = ['title'], mDir = 1;   // the way through the menus: going deeper slides in from the right, going back from the left
 function show(name){
   if(name && screens[name]){
@@ -9453,7 +9494,7 @@ function tickNum(el, v){   // counts from the shown number to the new one, then 
 /* BACK everywhere: every screen but the title has a BACK (or the button that stands for it). Escape on a computer and
    the phone's back gesture (standalone page only: inside Claude the page is framed) press it; in a battle they pause. */
 const BACK_BTN = {friends:'#frBackBtn', codes:'#codesBackBtn', collection:'#colBackBtn', monster:'#monBackBtn', trainer:'#tcBackBtn', trainerEdit:'#teCancel',
-  online:'#netBackBtn', royale:'#brBackBtn', settings:'#setDone', select:'#backBtn', play:'#playBackBtn', gauntlet:'#gaBackBtn', pack:'#pkBackBtn',
+  online:'#netBackBtn', royale:'#brBackBtn', settings:'#setDone', select:'#backBtn', play:'#playBackBtn', gauntlet:'#gaBackBtn', pack:'#pkBackBtn', shop:'#shBackBtn',
   selectMode:'#modeBackBtn', selectFoe:'#foeBackBtn', selectMap:'#mapBackBtn', pause:'#resumeBtn', result:'#menuBtn', evolve:'#evoStop'};
 function goBack(){
   if(gcu){ gcUpTap(); return; }   // the card upgrade pop-up: skip its animation, or close it
@@ -10081,7 +10122,7 @@ function brShowResult(){
   $('#recRes').textContent = net.on ? 'COLISEUM · CODE ' + net.code : 'COLISEUM';
   closeSwapTray();
   $('#nextBtn').hidden = true; $('#rematchBtn').textContent = 'PLAY AGAIN'; $('#rematchBtn').hidden = !net.on; $('#changeBtn').hidden = true;
-  showXp(awardBrXp(P.key, brXpMult(me, n))); showTrainerXp(awardTrainerXp(TRAINER_LV.online, me === 1, brXpMult(me, n), TRAINER_LV.online));
+  showXp(awardBrXp(P.key, brXpMult(me, n))); showTrainerXp(awardTrainerXp(TRAINER_LV.online, me === 1, brXpMult(me, n), TRAINER_LV.online)); shReward(me === 1, [P.key], me === 1 ? SH.embers.royale.win : SH.embers.royale.other);
   const w = ranked[0]; showWinner(w === P ? 'P' : 'E', w, w.trL);
   state = 'result'; show('result'); setControls(false);
   if(net.on) brResultSent();
@@ -10430,8 +10471,9 @@ function homeSync(){
   $('#hsMon').setAttribute('aria-label', `Say hi to ${SPECIES[f].name}`); $('#hsTr').setAttribute('aria-label', trainer ? `${L.n}: wave` : 'Wave');
   let packs = 0, run = false; try{ gcLoad(); packs = gc ? gc.packs | 0 : 0; }catch(e){}
   try{ const r = JSON.parse(STORE.getItem('critterclash.gauntlet') || 'null'); run = !!(r && r.floor); }catch(e){}
-  $('#playNew').hidden = !(packs || run);   // something waits in PLAY: packs to open or a run to finish
-  $('#playBtn').setAttribute('aria-label', packs || run ? `Play, ${packs ? 'card packs to open' : 'a Gauntlet run to finish'}` : 'Play');
+  $('#playNew').hidden = !run;   // something waits in PLAY: a Gauntlet run to finish
+  $('#playBtn').setAttribute('aria-label', run ? 'Play, a Gauntlet run to finish' : 'Play');
+  $('#shopNew').hidden = !packs; $('#shopBtn').setAttribute('aria-label', packs ? 'Shop, card packs to open' : 'Shop');   // packs you own open in the SHOP
 }
 function homeStart(){
   if(screens.title.hidden) return;
@@ -11238,7 +11280,7 @@ function showResult(){
     $('#nextBtn').hidden = true;
     $('#recRes').textContent = ''; closeSwapTray();
     const st = settleStreak(win), rp = settleRepeat();
-    showXp(awardXp(pickTeam.slice(), win, st.mult*rp.mult)); showTrainerXp(awardTrainerXp(TRAINER_LV.win[diff], win, st.mult*rp.mult, TRAINER_LV.win.easy)); showStreak(st); showRepeat(rp); showWinner(win ? 'P' : 'E', win ? P : E);
+    showXp(awardXp(pickTeam.slice(), win, st.mult*rp.mult)); showTrainerXp(awardTrainerXp(TRAINER_LV.win[diff], win, st.mult*rp.mult, TRAINER_LV.win.easy)); showStreak(st); showRepeat(rp); shReward(win, pickTeam.slice(), shWinEmbers(win, true)); showWinner(win ? 'P' : 'E', win ? P : E);
     state = 'result'; show('result'); setControls(false); musicJingle(win);
     return;
   }
@@ -11256,7 +11298,7 @@ function showResult(){
   $('#nextBtn').hidden = true;
   $('#recRes').textContent = '';   // no win / loss record on the result screen
   const st = settleStreak(win), rp = settleRepeat();
-  showXp(awardXp([P.key], win, st.mult*rp.mult)); showTrainerXp(awardTrainerXp(TRAINER_LV.win[diff], win, st.mult*rp.mult, TRAINER_LV.win.easy)); showStreak(st); showRepeat(rp); showWinner(win ? 'P' : 'E', win ? P : E);
+  showXp(awardXp([P.key], win, st.mult*rp.mult)); showTrainerXp(awardTrainerXp(TRAINER_LV.win[diff], win, st.mult*rp.mult, TRAINER_LV.win.easy)); showStreak(st); showRepeat(rp); shReward(win, [P.key], shWinEmbers(win, false)); showWinner(win ? 'P' : 'E', win ? P : E);
   state = 'result'; show('result'); setControls(false);
   musicJingle(win);
 }
@@ -11583,6 +11625,7 @@ function gaPlay(fx, D){
   if(fx.coins && fx.coins.n){ const el = $('#gaCoins'); cancelAnimationFrame(el._tick || 0); el.textContent = fx.coins.from;
     gaLater(() => { gaCount(el, fx.coins.from, gaRun.coins, 650); gaFloat(el.parentElement, '+' + fx.coins.n, '#ffd23f', {right:(el.offsetWidth + 8) + 'px', bottom:'6px'}); tone(1100, 1500, .06, 'square', .02); }, D + 180); }
   if(fx.txp){ const mon = $('#gaMon'); gaLater(() => gaFloat(mon, `+${fx.txp} TRAINER XP`, '#9fd0ff', {right:'12px', top:'10px'}), D + 420); }
+  if(fx.bond){ const mon = $('#gaMon'); gaLater(() => gaFloat(mon, `BOND +${fx.bond} CARDS`, '#ff9a3c', {right:'12px', top:'30px'}), D + 900); }
   // the picked critter's HP bar and number
   const h0 = fx.hp && fx.hp[i];
   if(h0 !== undefined && h0 !== m.hp){
@@ -11613,7 +11656,7 @@ function gaPlay(fx, D){
       gaFloat($('#gaRun .gainfo'), 'EVOLVED!', '#ff9a3c', {right:'0', top:'2px'}); }, D + 960);
   }
 }
-const GA_VIEWS = {hub:'#gaHub', rec:'#gaRec', cards:'#gaCardsView', shop:'#gaShopView', start:'#gaStart', run:'#gaRun', reward:'#gaReward', rshop:'#gaRShop', over:'#gaOver'};
+const GA_VIEWS = {hub:'#gaHub', rec:'#gaRec', cards:'#gaCardsView', start:'#gaStart', run:'#gaRun', reward:'#gaReward', rshop:'#gaRShop', over:'#gaOver'};
 function gaView(v){
   gaV = v;
   for(const k in GA_VIEWS) $(GA_VIEWS[k]).hidden = k !== v;
@@ -11626,7 +11669,6 @@ function gaView(v){
     gsLoad(); $('#gaShopSub').textContent = `${gs.embers} embers. Packs and daily cards.`;
   }
   if(v === 'cards') gcRender();
-  if(v === 'shop') gsRender();
   if(v === 'rec') gaRecRender();
   if(v === 'start') gaBuildCards();
   $('#gaMsg').hidden = $('#gaBackBtn').hidden = v === 'run';   // the run screen has no message line and no BACK (the back gesture still goes to the hub)
@@ -11818,6 +11860,7 @@ function gaResult(win){
   });
   const coins = Math.round(GA.coins(fl.kind, fl.n) * (1 + gaHeld().coin)); gaRun.coins += coins; rfx.coins.n = coins; gaFx = rfx;
   const txp = awardTrainerXp(GA.trXp(fl.kind, fl.n), true, 1).gain; gaRun.txp = (gaRun.txp | 0) + txp; rfx.txp = txp;   // trainer XP: the same pool as every other mode
+  { const lead = gaRun.team[0]; if(lead && Math.random() < SH.bond.chance){ gcLoad(); gc.cards[lead.id] = (gc.cards[lead.id] | 0) + SH.bond.n; gcSave(); rfx.bond = SH.bond.n; } }   // BOND CARDS: the lead may drop its cards
   if(fl.kind !== 'wild') gaRun.tb++;
   gaRun.floor++; gaRun.reward = null; gaRun.shop = null;
   if(fl.kind !== 'wild') gaRun.shop = {stock: gaShopStock(fl.n), sold: []};
@@ -11931,7 +11974,7 @@ $('#grSkipBtn').addEventListener('click', grSkip);
 $('#gaNewBtn').addEventListener('click', () => { sfx.blip(); gaMsg(''); gaView('start'); });
 $('#gaClimbBtn').addEventListener('click', () => { sfx.blip(); gaMsg(''); gaView(gaRun ? (gaRun.reward ? 'reward' : 'run') : 'start'); });
 $('#gaRecBtn').addEventListener('click', () => { sfx.blip(); gaMsg(''); gaView('rec'); });
-$('#gaShopBtn').addEventListener('click', () => { sfx.blip(); gaMsg(''); gaView('shop'); });
+$('#gaShopBtn').addEventListener('click', () => { sfx.blip(); gaMsg(''); openShop('gauntlet'); });
 $('#gaQuitBtn').addEventListener('click', () => {
   if(!ga.armed){ ga.armed = true; $('#gaQuitBtn').textContent = 'ABANDON? TAP AGAIN'; sfx.blip(); clearTimeout(ga.armT); ga.armT = setTimeout(() => { ga.armed = false; $('#gaQuitBtn').textContent = 'ABANDON RUN'; }, 3000); return; }
   sfx.blip(); gaOver('Run abandoned.');
@@ -12162,11 +12205,26 @@ function gcUpTap(){
 }
 $('#gcUp').addEventListener('click', e => { e.stopPropagation(); gcUpTap(); });
 $('#gcUp').addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' ' || e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); gcUpTap(); } });
-$('#gcOpenBtn').addEventListener('click', () => { ac(); gcLoad(); if(!gc.packs) return; sfx.blip(); pkFrom = 'cards'; openPack(); });
-/* ---- SHOP: spend EMBERS (earned when a run ends) on card packs, or on today's cards: three critters' cards that change
-   every day at midnight, each one bought once a day. Saved in critterclash.gshop: {v, embers, earned, day, bought}. ---- */
-const GS = {pack: 50, bundle: 135, bundleN: 3, daily: [{n:3, cost:30}, {n:6, cost:55}, {n:12, cost:100}]};
-let gs = null;
+$('#gcOpenBtn').addEventListener('click', () => { ac(); gcLoad(); if(!gc.packs) return; sfx.blip(); pkFrom = 'cards'; openPack('card', 0); });
+/* ---- SHOP (its own screen, from the home screen or the Gauntlet hub): spend EMBERS on card packs or today's cards.
+   Embers come from every mode: battle wins (and a few for a loss) and Gauntlet runs. Three packs, each opened on the spot
+   and paid for when it tears open (BACK before that costs nothing): CARD PACK (5 cards, 1 of your FOCUS CRITTER), MEGA PACK
+   (10 cards, 2 of it, at least one EPIC) and CRITTER PACK (5 cards, all of it). Packs you own (gifts) open from here or
+   CARDS. Today's cards: three critters' cards that change every day at midnight, each bought once a day.
+   Every card gives its critter fighting XP too (unlocked critters, in their current form), so packs level critters for
+   every mode: the copies power up the Gauntlet, the XP levels the critter everywhere else.
+   Saved in critterclash.gshop: {v, embers, earned, day, bought}; the focus critter in critterclash.focus (a line id). ---- */
+const GS = {daily: [{n:3, cost:30}, {n:6, cost:55}, {n:12, cost:100}]};
+const SH = {
+  packs: [{k:'card', name:'CARD PACK', n:5, focus:1, cost:50, desc:'5 cards. 1 is your focus critter.'},
+          {k:'mega', name:'MEGA PACK', n:10, focus:2, cost:120, desc:'10 cards. 2 are your focus critter. At least 1 EPIC.'},
+          {k:'crit', name:'CRITTER PACK', n:5, focus:5, cost:90, desc:'5 cards, all your focus critter.'}],
+  cardXp: 20,                                                        // fighting XP per card (a RARE ×2 gives 40)
+  embers: {win:{easy:8, medium:12, hard:16}, lose:3, team:1.5, online:{win:15, lose:5}, royale:{win:15, other:5}},
+  bond: {chance:.35, n:2},                                           // BOND CARDS: a win can drop cards of a critter that fought
+};
+const shPack = k => SH.packs.find(p => p.k === k) || SH.packs[0];
+let gs = null, shFrom = 'title';
 const gsDay = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
 function gsLoad(){
   let d = null; try{ d = JSON.parse(STORE.getItem('critterclash.gshop') || 'null'); }catch(e){}
@@ -12178,14 +12236,48 @@ function gsSave(){ try{ STORE.setItem('critterclash.gshop', JSON.stringify(gs));
 function gsAdd(n){ gsLoad(); gs.embers += n; gs.earned += n; gsSave(); }
 function gsOffers(){ const r = gaRng('daily:' + gsDay()), ids = gaPickN(r, PLAY_IDS, GS.daily.length); return GS.daily.slice(0, ids.length).map((o, i) => ({id: ids[i], n: o.n, cost: o.cost})); }
 function gsLeft(){ const d = new Date(), m = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1) - d, h = Math.floor(m/36e5), mi = Math.ceil((m % 36e5)/6e4); return h ? `${h}h ${mi}m` : `${mi}m`; }
-function gsRender(){
-  if(gaV !== 'shop') return;
+// FOCUS CRITTER: any critter line (cards come for every critter, unlocked or not). None picked yet: your favorite's line.
+let shFocusId = null;
+try{ shFocusId = STORE.getItem('critterclash.focus'); }catch(e){}
+const shFocus = () => PLAY_IDS.includes(shFocusId) ? shFocusId : (PLAY_IDS.includes(favOf()) ? favOf() : PLAY_IDS[0]);
+function shSetFocus(id){ if(!PLAY_IDS.includes(id)) return; shFocusId = id; try{ STORE.setItem('critterclash.focus', id); }catch(e){} }
+const shMsg = t => { $('#shMsg').textContent = t; };
+const shImg = id => { const sp = SPR[skinKey(gaBase(id), 0)] || SPR[gaBase(id)]; return sp && sp.front ? sp.front.img : null; };
+function shPackArt(p){   // the small pack beside each offer (the CRITTER PACK shows its critter)
+  const a = document.createElement('div'); a.className = 'shpk ' + p.k; a.setAttribute('aria-hidden', 'true');
+  if(p.k === 'crit'){ const cv = document.createElement('canvas'); cv.width = cv.height = 32; const x = cv.getContext('2d'); x.imageSmoothingEnabled = false; const im = shImg(shFocus()); if(im) x.drawImage(im, 0, 0); a.append(cv); }
+  const t = document.createElement('span'); t.innerHTML = p.k === 'crit' ? '' : 'CC'; a.append(t);
+  return a;
+}
+function shRender(){
+  if(screens.shop.hidden) return;
   gsLoad(); gcLoad();
-  tickNum($('#gsEmbers'), gs.embers);
-  $('#gsPackBtn').disabled = gs.embers < GS.pack; $('#gsBundleBtn').disabled = gs.embers < GS.bundle;
+  tickNum($('#gsEmbers'), gs.embers); $('#gsDevBtn').hidden = !DEV;
+  const f = shFocus(), fname = SPECIES[gaBase(f)].name; $('#shFocV').textContent = fname;
+  // the focus picker: every critter line, shown as its card's form
+  const fg = $('#shFocs'); fg.innerHTML = '';
+  for(const id of PLAY_IDS){
+    const b = document.createElement('button'), nm = SPECIES[gaBase(id)].name; b.type = 'button'; b.className = 'favb';
+    b.setAttribute('aria-pressed', String(id === f)); b.setAttribute('aria-label', `${nm}${id === f ? ', your focus critter' : ''}`);
+    const cv = document.createElement('canvas'); cv.width = cv.height = 32; const x = cv.getContext('2d'); x.imageSmoothingEnabled = false; const im = shImg(id); if(im) x.drawImage(im, 0, 0);
+    const n = document.createElement('span'); n.textContent = nm; b.append(cv, n);
+    b.addEventListener('click', () => { if(id === shFocus()){ sfx.blip(); return; } sfx.blip(); shSetFocus(id); shMsg(`${nm} is your focus critter.`); shRender(); });
+    fg.append(b);
+  }
+  // the packs for sale
+  const box = $('#shPacks'); box.innerHTML = '';
+  for(const p of SH.packs){
+    const r = document.createElement('div'); r.className = 'shrow';
+    const tx = document.createElement('div'), nm = p.k === 'crit' ? `${fname} PACK` : p.name;
+    tx.innerHTML = `<p class="shn">${esc(nm)}</p><p class="shd">${esc(p.k === 'crit' ? `5 cards, all ${fname}.` : p.desc)}</p>`;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn small'; b.disabled = gs.embers < p.cost; b.textContent = String(p.cost);
+    b.setAttribute('aria-label', `Buy a ${nm} for ${p.cost} embers`);
+    b.addEventListener('click', () => { ac(); gsLoad(); if(gs.embers < p.cost) return; sfx.go(); shMsg(''); pkFrom = 'shop'; openPack(p.k, p.cost); });
+    r.append(shPackArt(p), tx, b); box.append(r);
+  }
+  $('#shOwn').hidden = !gc.packs; tickNum($('#shOwnN'), gc.packs);
   $('#gsTimer').textContent = `New cards in ${gsLeft()}.`;
-  $('#gsDevBtn').hidden = !DEV;
-  const box = $('#gsCards'); box.innerHTML = '';
+  const dc = $('#gsCards'); dc.innerHTML = '';
   gsOffers().forEach((o, i) => {
     const w = document.createElement('div'), got = gs.bought.includes(i), name = SPECIES[gaBase(o.id)].name; w.className = 'gcw';
     const c = makeCard(gaBase(o.id), 'me').cloneNode(true), lb = c.querySelector('.lvb');
@@ -12195,48 +12287,82 @@ function gsRender(){
     const b = document.createElement('button'); b.type = 'button'; b.className = 'btn small gcup'; b.disabled = got || gs.embers < o.cost;
     b.textContent = got ? 'BOUGHT' : `${o.cost} EMBERS`; b.setAttribute('aria-label', got ? `${name} cards, bought today` : `Buy ${o.n} ${name} cards for ${o.cost} embers`);
     b.addEventListener('click', () => gsBuyCards(i));
-    bar.append(b); w.append(bar); box.append(w);
+    bar.append(b); w.append(bar); dc.append(w);
   });
   layoutCards();
 }
+function openShop(from){
+  if(from) shFrom = from;
+  $('#shStep').textContent = shFrom === 'gauntlet' ? 'GAUNTLET' : 'HOME';
+  state = 'title'; show('shop'); shMsg(''); shRender(); screens.shop.scrollTop = 0;
+  if(!tut.on && !tutSeen.shop) setTimeout(() => { if(!tut.on && !screens.shop.hidden && !tutSeen.shop) tutStart('shop'); }, 500);
+}
+function shBack(){ sfx.blip(); if(shFrom === 'gauntlet'){ state = 'title'; show('gauntlet'); gaView('hub'); } else { state = 'title'; show('title'); } }
 function gsBuyCards(i){
   gsLoad(); const o = gsOffers()[i]; if(!o || gs.bought.includes(i) || gs.embers < o.cost) return;
   gs.embers -= o.cost; gs.bought.push(i); gsSave();
   gcLoad(); const before = gc.cards[o.id] | 0; gc.cards[o.id] = before + o.n; gcSave();
-  sfx.blip(); gsRender();   // the embers count down behind the pop-up
-  gcGotShow(o.id, o.n, before, () => gaMsg(`Got ${o.n} ${SPECIES[gaBase(o.id)].name} cards!${gcReady(o.id) ? ' It can be upgraded in CARDS.' : ''}`));
+  const xp = shCardXp([{id: o.id, n: o.n}])[o.id];
+  sfx.blip(); shRender();   // the embers count down behind the pop-up
+  gcGotShow(o.id, o.n, before, () => shMsg(`Got ${o.n} ${SPECIES[gaBase(o.id)].name} cards!${xp ? ` +${xp.gain} XP${xp.after.lv > xp.before.lv ? `, now LV ${xp.after.lv}` : ''}.` : ''}${gcReady(o.id) ? ' It can be upgraded in the Gauntlet\'s CARDS.' : ''}`));
 }
-function gsBuyPacks(n, cost){
-  gsLoad(); if(gs.embers < cost) return;
-  gs.embers -= cost; gsSave(); gcLoad(); gc.packs += n; gcSave();
-  sfx.go(); pkFrom = 'shop'; openPack();   // straight to tearing the first one open
+// cards give their critters fighting XP (unlocked lines only, in their current form): {line: {k, gain, before, after}}
+function shCardXp(list){
+  const tot = {}, out = {};
+  for(const c of list) if(isUnlocked(c.id)) tot[c.id] = (tot[c.id] | 0) + c.n * SH.cardXp;
+  for(const id in tot){ const k = curForm(id), before = levelInfo(xpData[k] || 0); xpData[k] = (xpData[k] || 0) + tot[id]; out[id] = {k, gain: tot[id], before, after: levelInfo(xpData[k])}; }
+  if(Object.keys(out).length) saveXp();
+  return out;
 }
-$('#gsPackBtn').addEventListener('click', () => { ac(); gsBuyPacks(1, GS.pack); });
-$('#gsBundleBtn').addEventListener('click', () => { ac(); gsBuyPacks(GS.bundleN, GS.bundle); });
+// battle rewards on the result screen: embers for playing, and BOND CARDS (a win can drop cards of a critter that fought)
+function shReward(win, keys, em){
+  if(em > 0){ gsAdd(em); xpMod('EMBERS', `+${em}`, 'good'); }
+  if(!win) return;
+  gcLoad(); const got = [];
+  for(const id of [...new Set(keys.map(lineIdOf))]) if(PLAY_IDS.includes(id) && Math.random() < SH.bond.chance){ gc.cards[id] = (gc.cards[id] | 0) + SH.bond.n; got.push(id); }
+  if(got.length){ gcSave(); for(const id of got) xpMod(`BOND · ${esc(SPECIES[gaBase(id)].name)}`, `+${SH.bond.n} CARDS`, 'good'); }
+}
+const shWinEmbers = (win, isTeam) => Math.round((win ? SH.embers.win[diff] || SH.embers.win.medium : SH.embers.lose) * (isTeam ? SH.embers.team : 1));
+$('#shopBtn').addEventListener('click', () => { ac(); sfx.blip(); openShop('title'); });
+$('#shBackBtn').addEventListener('click', shBack);
+$('#shOpenBtn').addEventListener('click', () => { ac(); gcLoad(); if(!gc.packs) return; sfx.blip(); pkFrom = 'shop'; openPack('card', 0); });
+document.querySelectorAll('#shop .tdrop-h').forEach(h => h.addEventListener('click', () => {
+  const open = h.getAttribute('aria-expanded') !== 'true'; sfx.blip();
+  h.setAttribute('aria-expanded', String(open)); $('#' + h.getAttribute('aria-controls')).hidden = !open;
+}));
 $('#gcDevBtn').addEventListener('click', () => { if(!DEV) return; gcLoad(); gc.packs += 100; gcSave(); sfx.blip(); gcRender(); gaMsg('+100 card packs (dev mode).'); });
-$('#gsDevBtn').addEventListener('click', () => { if(!DEV) return; gsLoad(); gs.embers += 200; gsSave(); sfx.blip(); gsRender(); });
+$('#gsDevBtn').addEventListener('click', () => { if(!DEV) return; gsLoad(); gs.embers += 200; gsSave(); sfx.blip(); shRender(); });
 /* ---- CARD PACK: tear the top off (touch: swipe across the top; mouse: click the pack, or drag across the top), then flip
    the cards one at a time (SKIP shows them all). The pack is used, and its cards added, the moment it tears open. ---- */
 const PK = {dist: .45, finish: .45, flick: .15, any: 36};   // the top share of the pack you can swipe on; how far across a full tear goes (share of its width); letting go past `finish` of it (or a quick flick past `flick`) finishes the tear
 let pk = {phase:'pack', cards:[], i:0, rev:true, busy:false, isNew:[], t:[]}, pkDrag = null, pkFrom = 'cards';   // pkFrom: where BACK goes (CARDS, or the SHOP the packs were bought in)
 const pkCoarse = () => matchMedia('(pointer:coarse)').matches;
-function pkRoll(){
+function pkRoll(kind){
+  const P = shPack(kind), f = shFocus();
   const tot = GC.rar.reduce((a, r) => a + r.w, 0), roll = () => { let x = Math.random()*tot; for(const r of GC.rar){ if((x -= r.w) < 0) return r; } return GC.rar[0]; };
-  const out = Array.from({length: GC.size}, () => ({id: PLAY_IDS[Math.random()*PLAY_IDS.length|0], r: roll()}));
+  const out = Array.from({length: P.n}, (_, i) => ({id: i < P.focus ? f : PLAY_IDS[Math.random()*PLAY_IDS.length|0], r: roll()}));   // the first ones are the focus critter
   if(!out.some(c => c.r !== GC.rar[0])) out[out.length - 1].r = GC.rar[1];   // at least one RARE in every pack
+  if(kind === 'mega' && !out.some(c => GC.rar.indexOf(c.r) >= 2)) out[out.length - 1].r = GC.rar[2];   // and an EPIC in a MEGA PACK
   return out.sort((a, b) => GC.rar.indexOf(a.r) - GC.rar.indexOf(b.r));      // the best card comes last
 }
-function openPack(){
-  gcLoad(); if(!gc.packs) return;
-  pkClear(); if(pk.em) pkEmergeEnd(); pk = {phase:'pack', cards:[], i:0, rev:true, busy:false, isNew:[], t:[]}; pkDrag = null;
+function openPack(kind, cost){
+  kind = kind || 'card'; cost = cost | 0;
+  gcLoad(); gsLoad(); if(cost ? gs.embers < cost : !gc.packs) return;
+  pkClear(); if(pk.em) pkEmergeEnd(); pk = {phase:'pack', cards:[], i:0, rev:true, busy:false, isNew:[], t:[], kind, cost, xp:{}}; pkDrag = null;
   const pack = $('#pkPack'), flap = $('#pkFlap');
   flap.getAnimations().forEach(a => a.cancel()); pack.style.opacity = ''; $('#pkTip').classList.remove('on'); $('#pkReveal').style.clipPath = ''; $('#pkReveal').style.transform = '';
   pack.style.removeProperty('--cc'); $('#pkStack').classList.remove('shine'); $('#pkUnder').innerHTML = ''; $('#pkCard').innerHTML = ''; $('#pkBurst').classList.remove('go');
-  pack.className = 'pack'; pack.style.transform = ''; flap.className = 'pkflap'; flap.style.transform = ''; flap.style.opacity = ''; $('#pkCut').style.width = '0'; $('#pkReveal').classList.remove('emerge');
+  pack.className = 'pack ' + kind; pack.style.transform = ''; flap.className = 'pkflap'; flap.style.transform = ''; flap.style.opacity = ''; $('#pkCut').style.width = '0'; $('#pkReveal').classList.remove('emerge');
   pack.hidden = false; $('#pkReveal').hidden = true; $('#pkSum').hidden = true; $('#pkSkipBtn').hidden = true; $('#pkAgainBtn').hidden = true; $('#pkBackBtn').hidden = false;
-  $('#pkTitle').textContent = 'CARD PACK';
+  const P = shPack(kind), fn = SPECIES[gaBase(shFocus())].name, nm = kind === 'crit' ? `${fn} PACK` : P.name;
+  $('#pkTitle').textContent = nm; $('#pkStep').textContent = pkFrom === 'shop' ? 'SHOP' : 'GAUNTLET';
+  $('#pkName').textContent = nm; $('#pkN').textContent = `${P.n} CARDS`;
+  const logo = pack.querySelector('.pklogo'), old = pack.querySelector('.pkmon'); if(old) old.remove();
+  logo.hidden = kind === 'crit';
+  if(kind === 'crit'){ const cv = document.createElement('canvas'); cv.width = cv.height = 32; cv.className = 'pkmon'; const x = cv.getContext('2d'); x.imageSmoothingEnabled = false; const im = shImg(shFocus()); if(im) x.drawImage(im, 0, 0); logo.after(cv); }
+  pack.setAttribute('aria-label', `${nm}${cost ? `, ${cost} embers` : ''}. Swipe across it or tap it to tear it open.`);
   $('#pkHint').textContent = pkCoarse() ? 'Swipe across the pack (or tap it) to tear it open.' : 'Click the pack, or drag across it, to tear it open.';
-  $('#pkOdds').textContent = GC.rar.map(r => `${r.k} ${r.w}%`).join(' · ') + '. At least one RARE in every pack.';
+  $('#pkOdds').textContent = GC.rar.map(r => `${r.k} ${r.w}%`).join(' · ') + (kind === 'mega' ? '. At least one EPIC.' : '. At least one RARE in every pack.') + (cost ? ` Paid when it opens: ${cost} embers.` : '');
   $('#pkOdds').hidden = false; $('#pkOdds').style.visibility = '';
   state = 'title'; show('pack');
 }
@@ -12260,12 +12386,15 @@ function pkAuto(dir){   // a tap, click or key: the cut sweeps across by itself,
 }
 function pkOpen(dir){
   if(pk.phase !== 'pack') return;
-  gcLoad(); if(!gc.packs) return;
+  gcLoad();
+  if(pk.cost){ gsLoad(); if(gs.embers < pk.cost) return; gs.embers -= pk.cost; gsSave(); }   // a bought pack is paid for the moment it tears open
+  else { if(!gc.packs) return; gc.packs--; }
   pk.phase = 'tearing'; pkDrag = null; pk.auto = false; $('#pkBackBtn').hidden = true;
-  pk.cards = pkRoll(); gc.packs--; gc.opened++;
+  pk.cards = pkRoll(pk.kind); gc.opened++;
   const seen = new Set(); pk.isNew = pk.cards.map(c => { const nw = !(gc.cards[c.id] | 0) && !seen.has(c.id); seen.add(c.id); return nw; });   // NEW: critters you had no cards of
   for(const c of pk.cards) gc.cards[c.id] = (gc.cards[c.id] | 0) + c.r.n;
   gcSave();
+  pk.xp = shCardXp(pk.cards.map(c => ({id: c.id, n: c.r.n})));   // and fighting XP for every mode
   const pack = $('#pkPack'), flap = $('#pkFlap'), W = pack.clientWidth;
   pack.classList.remove('drag'); pack.style.transform = ''; $('#pkTip').classList.remove('on');
   const best = pk.cards[pk.cards.length - 1].r, bi = GC.rar.indexOf(best);   // the light from the cut takes the color of the best card inside (white for COMMON and RARE)
@@ -12404,10 +12533,15 @@ function pkSummary(){
     card.style.boxShadow = `0 0 0 4px ${r.c}`; card.tabIndex = -1;
     w.append(card);
     if(g.nw){ const n = document.createElement('span'); n.className = 'pknew'; n.textContent = 'NEW!'; w.append(n); }
-    w.append(gcBar(id, false)); box.append(w);   // just the cards and how many you have: upgrading is done in CARDS
+    w.append(gcBar(id, false));   // just the cards and how many you have: upgrading is done in CARDS
+    const x = pk.xp[id], xl = document.createElement('p'); xl.className = 'pkxp';   // the fighting XP the cards gave
+    if(x) xl.innerHTML = `+${x.gain} XP${x.after.lv > x.before.lv ? ` · <b>LV ${x.after.lv}!</b>` : ''}`; else xl.textContent = 'LOCKED: NO XP';
+    w.append(xl); box.append(w);
   });
   $('#pkHint').textContent = `${tapW(true)} anywhere to continue.`;
-  $('#pkAgainBtn').hidden = !gc.packs; $('#pkAgainBtn').textContent = `OPEN ANOTHER (${gc.packs})`;
+  gsLoad();
+  if(pk.cost){ $('#pkAgainBtn').hidden = gs.embers < pk.cost; $('#pkAgainBtn').textContent = `BUY ANOTHER · ${pk.cost}`; }
+  else { $('#pkAgainBtn').hidden = !gc.packs; $('#pkAgainBtn').textContent = `OPEN ANOTHER (${gc.packs})`; }
   layoutCards();
 }
 function pkNext(dir){
@@ -12479,9 +12613,9 @@ function pkNext(dir){
   el.addEventListener('click', e => { if(e.detail === 0){ ac(); pkNext(-1); } });   // the keyboard (pointer taps are handled when the finger lifts)
 })();
 $('#pkSkipBtn').addEventListener('click', () => { sfx.blip(); if(pk.phase === 'reveal') pkSummary(); });
-$('#pkAgainBtn').addEventListener('click', () => { ac(); sfx.blip(); openPack(); });
+$('#pkAgainBtn').addEventListener('click', () => { ac(); sfx.blip(); openPack(pk.kind, pk.cost); });
 // BACK: an unopened pack stays in your stash; once it's torn, its cards are already yours
-function pkLeave(){ state = 'title'; show('gauntlet'); gaView(pkFrom === 'shop' ? 'shop' : 'cards'); }
+function pkLeave(){ state = 'title'; if(pkFrom === 'shop') openShop(); else { show('gauntlet'); gaView('cards'); } }
 $('#pkBackBtn').addEventListener('click', () => { sfx.blip(); if(pk.phase !== 'pack') return; pkLeave(); });   // only before the pack is opened
 // once the pack is open there's no BACK: a tap anywhere shows the next card, and on YOU GOT a tap anywhere leaves
 // (the card being swiped, OPEN ANOTHER, SKIP and the UPGRADE buttons keep their own jobs)
@@ -13627,7 +13761,7 @@ function showOnlineResult(win){
   $('#resSub').textContent = '';   // no summary line under the title
   $('#recRes').textContent = 'ONLINE MATCH · CODE ' + net.code; closeSwapTray();
   $('#nextBtn').hidden = true; $('#rematchBtn').textContent = 'PLAY AGAIN'; $('#changeBtn').hidden = true;
-  showXp([]); showTrainerXp(awardTrainerXp(TRAINER_LV.online, win, win ? 1 : XP_PAY.loseBase + XP_PAY.loseClose * foeDamageShare())); showWinner(win ? 'P' : 'E', win ? P : E);
+  showXp([]); showTrainerXp(awardTrainerXp(TRAINER_LV.online, win, win ? 1 : XP_PAY.loseBase + XP_PAY.loseClose * foeDamageShare())); shReward(win, team ? team.P.list.map(f => f.key) : [P.key], win ? SH.embers.online.win : SH.embers.online.lose); showWinner(win ? 'P' : 'E', win ? P : E);
   state = 'result'; show('result'); setControls(false);
   if(net.role==='host') pres({st:'result', res:{w: win ? 'h' : 'g'}});
   else pres({st:'result'});
@@ -14057,19 +14191,26 @@ function gaSteps(){
     {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'<b>The Gauntlet:</b> pick one critter and climb floor after floor of harder battles. HP carries over between battles, and every win heals some of it. Lose your whole team and the run is over.'},
     {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'Critters start a run at <b>LV 0</b> and grow 1 LV with every win. The Gauntlet has its own moves for each critter, separate from the rest of the game. A move learned at a higher LV starts weaker and reaches full power at that LV.'},
     {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'On the way up you find <b>items</b>, pick <b>new teammates</b> (up to 3, even critters you haven\'t unlocked) and earn <b>coins</b> for the run shop. Every 5th floor is a <b>trainer</b>, and the <b>champion</b> waits on floor 30. Beat it and the climb never ends.'},
-    {screen:'gauntlet', target:()=>$('#gaShopBtn'), place:'top', text:'Every win also gives your trainer <b>trainer XP</b>. When a run ends, you earn <b>embers</b>. Spend them in the <b>SHOP</b> on card packs and the daily cards.'},
+    {screen:'gauntlet', target:()=>$('#gaShopBtn'), place:'top', text:'Every win also gives your trainer <b>trainer XP</b>. When a run ends, you earn <b>embers</b>. Spend them in the <b>SHOP</b> (also on the home screen) on card packs and the daily cards.'},
     {screen:'gauntlet', target:()=>$('#gaCardsBtn'), place:'top', nextLabel:'GOT IT', text:`In <b>CARDS</b>, collect copies of a critter's card to raise its <b>GAUNTLET POWER</b>: more HP, damage and speed, but only in the Gauntlet. ${tapW(true)} a card to see its power and change its Gauntlet moves.`},
   ];
 }
+function shopSteps(){
+  return [
+    {screen:'shop', target:()=>$('#shEmb'), place:'bottom', text:'<b>Embers</b> buy card packs. You earn them by winning battles in every mode, and in the Gauntlet.'},
+    {screen:'shop', target:()=>$('#shFocus'), place:'bottom', text:'Pick a <b>focus critter</b>. Every Card Pack and Mega Pack has its cards, and a Critter Pack is all its cards.'},
+    {screen:'shop', target:()=>$('#shPacks'), place:'top', nextLabel:'GOT IT', text:'Every card gives its critter <b>XP</b>, and its copies raise its <b>Gauntlet power</b>. Winning a battle can also drop <b>bond cards</b> of a critter that fought.'},
+  ];
+}
 function tutStart(kind){
-  Object.assign(tut, {on:true, kind, i:0, steps: kind==='sp' ? spSteps() : kind==='team' ? teamSteps() : kind==='br' ? brSteps() : kind==='fr' ? frSteps() : kind==='ga' ? gaSteps() : kind==='home' ? homeSteps() : mpSteps(), practice:false, data:{moved:0}});
+  Object.assign(tut, {on:true, kind, i:0, steps: kind==='sp' ? spSteps() : kind==='team' ? teamSteps() : kind==='br' ? brSteps() : kind==='fr' ? frSteps() : kind==='ga' ? gaSteps() : kind==='home' ? homeSteps() : kind==='shop' ? shopSteps() : mpSteps(), practice:false, data:{moved:0}});
   $('#coachSkip').hidden = false;   // every tutorial can be skipped
   tutEl.root.hidden = false; tutShow();
 }
 function tutShow(){
   const s = tut.steps[tut.i]; if(!s){ tutEnd(); return; }
   if(s.enter) s.enter();
-  tutEl.step.textContent = `${tut.kind==='sp' ? 'HOW TO PLAY' : tut.kind==='team' ? 'TEAM BATTLES' : tut.kind==='br' ? 'COLISEUM' : tut.kind==='fr' ? 'FRIENDS' : tut.kind==='ga' ? 'GAUNTLET' : tut.kind==='home' ? 'HOME' : 'PLAYING ONLINE'} · ${tut.i+1}/${tut.steps.length}`;
+  tutEl.step.textContent = `${tut.kind==='sp' ? 'HOW TO PLAY' : tut.kind==='team' ? 'TEAM BATTLES' : tut.kind==='br' ? 'COLISEUM' : tut.kind==='fr' ? 'FRIENDS' : tut.kind==='ga' ? 'GAUNTLET' : tut.kind==='home' ? 'HOME' : tut.kind==='shop' ? 'SHOP' : 'PLAYING ONLINE'} · ${tut.i+1}/${tut.steps.length}`;
   tutEl.text.innerHTML = typeof s.text === 'function' ? s.text() : s.text;
   const waits = !!(s.wait || s.until);
   tutEl.next.hidden = waits || !!s.noNext;
