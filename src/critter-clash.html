@@ -5096,7 +5096,7 @@ function drawNight(layer){
 const gaCdMult = (f, k) => { if(!ga.on || !f || !f.gaPct || MOVES[k].power) return 1; const pc = f.gaPct[k]; return pc && pc < 100 ? 2 - pc/100 : 1; };
 const gaMovePow = (att, m) => ga.on && att ? ((att.gaPow && att.gaPow.get(m)) || 1) * (att.gaDmg || 1) : 1;   // move growth × BEACON POWER damage
 let gaFromBattle = false;
-const LEVEL = {max:20, per:.02, foe:{easy:5, medium:15, hard:20}, win:{easy:50, medium:80, hard:120}, lose:.4};
+const LEVEL = {max:20, per:.02, foe:{easy:5, medium:15, hard:20}, win:{easy:25, medium:40, hard:60}, lose:.4};   // critter XP per win (halved from 50 / 80 / 120: leveling takes twice as long)
 let xpData = {};
 try{ const x = JSON.parse(STORE.getItem('critterclash.xp') || '{}'); if(x && typeof x === 'object') xpData = x; }catch(e){}
 function saveXp(){ try{ STORE.setItem('critterclash.xp', JSON.stringify(xpData)); }catch(e){} }
@@ -11826,7 +11826,7 @@ const GA = {
   power: n => 1 + .02*Math.max(0, Math.min(n, 30) - 20) + .04*Math.max(0, n - 30),
   coins: (k, n) => k === 'wild' ? 8 + n : k === 'defend' ? 12 + n : k === 'trainer' ? 25 + 2*n : 120,
   trXp: (k, n) => k === 'boss' ? 150 : Math.round((10 + n) * (k === 'wild' ? 1 : 1.5)),
-  critXp: (k, n) => k === 'boss' ? 200 : Math.round((30 + 2*n) * (k === 'trainer' ? 1.5 : 1)),   // CRITTER XP for each win, to every unlocked critter on the team still standing (its real level, as in every mode)   // TRAINER XP for each win (shown on the run screen and the RUN OVER panel)
+  critXp: (k, n) => k === 'boss' ? 100 : Math.round((15 + n) * (k === 'trainer' ? 1.5 : 1)),   // CRITTER XP for each win, to every unlocked critter on the team still standing (its real level, as in every mode)   // TRAINER XP for each win (shown on the run screen and the RUN OVER panel)
   embers: r => 4*Math.max(0, r.floor - 1) + 10*(r.tb | 0),   // paid when a run ends (the champion pays its own on the spot)
 };
 /* FOE MOVE SETS: the set that won the most simulated battles for each line at each level (AI against every other line at
