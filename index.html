@@ -5239,7 +5239,7 @@ function drawNight(layer){
 // a run critter's move power (1 = full); P.gaPow maps each of its move objects to its share (set when a gauntlet battle starts)
 // BEACON: a move that doesn't deal damage grows by recharging faster: at 50% power its cooldown is 1.5 times as long
 const gaCdMult = (f, k) => { if(!ga.on || !f || !f.gaPct || MOVES[k].power) return 1; const pc = f.gaPct[k]; return pc && pc < 100 ? 2 - pc/100 : 1; };
-const gaMovePow = (att, m) => ga.on && att ? ((att.gaPow && att.gaPow.get(m)) || 1) * (att.gaDmg || 1) : 1;   // move growth × BEACON POWER damage
+const gaMovePow = (att, m) => ga.on && att ? ((att.gaPow && att.gaPow.get(m)) || 1) * (att.gaDmg || 1) : 1;   // move growth × held-item damage
 let gaFromBattle = false;
 const LEVEL = {max:20, per:.02, foe:{easy:5, medium:15, hard:20}, win:{easy:25, medium:40, hard:60}, lose:.4};   // critter XP per win (halved from 50 / 80 / 120: leveling takes twice as long)
 let xpData = {};
@@ -7096,8 +7096,6 @@ function flipRender(w, focus, dir = 0){
   const head = (h, sub) => back.insertAdjacentHTML('beforeend', `<h4>${h}</h4><div class="sub">${sub}</div>`);
   if(FLIP.slot == null){
     head(sp.name, `${TOUCH ? 'TAP' : 'CLICK'} A MOVE TO SWAP`);
-    if(ga){ const pw = gcPower(ga), b = gcBonus(pw), pc = x => x > 0 ? `+${Math.round(x*100)}%` : '—';   // its level and what it adds in the Beacon
-      back.insertAdjacentHTML('beforeend', `<div class="gapw" role="note" aria-label="Level ${pw}, in the Beacon: HP ${pc(b.hp)}, damage ${pc(b.dmg)}, speed ${pc(b.spd)}"><span>${pw}<small>LV</small></span><span>${pc(b.hp)}<small>HP</small></span><span>${pc(b.dmg)}<small>DMG</small></span><span>${pc(b.spd)}<small>SPD</small></span></div>`); }
     eq.forEach((k, i) => { const r = lvTag(flipRow(k), k); r.dataset.slot = i; r.setAttribute('aria-label', `${MOVES[k].name}, ${MOVES[k].type}. Swap it out`);
       r.addEventListener('click', () => { sfx.blip(); FLIP.slot = i; flipRender(w, true, 1); }); list.appendChild(r); if(!first) first = r; });
   } else {
@@ -12192,7 +12190,7 @@ function gaMoveRows(m, lv){
 function gaHeld(){ const h = {dmg:0, hp:0, spd:0, heal:0, coin:0}; if(gaRun) for(const k in gaRun.held){ const it = GA_ITEMS[k]; if(it && it.held) h[it.held] += it.amt * gaRun.held[k]; }
   if(gaRun && gaRun.ks === 'stick') h.dmg += .08; if(gaRun && gaRun.ks === 'pouch') h.coin += .5;   // keepsakes
   return h; }
-const gaMaxHp = m => { const sp = SPECIES[gaForm(m)]; return Math.round(Math.round(sp.hp * lvMult(gaLv(m))) * (1 + gcBonus(gcPower(m.id)).hp + gaHeld().hp)); };
+const gaMaxHp = m => { const sp = SPECIES[gaForm(m)]; return Math.round(Math.round(sp.hp * lvMult(gaLv(m))) * (1 + gaHeld().hp)); };   // a critter's real level adds nothing in the Beacon: every climb starts even
 // RECORDS: runs started, wild critters and trainers beaten, champion wins, each starter's run count (best floor is its own key)
 function gaStats(){ try{ const s = JSON.parse(STORE.getItem('critterclash.gstats') || 'null'); if(s && typeof s === 'object') return {runs: s.runs|0, beaten: s.beaten|0, trainers: s.trainers|0, champs: s.champs|0, lh: Math.max(1, s.lh|0), nights: s.nights|0, keepers: s.keepers|0, starts: s.starts && typeof s.starts === 'object' ? s.starts : {}}; }catch(e){} return {runs:0, beaten:0, trainers:0, champs:0, lh:1, nights:0, keepers:0, starts:{}}; }
 function gaStatsAdd(f){ const s = gaStats(); f(s); try{ STORE.setItem('critterclash.gstats', JSON.stringify(s)); }catch(e){} }
@@ -12549,10 +12547,10 @@ function gaStartRun(){
   gaRun = {v:1, seed: Date.now().toString(36) + (Math.random()*1e6|0), floor:1, team:[{id:gaPick, lv:Math.min(LEVEL.max, GA.startLv + (ks === 'journal' ? 3 : 0)), hp:1, rec:0}], coins:0, bag:{}, held:{}, reward:null, shop:null, tb:0, champ:0, ks, lant:0};
   gaSel = 0; gaFx = null; gaSave(); gaStatsAdd(s => { s.runs++; s.starts[gaPick] = (s.starts[gaPick] | 0) + 1; }); sfx.go(); gaMsg(''); gaView('run');
 }
-// a critter on your side: its run level and moves, BEACON POWER and held items, and the HP it has left
+// a critter on your side: its run level and moves, held items, and the HP it has left
 function gaMakeP(m, i){
   ga.plv = gaLv(m); ga.pmoves = gaMoves(m);
-  const f = makeFighter(gaForm(m), true), pb = gcBonus(gcPower(m.id)), h = gaHeld();
+  const f = makeFighter(gaForm(m), true), pb = {hp:0, dmg:0, spd:0}, h = gaHeld();   // no power from the real level (every climb starts even)
   f.maxHp = Math.round(f.maxHp * (1 + pb.hp + h.hp)); f.gaDmg = (1 + pb.dmg) * (1 + h.dmg);
   f.sp = Object.assign({}, f.sp, {speed: f.sp.speed * (1 + pb.spd + h.spd) * (ga.tw === 'snow' ? BC_TW.snow : 1)});
   f.hp = f.dispHp = Math.max(1, Math.round(f.maxHp * m.hp));
@@ -12864,13 +12862,13 @@ $('#gaBackBtn').addEventListener('click', () => { sfx.blip(); gaMsg(''); if(gaV 
 $('#gaCardsBtn').addEventListener('click', () => { if(!CARDS_ON) return; sfx.blip(); gaMsg(''); gaView('cards'); gcGift(); });
 /* ---- CARDS: every critter line collects copies of its card (packs from the SHOP, the SHOP's daily cards, bond cards).
    Cards don't level critters: critters level up by battling (critterclash.xp). What cards unlock is still to come. A
-   critter's level also powers it up in the Beacon (GC.hp/dmg/spd per level). Tap a card in CARDS to change its Beacon
+   critter's real level adds no power in the Beacon: every climb starts even. Tap a card in CARDS to change its Beacon
    moveset, which is separate from MY CRITTERS.
    Saved in critterclash.gcards: {v, cards:{line:count}, power (old Beacon power, no longer used), packs, opened, gift}.
    Old Beacon power: the copies spent on it came back as cards once (critterclash.pwrefund). */
 const GC = {
   oldNeed: [5, 10, 15, 20, 35, 55, 85, 135, 215],      // what the old Beacon power levels cost (refunded)
-  hp: .0135, dmg: .0135, spd: .0045,                   // in the Beacon, per level (LV 20: +27% HP and damage, +9% speed)
+  hp: 0, dmg: 0, spd: 0,                               // no Beacon power from a critter's real level (was +1.35% HP and damage, +.45% speed per level)
   size: 5, gift: 3,                                    // cards per pack; packs given the first time CARDS opens
   rar: [{k:'COMMON', n:1, w:70, c:'#c9c3d6'}, {k:'RARE', n:2, w:22, c:'#4fa3f7'}, {k:'EPIC', n:4, w:7, c:'#b26cf0'}, {k:'LEGENDARY', n:8, w:1, c:'#ffb02e'}],
 };
@@ -12902,7 +12900,7 @@ function gcRender(){
   for(const id of PLAY_IDS){
     const w = document.createElement('div'), pw = gcPower(id), have = gc.cards[id] | 0, name = SPECIES[gaBase(id)].name;
     w.className = 'gcw';
-    const c = makeCard(gaBase(id), 'me').cloneNode(true);   // the critter as it starts a run, with its Beacon power and moveset
+    const c = makeCard(gaBase(id), 'me').cloneNode(true);   // the critter as it starts a run, with its Beacon moveset
     const lv = c.querySelector('.lvb'); if(lv){ lv.removeAttribute('data-lvk'); lv.textContent = 'LV ' + pw; }
     c.classList.remove('soon'); c.disabled = false; c.removeAttribute('aria-pressed'); c.dataset.id = id; gaFillMoves(c, id, GA.startLv);
     c.setAttribute('aria-label', `${name}, level ${pw}, ${have} card${have === 1 ? '' : 's'}. Open its Beacon moves`);
@@ -15051,7 +15049,7 @@ function gaSteps(){
     {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'Some floors are <b>stops</b> with no battle. The <b>supply boat</b> sells a few random things for sparks: items for the climb, plus held items and <b>keepsakes</b> to keep. At an <b>event</b> you choose what to do: it might start a fight, avoid one, or win you a keepsake.'},
     ...bcSteps(),
     {screen:'gauntlet', target:()=>$(CARDS_ON ? '#gaCardsBtn' : '#gaRecBtn'), place:'top', ...(CARDS_ON ? {} : {nextLabel:'GOT IT'}), text:'Every win also gives your trainer <b>trainer XP</b>, and your critters <b>XP</b> for their level in MY CRITTERS. ' + (CARDS_ON ? '' : 'Before a climb, open a starter&rsquo;s <b>MOVES</b> to change its Beacon moves. ') + (SHOP_OPEN ? 'When a climb ends, you earn <b>embers</b>. Spend them in the <b>SHOP</b> on the home screen on card packs and the daily cards.' : '')},
-    ...(CARDS_ON ? [{screen:'gauntlet', target:()=>$('#gaCardsBtn'), place:'top', nextLabel:'GOT IT', text:`In <b>CARDS</b>, see the cards you've collected from packs and wins. A critter's level counts here too: the higher it is, the stronger it starts a climb. ${tapW(true)} a card to change its Beacon moves.`}] : []),
+    ...(CARDS_ON ? [{screen:'gauntlet', target:()=>$('#gaCardsBtn'), place:'top', nextLabel:'GOT IT', text:`In <b>CARDS</b>, see the cards you've collected from packs and wins. ${tapW(true)} a card to change its Beacon moves.`}] : []),
   ];
 }
 // MY CRITTERS, the first time it opens: unlocking with stars
