@@ -647,6 +647,36 @@ button{border:0;border-radius:0}
 .wsign .gadot{position:absolute;top:-5px;right:-5px;width:10px;height:10px;background:#ffd23f;box-shadow:0 0 0 2px var(--ink)}
 #play .wbox{--wrim:#3f7f4a}
 #gauntlet .wbox{--wrim:#2c4a7a}
+/* a place in a world scene that is itself the button, with a floating name tag (icon, name, a short line) pointing at it */
+.wspot{position:absolute;padding:0;margin:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;z-index:2}
+.wspot:focus-visible{outline:2px dashed #ffe36a;outline-offset:2px}
+.wtag{position:absolute;left:50%;bottom:calc(100% + 9px);translate:-50% 0;display:flex;align-items:center;gap:clamp(3px,1.3cqw,6px);padding:clamp(3px,1.1cqw,5px) clamp(5px,2cqw,9px) clamp(3px,1cqw,4px) clamp(4px,1.6cqw,7px);
+  background:linear-gradient(rgba(26,32,66,.94),rgba(12,16,38,.94));box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 0 0 2px #c89a3a,0 0 0 4px #120d1c,0 4px 0 3px rgba(4,4,12,.45);
+  color:#fff3d6;text-align:left;white-space:nowrap;animation:wbob 1.8s ease-in-out infinite}
+.wtag::after{content:'';position:absolute;left:50%;top:calc(100% + 2px);translate:-50% 0;border:6px solid transparent;border-bottom:0;border-top-color:#c89a3a;filter:drop-shadow(0 2px 0 #120d1c)}
+.wtag.end{left:auto;right:4px;translate:0 0}
+.wtag.end::after{left:auto;right:calc(13cqw - 10px);translate:0 0}
+.wtag.start{left:4px;translate:0 0}
+.wtag.start::after{left:calc(12.5cqw - 10px);translate:0 0}
+.wtag.below{bottom:auto;top:calc(100% + 9px)}
+.wtag.below::after{top:auto;bottom:calc(100% + 2px);border:6px solid transparent;border-top:0;border-bottom-color:#c89a3a;filter:drop-shadow(0 -2px 0 #120d1c)}
+.wtag.side{left:calc(100% + 10px);bottom:auto;translate:0 0;animation-name:wbobx}
+.wtag.side::after{left:auto;right:calc(100% + 2px);top:50%;translate:0 -50%;border:6px solid transparent;border-left:0;border-right-color:#c89a3a;filter:drop-shadow(-2px 0 0 #120d1c)}
+.wtag img{width:clamp(16px,5.6cqw,22px);height:clamp(16px,5.6cqw,22px);image-rendering:pixelated;flex:none}
+.wtag > span{display:flex;flex-direction:column;gap:2px}
+.wtag b{font-family:var(--label);font-weight:400;font-size:clamp(10px,3.7cqw,15px);letter-spacing:.06em;line-height:1;color:#ffe9a0}
+.wtag small{font-family:var(--body);font-weight:700;font-size:clamp(8px,2.5cqw,11px);letter-spacing:.03em;line-height:1;color:#c8d4ff}
+.wtag small[hidden]{display:none}
+.wtag.main{background:linear-gradient(#ffe066,#f4c430);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 0 0 2px #120d1c,0 0 14px 3px rgba(255,214,90,.45),0 4px 0 2px rgba(4,4,12,.45)}
+.wtag.main b{color:var(--ink);font-size:clamp(13px,5cqw,20px)}
+.wtag.main small{color:#5a3a10}
+.wtag.main::after{border-right-color:#f4c430;filter:drop-shadow(-2px 0 0 #120d1c)}
+.wtag .gadot{position:absolute;top:-6px;right:-6px;width:10px;height:10px;background:#ffd23f;box-shadow:0 0 0 2px var(--ink)}
+.wspot:hover .wtag,.wspot:focus-visible .wtag{filter:brightness(1.15)}
+.wspot:active .wtag{filter:brightness(.88)}
+@keyframes wbob{50%{transform:translateY(-3px)}}
+@keyframes wbobx{50%{transform:translateX(3px)}}
+:root.reduced .wtag{animation:none}
 /* the main button of a world scene: on the ground at the bottom, in the middle */
 .btn.wmain{position:absolute;left:50%;bottom:3%;translate:-50% 0;margin:0;min-width:46%;padding:clamp(8px,2.8cqw,14px) clamp(14px,5cqw,26px) clamp(7px,2.4cqw,12px);display:flex;flex-direction:column;align-items:center;gap:3px;z-index:3}
 .wmain .mt{font-size:clamp(18px,7.4cqw,30px);line-height:1}
@@ -1590,14 +1620,10 @@ html.reduced .drag-ghost{rotate:none}
     <div class="world" id="gaHub">
       <div class="wstage"><div class="wbox" id="gaMap" style="--ar:.8">
         <canvas id="bcHero" width="128" height="160" role="img" aria-label="The lighthouse at night"></canvas>
-        <button class="whit" type="button" data-go="gaClimbBtn" tabindex="-1" aria-hidden="true" style="left:26%;top:12%;width:18%;height:50%"></button>
-        <button class="whit" type="button" data-go="gaWsBtn" tabindex="-1" aria-hidden="true" style="left:1%;top:48%;width:22%;height:14%"></button>
-        <button class="whit" type="button" data-go="gaRecBtn" tabindex="-1" aria-hidden="true" style="left:74%;top:78%;width:24%;height:12%"></button>
-        <button class="whit" type="button" data-go="gaIdxBtn" tabindex="-1" aria-hidden="true" style="left:4%;top:80%;width:22%;height:10%"></button>
-        <button class="btn alt wsign" id="gaWsBtn" type="button" style="left:15%;top:41%"><span class="mt">WORKSHOP</span><small id="gaWsSub">0 OIL</small><i class="gadot" id="gaWsDot" hidden></i></button>
-        <button class="btn alt wsign" id="gaRecBtn" type="button" style="left:82%;top:69%"><span class="mt">LOGBOOK</span><small id="gaRecSub">BEST 0</small></button>
-        <button class="btn alt wsign" id="gaIdxBtn" type="button" style="left:16%;top:73%"><span class="mt">INDEX</span><small id="gaIdxSub">0/0</small></button>
-        <button class="btn wmain" id="gaClimbBtn" type="button"><span class="mt">CLIMB</span><small id="gaClimbSub" hidden></small></button>
+        <button class="wspot" id="gaClimbBtn" type="button" style="left:25%;top:3%;width:20%;height:58%"><span class="wtag main side" style="top:9%"><img alt="" data-ic="flag"><span><b>CLIMB</b><small id="gaClimbSub" hidden></small></span></span></button>
+        <button class="wspot" id="gaWsBtn" type="button" style="left:0%;top:42%;width:25%;height:19%"><span class="wtag start below"><img alt="" data-ic="anvil"><span><b>WORKSHOP</b><small id="gaWsSub">0 OIL</small></span><i class="gadot" id="gaWsDot" hidden></i></span></button>
+        <button class="wspot" id="gaIdxBtn" type="button" style="left:2%;top:75%;width:24%;height:13%"><span class="wtag side" style="top:22%"><img alt="" data-ic="glass"><span><b>INDEX</b><small id="gaIdxSub">0/0</small></span></span></button>
+        <button class="wspot" id="gaRecBtn" type="button" style="left:74%;top:71%;width:26%;height:18%"><span class="wtag end"><img alt="" data-ic="book"><span><b>LOGBOOK</b><small id="gaRecSub">BEST 0</small></span></span></button>
       </div></div>
       <button class="btn alt modebig" id="gaCardsBtn" type="button" hidden><span class="mt">CARDS</span><small id="gaCardsSub">Your cards and Beacon moves.</small></button>
     </div>
@@ -12954,7 +12980,8 @@ const GA_VIEWS = {hub:'#gaHub', rec:'#gaRec', cards:'#gaCardsView', start:'#gaSt
    clouds, rain and (STORM 3+) lightning; and on the rocks in front sits your critter looking out to sea: the one on your
    climb, or else your favorite starter. It only animates while the hub shows. */
 const BCH_W = 128, BCH_H = 160, BCH_STARS = Array.from({length:44}, (_, i) => [(i*53 + 7) % BCH_W, (i*29 + 3) % 78, i]).filter(([x, y]) => !(x > 96 && x < 112 && y < 22));
-let bchRaf = 0, bch = {lit:false, storm:0, lh:1, crit:null, name:''};
+let bchRaf = 0, bch = {lit:false, storm:0, lh:1, crit:null, name:''}, bchHot = null;
+const BCH_SPOT = {gaClimbBtn:[44, 52, 15, 46], gaWsBtn:[15, 84, 17, 15], gaIdxBtn:[17, 132, 15, 11], gaRecBtn:[110, 124, 18, 16]};
 function bcHeroSet(){   // what the scene shows, read from your progress
   const st = gaStats(); bcpLoad();
   let id = '', key = '';
@@ -12990,15 +13017,29 @@ function bcHeroDraw(t, cv){
   for(let x = 0; x < 96; x++){ const y0 = top(x); r(x, y0, 1, BCH_H - y0, '#232739'); r(x, y0, 1, 1, '#3c4260'); if(x % 7 === 3) r(x, y0 + 6, 1, 4, '#1a1d2c'); if(x % 9 === 5) r(x, y0 + 22, 1, 5, '#1a1d2c'); }
   for(let x = 0; x < 104; x++){ const y0 = 140 + Math.round(Math.sin(x*.3)*.8) + (x > 96 ? (x - 96) : 0); if(y0 < BCH_H){ r(x, y0, 1, BCH_H - y0, '#3a3648'); r(x, y0, 1, 1, '#54506a'); } }   // the beach
   for(let x = 0; x < 104; x++) if((x + Math.floor(t*3)) % 6 < 2) r(x + Math.min(8, Math.max(0, x - 90)), 159, 1, 1, '#9ab4d8');
-  // the keeper's cottage: the WORKSHOP (an anvil by the door, smoke from the chimney)
-  r(4, 84, 22, 12, '#d8d0c0'); r(4, 84, 22, 1, '#b8ae9a'); r(2, 80, 26, 4, '#8a2a24'); r(5, 78, 20, 2, '#8a2a24'); r(9, 76, 12, 2, '#8a2a24');
-  r(21, 72, 3, 6, '#5a4a4a'); r(15, 88, 3, 8, '#5a3a22'); r(7, 87, 5, 4, '#ffd45a'); r(9, 87, 1, 4, '#c89a3a'); r(7, 89, 5, 1, '#c89a3a');
-  r(20, 93, 6, 2, '#6a6f80'); r(22, 95, 2, 1, '#4a4f60'); r(21, 92, 4, 1, '#8a90a2');
-  for(let i = 0; i < 4; i++){ const a = (t*.35 + i/4) % 1; g.globalAlpha = .5*(1 - a); r(22 + Math.round(a*6 + Math.sin(t + i)*1.5), 70 - a*22, 2 + Math.round(a*3), 2, '#8a8aa0'); } g.globalAlpha = 1;
+  // the keeper's cottage: the WORKSHOP (a forge glowing in the window, tools on the wall, an anvil by the door, a barrel, smoke and embers from the chimney)
+  const fl = Math.sin(t*7) + Math.sin(t*11.3);
+  r(20, 67, 5, 10, '#5e5866'); r(19, 66, 7, 2, '#45404e'); r(21, 69, 1, 6, '#6e6878');
+  for(let y = 71; y < 82; y++){ const w = 8 + (y - 71)*2 + (y > 79 ? 2 : 0), x0 = 15 - (w >> 1); r(x0, y, w, 1, (y - 71) % 3 === 2 ? '#6e1e1a' : y % 2 ? '#8a2a24' : '#9a322a'); if(y % 3 === 0) for(let x = x0 + 2; x < x0 + w - 1; x += 4) r(x, y, 1, 1, '#6e1e1a'); }
+  r(0, 81, 30, 1, '#4a1410');
+  r(3, 82, 24, 9, '#d8d0c0'); for(let y = 83; y < 91; y += 3) for(let x = 4 + (y % 2)*3; x < 26; x += 6) r(x, y, 2, 1, '#c4bca8');
+  r(3, 82, 1, 9, '#6a4424'); r(14, 82, 1, 9, '#6a4424'); r(26, 82, 1, 9, '#6a4424'); r(3, 82, 24, 1, '#6a4424');
+  r(2, 90, 26, 6, '#7a7468'); for(let x = 2; x < 28; x += 4) r(x + ((x >> 2) % 2), 92 + ((x >> 2) % 2)*2, 3, 1, '#5e584e'); r(2, 90, 26, 1, '#9a9488');
+  r(5, 84, 7, 5, '#3a2414'); r(6, 85, 5, 3, fl > .6 ? '#ffd45a' : fl > -.6 ? '#ffb02e' : '#ff8a2e'); r(8, 85, 1, 3, '#3a2414'); r(6, 86, 5, 1, '#3a2414');
+  g.globalAlpha = .18 + .08*fl; r(3, 89, 11, 3, '#ffb02e'); g.globalAlpha = 1;
+  r(16, 87, 5, 9, '#3a2414'); r(17, 88, 3, 8, '#6a4228'); r(19, 92, 1, 1, '#f4c430');
+  r(15, 84, 1, 1, '#3a2414'); g.globalAlpha = .55 + .2*Math.sin(t*5); r(14, 85, 3, 3, '#ffd45a'); g.globalAlpha = 1; r(15, 86, 1, 1, '#fff3a8');
+  r(22, 84, 3, 1, '#9aa0b0'); r(23, 85, 1, 3, '#6a4424'); r(25, 85, 1, 4, '#9aa0b0'); r(24, 84, 3, 1, '#6a4424');
+  { const ax = 23, ay = 92; r(ax, ay, 8, 2, '#7a8094'); r(ax - 1, ay, 1, 1, '#7a8094'); r(ax, ay, 8, 1, '#a8aec0'); r(ax + 2, ay + 2, 4, 1, '#5a6074'); r(ax + 1, ay + 3, 6, 1, '#4a5064');
+    const hp = t % 2.4; if(!REDUCED && hp < .35){ for(let k = 0; k < 4; k++){ const a = hp/.35; r(ax + 4 + (k - 1.5)*a*6, ay - 1 - Math.sin(a*Math.PI)*(3 + k), 1, 1, k % 2 ? '#ffe36a' : '#ff9a3c'); } } }
+  for(let i = 0; i < 4; i++){ const a = (t*.35 + i/4) % 1; g.globalAlpha = .5*(1 - a); r(22 + Math.round(a*6 + Math.sin(t + i)*1.5), 64 - a*22, 2 + Math.round(a*3), 2, '#8a8aa0'); } g.globalAlpha = 1;
+  for(let i = 0; i < 2; i++){ const a = (t*.6 + i*.5) % 1; if(a < .6){ g.globalAlpha = 1 - a/.6; r(22 + Math.sin(t*3 + i*2)*2, 64 - a*16, 1, 1, '#ff9a3c'); g.globalAlpha = 1; } }
+  for(let x = 21; x < 36; x += 3) r(x, 96, 2, 1, '#5a6078');   // stepping stones to the lighthouse door
   // the lighthouse, red and white, its door lit for the climb
   for(let y = 30; y < 97; y++){ const wd = 12 + Math.round((y - 30)/66*8), x0 = lx - (wd >> 1);
     r(x0 - 1, y, wd + 2, 1, '#120d1c'); r(x0, y, wd, 1, ((y - 30)/9 | 0) % 2 ? '#c8483c' : '#f0ece0'); r(x0 + wd - 3, y, 3, 1, ((y - 30)/9 | 0) % 2 ? '#9a3028' : '#cfc8b8'); }
-  r(lx - 1, 50, 3, 4, '#ffd45a'); r(lx - 1, 68, 3, 4, '#ffd45a');
+  r(lx - 1, 50, 3, 4, '#ffd45a'); r(lx - 1, 68, 3, 4, '#ffd45a'); r(lx - 2, 49, 5, 1, '#120d1c'); r(lx - 2, 67, 5, 1, '#120d1c');
+  r(lx - 12, 91, 24, 6, '#5e5866'); r(lx - 12, 91, 24, 1, '#7e7888'); for(let x = lx - 11; x < lx + 12; x += 5) r(x, 93 + (x % 2), 3, 1, '#4a4452');
   r(lx - 4, 84, 8, 12, '#2a1a12'); r(lx - 3, 85, 6, 11, '#4a2e1a'); g.globalAlpha = .35 + .2*Math.sin(t*3); r(lx - 6, 82, 12, 15, '#ffcf6a'); g.globalAlpha = 1; r(lx - 3, 85, 6, 11, '#4a2e1a'); r(lx + 1, 90, 1, 2, '#ffd45a');
   r(lx - 10, 27, 20, 3, '#120d1c'); for(let k = 0; k < 9; k++) r(lx - 9 + k*2, 25, 1, 2, '#120d1c');
   if(bch.lit){ g.globalAlpha = .85 + .15*Math.sin(t*9); r(lx - 5, 17, 10, 8, '#ffe36a'); r(lx - 3, 19, 6, 4, '#ffffff'); g.globalAlpha = 1; }
@@ -13010,11 +13051,33 @@ function bcHeroDraw(t, cv){
   // the pier and the supply boat (its log is the LOGBOOK)
   for(let x = 96; x < 128; x++){ r(x, 124, 1, 3, x % 4 ? '#8a6038' : '#6a4424'); if(x % 7 === 2) r(x, 127, 1, 9, '#4a3020'); }
   const bx = 112 + Math.round(Math.sin(t*.4)*1.5), by = 133 + Math.round(Math.sin(t*(storm ? 2.6 : 1.5))*(storm ? 1.5 : .8));
-  r(bx - 11, by, 23, 3, '#5a3a22'); r(bx - 10, by + 3, 21, 2, '#3a2414'); r(bx - 1, by - 14, 1, 14, '#3a2414'); r(bx, by - 13, 8, 10, '#f0ece0'); r(bx, by - 13, 1, 10, '#cfc8b8');
-  r(bx - 8, by - 3, 5, 3, '#7a5a3a'); r(bx - 7, by - 4, 3, 1, '#e8dcc4');
-  // the chest on the beach: everything found (the INDEX)
-  r(9, 131, 16, 9, '#7a4a24'); r(9, 129, 16, 3, '#9a6234'); r(9, 131, 16, 1, '#4a2a14'); r(16, 132, 3, 3, '#f4c430'); r(9, 129, 1, 11, '#f4c430'); r(24, 129, 1, 11, '#f4c430');
-  if(!REDUCED && Math.sin(t*2.5) > .6){ r(13, 127, 1, 1, '#fff3a8'); r(21, 126, 1, 1, '#ffffff'); }
+  g.globalAlpha = .25; r(bx - 9, by + 7, 19, 1, '#ffe9a0'); r(bx - 5, by + 9, 11, 1, '#ffe9a0'); g.globalAlpha = 1;
+  for(let k = 0; k < 6; k++) r(bx - 12 + k, by + k, 25 - k*2, 1, k === 0 ? '#9a6a3a' : k === 3 ? '#3a2414' : k < 3 ? '#7a5030' : '#5a3a22');
+  r(bx - 13, by - 1, 27, 1, '#b8844c'); r(bx - 13, by - 1, 1, 2, '#5a3a22'); r(bx + 13, by - 2, 1, 3, '#5a3a22');
+  for(let x = 100, y = 126; x < bx - 12; x++){ y += (by - 126)/Math.max(1, bx - 112); r(x, Math.round(y), 1, 1, '#c8b088'); }
+  r(bx + 1, by - 19, 1, 19, '#3a2414');
+  for(let y = 0; y < 13; y++){ const w = 2 + Math.round(y*.75); r(bx + 2, by - 17 + y, w, 1, y === 6 || y === 7 ? '#c8483c' : '#f0ece0'); r(bx + 2, by - 17 + y, 1, 1, '#cfc8b8'); }
+  { const wv = Math.floor(t*4) % 2; r(bx + 2, by - 21, 4, 1, '#c8483c'); r(bx + 2, by - 20, 3 + wv, 1, '#a83a30'); r(bx + 1, by - 21, 1, 2, '#3a2414'); }
+  r(bx - 1, by - 10, 3, 3, '#3a2414'); g.globalAlpha = .8 + .2*Math.sin(t*6); r(bx, by - 9, 1, 1, '#ffe36a'); g.globalAlpha = .18; r(bx - 3, by - 12, 7, 7, '#ffd45a'); g.globalAlpha = 1;
+  r(bx - 10, by - 5, 7, 5, '#9a6a3a'); r(bx - 10, by - 3, 7, 1, '#6a4424'); r(bx - 10, by - 5, 1, 5, '#6a4424'); r(bx - 4, by - 5, 1, 5, '#6a4424');
+  r(bx - 3, by - 4, 3, 4, '#7a4a24'); r(bx - 3, by - 3, 3, 1, '#4a3020');
+  r(bx - 11, by - 7, 9, 2, '#e8dcc4'); r(bx - 7, by - 7, 1, 2, '#8a2a24'); r(bx - 11, by - 6, 9, 1, '#c8bca4'); for(let x = bx - 10; x < bx - 3; x += 2) if(x !== bx - 7) r(x, by - 7, 1, 1, '#8a8478');
+  if(!REDUCED){ const pf = (t % 3.2) / .4; if(pf < 1) r(bx - 7 + Math.round((pf - .5)*6), by - 8 - Math.round(Math.sin(pf*Math.PI)*2), 2, 1, '#fff8e8'); }
+  // the chest on the beach: everything found (the INDEX), its lid just open with a glow inside, a bottle and coins beside it
+  g.globalAlpha = .35; r(6, 139, 24, 2, '#120d1c'); g.globalAlpha = 1;
+  r(7, 129, 21, 10, '#7a4a24'); r(7, 132, 21, 1, '#5a3418'); r(7, 135, 21, 1, '#5a3418'); r(7, 138, 21, 1, '#4a2a14');
+  g.globalAlpha = .55 + .35*Math.sin(t*2.4); r(8, 128, 19, 1, '#ffe36a'); g.globalAlpha = .15 + .1*Math.sin(t*2.4); r(9, 124, 17, 4, '#ffe9a0'); g.globalAlpha = 1;
+  r(8, 122, 19, 1, '#8a5428'); r(7, 123, 21, 5, '#9a6234'); r(7, 123, 21, 1, '#b8783c'); r(7, 127, 21, 1, '#6a3a1a');
+  for(const bxx of [10, 23]){ r(bxx, 122, 2, 17, '#3a3a48'); r(bxx, 122, 1, 17, '#6a6a80'); }
+  r(7, 123, 1, 16, '#f4c430'); r(27, 123, 1, 16, '#f4c430'); r(7, 138, 21, 1, '#c89a3a');
+  r(16, 126, 3, 5, '#f4c430'); r(16, 126, 3, 1, '#fff3a8'); r(17, 128, 1, 2, '#3a2414');
+  r(30, 132, 2, 1, '#cfe8f0'); r(29, 133, 4, 6, '#4fc3b8'); r(30, 134, 1, 3, '#bff2ec'); r(29, 133, 4, 1, '#2a8a80');
+  for(const [x, y] of [[2, 137], [4, 138], [3, 136], [33, 139]]){ r(x, y, 2, 1, '#f4c430'); r(x, y, 1, 1, '#fff3a8'); }
+  if(!REDUCED) for(let i = 0; i < 3; i++){ const a = (t*.5 + i/3) % 1; if(a < .5){ g.globalAlpha = 1 - a*2; r(11 + i*6, 122 - a*8, 1, 1, i === 1 ? '#ffffff' : '#fff3a8'); g.globalAlpha = 1; } }
+  // the place you are pointing at sparkles
+  if(bchHot && BCH_SPOT[bchHot]){ const [hx, hy, hrx, hry] = BCH_SPOT[bchHot];
+    for(let i = 0; i < 12; i++){ const an = i / 12 * Math.PI*2 + t*.9, x = hx + Math.cos(an)*hrx, y = hy + Math.sin(an)*hry, on = (i + Math.floor(t*8)) % 3;
+      r(x, y, 1, 1, on ? '#fff6c0' : '#ffffff'); if(!on){ r(x - 1, y, 1, 1, '#ffe36a'); r(x + 1, y, 1, 1, '#ffe36a'); r(x, y - 1, 1, 1, '#ffe36a'); r(x, y + 1, 1, 1, '#ffe36a'); } } }
   if(storm){   // rain, and from STORM 3 lightning
     g.fillStyle = '#8fa6d8'; g.globalAlpha = .55;
     for(let i = 0; i < 24 + storm*12; i++){ const x = ((i*41 + t*30) % (BCH_W + 20)) - 10, y = ((i*23 + t*(70 + i % 3*12)) % (BCH_H + 8)) - 4; g.fillRect(Math.round(x), Math.round(y), 1, 3); }
@@ -13023,6 +13086,9 @@ function bcHeroDraw(t, cv){
       let x = 80 + ((t*.45) | 0) % 3*12; for(let y = 0; y < HZ; y += 5){ const nx = x + ((y/5) % 2 ? 2 : -2); r(Math.min(x, nx), y, Math.abs(nx - x) + 1, 5, '#ffffff'); x = nx; } } }
   }
 }
+for(const el of document.querySelectorAll('#gaMap .wspot')){
+  const on = () => { bchHot = el.id; if(REDUCED) bcHeroDraw(0); }, off = () => { if(bchHot === el.id){ bchHot = null; if(REDUCED) bcHeroDraw(0); } };
+  el.addEventListener('pointerenter', on); el.addEventListener('pointerleave', off); el.addEventListener('focus', on); el.addEventListener('blur', off); el.addEventListener('click', () => { bchHot = null; }); }
 function bcHeroTick(now){ bchRaf = 0; if(screens.gauntlet.hidden || gaV !== 'hub') return; bcHeroDraw(now/1000); if(!REDUCED) bchRaf = requestAnimationFrame(bcHeroTick); }
 function bcHeroStart(){ if(REDUCED) bcHeroDraw(0); else if(!bchRaf) bchRaf = requestAnimationFrame(bcHeroTick); }
 function gaView(v){
@@ -13037,6 +13103,7 @@ function gaView(v){
     $('#gaWsDot').hidden = !Object.keys(BC_WS).some(k => !bcp.ws.includes(k) && bcp.oil >= BC_WS[k].cost);   // something to buy
     $('#gaRecSub').textContent = `BEST ${gaBest()}`;
     { const c = ixCount(); $('#gaIdxSub').textContent = `${c[0]}/${c[1]}`; }
+    $('#gaClimbBtn').setAttribute('aria-label', gaRun ? `CLIMB the lighthouse: continue on floor ${gaRun.floor}` : 'CLIMB the lighthouse');
     $('#gaWsBtn').setAttribute('aria-label', `WORKSHOP: ${bcp.oil} lamp oil${$('#gaWsDot').hidden ? '' : ', something to buy'}`);
     $('#gaRecBtn').setAttribute('aria-label', `LOGBOOK: best ${gaBest()} floors`);
     $('#gaIdxBtn').setAttribute('aria-label', `INDEX: ${$('#gaIdxSub').textContent} found`);
