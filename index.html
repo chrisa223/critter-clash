@@ -848,6 +848,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 #title .menu > .row{margin:0}
 .hrow2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(6px,1.7vh,16px);margin-inline:3px}
 .hrow2 .btn{margin:0;padding-inline:8px}
+.hrow2:has(> #shopBtn[hidden]){grid-template-columns:minmax(0,1fr)}   /* shop closed: FRIENDS takes the whole row */
 #title .hrow2 .btn{padding-block:clamp(9px,1.8vh,14px)}
 @media (orientation:landscape) and (max-height:560px){
   #title{display:grid;grid-template-columns:minmax(0,340px) minmax(0,300px);justify-content:center;align-content:center;column-gap:clamp(16px,4vw,40px);row-gap:8px}
@@ -1228,7 +1229,7 @@ html.reduced .drag-ghost{rotate:none}
       <button class="btn alt" id="colBtn" type="button">MY CRITTERS</button>
       <button class="btn alt" id="trBtn" type="button">MY TRAINER<span class="newb" id="trNew" hidden>NEW</span></button>
       <div class="hrow2">
-        <button class="btn alt" id="shopBtn" type="button">SHOP<span class="newb" id="shopNew" hidden>!</span></button>
+        <button class="btn alt" id="shopBtn" type="button" hidden>SHOP<span class="newb" id="shopNew" hidden>!</span></button>
         <button class="btn alt" id="frBtn" type="button">FRIENDS<span class="newb" id="frNew" hidden>0</span></button>
       </div>
       <div class="row">
@@ -1494,7 +1495,7 @@ html.reduced .drag-ghost{rotate:none}
     <div class="menu wide modepick gahub" id="gaHub">
       <canvas class="bchero" id="bcHero" width="128" height="56" aria-hidden="true"></canvas>
       <button class="btn modebig" id="gaClimbBtn" type="button"><span class="mt">CLIMB</span><small id="gaClimbSub">Start a climb.</small></button>
-      <button class="btn alt modebig" id="gaCardsBtn" type="button"><span class="mt">CARDS</span><small id="gaCardsSub">Your cards and Beacon moves.</small></button>
+      <button class="btn alt modebig" id="gaCardsBtn" type="button" hidden><span class="mt">CARDS</span><small id="gaCardsSub">Your cards and Beacon moves.</small></button>
       <button class="btn alt modebig" id="gaRecBtn" type="button"><span class="mt">LOGBOOK</span><small>Your best climbs.</small></button>
     </div>
     <div class="panelbox garec" id="gaRec" hidden>
@@ -1719,6 +1720,13 @@ try{ if(localStorage.getItem('critterclash.xpReset') !== XP_RESET){
    save (its progress is stored under critterclash.dev.*) with everything unlocked, so switching back to player mode finds
    the player's progress untouched. Settings, arena, battle mode, tutorials and the trainer's look are shared. */
 let DEV = false;
+// SHOP and EMBERS: closed for now. The SHOP button is hidden, nothing points to it, and embers are neither earned nor
+// shown anywhere (results, the Beacon, the logbook, tutorials). Embers already saved, packs, items and keepsakes stay in
+// the save; set this to true to bring the shop and embers back exactly as they were.
+const SHOP_OPEN = false;
+// CARDS: closed for now (packs will hold new kinds of cards). The Beacon hub has no CARDS button, battles drop no bond
+// cards, and nothing mentions critter cards. Cards and packs already owned stay in the save; true brings it all back.
+const CARDS_ON = false;
 try{ DEV = localStorage.getItem('critterclash.devmode') === '1'; }catch(e){}
 const DEV_KEYS = new Set(['critterclash.stars', 'critterclash.emfresh', 'critterclash.pwrefund', 'critterclash.xp', 'critterclash.forms', 'critterclash.loadout', 'critterclash.armor', 'critterclash.progress2',
   'critterclash.teamprog', 'critterclash.record', 'critterclash.foerun', 'critterclash.unlocked', 'critterclash.trainerxp', 'critterclash.streak', 'critterclash.usage', 'critterclash.cosmetics', 'critterclash.gauntlet', 'critterclash.gbest', 'critterclash.gstats', 'critterclash.gcards', 'critterclash.gshop', 'critterclash.gmoves', 'critterclash.fav', 'critterclash.pet', 'critterclash.focus', 'critterclash.gear']);
@@ -10841,7 +10849,7 @@ function homeFrame(now){
 // the speech bubble: a short line now and then (what's waiting for you first, then the critter's own line)
 function homeLines(){
   const out = [], tod = HOME.tod, act = HOME_ACT[HOME.fav];
-  try{ gcLoad(); if(gc && gc.packs) out.push(gc.packs === 1 ? 'A card pack is waiting for us!' : `${gc.packs} card packs are waiting for us!`); }catch(e){}
+  try{ gcLoad(); if(CARDS_ON && gc && gc.packs) out.push(gc.packs === 1 ? 'A card pack is waiting for us!' : `${gc.packs} card packs are waiting for us!`); }catch(e){}
   try{ const r = JSON.parse(STORE.getItem('critterclash.gauntlet') || 'null'); if(r && r.floor) out.push(`Our Beacon climb is waiting on floor ${r.floor}!`); }catch(e){}
   if(!trainer) out.push('Make your trainer in MY TRAINER!');
   try{ const c = unlCheapest(); if(c && starsHave() >= c) out.push('We can unlock a new critter in MY CRITTERS!'); }catch(e){}
@@ -10883,7 +10891,7 @@ function homeSync(){
   try{ const r = JSON.parse(STORE.getItem('critterclash.gauntlet') || 'null'); run = !!(r && r.floor); }catch(e){}
   $('#playNew').hidden = !run;   // something waits in PLAY: a Beacon run to finish
   $('#playBtn').setAttribute('aria-label', run ? 'Play, a Beacon climb to finish' : 'Play');
-  $('#shopNew').hidden = !packs; $('#shopBtn').setAttribute('aria-label', packs ? 'Shop, card packs to open' : 'Shop');   // packs you own open in the SHOP
+  $('#shopBtn').hidden = !SHOP_OPEN; $('#shopNew').hidden = !packs; $('#shopBtn').setAttribute('aria-label', packs ? 'Shop, card packs to open' : 'Shop');   // packs you own open in the SHOP
 }
 function homeStart(){
   if(screens.title.hidden) return;
@@ -12080,7 +12088,7 @@ function monItemSync(key){
   gearLoad(); const open = isUnlocked(key); $('#monItem').hidden = !open; if(!open) return;
   const id = lineIdOf(key), cur = gear.held[id] || '', owned = Object.keys(GEAR.items).filter(k => gear.own[k] > 0), box = $('#monItems');
   $('#monItemV').textContent = cur ? GEAR.items[cur].name : 'NONE';
-  $('#monItemHint').textContent = owned.length ? 'Works in your 1V1 and 3V3 battles. Each copy can be held by one critter.' : 'You have no items yet. Buy them in the SHOP.';
+  $('#monItemHint').textContent = owned.length ? 'Works in your 1V1 and 3V3 battles. Each copy can be held by one critter.' : (SHOP_OPEN ? 'You have no items yet. Buy them in the SHOP.' : 'You have no items yet.');
   box.innerHTML = ''; box.hidden = !owned.length; if(!owned.length) return;
   gearRow(box, 'none', 'NONE', 'Hold no item.', cur ? '' : 'ON', 'ok', !cur, () => monGive(key, ''));
   for(const k of owned){
@@ -12099,7 +12107,7 @@ function monGive(key, k){
 function gaKsSync(){
   gearLoad(); const box = $('#gaKsList'), cur = gear.ksOn;
   $('#gaKsV').textContent = cur ? GEAR.ks[cur].name : 'NONE';
-  $('#gaKsHint').textContent = gear.ks.length ? 'It goes with you on the climb.' : 'You have no keepsakes yet. Buy them in the SHOP.';
+  $('#gaKsHint').textContent = gear.ks.length ? 'It goes with you on the climb.' : (SHOP_OPEN ? 'You have no keepsakes yet. Buy them in the SHOP.' : 'You have no keepsakes yet.');
   box.innerHTML = ''; box.hidden = !gear.ks.length; if(!gear.ks.length) return;
   const pick = k => { gearLoad(); if(gear.ksOn === k){ sfx.blip(); return; } gear.ksOn = k; gearSave(); sfx.go(); gaKsSync(); };
   gearRow(box, 'none', 'NONE', 'Climb with no keepsake.', cur ? '' : 'ON', 'ok', !cur, () => pick(''));
@@ -12342,7 +12350,7 @@ function gaRecRender(){
   const s = gaStats(), fav = Object.entries(s.starts).filter(([id]) => PLAY_IDS.includes(id)).sort((a, b) => b[1] - a[1])[0];
   gcLoad(); gsLoad();
   const rows = [['BEST', `${gaBest()} floor${gaBest() === 1 ? '' : 's'}`], ['CLIMBS', s.runs], ['WILD CRITTERS BEATEN', s.beaten], ['TRAINERS BEATEN', s.trainers], ['KEEPER BEATEN', s.champs ? `${s.champs} time${s.champs === 1 ? '' : 's'}` : 'NOT YET'], ['FURTHEST LIGHTHOUSE', s.lh > 1 ? `${s.lh} · ${BC.nights[(s.lh - 2) % BC.nights.length].lh}` : '1 · BEACON'], ['MOST NIGHTS SURVIVED', s.nights],
-    ['FAVORITE STARTER', fav ? SPECIES[gaBase(fav[0])].name : 'NONE YET'], ['PACKS OPENED', gc.opened], ['EMBERS EARNED', gs.earned]];
+    ['FAVORITE STARTER', fav ? SPECIES[gaBase(fav[0])].name : 'NONE YET'], ].concat(CARDS_ON ? [['PACKS OPENED', gc.opened]] : [], SHOP_OPEN ? [['EMBERS EARNED', gs.earned]] : []);
   $('#gaRecRows').innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
 }
 // the moves line on a gauntlet card: its moves at a run level, each with its power share when it isn't full yet
@@ -12540,7 +12548,7 @@ function gaResult(win){
     gaRun.team.forEach((m, i) => { if(m.hp <= 0 || !isUnlocked(m.id)) return; const k = curForm(m.id), b0 = levelInfo(xpData[k] || 0).lv, g = Math.max(1, Math.round(cx * (1 + ((gearOf(k) || {}).xp || 0))));
       xpData[k] = (xpData[k] || 0) + g; any = true; if(i === 0) rfx.cxp = g; const a = levelInfo(xpData[k]).lv; if(a > b0) cups.push(`${SPECIES[k].name} reached LEVEL ${a} in MY CRITTERS!`); });
     if(any){ saveXp(); refreshLevelBadges(); } }
-  { const lead = gaRun.team[0]; if(lead && Math.random() < SH.bond.chance){ gcLoad(); gc.cards[lead.id] = (gc.cards[lead.id] | 0) + SH.bond.n; gcSave(); rfx.bond = SH.bond.n; } }   // BOND CARDS: the lead may drop its cards
+  { const lead = gaRun.team[0]; if(CARDS_ON && lead && Math.random() < SH.bond.chance){ gcLoad(); gc.cards[lead.id] = (gc.cards[lead.id] | 0) + SH.bond.n; gcSave(); rfx.bond = SH.bond.n; } }   // BOND CARDS: the lead may drop its cards
   if(fl.kind === 'trainer' || fl.kind === 'boss') gaRun.tb++;
   gaRun.floor++; gaRun.reward = null; gaRun.shop = null;
   if(fl.kind === 'trainer' || fl.kind === 'boss' || dawn) gaRun.shop = {stock: gaShopStock(fl.n), sold: []};   // no shop between the waves of a lamp defense
@@ -12548,10 +12556,10 @@ function gaResult(win){
   else if(fl.kind !== 'defend' && fl.kind !== 'boss' && fl.n % 5 === 2) gaRun.reward = {k:'item', opts: gaItemOpts(fl.n)};
   let champ = '';
   const nx = bcWhere(gaRun.floor);
-  if(fl.kind === 'boss' && fl.w.lh === 1){ gsAdd(GA.bossEmbers); gaRun.champ = 1; champ = ` You lit BEACON's lamp! +${GA.bossEmbers} embers. Across the sea another light appears: NIGHT 2 at ${bcLh(nx)} begins.`; }
-  else if(fl.kind === 'boss'){ gsAdd(BC.keeperEmbers); champ = ` You lit ${bcLh(fl.w)}'s lamp! +${BC.keeperEmbers} embers. Now defend it until dawn: ${BC.waves} battles with no healing.`; }
+  if(fl.kind === 'boss' && fl.w.lh === 1){ gsAdd(GA.bossEmbers); gaRun.champ = 1; champ = ` You lit BEACON's lamp!${SHOP_OPEN ? ` +${GA.bossEmbers} embers.` : ''} Across the sea another light appears: NIGHT 2 at ${bcLh(nx)} begins.`; }
+  else if(fl.kind === 'boss'){ gsAdd(BC.keeperEmbers); champ = ` You lit ${bcLh(fl.w)}'s lamp!${SHOP_OPEN ? ` +${BC.keeperEmbers} embers.` : ''} Now defend it until dawn: ${BC.waves} battles with no healing.`; }
   else if(fl.kind === 'defend' && !dawn) champ = ` Wave ${fl.w.defend + 1} of ${BC.waves} is coming.`;
-  if(dawn){ gsAdd(BC.dawnEmbers); gaRun.dawns = (gaRun.dawns | 0) + 1; champ = ` Dawn breaks over ${bcLh(fl.w)}! You survived NIGHT ${fl.w.lh}. +${BC.dawnEmbers} embers. Another light shines across the sea: NIGHT ${nx.lh} at ${bcLh(nx)}.`; }
+  if(dawn){ gsAdd(BC.dawnEmbers); gaRun.dawns = (gaRun.dawns | 0) + 1; champ = ` Dawn breaks over ${bcLh(fl.w)}! You survived NIGHT ${fl.w.lh}.${SHOP_OPEN ? ` +${BC.dawnEmbers} embers.` : ''} Another light shines across the sea: NIGHT ${nx.lh} at ${bcLh(nx)}.`; }
   gaSave();
   gaStatsAdd(s => { if(fl.kind === 'wild' || fl.kind === 'defend') s.beaten += fl.foes.length; else s.trainers++; if(fl.kind === 'boss' && fl.w.lh === 1) s.champs++; if(fl.kind === 'boss' && fl.w.lh > 1) s.keepers = (s.keepers | 0) + 1;
     s.lh = Math.max(s.lh | 0, nx.lh); s.nights = Math.max(s.nights | 0, gaRun.dawns | 0); });
@@ -12571,7 +12579,7 @@ function gaOver(why){
   $('#gaWhy').textContent = why || '';
   $('#gaCleared').textContent = cleared;
   $('#gaBest').textContent = nb ? 'A NEW BEST!' : `Best: ${best} floor${best === 1 ? '' : 's'}.`; $('#gaBest').classList.toggle('new', nb);
-  $('#gaEmbers').innerHTML = em ? `<b>+${em}</b>EMBERS FOR THE SHOP` : 'No embers this time. Clear a floor to earn some.';
+  $('#gaEmbers').hidden = !SHOP_OPEN; $('#gaEmbers').innerHTML = em ? `<b>+${em}</b>EMBERS FOR THE SHOP` : 'No embers this time. Clear a floor to earn some.';
   $('#gaTxp').hidden = !txp; $('#gaTxp').innerHTML = `<b>+${txp}</b>TRAINER XP THIS CLIMB`;
   gaView('over'); gaMsg('');
   // the floors count up, then the best and the embers pop in
@@ -12666,7 +12674,7 @@ $('#gaQuitBtn').addEventListener('click', () => {
 });
 // BACK: the hub goes to PLAY; a reward or the run shop goes to the run; every other view goes to the hub
 $('#gaBackBtn').addEventListener('click', () => { sfx.blip(); gaMsg(''); if(gaV === 'hub') openPlay(); else gaView((gaV === 'reward' || gaV === 'rshop') && gaRun ? 'run' : 'hub'); });
-$('#gaCardsBtn').addEventListener('click', () => { sfx.blip(); gaMsg(''); gaView('cards'); gcGift(); });
+$('#gaCardsBtn').addEventListener('click', () => { if(!CARDS_ON) return; sfx.blip(); gaMsg(''); gaView('cards'); gcGift(); });
 /* ---- CARDS: every critter line collects copies of its card (packs from the SHOP, the SHOP's daily cards, bond cards).
    Cards don't level critters: critters level up by battling (critterclash.xp). What cards unlock is still to come. A
    critter's level also powers it up in the Beacon (GC.hp/dmg/spd per level). Tap a card in CARDS to change its Beacon
@@ -12824,7 +12832,7 @@ function gsLoad(){
   if(gs.day !== gsDay()){ gs.day = gsDay(); gs.bought = []; }
 }
 function gsSave(){ try{ STORE.setItem('critterclash.gshop', JSON.stringify(gs)); }catch(e){} }
-function gsAdd(n){ gsLoad(); gs.embers += n; gs.earned += n; gsSave(); }
+function gsAdd(n){ if(!SHOP_OPEN) return; gsLoad(); gs.embers += n; gs.earned += n; gsSave(); }
 function gsOffers(){ const r = gaRng('daily:' + gsDay()), ids = gaPickN(r, PLAY_IDS, GS.daily.length); return GS.daily.slice(0, ids.length).map((o, i) => ({id: ids[i], n: o.n, cost: o.cost})); }
 function gsLeft(){ const d = new Date(), m = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1) - d, h = Math.floor(m/36e5), mi = Math.ceil((m % 36e5)/6e4); return h ? `${h}h ${mi}m` : `${mi}m`; }
 // FOCUS CRITTER: any critter line (cards come for every critter, unlocked or not). None picked yet: your favorite's line.
@@ -12939,18 +12947,19 @@ function shVariety(keys){
 }
 function shReward(win, keys, em){
   const v = shVariety(keys);
-  if(em > 0){ em = Math.max(1, Math.round(em * v.mult)); gsAdd(em); xpMod('EMBERS', `+${em}`, 'good'); }
+  if(em > 0 && SHOP_OPEN){ em = Math.max(1, Math.round(em * v.mult)); gsAdd(em); xpMod('EMBERS', `+${em}`, 'good'); }
   const who = v.team ? 'CRITTERS' : 'CRITTER';
-  if(v.fresh) xpMod(`FRESH ${who}`, `+${Math.round(SH.vary.fresh*100)}% EMBERS`, 'good');
+  if(!SHOP_OPEN){}   // no embers: no variety chips either
+  else if(v.fresh) xpMod(`FRESH ${who}`, `+${Math.round(SH.vary.fresh*100)}% EMBERS`, 'good');
   else if(v.mult < 1) xpMod(`SAME ${who} \u00d7${v.n}`, `\u2212${Math.round((1 - v.mult)*100)}% EMBERS`, 'bad', `Switch critters for full embers.`);
   else if(v.n >= SH.vary.free) xpMod(`SAME ${who} \u00d7${v.n}`, 'NEXT: FEWER EMBERS', 'flat', `Switch critters for full embers.`);
-  if(!win) return;
+  if(!win || !CARDS_ON) return;
   gcLoad(); const got = [];
   for(const id of [...new Set(keys.map(lineIdOf))]) if(PLAY_IDS.includes(id) && Math.random() < SH.bond.chance){ gc.cards[id] = (gc.cards[id] | 0) + SH.bond.n; got.push(id); }
   if(got.length){ gcSave(); for(const id of got) xpMod(`BOND · ${esc(SPECIES[gaBase(id)].name)}`, `+${SH.bond.n} CARDS`, 'good'); }
 }
 const shWinEmbers = (win, isTeam) => Math.round((win ? SH.embers.win[diff] || SH.embers.win.medium : SH.embers.lose) * (isTeam ? SH.embers.team : 1));
-$('#shopBtn').addEventListener('click', () => { ac(); sfx.blip(); openShop('title'); });
+$('#shopBtn').addEventListener('click', () => { if(!SHOP_OPEN) return; ac(); sfx.blip(); openShop('title'); });
 $('#shBackBtn').addEventListener('click', shBack);
 $('#shOpenBtn').addEventListener('click', () => { ac(); gcLoad(); if(!gc.packs) return; sfx.blip(); pkFrom = 'shop'; openPack('card', 0); });
 $('#gcDevBtn').addEventListener('click', () => { if(!DEV) return; gcLoad(); gc.packs += 100; gcSave(); sfx.blip(); gcRender(); gaMsg('+100 card packs (dev mode).'); });
@@ -13578,7 +13587,7 @@ const RESET_KEEP = new Set(['critterclash.settings', 'critterclash.saveVersion',
 let resetT = 0;
 function resetArm(on){
   clearTimeout(resetT); const b = $('#setReset'); b.classList.toggle('armed', on);
-  $('#setResetHint').textContent = on ? "Tap again to erase everything: critters, levels, Beacon, cards, embers, your trainer and tutorials. This can't be undone." : 'Erase your progress and start over.';
+  $('#setResetHint').textContent = on ? `Tap again to erase everything: critters, levels, Beacon, cards, ${SHOP_OPEN ? 'embers, ' : ''}your trainer and tutorials. This can't be undone.` : 'Erase your progress and start over.';
   b.querySelector('span').textContent = on ? 'SURE?' : 'RESET';
   if(on) resetT = setTimeout(() => resetArm(false), 4000);
 }
@@ -14853,8 +14862,8 @@ function gaSteps(){
     {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'Critters start a climb at <b>LV 0</b> and grow 1 LV with every win. The Beacon has its own moves for each critter, separate from the rest of the game. A move learned at a higher LV starts weaker and reaches full power at that LV.'},
     {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'On the way up you find <b>items</b>, pick <b>new teammates</b> (up to 3, even critters you haven\'t unlocked) and earn <b>sparks</b> for the <b>supply boat</b>. Every 5th floor is a <b>trainer</b>, and <b>the Keeper</b> waits at the top. Beat it to light the lamp.'},
     ...bcSteps(),
-    {screen:'gauntlet', target:()=>$('#gaCardsBtn'), place:'top', text:'Every win also gives your trainer <b>trainer XP</b>, and your critters <b>XP</b> for their level in MY CRITTERS. When a climb ends, you earn <b>embers</b>. Spend them in the <b>SHOP</b> on the home screen on card packs and the daily cards.'},
-    {screen:'gauntlet', target:()=>$('#gaCardsBtn'), place:'top', nextLabel:'GOT IT', text:`In <b>CARDS</b>, see the cards you've collected from packs and wins. A critter's level counts here too: the higher it is, the stronger it starts a climb. ${tapW(true)} a card to change its Beacon moves.`},
+    {screen:'gauntlet', target:()=>$(CARDS_ON ? '#gaCardsBtn' : '#gaRecBtn'), place:'top', ...(CARDS_ON ? {} : {nextLabel:'GOT IT'}), text:'Every win also gives your trainer <b>trainer XP</b>, and your critters <b>XP</b> for their level in MY CRITTERS. ' + (CARDS_ON ? '' : 'Before a climb, open a starter&rsquo;s <b>MOVES</b> to change its Beacon moves. ') + (SHOP_OPEN ? 'When a climb ends, you earn <b>embers</b>. Spend them in the <b>SHOP</b> on the home screen on card packs and the daily cards.' : '')},
+    ...(CARDS_ON ? [{screen:'gauntlet', target:()=>$('#gaCardsBtn'), place:'top', nextLabel:'GOT IT', text:`In <b>CARDS</b>, see the cards you've collected from packs and wins. A critter's level counts here too: the higher it is, the stronger it starts a climb. ${tapW(true)} a card to change its Beacon moves.`}] : []),
   ];
 }
 // MY CRITTERS, the first time it opens: unlocking with stars
