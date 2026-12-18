@@ -633,13 +633,17 @@ button{border:0;border-radius:0}
 .world{flex:1 1 auto;min-height:0;width:100%;max-width:460px;display:flex;flex-direction:column;align-items:stretch}
 .world[hidden]{display:none}
 .wstage{flex:1 1 auto;min-height:220px;container-type:size;display:flex;align-items:center;justify-content:center}
-.wbox{position:relative;width:min(100cqw,calc(100cqh * var(--ar)));aspect-ratio:var(--ar);container-type:inline-size;box-shadow:0 0 0 3px var(--ink),0 0 0 5px var(--wrim,#6f5aa5),0 8px 0 3px rgba(8,4,16,.5)}
+.wbox{position:relative;width:min(100cqw,calc(100cqh * var(--ar)));aspect-ratio:var(--ar);container-type:inline-size;overflow:hidden;box-shadow:0 0 0 3px var(--ink),0 0 0 5px var(--wrim,#6f5aa5),0 8px 0 3px rgba(8,4,16,.5)}
 .wbox > canvas{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated}
 .whit{position:absolute;padding:0;margin:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-.btn.wsign{position:absolute;translate:-50% -50%;margin:0;padding:clamp(5px,1.9cqw,9px) clamp(6px,2.6cqw,12px) clamp(4px,1.6cqw,8px);display:flex;flex-direction:column;align-items:center;gap:clamp(2px,.9cqw,4px);
-  background:#f6e7c1;box-shadow:inset -3px -3px 0 rgba(120,80,30,.25),0 0 0 3px #4a2e14,0 5px 0 2px rgba(8,4,16,.45);white-space:nowrap;z-index:2}
-.wsign .mt{font-size:clamp(11px,4.3cqw,17px);line-height:1}
-.wsign small{font-family:var(--body);font-weight:700;font-size:clamp(9px,2.9cqw,12px);letter-spacing:.04em;line-height:1;opacity:.72}
+.btn.wsign{position:absolute;translate:-50% -50%;margin:0;padding:clamp(4px,1.5cqw,7px) clamp(6px,2.4cqw,11px) clamp(3px,1.2cqw,6px);display:flex;flex-direction:column;align-items:center;gap:clamp(1px,.7cqw,3px);
+  color:#fff3d6;text-shadow:1px 1px 0 #3a2210;background:linear-gradient(#a8703c 0 50%,#9a6434 50% 100%);box-shadow:inset 0 2px 0 rgba(255,220,160,.35),inset 0 -2px 0 rgba(40,20,5,.35),0 0 0 2px #3a2210,0 4px 0 1px rgba(8,4,16,.4);white-space:nowrap;z-index:2}
+.btn.wsign::after{content:'';position:absolute;left:50%;top:calc(100% + 2px);width:5px;height:clamp(4px,2cqw,8px);translate:-50% 0;background:#6a4020;box-shadow:0 0 0 2px #3a2210;pointer-events:none}
+.btn.wsign:hover,.btn.wsign:focus-visible{filter:brightness(1.12)}
+.btn.wsign:active{translate:-50% calc(-50% + 2px);box-shadow:inset 0 2px 0 rgba(255,220,160,.35),inset 0 -2px 0 rgba(40,20,5,.35),0 0 0 2px #3a2210,0 2px 0 1px rgba(8,4,16,.4)}
+.btn.wmain:active{translate:-50% 3px}
+.wsign .mt{font-size:clamp(10px,3.7cqw,15px);line-height:1}
+.wsign small{font-family:var(--body);font-weight:700;font-size:clamp(8px,2.5cqw,11px);letter-spacing:.04em;line-height:1;opacity:.85}
 .wsign .gadot{position:absolute;top:-5px;right:-5px;width:10px;height:10px;background:#ffd23f;box-shadow:0 0 0 2px var(--ink)}
 #play .wbox{--wrim:#3f7f4a}
 #gauntlet .wbox{--wrim:#2c4a7a}
@@ -1566,15 +1570,15 @@ html.reduced .drag-ghost{rotate:none}
     <h2 class="panel-title">PLAY</h2>
     <div class="world">
       <div class="wstage"><div class="wbox" id="playMap" style="--ar:.8">
-        <canvas id="pmCv" width="128" height="160" role="img" aria-label="The island: the coliseum, the lighthouse, the training ground and the harbor, with paths meeting where you stand."></canvas>
+        <canvas id="pmCv" width="128" height="160" role="img" aria-label="The island: the coliseum with a battle going on, the lighthouse, the training ground where your critter practices, and the harbor where players come in by boat, with paths meeting where you stand."></canvas>
         <button class="whit" type="button" data-go="coBtn" tabindex="-1" aria-hidden="true" style="left:6%;top:12%;width:42%;height:22%"></button>
         <button class="whit" type="button" data-go="gaBtn" tabindex="-1" aria-hidden="true" style="left:64%;top:2%;width:30%;height:26%"></button>
         <button class="whit" type="button" data-go="spBtn" tabindex="-1" aria-hidden="true" style="left:8%;top:62%;width:36%;height:18%"></button>
         <button class="whit" type="button" data-go="mpBtn" tabindex="-1" aria-hidden="true" style="left:62%;top:60%;width:36%;height:22%"></button>
-        <button class="btn alt wsign" id="coBtn" type="button" style="left:27%;top:39%" aria-label="COLISEUM: 2 to 6 players, the last critter standing wins."><span class="mt">COLISEUM</span><small>2-6 PLAYERS</small></button>
-        <button class="btn alt wsign" id="gaBtn" type="button" style="left:76%;top:32%" aria-label="BEACON: climb a lighthouse, floor by floor."><span class="mt">BEACON</span><small>CLIMB</small></button>
-        <button class="btn alt wsign" id="spBtn" type="button" style="left:26%;top:86%" aria-label="SINGLE PLAYER: battle the computer, 1V1 or 3V3."><span class="mt">SINGLE PLAYER</span><small>VS COMPUTER</small></button>
-        <button class="btn alt wsign" id="mpBtn" type="button" style="left:75%;top:88%" aria-label="MULTIPLAYER: battle other players online, 1V1 or 3V3."><span class="mt">MULTIPLAYER</span><small>ONLINE</small></button>
+        <button class="btn alt wsign" id="coBtn" type="button" style="left:28%;top:41%" aria-label="COLISEUM: 2 to 6 players, the last critter standing wins."><span class="mt">COLISEUM</span><small>2-6 PLAYERS</small></button>
+        <button class="btn alt wsign" id="gaBtn" type="button" style="left:79%;top:35%" aria-label="BEACON: climb a lighthouse, floor by floor."><span class="mt">BEACON</span><small>CLIMB</small></button>
+        <button class="btn alt wsign" id="spBtn" type="button" style="left:26%;top:87%" aria-label="SINGLE PLAYER: battle the computer, 1V1 or 3V3."><span class="mt">SINGLE PLAYER</span><small>VS COMPUTER</small></button>
+        <button class="btn alt wsign" id="mpBtn" type="button" style="left:76%;top:91%" aria-label="MULTIPLAYER: battle other players online, 1V1 or 3V3."><span class="mt">MULTIPLAYER</span><small>ONLINE</small></button>
       </div></div>
     </div>
     <div class="dock"><button class="btn alt" id="playBackBtn" type="button">BACK</button></div>
@@ -12092,7 +12096,7 @@ function openPlay(){ demoScene(); setControls(false); state = 'title'; show('pla
    lighthouse on its rocks (top right; its lamp only shines once you have beaten the Keeper), the training ground for
    SINGLE PLAYER (bottom left) and the harbor for MULTIPLAYER (bottom right: players come in by boat, and the radio mast
    sends out its signal). The paths all meet in the middle, where you stand. Tapping a place works like its sign. */
-let mcRaf = 0, pmTr = null;
+let mcRaf = 0, pmTr = null, pmMon = null, pmHot = null, pmWalk = null, pmGoing = false;
 const PM_W = 128, PM_H = 160;
 function pmEdge(y){ const d = (y - 82) / 72; if(Math.abs(d) >= 1) return null; const hw = 57 * Math.sqrt(1 - d*d);
   return [Math.round(64 - hw + 3*Math.sin(y*.21) + 2*Math.sin(y*.07 + 1)), Math.round(64 + hw - 3*Math.sin(y*.17 + 2) - 2*Math.sin(y*.09))]; }
@@ -12100,7 +12104,14 @@ function mcSet(){
   try{ bcHeroSet(); }catch(e){}
   try{ const big = trainerCanvas(myLook(), 'stand'), c = document.createElement('canvas'); c.width = 16; c.height = 21;   // you, at map size
     const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(big, 0, 0, 32, 42, 0, 0, 16, 21); pmTr = c; }catch(e){ pmTr = null; }
+  try{ const k = petForm(), sp = SPR[skinKey(k, armorStage(k))] || SPR[k], fr = sp && sp.front;   // your favorite critter, training
+    const mk = im => { const c = document.createElement('canvas'); c.width = c.height = 16; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(im, 0, 0, 32, 32, 0, 0, 16, 16); return c; };
+    pmMon = fr ? {idle: mk(fr.img), hit: mk(((fr.frames && (fr.frames.tackle || fr.frames.idle1)) || fr).img)} : null; }catch(e){ pmMon = null; }
+  pmHot = null; pmWalk = null; pmGoing = false;
 }
+// where each place is (for the sparkle ring when its sign is pointed at) and where you walk to when you pick it
+const PM_SPOT = {coBtn:[34, 42, 27, 19], gaBtn:[100, 28, 17, 27], spBtn:[32, 113, 23, 17], mpBtn:[104, 115, 23, 18]};
+const PM_GO = {coBtn:[37, 60], gaBtn:[94, 50], spBtn:[34, 101], mpBtn:[90, 112]};
 function mcDraw(t){
   const cv = $('#pmCv'); if(!cv) return; const g = cv.getContext('2d'), r = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); };
   // the sea
@@ -12142,8 +12153,11 @@ function mcDraw(t){
   r(13, 101, 38, 25, '#7ccf64'); for(let y = 101; y < 126; y += 4) r(13, y, 38, 2, '#86d86e');
   for(let x = 12; x <= 51; x += 4){ r(x, 99, 1, 4, '#7a4a24'); r(x, 124, 1, 4, '#7a4a24'); } r(12, 100, 40, 1, '#a0703a'); r(12, 125, 40, 1, '#a0703a');
   for(let y = 99; y <= 127; y += 4){ r(12, y, 1, 3, '#7a4a24'); r(51, y, 1, 3, '#7a4a24'); }
-  const sw = Math.round(Math.sin(t*2)*.6); r(25, 106, 1, 14, '#7a4a24'); r(21 + sw, 109, 9, 1, '#c89a3a'); r(23 + sw, 107, 5, 7, '#e8c25a'); r(24 + sw, 103, 3, 4, '#f0d070'); r(24 + sw, 104, 1, 1, '#5a3820'); r(26 + sw, 104, 1, 1, '#5a3820');
-  r(39, 107, 1, 13, '#7a4a24'); for(const [rad, col] of [[5, '#e8483c'], [3, '#ffffff'], [1, '#e8483c']]) for(let dy = -rad; dy <= rad; dy++) for(let dx = -rad; dx <= rad; dx++) if(dx*dx + dy*dy <= rad*rad + 1) r(39 + dx, 108 + dy, 1, 1, col);
+  const tp = t % 1.5, hit = tp < .22, sw = hit ? (Math.floor(tp*28) % 2 ? -1 : 1) : Math.round(Math.sin(t*2)*.4);
+  r(20, 106, 1, 14, '#7a4a24'); r(16 + sw, 109, 9, 1, '#c89a3a'); r(18 + sw, 107, 5, 7, '#e8c25a'); r(19 + sw, 103, 3, 4, '#f0d070'); r(19 + sw, 104, 1, 1, '#5a3820'); r(21 + sw, 104, 1, 1, '#5a3820');
+  r(46, 109, 1, 11, '#7a4a24'); for(const [rad, col] of [[4, '#e8483c'], [2, '#ffffff'], [0, '#e8483c']]) for(let dy = -rad; dy <= rad; dy++) for(let dx = -rad; dx <= rad; dx++) if(dx*dx + dy*dy <= rad*rad + 1) r(46 + dx, 108 + dy, 1, 1, col);
+  if(pmMon){ g.globalAlpha = .3; r(28, 121, 12, 2, '#1a3a1a'); g.globalAlpha = 1; g.drawImage(hit ? pmMon.hit : pmMon.idle, 26 - (hit ? 2 : 0), 106 - (!hit && Math.floor(t/.5) % 2 ? 1 : 0)); }
+  if(hit) for(const [dx, dy] of [[-1, -2], [1, 0], [-1, 2], [0, -1]]) r(25 + dx, 109 + dy, 1, 1, tp < .11 ? '#ffffff' : '#ffe36a');
   // MULTIPLAYER: the harbor office, its radio mast and signal, the pier and a ferry coming in
   r(84, 108, 12, 9, '#e8dcc4'); r(83, 106, 14, 2, '#3a6ac8'); r(85, 105, 10, 1, '#3a6ac8'); r(89, 112, 3, 5, '#5a3a22'); r(86, 110, 2, 2, '#8fd0ff'); r(93, 110, 2, 2, '#8fd0ff');
   for(let y = 92; y < 117; y++){ const w = 1 + Math.floor((y - 92)/8); r(100 - w, y, 1, 1, '#4a4a5a'); r(100 + w, y, 1, 1, '#4a4a5a'); if(y % 4 === 0) r(100 - w, y, w*2 + 1, 1, '#4a4a5a'); }
@@ -12152,16 +12166,57 @@ function mcDraw(t){
   for(let x = 104; x < 128; x++){ r(x, 120, 1, 3, x % 4 ? '#a0703a' : '#7a4a24'); if(x % 6 === 1) r(x, 123, 1, 4, '#5a3a22'); }
   const bx = 112 + Math.round(Math.sin(t*.5)*2), by = 128 + Math.round(Math.sin(t*1.6));
   r(bx - 9, by, 19, 3, '#f0ece0'); r(bx - 8, by + 3, 17, 2, '#3a6ac8'); r(bx - 3, by - 4, 8, 4, '#e8dcc4'); r(bx - 2, by - 3, 2, 2, '#8fd0ff'); r(bx + 2, by - 3, 2, 2, '#8fd0ff'); r(bx + 3, by - 7, 2, 3, '#c8323a');
+  // the coliseum's gate, and two critters battling inside while the crowd cheers
+  r(ax - 2, 52, 5, 5, '#3a2414'); r(ax - 1, 51, 3, 1, '#3a2414'); r(ax - 1, 53, 3, 4, '#24160c');
+  { const cp = t % 1.8, k = cp < .5 ? cp / .5 : cp < .7 ? 1 : Math.max(0, 1 - (cp - .7) / .6), dx = Math.round(k * 4), hop = Math.floor(t*6) % 2;
+    for(const [x, col, dk, s2] of [[ax - 8 + dx, '#e8483c', '#8a2a24', 1], [ax + 5 - dx, '#5a7bea', '#2a3a8a', -1]]){
+      const y = ay - 2 - (k < 1 ? hop : 0); r(x, y, 4, 3, col); r(x + (s2 > 0 ? 2 : 1), y, 1, 1, '#ffffff'); r(x, y + 3, 4, 1, dk); }
+    if(cp > .45 && cp < .75){ const c2 = cp < .6 ? '#ffffff' : '#ffe36a'; r(ax - 1, ay - 5, 1, 1, c2); r(ax + 1, ay - 4, 1, 1, c2); r(ax - 2, ay - 2, 1, 1, c2); r(ax + 1, ay - 1, 1, 1, c2); r(ax, ay - 3, 1, 1, '#ffffff'); } }
+  // the keeper's chimney smoke and the sea breaking on the lighthouse rocks
+  r(93, 32, 2, 3, '#5a3a22');
+  for(let i = 0; i < 3; i++){ const a = (t*.35 + i/3) % 1; g.globalAlpha = .55*(1 - a); r(93 + Math.sin(t*1.3 + i)*1.5 + a*4, 30 - a*12, 2 + (a > .5 ? 1 : 0), 2, '#e8e8f0'); } g.globalAlpha = 1;
+  for(let i = 0; i < 4; i++){ const a = (t*.9 + i*.27) % 1; if(a < .35) r(106 + i*3, 50 - a*6, 1, 1, '#e8f4ff'); }
+  // the harbor: players stepping off the ferry and walking up to the office, data flying in to the mast from across the sea
+  for(let i = 0; i < 3; i++){ const u = (t/7 + i/3) % 1; if(u > .72) continue; const k = u / .72, x = 112 - k*21, y = 121 - (k > .7 ? (k - .7)/.3*4 : 0), step = Math.floor(t*6 + i) % 2;
+    r(x, y - 5, 2, 2, '#f0c8a0'); r(x, y - 3, 2, 2, ['#e8483c', '#58c04a', '#f4c430'][i]); r(x + step, y - 1, 1, 1, '#2a2440'); r(x + 1 - step, y - 1, 1, 1, '#2a2440'); }
+  for(let i = 0; i < 3; i++){ const a = (t*.45 + i/3) % 1, x = 127 - a*26, y = 74 + i*7 + (90 - 74 - i*7)*a; r(x, y, 1, 1, a < .85 ? '#8ff0ff' : '#ffffff'); if(a < .8) { g.globalAlpha = .4; r(x + 1, y - (90 - 74 - i*7)/26, 1, 1, '#8ff0ff'); g.globalAlpha = 1; } }
+  // trees, bushes, flowers and stones in the open grass
+  const tree = (x, y, s) => { g.globalAlpha = .25; r(x - s + 1, y + 2, s*2, 2, '#1a3a1a'); g.globalAlpha = 1; r(x - 1, y - 1, 2, 4, '#6a4020');
+    for(let dy = -s; dy <= s; dy++) for(let dx = -s; dx <= s; dx++) if(dx*dx + dy*dy <= s*s + 1) r(x + dx, y - s - 1 + dy, 1, 1, dy < 0 && dx < 0 && dx*dx + dy*dy > (s - 2)*(s - 2) ? '#5cb04c' : (dx*3 + dy*5) % 7 ? '#3f8a3c' : '#357a34'); };
+  for(const [x, y, s] of [[64, 24, 4], [73, 19, 3], [79, 28, 4], [60, 36, 3], [113, 66, 4], [118, 76, 3], [111, 84, 3], [14, 74, 3], [21, 84, 4], [13, 92, 3], [61, 132, 4], [70, 140, 3], [56, 146, 3], [77, 128, 3]]) tree(x, y, s);
+  for(const [x, y] of [[44, 70], [80, 64], [50, 92], [72, 102], [24, 64], [86, 132], [66, 120], [52, 136], [74, 48], [118, 96], [40, 148]]){
+    r(x, y, 1, 1, '#f4f0e0'); r(x + 2, y + 1, 1, 1, '#f07cb4'); r(x + 1, y + 3, 1, 1, '#f4c430'); r(x + 1, y + 1, 1, 1, '#58a04a'); }
+  for(const [x, y] of [[28, 152], [96, 150], [10, 108], [119, 58], [47, 16]]){ r(x, y, 3, 2, '#9aa0b0'); r(x, y, 2, 1, '#c4c8d4'); }
+  // out at sea: a far sail, and now and then a fish jumps
+  { const sx = ((t*1.5) % 60) + 2; r(sx, 7, 3, 1, '#5a3a22'); r(sx + 1, 3, 1, 4, '#f4efe2'); r(sx + 2, 4, 1, 3, '#f4efe2'); }
+  { const fp = t % 5.5; if(fp < .9){ const a = fp / .9; r(6 + a*6, 132 - Math.sin(a*Math.PI)*6, 2, 1, '#ff9a3c'); } else if(fp < 1.3) r(12, 132, 3, 1, '#cfe8ff'); }
+  // the place you are pointing at sparkles
+  if(pmHot && PM_SPOT[pmHot]){ const [hx, hy, hrx, hry] = PM_SPOT[pmHot];
+    for(let i = 0; i < 12; i++){ const an = i / 12 * Math.PI*2 + t*.9, x = hx + Math.cos(an)*hrx, y = hy + Math.sin(an)*hry, on = (i + Math.floor(t*8)) % 3;
+      r(x, y, 1, 1, on ? '#fff6c0' : '#ffffff'); if(!on){ r(x - 1, y, 1, 1, '#ffe36a'); r(x + 1, y, 1, 1, '#ffe36a'); r(x, y - 1, 1, 1, '#ffe36a'); r(x, y + 1, 1, 1, '#ffe36a'); } } }
   // a cloud's shadow drifting over, gulls, and you at the crossroads
   const cx = ((t*4) % (PM_W + 60)) - 40; g.globalAlpha = .12; r(cx, 60, 30, 8, '#0a1a3a'); r(cx + 6, 57, 18, 3, '#0a1a3a'); g.globalAlpha = 1;
   for(let i = 0; i < 2; i++){ const x = ((t*(9 + i*4) + i*70) % (PM_W + 40)) - 20, y = 70 + i*50 + Math.sin(t*2 + i)*2, up = Math.sin(t*8 + i) > 0 ? 1 : 0;
     r(x - 2, y - up, 2, 1, '#ffffff'); r(x, y, 1, 1, '#ffffff'); r(x + 1, y - up, 2, 1, '#ffffff'); }
-  g.globalAlpha = .3; r(58, 84, 12, 2, '#3a2a10'); g.globalAlpha = 1;
-  if(pmTr){ g.imageSmoothingEnabled = false; g.drawImage(pmTr, 56, 64 + (REDUCED ? 0 : Math.floor(t/.8) % 2)); }
+  let fx = 64, fy = 85, bob = REDUCED ? 0 : Math.floor(t/.8) % 2;
+  if(pmWalk){ const u = Math.min(1, (t - pmWalk.t0) / .42); fx = 64 + (pmWalk.to[0] - 64)*u; fy = 85 + (pmWalk.to[1] - 85)*u; bob = Math.floor(t*14) % 2;
+    g.globalAlpha = .5; for(let k = 1; k <= 3; k++) r(fx - (pmWalk.to[0] - 64)*.06*k, fy - (pmWalk.to[1] - 85)*.06*k, 2, 1, '#e8d49a'); g.globalAlpha = 1; }
+  g.globalAlpha = .3; r(fx - 6, fy - 1, 12, 2, '#3a2a10'); g.globalAlpha = 1;
+  if(pmTr){ g.imageSmoothingEnabled = false; g.drawImage(pmTr, Math.round(fx - 8), Math.round(fy - 21) + bob); }
 }
 function mcTick(now){ mcRaf = 0; if(screens.play.hidden) return; mcDraw(now/1000); if(!REDUCED) mcRaf = requestAnimationFrame(mcTick); }
 function mcStart(){ mcDraw(performance.now()/1000); if(!REDUCED && !mcRaf) mcRaf = requestAnimationFrame(mcTick); }
 for(const h of document.querySelectorAll('.whit[data-go]')) h.addEventListener('click', () => $('#' + h.dataset.go).click());
+// picking a place: you walk down its path first (a short moment), then the mode opens; pointing at a sign or place makes it sparkle
+$('#playMap').addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('.wsign'); if(!b || !PM_GO[b.id] || pmGoing || REDUCED || screens.play.hidden) return;
+  e.stopImmediatePropagation(); e.preventDefault(); if(pmWalk) return;
+  ac(); pmHot = b.id; pmWalk = {to: PM_GO[b.id], t0: performance.now()/1000};
+  setTimeout(() => { const go = !screens.play.hidden; pmGoing = true; try{ if(go) b.click(); } finally { pmGoing = false; pmWalk = null; pmHot = null; } }, 460);
+}, true);
+for(const el of document.querySelectorAll('#playMap .wsign, #playMap .whit')){ const id = el.dataset.go || el.id;
+  const on = () => { if(!pmWalk){ pmHot = id; if(REDUCED) mcDraw(performance.now()/1000); } }, off = () => { if(!pmWalk && pmHot === id){ pmHot = null; if(REDUCED) mcDraw(performance.now()/1000); } };
+  el.addEventListener('pointerenter', on); el.addEventListener('pointerleave', off); el.addEventListener('focus', on); el.addEventListener('blur', off); }
 $('#playBtn').addEventListener('click', () => { ac(); sfx.blip(); openPlay(); });
 $('#playBackBtn').addEventListener('click', () => { sfx.blip(); state = 'title'; show('title'); });
 /* ---- BEACON: pick a critter and climb floor after floor of harder battles ----
@@ -15246,7 +15301,7 @@ async function leaveOnline(to){
   endMatchView(); setScreenMode(); restoreResultButtons();
   DIFF = DIFFS[diff];
   scarsReset(); fx=[]; parts=[]; projs=[]; floats=[]; msgQ=[]; msg.t=0;
-  demoScene(); setControls(false); state = 'title'; show(to === 'play' ? 'play' : 'title');
+  demoScene(); setControls(false); state = 'title'; if(to === 'play') openPlay(); else show('title');
 }
 function friendLeft(){
   const wasMatch = net.inMatch;
