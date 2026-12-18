@@ -463,6 +463,30 @@ button{border:0;border-radius:0}
 @media (max-height:600px){ #gaRec .garows dt,#gaRec .garows dd{padding:4px 0 3px} #gaRec .garows dd{font-size:15px} .gamast img{width:26px;height:26px} }
 .gaws .galbl{width:100%;max-width:340px;margin:4px 0 -2px}
 .gaitem[aria-disabled="true"]{cursor:default}
+/* the Beacon INDEX: a grid of everything that unlocks; gray until found, then tap one to read about it below its grid */
+.gapair{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}   /* LOGBOOK and INDEX share a row on the hub */
+.gapair .modebig{margin:0;min-width:0;padding-inline:8px}
+.gapair .modebig .mt{font-size:clamp(18px,5.6vw,24px)}
+.gapair .modebig small{font-size:12px}
+.ixsecs{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
+.gaidx .galbl{display:flex;justify-content:space-between;gap:8px}
+.ixgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:8px;width:100%;max-width:340px}
+.btn.ixt{margin:0;padding:6px 2px 5px;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.ixt .gi{flex:none;display:grid;place-items:center;width:36px;height:36px;background:repeating-conic-gradient(#efe6d0 0 25%,#e6dcc4 0 50%) 0 0/8px 8px;box-shadow:0 0 0 2px var(--ink)}
+.ixt .gi img{width:28px;height:28px;object-fit:contain;image-rendering:pixelated}
+.ixt .ixn{font-family:var(--body);font-weight:700;font-size:10px;letter-spacing:0;text-transform:none;line-height:1.15;text-align:center;width:100%;min-height:2.3em;overflow:hidden;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.btn.ixt:disabled{opacity:1;background:#d9d2c0;cursor:default}
+.btn.ixt:disabled .gi img{filter:grayscale(1) brightness(.8);opacity:.4}
+.btn.ixt:disabled .ixn{opacity:.5}
+.ixt[aria-pressed="true"]{box-shadow:var(--pb),0 0 0 4px var(--volt)}
+.ixinfo{width:100%;max-width:340px;display:flex;gap:12px;align-items:flex-start;padding:10px;background:var(--cream);box-shadow:0 0 0 3px var(--ink);text-align:left}
+.ixinfo .gi{flex:none;display:grid;place-items:center;width:44px;height:44px;background:repeating-conic-gradient(#efe6d0 0 25%,#e6dcc4 0 50%) 0 0/8px 8px;box-shadow:0 0 0 2px var(--ink)}
+.ixinfo .gi img{width:34px;height:34px;object-fit:contain;image-rendering:pixelated}
+.ixinfo .gt{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.ixinfo .mt{font-family:var(--display);font-size:13px;line-height:1.2;color:var(--ink)}
+.ixinfo .gp{align-self:flex-start;font-family:var(--display);font-size:8px;letter-spacing:.06em;line-height:1;padding:5px 6px 4px;background:var(--ink);color:var(--cream)}
+.ixinfo p{margin:0;font-family:var(--body);font-weight:700;font-size:13px;line-height:1.3;color:#2a2240}
+.ixinfo p.ixhow{font-size:12px;color:#5a4f72}
 .gamast{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;width:100%;max-width:340px}
 .gamast li{display:grid;justify-items:center;gap:2px;padding:4px 2px;background:rgba(0,0,0,.25);box-shadow:0 0 0 2px var(--ink)}
 .gamast li.gold{box-shadow:0 0 0 2px #ffd23f}
@@ -1529,13 +1553,20 @@ html.reduced .drag-ghost{rotate:none}
       <button class="btn modebig" id="gaClimbBtn" type="button"><span class="mt">CLIMB</span><small id="gaClimbSub">Start a climb.</small></button>
       <button class="btn alt modebig" id="gaCardsBtn" type="button" hidden><span class="mt">CARDS</span><small id="gaCardsSub">Your cards and Beacon moves.</small></button>
       <button class="btn alt modebig" id="gaWsBtn" type="button"><span class="mt">WORKSHOP</span><small id="gaWsSub">Spend lamp oil on upgrades.</small></button>
-      <button class="btn alt modebig" id="gaRecBtn" type="button"><span class="mt">LOGBOOK</span><small>Your best climbs.</small></button>
+      <div class="gapair">
+        <button class="btn alt modebig" id="gaRecBtn" type="button"><span class="mt">LOGBOOK</span><small>Your best climbs.</small></button>
+        <button class="btn alt modebig" id="gaIdxBtn" type="button"><span class="mt">INDEX</span><small id="gaIdxSub">Everything you can unlock.</small></button>
+      </div>
     </div>
     <div class="panelbox gaws" id="gaWs" hidden>
       <p class="gafloor">LAMP OIL <b id="wsOil">0</b></p>
       <p class="galbl">PERKS</p><div class="gaitems wide" id="wsPerks"></div>
       <p class="galbl">EVENT CHARTS</p><div class="gaitems wide" id="wsCharts"></div>
       <p class="galbl">KEEPSAKES</p><div class="gaitems wide" id="wsKs"></div>
+    </div>
+    <div class="panelbox gaws gaidx" id="gaIdx" hidden>
+      <p class="gafloor">FOUND <b id="ixN">0</b></p>
+      <div class="ixsecs" id="ixSecs"></div>
     </div>
     <div class="panelbox garec" id="gaRec" hidden>
       <dl class="garows" id="gaRecRows"></dl>
@@ -12067,6 +12098,8 @@ const GA_ICON = {
   herb:   ['............','.......KKKK.','.....KKgGGK.','....KgggGgK.','...KggggggK.','..KgggggKK..','..KggggK....','.KgKKKK.....','.KK.........','KK..........','............','............'],
   lucky:  ['............','...KKKKKK...','..KyyyyyyK..','.KyYyyyyyyK.','.KyYyKKyyyK.','.KyyKyyyyyK.','.KyyKyyyyyK.','.KyyyKKyydK.','.KyyyyyyddK.','..KyyyyddK..','...KKKKKK...','............'],
 };
+GA_ICON.flag = ['.KK.........','.KcKKKKKKK..','.KcKrrrrrrK.','.KcKrWrrrrK.','.KcKrrrrrK..','.KcKrrrrrrK.','.KcKKKKKKK..','.KcK........','.KcK........','.KcK........','KKKKK.......','KccccK......'];
+GA_ICON.ribbon = ['...KKKKKK...','..KyyyyyyK..','.KyYYyyyyyK.','.KyYyyyydyK.','.KyyyyyyddK.','..KyyyyddK..','...KKKKKK...','...KrrKbbK..','..KrrK.KbbK.','..KrK...KbK.','..KK.....KK.','............'];
 const gaIconUrl = {};
 function gaItemIcon(k){
   if(gaIconUrl[k]) return gaIconUrl[k];
@@ -12232,6 +12265,86 @@ function wsBuy(k){
   sfx.go(); wsRender();
   gaMsg(it.t === 'perk' ? `${it.name} is on for every climb.` : it.t === 'chart' ? `New event charted! It can come up from your next climb.` : `You got ${it.name}! Pick it before a climb.`);
 }
+/* THE INDEX (Beacon hub): every unlockable in the Beacon, by kind. Gray until found; a found one opens its card
+   (what it does and where it comes from) right under its grid. */
+const GA_EV_IDX = {
+  toll:'Smugglers want sparks to let you pass. Pay, fight them for their loot, or try to sneak by.',
+  sleeper:'A giant wild critter sleeps on the stairs. Tiptoe past, wake it for its treasure, or take the long way.',
+  chest:'An old chest that might hold a keepsake, an item, or a critter hiding inside.',
+  rival:'A trainer who bets a keepsake on a battle.',
+  fortune:'Pay a few sparks for a keepsake, an item or a rest.',
+  wreck:'Search a wrecked boat for items and sparks. Something may live inside.',
+  castaway:'Trade a KELP TONIC or some sparks for a gift.',
+  merchant:'Trade an item from your bag for sparks, or buy a mystery box.',
+  lost:'A lost critter that wants to join your team.',
+  well:'Toss sparks into the well for a rest, an item or a keepsake.',
+  storm:'Rest out the storm, or push on into a tougher trainer.',
+  ghost:'Answer a riddle for a keepsake. Get it wrong and a critter attacks.',
+};
+const ixArtUrl = {};
+function ixEvIcon(k){   // an event's picture, as in the climb
+  if(ixArtUrl[k]) return ixArtUrl[k];
+  const art = GA_EVENTS[k].art; let u = '';
+  try{ u = art === 'trainer' ? trainerCanvas(npcLook('idx:' + k), 'stand').toDataURL()
+       : art === 'brute' ? SPR[skinKey('kragoth', 0)].front.img.toDataURL()
+       : art === 'critter' ? SPR[skinKey('lunibun', 0)].front.img.toDataURL() : gaItemIcon(art); }catch(e){ u = gaItemIcon('chart'); }
+  return ixArtUrl[k] = u;
+}
+function ixList(){
+  bcpLoad(); gearLoad();
+  const wsCost = k => `WORKSHOP: ${BC_WS[k].cost} lamp oil.`;
+  const ksHow = k => { const g = GEAR.ks[k];
+    if(g.src === 'ms'){ const m = BCP.ms.find(x => x.ks === k); return m ? `Milestone: ${m.name}.` : 'A Beacon milestone.'; }
+    if(g.src === 'storm'){ const n = Object.keys(BCP.stormKs).find(x => BCP.stormKs[x] === k); return `Clear STORM ${n} for the first time.`; }
+    if(g.src === 'ws') return wsCost(k);
+    return 'Found on climbs: the supply boat sells them, and events can give them.'; };
+  const stormIt = n => ({k:'s' + n, icon: gaItemIcon('cloud'), name: BCP.storm[n].name, got: bcp.storm >= n, kind:'STORM',
+    desc: `${BCP.storm[n].line} Each STORM level keeps the ones under it, and pays ${Math.round(BCP.oil.storm * n * 100)}% more lamp oil.${bcp.sc.includes(n) ? ' You have cleared it.' : ''}`,
+    how: n === 1 ? 'Beat the Keeper.' : `Clear STORM ${n - 1}.`});
+  const msIt = m => { const r = [m.oil ? `+${m.oil} LAMP OIL` : '', m.ti ? `TITLE: ${TITLES[m.ti].name}` : '', m.ks ? `KEEPSAKE: ${GEAR.ks[m.ks].name}` : '', m.id === 'keeper' ? 'STORM CLIMBS' : ''].filter(Boolean);
+    return {k: m.id, icon: gaItemIcon('flag'), name: m.name, got: bcp.ms.includes(m.id), kind:'MILESTONE', desc: `Rewards: ${r.join(' · ')}.`, how: m.ti ? TITLES[m.ti].how : ''}; };
+  return [
+    {id:'ks', name:'KEEPSAKES', list: Object.keys(GEAR.ks).map(k => ({k, icon: gaItemIcon(k), name: GEAR.ks[k].name, got: gear.ks.includes(k), kind:'KEEPSAKE',
+      desc: `${GEAR.ks[k].desc} Pick one before a climb; it works for the whole climb.`, how: ksHow(k)}))},
+    {id:'it', name:'CLIMB ITEMS', list: Object.keys(GA_ITEMS).map(k => { const it = GA_ITEMS[k]; return {k, icon: gaItemIcon(k), name: it.name, got: bcp.it.includes(k), kind: it.held ? 'HELD ITEM' : 'BAG ITEM',
+      desc: it.held ? `${it.desc} Works for the whole climb and stacks up to ${it.max}.` : `${it.desc} Used from your bag during a climb.`, how:'The supply boat sells them, and rewards and events can give them.'}; })},
+    {id:'perk', name:'PERKS', list: Object.keys(BC_WS).filter(k => BC_WS[k].t === 'perk').map(k => ({k, icon: gaItemIcon(k), name: BC_WS[k].name, got: bcp.ws.includes(k), kind:'PERK',
+      desc: `${BC_WS[k].desc} Always on.`, how: wsCost(k)}))},
+    {id:'ev', name:'EVENTS', list: Object.keys(GA_EVENTS).map(k => { const E = GA_EVENTS[k], c = Object.keys(BC_WS).find(x => BC_WS[x].ev === k);
+      return {k, icon: ixEvIcon(k), name: E.who, got: bcp.ev.includes(k), kind:'EVENT', desc: GA_EV_IDX[k] || '', how: E.chart && c ? `Its chart comes from the WORKSHOP (${BC_WS[c].cost} lamp oil).` : 'Can come up on any climb.'}; })},
+    {id:'ms', name:'MILESTONES', list: BCP.ms.map(msIt)},
+    {id:'storm', name:'STORMS', list: [1, 2, 3, 4, 5].map(stormIt)},
+    {id:'ti', name:'TITLES', list: Object.keys(TITLES).map(k => ({k, icon: gaItemIcon('ribbon'), name: TITLES[k].name, got: bcp.ti.includes(k), kind:'TITLE',
+      desc:'Show it on your trainer card in MY TRAINER.', how: TITLES[k].how}))},
+  ];
+}
+const ixCount = () => { let a = 0, b = 0; for(const sec of ixList()) for(const x of sec.list){ b++; if(x.got) a++; } return [a, b]; };
+let ixSel = '';   // the open card: "section:key"
+function ixRender(){
+  const secs = ixList(), box = $('#ixSecs'); box.innerHTML = '';
+  const c = ixCount(); $('#ixN').textContent = `${c[0]} / ${c[1]}`;
+  for(const sec of secs){
+    const lbl = document.createElement('p'); lbl.className = 'galbl';
+    lbl.innerHTML = `<span>${sec.name}</span><span>${sec.list.filter(x => x.got).length}/${sec.list.length}</span>`;
+    const grid = document.createElement('div'); grid.className = 'ixgrid'; grid.setAttribute('role', 'group'); grid.setAttribute('aria-label', sec.name);
+    let open = null;
+    for(const x of sec.list){
+      const id = sec.id + ':' + x.k, on = x.got && ixSel === id; if(on) open = x;
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'btn alt ixt'; b.disabled = !x.got;
+      b.innerHTML = `<span class="gi"><img alt="" src="${x.icon}"></span><span class="ixn">${x.got ? x.name : '???'}</span>`;
+      if(x.got){ b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', x.name); }
+      else b.setAttribute('aria-label', `${sec.name}: not found yet`);
+      b.addEventListener('click', () => { sfx.blip(); ixSel = ixSel === id ? '' : id; ixRender(); const t = $(`#ixSecs [data-k="${CSS.escape(id)}"]`); if(t) t.focus({preventScroll:true}); });
+      b.dataset.k = id; grid.append(b);
+    }
+    box.append(lbl, grid);
+    if(open){
+      const d = document.createElement('div'); d.className = 'ixinfo'; d.setAttribute('aria-live', 'polite');
+      d.innerHTML = `<span class="gi"><img alt="" src="${open.icon}"></span><span class="gt"><span class="mt">${open.name}</span><span class="gp">${open.kind}</span><p>${open.desc}</p>${open.how ? `<p class="ixhow">HOW: ${open.how}</p>` : ''}</span>`;
+      box.append(d);
+    }
+  }
+}
 // the STORM picker on the starter screen (once the Keeper has been beaten): CALM or a STORM level unlocked
 function gaStSync(){
   bcpLoad(); $('#gaSt').hidden = !bcp.storm; if(!bcp.storm) return;
@@ -12263,7 +12376,7 @@ function gaLoad(){
       gaRun = r; gaSel = clamp(gaSel, 0, r.team.length - 1); return; } }catch(e){}
   gaRun = null;
 }
-function gaSave(){ try{ if(gaRun) STORE.setItem('critterclash.gauntlet', JSON.stringify(gaRun)); else STORE.removeItem('critterclash.gauntlet'); }catch(e){} }
+function gaSave(){ try{ if(gaRun) STORE.setItem('critterclash.gauntlet', JSON.stringify(gaRun)); else STORE.removeItem('critterclash.gauntlet'); }catch(e){} bcpSeen(); }
 const gaBest = () => { try{ return Math.max(0, parseInt(STORE.getItem('critterclash.gbest') || '0', 10) || 0); }catch(e){ return 0; } };
 function gaRng(seed){ let h = 2166136261 >>> 0; for(const ch of String(seed)){ h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
   return n => { h ^= h << 13; h >>>= 0; h ^= h >>> 17; h ^= h << 5; h >>>= 0; return h % n; }; }
@@ -12347,7 +12460,7 @@ const bcLast = id => { const L = lineById(id), st = L ? L.stages.filter(k => k &
 for(const id of PLAY_IDS) TITLES['m_' + id] = {name: `${SPECIES[bcLast(id)].name} MASTER`, how:`Get all 3 Beacon mastery stars with ${SPECIES[gaBase(id)].name}.`};
 let bcp = null;
 function bcpLoad(){
-  const o = {v:1, oil:0, earned:0, ms:[], mast:{}, storm:0, stormOn:0, sc:[], ws:[], ti:[]};
+  const o = {v:1, oil:0, earned:0, ms:[], mast:{}, storm:0, stormOn:0, sc:[], ws:[], ti:[], ev:[], it:[]};   // ev, it: events met and climb items got (for the INDEX)
   try{ const b = JSON.parse(STORE.getItem('critterclash.beacon') || 'null');
     if(b && typeof b === 'object'){
       o.oil = Math.max(0, b.oil|0); o.earned = Math.max(o.oil, b.earned|0);
@@ -12357,10 +12470,19 @@ function bcpLoad(){
       if(Array.isArray(b.sc)) o.sc = b.sc.filter(n => Number.isInteger(n) && n >= 1 && n <= 5);
       if(Array.isArray(b.ws)) o.ws = b.ws.filter(k => BC_WS[k]);
       if(Array.isArray(b.ti)) o.ti = b.ti.filter(k => TITLES[k]);
+      if(Array.isArray(b.ev)) o.ev = b.ev.filter(k => GA_EVENTS[k]);
+      if(Array.isArray(b.it)) o.it = b.it.filter(k => GA_ITEMS[k]);
     } }catch(e){}
   return bcp = o;
 }
 function bcpSave(){ try{ STORE.setItem('critterclash.beacon', JSON.stringify(bcp)); }catch(e){} }
+// the INDEX: remember every climb item the team has had and every event met (saved only when something is new)
+function bcpSeen(){
+  if(!gaRun) return; const b = bcp || bcpLoad(); let n = 0;
+  for(const k of [...Object.keys(gaRun.bag || {}), ...Object.keys(gaRun.held || {})]) if(GA_ITEMS[k] && !b.it.includes(k)){ b.it.push(k); n++; }
+  const e = gaRun.ev && gaRun.ev.id; if(e && GA_EVENTS[e] && !b.ev.includes(e)){ b.ev.push(e); n++; }
+  if(n) bcpSave();
+}
 const bcpHas = k => (bcp || bcpLoad()).ws.includes(k);   // a WORKSHOP unlock
 function bcpOil(n){ bcpLoad(); bcp.oil += n; bcp.earned += n; bcpSave(); }
 function bcpTitle(t){ if(!bcp.ti.includes(t)) bcp.ti.push(t); }
@@ -12542,7 +12664,7 @@ function gaFloor(n){   // what waits on floor n of this run
 const gaTrName = f => f.kind === 'boss' ? 'KEEPER' : npcLook(f.tr).n;
 function openBeacon(){
   gaLoad(); gaFromBattle = false; demoScene(); setControls(false); state = 'title'; show('gauntlet'); gaMsg(''); gaView('hub');
-  if(!tutSeen.ga) tutStart('ga'); else if(!tutSeen.bc) tutStart('bc'); else if(!tutSeen.ws) tutStart('ws');
+  if(!tutSeen.ga) tutStart('ga'); else if(!tutSeen.bc) tutStart('bc'); else if(!tutSeen.ws) tutStart('ws'); else if(!tutSeen.ix) tutStart('ix');
 }
 function gaMsg(t){ $('#gaMsg').textContent = t || ''; }
 /* RUN SCREEN MOTION: instead of a message, what changed moves. Coming back from a win the rows ease in one by one, then
@@ -12624,7 +12746,7 @@ function gaPlay(fx, D){
       gaFloat($('#gaRun .gainfo'), 'EVOLVED!', '#ff9a3c', {right:'0', top:'2px'}); }, D + 960);
   }
 }
-const GA_VIEWS = {hub:'#gaHub', rec:'#gaRec', cards:'#gaCardsView', start:'#gaStart', run:'#gaRun', reward:'#gaReward', rshop:'#gaRShop', event:'#gaEvent', ws:'#gaWs', over:'#gaOver'};
+const GA_VIEWS = {hub:'#gaHub', rec:'#gaRec', cards:'#gaCardsView', start:'#gaStart', run:'#gaRun', reward:'#gaReward', rshop:'#gaRShop', event:'#gaEvent', ws:'#gaWs', idx:'#gaIdx', over:'#gaOver'};
 /* BEACON HUB SCENE: a little pixel picture over CLIMB: the lighthouse on its cliff at night with the keeper's cottage, its
    beam sweeping over the sea, stars twinkling, waves rolling and a boat bobbing. It only animates while the hub shows. */
 const BCH_W = 128, BCH_H = 56, BCH_STARS = Array.from({length:34}, (_, i) => [(i*53 + 7) % BCH_W, (i*29 + 3) % 34, i]).filter(([x, y]) => !(x > 98 && x < 114 && y < 16));
@@ -12660,12 +12782,13 @@ function bcHeroStart(){ if(REDUCED) bcHeroDraw(0); else if(!bchRaf) bchRaf = req
 function gaView(v){
   gaV = v;
   for(const k in GA_VIEWS) $(GA_VIEWS[k]).hidden = k !== v;
-  $('#gaTitle').textContent = {over:'LIGHTS OUT', rec:'LOGBOOK', start:'CLIMB', run:'CLIMB', reward:'REWARD', rshop:'SUPPLY BOAT', event:'EVENT', ws:'WORKSHOP', cards:'CARDS', shop:'SHOP'}[v] || 'BEACON';
+  $('#gaTitle').textContent = {over:'LIGHTS OUT', rec:'LOGBOOK', start:'CLIMB', run:'CLIMB', reward:'REWARD', rshop:'SUPPLY BOAT', event:'EVENT', ws:'WORKSHOP', idx:'INDEX', cards:'CARDS', shop:'SHOP'}[v] || 'BEACON';
   $('#gaStep').textContent = v === 'hub' ? 'PLAY' : 'BEACON';
   ga.armed = false; $('#gaQuitBtn').textContent = 'ABANDON CLIMB';
   if(v === 'hub'){
     $('#gaClimbSub').textContent = gaRun ? `Continue your climb: floor ${gaRun.floor}.` : 'Start a climb.';
     bcpLoad(); $('#gaWsSub').textContent = `${bcp.oil} lamp oil to spend.`;
+    { const c = ixCount(); $('#gaIdxSub').textContent = `${c[0]} of ${c[1]} found.`; }
     gcLoad(); $('#gaCardsSub').textContent = gc.packs ? `${gc.packs} pack${gc.packs === 1 ? '' : 's'} to open.` : 'Your cards and Beacon moves.';
   }
   if(v === 'cards') gcRender();
@@ -12673,6 +12796,7 @@ function gaView(v){
   if(v === 'rec') gaRecRender();
   if(v === 'start'){ gaBuildCards(); tdropClose('#gaStart'); gaKsSync(); gaStSync(); }
   if(v === 'ws') wsRender();
+  if(v === 'idx'){ ixSel = ''; ixRender(); }
   $('#gaMsg').hidden = $('#gaBackBtn').hidden = v === 'run';   // the run screen has no message line and no BACK (the back gesture still goes to the hub)
   if(v === 'over') $('#gaMsg').hidden = true;   // RUN OVER says why inside its panel
   if(v !== 'run' && v !== 'over') gaFxStop();
@@ -12904,7 +13028,7 @@ const gaEvOut = ev => { const c = ev && ev.pick !== null ? gaEvDef(ev).ch[ev.pic
 const gaCheapest = () => Object.keys(gaRun.bag).filter(k => gaRun.bag[k] > 0).sort((a, b) => GA_ITEMS[a].cost - GA_ITEMS[b].cost)[0];   // the item an event's trade takes
 function gaEvNow(){   // the event on this floor, started if it hasn't been
   const f = gaFloor(gaRun.floor); if(f.stop !== 'event') return null;
-  if(!gaRun.ev || gaRun.ev.n !== f.n){ const E = GA_EVENTS[f.evId]; gaRun.ev = {n: f.n, id: f.evId, v: E.vars ? gaRng(gaRun.seed + ':gv' + f.n)(E.vars.length) : 0, pick: null, o: null, fight: '', got: '', rw: 0}; }
+  if(!gaRun.ev || gaRun.ev.n !== f.n){ const E = GA_EVENTS[f.evId]; gaRun.ev = {n: f.n, id: f.evId, v: E.vars ? gaRng(gaRun.seed + ':gv' + f.n)(E.vars.length) : 0, pick: null, o: null, fight: '', got: '', rw: 0}; bcpSeen(); }
   return gaRun.ev;
 }
 // a prize from an event (applied now); what you got, in words
@@ -13144,6 +13268,7 @@ $('#gaNewBtn').addEventListener('click', () => { sfx.blip(); gaMsg(''); gaView('
 $('#gaClimbBtn').addEventListener('click', () => { sfx.blip(); gaMsg(''); gaView(gaRun ? (gaRun.reward ? 'reward' : 'run') : 'start'); });
 $('#gaRecBtn').addEventListener('click', () => { sfx.blip(); gaMsg(''); gaView('rec'); });
 $('#gaWsBtn').addEventListener('click', () => { sfx.blip(); gaMsg(''); gaView('ws'); });
+$('#gaIdxBtn').addEventListener('click', () => { sfx.blip(); gaMsg(''); gaView('idx'); });
 $('#gaQuitBtn').addEventListener('click', () => {
   if(!ga.armed){ ga.armed = true; $('#gaQuitBtn').textContent = 'ABANDON? TAP AGAIN'; sfx.blip(); clearTimeout(ga.armT); ga.armT = setTimeout(() => { ga.armed = false; $('#gaQuitBtn').textContent = 'ABANDON CLIMB'; }, 3000); return; }
   sfx.blip(); gaOver('Climb abandoned.');
@@ -15334,6 +15459,12 @@ function wsSteps(){
     {screen:'gauntlet', target:()=>$('#gaRecBtn'), place:'top', nextLabel:'GOT IT', text:'Reaching new heights unlocks <b>milestones</b> with titles and keepsakes, and each starter earns its own <b>mastery stars</b>. Beat the Keeper to open <b>STORM</b> climbs: harder, but they pay more.'},
   ];
 }
+// the INDEX (its own tutorial for players who had seen the Beacon's before)
+function ixSteps(){
+  return [
+    {screen:'gauntlet', target:()=>$('#gaIdxBtn'), place:'top', nextLabel:'GOT IT', text:`Everything the Beacon can unlock is listed in the <b>INDEX</b>. What you haven't found yet stays gray. ${tapW(true)} one you have found to read about it.`},
+  ];
+}
 function bcSteps(){
   return [
     {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'Once the lamp is lit, another lighthouse shines across the sea. Each one is a <b>night</b> with its own weather, like fog, snow or lightning, and its own keeper at the top.'},
@@ -15348,6 +15479,7 @@ function gaSteps(){
     {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'Some floors are <b>stops</b> with no battle. The <b>supply boat</b> sells a few random things for sparks: items for the climb, plus held items and <b>keepsakes</b> to keep. At an <b>event</b> you choose what to do: it might start a fight, avoid one, or win you a keepsake.'},
     ...bcSteps(),
     ...wsSteps().map(x => Object.assign({}, x, {nextLabel: undefined})),
+    ...ixSteps().map(x => Object.assign({}, x, {nextLabel: undefined})),
     {screen:'gauntlet', target:()=>$(CARDS_ON ? '#gaCardsBtn' : '#gaRecBtn'), place:'top', ...(CARDS_ON ? {} : {nextLabel:'GOT IT'}), text:'Every win also gives your trainer <b>trainer XP</b>, and your critters <b>XP</b> for their level in MY CRITTERS. ' + (CARDS_ON ? '' : 'Before a climb, open a starter&rsquo;s <b>MOVES</b> to change its Beacon moves. ') + (SHOP_OPEN ? 'When a climb ends, you earn <b>embers</b>. Spend them in the <b>SHOP</b> on the home screen on card packs and the daily cards.' : '')},
     ...(CARDS_ON ? [{screen:'gauntlet', target:()=>$('#gaCardsBtn'), place:'top', nextLabel:'GOT IT', text:`In <b>CARDS</b>, see the cards you've collected from packs and wins. ${tapW(true)} a card to change its Beacon moves.`}] : []),
   ];
@@ -15367,14 +15499,14 @@ function shopSteps(){
   ];
 }
 function tutStart(kind){
-  Object.assign(tut, {on:true, kind, i:0, steps: kind==='sp' ? spSteps() : kind==='team' ? teamSteps() : kind==='br' ? brSteps() : kind==='fr' ? frSteps() : kind==='ga' ? gaSteps() : kind==='home' ? homeSteps() : kind==='shop' ? shopSteps() : kind==='bc' ? bcSteps() : kind==='ws' ? wsSteps() : kind==='col' ? colSteps() : mpSteps(), practice:false, data:{moved:0}});
+  Object.assign(tut, {on:true, kind, i:0, steps: kind==='sp' ? spSteps() : kind==='team' ? teamSteps() : kind==='br' ? brSteps() : kind==='fr' ? frSteps() : kind==='ga' ? gaSteps() : kind==='home' ? homeSteps() : kind==='shop' ? shopSteps() : kind==='bc' ? bcSteps() : kind==='ws' ? wsSteps() : kind==='ix' ? ixSteps() : kind==='col' ? colSteps() : mpSteps(), practice:false, data:{moved:0}});
   $('#coachSkip').hidden = false;   // every tutorial can be skipped
   tutEl.root.hidden = false; tutShow();
 }
 function tutShow(){
   const s = tut.steps[tut.i]; if(!s){ tutEnd(); return; }
   if(s.enter) s.enter();
-  tutEl.step.textContent = `${tut.kind==='sp' ? 'HOW TO PLAY' : tut.kind==='team' ? 'TEAM BATTLES' : tut.kind==='br' ? 'COLISEUM' : tut.kind==='fr' ? 'FRIENDS' : tut.kind==='ga' ? 'BEACON' : tut.kind==='bc' ? 'BEACON NIGHTS' : tut.kind==='ws' ? 'BEACON WORKSHOP' : tut.kind==='home' ? 'HOME' : tut.kind==='shop' ? 'SHOP' : tut.kind==='col' ? 'MY CRITTERS' : 'PLAYING ONLINE'} · ${tut.i+1}/${tut.steps.length}`;
+  tutEl.step.textContent = `${tut.kind==='sp' ? 'HOW TO PLAY' : tut.kind==='team' ? 'TEAM BATTLES' : tut.kind==='br' ? 'COLISEUM' : tut.kind==='fr' ? 'FRIENDS' : tut.kind==='ga' ? 'BEACON' : tut.kind==='bc' ? 'BEACON NIGHTS' : tut.kind==='ws' ? 'BEACON WORKSHOP' : tut.kind==='ix' ? 'BEACON INDEX' : tut.kind==='home' ? 'HOME' : tut.kind==='shop' ? 'SHOP' : tut.kind==='col' ? 'MY CRITTERS' : 'PLAYING ONLINE'} · ${tut.i+1}/${tut.steps.length}`;
   tutEl.text.innerHTML = typeof s.text === 'function' ? s.text() : s.text;
   const waits = !!(s.wait || s.until);
   tutEl.next.hidden = waits || !!s.noNext;
@@ -15415,7 +15547,7 @@ function tutEvent(name){ if(!tut.on) return; const s = tut.steps[tut.i]; if(s &&
 function tutEnd(toMenus){
   if(!tut.on) return;
   const wasPractice = tut.practice, kind = tut.kind, finished = tut.i >= tut.steps.length;
-  tut.on = false; tut.practice = false; tutEl.root.hidden = true; tutMarkSeen(kind); if(kind==='ga'){ tutMarkSeen('bc'); tutMarkSeen('ws'); } if(kind==='team' && (finished || toMenus===true)) tutMarkSeen('teamDone'); app.classList.remove('tutpad'); $('#mode3Btn').disabled = false;   // finished or skipped: don't show it again
+  tut.on = false; tut.practice = false; tutEl.root.hidden = true; tutMarkSeen(kind); if(kind==='ga'){ tutMarkSeen('bc'); tutMarkSeen('ws'); tutMarkSeen('ix'); } if(kind==='team' && (finished || toMenus===true)) tutMarkSeen('teamDone'); app.classList.remove('tutpad'); $('#mode3Btn').disabled = false;   // finished or skipped: don't show it again
   if(wasPractice && toMenus){ setControls(false); fx=[]; parts=[]; projs=[]; toSelect(); }
   else if(wasPractice && E && E.ai && E.ai.atk > 99) E.ai.atk = 1.2;   // never leave the practice foe frozen
 }
