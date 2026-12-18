@@ -224,6 +224,7 @@ button{border:0;border-radius:0}
 /* the hub's picture: the lighthouse on its cliff at night, its beam sweeping over the sea */
 .bchero,.brhero{display:block;width:100%;max-width:360px;aspect-ratio:128/56;margin:0 auto 4px;image-rendering:pixelated;box-shadow:var(--pb),0 7px 0 0 rgba(4,8,20,.6)}
 @media (max-height:520px){.bchero,.brhero{max-width:220px}}
+.bchero{aspect-ratio:128/76}
 /* COLISEUM's own look: a sun-baked arena. Crimson banners (buttons, code, title), sandstone-brown panels and player rows */
 #royale{--volt:#ff6450;--panel:#3c2219;--muted:#dcc3a0;background:linear-gradient(rgba(38,18,10,.86),rgba(26,11,6,.96))}
 #royale .panel-title{color:var(--volt);text-shadow:2px 2px 0 var(--ink),0 0 12px rgba(255,100,80,.3)}
@@ -464,10 +465,13 @@ button{border:0;border-radius:0}
 .gaws .galbl{width:100%;max-width:340px;margin:4px 0 -2px}
 .gaitem[aria-disabled="true"]{cursor:default}
 /* the Beacon INDEX: a grid of everything that unlocks; gray until found, then tap one to read about it below its grid */
-.gapair{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}   /* LOGBOOK and INDEX share a row on the hub */
-.gapair .modebig{margin:0;min-width:0;padding-inline:8px}
-.gapair .modebig .mt{font-size:clamp(18px,5.6vw,24px)}
-.gapair .modebig small{font-size:12px}
+/* the hub's smaller doors: WORKSHOP, LOGBOOK and INDEX as icon tiles in one row under CLIMB */
+.gaicons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%}
+.btn.gaico{position:relative;margin:0;min-width:0;padding:10px 4px 9px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.gaico img{width:36px;height:36px;image-rendering:pixelated}
+.gaico .mt{font-size:clamp(12px,3.9vw,16px);line-height:1}
+.gaico small{font-family:var(--body);font-weight:700;font-size:11px;letter-spacing:.02em;line-height:1.1;opacity:.75;white-space:nowrap}
+.gaico .gadot{position:absolute;top:6px;right:6px;width:10px;height:10px;background:#ffd23f;box-shadow:0 0 0 2px var(--ink)}
 .ixsecs{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
 .gaidx .galbl{display:flex;justify-content:space-between;gap:8px}
 .ixgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:8px;width:100%;max-width:340px}
@@ -623,6 +627,12 @@ button{border:0;border-radius:0}
   box-shadow:var(--pb2),0 -5px 0 0 var(--volt),0 5px 0 0 var(--volt),-5px 0 0 0 var(--volt),5px 0 0 0 var(--volt),0 10px 0 0 rgba(8,4,16,.55)}
 .mtile:focus-visible{outline:3px solid #8fb4f0;outline-offset:6px}
 .menu.wide{min-width:250px;align-items:stretch}
+/* PLAY: the four modes as picture cards in a 2 x 2 grid, each with a little moving scene */
+.menu.modecards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%;max-width:420px}
+.btn.modecard{margin:0;min-width:0;padding:8px 8px 10px;display:flex;flex-direction:column;align-items:stretch;gap:7px}
+.modecard .mcart{display:block;width:100%;aspect-ratio:96/57;object-fit:cover;image-rendering:pixelated;box-shadow:0 0 0 2px var(--ink)}
+.modecard .mt{font-size:clamp(13px,4.2vw,19px);line-height:1;text-align:center;white-space:nowrap}
+.modecard small{font-family:var(--body);font-weight:700;font-size:11px;letter-spacing:.04em;line-height:1;text-align:center;opacity:.7}
 #onChoice,#brChoice{gap:16px}
 .screen:not(#result) > *{animation:scrin .38s cubic-bezier(.2,.8,.2,1) backwards}
 .screen > :nth-child(2){animation-delay:.04s}.screen > :nth-child(3){animation-delay:.08s}.screen > :nth-child(4){animation-delay:.12s}
@@ -903,6 +913,11 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 .hrow2 .btn{margin:0;padding-inline:8px}
 .hrow2:has(> #shopBtn[hidden]){grid-template-columns:minmax(0,1fr)}   /* shop closed: FRIENDS takes the whole row */
 #title .hrow2 .btn{padding-block:clamp(9px,1.8vh,14px)}
+/* the home screen's smaller doors: MY CRITTERS, MY TRAINER, (SHOP) and FRIENDS as icon tiles in one row under PLAY */
+.hicons{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:clamp(6px,1.7vh,12px);margin-inline:3px}
+.btn.hico{position:relative;margin:0;min-width:0;padding:clamp(8px,1.5vh,12px) 4px clamp(7px,1.3vh,10px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(4px,.9vh,7px);font-size:clamp(11px,3.4vw,14px);line-height:1.05;text-align:center}
+.hico img{width:clamp(28px,5.2vh,38px);height:clamp(28px,5.2vh,38px);image-rendering:pixelated}
+.hico .newb{position:absolute;top:-7px;right:-7px;margin:0;font-size:11px;padding:3px 4px 2px}
 @media (orientation:landscape) and (max-height:560px){
   #title{display:grid;grid-template-columns:minmax(0,340px) minmax(0,300px);justify-content:center;align-content:center;column-gap:clamp(16px,4vw,40px);row-gap:8px}
   #title .menu.wide{display:contents}
@@ -910,7 +925,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
   #title #devTag{grid-column:1;grid-row:2}
   #title #home{grid-column:1;grid-row:3 / span 4;align-self:start;margin:0}
   #title #playBtn{grid-column:2;grid-row:1 / span 2;align-self:stretch}
-  #title #colBtn{grid-column:2;grid-row:3} #title #trBtn{grid-column:2;grid-row:4} #title .hrow2{grid-column:2;grid-row:5}
+  #title .hicons{grid-column:2;grid-row:3 / span 3}
   #title .menu > .row{grid-column:2;grid-row:6;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
   #title .menu > .row .btn{margin:0;padding-inline:4px;min-width:0}
 }
@@ -1282,11 +1297,11 @@ html.reduced .drag-ghost{rotate:none}
         <p class="hs-plate"><span class="hs-who"><b id="hsName"></b><span id="hsTitle"></span></span><span class="hs-fav" id="hsFav"></span></p>
       </div>
       <button class="btn playbig" id="playBtn" type="button">PLAY<span class="newb" id="playNew" hidden>!</span></button>
-      <button class="btn alt" id="colBtn" type="button">MY CRITTERS</button>
-      <button class="btn alt" id="trBtn" type="button">MY TRAINER<span class="newb" id="trNew" hidden>NEW</span></button>
-      <div class="hrow2">
-        <button class="btn alt" id="shopBtn" type="button" hidden>SHOP<span class="newb" id="shopNew" hidden>!</span></button>
-        <button class="btn alt" id="frBtn" type="button">FRIENDS<span class="newb" id="frNew" hidden>0</span></button>
+      <div class="hicons">
+        <button class="btn alt hico" id="colBtn" type="button"><img alt="" data-ic="paw"><span>MY CRITTERS</span></button>
+        <button class="btn alt hico" id="trBtn" type="button"><img alt="" data-ic="cap"><span>MY TRAINER</span><span class="newb" id="trNew" hidden>NEW</span></button>
+        <button class="btn alt hico" id="shopBtn" type="button" hidden><img alt="" data-ic="chest"><span>SHOP</span><span class="newb" id="shopNew" hidden>!</span></button>
+        <button class="btn alt hico" id="frBtn" type="button"><img alt="" data-ic="pals"><span>FRIENDS</span><span class="newb" id="frNew" hidden>0</span></button>
       </div>
       <div class="row">
         <button class="btn alt small" id="howBtn" type="button">HOW TO PLAY</button>
@@ -1536,11 +1551,11 @@ html.reduced .drag-ghost{rotate:none}
 
   <section id="play" class="screen" hidden>
     <h2 class="panel-title">PLAY</h2>
-    <div class="menu wide modepick">
-      <button class="btn alt modebig" id="spBtn" type="button"><span class="mt">SINGLE PLAYER</span><small>Battle the computer, 1V1 or 3V3.</small></button>
-      <button class="btn alt modebig" id="mpBtn" type="button"><span class="mt">MULTIPLAYER</span><small>Battle other players online, 1V1 or 3V3.</small></button>
-      <button class="btn alt modebig" id="coBtn" type="button"><span class="mt">COLISEUM</span><small>2 to 6 players. The last critter standing wins.</small></button>
-      <button class="btn alt modebig" id="gaBtn" type="button"><span class="mt">BEACON</span><small id="gaSub">Climb a stormy lighthouse, floor by floor.</small></button>
+    <div class="menu wide modecards">
+      <button class="btn alt modecard" id="spBtn" type="button" aria-label="SINGLE PLAYER: battle the computer, 1V1 or 3V3."><canvas class="mcart" id="mcSp" width="96" height="57" aria-hidden="true"></canvas><span class="mt">SINGLE PLAYER</span><small>VS COMPUTER</small></button>
+      <button class="btn alt modecard" id="mpBtn" type="button" aria-label="MULTIPLAYER: battle other players online, 1V1 or 3V3."><canvas class="mcart" id="mcMp" width="96" height="57" aria-hidden="true"></canvas><span class="mt">MULTIPLAYER</span><small>ONLINE</small></button>
+      <button class="btn alt modecard" id="coBtn" type="button" aria-label="COLISEUM: 2 to 6 players, the last critter standing wins."><canvas class="mcart" id="mcCo" width="96" height="57" aria-hidden="true"></canvas><span class="mt">COLISEUM</span><small>2-6 PLAYERS</small></button>
+      <button class="btn alt modecard" id="gaBtn" type="button" aria-label="BEACON: climb a lighthouse, floor by floor."><canvas class="mcart" id="mcGa" width="128" height="76" aria-hidden="true"></canvas><span class="mt">BEACON</span><small>CLIMB</small></button>
     </div>
     <button class="btn alt" id="playBackBtn" type="button">BACK</button>
   </section>
@@ -1549,13 +1564,13 @@ html.reduced .drag-ghost{rotate:none}
     <p class="step" id="gaStep">PLAY</p>
     <h2 class="panel-title" id="gaTitle">BEACON</h2>
     <div class="menu wide modepick gahub" id="gaHub">
-      <canvas class="bchero" id="bcHero" width="128" height="56" aria-hidden="true"></canvas>
+      <canvas class="bchero" id="bcHero" width="128" height="76" role="img" aria-label="The lighthouse at night"></canvas>
       <button class="btn modebig" id="gaClimbBtn" type="button"><span class="mt">CLIMB</span><small id="gaClimbSub">Start a climb.</small></button>
       <button class="btn alt modebig" id="gaCardsBtn" type="button" hidden><span class="mt">CARDS</span><small id="gaCardsSub">Your cards and Beacon moves.</small></button>
-      <button class="btn alt modebig" id="gaWsBtn" type="button"><span class="mt">WORKSHOP</span><small id="gaWsSub">Spend lamp oil on upgrades.</small></button>
-      <div class="gapair">
-        <button class="btn alt modebig" id="gaRecBtn" type="button"><span class="mt">LOGBOOK</span><small>Your best climbs.</small></button>
-        <button class="btn alt modebig" id="gaIdxBtn" type="button"><span class="mt">INDEX</span><small id="gaIdxSub">Everything you can unlock.</small></button>
+      <div class="gaicons">
+        <button class="btn alt gaico" id="gaWsBtn" type="button"><img alt="" data-ic="anvil"><span class="mt">WORKSHOP</span><small id="gaWsSub">0 OIL</small><i class="gadot" id="gaWsDot" hidden></i></button>
+        <button class="btn alt gaico" id="gaRecBtn" type="button"><img alt="" data-ic="book"><span class="mt">LOGBOOK</span><small id="gaRecSub">BEST 0</small></button>
+        <button class="btn alt gaico" id="gaIdxBtn" type="button"><img alt="" data-ic="glass"><span class="mt">INDEX</span><small id="gaIdxSub">0/0</small></button>
       </div>
     </div>
     <div class="panelbox gaws" id="gaWs" hidden>
@@ -12025,7 +12040,67 @@ $('#spBtn').addEventListener('click', () => { ac(); sfx.blip(); if(needTrainer((
 for(const id of ['#mode1Btn','#mode3Btn']) $(id).addEventListener('click', e => { const m = e.currentTarget.dataset.mode; setMode(m); toSelect(); tutEvent('mode-' + m); });
 $('#modeBackBtn').addEventListener('click', () => { if(tut.on) tutEnd(); openPlay(); });
 // PLAY on the home screen: pick SINGLE PLAYER, MULTIPLAYER or COLISEUM (BACK from each mode's first menu comes back here)
-function openPlay(){ demoScene(); setControls(false); state = 'title'; show('play'); }
+function openPlay(){ demoScene(); setControls(false); state = 'title'; show('play'); mcSet(); mcStart(); }
+/* PLAY's picture cards: SINGLE PLAYER (your favorite against a wild critter in a sunny meadow), MULTIPLAYER (two critters
+   at dusk, signals flying between them), COLISEUM (three critters in the arena with the crowd above) and BEACON (the
+   Beacon hub's own lighthouse scene). The foes are picked fresh each time PLAY opens. */
+let mc = null, mcRaf = 0;
+function mcSet(){
+  const fav = (() => { try{ return petForm(); }catch(e){ return null; } })() || foeForm(PLAY_IDS[0], 20), favLine = lineIdOf(fav);
+  const others = PLAY_IDS.filter(id => id !== favLine).sort(() => Math.random() - .5), pick = i => foeForm(others[i % others.length], 20);
+  const sp = k => { try{ return SPR[skinKey(k, 0)]; }catch(e){ return null; } };
+  mc = {fav: sp(fav), sp: sp(pick(0)), mp: sp(pick(1)), co: [sp(pick(2)), sp(pick(3)), sp(pick(4))]};
+  try{ bcHeroSet(); }catch(e){}
+}
+function mcDraw(t){
+  if(!mc) return;
+  const bob = (k, f) => REDUCED ? 0 : Math.round(Math.sin(t*f + k) * .7);
+  const put = (g, s, view, x, y, flip) => { if(!s) return; const im = s[view].img; g.imageSmoothingEnabled = false;
+    if(flip){ g.save(); g.translate(x + 32, y); g.scale(-1, 1); g.drawImage(im, 0, 0); g.restore(); } else g.drawImage(im, x, y); };
+  const box = (g, x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); };
+  const band = (g, y0, y1, cs) => { for(let y = y0; y < y1; y++) box(g, 0, y, 96, 1, cs[Math.min(cs.length - 1, (y - y0)/(y1 - y0)*cs.length | 0)]); };
+  const shadow = (g, x, y) => { g.globalAlpha = .25; box(g, x + 6, y, 20, 2, '#000'); box(g, x + 9, y + 2, 14, 1, '#000'); g.globalAlpha = 1; };
+  // SINGLE PLAYER: a sunny meadow
+  let g = $('#mcSp').getContext('2d');
+  band(g, 0, 38, ['#6fbde8', '#86c8ee', '#9ed4f2', '#b6e0f4']);
+  box(g, 78, 5, 8, 8, '#fff0a0'); box(g, 77, 6, 10, 6, '#fff0a0'); box(g, 79, 4, 6, 10, '#fff0a0');
+  for(let i = 0; i < 3; i++){ const cx = ((i*41 + t*(3 + i)) % 120) - 20, cy = 6 + i*7; box(g, cx, cy, 14, 3, '#ffffff'); box(g, cx + 3, cy - 2, 7, 2, '#ffffff'); }
+  for(let x = 0; x < 96; x++){ const hy = 30 + Math.round(Math.sin(x*.07 + 1)*3); box(g, x, hy, 1, 40 - hy, '#86c260'); }
+  band(g, 38, 57, ['#64ac44', '#5aa03c', '#4f9434']);
+  for(let i = 0; i < 14; i++){ const x = (i*29) % 94, y = 41 + (i*13) % 15; box(g, x, y, 1, 2, '#3f8a2c'); box(g, x + 2, y + 1, 1, 1, '#3f8a2c'); }
+  shadow(g, 8, 50); shadow(g, 56, 50);
+  put(g, mc.fav, 'side', 8, 19 + bob(0, 2.2)); put(g, mc.sp, 'side', 56, 19 + bob(1.5, 2.2), true);
+  if(!REDUCED && Math.sin(t*5) > .3){ box(g, 46, 30, 4, 1, '#ffe14a'); box(g, 47, 29, 2, 3, '#ffe14a'); box(g, 47, 30, 2, 1, '#ffffff'); }
+  // MULTIPLAYER: dusk, two critters far apart and the signal between them
+  g = $('#mcMp').getContext('2d');
+  band(g, 0, 40, ['#1e1438', '#33204f', '#4f2c64', '#7a3c6c', '#b25c64', '#e0845a']);
+  for(let i = 0; i < 12; i++){ const x = (i*37 + 5) % 96, y = (i*11) % 18; if(Math.sin(t*1.5 + i) > -.3) box(g, x, y, 1, 1, '#e8d8ff'); }
+  band(g, 40, 57, ['#2c2240', '#261d38', '#201830']);
+  for(let x = 0; x < 96; x += 8) box(g, x, 40, 1, 17, '#342a4c'); box(g, 0, 40, 96, 1, '#4a3c68');
+  shadow(g, 4, 51); shadow(g, 60, 51);
+  put(g, mc.fav, 'side', 4, 20 + bob(0, 2)); put(g, mc.mp, 'side', 60, 20 + bob(2, 2), true);
+  g.strokeStyle = '#9ef0ff'; g.lineWidth = 1;
+  for(const [cx, ph] of [[20, 0], [76, .5]]) for(let k = 0; k < 3; k++){ const a = REDUCED ? .6 : ((t*.8 + ph + k/3) % 1);
+    g.globalAlpha = 1 - a; g.beginPath(); g.arc(cx, 18, 3 + a*9, Math.PI*1.15, Math.PI*1.85); g.stroke(); }
+  g.globalAlpha = 1;
+  for(let i = 0; i < 6; i++){ const u = REDUCED ? i/6 : ((t*.5 + i/6) % 1); box(g, 24 + u*48, 12 - Math.round(Math.sin(u*Math.PI)*6), 2, 1, i % 2 ? '#9ef0ff' : '#ffffff'); }
+  // COLISEUM: the arena, its arches and banners, the crowd and three critters
+  g = $('#mcCo').getContext('2d');
+  band(g, 0, 12, ['#f4c878', '#eeb064', '#e89a50']);
+  box(g, 0, 12, 96, 22, '#c4925a'); box(g, 0, 12, 96, 2, '#9a6a3c');
+  for(let i = 0; i < 48; i++){ const x = i*2, c = ['#e8483c', '#5a7bea', '#f4c430', '#58c04a', '#f07cb4'][(i*7) % 5]; if((i*3 + Math.floor(t*4)) % 7) box(g, x, 10 - ((i*5 + Math.floor(t*6)) % 3 === 0 ? 1 : 0), 1, 2, c); }
+  for(let x = 4; x < 96; x += 16){ box(g, x, 19, 8, 15, '#6a4428'); box(g, x + 1, 18, 6, 1, '#6a4428'); box(g, x + 2, 17, 4, 1, '#6a4428'); }
+  for(const x of [12, 44, 76]){ box(g, x, 14, 6, 10, '#b8323a'); box(g, x + 1, 24, 4, 1, '#b8323a'); box(g, x + 2, 25, 2, 1, '#b8323a'); box(g, x + 2, 17, 2, 2, '#f4c430'); }
+  band(g, 34, 57, ['#e2bc80', '#dbb274', '#d2a868']);
+  for(let i = 0; i < 18; i++) box(g, (i*31) % 95, 36 + (i*7) % 20, 1, 1, '#b88a52');
+  shadow(g, 32, 46); shadow(g, 0, 52); shadow(g, 64, 52);
+  put(g, mc.co[0], 'front', 32, 15 + bob(1, 2.6));
+  put(g, mc.co[1], 'side', 0, 21 + bob(0, 2.6)); put(g, mc.co[2], 'side', 64, 21 + bob(2, 2.6), true);
+  // BEACON: the hub's lighthouse
+  bcHeroDraw(t, $('#mcGa'));
+}
+function mcTick(now){ mcRaf = 0; if(screens.play.hidden) return; mcDraw(now/1000); if(!REDUCED) mcRaf = requestAnimationFrame(mcTick); }
+function mcStart(){ mcDraw(performance.now()/1000); if(!REDUCED && !mcRaf) mcRaf = requestAnimationFrame(mcTick); }
 $('#playBtn').addEventListener('click', () => { ac(); sfx.blip(); openPlay(); });
 $('#playBackBtn').addEventListener('click', () => { sfx.blip(); state = 'title'; show('title'); });
 /* ---- BEACON: pick a critter and climb floor after floor of harder battles ----
@@ -12098,9 +12173,16 @@ const GA_ICON = {
   herb:   ['............','.......KKKK.','.....KKgGGK.','....KgggGgK.','...KggggggK.','..KgggggKK..','..KggggK....','.KgKKKK.....','.KK.........','KK..........','............','............'],
   lucky:  ['............','...KKKKKK...','..KyyyyyyK..','.KyYyyyyyyK.','.KyYyKKyyyK.','.KyyKyyyyyK.','.KyyKyyyyyK.','.KyyyKKyydK.','.KyyyyyyddK.','..KyyyyddK..','...KKKKKK...','............'],
 };
+GA_ICON.anvil = ['.......y....','.....y...y..','KKKKKKKKKKK.','KEEEEEEEEeK.','.KKKeeeeeeK.','...KeeeeeK..','....KeeeK...','....KeeeK...','...KeeeeeK..','..KeeeeeeeK.','..KKKKKKKKK.','............'];
+GA_ICON.book = ['............','..KKKKKKKKK.','.KdccccccccK','.KdcYYYYYccK','.KdccccccccK','.KdcYYYYcccK','.KdccccccccK','.KdccccccccK','.KdccccccccK','.KdWWWWWWWWK','..KKKKKKKKK.','............'];
+GA_ICON.glass = ['............','...KKKK.....','..KwwwWK....','.KwWwwwwK...','.KwwwwwwK...','.KwwwwwwK...','..KwwwwK....','...KKKKdK...','.......KdK..','........KdK.','.........KK.','............'];
+GA_ICON.paw = ['...KK..KK...','..KooKKooK..','..KooKKooK..','...KK..KK...','KK........KK','KoK.KKKK.KoK','KoKKooooKKoK','.KKooooooKK.','.KooooooooK.','.KooooooooK.','..KooKKooK..','...KK..KK...'];
+GA_ICON.cap = ['............','............','....KKKK....','..KKbbbbKK..','.KbbbbbbbbK.','.KbWbbybbbK.','KbWbbbbbbbbK','KbbbbbbbbbbK','KKKKKKKKKKKK','KbbbbbbbbbbK','.KKKKKKKKKK.','............'];
+GA_ICON.pals = ['............','..KKK..KKK..','.KOOOKKPPPK.','.KOKOKKPKPK.','.KOOOKKPPPK.','..KKK..KKK..','.KKKKKKKKKK.','KbbbbKKggggK','KbbbbKKggggK','KbbbbKKggggK','KKKKKKKKKKKK','............'];
 GA_ICON.flag = ['.KK.........','.KcKKKKKKK..','.KcKrrrrrrK.','.KcKrWrrrrK.','.KcKrrrrrK..','.KcKrrrrrrK.','.KcKKKKKKK..','.KcK........','.KcK........','.KcK........','KKKKK.......','KccccK......'];
 GA_ICON.ribbon = ['...KKKKKK...','..KyyyyyyK..','.KyYYyyyyyK.','.KyYyyyydyK.','.KyyyyyyddK.','..KyyyyddK..','...KKKKKK...','...KrrKbbK..','..KrrK.KbbK.','..KrK...KbK.','..KK.....KK.','............'];
 const gaIconUrl = {};
+setTimeout(() => { for(const im of document.querySelectorAll('img[data-ic]')) if(!im.getAttribute('src')) im.src = gaItemIcon(im.dataset.ic); }, 0);   // the hub and home icon tiles
 function gaItemIcon(k){
   if(gaIconUrl[k]) return gaIconUrl[k];
   const rows = GA_ICON[k] || GA_BOTTLE, c = document.createElement('canvas'); c.width = c.height = 12;
@@ -12747,35 +12829,70 @@ function gaPlay(fx, D){
   }
 }
 const GA_VIEWS = {hub:'#gaHub', rec:'#gaRec', cards:'#gaCardsView', start:'#gaStart', run:'#gaRun', reward:'#gaReward', rshop:'#gaRShop', event:'#gaEvent', ws:'#gaWs', idx:'#gaIdx', over:'#gaOver'};
-/* BEACON HUB SCENE: a little pixel picture over CLIMB: the lighthouse on its cliff at night with the keeper's cottage, its
-   beam sweeping over the sea, stars twinkling, waves rolling and a boat bobbing. It only animates while the hub shows. */
-const BCH_W = 128, BCH_H = 56, BCH_STARS = Array.from({length:34}, (_, i) => [(i*53 + 7) % BCH_W, (i*29 + 3) % 34, i]).filter(([x, y]) => !(x > 98 && x < 114 && y < 16));
-let bchRaf = 0;
-function bcHeroDraw(t){
-  const g = $('#bcHero').getContext('2d'), r = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); };
-  const sky = ['#080d26', '#0b1230', '#0f1739', '#131d43', '#18244e'];
+/* BEACON HUB SCENE: the hub's big picture, and it shows how far you have come. The lighthouse on its cliff at night with
+   the keeper's cottage, stars, waves and the supply boat. Its lamp stays dark until you first beat the Keeper, then its
+   beam sweeps the sea; one more far-off light on the horizon for every lighthouse reached; the STORM you picked brings
+   clouds, rain and (STORM 3+) lightning; and on the rocks in front sits your critter looking out to sea: the one on your
+   climb, or else your favorite starter. It only animates while the hub shows. */
+const BCH_W = 128, BCH_H = 76, BCH_STARS = Array.from({length:34}, (_, i) => [(i*53 + 7) % BCH_W, (i*29 + 3) % 34, i]).filter(([x, y]) => !(x > 98 && x < 114 && y < 16));
+let bchRaf = 0, bch = {lit:false, storm:0, lh:1, crit:null, name:''};
+function bcHeroSet(){   // what the scene shows, read from your progress
+  const st = gaStats(); bcpLoad();
+  let id = '', key = '';
+  if(gaRun && gaRun.team && gaRun.team[0]){ id = gaRun.team[0].id; key = gaForm(gaRun.team[0]); }
+  else { const fav = Object.entries(st.starts || {}).filter(([k]) => PLAY_IDS.includes(k)).sort((x, y) => y[1] - x[1])[0]; if(fav){ id = fav[0]; key = gaBase(id); } }
+  let img = null; try{ if(key && SPR[skinKey(key, 0)]) img = SPR[skinKey(key, 0)].back.img; }catch(e){ img = null; }
+  bch = {lit: st.champs > 0 || bcp.ms.includes('keeper'), storm: bcp.storm ? clamp(bcp.stormOn | 0, 0, 5) : 0, lh: clamp(st.lh | 0, 1, 6), crit: img, name: key && SPECIES[key] ? SPECIES[key].name : ''};
+  $('#bcHero').setAttribute('aria-label', [bch.lit ? 'The lighthouse at night, its lamp lit' : 'The lighthouse at night, its lamp still dark',
+    bch.lh > 1 ? `${bch.lh - 1} more lights far across the sea` : '', bch.storm ? `a storm is rolling in` : '', bch.name ? `${bch.name} looks out to sea` : ''].filter(Boolean).join(', ') + '.');
+}
+function bcHeroDraw(t, cv){
+  const g = (cv || $('#bcHero')).getContext('2d'), r = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); };
+  const storm = bch.storm, sky = storm ? ['#05070f', '#070a17', '#0a0e1e', '#0d1226', '#10162d'] : ['#080d26', '#0b1230', '#0f1739', '#131d43', '#18244e'];
+  g.clearRect(0, 0, BCH_W, BCH_H);
   for(let y = 0; y < 40; y++) r(0, y, BCH_W, 1, sky[Math.min(4, y/8 | 0)]);
-  for(const [x, y, p] of BCH_STARS) if(Math.sin(t*1.7 + p*1.3) > -.4) r(x, y, 1, 1, p % 3 ? '#bfd0ff' : '#ffffff');
-  r(104, 5, 6, 7, '#f4f0d8'); r(103, 6, 8, 5, '#f4f0d8'); r(108, 6, 2, 2, '#d8d2b0'); r(105, 9, 2, 1, '#d8d2b0');   // the moon
-  for(let y = 40; y < BCH_H; y++) r(0, y, BCH_W, 1, y < 44 ? '#17365f' : y < 49 ? '#132d53' : '#0f2445');   // the sea
-  for(let i = 0; i < 16; i++){ const y = 41 + (i*5) % 14, sp = 4 + (i % 3)*3, x = ((i*37 + t*sp) % (BCH_W + 12)) - 6; r(x, y, 3 + i % 3, 1, i % 4 ? '#2f5f9a' : '#5a8ac8'); }
-  const bx = 96 + Math.sin(t*.4)*5, by = 44 + Math.round(Math.sin(t*1.5));   // a little boat
+  if(!storm){
+    for(const [x, y, p] of BCH_STARS) if(Math.sin(t*1.7 + p*1.3) > -.4) r(x, y, 1, 1, p % 3 ? '#bfd0ff' : '#ffffff');
+    r(104, 5, 6, 7, '#f4f0d8'); r(103, 6, 8, 5, '#f4f0d8'); r(108, 6, 2, 2, '#d8d2b0'); r(105, 9, 2, 1, '#d8d2b0');   // the moon
+  } else for(let i = 0; i < 7; i++){ const cx = ((i*31 + t*(2 + i % 3)) % (BCH_W + 40)) - 20, cy = 2 + (i*7) % 14;   // storm clouds
+    r(cx, cy, 22, 5, '#1a1f33'); r(cx + 4, cy - 2, 12, 3, '#1a1f33'); r(cx + 2, cy + 4, 18, 2, '#141829'); }
+  // the other lighthouses you have reached, far across the sea, each blinking in turn
+  for(let i = 1; i < bch.lh; i++){ const x = 63 + (i - 1)*7, h = 4 + (i % 2);
+    r(x, 41 - h, 2, h, '#2c3250'); r(x, 41 - h + 1, 2, 1, '#4a3040');
+    if(Math.sin(t*2.2 + i*1.9) > 0){ r(x, 40 - h, 2, 1, '#ffe9a0'); g.globalAlpha = .25; r(x - 2, 39 - h, 6, 3, '#ffe9a0'); g.globalAlpha = 1; } else r(x, 40 - h, 2, 1, '#6a5f3a'); }
+  for(let y = 40; y < BCH_H; y++) r(0, y, BCH_W, 1, y < 44 ? '#17365f' : y < 49 ? '#132d53' : y < 60 ? '#0f2445' : '#0c1d3a');   // the sea
+  for(let i = 0; i < 24; i++){ const y = 41 + (i*7) % 33, sp = 4 + (i % 3)*3 + (storm ? 4 : 0), x = ((i*37 + t*sp) % (BCH_W + 12)) - 6; r(x, y, 3 + i % 3, 1, i % 4 ? '#2f5f9a' : '#5a8ac8'); }
+  const bx = 70 + Math.sin(t*.4)*5, by = 47 + Math.round(Math.sin(t*(storm ? 2.6 : 1.5))*(storm ? 1.6 : 1));   // the supply boat
   r(bx - 5, by, 11, 2, '#5a3a22'); r(bx - 4, by + 2, 9, 1, '#3a2414'); r(bx, by - 7, 1, 7, '#3a2414'); r(bx + 1, by - 6, 4, 5, '#f0ece0'); r(bx + 1, by - 6, 1, 5, '#cfc8b8');
-  // the beam: it turns, so it swings from side to side and is widest and brightest when it points at you
-  const a = Math.sin(t*.8), lx = 34, ly = 10, ex = lx + a*118, w = 3 + 9*(1 - Math.abs(a));
-  g.save(); g.globalAlpha = .16 + .2*(1 - Math.abs(a)); g.fillStyle = '#ffe9a0';
-  g.beginPath(); g.moveTo(lx, ly - 1); g.lineTo(ex, ly - 3 - w); g.lineTo(ex, ly - 3 + w); g.lineTo(lx, ly + 1); g.closePath(); g.fill();
-  g.globalAlpha = .25 + .25*(1 - Math.abs(a)); g.beginPath(); g.arc(lx, ly, 5 + 3*(1 - Math.abs(a)), 0, Math.PI*2); g.fill(); g.restore();
+  const lx = 34, ly = 10;
+  if(bch.lit){   // the beam: it turns, so it swings from side to side and is widest and brightest when it points at you
+    const a = Math.sin(t*.8), ex = lx + a*118, w = 3 + 9*(1 - Math.abs(a));
+    g.save(); g.globalAlpha = .16 + .2*(1 - Math.abs(a)); g.fillStyle = '#ffe9a0';
+    g.beginPath(); g.moveTo(lx, ly - 1); g.lineTo(ex, ly - 3 - w); g.lineTo(ex, ly - 3 + w); g.lineTo(lx, ly + 1); g.closePath(); g.fill();
+    g.globalAlpha = .25 + .25*(1 - Math.abs(a)); g.beginPath(); g.arc(lx, ly, 5 + 3*(1 - Math.abs(a)), 0, Math.PI*2); g.fill(); g.restore();
+  }
   for(let x = 0; x < 58; x++){ const top = 29 + Math.round(Math.sin(x*.45)*1.2) + (x > 40 ? Math.round((x - 40)*1.4) : 0);   // the cliff
-    if(top < BCH_H){ r(x, top, 1, BCH_H - top, '#232739'); r(x, top, 1, 1, '#3a4058'); if(x % 7 === 3) r(x, top + 4, 1, 3, '#1a1d2c'); } }
+    if(top < BCH_H){ r(x, top, 1, BCH_H - top, '#232739'); r(x, top, 1, 1, '#3a4058'); if(x % 7 === 3) r(x, top + 4, 1, 3, '#1a1d2c'); if(x % 11 === 5) r(x, top + 14, 1, 4, '#1a1d2c'); } }
   r(8, 24, 11, 6, '#d8d0c0'); r(8, 24, 11, 1, '#b8ae9a'); r(7, 22, 13, 2, '#8a2a24'); r(9, 21, 9, 1, '#8a2a24'); r(15, 26, 2, 2, '#ffd45a'); r(10, 26, 2, 4, '#5a3a22');   // the keeper's cottage
   for(let y = 13; y < 30; y++){ const wd = 6 + Math.round((y - 13)/17*4), x0 = lx - (wd >> 1);   // the tower, red and white
     r(x0 - 1, y, wd + 2, 1, '#120d1c'); r(x0, y, wd, 1, ((y - 13) >> 2) % 2 ? '#c8483c' : '#f0ece0'); r(x0 + wd - 2, y, 2, 1, ((y - 13) >> 2) % 2 ? '#9a3028' : '#cfc8b8'); }
   r(lx - 1, 20, 2, 2, '#ffd45a');   // a lit window
   r(lx - 6, 12, 12, 2, '#120d1c'); for(let k = 0; k < 6; k++) r(lx - 5 + k*2, 11, 1, 1, '#120d1c');   // the gallery and its railing
-  const fl = .85 + .15*Math.sin(t*9); g.globalAlpha = fl; r(lx - 3, 7, 6, 4, '#ffe36a'); r(lx - 2, 8, 4, 2, '#ffffff'); g.globalAlpha = 1;   // the lamp
+  if(bch.lit){ const fl = .85 + .15*Math.sin(t*9); g.globalAlpha = fl; r(lx - 3, 7, 6, 4, '#ffe36a'); r(lx - 2, 8, 4, 2, '#ffffff'); g.globalAlpha = 1; }   // the lamp
+  else { r(lx - 3, 7, 6, 4, '#2a3048'); r(lx - 2, 8, 1, 2, '#4a5478'); }   // still dark
   r(lx - 4, 7, 1, 4, '#120d1c'); r(lx + 3, 7, 1, 4, '#120d1c');
   r(lx - 4, 6, 8, 1, '#8a2a24'); r(lx - 3, 5, 6, 1, '#8a2a24'); r(lx - 2, 4, 4, 1, '#8a2a24'); r(lx - 1, 3, 2, 1, '#120d1c');   // the roof
+  // the rocks in front, and your critter sitting on them, looking out to sea
+  for(let x = 84; x < BCH_W; x++){ const top = 66 - Math.round(Math.sin((x - 84)*.11)*5) + (x % 5 === 0 ? 1 : 0);
+    r(x, top, 1, BCH_H - top, '#1b1f2f'); r(x, top, 1, 1, '#363c55'); if(x % 6 === 2) r(x, top + 3, 1, 2, '#141724'); }
+  if(bch.crit){ const bob = REDUCED ? 0 : Math.round(Math.sin(t*2) * .6); g.imageSmoothingEnabled = false; g.drawImage(bch.crit, 90, 36 + bob); }
+  if(storm){   // rain, and from STORM 3 lightning
+    g.fillStyle = '#8fa6d8'; g.globalAlpha = .55;
+    for(let i = 0; i < 18 + storm*10; i++){ const x = ((i*41 + t*30) % (BCH_W + 20)) - 10, y = ((i*23 + t*(70 + i % 3*12)) % (BCH_H + 8)) - 4; g.fillRect(Math.round(x), Math.round(y), 1, 3); }
+    g.globalAlpha = 1;
+    if(storm >= 3){ const ph = (t*.45) % 1; if(ph < .05){ g.globalAlpha = .35 * (1 - ph/.05); r(0, 0, BCH_W, BCH_H, '#dfe8ff'); g.globalAlpha = 1;
+      const zx = 74 + ((t*.45) | 0) % 3 * 12; let x = zx; for(let y = 0; y < 40; y += 4){ const nx = x + ((y/4) % 2 ? 2 : -2); r(Math.min(x, nx), y, Math.abs(nx - x) + 1, 4, '#ffffff'); x = nx; } } }
+  }
 }
 function bcHeroTick(now){ bchRaf = 0; if(screens.gauntlet.hidden || gaV !== 'hub') return; bcHeroDraw(now/1000); if(!REDUCED) bchRaf = requestAnimationFrame(bcHeroTick); }
 function bcHeroStart(){ if(REDUCED) bcHeroDraw(0); else if(!bchRaf) bchRaf = requestAnimationFrame(bcHeroTick); }
@@ -12786,9 +12903,16 @@ function gaView(v){
   $('#gaStep').textContent = v === 'hub' ? 'PLAY' : 'BEACON';
   ga.armed = false; $('#gaQuitBtn').textContent = 'ABANDON CLIMB';
   if(v === 'hub'){
-    $('#gaClimbSub').textContent = gaRun ? `Continue your climb: floor ${gaRun.floor}.` : 'Start a climb.';
-    bcpLoad(); $('#gaWsSub').textContent = `${bcp.oil} lamp oil to spend.`;
-    { const c = ixCount(); $('#gaIdxSub').textContent = `${c[0]} of ${c[1]} found.`; }
+    $('#gaClimbSub').textContent = gaRun ? `Continue your climb: floor ${gaRun.floor}.` : ''; $('#gaClimbSub').hidden = !gaRun;
+    bcpLoad(); $('#gaWsSub').textContent = `${bcp.oil} OIL`;
+    $('#gaWsDot').hidden = !Object.keys(BC_WS).some(k => !bcp.ws.includes(k) && bcp.oil >= BC_WS[k].cost);   // something to buy
+    $('#gaRecSub').textContent = `BEST ${gaBest()}`;
+    { const c = ixCount(); $('#gaIdxSub').textContent = `${c[0]}/${c[1]}`; }
+    for(const im of document.querySelectorAll('#gaHub .gaico img')) if(!im.src) im.src = gaItemIcon(im.dataset.ic);
+    $('#gaWsBtn').setAttribute('aria-label', `WORKSHOP: ${bcp.oil} lamp oil${$('#gaWsDot').hidden ? '' : ', something to buy'}`);
+    $('#gaRecBtn').setAttribute('aria-label', `LOGBOOK: best ${gaBest()} floors`);
+    $('#gaIdxBtn').setAttribute('aria-label', `INDEX: ${$('#gaIdxSub').textContent} found`);
+    bcHeroSet();
     gcLoad(); $('#gaCardsSub').textContent = gc.packs ? `${gc.packs} pack${gc.packs === 1 ? '' : 's'} to open.` : 'Your cards and Beacon moves.';
   }
   if(v === 'cards') gcRender();
