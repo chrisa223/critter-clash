@@ -89,7 +89,7 @@ button{border:0;border-radius:0}
   box-shadow:0 -3px 0 0 rgba(248,243,227,.5),0 3px 0 0 rgba(248,243,227,.5),-3px 0 0 0 rgba(248,243,227,.5),3px 0 0 0 rgba(248,243,227,.5)}
 
 .screen{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:16px;
-  padding-block:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:24px;--scrpb:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
   background:linear-gradient(rgba(18,13,34,.84),rgba(18,13,34,.95));text-align:center;overflow-y:auto;
   overflow-x:hidden;overscroll-behavior-x:none;touch-action:pan-y}   /* menus scroll up and down only: never sideways off the page */
 .logo{font-family:var(--display);line-height:1.15;color:var(--volt);margin:0;font-size:clamp(28px,9vw,46px);
@@ -159,7 +159,7 @@ button{border:0;border-radius:0}
 .pips{gap:6px;bottom:-6px}
 .pip{width:10px;height:10px}
 #app.large .screen > .cards{zoom:1}
-#app.tutpad .screen{padding-top:calc(var(--tutpad,0px) + 24px);padding-bottom:calc(var(--tutpad,0px) + 24px)}
+#app.tutpad .screen{padding-top:calc(var(--tutpad,0px) + 24px);padding-bottom:calc(var(--tutpad,0px) + 24px);--scrpb:calc(var(--tutpad,0px) + 24px)}
 .modepick{gap:18px}
 #play .modepick{gap:14px}
 /* BEACON (work in progress): the starter pick, the run screen between floors, the end of a run */
@@ -578,7 +578,15 @@ button{border:0;border-radius:0}
 .maps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px 12px;width:100%;max-width:430px;padding:6px 8px 10px}
 #selectMap > :first-child{margin-top:auto}
 /* BACK and NEXT / FIGHT! sit at the bottom of the screen, after the cards or arenas (never floating over them) */
-.dock{width:100%;margin-top:auto;padding-top:6px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+/* the bottom bar of the pick screens (BACK and NEXT / START CLIMB / READY / FIGHT!): it stays on the bottom of the
+   screen the whole time and the critters scroll under it; a fade behind it keeps the list from showing through */
+.dock{position:sticky;bottom:calc(-1 * var(--scrpb,24px));z-index:5;align-self:stretch;flex:none;margin:auto calc(-1 * max(16px,env(safe-area-inset-right,0px))) calc(-1 * var(--scrpb,24px)) calc(-1 * max(16px,env(safe-area-inset-left,0px)));
+  padding:18px max(16px,env(safe-area-inset-right,0px)) max(14px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));
+  display:flex;gap:14px;justify-content:center;flex-wrap:wrap;background:linear-gradient(rgba(18,13,34,0),rgba(18,13,34,.98) 16px)}
+.dock .btn{margin-block:0}
+.dock:not(:has(> :not([hidden]))){display:none}
+#online:has(#onLobby[hidden]) #onReadyBtn,#royale:has(#brLobby[hidden]) #brReadyBtn{display:none}
+#app.tutpad .dock{bottom:calc(var(--tutpad,0px) - var(--scrpb,24px))}
 .mtile{min-width:0;display:flex;flex-direction:column;gap:5px;padding:3px 3px 4px;background:var(--panel);cursor:pointer;font-family:var(--body);font-weight:600;
   box-shadow:var(--pb2),0 6px 0 0 rgba(8,4,16,.55);touch-action:pan-y}
 .mtile canvas{display:block;width:100%;aspect-ratio:1;image-rendering:pixelated}
@@ -1146,7 +1154,7 @@ html.reduced .drag-ghost{rotate:none}
 /* SHORT SCREENS: menus fit without scrolling (lists to pick from may still scroll). Tall phones keep the roomy layout;
    shorter ones (a phone browser with its bars showing, small phones) tighten the spacing, then the sizes. */
 @media (max-height:760px){
-  .screen{gap:12px;padding-block:16px}
+  .screen{gap:12px;padding-block:16px;--scrpb:16px}
   .menu{gap:12px}
   .modebig{padding:15px 12px 12px;gap:6px}
   .setrow{gap:10px}
@@ -1159,7 +1167,7 @@ html.reduced .drag-ghost{rotate:none}
   #gaRun .gatop .gafloor b{font-size:24px}
 }
 @media (max-height:640px){
-  .screen{gap:9px;padding-block:12px}
+  .screen{gap:9px;padding-block:12px;--scrpb:12px}
   .menu{gap:9px}
   .modebig{padding:11px 10px 9px;gap:4px}
   .modebig .mt{font-size:24px}
@@ -1431,7 +1439,6 @@ html.reduced .drag-ghost{rotate:none}
       </div>
       <p class="label" id="onPickLabel">YOUR CRITTER</p>
       <div class="cards" id="onCards"></div>
-      <button class="btn" id="onReadyBtn" type="button">READY</button>
     </div>
     <form class="panelbox" id="joinForm" autocomplete="off" hidden>
       <label class="label" for="codeInput">HAVE A CODE?</label>
@@ -1441,7 +1448,10 @@ html.reduced .drag-ghost{rotate:none}
       </div>
     </form>
     <p class="hint" id="netMsg" aria-live="polite"></p>
-    <button class="btn alt" id="netBackBtn" type="button">BACK</button>
+    <div class="dock">
+      <button class="btn alt" id="netBackBtn" type="button">BACK</button>
+      <button class="btn" id="onReadyBtn" type="button">READY</button>
+    </div>
   </section>
 
   <section id="royale" class="screen" hidden>
@@ -1473,10 +1483,12 @@ html.reduced .drag-ghost{rotate:none}
       <ol class="brlist" id="brList" aria-label="Players"></ol>
       <p class="label">YOUR CRITTER</p>
       <div class="cards" id="brCards"></div>
-      <button class="btn" id="brReadyBtn" type="button">READY</button>
     </div>
     <p class="hint" id="brMsg" aria-live="polite"></p>
-    <button class="btn alt" id="brBackBtn" type="button">BACK</button>
+    <div class="dock">
+      <button class="btn alt" id="brBackBtn" type="button">BACK</button>
+      <button class="btn" id="brReadyBtn" type="button">READY</button>
+    </div>
   </section>
 
   <section id="settings" class="screen" hidden>
@@ -1501,12 +1513,12 @@ html.reduced .drag-ghost{rotate:none}
     </div>
     <div class="cards" id="cards"></div>
     <p class="hint" id="vsLine"></p>
+    <div class="rec" id="recSel"></div>
     <div class="row dock">
       <button class="btn alt" id="backBtn">BACK</button>
       <button class="btn alt" id="arenaBtn" hidden>CHANGE ARENA</button>
       <button class="btn" id="meNextBtn">NEXT</button>
     </div>
-    <div class="rec" id="recSel"></div>
   </section>
 
   <section id="play" class="screen" hidden>
@@ -1564,7 +1576,6 @@ html.reduced .drag-ghost{rotate:none}
         <div class="tdrop-p" id="gaKsP" data-still hidden><p class="hint" id="gaKsHint"></p><div class="gaitems" id="gaKsList" role="group" aria-label="Keepsake"></div></div></div>
       <div class="tdrop gaks" id="gaSt" hidden><button class="tdrop-h" type="button" aria-expanded="false" aria-controls="gaStP"><span class="tdl">STORM</span><span class="tdv" id="gaStV">CALM</span><i aria-hidden="true"></i></button>
         <div class="tdrop-p" id="gaStP" data-still hidden><p class="hint">Harder climbs that pay more lamp oil. Each level keeps the ones under it.</p><div class="gaitems" id="gaStList" role="group" aria-label="Storm"></div></div></div>
-      <button class="btn" id="gaGoBtn" type="button" disabled>START CLIMB</button>
     </div>
     <div class="panelbox garun" id="gaRun" hidden>
       <div class="gatop"><p class="gafloor">FLOOR <b id="gaFloor">1</b></p><p class="gatag" id="gaTag" hidden></p><p class="gafloor gacoin">SPARKS <b id="gaCoins">0</b></p></div>
@@ -1612,7 +1623,10 @@ html.reduced .drag-ghost{rotate:none}
       <button class="btn" id="gaNewBtn" type="button">NEW CLIMB</button>
     </div>
     <p class="hint" id="gaMsg" aria-live="polite"></p>
-    <button class="btn alt" id="gaBackBtn" type="button">BACK</button>
+    <div class="dock">
+      <button class="btn alt" id="gaBackBtn" type="button">BACK</button>
+      <button class="btn" id="gaGoBtn" type="button" disabled hidden>START CLIMB</button>
+    </div>
   </section>
 
   <section id="pack" class="screen" hidden>
@@ -1695,11 +1709,11 @@ html.reduced .drag-ghost{rotate:none}
     <p class="hint" id="foeInfo"></p>
     <div class="diff" role="group" aria-label="Difficulty" id="diffRow"></div>
     <p class="hint" id="diffHint"></p>
+    <div class="rec" id="recFoe"></div>
     <div class="row dock">
       <button class="btn alt" id="foeBackBtn">BACK</button>
       <button class="btn" id="foeNextBtn">NEXT</button>
     </div>
-    <div class="rec" id="recFoe"></div>
   </section>
 
   <section id="selectMap" class="screen" hidden>
@@ -12881,6 +12895,7 @@ function gaView(v){
   if(v === 'start'){ gaBuildCards(); tdropClose('#gaStart'); gaKsSync(); gaStSync(); }
   if(v === 'ws') wsRender();
   if(v === 'idx'){ ixSel = ''; ixRender(); }
+  $('#gaGoBtn').hidden = v !== 'start';
   $('#gaMsg').hidden = $('#gaBackBtn').hidden = v === 'run';   // the run screen has no message line and no BACK (the back gesture still goes to the hub)
   if(v === 'over') $('#gaMsg').hidden = true;   // RUN OVER says why inside its panel
   if(v !== 'run' && v !== 'over') gaFxStop();
