@@ -10442,6 +10442,7 @@ function popHand(side){ const b = popBox(side); return handOf({tx: b.x + (b.w - 
 function trainerPop(side, recall){ tpops = tpops.filter(q => q.side !== side); tpops.push({side, recall, t:0, d:1.25 + (recall ? RECALL_T : 0)}); }
 function drawPops(){
   for(const q of tpops){
+    if(!trs[q.side]) continue;   // wild critters (the Beacon's lamp defense) have no trainer to pop up
     const b = popBox(q.side), kin = ease(clamp(q.t/.15, 0, 1)), kout = clamp((q.t - (q.d - .2))/.2, 0, 1), off = ((1-kin) + kout)*(b.w + 8);
     const x = q.side==='P' ? b.x + off : b.x - off, y = b.y;
     px(x - 2, y - 2, b.w + 4, b.h + 4, K); px(x, y, b.w, b.h, q.side==='P' ? '#3f3270' : '#1f5d55');
