@@ -10444,6 +10444,7 @@ function popHand(side){ const b = popBox(side); return handOf({tx: b.x + (b.w - 
 function trainerPop(side, recall){ tpops = tpops.filter(q => q.side !== side); tpops.push({side, recall, t:0, d:1.25 + (recall ? RECALL_T : 0)}); }
 function drawPops(){
   for(const q of tpops){
+    if(!trs[q.side]) continue;   // wild critters (the Beacon's lamp defense) have no trainer to pop up
     const b = popBox(q.side), kin = ease(clamp(q.t/.15, 0, 1)), kout = clamp((q.t - (q.d - .2))/.2, 0, 1), off = ((1-kin) + kout)*(b.w + 8);
     const x = q.side==='P' ? b.x + off : b.x - off, y = b.y;
     px(x - 2, y - 2, b.w + 4, b.h + 4, K); px(x, y, b.w, b.h, q.side==='P' ? '#3f3270' : '#1f5d55');
@@ -12601,6 +12602,7 @@ function gaStSync(){
   }
 }
 let gaRun = null, gaPick = null, gaV = 'hub', gaSel = 0, grPick = null, grOut = null;
+let gaBest0 = {seed:'', best:0};   // the best before this climb started (not saved): a tie is not a new best
 function gaLoad(){
   try{ const r = JSON.parse(STORE.getItem('critterclash.gauntlet') || 'null');
     if(r && r.v === 1 && Number.isFinite(r.floor) && Array.isArray(r.team) && r.team.length && r.team.length <= GA.team && r.team.every(m => m && PLAY_IDS.includes(m.id))){
@@ -13078,7 +13080,7 @@ function bcHeroDraw(t, cv){
   r(lx - 6, 17, 1, 8, '#120d1c'); r(lx + 5, 17, 1, 8, '#120d1c');
   r(lx - 6, 15, 12, 2, '#8a2a24'); r(lx - 5, 13, 10, 2, '#8a2a24'); r(lx - 3, 11, 6, 2, '#8a2a24'); r(lx - 1, 8, 2, 3, '#120d1c');
   // your critter on the cliff's edge, looking out to sea
-  if(bch.crit){ const bob = REDUCED ? 0 : Math.round(Math.sin(t*2)*.6); g.imageSmoothingEnabled = false; g.drawImage(bch.crit, 58, 66 + bob); }
+  if(bch.crit){ const bob = REDUCED ? 0 : Math.round(Math.sin(t*2)*.6); g.imageSmoothingEnabled = false; g.drawImage(bch.crit, 0, 0, 32, 32, 63, 82 + bob, 16, 16); }   // at map size (16 px, as on the PLAY island), not towering over the cottage
   // the pier and the supply boat (its log is the LOGBOOK)
   for(let x = 96; x < 128; x++){ r(x, 124, 1, 3, x % 4 ? '#8a6038' : '#6a4424'); if(x % 7 === 2) r(x, 127, 1, 9, '#4a3020'); }
   const bx = 112 + Math.round(Math.sin(t*.4)*1.5), by = 133 + Math.round(Math.sin(t*(storm ? 2.6 : 1.5))*(storm ? 1.5 : .8));
@@ -13181,7 +13183,8 @@ function gaCard(id, lv, rec){
   const c = makeCard(form, 'me').cloneNode(true);   // a copy: it has its own tap
   const lb = c.querySelector('.lvb'); if(lb){ lb.removeAttribute('data-lvk'); lb.textContent = 'LV ' + (GA.levels === 'run' ? lv : levelOf(form)); }
   gaFillMoves(c, id, lv, rec);
-  c.dataset.id = id; c.dataset.galv = lv; c.classList.remove('soon'); c.disabled = false;
+  if(c.classList.contains('locked')) c.removeAttribute('aria-label');   // recruits can be critters you haven't unlocked: never grey them out
+  c.dataset.id = id; c.dataset.galv = lv; c.classList.remove('soon', 'locked'); c.disabled = false;
   return c;
 }
 function gaBuildCards(){
@@ -13291,7 +13294,7 @@ function gaStartRun(){
   if(bcpHas('tonic')) gaRun.bag.potion = 1;   // WORKSHOP perks
   if(bcpHas('purse')) gaRun.coins = 30;
   if(ks === 'tidejar'){ const k = gaWeighted(gaRng(gaRun.seed + ':tj'), gaItemPool(), 1)[0], it = GA_ITEMS[k]; if(it.held) gaRun.held[k] = 1; else gaRun.bag[k] = (gaRun.bag[k] | 0) + 1; }   // TIDE JAR
-  gaSel = 0; gaFx = null; gaSave(); gaStatsAdd(s => { s.runs++; s.starts[gaPick] = (s.starts[gaPick] | 0) + 1; }); sfx.go(); gaMsg(''); gaView('run');
+  gaBest0 = {seed: gaRun.seed, best: gaBest()}; gaSel = 0; gaFx = null; gaSave(); gaStatsAdd(s => { s.runs++; s.starts[gaPick] = (s.starts[gaPick] | 0) + 1; }); sfx.go(); gaMsg(''); gaView('run');
 }
 // a critter on your side: its run level and moves, held items, and the HP it has left
 function gaMakeP(m, i){
@@ -13509,8 +13512,8 @@ function gaOver(why){
   $('#gaNews').hidden = !news.length; $('#gaNews').innerHTML = news.map(t => `<li>${t.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</li>`).join('');
   $('#gaReach').hidden = w.lh < 2; $('#gaReach').textContent = w.lh < 2 ? '' : `REACHED NIGHT ${w.lh} · ${bcLh(w)}${dawns ? ` · ${dawns} NIGHT${dawns === 1 ? '' : 'S'} SURVIVED` : ''}`;
   if(em) gsAdd(em);
-  gaRun = null; gaFx = null; gaFxStop(); gaSave();
-  const nb = cleared >= best && cleared > 0;
+  const seed = gaRun.seed; gaRun = null; gaFx = null; gaFxStop(); gaSave();
+  const nb = cleared > 0 && (gaBest0.seed && gaBest0.seed === seed ? cleared > gaBest0.best : cleared >= best);   // a climb loaded from an old session: the old rule
   $('#gaWhy').textContent = why || '';
   $('#gaCleared').textContent = cleared;
   $('#gaBest').textContent = nb ? 'A NEW BEST!' : `Best: ${best} floor${best === 1 ? '' : 's'}.`; $('#gaBest').classList.toggle('new', nb);
