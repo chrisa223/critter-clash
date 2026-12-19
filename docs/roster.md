@@ -535,7 +535,7 @@ Every move has its own look. The big late unlocks are over the top; early moves 
 - **Final blow:** the last hit of a match slows time, zooms in and letterboxes the arena with a white flash, rays and a shockwave on the fainting critter (1v1, online and coliseum).
 
 ## Wording and menu rules (keep these consistent)
-- BACK everywhere: every screen except the title has a BACK, or the button that stands for it (results: CONTINUE, pause: RESUME, evolving: STOP / NICE!). Escape on a computer presses it on any menu, and on the standalone page the phone's back gesture does too (on the title the gesture leaves the page as usual; in a battle it pauses). Inside Claude the page is framed, so the back gesture is left to the app.
+- BACK everywhere: every screen except the title has a BACK, or the button that stands for it (results: CONTINUE, pause: RESUME, evolving: STOP / NICE!). Escape on a computer presses it on any menu, and on the standalone page the phone's back gesture does too (on the title the gesture leaves the page as usual; in a battle it pauses). During a menu tutorial it skips the tutorial, as SKIP TUTORIAL does, and goes back. Inside Claude the page is framed, so the back gesture is left to the app.
 - The game calls them critters everywhere: the collection is MY CRITTERS.
 - Modes are written 1V1 and 3V3 (buttons, tutorial and messages).
 - Every sub-screen leaves with BACK (SETTINGS too); results use CONTINUE, pause uses QUIT TO MENU.
