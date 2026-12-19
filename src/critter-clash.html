@@ -6737,6 +6737,7 @@ const CALL_D = [0, .85, 1.2, 1.6];
 const CALL_PLAIN = false;   // plain moves already have their name, in their type's color, in the "X used Y!" line at the top: no second label
 const callTier = key => HUGE.has(key) ? 3 : BIG.has(key) ? 2 : 1;
 function callout(f, key){
+  if(demo.on) return;   // the menu battle shows no text: its move names would sit over the menu titles
   if(br && hyp(f.x - br.cam.x, f.y - br.cam.y) >= 150) return;   // the coliseum: only for moves on your screen
   const m = MOVES[key], tier = callTier(key), cur = fx.find(e => e.k === 'callout');
   if(tier === 1 && !CALL_PLAIN) return;
@@ -9883,6 +9884,7 @@ function goBack(){
   if(gcu){ gcUpTap(); return; }   // the card upgrade pop-up: skip its animation, or close it
   const k = Object.keys(screens).find(n => !screens[n].hidden);
   if(!k){ if(state === 'fight' || state === 'count') pauseGame(); return; }
+  if(tut.on && !tut.practice && k !== 'title') tutEnd();   // back (Escape or the phone's gesture) during a menu tutorial skips it, as its own BACK does; left on, it kept its padding on every screen
   if(k === 'evolve' && !$('#evoDone').hidden){ $('#evoDone').click(); return; }
   if(k === 'pack' && pk.phase === 'sum'){ sfx.blip(); pkLeave(); return; }   // no BACK once a pack is open: back leaves YOU GOT, or skips to it
   if(k === 'pack' && pk.phase === 'reveal'){ sfx.blip(); pkSummary(); return; }
@@ -15881,7 +15883,9 @@ function tutScrollTo(s){
   const sc = s.screen && screens[s.screen], t = s.target && s.target(); if(!sc || sc.hidden || !t || t.world || !t.getBoundingClientRect) return;
   const ch = tutEl.card.getBoundingClientRect().height + 14, H_ = sc.clientHeight, place = s.place || 'bottom';
   const r = t.getBoundingClientRect(), top = r.top - sc.getBoundingClientRect().top;
-  const regTop = place==='top' ? ch : 0, regH = H_ - ch;
+  // the pinned BACK / NEXT bar sits just above the tutorial box's bottom spot: keep the target above it, not behind it
+  const dk = sc.querySelector(':scope > .dock'), dkH = dk && !dk.contains(t) && dk.offsetHeight ? dk.offsetHeight : 0;
+  const regTop = place==='top' ? ch : 0, regH = H_ - ch - (dkH ? dkH + (place==='top' ? ch : 0) : 0);
   const want = r.height <= regH ? regTop + (regH - r.height)/2 : regTop + 8;
   sc.scrollTo({top: Math.max(0, sc.scrollTop + top - want), behavior: REDUCED ? 'auto' : 'smooth'});
 }
