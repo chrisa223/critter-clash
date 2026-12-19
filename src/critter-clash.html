@@ -14400,9 +14400,10 @@ function pkOpen(dir){
   if(pk.shop){   // a shop pack: used up and rolled the moment it tears (its prizes are saved right away)
     coinLoad(); const f = SHOP_PK[pk.kind]; if(!(coins[f] > 0)) return; coins[f]--; coinSave();
     const res = packRoll(pk.kind); pk.res = res;
-    pk.cards = res.drops.map(d => ({drop: d, r: {k: RARITY[d.rar].name, c: RARITY[d.rar].col, n: 1, i: 'CREL'.indexOf(d.rar)}})).sort((a, b) => a.r.i - b.r.i);   // the best drop comes last
+    // the best drop of the pack comes last: by rarity, then (same rarity) a critter beats a scroll or charm, which beats a snack, which beats coins
+    const worth = d => d.kind === 'crit' ? 3 : d.kind === 'coins' ? 0 : d.kind === 'cos' || d.k === 'ch' || /^s[crl]$/.test(d.k) ? 2 : 1;
+    pk.cards = res.drops.map(d => ({drop: d, r: {k: RARITY[d.rar].name, c: RARITY[d.rar].col, n: 1, i: 'CREL'.indexOf(d.rar)}})).sort((a, b) => a.r.i - b.r.i || worth(a.drop) - worth(b.drop));
     pk.isNew = pk.cards.map(c => c.drop.kind === 'crit');
-    if(res.god || res.big) setTimeout(() => { $('#pkTitle').textContent = res.god ? 'GOD PACK!' : 'BIG DROP!'; if(res.god){ tone(392, 1568, .5, 'square', .04); buzz([30, 40, 30, 40, 60]); } }, pkT(500));
   } else {
     gcLoad();
     if(pk.cost){ gsLoad(); if(gs.embers < pk.cost) return; gs.embers -= pk.cost; gsSave(); }   // a bought pack is paid for the moment it tears open
@@ -14544,7 +14545,6 @@ function pkSummary(){
   $('#pkReveal').hidden = true; $('#pkSkipBtn').hidden = true; $('#pkTitle').textContent = 'YOU GOT';
   const box = $('#pkSum'); box.innerHTML = ''; box.hidden = false;
   if(pk.shop){   // YOU GOT: every drop's card, then OPEN ANOTHER while there are more of these packs
-    if(pk.res && (pk.res.god || pk.res.big)) $('#pkTitle').textContent = pk.res.god ? 'GOD PACK!' : 'BIG DROP!';
     pk.cards.forEach((c, j) => { const w = document.createElement('div'); w.className = 'gcw pkpop'; w.style.animationDelay = (j*80) + 'ms';
       const card = pkShopCard(c); if(c.r.i > 0) card.classList.add('foil'); card.style.boxShadow = `0 0 0 4px ${c.r.c}`; card.tabIndex = -1; w.append(card);
       if(pk.isNew[j]){ const n = document.createElement('span'); n.className = 'pknew'; n.textContent = 'NEW CRITTER!'; w.append(n); }
