@@ -5436,7 +5436,7 @@ const fighters = () => br ? br.fs : [P,E];
 /* MENU BATTLE: behind every menu, two computer-run critters battle in the arena. Nothing counts: no sound, no messages,
    no damage numbers, no XP, no result. When one faints, a new round starts: on the battle setup screens it's the critters
    you picked, everywhere else a random pair (in a random arena, on the home screen). It runs only while a menu is up
-   and no real battle, online match, coliseum or tutorial is going. */
+   and no real battle, practice battle or coliseum match is going, and never while paired with another player online. */
 const demo = {on:false, t:0, wait:.8, endT:0};
 const inFight = () => state === 'fight' || demo.on;
 function nearestTo(f, x, y){ let best = null, bd = 1e9; for(const o of br.fs){ if(o === f || o.ko) continue; const d = hyp(o.x - x, o.y - y); if(d < bd){ bd = d; best = o; } } return best; }
@@ -8003,7 +8003,7 @@ const input = {jx:0, jy:0}, keys = new Set();
 function update(dt){
   time += dt;
   if(state==='paused') return;
-  demo.on = (state === 'title' || state === 'select' || state === 'online') && (!net.on || state === 'online') && !br && !tut.practice && !!P && !!E;   // menus and lobbies, never a real or practice fight
+  demo.on = (state === 'title' || state === 'select' || state === 'online') && !net.on && !br && !tut.practice && !!P && !!E;   // menus, never a real or practice fight; it pauses while paired with another player (P and E are about to be the match's)
   const sndWas = SND.on; if(demo.on) SND.on = false;   // the menu battle is silent
   try{ update1(dt); } finally { SND.on = sndWas; }
   if(demo.on){ msgQ.length = 0; msg.t = 0; floats = []; shake = 0; flashA = 0; }
@@ -16057,9 +16057,9 @@ resize();
 demoScene();
 let last = performance.now();
 function frame(now){
+  requestAnimationFrame(frame);   // asked for first: an error in one frame must never stop the game for good (a frozen, then black, screen)
   const dt = Math.min(.05, (now-last)/1000); last = now; rawDt = dt;
   update(finaleDt(dt)); render(); syncMoveButtons(); revealMoves(); syncBench(); netFrame(); tutTick();
-  requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 if(document.fonts && document.fonts.load){ document.fonts.load('8px "Press Start 2P"').catch(()=>{}); document.fonts.load('10px "Jersey 10"').catch(()=>{}); }
