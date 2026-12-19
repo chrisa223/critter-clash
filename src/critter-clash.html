@@ -1952,7 +1952,7 @@ html.reduced .drag-ghost{rotate:none}
       <p class="hint" id="gsTimer"></p>
       <div class="cards" id="gsCards"></div>
       <p class="label">ITEMS</p>
-      <p class="hint">Give an item to a critter in MY CRITTERS. It works in your 1V1 and 3V3 battles.</p>
+      <p class="hint">Give an item to a critter in MY CRITTERS. It works in online 1V1 matches and the COLISEUM.</p>
       <div class="gaitems wide" id="shItems" role="group" aria-label="Items"></div>
       <p class="label">KEEPSAKES</p>
       <p class="hint">Bought once. Pick one before each Beacon climb.</p>
@@ -10797,6 +10797,7 @@ function makeBrFighter(ent, i, n, mine){
   const keep = [net.armP, net.armE, net.eqP, net.eqE];
   if(mine){ net.armP = ent.arm || {}; net.eqP = ent.eq || {}; } else { net.armE = ent.arm || {}; net.eqE = ent.eq || {}; }
   let f; try{ f = makeFighter(ent.key, mine); } finally { [net.armP, net.armE, net.eqP, net.eqE] = keep; }
+  gearFor(f, ent.hd);   // its held item (the COLISEUM is one of the two places held items work)
   const sp = brSpawn(i, n), e = brEll();
   Object.assign(f, {x:sp.x, y:sp.y, slot:i, trL: ent.tr || TR_DEFAULT, trName: (ent.tr && ent.tr.n) || 'TRAINER', ctl: mine ? 'me' : ent.ctl, peer: ent.peer || null, place:0});
   f.view = f.lastFB = f.y - 10 > e.cy ? 'back' : 'front'; f.face = f.x > e.cx ? -1 : 1;
@@ -10827,7 +10828,7 @@ function endBr(){
 // XP by place: 1st gets a full win, last gets the smallest loss payout, and everyone between is spread evenly
 // coliseum critter XP: a medium win's worth, scaled by place like trainer XP (1st gets the most); no level gap online
 function awardBrXp(key, mult){
-  const before = levelInfo(xpData[key] || 0), gain = Math.max(1, Math.round(LEVEL.win.medium * mult));
+  const before = levelInfo(xpData[key] || 0), gain = Math.max(1, Math.round(LEVEL.win.medium * mult * (1 + ((gearOf(key) || {}).xp || 0))));   // LUCKY CLOVER
   const got = xpGive(key, gain); saveXp(); return [{k: key, gain: got, before, after: levelInfo(xpData[key])}];
 }
 function brXpMult(place, n){ return place <= 1 ? 1 : n <= 1 ? 1 : XP_PAY.loseBase + (1 - XP_PAY.loseBase)*.8*(n - place)/(n - 1); }
@@ -12363,7 +12364,6 @@ function startBattle(){
   const teamFight = battleMode==='team' && !tut.on && pickTeam.length===3 && foeTeam.length===3;
   const flv = fighterLevel(foePick, false);
   if(teamFight) setupTeams(pickTeam.map(curForm), foeTeam.map(k => foeForm(k, flv))); else { team = null; P = makeFighter(curForm(pick), true); E = makeFighter(foeForm(foePick, flv), false); }
-  if(!tut.on) (team ? team.P.list : [P]).forEach(gearFighter);   // held items
   swap = null; closeSwapTray();
   scarsReset(); fx = []; parts = []; projs = []; floats = []; traps = []; ices = []; puddles = []; blights = []; msg.t = 0; msgQ = [];
   setFoeTrainer();
@@ -12469,7 +12469,7 @@ function showStreak(st){
 function awardXp(keys, win, mult){
   if(mult === undefined) mult = win ? 1 : LEVEL.lose;
   const base = (win ? LEVEL.win[diff] : LEVEL.win.easy) * mult, foeLv = foeLevelNow();
-  const out = keys.map(k => { const before = levelInfo(xpData[k] || 0), gain = Math.max(1, Math.round(base * gapMult(before.lv, foeLv, win) * (1 + ((gearOf(k) || {}).xp || 0)))); const got = xpGive(k, gain); const after = levelInfo(xpData[k]); return {k, gain: got, before, after}; });
+  const out = keys.map(k => { const before = levelInfo(xpData[k] || 0), gain = Math.max(1, Math.round(base * gapMult(before.lv, foeLv, win))); const got = xpGive(k, gain); const after = levelInfo(xpData[k]); return {k, gain: got, before, after}; });
   saveXp(); return out;
 }
 function showXp(rows){
@@ -12809,7 +12809,8 @@ function gaItemIcon(k){ return gaIconUrl[k] || (gaIconUrl[k] = gaIconCv(k).toDat
 // an item row's inside: icon, name, what it does, and a chip on the right
 const gaItemRow = (k, name, line, chip, chipCls) => `<span class="gi"><img alt="" src="${gaItemIcon(k)}"></span><span class="gt"><span class="mt">${name}</span>${line ? `<small>${line}</small>` : ''}</span>${chip ? `<span class="gp ${chipCls || ''}">${chip}</span>` : ''}`;
 /* ITEMS AND KEEPSAKES: bought with embers in the SHOP (critterclash.gear: {v, own:{item:count}, held:{line:item}, ks:[keepsakes], ksOn}).
-   An ITEM is held by one critter (picked in MY CRITTERS) and works in your 1V1 and 3V3 battles; each copy is held by one critter.
+   An ITEM is held by one critter (picked in MY CRITTERS) and works only in online 1V1 matches and the COLISEUM (both players
+   see it: it travels with your pick); each copy is held by one critter. The Beacon has its own run items (GA_ITEMS).
    A KEEPSAKE is bought once; the one you pick on the Beacon's starter screen goes with you on every run. */
 const GEAR = {
   items: {
@@ -12818,7 +12819,7 @@ const GEAR = {
     wind:   {name:'WINDLEAF',     cost:150, spd:.06,  desc:'Moves 6% faster.'},
     bark:   {name:'STEELBARK',    cost:150, take:.08, desc:'Takes 8% less damage.'},
     root:   {name:'QUICKROOT',    cost:200, cd:.08,   desc:'Its moves recharge 8% faster.'},
-    clover: {name:'LUCKY CLOVER', cost:200, xp:.25,   desc:'Earns 25% more XP.'},
+    clover: {name:'LUCKY CLOVER', cost:200, xp:.25,   desc:'Earns 25% more XP in the COLISEUM.'},
   },
   ks: {
     // src: where it comes from. sea: the supply boat and events (and the old SHOP); ms: a Beacon milestone; storm: a
@@ -12903,8 +12904,11 @@ gearLoad();
 const gearFree = k => (gear.own[k] | 0) - Object.values(gear.held).filter(x => x === k).length;   // copies no critter holds
 const gearOf = key => GEAR.items[gear.held[lineIdOf(key)]] || null;   // the item a critter holds (by its line)
 // a held item at the start of a 1V1 or 3V3 battle (damage, damage taken and recharge are read during the battle)
-function gearFighter(f){
-  const it = gearOf(f.key); if(!it) return; f.gear = it;
+// online 1V1 and the COLISEUM only: each side's pick carries its held item ({form key: item}) so both games apply it
+function heldMap(){ gearLoad(); const m = {}; for(const k of new Set([pick, brPick])) if(k && SPECIES[k]){ const it = gear.held[lineIdOf(k)]; if(GEAR.items[it] && gear.own[it] > 0) m[k] = it; } return m; }
+function gearFor(f, map){ const k = map && typeof map === 'object' ? map[f.key] : null; if(GEAR.items[k]) gearFighter(f, GEAR.items[k]); }
+function gearFighter(f, it){
+  if(!it) return; f.gear = it;
   if(it.hp) f.maxHp = f.hp = f.dispHp = Math.round(f.maxHp * (1 + it.hp));
   if(it.spd) f.sp = Object.assign({}, f.sp, {speed: f.sp.speed * (1 + it.spd)});
 }
@@ -12918,7 +12922,7 @@ function monItemSync(key){
   gearLoad(); const open = isUnlocked(key); $('#monItem').hidden = !open; if(!open) return;
   const id = lineIdOf(key), cur = gear.held[id] || '', owned = Object.keys(GEAR.items).filter(k => gear.own[k] > 0), box = $('#monItems');
   $('#monItemV').textContent = cur ? GEAR.items[cur].name : 'NONE';
-  $('#monItemHint').textContent = owned.length ? 'Works in your 1V1 and 3V3 battles. Each copy can be held by one critter.' : 'You have no items yet. The SHELF in the SHOP sells them, and so does the supply boat in the Beacon.';
+  $('#monItemHint').textContent = owned.length ? 'Works in online 1V1 matches and the COLISEUM. Each copy can be held by one critter.' : 'You have no items yet. The glass case in the SHOP sells them.';
   box.innerHTML = ''; box.hidden = !owned.length; if(!owned.length) return;
   gearRow(box, 'none', 'NONE', 'Hold no item.', cur ? '' : 'ON', 'ok', !cur, () => monGive(key, ''));
   for(const k of owned){
@@ -13863,7 +13867,7 @@ function gaItemReward(n){
    items come up more often. */
 function gaShopIt(k){
   if(GA_ITEMS[k]) return Object.assign({t:'run', line: GA_ITEMS[k].desc}, GA_ITEMS[k]);
-  if(GEAR.items[k]) return Object.assign({t:'gear', w:1, line:`${GEAR.items[k].desc} Held item to keep (1V1, 3V3).`}, GEAR.items[k]);
+  if(GEAR.items[k]) return Object.assign({t:'gear', w:1, line:`${GEAR.items[k].desc} Held item to keep (online 1V1, COLISEUM).`}, GEAR.items[k]);
   if(GEAR.ks[k]) return Object.assign({t:'ks', w:1, line:`${GEAR.ks[k].desc} Keepsake to keep.`}, GEAR.ks[k]);
   return null;
 }
@@ -13871,7 +13875,7 @@ const gaSeaKs = () => Object.keys(GEAR.ks).filter(k => GEAR.ks[k].src === 'sea' 
 const gaCost = it => gaRun && gaRun.ks === 'bell' ? Math.round(it.cost * .9) : it.cost;   // MERCHANT'S BELL: 10% off
 function gaShopStock(n, salt = ''){
   gearLoad(); const r = gaRng(gaRun.seed + ':sh' + n + salt), out = [];
-  const pool = [...gaItemPool(), ...Object.keys(GEAR.items), ...gaSeaKs()];
+  const pool = [...gaItemPool(), ...gaSeaKs()];   // run items and sea keepsakes (the SHOP's held items are not sold here)
   while(out.length < GA_STOP.stock + (gaRun.ks === 'pack' ? 2 : 0) + (gaRun.ks === 'bell' ? 1 : 0) && pool.length){
     let x = r(pool.reduce((a, k) => a + gaShopIt(k).w, 0)), j = 0; while((x -= gaShopIt(pool[j]).w) >= 0) j++; out.push(pool.splice(j, 1)[0]); }
   return out;
@@ -13986,7 +13990,7 @@ function gaResult(win){
   const txp = awardTrainerXp(GA.trXp(fl.kind, fl.n), true, 1).gain; gaRun.txp = (gaRun.txp | 0) + txp; rfx.txp = txp;   // trainer XP: the same pool as every other mode
   const cups = [];   // critter XP: the levels in MY CRITTERS (not the run's LV)
   { const cx = GA.critXp(fl.kind, fl.n); let any = false;
-    gaRun.team.forEach((m, i) => { if(m.hp <= 0 || !isUnlocked(m.id)) return; const k = curForm(m.id), b0 = levelInfo(xpData[k] || 0).lv; let g = Math.max(1, Math.round(cx * (1 + ((gearOf(k) || {}).xp || 0))));
+    gaRun.team.forEach((m, i) => { if(m.hp <= 0 || !isUnlocked(m.id)) return; const k = curForm(m.id), b0 = levelInfo(xpData[k] || 0).lv; let g = Math.max(1, Math.round(cx));
       g = xpGive(k, g); any = true; if(i === 0) rfx.cxp = g; const a = levelInfo(xpData[k]).lv; if(a > b0) cups.push(`${SPECIES[k].name} reached LEVEL ${a} in MY CRITTERS!`); });
     if(any){ saveXp(); refreshLevelBadges(); } }
   { const lead = gaRun.team[0]; if(CARDS_ON && lead && Math.random() < SH.bond.chance){ gcLoad(); gc.cards[lead.id] = (gc.cards[lead.id] | 0) + SH.bond.n; gcSave(); rfx.bond = SH.bond.n; } }   // BOND CARDS: the lead may drop its cards
@@ -15021,7 +15025,7 @@ async function brEnter(code, role){
   net.room = rm;
   net.unsub.push(rm.onPeers(brOnPeers, () => { if(net.room === rm) brMsg('The connection dropped. Go back and try again.'); }));
   if(!brPick || !brAvail().includes(brPick)) brPick = brAvail()[0] || pick;
-  pres({v:1, br:1, role, st:'lobby', ready:false, team:brPick, tr:brMyLook(), arm:armorMap(), eq:equipMap(), in:null, lob: role==='host' ? ['H'] : null, bpub: role==='host' ? (net.brPub ? 1 : 0) : null, match:null, g:null, res:null, kick:null});
+  pres({v:1, br:1, role, st:'lobby', ready:false, team:brPick, tr:brMyLook(), arm:armorMap(), eq:equipMap(), hd:heldMap(), in:null, lob: role==='host' ? ['H'] : null, bpub: role==='host' ? (net.brPub ? 1 : 0) : null, match:null, g:null, res:null, kick:null});
 }
 async function brHostStart(){
   try{ net.brPub = STORE.getItem('critterclash.brPublic') !== '0'; }catch(e){ net.brPub = true; }
@@ -15123,7 +15127,7 @@ function brToggleReady(){
   if(!net.room) return;
   const r = !net.me.ready;
   if(r && !SPECIES[brPick]) return;
-  pres({ready:r, st: r ? 'ready' : 'lobby', team:brPick, tr:brMyLook(), arm:armorMap(), eq:equipMap()});
+  pres({ready:r, st: r ? 'ready' : 'lobby', team:brPick, tr:brMyLook(), arm:armorMap(), eq:equipMap(), hd:heldMap()});
   sfx.blip(); brLobbyRender(); brTryStart();
 }
 // the host starts as soon as 2 to 6 players are in and everyone has picked and is ready
@@ -15132,7 +15136,7 @@ function brTryStart(){
   const slots = brSlots();
   if(slots.length < 2 || !slots.every(s => s.pres.ready && s.pres.st==='ready' && SPECIES[s.pres.team])) return;
   const match = {id: Date.now().toString(36) + (Math.random()*1e4|0), h: H,
-    ents: slots.map(s => ({peer: s.id, key: s.pres.team, tr: s.pres.tr || TR_DEFAULT, arm: s.pres.arm || {}, eq: s.pres.eq || {}}))};
+    ents: slots.map(s => ({peer: s.id, key: s.pres.team, tr: s.pres.tr || TR_DEFAULT, arm: s.pres.arm || {}, eq: s.pres.eq || {}, hd: s.pres.hd || {}}))};
   net.curMatch = match.id; net.ev = []; net.evId = 0;
   pres({st:'fight', ready:false, match, res:null, g:null});
   brBeginMatch(match);
@@ -16048,7 +16052,7 @@ function confirmArena(){
 function toggleReady(){
   const r = !net.me.ready;
   if(r && isTeam() && pickTeam.length < 3) return;
-  pres({ready:r, st: r ? 'ready' : vsLobby() ? 'lobby' : 'team', team:pick, team3:pickTeam.slice(), arm:armorMap(), eq:equipMap()});
+  pres({ready:r, st: r ? 'ready' : vsLobby() ? 'lobby' : 'team', team:pick, team3:pickTeam.slice(), arm:armorMap(), eq:equipMap(), hd:heldMap()});
   syncReadyBtn(); sfx.blip(); onLobbyRender();
   tryStart();
 }
@@ -16059,7 +16063,7 @@ function tryStart(){
   const lob = vsLobby() && !net.setup;
   if(lob && !net.map) net.map = mapPick==='RANDOM' ? MAP_ORDER[Math.random()*MAP_ORDER.length|0] : mapPick;
   if(net.me.ready && o.ready && o.st==='ready' && SPECIES[o.team] && net.map && (state==='select' || lob) && (!tm || (pickTeam.length===3 && ot.length===3))){
-    const match = {id: Date.now().toString(36) + (Math.random()*1e4|0), map: net.map, h: H, ht: pick, gt: o.team, mode: battleMode, ht3: pickTeam.slice(), gt3: ot, ha: armorMap(), ga: o.arm || {}, he: equipMap(), ge: o.eq || {}};
+    const match = {id: Date.now().toString(36) + (Math.random()*1e4|0), map: net.map, h: H, ht: pick, gt: o.team, mode: battleMode, ht3: pickTeam.slice(), gt3: ot, ha: armorMap(), ga: o.arm || {}, he: equipMap(), ge: o.eq || {}, hh: heldMap(), gh: o.hd || {}};
     net.curMatch = match.id; net.ev = []; net.evId = 0;
     pres({st:'fight', ready:false, match, res:null, g:null});
     beginMatch(match);
@@ -16081,6 +16085,7 @@ function beginMatch(match){
   net.eqP = (net.role==='host' ? match.he : match.ge) || {}; net.eqE = (net.role==='host' ? match.ge : match.he) || {};
   if(net.role==='host'){ if(tm) setupTeams(match.ht3, match.gt3); else { team = null; P = makeFighter(match.ht, true); E = makeFighter(match.gt, false); } net.seenMv = (net.guestIn && net.guestIn.mv) ? net.guestIn.mv.slice() : [0,0,0]; net.seenSw = (net.guestIn && Array.isArray(net.guestIn.sw)) ? net.guestIn.sw[0] : 0; }
   else { if(tm) setupTeams(match.gt3, match.ht3); else { team = null; P = makeFighter(match.gt, true); E = makeFighter(match.ht, false); } net.flip = true; pres({st:'fight', ready:false}); }
+  if(!tm){ const me = net.role==='host' ? match.hh : match.gh, foe = net.role==='host' ? match.gh : match.hh; gearFor(P, me); gearFor(E, foe); }   // held items: online 1V1 only (not 3V3)
   syncReadyBtn();
   setFoeTrainer();
   buildMoveButtons(); show(null); setControls(true);
