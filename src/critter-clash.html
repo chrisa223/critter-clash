@@ -6237,7 +6237,7 @@ function switchIn(side, idx, forced){
   if(!forced){ fx.push({k:'recall', x:old.x, y:old.y, s:sprOf(old), face:flipOf(old), z:szOf(old), t:0, d:.3}); sayF('% comes back!', old); sfx.swapOut(); }
   old.status = null; old.act = null; old.kx = old.ky = 0; old.flash = 0;
   placeIn(old, nf); nf.cd = [0,0,0]; nf.cd2 = [0,0,0]; nf.status = null; nf.inv = ENTER_T + .5 + (forced ? 0 : RECALL_T); throwBall(nf, side==='P', !forced);
-  for(const arr of [projs, traps, parts]) for(const q of arr) if(q.o === old) q.o = nf;
+  for(const arr of [projs, traps, parts, puddles, blights]) for(const q of arr) if(q.o === old) q.o = nf;
   ices = ices.filter(q => q.o !== old); old.frost = 0; nf.frost = 0;   // its ice melts when it leaves   // its shots keep belonging to its side
   T.i = idx; if(side==='P') P = nf; else E = nf;
   if(!forced) T.swCd = SWITCH_CD;
@@ -6737,6 +6737,7 @@ const CALL_D = [0, .85, 1.2, 1.6];
 const CALL_PLAIN = false;   // plain moves already have their name, in their type's color, in the "X used Y!" line at the top: no second label
 const callTier = key => HUGE.has(key) ? 3 : BIG.has(key) ? 2 : 1;
 function callout(f, key){
+  if(demo.on) return;   // the menu battle shows no move names: they'd land on the menu's title
   if(br && hyp(f.x - br.cam.x, f.y - br.cam.y) >= 150) return;   // the coliseum: only for moves on your screen
   const m = MOVES[key], tier = callTier(key), cur = fx.find(e => e.k === 'callout');
   if(tier === 1 && !CALL_PLAIN) return;
@@ -11875,10 +11876,10 @@ function syncCards(){
   $('#vsLine').textContent = `${me.name}: ${loadoutOf(pick).map(k => MOVES[k].name).join(', ')}.${passiveLine(me)}`;
   $('#recSel').textContent = $('#recFoe').textContent = recText();
   $('#foeInfo').textContent = `${foe.dummy ? `${foe.name} never fights back or faints. Pause to leave.` : `${foe.name} (LV ${LEVEL.foe[diff] ?? 0}) uses ${foeMoves(foe).map(k => MOVES[k].name).join(', ')}.${passiveLine(foe)}`} ${list ? `Your moves against it: ${list}.` : ''}`;
-  const teamTxt = (arr, who) => arr.length ? arr.map(k => SPECIES[k].name).join(' > ') + (arr.length < 3 ? ` (pick ${3-arr.length} more)` : '') : `Pick 3 ${who}.`;
+  const teamTxt = (arr, who, form = k => k) => arr.length ? arr.map(k => SPECIES[form(k)].name).join(' > ') + (arr.length < 3 ? ` (pick ${3-arr.length} more)` : '') : `Pick 3 ${who}.`;
   if(tm){
     $('#vsLine').textContent = `Your team: ${teamTxt(pickTeam, 'critters')}. The first one leads; tap a picked critter again to remove it.`;
-    $('#foeInfo').textContent = `Foe team: ${teamTxt(foeTeam, 'opponents')}.` + (foeTeam.length ? ` Leads with ${foe.name}: ${foeMoves(foe).map(k => MOVES[k].name).join(', ')}.` : '');
+    $('#foeInfo').textContent = `Foe team: ${teamTxt(foeTeam, 'opponents', k => foeForm(k, LEVEL.foe[diff] ?? 0))}.` + (foeTeam.length ? ` Leads with ${foe.name}: ${foeMoves(foe).map(k => MOVES[k].name).join(', ')}.` : '');
   }
   if(!net.on){ $('#meNextBtn').disabled = tm && pickTeam.length < 3; }
   $('#foeNextBtn').disabled = tm && foeTeam.length < 3;
@@ -11894,7 +11895,7 @@ function syncCards(){
   }
 }
 function demoScene(){
-  endBr();
+  endBr(); projs = []; traps = []; ices = []; puddles = []; blights = [];   // a fresh menu battle: nothing left on the floor from the last fight
   P = makeFighter(pick, true); E = makeFighter(foePick, false);
   P.y = A.y + A.h*.72; E.y = A.y + A.h*.3;
   demo.t = 0; demo.wait = .8; demo.endT = 0;
@@ -14628,7 +14629,7 @@ window.addEventListener('keydown', e => {
   if(sw !== undefined){ if(team && (state==='fight' || choosingNext())) benchPress(sw); return; }
   if(!$('#spec').hidden && (e.code==='ArrowLeft' || e.code==='KeyA' || e.code==='ArrowRight' || e.code==='KeyD')){ brSpecCycle(e.code==='ArrowLeft' || e.code==='KeyA' ? -1 : 1); return; }
   const idx = {KeyJ:0,KeyK:1,KeyL:2}[e.code];
-  if(idx !== undefined && P && state==='fight') pressMove(idx);
+  if(idx !== undefined && P && ['fight','count','intro'].includes(state)) pressMove(idx);   // early presses are held for GO, like a tap
   if(e.code==='Escape' && !['fight','count','paused','intro','ko','swap'].includes(state) && !net.pauseOpen){ goBack(); return; }   // menus: Escape = BACK
   if(e.code==='KeyP' || e.code==='Escape'){ state==='paused' ? resumeGame() : pauseGame(); }
   if(e.code==='KeyF' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) fullToggle();   // F: fullscreen on / off
