@@ -609,7 +609,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* phones never enla
 .screen.worldscr{justify-content:flex-start;overflow:hidden}
 /* the scene fills the whole screen, behind the title and the bottom bar; the scene's own picture sits as big as it fits
    between them, and the canvas grows more sky, sea and ground around it out to every edge (worldFit) */
-.world{position:absolute;inset:0;z-index:0;animation:none}
+.world,.screen:not(#result) > .world{position:absolute;inset:0;z-index:0;animation:none}
 .world[hidden]{display:none}
 .worldscr > :not(.world):not(.dock){position:relative;z-index:1}
 .worldscr .dock{background:none}
@@ -947,7 +947,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 .tdrop-p[hidden]{display:none}
 .tdrop-p .hint{margin:0;max-width:none}
 /* HOME: a world scene (the trainer and the favorite critter at home in the critter's land, a trail leading down to PLAY);
-   the name plate and the small HELP / SETTINGS / CODES buttons sit in the sky as a top bar, the icon tiles under the scene */
+   the name plate and the small SETTINGS / CODES buttons sit in the sky as a top bar, the icon tiles under the scene */
 #title{padding-block:clamp(10px,3vh,24px);gap:clamp(6px,1.6vh,14px)}
 #title > .hicons{width:100%;max-width:460px;margin-top:auto}
 #title #playBtn.wmain{bottom:4%;min-width:50%;letter-spacing:.08em}
@@ -1333,7 +1333,6 @@ html.reduced .drag-ghost{rotate:none}
         <div class="wbox" id="home">
           <div class="hs-top">
             <p class="hs-plate"><span class="hs-who"><b id="hsName"></b><span id="hsTitle"></span></span><span class="hs-fav" id="hsFav"></span><span class="hs-next" id="hsNext" hidden><span id="hsNextT"></span><i><b id="hsNextBar"></b></i></span></p>
-            <button class="btn alt hsu" id="howBtn" type="button" aria-label="How to play" title="How to play"><img alt="" data-ic="help"><span>HELP</span></button>
             <button class="btn alt hsu" id="setBtn" type="button" aria-label="Settings" title="Settings"><img alt="" data-ic="gear"><span>SETTINGS</span></button>
             <button class="btn alt hsu" id="codesBtn" type="button" aria-label="Codes" title="Codes"><img alt="" data-ic="ticket"><span>CODES</span></button>
           </div>
@@ -9877,6 +9876,7 @@ function motionIn(el){
   if(over) mDisp.set(el, cs.display);
   const p = el.parentElement; if(p && p.closest('[hidden]')) return;   // not on screen yet: it appears with its screen
   const sc = el.closest('.screen'); if(sc && el._mIn - (sc._mIn || 0) < 60) return;   // the whole screen is fading in already
+  if(el.classList.contains('world')){ el.animate([{opacity:0}, {opacity:1}], {duration:MOTION.inMs, easing:'ease-out'}); return; }   // a world scene only fades: it fills the screen, so growing it in looks like a jump
   el.animate(over ? [{opacity:0, scale:.96}, {opacity:1, scale:1}] : [{opacity:0, translate:'0 8px'}, {opacity:1, translate:'0 0'}], {duration:MOTION.inMs, easing:MOTION.ease});
 }
 function motionOut(el){
@@ -11215,7 +11215,7 @@ function openTrainerEdit(isNew){
 $('#trBtn').addEventListener('click', () => { ac(); sfx.blip(); openTrainer(); });
 $('#tcBackBtn').addEventListener('click', () => { sfx.blip(); demoScene(); state = 'title'; show('title'); });
 $('#tcEditBtn').addEventListener('click', () => { sfx.blip(); openTrainerEdit(false); });
-// No battles without a trainer: SINGLE PLAYER, MULTIPLAYER and HOW TO PLAY (its practice fight) open the trainer maker first,
+// No battles without a trainer: SINGLE PLAYER and MULTIPLAYER open the trainer maker first,
 // then carry on where the player was going once the trainer is made.
 let afterTrainer = null;
 function needTrainer(next){ if(trainer) return false; afterTrainer = next; openTrainerEdit(true); return true; }
@@ -12211,11 +12211,15 @@ function openPlay(){ demoScene(); setControls(false); state = 'title'; show('pla
    sends out its signal). The paths all meet in the middle, where you stand. Tapping a place works like its sign. */
 // WORLD SCREENS: fit the scene (bw x bh pixels) as big as it goes between the header and the bottom bar, then size the
 // canvas to the whole screen at that scale; the draw adds the extra pixels around the scene (ox, oy = where it sits)
+// measured from the layout (offsetTop/offsetWidth), not from the boxes on screen: a scene or title that is still sliding,
+// fading or growing in would otherwise be measured mid-move, and the scene would jump when it is measured again
+const wTop = el => { let y = 0; for(let n = el; n; n = n.offsetParent) y += n.offsetTop; return y; };
 function worldFit(cv, box, bw, bh, hdr, foot){
-  const st = cv && cv.parentElement, R = st && st.getBoundingClientRect(); if(!R || R.width < 10 || R.height < 10) return null;
+  const st = cv && cv.parentElement; if(!st || !st.getClientRects().length) return null;
+  const R = {width: st.offsetWidth, height: st.offsetHeight, top: wTop(st)}; R.bottom = R.top + R.height; if(R.width < 10 || R.height < 10) return null;
   let top = 0, bot = 0;
-  for(const el of hdr) if(el && el.getClientRects().length){ const b = el.getBoundingClientRect(); if(b.height) top = Math.max(top, b.bottom - R.top + 8); }
-  for(const el of foot) if(el && el.getClientRects().length){ const b = el.getBoundingClientRect(); if(b.height) bot = Math.max(bot, R.bottom - b.top + 8); }
+  for(const el of hdr) if(el && el.getClientRects().length && el.offsetHeight) top = Math.max(top, wTop(el) + el.offsetHeight - R.top + 8);
+  for(const el of foot) if(el && el.getClientRects().length && el.offsetHeight) bot = Math.max(bot, R.bottom - wTop(el) + 8);
   const safeH = Math.max(120, R.height - top - bot), s = Math.min(R.width / bw, safeH / bh);
   const W = Math.ceil(R.width / s), H = Math.ceil(R.height / s), ox = Math.round((W - bw) / 2), oy = Math.max(0, Math.min(H - bh, Math.round((top + (safeH - bh*s) / 2) / s)));
   if(cv.width !== W) cv.width = W; if(cv.height !== H) cv.height = H;
@@ -14313,7 +14317,6 @@ $('#pack').addEventListener('click', e => {
   if(pk.phase === 'sum'){ sfx.blip(); pkLeave(); }
   else if(pk.phase === 'reveal'){ ac(); pkNext(-1); }
 });
-$('#howBtn').addEventListener('click', () => { ac(); sfx.blip(); if(needTrainer(() => $('#howBtn').click())) return; buildCards(); toModeSelect(); tutStart('sp'); });
 $('#mpBtn').addEventListener('click', () => { ac(); sfx.blip(); if(needTrainer(() => $('#mpBtn').click())) return; buildCards(); openOnline(); if(!tutSeen.mp) tutStart('mp'); });
 $('#mpHelpBtn').addEventListener('click', () => { sfx.blip(); tutStart('mp'); });
 $('#netBackBtn').addEventListener('click', () => { sfx.blip(); if(onView==='choice') leaveOnline('play'); else { leaveRoomOnly(); leaveLobby(); setOnView('choice'); netMsg(''); } });
@@ -15878,7 +15881,7 @@ function spSteps(){
     {battle:true, place:'top', text:'Some moves don\'t hurt: they change <b>stats</b>, cause a <b>status</b>, <b>protect</b> or <b>heal</b>. Some leave <b>hazards</b> on the ground: step around them.'},
     {battle:true, target:()=>pauseBtn, place:'bottom', text: TOUCH ? '<b>II</b> pauses the game.' : '<b>P</b> or <b>Esc</b> pauses the game.'},
     // the foe fights back and can faint from here on, so a player who just keeps fighting can finish the practice
-    {battle:true, enter:()=>{ tut.data.foeActive = true; tut.data.allowKO = true; E.ai.atk = 1.2; }, nextLabel:'DONE', place:'top', text:`Now it <b>fights back!</b> Keep moving and step sideways to dodge shots. <b>Win this fight</b>, or ${tapW()} <b>DONE</b> to play for real. Replay anytime from <b>HOW TO PLAY</b>.`},
+    {battle:true, enter:()=>{ tut.data.foeActive = true; tut.data.allowKO = true; E.ai.atk = 1.2; }, nextLabel:'DONE', place:'top', text:`Now it <b>fights back!</b> Keep moving and step sideways to dodge shots. <b>Win this fight</b>, or ${tapW()} <b>DONE</b> to play for real.`},
   ];
 }
 function frSteps(){
