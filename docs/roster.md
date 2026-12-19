@@ -560,3 +560,17 @@ Every move has its own look. The big late unlocks are over the top; early moves 
 - What moves and passives do is explained only in MY CRITTERS. Pick screens only name them; the opponent line lists the type multiplier of each damaging move (×1.43 and so on, no jargon).
 - Move and passive names are written in capitals inside any text (ROLLOUT, AURORA VEIL, STEALTH ROCK); durations are written "6 seconds", multipliers "×1.5".
 - Nothing floats over the content on menu screens: BACK / NEXT / FIGHT! sit at the bottom of the screen after the cards or arenas, and the trainer preview scrolls with the outfit options.
+
+## Play-test fixes (round 2)
+- EASIER FIRST BATTLES: single player Easy foes start at LV 2 for a new player and gain 1 LV per single player win until they reach Easy's usual LV 5 (after 3 wins). The EASY button's FOE LV shows the current level. Medium (LV 15) and Hard (LV 20) are unchanged.
+- SWITCHING WHILE BUSY (3V3): a teammate tapped (or Q / E) while your critter is mid-dash, knocked back, frozen, stuck or entering isn't dropped any more: the switch waits and happens the moment your critter is free (the teammate's bench button pulses gold while it waits; given up after 2 s or if that teammate faints). Online, the host does the same for the guest's switches.
+- HOST NOT RESPONDING (online guest): after 1.5 s with nothing from the host, WAITING FOR THE HOST... blinks over the arena; after 10 s a box appears: THE HOST ISN'T RESPONDING with LEAVE MATCH (leaves the room, back to the home screen).
+- ONLINE LOBBY on phones: messages (a friend left, a kick, ...) show right under the player list instead of at the bottom. The guest, who can't change the setup, sees one line instead of the MATCH SETUP box: "1V1 · PUBLIC · ARENA: name". The online critter screen says VS ONLINE (the old "STEP 2 OF 3" was from before lobbies), and the player status says "choosing a critter" / "ready" with no step numbers.
+- KEY HINTS (computers only, not touch screens): each move button shows its key (J / K / L) in its bottom-right corner, and the 3V3 bench buttons show Q / E in their top-left corner.
+- ASLEEP: while your critter sleeps its move buttons show ASLEEP in the middle (lavender), like FROZEN and PARALYZED. Moves that work while asleep stay usable.
+- MENU BATTLE: also never darkens the arena (Hyper Beam, Thunder, Hydro Pump...) or flashes the screen behind menus.
+- BIG GRIDS ON COMPUTERS: on screens 1000 px wide or more, pick grids with more than 6 cards (CHOOSE YOUR CRITTER, the opponents, MY CRITTERS) lay out 6 per row instead of 3, so the cards are bigger and fill the screen. 4 cards (a Beacon recruit pick with GULL WHISTLE) sit in one row when they fit; the Beacon's 3 starters stay in one row on small phones.
+- BEACON wording: losing on floor 1 with no best yet says "Clear a floor to set your best." (it said "Best: 0 floors."). INDEX: items not found yet show a big ? over a very faint shadow, so they don't give away what they are.
+- EVOLUTION info: tapping a middle form (e.g. the second of three) says how it's reached and when it evolves next ("Reached at LV 8. NAME evolves at LV 20.").
+- SETTINGS: SHAKE & FLASHES is now MOTION & FLASHES ("Screen shake, bright flashes and bouncing animations. OFF calms them all."): OFF already turned off menu bounces, celebration confetti and bobbing tags, so it is the reduced-motion switch.
+- Layout: boxes (.panelbox) no longer stick out 6 px past narrow screens.

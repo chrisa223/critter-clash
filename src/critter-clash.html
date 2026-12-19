@@ -44,6 +44,10 @@ button{border:0;border-radius:0}
 #frame.side #moves{left:auto;right:calc(100% + 14px)}
 #frame.tight #moves{gap:8px}
 #moves,#bench{transition:opacity .15s}
+/* online guest: after 10 s with nothing from the host, a way out */
+#hostGone{position:absolute;left:50%;top:58%;translate:-50% 0;z-index:30;display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 16px;background:rgba(14,9,30,.88);box-shadow:0 0 0 2px var(--ink)}
+#hostGone p{margin:0;font-family:var(--label);font-size:13px;letter-spacing:.05em;color:var(--cream);white-space:nowrap}
+#hostGone .btn{margin:0}
 #moves.see,#bench.see{opacity:.35}   /* your critter is under them */
 #moves.pre .mv{opacity:0;pointer-events:none}
 #moves.enter .mv{animation:mvIn .42s cubic-bezier(.2,.9,.3,1.25) both}
@@ -77,7 +81,11 @@ button{border:0;border-radius:0}
 .mv.parz .pz{display:block;right:6px;top:-7px}
 .mv.lock{background:#5d566c;color:#2b2538;animation:parbuzz .12s steps(2) infinite}
 .mv.lock .nm,.mv.lock .ty,.mv.lock .cdn{opacity:.4}
-.mv.lock .pz{display:block;left:50%;top:50%;translate:-50% -50%;font-size:9px;padding:5px 6px 4px}
+.mv.lock .pz,.mv.off .pz{display:block;left:50%;top:50%;translate:-50% -50%;font-size:9px;padding:5px 6px 4px}
+.mv.off .pz{background:#b9a8ff}   /* ASLEEP */
+.mv .kb,.bn .kb{position:absolute;z-index:4;pointer-events:none;font-family:var(--label);font-size:10px;line-height:1;padding:2px 4px 1px;background:var(--ink);color:var(--cream);opacity:.85}
+.mv .kb{right:4px;bottom:4px}
+.bn .kb{left:3px;top:3px}   /* the key for it (computers only) */
 @keyframes parbuzz{50%{translate:1px 0}}
 @media (prefers-reduced-motion:reduce){.mv.lock{animation:none}}
 :root.reduced .mv.lock{animation:none}
@@ -435,7 +443,9 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* phones never enla
 .ixt .gi img{width:28px;height:28px;object-fit:contain;image-rendering:pixelated}
 .ixt .ixn{font-family:var(--body);font-weight:700;font-size:10px;letter-spacing:0;text-transform:none;line-height:1.15;text-align:center;width:100%;min-height:2.3em;overflow:hidden;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .btn.ixt:disabled{opacity:1;background:#d9d2c0;cursor:default}
-.btn.ixt:disabled .gi img{filter:grayscale(1) brightness(.8);opacity:.4}
+.btn.ixt:disabled .gi{position:relative}
+.btn.ixt:disabled .gi img{filter:brightness(0);opacity:.1}   /* not found yet: a faint shadow under a big ? */
+.btn.ixt:disabled .gi::after{content:"?";position:absolute;inset:0;display:grid;place-items:center;font-family:var(--label);font-size:20px;color:#7d7462}
 .btn.ixt:disabled .ixn{opacity:.5}
 .ixt[aria-pressed="true"]{box-shadow:var(--pb),0 0 0 4px var(--volt)}
 .ixinfo{width:100%;max-width:340px;display:flex;gap:12px;align-items:flex-start;padding:10px;background:var(--cream);box-shadow:0 0 0 3px var(--ink);text-align:left}
@@ -568,6 +578,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* phones never enla
   background:repeating-linear-gradient(45deg,#231c37 0 6px,#2d2546 6px 12px)}
 #onModeRow .mbtn:disabled,#modeRow .mbtn:disabled{cursor:default}   /* the guest sees the host's choice: the chosen mode stays lit */
 #onModeRow .mbtn:disabled[aria-pressed="true"],#modeRow .mbtn:disabled[aria-pressed="true"]{opacity:1;background:var(--volt);color:var(--ink);box-shadow:var(--bevel),var(--pb),var(--lip)}
+#onSetup.ro > :not(#onArenaLine){display:none}   /* the guest: just the setup line */
+#onSetup.ro{padding-top:8px;padding-bottom:8px}
 #onPubRow .mbtn:disabled[aria-pressed="true"],#brPubRow .mbtn:disabled[aria-pressed="true"]{opacity:.75;background:var(--volt);color:var(--ink)}   /* locked PUBLIC / PRIVATE: the choice stays readable (dark text on the dark stripes hid it) */
 
 .maps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px 12px;width:100%;max-width:430px;padding:6px 8px 10px}
@@ -681,7 +693,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* phones never enla
 #netbar.waiting{background:#3a3010;box-shadow:0 -3px 0 0 var(--volt),0 3px 0 0 var(--volt),-3px 0 0 0 var(--volt),3px 0 0 0 var(--volt),0 6px 0 0 rgba(8,4,16,.55)}
 #netbarCode{flex:none;font-family:var(--display);font-size:9px;letter-spacing:.08em;background:var(--volt);color:var(--ink);padding:4px 5px 3px}
 #app.net-on .screen{padding-top:calc(24px + 56px)}
-.panelbox{width:100%;max-width:340px;display:flex;flex-direction:column;gap:10px;align-items:center;padding:16px 14px;margin:3px;background:var(--panel);box-shadow:var(--pb),0 7px 0 0 rgba(8,4,16,.55)}
+.panelbox{width:calc(100% - 6px);max-width:340px;display:flex;flex-direction:column;gap:10px;align-items:center;padding:16px 14px;margin:3px;background:var(--panel);box-shadow:var(--pb),0 7px 0 0 rgba(8,4,16,.55)}
 .label{font-family:var(--display);font-size:10px;letter-spacing:.12em;color:var(--muted);margin:0}
 .code{font-family:var(--display);font-size:30px;letter-spacing:.16em;color:var(--volt);margin:0;text-shadow:3px 3px 0 var(--ink);-webkit-user-select:text;user-select:text}
 .joinrow{display:flex;gap:12px;width:100%;align-items:center}
@@ -771,7 +783,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 .mv.sw .nm{font-size:14px}
 .mv .cdn{font-size:14px}
 .mv .pz{font-family:var(--label);font-size:11px}
-.mv.lock .pz{font-size:13px}
+.mv.lock .pz,.mv.off .pz{font-size:13px}
 .card .cn{font-family:var(--label);font-size:13px;letter-spacing:.04em;padding:2px 6px 1px;margin-top:2px}
 .card .role{font-family:var(--label);font-size:12px;letter-spacing:.08em}
 .card .ord{font-family:var(--label);font-size:17px;padding:2px 5px 1px}
@@ -787,6 +799,8 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 #bench{position:absolute;z-index:6;display:flex;flex-direction:column;align-items:flex-start;gap:10px}
 .bn{--cd:0;position:relative;width:62px;height:62px;padding:0;background:var(--cream);cursor:pointer;touch-action:none;
   box-shadow:inset 0 0 0 3px var(--cream),inset 0 0 0 5px #6f5aa5,var(--pb),0 4px 0 0 rgba(8,4,16,.55)}
+.bn.queued{animation:bnq .5s ease-in-out infinite alternate}   /* a switch waiting for your critter to be free */
+@keyframes bnq{to{box-shadow:inset 0 0 0 3px var(--volt),inset 0 0 0 5px #6f5aa5,var(--pb),0 4px 0 0 rgba(8,4,16,.55)}}
 .bn img{display:block;width:46px;height:46px;margin:3px auto 0;image-rendering:pixelated;pointer-events:none}
 .bn .hp{position:absolute;left:7px;right:7px;bottom:6px;height:5px;background:#5b5466;box-shadow:0 0 0 1px var(--ink);pointer-events:none}
 .bn .hp i{display:block;height:100%;background:#58d26b}
@@ -1268,6 +1282,7 @@ html.reduced .drag-ghost{rotate:none}
   <div id="frame">
     <button id="pause" aria-label="Pause" hidden>II</button>
     <div id="moves" hidden></div>
+    <div id="hostGone" hidden><p>THE HOST ISN'T RESPONDING</p><button class="btn" id="hostGoneBtn" type="button">LEAVE MATCH</button></div>
     <div id="spec" hidden role="group" aria-label="Spectating">
       <button class="spb" id="specPrev" type="button" aria-label="Watch the previous player">&#9664;</button>
       <div class="spw"><span class="spl">WATCHING</span><span id="specWho"></span><span id="specMon"></span></div>
@@ -1555,7 +1570,7 @@ html.reduced .drag-ghost{rotate:none}
     <h2 class="panel-title">SETTINGS</h2>
     <div class="setrow" role="group" aria-label="Settings">
       <button class="btn alt setbtn" id="setText" type="button"><b class="sl">TEXT SIZE<small>Bigger menus, buttons and battle info.</small></b><span></span></button>
-      <button class="btn alt setbtn" id="setMotion" type="button"><b class="sl">SHAKE &amp; FLASHES<small>Screen shake and bright flashes in battle.</small></b><span></span></button>
+      <button class="btn alt setbtn" id="setMotion" type="button"><b class="sl">MOTION &amp; FLASHES<small>Screen shake, bright flashes and bouncing animations. OFF calms them all.</small></b><span></span></button>
       <button class="btn alt setbtn" id="setSound" type="button"><b class="sl">SOUND<small>Hits, moves and menu sounds.</small></b><span></span></button>
       <button class="btn alt setbtn" id="setMusic" type="button"><b class="sl">MUSIC<small>Menu and battle songs.</small></b><span></span></button>
       <button class="btn alt setbtn" id="setFull" type="button"><b class="sl">FULLSCREEN<small id="setFullHint">Hide the browser bars and fill the screen.</small></b><span></span></button>
@@ -5297,6 +5312,8 @@ const SWITCH_CD = 6, SWAP_TIME = 5;
 const unlocked = (k,d) => { if(DEV) return true; const i = DIFF_KEYS.indexOf(d); return i===0 || beaten(k, DIFF_KEYS[i-1]); };
 const other = k => k === 'voltix' ? 'pyrrak' : 'voltix';
 let record = {w:0, l:0};
+// single player foe level: Easy starts gentle for a new player (LV 2) and grows 1 per win up to its usual LV 5
+const foeLv = (d = diff) => d === 'easy' ? Math.min(LEVEL.foe.easy, 2 + (record.w | 0)) : (LEVEL.foe[d] ?? 0);
 try{ const s = JSON.parse(STORE.getItem('critterclash.record')||'null'); if(s && typeof s.w==='number') record = s; }catch(e){}
 function saveRecord(){ try{ STORE.setItem('critterclash.record', JSON.stringify(record)); }catch(e){} }
 
@@ -5397,7 +5414,7 @@ const lvPow = (m, lv) => m.lvGrow === undefined ? lvMult(lv) : 1 + LEVEL.per*(Ma
 function fighterLevel(key, isPlayer){
   if(net.on) return 0;
   if(ga.on && !br) return isPlayer ? ga.plv : ga.elv;   // BEACON: the run's levels
-  if(!isPlayer) return tut.on && tut.kind==='sp' ? 0 : (LEVEL.foe[diff] ?? 0);
+  if(!isPlayer) return tut.on && tut.kind==='sp' ? 0 : (foeLv());
   return levelOf(key);
 }
 // HARD foes fight with a stronger set from everything they know at LV 20 (each final form's hardMoves); other foes use their form's own moves
@@ -6312,7 +6329,7 @@ function hostGuestSwitch(){
   const gi = net.guestIn; if(!team || !gi || !Array.isArray(gi.sw) || gi.sw[0] <= (net.seenSw||0)) return;
   net.seenSw = gi.sw[0]; const idx = gi.sw[1] | 0;
   if(state==='swap' && swap && swap.side==='E') finishSwap(idx);
-  else if(state==='fight' && team.E.swCd <= 0 && !isLocked(E)) switchIn('E', idx, false);
+  else if(state==='fight' && team.E.swCd <= 0){ if(isLocked(E)) team.E.swQ = {i: idx, at: performance.now()}; else switchIn('E', idx, false); }   // the guest's switch waits too
 }
 // the tray that lists your benched critters
 let trayForced = false, trapSetN = 0;
@@ -6341,7 +6358,17 @@ function pickSwap(i){
   closeSwapTray();
   if(net.flip){ net.swN = (net.swN||0) + 1; net.mySw = [net.swN, i]; net.swPending = true; net.mustChoose = false; return; }
   if(state==='swap' && swap && swap.side==='P') finishSwap(i);
-  else if(state==='fight' && team && team.P.swCd <= 0 && !isLocked(P)) switchIn('P', i, false);
+  else if(state==='fight' && team && team.P.swCd <= 0){ if(isLocked(P)) team.P.swQ = {i, at: performance.now()}; else switchIn('P', i, false); }   // busy (mid-dash, knocked back, frozen...): the switch waits
+}
+// a switch asked for while your critter was busy happens as soon as it can (given up after 2 s)
+function swQTick(){
+  if(!team) return;
+  for(const side of ['P', 'E']){
+    const T = team[side], q = T.swQ; if(!q) continue;
+    const cur = side === 'P' ? P : E, f = T.list[q.i];
+    if(state !== 'fight' || !cur || cur.ko || !f || f.ko || f === cur || performance.now() - q.at > 2000){ T.swQ = null; continue; }
+    if(T.swCd <= 0 && !isLocked(cur)){ T.swQ = null; switchIn(side, q.i, false); }
+  }
 }
 function pressSwitch(){
   if(!team || state!=='fight' || !P || P.ko) return;
@@ -6533,7 +6560,7 @@ const SCAR = {
 const shakeFx = s => { shake = Math.max(shake, s); };
 // the critter standing closest to a spot (to find a move's user from an impact the host sent)
 function fighterNear(x, y){ let best = null, bd = 1e9; for(const f of fighters()){ if(!f || f.ko) continue; const d = hyp(f.x - x, f.y - y); if(d < bd){ bd = d; best = f; } } return best; }
-const flashFx = (a, col) => { flashA = Math.max(flashA, REDUCED ? Math.min(a, .12) : a); flashCol = col; };
+const flashFx = (a, col) => { if(demo.on) return; flashA = Math.max(flashA, REDUCED ? Math.min(a, .12) : a); flashCol = col; };
 function shockFx(x, y, R, cols, d = .5, delay = 0, w = 2){ fx.push({k:'shock', x, y, R, cols, w, t:-delay, d}); }
 function raysFx(x, y, R, n, cols, d = .4, delay = 0){ fx.push({k:'rays', x, y, R, n, cols, a0:rand(0, 6.28), t:-delay, d}); }
 function burstFx(x, y, n, cols, spd = 90, o = {}){
@@ -8913,6 +8940,7 @@ function drawFx(e, layer){
   const p = e.t/e.d;
   if(layer==='under'){
     if(e.k==='tint'){   // the arena darkens (or chills) while a showcase move goes off, so the move stands out
+      if(demo.on) return;   // not behind the menus: it would dim them
       const k = Math.max(0, Math.min(1, e.t/.12, (e.d - e.t)/.3)); ctx.globalAlpha = k*e.a; ctx.fillStyle = e.col; ctx.fillRect(-4000, -4000, 8000, 8000); ctx.globalAlpha = 1; return; }
     if(e.k==='shock'){   // a shockwave rolling out along the ground
       if(e.f){ e.x = e.f.x; e.y = e.f.y; }
@@ -10027,7 +10055,7 @@ function fillMoveButton(b, key){
   b.style.setProperty('--tc', ty.c); b.style.setProperty('--tx', ty.t);
   const tag = m.power > 0 ? effTag(multOf(m, P.sp, E.sp).mult) : '';
   const gp = ga.on && P.gaPct ? P.gaPct[key] : null, gtag = gp && gp < 100 ? ` · ${gp}%` : '';
-  b.innerHTML = `<span class="nm">${m.name}</span><span class="ty">${m.type}${gtag}${tag ? ' <em>'+tag+'</em>' : ''}</span><span class="pz" aria-hidden="true"></span><span class="cdn"></span>`;
+  b.innerHTML = `<span class="nm">${m.name}</span><span class="ty">${m.type}${gtag}${tag ? ' <em>'+tag+'</em>' : ''}</span><span class="pz" aria-hidden="true"></span><span class="cdn"></span>${b.dataset.kb ? `<span class="kb" aria-hidden="true">${b.dataset.kb}</span>` : ''}`;
   b.setAttribute('aria-label', `${m.name}, ${m.type} move`);
   b._lab = `${m.name}, ${m.type} move`;
   b._key = key;
@@ -10036,7 +10064,7 @@ function buildMoveButtons(){
   movesEl.innerHTML = '';
   moveBtns = P.sp.moves.map((k,i)=>{
     const b = document.createElement('button');
-    b.className = 'mv ready'; b.type = 'button';
+    b.className = 'mv ready'; b.type = 'button'; if(!TOUCH) b.dataset.kb = 'JKL'[i];   // computers: the key for it in the corner
     fillMoveButton(b, k);
     b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); b.classList.add('pressed'); pressMove(i); });
     const up = () => b.classList.remove('pressed');
@@ -10061,7 +10089,7 @@ function syncBench(){
     if(b._key !== sprKey(f)){ b._key = sprKey(f); b.querySelector('img').src = spriteURL[sprKey(f)] ||= SPR[sprKey(f)].front.img.toDataURL(); }
     const r = clamp(f.hp/f.maxHp, 0, 1), ready = !f.ko && (forced || cd <= 0);
     b.querySelector('.hp i').style.width = Math.round(r*100) + '%'; b.querySelector('.hp i').style.background = hpCol(r);
-    b.classList.toggle('ko', f.ko); b.classList.toggle('ready', ready); b.classList.toggle('pick', forced && !f.ko);
+    b.classList.toggle('ko', f.ko); b.classList.toggle('ready', ready); b.classList.toggle('queued', !!(team.P.swQ && team.P.swQ.i === idx)); b.classList.toggle('pick', forced && !f.ko);
     b.style.setProperty('--cd', forced || f.ko ? 0 : (cd/SWITCH_CD).toFixed(3));
     b.querySelector('.cdn').textContent = f.ko ? 'X' : (!ready ? cd.toFixed(1) : '');
     const key = TOUCH ? '' : ` (key ${j+1})`;
@@ -10089,6 +10117,8 @@ benchBtns.forEach((b, j) => {
   b.addEventListener('keydown', e => { if(e.key==='Enter'||e.key===' '){ e.preventDefault(); benchPress(j); } });
 });
 // phones: the move buttons and the bench sit over the arena's edge, so when your critter walks under them they fade (still tappable)
+function hostGoneSync(){ const on = net.flip && net.inMatch && ['intro','count','fight','ko','swap'].includes(state) && performance.now() - (net.snapAt || 0) > 10000; if($('#hostGone').hidden === on) $('#hostGone').hidden = !on; }
+$('#hostGoneBtn').addEventListener('click', () => { sfx.blip(); $('#hostGone').hidden = true; net.pauseOpen = false; leaveOnline(); });
 function ctlSee(){
   const els = [movesEl, benchEl];
   if(!P || br || !['fight','count','swap'].includes(state)){ for(const el of els) el.classList.remove('see'); return; }
@@ -10114,8 +10144,8 @@ function syncMoveButtons(){
     b.classList.toggle('off', off); b.classList.toggle('parz', par && !lock); b.classList.toggle('lock', lock);
     b.classList.toggle('hunt', ((MOVES[key].power > 0 && MOVES[key].kind!=='spikes' && !!P.sp.passive && P.sp.passive.key==='feather' && !!E && E.markT > 0) || (key==='revenge' && time - (P.hurtAt ?? -99) < REVENGE_T)) && !lock && !off);
     b.setAttribute('aria-disabled', String(off || lock));
-    const frz = lock && isFrozen(P), pzt = frz ? 'FROZEN' : lock ? 'PARALYZED' : par ? 'PAR' : '';
-    if(b._pz !== pzt){ b._pz = pzt; b.querySelector('.pz').textContent = pzt; b.setAttribute('aria-label', b._lab + (frz ? ' (frozen, can\'t attack)' : lock ? ' (paralyzed, can\'t attack)' : par ? ' (paralyzed)' : '')); }
+    const frz = lock && isFrozen(P), pzt = frz ? 'FROZEN' : lock ? 'PARALYZED' : off ? 'ASLEEP' : par ? 'PAR' : '';
+    if(b._pz !== pzt){ b._pz = pzt; b.querySelector('.pz').textContent = pzt; b.setAttribute('aria-label', b._lab + (frz ? ' (frozen, can\'t attack)' : lock ? ' (paralyzed, can\'t attack)' : off ? ' (asleep, can\'t use it)' : par ? ' (paralyzed)' : '')); }
     const cd = alt ? P.cd2[i] : P.cd[i], full = alt ? MOVES[key].cd*roleOf(P).cd : cdOf(P,i);
     b.style.setProperty('--cd', (cd/full).toFixed(3));
     const ready = cd <= 0;
@@ -10132,7 +10162,7 @@ const teamSummary = list => list.map(f => f.ko ? `${f.name} fainted` : `${f.name
 function recText(){ return `RECORD  W ${record.w}  ·  L ${record.l}`; }
 
 function makeCard(key, role, form = key){
-  const ast = armorDef(form) ? (role==='foe' ? armorStageAt(form, LEVEL.foe[diff] ?? 0) : armorStage(form)) : 0, sp = armorSp(form, ast);
+  const ast = armorDef(form) ? (role==='foe' ? armorStageAt(form, foeLv()) : armorStage(form)) : 0, sp = armorSp(form, ast);
   const c = document.createElement('button');
   c.type = 'button'; c.className = 'card' + (role==='foe' ? ' compact' : ''); c.dataset.key = role==='foe' ? key : form;
   const chips = sp.types.map(t=>`<span class="chip" style="--tc:${TYPES[t].c};--tx:${TYPES[t].t}">${t}</span>`).join('');
@@ -11681,7 +11711,7 @@ function showEvoInfo(node, stages, at, i){
   if(stages.length === 1) txt = `${name} doesn't evolve.`;
   else if(!real) txt = `${i < stages.indexOf(monKey) ? 'An earlier' : 'A later'} form in this line. ${i > 0 ? `It comes from evolving at <b>LV ${at[i-1]}</b>.` : ''} Coming soon!`;
   else if(i === stages.length - 1) txt = `${name} is the final form${i > 0 ? `, reached at <b>LV ${at[i-1]}</b>` : ''}.`;
-  else { const lvNow = levelOf(k), need = at[i]; txt = `${name} evolves at <b>LV ${need}</b>.${stages[i+1] && SPECIES[stages[i+1]] ? '' : ' Its next form is coming soon.'}${k === monKey && lvNow < need ? ` ${need - lvNow} more level${need - lvNow > 1 ? 's' : ''} to go.` : ''}`; }
+  else { const lvNow = levelOf(k), need = at[i]; txt = `${i > 0 ? `Reached at <b>LV ${at[i-1]}</b>. ` : ''}${name} evolves at <b>LV ${need}</b>.${stages[i+1] && SPECIES[stages[i+1]] ? '' : ' Its next form is coming soon.'}${k === monKey && lvNow < need ? ` ${need - lvNow} more level${need - lvNow > 1 ? 's' : ''} to go.` : ''}`; }
   openMonInfo(node, `<p class="mi-t">${name}</p><p class="mi-s">EVOLUTION \u00b7 ${label}</p><p>${txt}</p>`);
 }
 // the evolving screen: flashes between the two forms faster and faster; STOP cancels it
@@ -11858,7 +11888,7 @@ function buildCardGrids(){
   pickFix();
   pick = curForm(pick); for(let i=0;i<pickTeam.length;i++) pickTeam[i] = curForm(pickTeam[i]);
   foePick = lineIdOf(foePick); for(let i=0;i<foeTeam.length;i++) foeTeam[i] = lineIdOf(foeTeam[i]);
-  flipReset(); const me = $('#cards'), foe = $('#foeCards'), flv = LEVEL.foe[diff] ?? 0; me.innerHTML = ''; foe.innerHTML = '';
+  flipReset(); const me = $('#cards'), foe = $('#foeCards'), flv = foeLv(); me.innerHTML = ''; foe.innerHTML = '';
   for(const id of LINE_IDS){ me.appendChild(flipWrap(makeCard(id, 'me', curForm(id)))); foe.appendChild(makeCard(id, 'foe', foeForm(id, flv))); }
   if(DEV) foe.appendChild(makeCard('dummy', 'foe'));   // dev mode: a target dummy to test moves on
   foe.appendChild(makeRandomCard('foe')); me.appendChild(makeRandomCard('me'));
@@ -11869,8 +11899,8 @@ function buildCards(){
   buildCardGrids(); cardsBuilt = true;
   for(const d of DIFF_KEYS){
     const b = document.createElement('button'); b.type = 'button'; b.className = 'dbtn'; b.dataset.d = d;
-    b.innerHTML = `<span>${DIFFS[d].label}</span><small></small><em class="dlv">FOE LV ${LEVEL.foe[d]}</em>`;
-    b.addEventListener('click', () => { if(!diffOpen(d)) return; const was = diff; diff = d; sfx.blip(); if(LEVEL.foe[was] !== LEVEL.foe[d]) buildCardGrids(); else syncCards(); });
+    b.innerHTML = `<span>${DIFFS[d].label}</span><small></small><em class="dlv">FOE LV ${foeLv(d)}</em>`;
+    b.addEventListener('click', () => { if(!diffOpen(d)) return; const was = diff; diff = d; sfx.blip(); if(foeLv(was) !== foeLv(d)) buildCardGrids(); else syncCards(); });
     $('#diffRow').appendChild(b);
   }
   clampDiff(); syncCards(); layoutCards();
@@ -11881,10 +11911,11 @@ function layoutCards(){
   for(const el of [$('#foeCards'), $('#cards'), $('#colCards'), $('#brCards'), $('#onCards'), $('#gaCards'), $('#gcCards'), $('#gsCards'), $('#grCards'), $('#pkSum')]){
     const scr = el.closest('.screen'), n = el.children.length;
     if(!n || !scr || scr.hidden) continue;
-    const BW = 160, BH = 224, GX = 14, avW = Math.min(scr.clientWidth - 32, 620) - 16;
+    const wide = scr.clientWidth >= 1000 && n > 6;   // computers: big grids spread out in 2-3 wide rows instead of a small column
+    const BW = 160, BH = 224, GX = 14, avW = Math.min(scr.clientWidth - 32, wide ? 1040 : 620) - 16;
     const fitW = c => Math.min(1.25, (avW - (c-1)*GX) / (c*BW));
-    let rows = Math.ceil(n/3), cols = Math.ceil(n/rows);
-    if(cols > 2 && fitW(cols) < .62){ cols = 2; rows = Math.ceil(n/2); }   // very narrow screens: 2 per row so text stays readable
+    let rows = wide ? Math.ceil(n/6) : n === 4 && fitW(4) >= .74 ? 1 : Math.ceil(n/3), cols = Math.ceil(n/rows);   // 4 cards (a Beacon recruit pick) fit one row on wide screens
+    if(cols > 2 && fitW(cols) < (el.id === 'gaCards' && n === 3 ? .55 : .62)){ cols = 2; rows = Math.ceil(n/2); }   // very narrow screens: 2 per row so text stays readable (the Beacon's 3 starters stay in one row a bit longer)
     el.style.setProperty('--cols', cols);
     const kw = fitW(cols); let k = kw;
     el.style.setProperty('--k', k.toFixed(3));
@@ -11905,6 +11936,7 @@ function setMode(m){
 }
 document.querySelectorAll('#modeRow .mbtn').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
 function syncCards(){
+  document.querySelectorAll('#diffRow .dbtn .dlv').forEach(e => { e.textContent = `FOE LV ${foeLv(e.parentElement.dataset.d)}`; });   // Easy's level grows with your first wins
   document.querySelectorAll('#foeCards .card:not(.rnd)').forEach(c => {
     const k = c.dataset.key;
     c.setAttribute('aria-pressed', String(k===foePick));
@@ -11929,7 +11961,7 @@ function syncCards(){
     b.disabled = !ok; b.setAttribute('aria-pressed', String(d===diff));
     b.querySelector('small').textContent = !ok ? 'LOCKED' : diffDone(d) ? 'CLEARED' : 'OPEN';
   });
-  const me = SPECIES[curForm(pick)], foe = SPECIES[foeForm(foePick, LEVEL.foe[diff] ?? 0)];
+  const me = SPECIES[curForm(pick)], foe = SPECIES[foeForm(foePick, foeLv())];
   const todo = DIFF_KEYS.find(d => !diffDone(d));
   $('#diffHint').textContent = tm ? (!todo ? 'You have won 3V3 on every difficulty.' : 'Every difficulty is open in 3V3. Win on each one to clear it.')
     : !todo ? `${me.name} has beaten ${foe.name} on every difficulty.`
@@ -11938,11 +11970,11 @@ function syncCards(){
   const list = matchup(loadoutOf(pick), me, foe);
   $('#vsLine').textContent = `${me.name}: ${loadoutOf(pick).map(k => MOVES[k].name).join(', ')}.${passiveLine(me)}`;
   $('#recSel').textContent = $('#recFoe').textContent = recText();
-  $('#foeInfo').textContent = `${foe.dummy ? `${foe.name} never fights back or faints. Pause to leave.` : `${foe.name} (LV ${LEVEL.foe[diff] ?? 0}) uses ${foeMoves(foe).map(k => MOVES[k].name).join(', ')}.${passiveLine(foe)}`} ${list ? `Your moves against it: ${list}.` : ''}`;
+  $('#foeInfo').textContent = `${foe.dummy ? `${foe.name} never fights back or faints. Pause to leave.` : `${foe.name} (LV ${foeLv()}) uses ${foeMoves(foe).map(k => MOVES[k].name).join(', ')}.${passiveLine(foe)}`} ${list ? `Your moves against it: ${list}.` : ''}`;
   const teamTxt = (arr, who, form = k => k) => arr.length ? arr.map(k => SPECIES[form(k)].name).join(' > ') + (arr.length < 3 ? ` (pick ${3-arr.length} more)` : '') : `Pick 3 ${who}.`;
   if(tm){
     $('#vsLine').textContent = `Your team: ${teamTxt(pickTeam, 'critters')}. The first one leads; tap a picked critter again to remove it.`;
-    $('#foeInfo').textContent = `Foe team: ${teamTxt(foeTeam, 'opponents', k => foeForm(k, LEVEL.foe[diff] ?? 0))}.` + (foeTeam.length ? ` Leads with ${foe.name}: ${foeMoves(foe).map(k => MOVES[k].name).join(', ')}.` : '');
+    $('#foeInfo').textContent = `Foe team: ${teamTxt(foeTeam, 'opponents', k => foeForm(k, foeLv()))}.` + (foeTeam.length ? ` Leads with ${foe.name}: ${foeMoves(foe).map(k => MOVES[k].name).join(', ')}.` : '');
   }
   if(!net.on){ $('#meNextBtn').disabled = tm && pickTeam.length < 3; }
   $('#foeNextBtn').disabled = tm && foeTeam.length < 3;
@@ -11981,7 +12013,7 @@ function demoNext(){
   const ids = PLAY_IDS.filter(id => !isSoon(id)), a = ids[Math.random()*ids.length|0];
   let b = ids[Math.random()*ids.length|0]; if(ids.length > 1) while(b === a) b = ids[Math.random()*ids.length|0];
   setMap(MAP_ORDER[Math.random()*MAP_ORDER.length|0]);
-  endBr(); P = makeFighter(curForm(a), true); E = makeFighter(foeForm(b, LEVEL.foe[diff] ?? 0), false);
+  endBr(); P = makeFighter(curForm(a), true); E = makeFighter(foeForm(b, foeLv()), false);
   P.y = A.y + A.h*.72; E.y = A.y + A.h*.3;
   demo.t = 0; demo.wait = .8; demo.endT = 0;
 }
@@ -13582,7 +13614,7 @@ function gaOver(why){
   const nb = cleared > 0 && (gaBest0.seed && gaBest0.seed === seed ? cleared > gaBest0.best : cleared >= best);   // a climb loaded from an old session: the old rule
   $('#gaWhy').textContent = why || '';
   $('#gaCleared').textContent = cleared;
-  $('#gaBest').textContent = nb ? 'A NEW BEST!' : `Best: ${best} floor${best === 1 ? '' : 's'}.`; $('#gaBest').classList.toggle('new', nb);
+  $('#gaBest').textContent = nb ? 'A NEW BEST!' : best ? `Best: ${best} floor${best === 1 ? '' : 's'}.` : 'Clear a floor to set your best.'; $('#gaBest').classList.toggle('new', nb);
   $('#gaEmbers').hidden = !SHOP_OPEN; $('#gaEmbers').innerHTML = em ? `<b>+${em}</b>EMBERS FOR THE SHOP` : 'No embers this time. Clear a floor to earn some.';
   $('#gaTxp').hidden = !txp; $('#gaTxp').innerHTML = `<b>+${txp}</b>TRAINER XP THIS CLIMB`;
   gaView('over'); gaMsg('');
@@ -15155,6 +15187,8 @@ function setOnView(v){
   $('#onTitle').hidden = v==='lobby'; $('#online').classList.toggle('lobby', v==='lobby');   // the lobby: the code is at the top (JOIN A MATCH stays centered like the other menus)
   $('#onTitle').textContent = v==='join' ? 'JOIN A MATCH' : 'MULTIPLAYER';
   if(v==='join'){ frStart(); pubScanStart(); joinListRender(); } else pubScanStop();
+  // lobby messages (a friend left, a kick) sit right under the player list, where they're seen; elsewhere above BACK
+  const nm = $('#netMsg'); if(v==='lobby') $('#onList').after(nm); else $('#online > .dock').before(nm);
   if(v==='lobby') onLobbyRender();
 }
 /* 1V1 LOBBY: hosting opens a lobby with the code at the top and the two player slots. While waiting for a friend
@@ -15232,6 +15266,8 @@ function onLobbyRender(){
   const pub = host ? net.pub : o.pub !== 0;
   document.querySelectorAll('#onPubRow .mbtn').forEach(b => { b.setAttribute('aria-pressed', String((b.dataset.pub === '1') === pub)); b.disabled = !host || !!net.peer; });
   $('#onPubHint').textContent = pub ? 'Anyone can find this match with QUICK JOIN.' : 'Only players with the code can join.';
+  // the guest can't change the setup: one short line instead of the whole box (the lobby fits short phones)
+  $('#onSetup').classList.toggle('ro', !host); if(!host) $('#onArenaLine').textContent = `${mode === 'team' ? '3V3' : '1V1'} · ${pub ? 'PUBLIC' : 'PRIVATE'} · ` + $('#onArenaLine').textContent;
   const rb = $('#onReadyBtn'), tm = isTeam(); rb.textContent = net.me.ready ? 'CANCEL READY' : 'READY'; rb.classList.toggle('alt', !!net.me.ready);
   rb.disabled = !net.room || (!net.me.ready && tm && pickTeam.length < 3);
   if(!$('#onCards').children.length) onBuildCards(); else lobbyCardsSync();
@@ -15367,8 +15403,8 @@ function onOther(){
 }
 function stepText(st, ofHost){
   const t = ofHost
-    ? {wait:'getting ready', map:'choosing the arena (step 1 of 3)', team:'choosing a critter (step 2 of 3)', ready:'ready (step 3 of 3)', fight:'in the arena', result:'looking at the results'}
-    : {join:'joining', team:'choosing a critter (step 1 of 2)', ready:'ready (step 2 of 2)', fight:'in the arena', result:'looking at the results'};
+    ? {wait:'getting ready', map:'choosing the arena', team:'choosing a critter', ready:'ready', fight:'in the arena', result:'looking at the results'}
+    : {join:'joining', team:'choosing a critter', ready:'ready', fight:'in the arena', result:'looking at the results'};
   return t[st] || 'connecting';
 }
 function updateNetbar(){
@@ -15390,7 +15426,7 @@ function updateNetbar(){
 function setScreenMode(){
   const on = net.on;
   $('#backBtn').hidden = on; $('#mapBackBtn').hidden = on; $('#arenaBtn').hidden = !(on && net.role==='host');
-  $('#stepMe').textContent = !on ? 'STEP 1 OF 3' : net.role==='host' ? 'STEP 2 OF 3 · VS ONLINE' : 'STEP 1 OF 2 · VS ONLINE';
+  $('#stepMe').textContent = !on ? 'STEP 1 OF 3' : 'VS ONLINE';   // online: the lobby has no numbered steps
   $('#stepMap').textContent = !on ? 'STEP 3 OF 3' : 'STEP 1 OF 3 · VS ONLINE';
   $('#fightBtn').textContent = on ? 'CONFIRM ARENA' : 'FIGHT!';
   syncReadyBtn();
@@ -15809,6 +15845,7 @@ function tutMatchups(){
 }
 // Tutorial wording follows the device: touch screens get tap/drag, computers get keys and clicks.
 const TOUCH = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
+if(!TOUCH) benchBtns.forEach((b, j) => b.insertAdjacentHTML('beforeend', `<span class="kb" aria-hidden="true">${'QE'[j]}</span>`));   // computers: Q / E switch in the top / bottom teammate
 const tapW = cap => TOUCH ? (cap ? 'Tap' : 'tap') : (cap ? 'Click' : 'click');
 function spSteps(){
   const R = ROLES;
@@ -16107,7 +16144,7 @@ let last = performance.now();
 function frame(now){
   requestAnimationFrame(frame);   // asked for first: an error in one frame must never stop the game for good (a frozen, then black, screen)
   const dt = Math.min(.05, (now-last)/1000); last = now; rawDt = dt;
-  update(finaleDt(dt)); render(); syncMoveButtons(); revealMoves(); syncBench(); ctlSee(); netFrame(); tutTick();
+  update(finaleDt(dt)); render(); syncMoveButtons(); revealMoves(); swQTick(); syncBench(); ctlSee(); hostGoneSync(); netFrame(); tutTick();
 }
 requestAnimationFrame(frame);
 if(document.fonts && document.fonts.load){ document.fonts.load('8px "Press Start 2P"').catch(()=>{}); document.fonts.load('10px "Jersey 10"').catch(()=>{}); }
