@@ -10421,7 +10421,7 @@ const TITLES = {};
    COSMETIC PACKS (1500; the BIG one 4000 with 5 drops and a LEGENDARY for sure) roll from COSMETICS; while that list is empty
    they're COMING SOON. A cosmetic you already have turns into coins (COS_DUPE).
    SNACKS give a critter XP. A SCROLL teaches a critter one of its level-up moves early (COMMON: its first 3, RARE: the next 3,
-   LEGENDARY: the 7th on). A critter can't level past its next evolution (or armor stage) until it uses an EVOLUTION CHARM.
+   LEGENDARY: any of the last 3, and the 7th on). A critter can't level past its next evolution (or armor stage) until it uses an EVOLUTION CHARM.
    Critters that could already evolve when charms came in get one free evolution (coins.free).
    Saved under critterclash.coins: {v:1, c: coins now, earned, packs: unlock packs, cpk / bcpk: cosmetic packs, bought, opened,
    lvPaid: the trainer level packs are paid up to, pity:{crit, charm}, bag:{s,m,l,sc,sr,sl,ch}, taught:{line:[moves]},
@@ -10441,7 +10441,7 @@ const BAG = {
   l: {name:'LARGE XP SNACK', xp:600, rar:'E', ic:'snackL', desc:'Gives a critter 600 XP.'},
   sc:{name:'COMMON SCROLL', rar:'C', ic:'scrollC', from:0, to:3, desc:"Teaches a critter one of its first 3 level-up moves early."},
   sr:{name:'RARE SCROLL', rar:'R', ic:'scrollR', from:3, to:6, desc:"Teaches a critter one of its 4th to 6th level-up moves early."},
-  sl:{name:'LEGENDARY SCROLL', rar:'L', ic:'scrollL', from:6, to:99, desc:"Teaches a critter its 7th level-up move or a later one early."},
+  sl:{name:'LEGENDARY SCROLL', rar:'L', ic:'scrollL', from:6, to:99, last:3, desc:"Teaches a critter one of its last 3 level-up moves early."},
   ch:{name:'EVOLUTION CHARM', rar:'E', ic:'charm', desc:'Lets a critter evolve, or grow its armor, once it reaches the level.'},
 };
 const HELD_PRICE = {thorn:3000, oak:3000, wind:3000, bark:3000, root:4000, clover:4000}, SHELF_N = 3;
@@ -11445,7 +11445,11 @@ const taughtOf = key => coins.taught[lineIdOf(key)] || [];
 function knownMoves(key, solo){ const lv = levelOf(key), t = solo === false ? [] : taughtOf(key); return [...SPECIES[key].moves, ...learnsetOf(key).filter(e => e.move && MOVES[e.move] && (lv >= e.lv || t.includes(e.move))).map(e => e.move)]; }
 // a line's level-up moves in order (what the scrolls go by)
 function lvMovesOf(key){ const id = lineIdOf(key), ll = LINE_LEARN[id]; return (ll ? ll.slice().sort((a, b) => a.lv - b.lv) : learnsetOf(curForm(id))).filter(x => x.move && MOVES[x.move]); }
-function scrollFor(key, move){ const i = lvMovesOf(key).findIndex(x => x.move === move); return i < 0 ? null : Object.keys(BAG).find(k => BAG[k].from !== undefined && i >= BAG[k].from && i < BAG[k].to); }
+// the scrolls that can teach a move, cheapest first: by its place in the line's level-up moves (a LEGENDARY one also teaches any of the last 3)
+function scrollsFor(key, move){ const L = lvMovesOf(key), i = L.findIndex(x => x.move === move); if(i < 0) return [];
+  return Object.keys(BAG).filter(k => BAG[k].from !== undefined && ((i >= BAG[k].from && i < BAG[k].to) || (BAG[k].last && i >= L.length - BAG[k].last))); }
+// the one a TEACH would use: the cheapest you have, else the cheapest that works
+function scrollFor(key, move){ const a = scrollsFor(key, move); coinLoad(); return a.find(k => coins.bag[k] > 0) || a[0] || null; }
 function teachMove(key, move){
   const t = scrollFor(key, move); coinLoad(); if(!t || !(coins.bag[t] > 0) || knownMoves(key).includes(move)) return false;
   coins.bag[t]--; const id = lineIdOf(key); (coins.taught[id] ||= []).push(move); coinSave(); return true;
@@ -11939,8 +11943,8 @@ function showMonInfo(btn, what, k, keyboard){
   let html;
   if(what === 'locked'){
     const lv = levelOf(monKey), left = k.lv - lv;
-    const st = k.move && MOVES[k.move] ? scrollFor(monKey, k.move) : null;
-    html = `<p class="mi-t">${k.move && MOVES[k.move] ? MOVES[k.move].name : '??? NEW MOVE'}</p><p class="mi-s">LOCKED · LEARNS AT LEVEL ${k.lv}</p><p>A new move for ${sp.name}. ${left > 0 ? `Keep battling with it: ${left} more level${left > 1 ? 's' : ''} to go${evoStopped(monKey) && evoStop(monKey) < k.lv ? ` (after it ${armorDef(monKey) ? 'grows its armor' : 'evolves'})` : ''}.` : 'Coming soon!'}${st && left > 0 ? ` Or teach it now with a <b>${BAG[st].name}</b> (you have ${coins.bag[st] | 0}).` : ''}</p>`;
+    const st = k.move && MOVES[k.move] ? scrollsFor(monKey, k.move) : [];
+    html = `<p class="mi-t">${k.move && MOVES[k.move] ? MOVES[k.move].name : '??? NEW MOVE'}</p><p class="mi-s">LOCKED · LEARNS AT LEVEL ${k.lv}</p><p>A new move for ${sp.name}. ${left > 0 ? `Keep battling with it: ${left} more level${left > 1 ? 's' : ''} to go${evoStopped(monKey) && evoStop(monKey) < k.lv ? ` (after it ${armorDef(monKey) ? 'grows its armor' : 'evolves'})` : ''}.` : 'Coming soon!'}${st.length && left > 0 ? ` Or teach it now with ${st.map(t => `a <b>${BAG[t].name}</b> (you have ${coins.bag[t] | 0})`).join(' or ')}.` : ''}</p>`;
   } else if(what === 'passive'){
     const d = sp.passive.desc, pw = sp.passive.power, grows = pw !== undefined && pw < 1;
     html = `<p class="mi-t">${sp.passive.name}</p><p class="mi-s">PASSIVE · ALWAYS ON${pw !== undefined ? ` · ${Math.round(pw*100)}% POWER` : ''}</p><p>${d[0].toUpperCase() + d.slice(1)}.</p>${grows ? `<p style="margin-top:6px">It gets stronger each time ${armorDef(monKey) ? 'its armor grows' : 'it evolves'}.</p>` : ''}`;
