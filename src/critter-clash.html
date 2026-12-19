@@ -12528,7 +12528,7 @@ function openPlay(){ demoScene(); setControls(false); state = 'title'; show('pla
 // measured from the layout (offsetTop/offsetWidth), not from the boxes on screen: a scene or title that is still sliding,
 // fading or growing in would otherwise be measured mid-move, and the scene would jump when it is measured again
 const wTop = el => { let y = 0; for(let n = el; n; n = n.offsetParent) y += n.offsetTop; return y; };
-function worldFit(cv, box, bw, bh, hdr, foot){
+function worldFit(cv, box, bw, bh, hdr, foot, res = 1){   // res: canvas pixels per scene pixel (2 = sprites drawn at full detail)
   const st = cv && cv.parentElement; if(!st || !st.getClientRects().length) return null;
   const R = {width: st.offsetWidth, height: st.offsetHeight, top: wTop(st)}; R.bottom = R.top + R.height; if(R.width < 10 || R.height < 10) return null;
   let top = 0, bot = 0;
@@ -12536,23 +12536,23 @@ function worldFit(cv, box, bw, bh, hdr, foot){
   for(const el of foot) if(el && el.getClientRects().length && el.offsetHeight) bot = Math.max(bot, R.bottom - wTop(el) + 8);
   const safeH = Math.max(120, R.height - top - bot), s = Math.min(R.width / bw, safeH / bh);
   const W = Math.ceil(R.width / s), H = Math.ceil(R.height / s), ox = Math.round((W - bw) / 2), oy = Math.max(0, Math.min(H - bh, Math.round((top + (safeH - bh*s) / 2) / s)));
-  if(cv.width !== W) cv.width = W; if(cv.height !== H) cv.height = H;
+  if(cv.width !== W*res) cv.width = W*res; if(cv.height !== H*res) cv.height = H*res;
   cv.style.width = W*s + 'px'; cv.style.height = H*s + 'px';
   Object.assign(box.style, {left: ox*s + 'px', top: oy*s + 'px', width: bw*s + 'px', height: bh*s + 'px'});
   return {W, H, ox, oy, s, at: performance.now()};
 }
 let mcRaf = 0, pmTr = null, pmMon = null, pmHot = null, pmWalk = null, pmGoing = false;
-const PM_W = 128, PM_H = 160;
+const PM_W = 128, PM_H = 160, PM_RES = 2;   // the island is drawn in 2x2 blocks, so you and your critter keep every pixel of their sprites
 let pmFit = null;
-function pmRefit(){ const f = worldFit($('#pmCv'), $('#playMap'), PM_W, PM_H, [$('#play > .panel-title')], [$('#playBackBtn')]); if(f) pmFit = f; return f; }
+function pmRefit(){ const f = worldFit($('#pmCv'), $('#playMap'), PM_W, PM_H, [$('#play > .panel-title')], [$('#playBackBtn')], PM_RES); if(f) pmFit = f; return f; }
 function pmEdge(y){ const d = (y - 82) / 72; if(Math.abs(d) >= 1) return null; const hw = 57 * Math.sqrt(1 - d*d);
   return [Math.round(64 - hw + 3*Math.sin(y*.21) + 2*Math.sin(y*.07 + 1)), Math.round(64 + hw - 3*Math.sin(y*.17 + 2) - 2*Math.sin(y*.09))]; }
 function mcSet(){
   try{ bcHeroSet(); }catch(e){}
-  try{ const big = trainerCanvas(myLook(), 'stand'), c = document.createElement('canvas'); c.width = 16; c.height = 21;   // you, at map size
-    const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(big, 0, 0, 32, 42, 0, 0, 16, 21); pmTr = c; }catch(e){ pmTr = null; }
+  try{ const big = trainerCanvas(myLook(), 'stand'), c = document.createElement('canvas'); c.width = 32; c.height = 42;   // you, at full detail (drawn half size on the map)
+    const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(big, 0, 0, 32, 42, 0, 0, 32, 42); pmTr = c; }catch(e){ pmTr = null; }
   try{ const k = petForm(), sp = SPR[skinKey(k, armorStage(k))] || SPR[k], fr = sp && sp.front;   // your favorite critter, training
-    const mk = im => { const c = document.createElement('canvas'); c.width = c.height = 16; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(im, 0, 0, 32, 32, 0, 0, 16, 16); return c; };
+    const mk = im => { const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(im, 0, 0, 32, 32, 0, 0, 32, 32); return c; };
     pmMon = fr ? {idle: mk(fr.img), hit: mk(((fr.frames && (fr.frames.tackle || fr.frames.idle1)) || fr).img)} : null; }catch(e){ pmMon = null; }
   pmHot = null; pmWalk = null; pmGoing = false;
 }
@@ -12561,7 +12561,8 @@ const PM_SPOT = {coBtn:[34, 42, 27, 19], gaBtn:[100, 28, 17, 27], spBtn:[37, 108
 const PM_GO = {coBtn:[37, 60], gaBtn:[94, 50], spBtn:[46, 96], mpBtn:[90, 112]};
 function mcDraw(t){
   const cv = $('#pmCv'); if(!cv) return; const g = cv.getContext('2d'), r = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); };
-  if(!pmFit || performance.now() - pmFit.at > 400) pmRefit(); const F = pmFit || {W: PM_W, H: PM_H, ox: 0, oy: 0};
+  if(!pmFit || performance.now() - pmFit.at > 400) pmRefit();
+  { const k = cv.width / ((pmFit && pmFit.W) || PM_W); g.setTransform(k, 0, 0, k, 0, 0); g.imageSmoothingEnabled = false; } const F = pmFit || {W: PM_W, H: PM_H, ox: 0, oy: 0};
   // the sea, out to every edge of the screen
   for(let y = 0; y < F.H; y++){ const by = y - F.oy; r(0, y, F.W, 1, by < 40 ? '#2a72b8' : by < 100 ? '#2468ac' : '#1f5e9e'); }
   const nw = Math.round(30 * F.W * F.H / (PM_W * PM_H));
@@ -12611,7 +12612,7 @@ function mcDraw(t){
   const tp = t % 1.5, hit = tp < .22, sw = hit ? (Math.floor(tp*28) % 2 ? -1 : 1) : Math.round(Math.sin(t*2)*.4);
   r(27, 103, 1, 14, '#7a4a24'); r(23 + sw, 106, 9, 1, '#c89a3a'); r(25 + sw, 104, 5, 7, '#e8c25a'); r(26 + sw, 100, 3, 4, '#f0d070'); r(26 + sw, 101, 1, 1, '#5a3820'); r(28 + sw, 101, 1, 1, '#5a3820');
   r(50, 106, 1, 11, '#7a4a24'); for(const [rad, col] of [[3, '#e8483c'], [2, '#ffffff'], [0, '#e8483c']]) for(let dy = -rad; dy <= rad; dy++) for(let dx = -rad; dx <= rad; dx++) if(dx*dx + dy*dy <= rad*rad + 1) r(50 + dx, 105 + dy, 1, 1, col);
-  if(pmMon){ g.globalAlpha = .3; r(35, 117, 12, 2, '#1a3a1a'); g.globalAlpha = 1; g.drawImage(hit ? pmMon.hit : pmMon.idle, 33 - (hit ? 2 : 0), 102 - (!hit && Math.floor(t/.5) % 2 ? 1 : 0)); }
+  if(pmMon){ g.globalAlpha = .3; r(35, 117, 12, 2, '#1a3a1a'); g.globalAlpha = 1; g.drawImage(hit ? pmMon.hit : pmMon.idle, 33 - (hit ? 2 : 0), 102 - (!hit && Math.floor(t/.5) % 2 ? 1 : 0), 16, 16); }
   if(hit) for(const [dx, dy] of [[-1, -2], [1, 0], [-1, 2], [0, -1]]) r(32 + dx, 106 + dy, 1, 1, tp < .11 ? '#ffffff' : '#ffe36a');
   // MULTIPLAYER: the harbor office, its radio mast and signal, the pier and a ferry coming in
   r(84, 108, 12, 9, '#e8dcc4'); r(83, 106, 14, 2, '#3a6ac8'); r(85, 105, 10, 1, '#3a6ac8'); r(89, 112, 3, 5, '#5a3a22'); r(86, 110, 2, 2, '#8fd0ff'); r(93, 110, 2, 2, '#8fd0ff');
@@ -12657,7 +12658,7 @@ function mcDraw(t){
   if(pmWalk){ const u = Math.min(1, (t - pmWalk.t0) / .42); fx = 64 + (pmWalk.to[0] - 64)*u; fy = 85 + (pmWalk.to[1] - 85)*u; bob = Math.floor(t*14) % 2;
     g.globalAlpha = .5; for(let k = 1; k <= 3; k++) r(fx - (pmWalk.to[0] - 64)*.06*k, fy - (pmWalk.to[1] - 85)*.06*k, 2, 1, '#e8d49a'); g.globalAlpha = 1; }
   g.globalAlpha = .3; r(fx - 6, fy - 1, 12, 2, '#3a2a10'); g.globalAlpha = 1;
-  if(pmTr){ g.imageSmoothingEnabled = false; g.drawImage(pmTr, Math.round(fx - 8), Math.round(fy - 21) + bob); }
+  if(pmTr){ g.imageSmoothingEnabled = false; g.drawImage(pmTr, Math.round(fx - 8), Math.round(fy - 21) + bob, 16, 21); }
   g.restore();
 }
 function mcTick(now){ mcRaf = 0; if(screens.play.hidden) return; mcDraw(now/1000); if(!REDUCED) mcRaf = requestAnimationFrame(mcTick); }
