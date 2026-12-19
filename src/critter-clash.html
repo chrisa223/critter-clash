@@ -12842,8 +12842,8 @@ const GEAR = {
     clover: {name:'LUCKY CLOVER', cost:200, xp:.25,   desc:'Earns 25% more XP in the COLISEUM.'},
   },
   ks: {
-    // src: where it comes from. sea: the supply boat and events (and the old SHOP); ms: a Beacon milestone; storm: a
-    // STORM climb cleared for the first time; ws: the Beacon WORKSHOP (cost in lamp oil)
+    // src: where it comes from. sea: the Beacon WORKSHOP (and the old SHOP); ms: a Beacon milestone; storm: a
+    // STORM climb cleared for the first time; ws: the Beacon WORKSHOP (cost in lamp oil). Never found mid-climb.
     stick:   {name:"CAPTAIN'S CANE",    src:'sea', cost:250, desc:'Your team deals 8% more damage.'},
     pouch:   {name:'TINDER POUCH',      src:'sea', cost:250, desc:'50% more sparks from battles.'},
     pack:    {name:"SMUGGLER'S SATCHEL", src:'sea', cost:300, desc:'The supply boat brings 2 more items.'},
@@ -12961,7 +12961,7 @@ function monGive(key, k){
 function gaKsSync(){
   gearLoad(); const box = $('#gaKsList'), cur = gear.ksOn;
   $('#gaKsV').textContent = cur ? GEAR.ks[cur].name : 'NONE';
-  $('#gaKsHint').textContent = gear.ks.length ? 'It goes with you on the climb.' : (SHOP_OPEN ? 'You have no keepsakes yet. Buy them in the SHOP.' : 'You have no keepsakes yet. Find them on climbs or get them in the WORKSHOP.');
+  $('#gaKsHint').textContent = gear.ks.length ? 'It goes with you on the climb.' : (SHOP_OPEN ? 'You have no keepsakes yet. Buy them in the SHOP.' : 'You have no keepsakes yet. Earn them from milestones or get them in the WORKSHOP.');
   box.innerHTML = ''; box.hidden = !gear.ks.length; if(!gear.ks.length) return;
   const pick = k => { gearLoad(); if(gear.ksOn === k){ sfx.blip(); return; } gear.ksOn = k; gearSave(); sfx.go(); gaKsSync(); };
   gearRow(box, 'none', 'NONE', 'Climb with no keepsake.', cur ? '' : 'ON', 'ok', !cur, () => pick(''));
@@ -12969,11 +12969,11 @@ function gaKsSync(){
 }
 /* THE WORKSHOP: lamp oil buys PERKS (always on), EVENT CHARTS (new events in climbs) and KEEPSAKES, each once */
 function wsRender(){
-  bcpLoad(); tickNum($('#wsOil'), bcp.oil);
+  bcpLoad(); gearLoad(); tickNum($('#wsOil'), bcp.oil);
   for(const [sel, t] of [['#wsPerks', 'perk'], ['#wsCharts', 'chart'], ['#wsKs', 'ks']]){
     const box = $(sel); box.innerHTML = '';
     for(const k of Object.keys(BC_WS).filter(k => BC_WS[k].t === t)){
-      const it = BC_WS[k], got = bcp.ws.includes(k), b = document.createElement('button'); b.type = 'button'; b.className = 'btn alt gaitem';
+      const it = BC_WS[k], got = bcp.ws.includes(k) || (t === 'ks' && gear.ks.includes(k)), b = document.createElement('button'); b.type = 'button'; b.className = 'btn alt gaitem';
       b.disabled = !got && bcp.oil < it.cost; if(got) b.setAttribute('aria-disabled', 'true');
       b.innerHTML = gaItemRow(t === 'chart' ? 'chart' : k, it.name, it.desc, got ? 'OWNED' : `${it.cost} OIL`, got ? 'ok' : 'coin');
       b.setAttribute('aria-label', `${it.name}: ${it.desc} ${got ? 'You have it.' : `Costs ${it.cost} lamp oil.`}`);
@@ -12983,7 +12983,7 @@ function wsRender(){
   }
 }
 function wsBuy(k){
-  bcpLoad(); const it = BC_WS[k]; if(!it || bcp.ws.includes(k) || bcp.oil < it.cost) return;
+  bcpLoad(); gearLoad(); const it = BC_WS[k]; if(!it || bcp.ws.includes(k) || (it.t === 'ks' && gear.ks.includes(k)) || bcp.oil < it.cost) return;
   bcp.oil -= it.cost; bcp.ws.push(k); bcpSave(); if(it.t === 'ks') bcpKs(k);
   sfx.go(); wsRender();
   gaMsg(it.t === 'perk' ? `${it.name} is on for every climb.` : it.t === 'chart' ? `New event charted! It can come up from your next climb.` : `You got ${it.name}! Pick it before a climb.`);
@@ -13019,8 +13019,7 @@ function ixList(){
   const ksHow = k => { const g = GEAR.ks[k];
     if(g.src === 'ms'){ const m = BCP.ms.find(x => x.ks === k); return m ? `Milestone: ${m.name}.` : 'A Beacon milestone.'; }
     if(g.src === 'storm'){ const n = Object.keys(BCP.stormKs).find(x => BCP.stormKs[x] === k); return `Clear STORM ${n} for the first time.`; }
-    if(g.src === 'ws') return wsCost(k);
-    return 'Found on climbs: the supply boat sells them, and events can give them.'; };
+    return wsCost(k); };   // sea and WORKSHOP keepsakes: bought with lamp oil
   const stormIt = n => ({k:'s' + n, icon: gaItemIcon('cloud'), name: BCP.storm[n].name, got: bcp.storm >= n, kind:'STORM',
     desc: `${BCP.storm[n].line} Each STORM level keeps the ones under it, and pays ${Math.round(BCP.oil.storm * n * 100)}% more lamp oil.${bcp.sc.includes(n) ? ' You have cleared it.' : ''}`,
     how: n === 1 ? 'Beat the Keeper.' : `Clear STORM ${n - 1}.`});
@@ -13297,38 +13296,38 @@ function gaStop(n){
 }
 /* EVENTS: something waits on the stairs and you pick what to do. Each choice has outcomes (p: chance out of 100). An
    outcome can start a fight (wild: a wild critter; trainer: a trainer's team; brute: one big wild critter, +2 LV and
-   20% more power), hurt or heal the team, and give a prize: ks (a keepsake to keep, one you don't have yet; sparks if
-   you have them all), item (a run item) or {sparks:n}. A fight's prize comes when you win it; lose it and the climb ends
+   20% more power), hurt or heal the team, and give a prize: heal / battle (a run item from that group), item (any run item)
+   or {sparks:n}. Keepsakes never come from a climb: they are earned between climbs (SHOP, WORKSHOP, milestones, STORM). A fight's prize comes when you win it; lose it and the climb ends
    as on any floor. pay: costs sparks; need: gives up a run item from the bag. */
 const GA_EVENTS = {
   toll: {who:'SMUGGLERS', art:'trainer', text:'Smugglers block the stairs. "This way is ours. Pay the toll, or try your luck."', ch:[
     {t:'PAY THE TOLL', pay:40, out:[{p:100, say:'They count the sparks and step aside.'}]},
-    {t:'FIGHT THEM', out:[{p:100, say:'"Have it your way!" Their loot looks worth it.', fight:'trainer', prize:'ks'}]},
+    {t:'FIGHT THEM', out:[{p:100, say:'"Have it your way!" Their loot looks worth it.', fight:'trainer', prize:'battle'}]},
     {t:'SNEAK PAST', out:[{p:50, say:'You slip past in the dark.'}, {p:50, say:'A lookout spots you! "Get them!"', fight:'trainer', prize:{sparks:40}}]},
   ]},
   sleeper: {who:'A SLEEPING GIANT', art:'brute', text:'A huge wild critter is fast asleep across the steps.', ch:[
     {t:'TIPTOE PAST', out:[{p:60, say:'It snores on. You make it past.'}, {p:40, say:'A step creaks. It wakes up, grumpy!', fight:'brute'}]},
-    {t:'WAKE IT UP', out:[{p:100, say:'It opens one eye and roars. Something shiny glints under it.', fight:'brute', prize:'ks'}]},
+    {t:'WAKE IT UP', out:[{p:100, say:'It opens one eye and roars. A pile of old sparks glints under it.', fight:'brute', prize:{sparks:80}}]},
     {t:'TAKE THE LONG WAY', out:[{p:100, say:'The long way is steep and slippery.', hurt:.15}]},
   ]},
   chest: {who:'AN OLD SEA CHEST', art:'chest', text:'A barnacled chest sits in a corner. Something inside rattles.', ch:[
-    {t:'OPEN IT', out:[{p:40, say:'The lid creaks open.', prize:'ks'}, {p:35, say:'The lid creaks open on some old sailor\'s gear.', prize:'battle'}, {p:25, say:'A wild critter was hiding inside!', fight:'wild', prize:'battle'}]},
+    {t:'OPEN IT', out:[{p:40, say:'The lid creaks open on a pile of old sparks.', prize:{sparks:60}}, {p:35, say:'The lid creaks open on some old sailor\'s gear.', prize:'battle'}, {p:25, say:'A wild critter was hiding inside!', fight:'wild', prize:'battle'}]},
     {t:'LEAVE IT', out:[{p:100, say:'Better safe than sorry.'}]},
   ]},
-  rival: {who:'A RIVAL TRAINER', art:'trainer', text:'"I have climbed this lighthouse a hundred times. Beat me, and my keepsake is yours."', ch:[
-    {t:'ACCEPT', out:[{p:100, say:'"Then let us begin!"', fight:'trainer', prize:'ks'}]},
+  rival: {who:'A RIVAL TRAINER', art:'trainer', text:'"I have climbed this lighthouse a hundred times. Beat me, and my best gear is yours."', ch:[
+    {t:'ACCEPT', out:[{p:100, say:'"Then let us begin!"', fight:'trainer', prize:'battle'}]},
     {t:'DECLINE', out:[{p:100, say:'"Next time, then." They wave you on.'}]},
   ]},
   fortune: {who:'A FORTUNE TELLER', art:'trainer', text:'"A few sparks, and I will show you your luck."', ch:[
-    {t:'PAY', pay:30, out:[{p:35, say:'"Good fortune!"', prize:'ks'}, {p:35, say:'"A remedy for the road ahead."', prize:'heal'}, {p:30, say:'"Rest, little ones."', heal:1}]},
+    {t:'PAY', pay:30, out:[{p:35, say:'"Good fortune! Sparks are coming your way."', prize:{sparks:60}}, {p:35, say:'"A remedy for the road ahead."', prize:'heal'}, {p:30, say:'"Rest, little ones."', heal:1}]},
     {t:'NO THANKS', out:[{p:100, say:'"Suit yourself."'}]},
   ]},
   wreck: {who:'A SHIPWRECK', art:'wreck', text:'Waves have thrown a broken boat onto the rocks.', ch:[
-    {t:'SEARCH IT', out:[{p:45, say:'You dig through the wet planks and find the crew\'s gear.', prize:'battle'}, {p:30, say:'You dig through the wet planks.', prize:{sparks:50}}, {p:25, say:'A wild critter lives in the wreck, and it is not happy!', fight:'wild', prize:'ks'}]},
+    {t:'SEARCH IT', out:[{p:45, say:'You dig through the wet planks and find the crew\'s gear.', prize:'battle'}, {p:30, say:'You dig through the wet planks.', prize:{sparks:50}}, {p:25, say:'A wild critter lives in the wreck, and it is not happy!', fight:'wild', prize:'battle'}]},
     {t:'MOVE ON', out:[{p:100, say:'You leave the wreck to the gulls.'}]},
   ]},
   castaway: {who:'A CASTAWAY', art:'trainer', text:'A soaked sailor waves you over. "Spare a KELP TONIC? I will make it worth your while."', ch:[
-    {t:'GIVE A KELP TONIC', need:'potion', out:[{p:100, say:'"Bless you!" They press something into your hand.', prize:'ks'}]},
+    {t:'GIVE A KELP TONIC', need:'potion', out:[{p:100, say:'"Bless you!" They press an old sailor\'s charm into your hand.', prize:'battle'}]},
     {t:'GIVE SPARKS', pay:25, out:[{p:100, say:'"Thank you kindly. Take this, from the ship\'s galley."', prize:'heal'}]},
     {t:'WALK ON', out:[{p:100, say:'They sigh and wave you off.'}]},
   ]},
@@ -13336,7 +13335,7 @@ const GA_EVENTS = {
   // join: the critter in the picture asks to join (a recruit pick of one); vars: one of these texts and choices, by the seed
   merchant: {who:'THE TIDE MERCHANT', art:'trainer', chart:true, text:'"Trade me something from your bag and I will make it worth your while. Or try a mystery box!"', ch:[
     {t:'TRADE AN ITEM', need:'any', out:[{p:100, say:'"A fine trade!"', prize:{sparks:70}}]},
-    {t:'MYSTERY BOX', pay:40, out:[{p:55, say:'You open the box. Something for a fight!', prize:'battle'}, {p:25, say:'You open the box.', prize:'ks'}, {p:20, say:'The box is empty, and the merchant is gone.'}]},
+    {t:'MYSTERY BOX', pay:40, out:[{p:55, say:'You open the box. Something for a fight!', prize:'battle'}, {p:25, say:'You open the box. Old sparks, more than you paid!', prize:{sparks:90}}, {p:20, say:'The box is empty, and the merchant is gone.'}]},
     {t:'NO DEAL', out:[{p:100, say:'"Your loss!"'}]},
   ]},
   lost: {who:'A LOST CRITTER', art:'critter', chart:true, text:'A small wild critter has been following you up the stairs. It looks lost.', ch:[
@@ -13346,7 +13345,7 @@ const GA_EVENTS = {
   ]},
   well: {who:'THE WISHING WELL', art:'well', chart:true, text:'An old well glitters with coins at the bottom.', ch:[
     {t:'TOSS A FEW', pay:20, out:[{p:40, say:'A warm breeze blows through.', heal:1}, {p:30, say:'A bottle floats up.', prize:'heal'}, {p:30, say:'Plop. Nothing happens.'}]},
-    {t:'TOSS A LOT', pay:60, out:[{p:50, say:'The water starts to glow.', prize:'ks'}, {p:50, say:'A bottle floats up.', prize:'heal'}]},
+    {t:'TOSS A LOT', pay:60, out:[{p:50, say:'The water starts to glow, and your team feels brand new.', heal:1, prize:'heal'}, {p:50, say:'A bottle floats up.', prize:'heal'}]},
     {t:'WALK ON', out:[{p:100, say:'You keep your sparks.'}]},
   ]},
   storm: {who:'A STORM ROLLS IN', art:'cloud', chart:true, text:'Thunder rumbles and rain lashes the windows. Someone is out there in it.', ch:[
@@ -13359,14 +13358,14 @@ const GA_EVENTS = {
     {text:'"Answer my riddle: what can fill a room but takes up no space?"', ch:[{t:'FOG'}, {t:'WATER'}, {t:'LIGHT', ok:1}]},
   ]},
 };
-// the ghost's answers: right wins a keepsake, wrong starts a fight; or say nothing and pass
-for(const v of GA_EVENTS.ghost.vars){ v.ch = v.ch.map(c => ({t: c.t, out:[c.ok ? {p:100, say:'"Wise one..." The ghost fades and leaves something behind.', prize:'ks'} : {p:100, say:'"Wrong!" The ghost wails, and a wild critter charges out of the dark!', fight:'brute'}]}));
+// the ghost's answers: right wins battle gear, wrong starts a fight; or say nothing and pass
+for(const v of GA_EVENTS.ghost.vars){ v.ch = v.ch.map(c => ({t: c.t, out:[c.ok ? {p:100, say:'"Wise one..." The ghost fades and leaves something behind.', prize:'battle'} : {p:100, say:'"Wrong!" The ghost wails, and a wild critter charges out of the dark!', fight:'brute'}]}));
   v.ch.push({t:'SAY NOTHING', out:[{p:100, say:'The ghost sighs and drifts away.'}]}); }
 const gaEvDef = ev => { const E = GA_EVENTS[ev.id]; return E.vars ? Object.assign({}, E, E.vars[clamp(ev.v | 0, 0, E.vars.length - 1)]) : E; };
 const gaEvPool = () => Object.keys(GA_EVENTS).filter(k => !GA_EVENTS[k].chart || (gaRun.charts || []).includes(k));
 const gaEvId = n => { const ks = gaEvPool(); return ks[gaRng(gaRun.seed + ':ev' + n)(ks.length)]; };
 /* THE WORKSHOP (Beacon hub): bought once with lamp oil and kept. perk: always on; chart: adds its event to climbs;
-   ks: one of the WORKSHOP keepsakes (GEAR.ks, src 'ws'). */
+   ks: one of the WORKSHOP keepsakes (GEAR.ks, src 'sea' or 'ws'; a keepsake you already own shows OWNED). */
 const BC_WS = {
   tonic:      {t:'perk',  name:'SPARE TONIC',          cost:150, desc:'Start every climb with a KELP TONIC.'},
   purse:      {t:'perk',  name:'STARTING PURSE',       cost:150, desc:'Start every climb with 30 sparks.'},
@@ -13375,9 +13374,9 @@ const BC_WS = {
   c_lost:     {t:'chart', ev:'lost',     name:'CHART: LOST CRITTER',  cost:120, desc:'A new event: a lost critter that wants to join you.'},
   c_well:     {t:'chart', ev:'well',     name:'CHART: WISHING WELL',  cost:120, desc:'A new event: toss sparks in for luck.'},
   c_storm:    {t:'chart', ev:'storm',    name:'CHART: STORM',         cost:120, desc:'A new event: rest, or push on into a harder fight.'},
-  c_ghost:    {t:'chart', ev:'ghost',    name:"CHART: KEEPER'S GHOST", cost:120, desc:'A new event: answer a riddle for a keepsake.'},
+  c_ghost:    {t:'chart', ev:'ghost',    name:"CHART: KEEPER'S GHOST", cost:120, desc:'A new event: answer a riddle for battle gear.'},
 };
-for(const k in GEAR.ks) if(GEAR.ks[k].src === 'ws') BC_WS[k] = {t:'ks', name: GEAR.ks[k].name, cost: GEAR.ks[k].cost, desc: GEAR.ks[k].desc};
+for(const src of ['sea', 'ws']) for(const k in GEAR.ks) if(GEAR.ks[k].src === src) BC_WS[k] = {t:'ks', name: GEAR.ks[k].name, cost: GEAR.ks[k].cost, desc: GEAR.ks[k].desc};   // the sea keepsakes first (never found mid-climb)
 function gaFloor(n){   // what waits on floor n of this run
   const r = gaRng(gaRun.seed + ':' + n), stop = gaStop(n); let w = bcWhere(n);
   const ev = stop === 'event' && gaRun.ev && gaRun.ev.n === n ? gaRun.ev.fight || '' : '';   // an event that turned into a fight
@@ -13871,16 +13870,16 @@ function gaWeighted(r, keys, n){   // n different items, more common ones more o
   return out;
 }
 /* ITEM GROUPS: an item reward is one group, found in its own place: HEALING in the keeper's pantry, BATTLE gear in the
-   bosun's locker, KEEPSAKES (sea keepsakes you don't own, kept for good) glinting in a tide pool. Events give items
+   bosun's locker. Keepsakes are never found mid-climb. Events give items
    from the group that fits them (a sea chest or a wreck: battle gear; a fortune teller, a castaway or a well: healing). */
-const GA_GRP_W = {heal:4, battle:4, ks:2};   // how often each group is the reward (a group needs 2 things left to come up)
+const GA_GRP_W = {heal:1, battle:1};   // how often each group is the reward (a group needs 2 things left to come up)
 function gaItemReward(n){
   gearLoad(); const r = gaRng(gaRun.seed + ':it' + n), want = gaRun.ks === 'bottle' ? 4 : 3, all = gaItemPool();   // MESSAGE BOTTLE: 4
-  const can = {heal: all.filter(k => GA_GRP.heal.includes(k)), battle: all.filter(k => GA_GRP.battle.includes(k)), ks: gaSeaKs()};
+  const can = {heal: all.filter(k => GA_GRP.heal.includes(k)), battle: all.filter(k => GA_GRP.battle.includes(k))};
   const gs = Object.keys(GA_GRP_W).filter(g => can[g].length >= 2);
   if(!gs.length) return all.length ? {k:'item', g:'heal', opts: gaWeighted(r, all, want)} : null;
   let x = r(gs.reduce((a, g) => a + GA_GRP_W[g], 0)), j = 0; while((x -= GA_GRP_W[gs[j]]) >= 0) j++;
-  const g = gs[j]; return {k:'item', g, opts: g === 'ks' ? gaPickN(r, can.ks, want) : gaWeighted(r, can[g], want)};
+  const g = gs[j]; return {k:'item', g, opts: gaWeighted(r, can[g], want)};
 }
 /* THE SUPPLY BOAT sells from the whole catalogue: run items (for this climb), held items (for your 1V1 and 3V3 critters, to
    keep) and keepsakes you don't have yet (to keep). Only a few are on board each time, picked at random; the commoner run
@@ -13891,11 +13890,10 @@ function gaShopIt(k){
   if(GEAR.ks[k]) return Object.assign({t:'ks', w:1, line:`${GEAR.ks[k].desc} Keepsake to keep.`}, GEAR.ks[k]);
   return null;
 }
-const gaSeaKs = () => Object.keys(GEAR.ks).filter(k => GEAR.ks[k].src === 'sea' && !gear.ks.includes(k));   // the keepsakes the boat and events can give
 const gaCost = it => gaRun && gaRun.ks === 'bell' ? Math.round(it.cost * .9) : it.cost;   // MERCHANT'S BELL: 10% off
 function gaShopStock(n, salt = ''){
   gearLoad(); const r = gaRng(gaRun.seed + ':sh' + n + salt), out = [];
-  const pool = [...gaItemPool(), ...gaSeaKs()];   // run items and sea keepsakes (the SHOP's held items are not sold here)
+  const pool = gaItemPool();   // run items only (keepsakes are never had mid-climb; the SHOP's held items are not sold here)
   while(out.length < GA_STOP.stock + (gaRun.ks === 'pack' ? 2 : 0) + (gaRun.ks === 'bell' ? 1 : 0) && pool.length){
     let x = r(pool.reduce((a, k) => a + gaShopIt(k).w, 0)), j = 0; while((x -= gaShopIt(pool[j]).w) >= 0) j++; out.push(pool.splice(j, 1)[0]); }
   return out;
@@ -13920,13 +13918,7 @@ function gaEvNow(){   // the event on this floor, started if it hasn't been
 }
 // a prize from an event (applied now); what you got, in words
 function gaPrize(p){
-  if(p === 'ks'){
-    gearLoad(); const left = gaSeaKs();
-    if(!left.length){ gaRun.coins += GA_STOP.ksSell; return `You found a keepsake you already have. It's worth ${GA_STOP.ksSell} sparks.`; }
-    const k = left[gaRng(gaRun.seed + ':kp' + gaRun.floor)(left.length)]; gear.ks.push(k); if(!gear.ksOn) gear.ksOn = k; gearSave();
-    const now = !gaRun.ks && k !== 'journal'; if(now) gaRun.ks = k;
-    return `You got a keepsake: ${GEAR.ks[k].name}! ${GEAR.ks[k].desc}${now ? ' It works for the rest of this climb.' : ' Pick it before your next climb.'}`;
-  }
+  if(p === 'ks') p = 'battle';   // keepsakes never come mid-climb
   if(p === 'item' || GA_GRP[p]){   // 'heal' / 'battle': an item from that group (any item if the group has none left)
     const all = gaItemPool(), pool = GA_GRP[p] ? all.filter(k => GA_GRP[p].includes(k)) : all;
     const k = gaWeighted(gaRng(gaRun.seed + ':ip' + gaRun.floor), pool.length ? pool : all, 1)[0], it = GA_ITEMS[k]; if(!it) return '';
@@ -14080,26 +14072,16 @@ function gaLeaveBattle(){
    and sparkles, and its card shows below), then TAKE it (it flies up into your bag). THE KEEPER'S PANTRY (healing): jars
    and bottles on two shelves by candlelight, a round window on the night sea, the keeper's cat asleep on the floor.
    THE BOSUN'S LOCKER (battle gear): gear hanging on ropes from a beam in a ship's hold, swaying as the ship rocks, a
-   lantern swinging. THE TIDE POOL (keepsakes): treasures glinting under moonlit water, a crab on the rocks; the picked
-   one rises out of the water, dripping. The scene is 96 × 64 pixels; the tap targets sit over it. ---- */
+   lantern swinging. The scene is 96 × 64 pixels; the tap targets sit over it. ---- */
 const GR_W = 96, GR_H = 64;
 const GR_PLACE = {
   heal:   {title:"THE KEEPER'S PANTRY", hint:'Remedies on the keeper\'s shelves. Take one.', tap:'Tap a jar on the shelves.',
            label:"The keeper's pantry by candlelight: jars and bottles on two shelves.", slots:{3:[[14,27],[40,27],[26,49]], 4:[[14,27],[40,27],[16,49],[40,49]]}},
   battle: {title:"THE BOSUN'S LOCKER", hint:'Gear old sailors left behind. Take one.', tap:'Tap something hanging in the locker.',
-           label:"A ship's locker: gear hanging on ropes from a beam.", slots:{3:[[22,31],[48,37],[74,31]], 4:[[16,31],[37,37],[58,31],[78,37]]}},
-  ks:     {title:'THE TIDE POOL', hint:'Treasures washed in with the tide. Take one, and it is yours to keep.', tap:'Tap something glinting in the water.',
-           label:'A moonlit tide pool with treasures under the water.', slots:{3:[[26,50],[48,55],[70,50]], 4:[[20,50],[39,55],[58,55],[77,50]]}},
+           label:"A ship's locker: gear hanging on ropes from a beam.", slots:{3:[[22,31],[48,37],[74,31]], 4:[[16,31],[37,37],[58,31],[78,37]]}}
 };
 const grSlots = (G, n) => { const s = GR_PLACE[G].slots; return n >= 4 ? s[4] : n === 3 ? s[3] : n === 2 ? [s[3][0], s[3][2]] : [s[3][1]]; };
 const grThing = k => GA_ITEMS[k] || GEAR.ks[k];
-const gaIconTints = {};
-function gaIconTint(k){   // the icon under water: tinted sea-green
-  if(gaIconTints[k]) return gaIconTints[k];
-  const c = document.createElement('canvas'); c.width = c.height = 12; const x = c.getContext('2d');
-  x.drawImage(gaIconCv(k), 0, 0); x.globalCompositeOperation = 'source-atop'; x.globalAlpha = .3; x.fillStyle = '#1f8aa0'; x.fillRect(0, 0, 12, 12);
-  return gaIconTints[k] = c;
-}
 let grRaf = 0, grFly = null;
 // the backgrounds (drawn under the things) and what goes over them
 const GR_BG = {
@@ -14149,30 +14131,11 @@ const GR_BG = {
     r(80, 45, 12, 1, '#6a4224'); r(80, 46, 12, 17, '#8a5a32'); r(82, 46, 1, 17, '#a8743e'); r(89, 46, 1, 17, '#6a4224'); r(80, 49, 12, 1, '#3a3a44'); r(80, 59, 12, 1, '#3a3a44');
     const lx = 91 + Math.round(roll*1.4); r(91, 8, 1, 3, '#3a3a44'); r(lx - 2, 11, 5, 1, '#2a2a34'); r(lx - 2, 12, 5, 5, '#2a2a34'); r(lx - 1, 12, 3, 4, Math.floor(t*7) % 4 ? '#ffd45a' : '#ffe890'); r(lx - 2, 17, 5, 1, '#2a2a34');
   },
-  ks(g, r, t){
-    for(let y = 0; y < 20; y++) r(0, y, 96, 1, y < 7 ? '#0c1630' : y < 14 ? '#12204a' : '#1a2a5a');
-    [[6, 3], [15, 9], [24, 2], [33, 7], [44, 4], [53, 11], [62, 2], [70, 8], [90, 4], [12, 14], [38, 15], [94, 13]].forEach(([x, y], i) => { if((Math.floor(t*2) + i) % 5) r(x, y, 1, 1, i % 3 ? '#cfe0ff' : '#ffffff'); });
-    for(let dy = -3; dy <= 3; dy++) for(let dx = -3; dx <= 3; dx++) if(dx*dx + dy*dy <= 10) r(82 + dx, 7 + dy, 1, 1, dx + dy > 2 ? '#e8d890' : '#fff3c0');
-    r(0, 20, 96, 8, '#1f4a7a'); for(let k = 0; k < 6; k++){ const x = Math.floor((t*4 + k*17) % 106) - 6; r(x, 22 + (k % 3)*2, 4, 1, '#3f7ab0'); }
-    for(let x = 0; x < 96; x++) if((x + Math.floor(t*4)) % 5) r(x, 27, 1, 1, '#cfe8ff');
-    r(0, 28, 96, 36, '#4a4a5c'); for(let i = 0; i < 40; i++) r((i*37) % 96, 29 + (i*23) % 35, 2, 1, i % 2 ? '#5a5a6e' : '#3a3a4a');
-    for(let dy = -15; dy <= 15; dy++) for(let dx = -42; dx <= 42; dx++){ const e = dx*dx/1764 + dy*dy/225; if(e > 1) continue;   // the pool, its rocky rim
-      r(48 + dx, 47 + dy, 1, 1, e > .8 ? (dy < 0 ? '#8a8aa0' : '#6a6a80') : e > .6 ? '#1c6680' : e > .25 ? '#14506a' : '#0f4058'); }
-    for(let i = 0; i < 6; i++) if((Math.floor(t*3) + i) % 3) r(62 + (i*3) % 9, 40 + (i % 3)*2, 2, 1, '#9fd8ff');   // the moon on the water
-    for(const [x, ph] of [[14, 0], [84, 1.3], [30, 2.1]]){ const w = Math.round(Math.sin(t*2 + ph)); r(x, 52, 1, 3, '#3a8a4a'); r(x + w, 50, 1, 2, '#4fa05a'); r(x, 49, 1, 1, '#4fa05a'); }
-    for(let i = 0; i < 3; i++){ const a = (t*.5 + i/3) % 1, cx = [34, 60, 50][i], cy = [44, 50, 39][i], rx = 1 + a*5; g.globalAlpha = .55*(1 - a);
-      for(let k = 0; k < 12; k++){ const an = k/12*Math.PI*2; r(cx + Math.cos(an)*rx, cy + Math.sin(an)*rx*.4, 1, 1, '#9fd8ff'); } } g.globalAlpha = 1;
-    r(4, 38, 5, 1, '#ff9a3c'); r(6, 36, 1, 5, '#ff9a3c'); r(5, 37, 3, 3, '#ff9a3c'); r(6, 38, 1, 1, '#ffd6a8');   // a starfish
-    const cx = 86 + Math.round(Math.sin(t*.8)*3), up = Math.floor(t*6) % 2;   // a crab, scuttling on the rocks
-    r(cx, 34, 5, 2, '#e8483c'); r(cx + 1, 33, 3, 1, '#e8483c'); r(cx, 32, 1, 1, '#1a1020'); r(cx + 4, 32, 1, 1, '#1a1020'); r(cx - 1, 33 - up, 1, 1, '#e8483c'); r(cx + 5, 33 - up, 1, 1, '#e8483c');
-    r(cx, 36, 1, 1, '#a8342c'); r(cx + 2, 36, 1, 1, '#a8342c'); r(cx + 4, 36, 1, 1, '#a8342c');
-  },
 };
 const GR_FG = {
   heal(g){ const gr = g.createRadialGradient(51, 38, 2, 51, 38, 46); gr.addColorStop(0, 'rgba(255,190,90,.26)'); gr.addColorStop(1, 'rgba(255,190,90,0)'); g.fillStyle = gr; g.fillRect(0, 0, 96, 64);
     g.fillStyle = 'rgba(20,8,0,.18)'; g.fillRect(0, 0, 96, 3); },
   battle(g, r, t){ const lx = 91 + Math.round(Math.sin(t*.9)*1.4), gr = g.createRadialGradient(lx, 14, 2, lx, 14, 60); gr.addColorStop(0, 'rgba(255,200,100,.24)'); gr.addColorStop(1, 'rgba(255,200,100,0)'); g.fillStyle = gr; g.fillRect(0, 0, 96, 64); },
-  ks(){},
 };
 function grDraw(t){
   const rw = gaRun && gaRun.reward, cv = $('#grCv'); if(rw && rw.k === 'recruit'){ rcDraw(t); return; } if(!rw || rw.k !== 'item' || !cv) return;
@@ -14181,16 +14144,15 @@ function grDraw(t){
   g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; g.globalAlpha = 1; GR_BG[G](g, r, t);
   rw.opts.forEach((k, i) => { const [x, y] = sl[i]; if(!x) return;
     const on = grPick === k, fly = grFly && grFly.k === k, u = fly ? clamp((t - grFly.t0) / .36, 0, 1) : 0;
-    const lift = on ? (G === 'ks' ? 7 : 2) + (REDUCED ? 0 : Math.floor(t*3) % 2) : 0;
-    const dx = on || fly ? 0 : G === 'battle' ? Math.round(Math.sin(t*.9 + i*.6)*1.3) : G === 'ks' ? Math.round(Math.sin(t*2 + i*1.7)*.6) : 0;
+    const lift = on ? 2 + (REDUCED ? 0 : Math.floor(t*3) % 2) : 0;
+    const dx = on || fly ? 0 : G === 'battle' ? Math.round(Math.sin(t*.9 + i*.6)*1.3) : 0;
     const ix = x - 6 + dx, iy = Math.round(y - 12 - lift - u*u*26);
     if(G === 'battle'){ r(x - 1, 7, 3, 2, '#3a2418'); const top = 9, bot = iy - 1; for(let yy = top; yy <= bot; yy++) r(x + dx*(yy - top)/Math.max(1, bot - top), yy, 1, 1, '#c8a870'); r(ix + 4, iy - 1, 4, 1, '#c8a870'); r(ix + 5, iy - 2, 2, 1, '#e8d0a0'); }
     if(G === 'heal' && !on && !fly){ g.globalAlpha = .3; r(ix + 1, y - 1, 10, 1, '#1a0e06'); g.globalAlpha = 1; }
     if(on || fly){ const gr = g.createRadialGradient(ix + 6, iy + 6, 1, ix + 6, iy + 6, 11); gr.addColorStop(0, `rgba(255,243,168,${.55*(1 - u)})`); gr.addColorStop(1, 'rgba(255,243,168,0)'); g.fillStyle = gr; g.fillRect(ix - 6, iy - 6, 24, 24); }
-    g.globalAlpha = 1 - u*u; g.drawImage(G === 'ks' && !on && !fly ? gaIconTint(k) : gaIconCv(k), ix, iy); g.globalAlpha = 1;
-    if(on && !fly){ for(let j = 0; j < 4; j++){ const an = t*2.6 + j*Math.PI/2, px = ix + 6 + Math.cos(an)*10, py = iy + 6 + Math.sin(an)*8; r(px, py, 1, 1, j % 2 ? '#ffffff' : '#ffe36a'); }
-      if(G === 'ks') for(let j = 0; j < 2; j++){ const a = (t*1.6 + j*.5) % 1; r(ix + 3 + j*5, iy + 12 + a*(lift - 1), 1, 1, '#9fd8ff'); } }
-    else if(!fly && ((t + i*.9) % (G === 'ks' ? 1.4 : 2.6)) < .18){ r(ix + 2, iy + 1, 1, 3, '#ffffff'); r(ix + 1, iy + 2, 3, 1, '#ffffff'); }   // a glint now and then
+    g.globalAlpha = 1 - u*u; g.drawImage(gaIconCv(k), ix, iy); g.globalAlpha = 1;
+    if(on && !fly){ for(let j = 0; j < 4; j++){ const an = t*2.6 + j*Math.PI/2, px = ix + 6 + Math.cos(an)*10, py = iy + 6 + Math.sin(an)*8; r(px, py, 1, 1, j % 2 ? '#ffffff' : '#ffe36a'); }}
+    else if(!fly && ((t + i*.9) % 2.6) < .18){ r(ix + 2, iy + 1, 1, 3, '#ffffff'); r(ix + 1, iy + 2, 3, 1, '#ffffff'); }   // a glint now and then
     if(fly && u < 1) for(let j = 0; j < 6; j++){ const an = j/6*Math.PI*2, d = 4 + u*12; r(ix + 6 + Math.cos(an)*d, iy + 6 + Math.sin(an)*d, 1, 1, j % 2 ? '#ffffff' : '#ffe36a'); }
   });
   GR_FG[G](g, r, t);
@@ -14221,7 +14183,7 @@ function grScene(){
   hits.innerHTML = '';
   rw.opts.forEach((k, i) => { const [x, y] = sl[i] || [48, 40], it = grThing(k), b = document.createElement('button');
     b.type = 'button'; b.className = 'grhit'; b.dataset.k = k; b.setAttribute('aria-pressed', String(grPick === k)); b.setAttribute('aria-label', `${it.name}: ${it.desc}`);
-    Object.assign(b.style, {left: (x - 10)/GR_W*100 + '%', top: (y - 19 - (G === 'ks' ? 0 : 0))/GR_H*100 + '%', width: 20/GR_W*100 + '%', height: 22/GR_H*100 + '%'});
+    Object.assign(b.style, {left: (x - 10)/GR_W*100 + '%', top: (y - 19)/GR_H*100 + '%', width: 20/GR_W*100 + '%', height: 22/GR_H*100 + '%'});
     b.addEventListener('click', () => grPickIt(k)); hits.append(b); });
   grInfo(); grTakeSync(); grStart();
 }
@@ -14349,6 +14311,7 @@ function grRender(){
   $('#grScene').hidden = $('#grInfo').hidden = !(rw.k === 'item' || rec);
   $('#gaReward').classList.toggle('place', rw.k === 'item' || rec); $('#gaReward').classList.toggle('camp', rec); $('#gaReward').classList.toggle('full', rec && full);
   $('#grSkipBtn').textContent = rw.k === 'item' ? 'LEAVE IT ALL' : 'MOVE ON';
+  if(rw.k === 'item' && (!GR_PLACE[rw.g] || rw.opts.some(k => !GA_ITEMS[k]))){ gaRun.reward = gaItemReward(gaRun.floor); grPick = null; gaSave(); grRender(); return; }   // an older save's tide pool: keepsakes never come mid-climb now
   if(rw.k === 'item'){ $('#grSwap').hidden = true; grScene(); return; }   // an item reward is a place to look around in (THE ITEM PLACES)
   if(!rec){ gaRun.reward = null; gaView('run'); return; }
   for(const b of document.querySelectorAll('#grHits .grhit')) b.setAttribute('aria-pressed', String(b.dataset.k === grPick));
@@ -14381,11 +14344,6 @@ function grTake(now){
       t = `${SPECIES[gaForm(old)].name} stays behind at the camp${back.length ? ' and gave back what it held' : ''}. ${name} joined your team!`; gaRun.team[grOut] = m; }
     else { gaRun.team.push(m); t = `${name} joined your team!`; }
     if(!gaRun.team.some(x => x.hp > 0)) gaRun.team[0].hp = .01;   // never possible in practice: a whole team only faints in a lost battle
-  } else if(GEAR.ks[grPick]){   // a keepsake from the tide pool: kept for good
-    gearLoad(); const k = grPick, ks = GEAR.ks[k];
-    if(gear.ks.includes(k)){ gaRun.coins += GA_STOP.ksSell; t = `You already have the ${ks.name}. It's worth ${GA_STOP.ksSell} sparks.`; }
-    else { gear.ks.push(k); if(!gear.ksOn) gear.ksOn = k; gearSave(); const on = !gaRun.ks && k !== 'journal'; if(on) gaRun.ks = k;
-      t = `You got a keepsake: ${ks.name}! ${ks.desc}${on ? ' It works for the rest of this climb.' : ' Pick it before your next climb.'}`; }
   } else {
     const it = GA_ITEMS[grPick];
     if(it.held) gaGotHeld(grPick); else gaRun.bag[grPick] = (gaRun.bag[grPick] | 0) + 1;
@@ -14400,6 +14358,7 @@ function rsRender(){
   const f = gaFloor(gaRun.floor), stop = f.stop === 'shop';
   if(stop && !(gaRun.shop && gaRun.shop.n === f.n)){ gaRun.shop = {n: f.n, stock: gaShopStock(f.n), sold: []}; gaSave(); }
   const sh = gaRun.shop; if(!sh){ gaView('run'); return; }
+  if(sh.stock.some(k => !GA_ITEMS[k])){ const st = [], so = []; sh.stock.forEach((k, i) => { if(!GA_ITEMS[k]) return; if(sh.sold.includes(i)) so.push(st.length); st.push(k); }); sh.stock = st; sh.sold = so; gaSave(); }   // an older save's boat: keepsakes off
   tickNum($('#rsCoins'), gaRun.coins); gearLoad();
   const box = $('#rsItems'); box.innerHTML = '';
   sh.stock.forEach((k, i) => {
@@ -16718,8 +16677,8 @@ function gaSteps(){
   return [
     {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'<b>The Beacon</b> is an old lighthouse. Pick one critter and climb it floor by floor, through harder and harder battles. HP carries over between battles, and every win heals some of it. Lose your whole team and the climb is over.'},
     {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'Critters start a climb at <b>LV 0</b> and grow 1 LV with every win. The Beacon has its own moves for each critter, separate from the rest of the game. A move learned at a higher LV starts weaker and reaches full power at that LV.'},
-    {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'On the way up you find <b>items</b> (remedies, battle gear and keepsakes, each in its own place: tap one to take it), meet <b>new teammates</b> by the campfire (up to 3, even critters you haven\'t unlocked) and earn <b>sparks</b>. Every 5th floor is a <b>trainer</b>, and <b>the Keeper</b> waits at the top. Beat it to light the lamp.'},
-    {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'Some floors are <b>stops</b> with no battle. The <b>supply boat</b> sells a few random things for sparks: items for the climb, plus held items and <b>keepsakes</b> to keep. At an <b>event</b> you choose what to do: it might start a fight, avoid one, or win you a keepsake.'},
+    {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'On the way up you find <b>items</b> (remedies and battle gear, each in its own place: tap one to take it), meet <b>new teammates</b> by the campfire (up to 3, even critters you haven\'t unlocked) and earn <b>sparks</b>. Every 5th floor is a <b>trainer</b>, and <b>the Keeper</b> waits at the top. Beat it to light the lamp.'},
+    {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'Some floors are <b>stops</b> with no battle. The <b>supply boat</b> sells a few random items for the climb, for sparks. At an <b>event</b> you choose what to do: it might start a fight, avoid one, or win you something.'},
     ...bcSteps(),
     ...wsSteps().map(x => Object.assign({}, x, {nextLabel: undefined})),
     ...ixSteps().map(x => Object.assign({}, x, {nextLabel: undefined})),
