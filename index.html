@@ -1010,6 +1010,17 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 .hs-hit{position:absolute;padding:0;margin:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .hs-tr{left:11%;top:36%;width:26%;height:31%}
 .hs-mon{left:53%;top:43%;width:28%;height:25%}
+/* SHOP: coins, the pack for sale and the packs you own */
+.stcoin{margin:0;display:flex;align-items:center;justify-content:center;gap:10px}
+.stcoin img{width:28px;height:28px;image-rendering:pixelated}
+.stcoin b{font-family:var(--display);font-size:34px;color:var(--volt);letter-spacing:.04em}
+.panelbox.stpack{flex-direction:row;align-items:center;gap:16px}
+.stpack canvas{width:64px;height:88px;image-rendering:pixelated;flex:none}
+.stpi{display:flex;flex-direction:column;gap:8px;align-items:flex-start;min-width:0;text-align:left}
+.stpi > b{font-family:var(--label);font-weight:400;font-size:16px;letter-spacing:.06em;color:var(--cream)}
+.stpi .hint{margin:0;text-align:left}
+.stpi .btn{margin:0}
+#stBuyBtn.armed{background:var(--volt);color:var(--ink)}
 .hs-hit:focus-visible{outline:2px dashed var(--volt);outline-offset:1px}
 /* the home screen's smaller doors: MY CRITTERS, MY TRAINER, (SHOP) and FRIENDS as icon tiles in one row under PLAY */
 .hicons{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:clamp(6px,1.7vh,12px);margin-inline:3px}
@@ -1379,6 +1390,7 @@ html.reduced .drag-ghost{rotate:none}
           <p class="hs-say off" id="hsSay" aria-live="polite"></p>
           <button class="hs-hit hs-tr" id="hsTr" type="button" aria-label="Wave"></button>
           <button class="hs-hit hs-mon" id="hsMon" type="button" aria-label="Say hi"></button>
+          <button class="wspot" id="hsShop" type="button" aria-label="Shop" style="left:2%;top:66%;width:22%;height:20%"><span class="wtag start below"><img alt="" data-ic="coin"><span><b>SHOP</b><small id="hsShopSub">0</small></span><i class="gadot" id="hsShopDot" hidden></i></span></button>
           <button class="btn wmain" id="playBtn" type="button"><span class="mt">PLAY</span><span class="newb" id="playNew" hidden>!</span></button>
         </div>
       </div>
@@ -1423,6 +1435,30 @@ html.reduced .drag-ghost{rotate:none}
     </form>
     <p class="hint" id="codeMsg" aria-live="polite"></p>
     <button class="btn alt" id="codesBackBtn" type="button">BACK</button>
+  </section>
+
+  <section id="store" class="screen" hidden>
+    <p class="step">HOME</p>
+    <h2 class="panel-title">SHOP</h2>
+    <div class="panelbox" id="stCoins">
+      <p class="gafloor">COINS</p>
+      <p class="stcoin"><img alt="" data-ic="coin"><b id="stCoinN">0</b></p>
+      <p class="hint">Every battle pays coins, in every mode. Wins pay more.</p>
+      <button class="btn alt small" id="stDevBtn" type="button" hidden>+1000 COINS (DEV)</button>
+    </div>
+    <div class="panelbox stpack" id="stPack">
+      <canvas id="stPackCv" width="16" height="22" aria-hidden="true"></canvas>
+      <div class="stpi"><b>CRITTER PACK</b><p class="hint">Cosmetics for your critters and your trainer.</p><button class="btn" id="stBuyBtn" type="button">BUY</button></div>
+    </div>
+    <div class="panelbox" id="stOwn">
+      <p class="gafloor">MY PACKS <b id="stOwnN">0</b></p>
+      <p class="hint">Trainer level-ups give packs too. Opening packs is coming soon.</p>
+      <button class="btn small" id="stOpenBtn" type="button" disabled>OPEN: COMING SOON</button>
+    </div>
+    <p class="hint" id="stMsg" aria-live="polite"></p>
+    <div class="dock">
+      <button class="btn alt" id="stBackBtn" type="button">BACK</button>
+    </div>
   </section>
 
   <section id="collection" class="screen" hidden>
@@ -1921,7 +1957,7 @@ const SHOP_OPEN = false;
 const CARDS_ON = false;
 try{ DEV = localStorage.getItem('critterclash.devmode') === '1'; }catch(e){}
 const DEV_KEYS = new Set(['critterclash.stars', 'critterclash.emfresh', 'critterclash.pwrefund', 'critterclash.xp', 'critterclash.forms', 'critterclash.loadout', 'critterclash.armor', 'critterclash.progress2',
-  'critterclash.teamprog', 'critterclash.record', 'critterclash.foerun', 'critterclash.unlocked', 'critterclash.trainerxp', 'critterclash.streak', 'critterclash.usage', 'critterclash.cosmetics', 'critterclash.gauntlet', 'critterclash.gbest', 'critterclash.gstats', 'critterclash.gcards', 'critterclash.gshop', 'critterclash.gmoves', 'critterclash.fav', 'critterclash.pet', 'critterclash.focus', 'critterclash.gear', 'critterclash.beacon']);
+  'critterclash.teamprog', 'critterclash.record', 'critterclash.foerun', 'critterclash.unlocked', 'critterclash.trainerxp', 'critterclash.streak', 'critterclash.usage', 'critterclash.cosmetics', 'critterclash.gauntlet', 'critterclash.gbest', 'critterclash.gstats', 'critterclash.gcards', 'critterclash.gshop', 'critterclash.gmoves', 'critterclash.fav', 'critterclash.pet', 'critterclash.focus', 'critterclash.gear', 'critterclash.beacon', 'critterclash.coins']);
 const STORE = {   // every save read and write below goes through here
   key: k => DEV && DEV_KEYS.has(k) ? 'critterclash.dev.' + k.slice('critterclash.'.length) : k,
   getItem(k){ return localStorage.getItem(STORE.key(k)); },
@@ -9877,7 +9913,7 @@ function render0(){
 }
 
 /* ================= DOM / UI ================= */
-const screens = {settings:$('#settings'), title:$('#title'), play:$('#play'), gauntlet:$('#gauntlet'), pack:$('#pack'), online:$('#online'), royale:$('#royale'), selectFoe:$('#selectFoe'), selectMode:$('#selectMode'), select:$('#select'), selectMap:$('#selectMap'), result:$('#result'), pause:$('#pausemenu'), collection:$('#collection'), monster:$('#monster'), evolve:$('#evolve'), trainer:$('#trainer'), trainerEdit:$('#trainerEdit'), codes:$('#codes'), friends:$('#friends'), shop:$('#shop')};
+const screens = {settings:$('#settings'), title:$('#title'), play:$('#play'), gauntlet:$('#gauntlet'), pack:$('#pack'), online:$('#online'), royale:$('#royale'), selectFoe:$('#selectFoe'), selectMode:$('#selectMode'), select:$('#select'), selectMap:$('#selectMap'), result:$('#result'), pause:$('#pausemenu'), collection:$('#collection'), monster:$('#monster'), evolve:$('#evolve'), trainer:$('#trainer'), trainerEdit:$('#trainerEdit'), codes:$('#codes'), friends:$('#friends'), shop:$('#shop'), store:$('#store')};
 let scrStack = ['title'], mDir = 1;   // the way through the menus: going deeper slides in from the right, going back from the left
 function show(name){
   if(name && screens[name]){
@@ -9975,7 +10011,7 @@ function tickNum(el, v){   // counts from the shown number to the new one, then 
   for(const m of msgs) mo.observe(m, {childList:true, characterData:true, subtree:true}); }
 /* BACK everywhere: every screen but the title has a BACK (or the button that stands for it). Escape on a computer and
    the phone's back gesture (standalone page only: inside Claude the page is framed) press it; in a battle they pause. */
-const BACK_BTN = {friends:'#frBackBtn', codes:'#codesBackBtn', collection:'#colBackBtn', monster:'#monBackBtn', trainer:'#tcBackBtn', trainerEdit:'#teCancel',
+const BACK_BTN = {friends:'#frBackBtn', codes:'#codesBackBtn', store:'#stBackBtn', collection:'#colBackBtn', monster:'#monBackBtn', trainer:'#tcBackBtn', trainerEdit:'#teCancel',
   online:'#netBackBtn', royale:'#brBackBtn', settings:'#setDone', select:'#backBtn', play:'#playBackBtn', gauntlet:'#gaBackBtn', pack:'#pkBackBtn', shop:'#shBackBtn',
   selectMode:'#modeBackBtn', selectFoe:'#foeBackBtn', selectMap:'#mapBackBtn', pause:'#resumeBtn', result:'#menuBtn', evolve:'#evoStop'};
 function goBack(){
@@ -10358,6 +10394,23 @@ const myLook = () => trainer || TR_DEFAULT;
 // Titles: shown on the player card under the name. None exist yet; each will be {name, how}.
 const TITLES = {};
 // Trainer XP: every battle gives the trainer XP too (its level only shows in MY TRAINER)
+/* ================= COINS AND PACKS =================
+   COINS are earned in every mode (a battle in single player, an online match, the Coliseum, a Beacon climb; the same amounts
+   the old embers paid) and spent in the SHOP (the stall on the home scene) on PACKS. Packs are expensive (COIN.pack: about
+   60 wins). Packs also come from trainer levels: every other level up to level COIN.everyOtherTo, then every level (levels
+   take longer by then). Levels reached before packs existed are paid too. Packs can't be opened yet: they are kept.
+   Saved under critterclash.coins: {v:1, c: coins now, earned, packs: packs owned, bought, lvPaid: the trainer level packs are paid up to} */
+const COIN = {pack:750, everyOtherTo:20, dev:1000};
+let coins = {v:1, c:0, earned:0, packs:0, bought:0, lvPaid:1};
+function coinLoad(){ let o = null; try{ o = JSON.parse(STORE.getItem('critterclash.coins') || 'null'); }catch(e){}
+  coins = Object.assign({v:1, c:0, earned:0, packs:0, bought:0, lvPaid:1}, o && typeof o === 'object' ? o : {}); return coins; }
+function coinSave(){ try{ STORE.setItem('critterclash.coins', JSON.stringify(coins)); }catch(e){} }
+function coinAdd(n){ n = Math.round(+n || 0); if(n <= 0) return 0; coinLoad(); coins.c += n; coins.earned += n; coinSave(); return n; }
+const lvPacks = L => { let n = 0; for(let l = 2; l <= L; l++) if(l > COIN.everyOtherTo || l % 2 === 0) n++; return n; };   // packs earned by reaching trainer level L
+function packsFromLevels(){   // pays the packs for every trainer level reached since the last time; returns how many
+  coinLoad(); const L = trLevel(trainerXp).lv; if(L <= (coins.lvPaid | 0)) return 0;
+  const n = lvPacks(L) - lvPacks(Math.max(1, coins.lvPaid | 0)); coins.lvPaid = L; coins.packs += n; coinSave(); return n;
+}
 const TRAINER_LV = {max:50, win:{easy:40, medium:60, hard:90}, online:70, lose:.4};
 const trNeed = L => 60 + 20*L;   // XP to go from level L to L+1 (trainers start at level 1)
 function trLevel(xp){ let L = 1; xp = Math.max(0, xp|0); while(L < TRAINER_LV.max && xp >= trNeed(L)){ xp -= trNeed(L); L++; } return {lv:L, into:xp, need: L >= TRAINER_LV.max ? 0 : trNeed(L)}; }
@@ -10372,15 +10425,15 @@ function awardTrainerXp(base, win, mult, lossBase){
 }
 function showTrainerXp(r){
   const a = trLevel(trainerXp), b = trLevel(trainerXp - r.gain), up = a.lv > b.lv, maxed = !a.need;
-  const tc = trainerCanvas(myLook(), 'stand');
+  const tc = trainerCanvas(myLook(), 'stand'), pk = up ? packsFromLevels() : 0, pkT = pk ? `+${pk} CRITTER PACK${pk === 1 ? '' : 'S'}` : '';
   if(up){ const rows = $('#resXp .xplist') ? $('#resXp .xplist').children.length : 0, st = starsUpTo(a.lv) - starsUpTo(b.lv), at = XP_ROW_AT + rows*XP_ROW_GAP + XP_FILL + 350;
     setTimeout(() => { if(screens.result.hidden) return;   // a pop-up once the trainer's bar fills (no level number: that stays in MY TRAINER)
       const ok = unlCheapest() && starsHave() >= unlCheapest();
-      celebrate({title: 'TRAINER LEVEL UP!', img: tc.toDataURL(), lines: [`+${st} \u2605 ${UNL.name}`, ...(ok ? ['A new critter is ready to unlock in MY CRITTERS!'] : [])]}); }, at); }
+      celebrate({title: 'TRAINER LEVEL UP!', img: tc.toDataURL(), lines: [`+${st} \u2605 ${UNL.name}`, ...(pk ? [`${pkT} (SHOP)`] : []), ...(ok ? ['A new critter is ready to unlock in MY CRITTERS!'] : [])]}); }, at); }
   xpEntry({icon: xpIcon(tc, 0, 3, 32, 32), name: myLook().n, cls: 'tr', lvp: 'TRAINER', noLv: true,   // the trainer level itself only shows on MY TRAINER
     lv0: up ? b.lv : a.lv, lv1: a.lv, maxed, up,
     from: up ? (b.need ? b.into / b.need * 100 : 100) : (b.need ? b.into / b.need * 100 : 100), to: maxed ? 100 : a.into / a.need * 100,
-    gain: r.gain, tags: up ? [{t: 'TRAINER LEVEL UP!'}, {t: `+${starsUpTo(a.lv) - starsUpTo(b.lv)} ★ ${UNL.name}`, c: 'xst'}] : []});
+    gain: r.gain, tags: up ? [{t: 'TRAINER LEVEL UP!'}, {t: `+${starsUpTo(a.lv) - starsUpTo(b.lv)} ★ ${UNL.name}`, c: 'xst'}, ...(pk ? [{t: pkT, c: 'xst'}] : [])] : []});
 }
 /* REWARDS PANEL on the result screen (see the CSS): xpPanel() builds it on first use, xpEntry() adds a critter or trainer
    row and plays its bar, count-up and badges in turn, xpMod() adds a chip to the footer. */
@@ -11063,6 +11116,21 @@ function homeTrail(c){
   hpx(c, sx - 9, sy + 1, 14, 5, wd); hpx(c, sx - 8, sy + 2, 12, 3, wl); hpx(c, sx - 11, sy + 2, 2, 3, wd); hpx(c, sx - 12, sy + 3, 1, 1, wd);
   hpx(c, sx - 6, sy + 3, 8, 1, wd);
 }
+// the SHOP stall: bottom left, by the trail (a striped awning on two posts, a counter with packs and a stack of coins)
+function homeStall(c){
+  const x = 4, y = 97, T = homeTc, wd = T('#7a4a26'), wl = T('#b07a44'), wt = T('#c99058'), red = T('#d8453a'), crm = T('#f6ecd2'), K = T('#2a1a12');
+  homeShadow(c, x + 13, y + 25, 30, 'rgba(10,6,20,.28)');
+  hpx(c, x + 2, y + 6, 2, 19, wd); hpx(c, x + 22, y + 6, 2, 19, wd);   // the posts
+  hpx(c, x, y - 1, 26, 1, K);   // the awning: stripes, then a scalloped edge
+  for(let i = 0; i < 26; i++){ const col = Math.floor(i / 3) % 2 ? crm : red; hpx(c, x + i, y, 1, 6, col); if(i % 3 !== 2) hpx(c, x + i, y + 6, 1, 1, col); }
+  hpx(c, x, y + 5, 26, 1, 'rgba(0,0,0,.18)');
+  for(const [px, col] of [[x + 6, T('#8a5ad0')], [x + 11, T('#4f8fe0')], [x + 16, T('#e05a8a')]]){   // packs on the counter
+    hpx(c, px, y + 11, 4, 6, col); hpx(c, px, y + 11, 4, 1, T('#f4c430')); hpx(c, px + 1, y + 13, 2, 2, T('#fff3a8')); }
+  hpx(c, x + 21, y + 14, 3, 1, T('#f4c430')); hpx(c, x + 21, y + 15, 3, 1, T('#a06a1a')); hpx(c, x + 21, y + 16, 3, 1, T('#f4c430'));   // a stack of coins
+  hpx(c, x + 1, y + 17, 24, 2, wt); hpx(c, x + 1, y + 19, 24, 6, wl);   // the counter
+  for(let i = 3; i < 25; i += 5) hpx(c, x + i, y + 19, 1, 6, wd);
+  hpx(c, x + 1, y + 24, 24, 1, wd);
+}
 function homeSun(c){   // the sun or moon, clear of the speech bubble
   const P = HOME_SKY[HOME.tod], night = HOME.tod === 'night', ox = {morning:30, day:20, sunset:104, night:22}[HOME.tod], oy = {morning:12, day:9, sunset:40, night:10}[HOME.tod];
   homeOrb(c, ox, oy, night ? 6 : 7, P.orb, night);
@@ -11113,7 +11181,7 @@ function homeFrame(now){
   paint(false); c.drawImage(bg, F.ox, 0); if(F.ox > 0) paint(true);   // the sides get no sun or moon of their own
   for(let k = -Math.ceil(F.ox / HOME_W); F.ox + k*HOME_W < F.W; k++){ if(!k) continue; const x0 = F.ox + k*HOME_W;   // odd tiles mirrored, so every seam matches
     if(k % 2){ c.save(); c.translate(x0 + HOME_W, 0); c.scale(-1, 1); c.drawImage(bg, 0, 0); c.restore(); } else c.drawImage(bg, x0, 0); }
-  c.save(); c.translate(F.ox, F.oy); homeTrail(c); c.restore();
+  c.save(); c.translate(F.ox, F.oy); homeTrail(c); homeStall(c); c.restore();
   c.save(); c.translate(F.ox, F.oy + HOME_TOP);   // the old 128x72 scene sits in the middle of the taller world
   const P = HOME_SKY[HOME.tod], shade = 'rgba(10,6,20,.28)', f = HOME.pet, sp = SPR[skinKey(f, armorStage(f))] || SPR[f], fr = sp && sp.front;
   const has = k => !!(fr && fr.frames && fr.frames[k]), act = HOME_ACT[HOME.fav] || 'bob';
@@ -11151,6 +11219,7 @@ function homeLines(){
   try{ gcLoad(); if(CARDS_ON && gc && gc.packs) out.push(gc.packs === 1 ? 'A card pack is waiting for us!' : `${gc.packs} card packs are waiting for us!`); }catch(e){}
   try{ const r = JSON.parse(STORE.getItem('critterclash.gauntlet') || 'null'); if(r && r.floor) out.push(`Our Beacon climb is waiting on floor ${r.floor}!`); }catch(e){}
   if(!trainer) out.push('Make your trainer in MY TRAINER!');
+  try{ coinLoad(); if(coins.c >= COIN.pack) out.push('We have enough coins for a pack in the SHOP!'); }catch(e){}
   try{ const c = unlCheapest(); if(c && starsHave() >= c) out.push('We can unlock a new critter in MY CRITTERS!'); }catch(e){}
   out.push(act === 'moon' && tod !== 'night' ? 'Hop, hop! Ready to go!' : HOME_SAY[act] || 'Ready to battle!');
   out.push(tod === 'morning' ? 'Good morning! Ready to battle?' : tod === 'night' ? 'One more battle before bed?' : tod === 'sunset' ? 'What a sunset! Battle time?' : "Let's battle!");
@@ -11187,6 +11256,9 @@ function homeSync(){
   try{ const r = JSON.parse(STORE.getItem('critterclash.gauntlet') || 'null'); run = !!(r && r.floor); }catch(e){}
   $('#playNew').hidden = !run;   // something waits in PLAY: a Beacon run to finish
   $('#playBtn').setAttribute('aria-label', run ? 'Play, a Beacon climb to finish' : 'Play');
+  try{ packsFromLevels(); coinLoad(); }catch(e){}
+  $('#hsShopSub').textContent = coins.c;   // just the number: the coin icon says what it is $('#hsShopDot').hidden = coins.c < COIN.pack;
+  $('#hsShop').setAttribute('aria-label', `Shop: ${coins.c} coins${coins.c >= COIN.pack ? ', enough for a pack' : ''}`);
   $('#shopBtn').hidden = !SHOP_OPEN; $('#shopNew').hidden = !packs; $('#shopBtn').setAttribute('aria-label', packs ? 'Shop, card packs to open' : 'Shop');   // packs you own open in the SHOP
 }
 function homeStart(){
@@ -12483,6 +12555,7 @@ GA_ICON.flag = ['.KK.........','.KcKKKKKKK..','.KcKrrrrrrK.','.KcKrWrrrrK.','.Kc
 GA_ICON.ribbon = ['...KKKKKK...','..KyyyyyyK..','.KyYYyyyyyK.','.KyYyyyydyK.','.KyyyyyyddK.','..KyyyyddK..','...KKKKKK...','...KrrKbbK..','..KrrK.KbbK.','..KrK...KbK.','..KK.....KK.','............'];
 GA_ICON.help = ['...KKKKKK...','..KyyyyyyK..','.KyyKKKKyyK.','.KKK...KyyK.','......KyyyK.','.....KyyyK..','....KyyyK...','....KyyK....','....KKKK....','....KKKK....','....KyyK....','....KKKK....'];
 GA_ICON.gear = ['....KKKK....','.KK.KwwK.KK.','.KwKKwwKKwK.','..KwWwwwwK..','KKKwwKKwwKKK','KwwwK..KwwwK','KwwwK..KwwwK','KKKwwKKwwKKK','..KwwwwwwK..','.KwKKwwKKwK.','.KK.KwwK.KK.','....KKKK....'];
+GA_ICON.coin = ['...KKKKKK...','..KyyyyyyK..','.KyYYyyyyyK.','KyYyddddyydK','KyYdyyyydydK','KyydyyyydydK','KyydyyyydydK','KyyyddddyydK','.KyyyyyyydK.','.KdyyyyyddK.','..KKddddKK..','...KKKKKK...'];
 GA_ICON.ticket = ['............','............','KKKKKKKKKKKK','KyyyydyyyyyK','KyYyyyyKKKyK','.KyyydyyyyK.','.KyyyyyKKyK.','KyyyydyyyyyK','KyyyyyyyyyyK','KKKKKKKKKKKK','............','............'];
 const gaIconUrl = {};
 setTimeout(() => { for(const im of document.querySelectorAll('img[data-ic]')) if(!im.getAttribute('src')) im.src = gaItemIcon(im.dataset.ic); }, 0);   // the hub and home icon tiles
@@ -13631,10 +13704,10 @@ function gaResult(win){
   else if(fl.kind !== 'defend' && fl.kind !== 'boss' && fl.n % 5 === 2) gaRun.reward = {k:'item', opts: gaItemOpts(fl.n)};
   let champ = '';
   const nx = bcWhere(gaRun.floor);
-  if(fl.kind === 'boss' && fl.w.lh === 1){ gsAdd(GA.bossEmbers); gaRun.champ = 1; champ = ` You lit BEACON's lamp!${SHOP_OPEN ? ` +${GA.bossEmbers} embers.` : ''} Across the sea another light appears: NIGHT 2 at ${bcLh(nx)} begins.`; }
-  else if(fl.kind === 'boss'){ gsAdd(BC.keeperEmbers); champ = ` You lit ${bcLh(fl.w)}'s lamp!${SHOP_OPEN ? ` +${BC.keeperEmbers} embers.` : ''} Now defend it until dawn: ${BC.waves} battles with no healing.`; }
+  if(fl.kind === 'boss' && fl.w.lh === 1){ earn(GA.bossEmbers); gaRun.champ = 1; champ = ` You lit BEACON's lamp! +${GA.bossEmbers} coins. Across the sea another light appears: NIGHT 2 at ${bcLh(nx)} begins.`; }
+  else if(fl.kind === 'boss'){ earn(BC.keeperEmbers); champ = ` You lit ${bcLh(fl.w)}'s lamp! +${BC.keeperEmbers} coins. Now defend it until dawn: ${BC.waves} battles with no healing.`; }
   else if(fl.kind === 'defend' && !dawn) champ = ` Wave ${fl.w.defend + 1} of ${BC.waves} is coming.`;
-  if(dawn){ gsAdd(BC.dawnEmbers); gaRun.dawns = (gaRun.dawns | 0) + 1; champ = ` Dawn breaks over ${bcLh(fl.w)}! You survived NIGHT ${fl.w.lh}.${SHOP_OPEN ? ` +${BC.dawnEmbers} embers.` : ''} Another light shines across the sea: NIGHT ${nx.lh} at ${bcLh(nx)}.`; }
+  if(dawn){ earn(BC.dawnEmbers); gaRun.dawns = (gaRun.dawns | 0) + 1; champ = ` Dawn breaks over ${bcLh(fl.w)}! You survived NIGHT ${fl.w.lh}. +${BC.dawnEmbers} coins. Another light shines across the sea: NIGHT ${nx.lh} at ${bcLh(nx)}.`; }
   rfx.news = bcpCheck();   // milestones, mastery stars and STORM clears: paid now, listed when the climb ends
   gaSave();
   gaStatsAdd(s => { if(fl.kind === 'wild' || fl.kind === 'defend') s.beaten += fl.foes.length; else s.trainers++; if(fl.kind === 'boss' && fl.w.lh === 1) s.champs++; if(fl.kind === 'boss' && fl.w.lh > 1) s.keepers = (s.keepers | 0) + 1;
@@ -13646,20 +13719,20 @@ function gaResult(win){
   if(geWin){ geWin.msg = said; gaView('event'); gaMsg(''); }   // an event's fight: the event screen says it all
   else { gaView(gaRun.reward ? 'reward' : 'run'); gaMsg(said); }
 }
-// the run ends (lost, or abandoned): it pays embers for the floors cleared and trainers beaten
+// the run ends (lost, or abandoned): it pays coins for the floors cleared and trainers beaten
 function gaOver(why){
   const cleared = gaRun.floor - 1, best = gaBest(), em = GA.embers(gaRun), txp = gaRun.txp | 0, w = bcWhere(gaRun.floor), dawns = gaRun.dawns | 0;
   bcpCheck(); const oil = bcpClimbOil(gaRun), news = (gaRun.news || []).slice(); if(oil) bcpOil(oil);   // LAMP OIL for the WORKSHOP, and what this climb unlocked
   const so = bcpSparkOil(gaRun); $('#gaOil').innerHTML = oil ? `<b>+${oil}</b>LAMP OIL FOR THE WORKSHOP${so ? ` (${so} FROM LEFTOVER SPARKS)` : ''}` : 'No lamp oil this time. Clear a floor to earn some.';
   $('#gaNews').hidden = !news.length; $('#gaNews').innerHTML = news.map(t => `<li>${t.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</li>`).join('');
   $('#gaReach').hidden = w.lh < 2; $('#gaReach').textContent = w.lh < 2 ? '' : `REACHED NIGHT ${w.lh} · ${bcLh(w)}${dawns ? ` · ${dawns} NIGHT${dawns === 1 ? '' : 'S'} SURVIVED` : ''}`;
-  if(em) gsAdd(em);
+  if(em) earn(em);
   const seed = gaRun.seed; gaRun = null; gaFx = null; gaFxStop(); gaSave();
   const nb = cleared > 0 && (gaBest0.seed && gaBest0.seed === seed ? cleared > gaBest0.best : cleared >= best);   // a climb loaded from an old session: the old rule
   $('#gaWhy').textContent = why || '';
   $('#gaCleared').textContent = cleared;
   $('#gaBest').textContent = nb ? 'A NEW BEST!' : best ? `Best: ${best} floor${best === 1 ? '' : 's'}.` : 'Clear a floor to set your best.'; $('#gaBest').classList.toggle('new', nb);
-  $('#gaEmbers').hidden = !SHOP_OPEN; $('#gaEmbers').innerHTML = em ? `<b>+${em}</b>EMBERS FOR THE SHOP` : 'No embers this time. Clear a floor to earn some.';
+  $('#gaEmbers').hidden = false; $('#gaEmbers').innerHTML = em ? `<b>+${em}</b>COINS FOR THE SHOP` : 'No coins this time. Clear a floor to earn some.';
   $('#gaTxp').hidden = !txp; $('#gaTxp').innerHTML = `<b>+${txp}</b>TRAINER XP THIS CLIMB`;
   gaView('over'); gaMsg('');
   // the floors count up, then the best and the embers pop in
@@ -13938,6 +14011,7 @@ function gsLoad(){
   if(gs.day !== gsDay()){ gs.day = gsDay(); gs.bought = []; }
 }
 function gsSave(){ try{ STORE.setItem('critterclash.gshop', JSON.stringify(gs)); }catch(e){} }
+function earn(n){ coinAdd(n); gsAdd(n); }   // the Beacon's pay: coins (and the old embers, if the old shop is ever back)
 function gsAdd(n){ if(!SHOP_OPEN) return; gsLoad(); gs.embers += n; gs.earned += n; gsSave(); }
 function gsOffers(){ const r = gaRng('daily:' + gsDay()), ids = gaPickN(r, PLAY_IDS, GS.daily.length); return GS.daily.slice(0, ids.length).map((o, i) => ({id: ids[i], n: o.n, cost: o.cost})); }
 function gsLeft(){ const d = new Date(), m = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1) - d, h = Math.floor(m/36e5), mi = Math.ceil((m % 36e5)/6e4); return h ? `${h}h ${mi}m` : `${mi}m`; }
@@ -14053,6 +14127,7 @@ function shVariety(keys){
   return {mult: ids.length ? sum / ids.length : 1, n, fresh, team: ids.length > 1};
 }
 function shReward(win, keys, em){
+  { const cn = coinAdd(em); if(cn) xpMod('COINS', `+${cn}`, 'good'); }   // COINS for the SHOP, in every mode
   const v = shVariety(keys);
   if(em > 0 && SHOP_OPEN){ em = Math.max(1, Math.round(em * v.mult)); gsAdd(em); xpMod('EMBERS', `+${em}`, 'good'); }
   const who = v.team ? 'CRITTERS' : 'CRITTER';
@@ -15964,6 +16039,7 @@ function teamSteps(){
 function homeSteps(){
   return [
     {screen:'title', target:()=>$('#home'), place:'bottom', text:`Your trainer and your <b>favorite critter</b> hang out here. ${tapW(true)} either one to say hi!`},
+    {screen:'title', target:()=>$('#hsShop'), place:'top', text:'The <b>SHOP</b> stall sells packs. Battles pay the coins to buy them.'},
     {screen:'title', target:()=>$('#home'), place:'bottom', nextLabel:'GOT IT', text:'Pick your favorite critter in <b>MY TRAINER</b>. Any form you have reached works, even an earlier one. The place here changes to match its type, and it shows on your trainer card too.'},
   ];
 }
@@ -16006,6 +16082,13 @@ function colSteps(){
     {screen:'collection', target:()=>$('#colCount'), place:'bottom', nextLabel:'GOT IT', text:'<b>Locked</b> critters cost <b>★ STARS</b>. Your trainer earns stars every time it levels up. Open a locked critter to unlock it.'},
   ];
 }
+function storeSteps(){
+  return [
+    {screen:'store', target:()=>$('#stCoins'), place:'bottom', text:'Every battle pays <b>coins</b>, in every mode. Wins pay more than losses.'},
+    {screen:'store', target:()=>$('#stPack'), place:'bottom', text:'<b>Packs</b> cost a lot of coins, so save up. Your trainer also earns packs by leveling up.'},
+    {screen:'store', target:()=>$('#stOwn'), place:'top', nextLabel:'GOT IT', text:'Your packs wait here. Opening them is <b>coming soon</b>.'},
+  ];
+}
 function shopSteps(){
   return [
     {screen:'shop', target:()=>$('#shEmb'), place:'bottom', text:'<b>Embers</b> buy card packs. You earn them by winning battles in every mode, and in the Beacon. Mix up your critters: the same one battle after battle earns fewer, and one that has rested earns more.'},
@@ -16015,14 +16098,14 @@ function shopSteps(){
   ];
 }
 function tutStart(kind){
-  Object.assign(tut, {on:true, kind, i:0, steps: kind==='sp' ? spSteps() : kind==='team' ? teamSteps() : kind==='br' ? brSteps() : kind==='fr' ? frSteps() : kind==='ga' ? gaSteps() : kind==='home' ? homeSteps() : kind==='shop' ? shopSteps() : kind==='bc' ? bcSteps() : kind==='ws' ? wsSteps() : kind==='ix' ? ixSteps() : kind==='col' ? colSteps() : mpSteps(), practice:false, data:{moved:0}});
+  Object.assign(tut, {on:true, kind, i:0, steps: kind==='sp' ? spSteps() : kind==='team' ? teamSteps() : kind==='br' ? brSteps() : kind==='fr' ? frSteps() : kind==='ga' ? gaSteps() : kind==='home' ? homeSteps() : kind==='shop' ? shopSteps() : kind==='store' ? storeSteps() : kind==='bc' ? bcSteps() : kind==='ws' ? wsSteps() : kind==='ix' ? ixSteps() : kind==='col' ? colSteps() : mpSteps(), practice:false, data:{moved:0}});
   $('#coachSkip').hidden = false;   // every tutorial can be skipped
   tutEl.root.hidden = false; tutShow();
 }
 function tutShow(){
   const s = tut.steps[tut.i]; if(!s){ tutEnd(); return; }
   if(s.enter) s.enter();
-  tutEl.step.textContent = `${tut.kind==='sp' ? 'HOW TO PLAY' : tut.kind==='team' ? 'TEAM BATTLES' : tut.kind==='br' ? 'COLISEUM' : tut.kind==='fr' ? 'FRIENDS' : tut.kind==='ga' ? 'BEACON' : tut.kind==='bc' ? 'BEACON NIGHTS' : tut.kind==='ws' ? 'BEACON WORKSHOP' : tut.kind==='ix' ? 'BEACON INDEX' : tut.kind==='home' ? 'HOME' : tut.kind==='shop' ? 'SHOP' : tut.kind==='col' ? 'MY CRITTERS' : 'PLAYING ONLINE'} · ${tut.i+1}/${tut.steps.length}`;
+  tutEl.step.textContent = `${tut.kind==='sp' ? 'HOW TO PLAY' : tut.kind==='team' ? 'TEAM BATTLES' : tut.kind==='br' ? 'COLISEUM' : tut.kind==='fr' ? 'FRIENDS' : tut.kind==='ga' ? 'BEACON' : tut.kind==='bc' ? 'BEACON NIGHTS' : tut.kind==='ws' ? 'BEACON WORKSHOP' : tut.kind==='ix' ? 'BEACON INDEX' : tut.kind==='home' ? 'HOME' : tut.kind==='shop' || tut.kind==='store' ? 'SHOP' : tut.kind==='col' ? 'MY CRITTERS' : 'PLAYING ONLINE'} · ${tut.i+1}/${tut.steps.length}`;
   tutEl.text.innerHTML = typeof s.text === 'function' ? s.text() : s.text;
   const waits = !!(s.wait || s.until);
   tutEl.next.hidden = waits || !!s.noNext;
@@ -16162,6 +16245,37 @@ async function tryCode(raw){
   if(!act || !CODE_ACTIONS[act]){ sfx.blip(); $('#cheatIn').value = ''; codeMsg("That code doesn't work."); return; }
   $('#cheatIn').value = ''; CODE_ACTIONS[act]();
 }
+// the SHOP: buy a pack (tap BUY, then tap again to pay), see your coins and packs
+function packArt(cv){   // a foil pack: crimped ends, a gold band with a star
+  const g = cv.getContext('2d'), r = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+  g.clearRect(0, 0, 16, 22);
+  r(1, 2, 14, 18, '#1a1020'); r(2, 3, 12, 16, '#7a4ad0'); r(11, 3, 3, 16, '#5a34a0'); r(3, 3, 1, 16, '#a07aee');
+  for(let i = 0; i < 14; i++){ const h = i % 2 ? 2 : 3; r(1 + i, 0, 1, h, '#1a1020'); r(1 + i, 20 - (h - 2), 1, h, '#1a1020'); if(i && i < 13){ r(1 + i, 1, 1, h - 1, '#c8c4dc'); r(1 + i, 20 - (h - 2), 1, h - 2 || 1, '#c8c4dc'); } }
+  r(2, 8, 12, 6, '#f4c430'); r(2, 8, 12, 1, '#fff3a8'); r(2, 13, 12, 1, '#a06a1a');
+  r(7, 9, 2, 4, '#fff3a8'); r(6, 10, 4, 2, '#fff3a8'); r(7, 10, 2, 2, '#ffffff');
+}
+function stMsg(t){ $('#stMsg').textContent = t || ''; }
+function stRender(){
+  coinLoad(); $('#stCoinN').textContent = coins.c; $('#stOwnN').textContent = coins.packs;
+  const b = $('#stBuyBtn'), can = coins.c >= COIN.pack; b.disabled = !can; b.classList.toggle('armed', can && !!st.armed);
+  b.textContent = !can ? `${COIN.pack} COINS · NEED ${COIN.pack - coins.c} MORE` : st.armed ? `TAP AGAIN TO PAY ${COIN.pack}` : `BUY · ${COIN.pack} COINS`;
+  $('#stDevBtn').hidden = !DEV;
+}
+const st = {armed:false, t:0};
+function openStore(){
+  st.armed = false; stMsg(''); state = 'title'; packArt($('#stPackCv')); show('store'); stRender(); screens.store.scrollTop = 0;
+  if(!tut.on && !tutSeen.store) setTimeout(() => { if(!tut.on && !screens.store.hidden && !tutSeen.store) tutStart('store'); }, 500);
+}
+$('#hsShop').addEventListener('click', () => { ac(); sfx.blip(); openStore(); });
+$('#stBuyBtn').addEventListener('click', () => {
+  coinLoad(); if(coins.c < COIN.pack) return;
+  if(!st.armed){ sfx.blip(); st.armed = true; clearTimeout(st.t); st.t = setTimeout(() => { st.armed = false; if(!screens.store.hidden) stRender(); }, 3000); stRender(); return; }
+  clearTimeout(st.t); st.armed = false; coins.c -= COIN.pack; coins.packs++; coins.bought++; coinSave();
+  sfx.chime(); buzz([18, 30, 26]); stRender(); stMsg('You bought a CRITTER PACK!');
+  $('#stOwnN').animate([{scale:1.4}, {scale:1}], {duration:300, easing:'cubic-bezier(.2,.8,.2,1)'});
+});
+$('#stDevBtn').addEventListener('click', () => { if(!DEV) return; sfx.blip(); coinAdd(COIN.dev); stRender(); });
+$('#stBackBtn').addEventListener('click', () => { sfx.blip(); st.armed = false; clearTimeout(st.t); state = 'title'; show('title'); });
 $('#codesBtn').addEventListener('click', () => { ac(); sfx.blip(); codeMsg(''); $('#cheatIn').value = ''; $('#cheatGo').disabled = false; state = 'title'; show('codes'); });
 $('#codesBackBtn').addEventListener('click', () => { sfx.blip(); $('#cheatIn').blur(); demoScene(); state = 'title'; show('title'); });
 $('#cheatForm').addEventListener('submit', e => { e.preventDefault(); ac(); $('#cheatIn').blur(); tryCode($('#cheatIn').value); });

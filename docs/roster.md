@@ -578,3 +578,12 @@ Every move has its own look. The big late unlocks are over the top; early moves 
 ## Beacon jitter fix
 - Tapping a Beacon sign or BACK made the scene jump: the scene grew in from 96% and rose 10px each time it came back, and it measured its size while still moving, then snapped into place 0.4 s later. World scenes (home, PLAY, Beacon) now only fade in, and worldFit measures from the layout (offsetTop/offsetWidth), so moving titles or buttons can't throw it off.
 - The home screen's HELP button is gone (HOW TO PLAY still runs the first time you open SINGLE PLAYER).
+
+## Coins, packs and the SHOP stall
+- COINS: earned in every mode, the same amounts the old embers paid. Single player win 8 / 12 / 16 (Easy / Medium / Hard), loss 3, 3V3 ×1.5; online win 15, loss 5; Coliseum win 15, other places 5; Beacon: 4 per floor cleared + 10 per trainer beaten when the climb ends, plus the lamp (BEACON's or a night's keeper) and each dawn. The result screen shows a COINS +n chip; a climb's end shows +n COINS FOR THE SHOP.
+- PACKS (CRITTER PACK, cosmetics for critters and the trainer) cost 750 coins (about 60 Medium wins). BUY asks for a second tap (TAP AGAIN TO PAY 750) so a pack is never bought by accident.
+- Trainer levels give packs: every other level up to level 20 (2, 4 ... 20), then every level (21-50): 40 packs in all. Levels reached before packs existed are paid the first time the home screen shows. A level-up with a pack adds "+1 CRITTER PACK" to the TRAINER LEVEL UP! pop-up and to the trainer's reward tags.
+- Packs can't be opened yet (OPEN: COMING SOON); they are kept.
+- The SHOP is a market stall on the home scene (bottom left, by the trail: a striped awning, packs and a stack of coins on the counter). Its sign shows SHOP and your coin count next to a coin icon, with a dot when you can afford a pack. The home tutorial points it out, and the SHOP has its own 3-step tutorial the first time it opens.
+- The SHOP screen: COINS (with a +1000 dev button in dev mode), the CRITTER PACK with its BUY button, MY PACKS with the count, and BACK.
+- Saved under critterclash.coins {v, c, earned, packs, bought, lvPaid} (a dev-mode key too). The old shop and embers stay switched off.
