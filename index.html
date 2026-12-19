@@ -629,12 +629,16 @@ button{border:0;border-radius:0}
 /* WORLD SCREENS (home, PLAY, the Beacon hub): a pixel scene fills the middle of the screen and its buttons live in it:
    signs on the places they lead to, the main button on the ground at the bottom, small icons in a corner. The scene keeps
    its shape and grows to whatever room the screen has. */
-.screen.worldscr{justify-content:flex-start}
-.world{flex:1 1 auto;min-height:0;width:100%;max-width:460px;display:flex;flex-direction:column;align-items:stretch}
+.screen.worldscr{justify-content:flex-start;overflow:hidden}
+/* the scene fills the whole screen, behind the title and the bottom bar; the scene's own picture sits as big as it fits
+   between them, and the canvas grows more sky, sea and ground around it out to every edge (worldFit) */
+.world{position:absolute;inset:0;z-index:0;animation:none}
 .world[hidden]{display:none}
-.wstage{flex:1 1 auto;min-height:220px;container-type:size;display:flex;align-items:center;justify-content:center}
-.wbox{position:relative;width:min(100cqw,calc(100cqh * var(--ar)));aspect-ratio:var(--ar);container-type:inline-size;overflow:hidden;box-shadow:0 0 0 3px var(--ink),0 0 0 5px var(--wrim,#6f5aa5),0 8px 0 3px rgba(8,4,16,.5)}
-.wbox > canvas{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated}
+.worldscr > :not(.world):not(.dock){position:relative;z-index:1}
+.worldscr .dock{background:none}
+.wstage{position:absolute;inset:0;overflow:hidden}
+.wstage > canvas{position:absolute;left:0;top:0;display:block;image-rendering:pixelated}
+.wbox{position:absolute;left:0;top:0;width:0;height:0;container-type:inline-size}
 .whit{position:absolute;padding:0;margin:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .btn.wsign{position:absolute;translate:-50% -50%;margin:0;padding:clamp(4px,1.5cqw,7px) clamp(6px,2.4cqw,11px) clamp(3px,1.2cqw,6px);display:flex;flex-direction:column;align-items:center;gap:clamp(1px,.7cqw,3px);
   color:#fff3d6;text-shadow:1px 1px 0 #3a2210;background:linear-gradient(#a8703c 0 50%,#9a6434 50% 100%);box-shadow:inset 0 2px 0 rgba(255,220,160,.35),inset 0 -2px 0 rgba(40,20,5,.35),0 0 0 2px #3a2210,0 4px 0 1px rgba(8,4,16,.4);white-space:nowrap;z-index:2}
@@ -950,8 +954,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 /* HOME: a world scene (the trainer and the favorite critter at home in the critter's land, a trail leading down to PLAY);
    the name plate and the small HELP / SETTINGS / CODES buttons sit in the sky as a top bar, the icon tiles under the scene */
 #title{padding-block:clamp(10px,3vh,24px);gap:clamp(6px,1.6vh,14px)}
-#homeW{gap:clamp(8px,1.8vh,14px)}
-#title .wbox{--wrim:#6f5aa5;overflow:hidden}
+#title > .hicons{width:100%;max-width:460px;margin-top:auto}
 #title #playBtn.wmain{bottom:4%;min-width:50%;letter-spacing:.08em}
 #title #playBtn .mt{font-size:clamp(20px,8.4cqw,34px)}
 #title #playBtn .newb{position:absolute;top:-8px;right:-8px;margin:0}
@@ -975,11 +978,6 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 @media (orientation:landscape) and (max-height:560px){
   #title{padding-block:8px;gap:6px}
   #title .logo{font-size:clamp(18px,6.5vh,28px)}
-  #homeW{flex-direction:row;max-width:640px;align-items:stretch}
-  #homeW .wstage{min-height:0}
-  #homeW .hicons{grid-auto-flow:row;grid-auto-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr);width:clamp(120px,24vw,170px);flex:none;align-content:center}
-  #homeW .btn.hico{flex-direction:row;justify-content:flex-start;gap:8px;padding-inline:8px;text-align:left}
-}
 }
 .hs-say{position:absolute;z-index:2;left:0;bottom:calc(58% + 6px);max-width:60%;margin:0;padding:5px 7px 4px;background:var(--cream);color:var(--ink);font-family:var(--label);font-size:clamp(10px,4.6cqw,13px);letter-spacing:.03em;line-height:1.15;text-align:left;box-shadow:0 0 0 2px var(--ink);pointer-events:none;transition:opacity .35s ease,translate .35s ease}
 .hs-say::before,.hs-say::after{content:'';position:absolute;clip-path:polygon(0 0,100% 0,50% 100%)}
@@ -1329,8 +1327,8 @@ html.reduced .drag-ghost{rotate:none}
     <p class="devtag" id="devTag" hidden>DEV MODE</p>
     <div class="world" id="homeW">
       <div class="wstage">
-        <div class="wbox" id="home" style="--ar:128/144">
-          <canvas id="hsCv" width="128" height="144" aria-hidden="true"></canvas>
+        <canvas id="hsCv" width="128" height="144" aria-hidden="true"></canvas>
+        <div class="wbox" id="home">
           <div class="hs-top">
             <p class="hs-plate"><span class="hs-who"><b id="hsName"></b><span id="hsTitle"></span></span><span class="hs-fav" id="hsFav"></span></p>
             <button class="btn alt hsu" id="howBtn" type="button" aria-label="How to play" title="How to play"><img alt="" data-ic="help"><span>HELP</span></button>
@@ -1343,12 +1341,12 @@ html.reduced .drag-ghost{rotate:none}
           <button class="btn wmain" id="playBtn" type="button"><span class="mt">PLAY</span><span class="newb" id="playNew" hidden>!</span></button>
         </div>
       </div>
-      <div class="hicons">
+    </div>
+    <div class="hicons">
         <button class="btn alt hico" id="colBtn" type="button"><img alt="" data-ic="paw"><span>MY CRITTERS</span></button>
         <button class="btn alt hico" id="trBtn" type="button"><img alt="" data-ic="cap"><span>MY TRAINER</span><span class="newb" id="trNew" hidden>NEW</span></button>
         <button class="btn alt hico" id="shopBtn" type="button" hidden><img alt="" data-ic="chest"><span>SHOP</span><span class="newb" id="shopNew" hidden>!</span></button>
         <button class="btn alt hico" id="frBtn" type="button"><img alt="" data-ic="pals"><span>FRIENDS</span><span class="newb" id="frNew" hidden>0</span></button>
-      </div>
     </div>
   </section>
 
@@ -1599,8 +1597,7 @@ html.reduced .drag-ghost{rotate:none}
   <section id="play" class="screen worldscr" hidden>
     <h2 class="panel-title">PLAY</h2>
     <div class="world">
-      <div class="wstage"><div class="wbox" id="playMap" style="--ar:.8">
-        <canvas id="pmCv" width="128" height="160" role="img" aria-label="The island: the coliseum with a battle going on, the lighthouse, the training ground where your critter practices, and the harbor where players come in by boat, with paths meeting where you stand."></canvas>
+      <div class="wstage"><canvas id="pmCv" width="128" height="160" role="img" aria-label="The island: the coliseum with a battle going on, the lighthouse, the training ground where your critter practices, and the harbor where players come in by boat, with paths meeting where you stand."></canvas><div class="wbox" id="playMap">
         <button class="whit" type="button" data-go="coBtn" tabindex="-1" aria-hidden="true" style="left:6%;top:12%;width:42%;height:22%"></button>
         <button class="whit" type="button" data-go="gaBtn" tabindex="-1" aria-hidden="true" style="left:64%;top:2%;width:30%;height:26%"></button>
         <button class="whit" type="button" data-go="spBtn" tabindex="-1" aria-hidden="true" style="left:8%;top:62%;width:36%;height:18%"></button>
@@ -1618,8 +1615,7 @@ html.reduced .drag-ghost{rotate:none}
     <p class="step" id="gaStep">PLAY</p>
     <h2 class="panel-title" id="gaTitle">BEACON</h2>
     <div class="world" id="gaHub">
-      <div class="wstage"><div class="wbox" id="gaMap" style="--ar:.8">
-        <canvas id="bcHero" width="128" height="160" role="img" aria-label="The lighthouse at night"></canvas>
+      <div class="wstage"><canvas id="bcHero" width="128" height="160" role="img" aria-label="The lighthouse at night"></canvas><div class="wbox" id="gaMap">
         <button class="wspot" id="gaClimbBtn" type="button" style="left:25%;top:3%;width:20%;height:58%"><span class="wtag main side" style="top:9%"><img alt="" data-ic="flag"><span><b>CLIMB</b><small id="gaClimbSub" hidden></small></span></span></button>
         <button class="wspot" id="gaWsBtn" type="button" style="left:0%;top:42%;width:25%;height:19%"><span class="wtag start below"><img alt="" data-ic="anvil"><span><b>WORKSHOP</b><small id="gaWsSub">0 OIL</small></span><i class="gadot" id="gaWsDot" hidden></i></span></button>
         <button class="wspot" id="gaIdxBtn" type="button" style="left:2%;top:75%;width:24%;height:13%"><span class="wtag side" style="top:22%"><img alt="" data-ic="glass"><span><b>INDEX</b><small id="gaIdxSub">0/0</small></span></span></button>
@@ -10771,7 +10767,7 @@ document.querySelectorAll('.tdrop-h').forEach(h => h.addEventListener('click', (
    (HOME_ACT: Voltlet hops with sparks, Patbud naps, Grimwisp floats and fades...). Tap the critter: it cheers and cries;
    tap the trainer: a wave. A speech bubble cycles short lines (packs to open, a run waiting, the critter's own line).
    Under it a name plate: the trainer's name and title, and the favorite. It only animates while the home screen shows. */
-const HOME_W = 128, HOME_H = 72, HOME_TOP = 32, HOME_BOT = 40, HOME_TR = {x:16, y:20}, HOME_MON = {x:70, y:32};
+const HOME_W = 128, HOME_H = 72, HOME_TOP = 32, HOME_BOT = 40, HOME_CH = HOME_H + HOME_TOP + HOME_BOT, HOME_TR = {x:16, y:20}, HOME_MON = {x:70, y:32};
 const HOME_ACT = {voltix:'spark', pyrrak:'ember', tydrak:'splash', patlax:'nap', grimble:'float', kragoth:'dig', melochamp:'box', tuskoloss:'frost', ivyrath:'leaf', eclipshare:'moon'};
 const HOME_SAY = {spark:'Bzzt! I feel all charged up!', ember:"I'm all fired up!", splash:'Splish, splash!', nap:'Zzz... five more minutes...', float:'Boo! Did I scare you?',
   dig:'Dig, dig, dig!', box:'One more round!', frost:'Brr! Nice and chilly!', leaf:'Growing stronger every day!', moon:'The moon looks so bright!'};
@@ -10934,8 +10930,7 @@ function homeBg(c, t){
   for(let i = 1; i < 4; i++) for(let x = (i % 2); x < HOME_W; x += 2) hpx(c, x, i * 13 - 1, 1, 1, P.sky[i]);   // dithered band edges
   if(night || HOME.tod === 'sunset') for(const st of HOME_STARS){ if(!night && st.y > 18) continue;
     const on = Math.sin(t * 1.6 + st.p) > (night ? -.2 : .5); if(on) hpx(c, st.x, st.y, 1, 1, Math.sin(t * 2.3 + st.p) > .7 ? '#ffffff' : '#a9a3d8'); }
-  const ox = {morning:30, day:20, sunset:104, night:22}[HOME.tod], oy = {morning:12, day:9, sunset:40, night:10}[HOME.tod];   // clear of the speech bubble
-  homeOrb(c, ox, oy, night ? 6 : 7, P.orb, night);
+  if(!HOME.orbOut) homeSun(c);
   if(!night && !(L && L.clouds === false)){ const col = HOME.tod === 'sunset' ? '#f0a8a0' : '#ffffff';
     homeCloud(c, ((t * 2.2) % (HOME_W + 40)) - 30, 10, col); homeCloud(c, ((t * 1.4 + 70) % (HOME_W + 40)) - 30, 22, col); }
   if(L && L.back) L.back(c, t);
@@ -10950,6 +10945,17 @@ function homeBg(c, t){
 }
 // the taller world around the old scene: more sky on top (under the name plate) and more ground below, where a trail
 // runs from the trainer and critter down to the PLAY button, with a signpost pointing the way
+function homeOuter(c, t, F){
+  const P = HOME_SKY[HOME.tod], night = HOME.tod === 'night', L = HOME_LANDS[HOME.land];
+  const G = L ? Object.fromEntries(Object.entries(L.pal).map(([k, v]) => [k, homeTc(v)])) : P, B = F.oy + HOME_CH;
+  if(F.oy > 0){ hpx(c, 0, 0, HOME_W, F.oy, P.sky[0]);
+    if(night || HOME.tod === 'sunset') for(const st of HOME_STARS){ const x = (st.x * 7 + 29) % HOME_W, y = (st.y * 3 + 5) % F.oy;
+      if(Math.sin(t * 1.2 + st.p * 3) > (night ? -.3 : .4)) hpx(c, x, y, 1, 1, '#a9a3d8'); }
+    if(!night && !(L && L.clouds === false) && F.oy > 14) homeCloud(c, ((t * .8 + 90) % (HOME_W + 40)) - 30, F.oy - 12, HOME.tod === 'sunset' ? '#f0a8a0' : '#ffffff'); }
+  if(F.H > B){ hpx(c, 0, B, HOME_W, F.H - B, G.ground);
+    for(let i = 0; i < 24; i++){ const x = (i * 37 + 11) % HOME_W, y = B + 2 + (i * 13) % Math.max(1, F.H - B - 3); hpx(c, x, y, 1, 2, G.tuft); hpx(c, x + 1, y + 1, 1, 1, G.tuft); }
+    for(let i = 0; i < 12; i++){ const x = (i * 53 + 27) % HOME_W, y = B + 3 + (i * 7) % Math.max(1, F.H - B - 4); hpx(c, x, y, 2, 1, G.dark); } }
+}
 function homeExt(c, t){
   const P = HOME_SKY[HOME.tod], night = HOME.tod === 'night', L = HOME_LANDS[HOME.land];
   const G = L ? Object.fromEntries(Object.entries(L.pal).map(([k, v]) => [k, homeTc(v)])) : P, B = HOME_TOP + HOME_H;
@@ -10958,21 +10964,27 @@ function homeExt(c, t){
     if(Math.sin(t * 1.4 + st.p * 2) > (night ? -.3 : .4)) hpx(c, x, y, 1, 1, Math.sin(t * 2.1 + st.p) > .75 ? '#ffffff' : '#a9a3d8'); }
   if(!night && !(L && L.clouds === false)) homeCloud(c, ((t * 1.1 + 40) % (HOME_W + 40)) - 30, 20, HOME.tod === 'sunset' ? '#f0a8a0' : '#ffffff');
   hpx(c, 0, B, HOME_W, HOME_BOT, G.ground);
+  for(let i = 0; i < 16; i++){ const x = (i * 41 + 9) % HOME_W, y = B + 2 + (i * 11) % (HOME_BOT - 4); hpx(c, x, y, 1, 2, G.tuft); hpx(c, x + 1, y + 1, 1, 1, G.tuft); }
+  for(let i = 0; i < 8; i++){ const x = (i * 57 + 30) % HOME_W, y = B + 4 + (i * 9) % (HOME_BOT - 6); hpx(c, x, y, 2, 1, G.dark); }
+}
+// the trail down to PLAY and its signpost: only once, in the middle (the mirrored sides of a wide screen don't repeat them)
+function homeTrail(c){
+  const L = HOME_LANDS[HOME.land], G = L ? Object.fromEntries(Object.entries(L.pal).map(([k, v]) => [k, homeTc(v)])) : HOME_SKY[HOME.tod], B = HOME_TOP + HOME_H;
   const path = L && L.path ? homeTc(L.path) : G.dark;
-  for(let y = B - 6; y < B + HOME_BOT; y++){   // the trail widens as it comes toward you
+  for(let y = B; y < B + HOME_BOT; y++){   // the trail widens as it comes toward you
     const k = (y - B + 6) / (HOME_BOT + 6), cx = 60 + Math.sin(k * 3.2) * 6 + k * 4, w = Math.round(5 + k * 22);
     hpx(c, Math.round(cx - w / 2), y, w, 1, path);
     if(y % 3 === 0){ hpx(c, Math.round(cx - w / 2) - 1, y, 1, 1, G.dark); hpx(c, Math.round(cx + w / 2), y, 1, 1, G.dark); }
   }
-  for(let i = 0; i < 16; i++){ const x = (i * 41 + 9) % HOME_W, y = B + 2 + (i * 11) % (HOME_BOT - 4);
-    if(Math.abs(x - 64) < 6 + (y - B) * .5) continue; hpx(c, x, y, 1, 2, G.tuft); hpx(c, x + 1, y + 1, 1, 1, G.tuft); }
-  for(let i = 0; i < 8; i++){ const x = (i * 57 + 30) % HOME_W, y = B + 4 + (i * 9) % (HOME_BOT - 6);
-    if(Math.abs(x - 64) < 4 + (y - B) * .5) continue; hpx(c, x, y, 2, 1, G.dark); }
   // the signpost by the trail
   const wd = homeTc('#8a5a30'), wl = homeTc('#b07a44'), sx = 96, sy = B + 4;
   hpx(c, sx, sy, 2, 13, wd); hpx(c, sx - 1, sy + 12, 4, 1, G.dark);
   hpx(c, sx - 9, sy + 1, 14, 5, wd); hpx(c, sx - 8, sy + 2, 12, 3, wl); hpx(c, sx - 11, sy + 2, 2, 3, wd); hpx(c, sx - 12, sy + 3, 1, 1, wd);
   hpx(c, sx - 6, sy + 3, 8, 1, wd);
+}
+function homeSun(c){   // the sun or moon, clear of the speech bubble
+  const P = HOME_SKY[HOME.tod], night = HOME.tod === 'night', ox = {morning:30, day:20, sunset:104, night:22}[HOME.tod], oy = {morning:12, day:9, sunset:40, night:10}[HOME.tod];
+  homeOrb(c, ox, oy, night ? 6 : 7, P.orb, night);
 }
 function homeShadow(c, x, y, w, col){ hpx(c, x - w/2 + 2, y, w - 4, 1, col); hpx(c, x - w/2, y + 1, w, 1, col); hpx(c, x - w/2 + 2, y + 2, w - 4, 1, col); }
 function homePart(o){ if(HOME.parts.length < 60) HOME.parts.push(Object.assign({vx:0, vy:0, g:0, age:0, life:1, k:'px'}, o)); }
@@ -11010,8 +11022,18 @@ function homeFrame(now){
   HOME.next = now + (REDUCED ? 450 : 33);
   const t = now / 1000, dt = Math.min(.1, HOME.last ? t - HOME.last : 0); HOME.last = t;
   const cv = $('#hsCv'); if(!cv) return; const c = cv.getContext('2d'); c.imageSmoothingEnabled = false;
-  homeExt(c, t); c.save(); c.translate(0, HOME_TOP);   // the old 128x72 scene sits in the middle of the taller world
-  homeBg(c, t);
+  if(!HOME.fit || performance.now() - HOME.fit.at > 400) homeRefit();
+  const F = HOME.fit || {W: HOME_W, H: HOME_CH, ox: 0, oy: 0};
+  // the background (sky, land, trail) is drawn once, 128 wide and as tall as the screen, then mirrored out to the sides
+  if(!HOME.bg) HOME.bg = document.createElement('canvas');
+  const bg = HOME.bg; if(bg.width !== HOME_W) bg.width = HOME_W; if(bg.height !== F.H) bg.height = F.H;
+  const b = bg.getContext('2d'); b.imageSmoothingEnabled = false;
+  const paint = noSun => { HOME.orbOut = noSun; homeOuter(b, t, F); b.save(); b.translate(0, F.oy); homeExt(b, t); b.translate(0, HOME_TOP); homeBg(b, t); b.restore(); HOME.orbOut = false; };
+  paint(false); c.drawImage(bg, F.ox, 0); if(F.ox > 0) paint(true);   // the sides get no sun or moon of their own
+  for(let k = -Math.ceil(F.ox / HOME_W); F.ox + k*HOME_W < F.W; k++){ if(!k) continue; const x0 = F.ox + k*HOME_W;   // odd tiles mirrored, so every seam matches
+    if(k % 2){ c.save(); c.translate(x0 + HOME_W, 0); c.scale(-1, 1); c.drawImage(bg, 0, 0); c.restore(); } else c.drawImage(bg, x0, 0); }
+  c.save(); c.translate(F.ox, F.oy); homeTrail(c); c.restore();
+  c.save(); c.translate(F.ox, F.oy + HOME_TOP);   // the old 128x72 scene sits in the middle of the taller world
   const P = HOME_SKY[HOME.tod], shade = 'rgba(10,6,20,.28)', f = HOME.pet, sp = SPR[skinKey(f, armorStage(f))] || SPR[f], fr = sp && sp.front;
   const has = k => !!(fr && fr.frames && fr.frames[k]), act = HOME_ACT[HOME.fav] || 'bob';
   // the trainer: a wave after a tap, else a slow breath
@@ -11035,8 +11057,11 @@ function homeFrame(now){
     else hpx(c, q.x, q.y, 1, 1, q.col);
   }
   c.globalAlpha = 1; c.restore();
-  const L = HOME_LANDS[HOME.land];   // snow, leaves, embers... in front of everyone (falling ones fill the whole sky, top to bottom)
-  if(L && L.over) for(const y0 of L.fall ? [0, HOME_H] : [HOME_TOP]){ c.save(); c.translate(0, y0); L.over(c, t); c.restore(); c.globalAlpha = 1; }
+  const L = HOME_LANDS[HOME.land];   // snow, leaves, embers... in front of everyone (falling ones fill the whole screen)
+  if(L && L.over){ const spots = [];
+    if(L.fall){ for(let x0 = F.ox - Math.ceil(F.ox / HOME_W)*HOME_W; x0 < F.W; x0 += HOME_W) for(let y0 = F.oy % HOME_H - HOME_H; y0 < F.H; y0 += HOME_H) spots.push([x0, y0]); }
+    else spots.push([F.ox, F.oy + HOME_TOP]);
+    for(const [x0, y0] of spots){ c.save(); c.translate(x0, y0); L.over(c, t); c.restore(); c.globalAlpha = 1; } }
   if(t > HOME.say) homeSay(t);
 }
 // the speech bubble: a short line now and then (what's waiting for you first, then the critter's own line)
@@ -11064,7 +11089,9 @@ function homeSayAim(){
   el.style.left = left + 'px'; el.style.setProperty('--tail', Math.max(6, Math.min(bw - 16, cx - left - 5)) + 'px');
 }
 // the scene sizes itself (it fills what the screen has left); only the bubble needs re-aiming
-function homeFit(){ if(!screens.title.hidden) homeSayAim(); }
+function homeRefit(){ const was = HOME.fit && HOME.fit.s, f = worldFit($('#hsCv'), $('#home'), HOME_W, HOME_CH, [$('#title > .logo'), $('#devTag')], [$('#title > .hicons')]);
+  if(f){ HOME.fit = f; if(f.s !== was) homeSayAim(); } return f; }   // the scene changed size: the bubble follows
+function homeFit(){ if(!screens.title.hidden){ homeRefit(); homeSayAim(); } }
 addEventListener('resize', () => { if(!screens.title.hidden) homeFit(); });
 // the plate and badges are filled each time the home screen shows
 function homeSync(){
@@ -12122,8 +12149,24 @@ function openPlay(){ demoScene(); setControls(false); state = 'title'; show('pla
    lighthouse on its rocks (top right; its lamp only shines once you have beaten the Keeper), the training ground for
    SINGLE PLAYER (bottom left) and the harbor for MULTIPLAYER (bottom right: players come in by boat, and the radio mast
    sends out its signal). The paths all meet in the middle, where you stand. Tapping a place works like its sign. */
+// WORLD SCREENS: fit the scene (bw x bh pixels) as big as it goes between the header and the bottom bar, then size the
+// canvas to the whole screen at that scale; the draw adds the extra pixels around the scene (ox, oy = where it sits)
+function worldFit(cv, box, bw, bh, hdr, foot){
+  const st = cv && cv.parentElement, R = st && st.getBoundingClientRect(); if(!R || R.width < 10 || R.height < 10) return null;
+  let top = 0, bot = 0;
+  for(const el of hdr) if(el && el.getClientRects().length){ const b = el.getBoundingClientRect(); if(b.height) top = Math.max(top, b.bottom - R.top + 8); }
+  for(const el of foot) if(el && el.getClientRects().length){ const b = el.getBoundingClientRect(); if(b.height) bot = Math.max(bot, R.bottom - b.top + 8); }
+  const safeH = Math.max(120, R.height - top - bot), s = Math.min(R.width / bw, safeH / bh);
+  const W = Math.ceil(R.width / s), H = Math.ceil(R.height / s), ox = Math.round((W - bw) / 2), oy = Math.max(0, Math.min(H - bh, Math.round((top + (safeH - bh*s) / 2) / s)));
+  if(cv.width !== W) cv.width = W; if(cv.height !== H) cv.height = H;
+  cv.style.width = W*s + 'px'; cv.style.height = H*s + 'px';
+  Object.assign(box.style, {left: ox*s + 'px', top: oy*s + 'px', width: bw*s + 'px', height: bh*s + 'px'});
+  return {W, H, ox, oy, s, at: performance.now()};
+}
 let mcRaf = 0, pmTr = null, pmMon = null, pmHot = null, pmWalk = null, pmGoing = false;
 const PM_W = 128, PM_H = 160;
+let pmFit = null;
+function pmRefit(){ const f = worldFit($('#pmCv'), $('#playMap'), PM_W, PM_H, [$('#play > .panel-title')], [$('#playBackBtn')]); if(f) pmFit = f; return f; }
 function pmEdge(y){ const d = (y - 82) / 72; if(Math.abs(d) >= 1) return null; const hw = 57 * Math.sqrt(1 - d*d);
   return [Math.round(64 - hw + 3*Math.sin(y*.21) + 2*Math.sin(y*.07 + 1)), Math.round(64 + hw - 3*Math.sin(y*.17 + 2) - 2*Math.sin(y*.09))]; }
 function mcSet(){
@@ -12140,9 +12183,12 @@ const PM_SPOT = {coBtn:[34, 42, 27, 19], gaBtn:[100, 28, 17, 27], spBtn:[32, 113
 const PM_GO = {coBtn:[37, 60], gaBtn:[94, 50], spBtn:[34, 101], mpBtn:[90, 112]};
 function mcDraw(t){
   const cv = $('#pmCv'); if(!cv) return; const g = cv.getContext('2d'), r = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); };
-  // the sea
-  for(let y = 0; y < PM_H; y++) r(0, y, PM_W, 1, y < 40 ? '#2a72b8' : y < 100 ? '#2468ac' : '#1f5e9e');
-  for(let i = 0; i < 30; i++){ const y = (i*29 + 3) % PM_H, x = ((i*41 + t*(3 + i % 4)) % (PM_W + 10)) - 5; r(x, y, 3 + i % 3, 1, i % 3 ? '#3f86cc' : '#7ab4ea'); }
+  if(!pmFit || performance.now() - pmFit.at > 400) pmRefit(); const F = pmFit || {W: PM_W, H: PM_H, ox: 0, oy: 0};
+  // the sea, out to every edge of the screen
+  for(let y = 0; y < F.H; y++){ const by = y - F.oy; r(0, y, F.W, 1, by < 40 ? '#2a72b8' : by < 100 ? '#2468ac' : '#1f5e9e'); }
+  const nw = Math.round(30 * F.W * F.H / (PM_W * PM_H));
+  for(let i = 0; i < nw; i++){ const y = (i*29 + 3) % F.H, x = ((i*41 + t*(3 + i % 4)) % (F.W + 10)) - 5; r(x, y, 3 + i % 3, 1, i % 3 ? '#3f86cc' : '#7ab4ea'); }
+  g.save(); g.translate(F.ox, F.oy);
   // the island: foam, sand, grass
   for(let y = 8; y < 157; y++){ const e = pmEdge(y); if(!e) continue; const [L, R] = e;
     if((y + Math.floor(t*3)) % 3) { r(L - 2, y, 1, 1, '#cfe8ff'); r(R + 1, y, 1, 1, '#cfe8ff'); }
@@ -12229,9 +12275,10 @@ function mcDraw(t){
     g.globalAlpha = .5; for(let k = 1; k <= 3; k++) r(fx - (pmWalk.to[0] - 64)*.06*k, fy - (pmWalk.to[1] - 85)*.06*k, 2, 1, '#e8d49a'); g.globalAlpha = 1; }
   g.globalAlpha = .3; r(fx - 6, fy - 1, 12, 2, '#3a2a10'); g.globalAlpha = 1;
   if(pmTr){ g.imageSmoothingEnabled = false; g.drawImage(pmTr, Math.round(fx - 8), Math.round(fy - 21) + bob); }
+  g.restore();
 }
 function mcTick(now){ mcRaf = 0; if(screens.play.hidden) return; mcDraw(now/1000); if(!REDUCED) mcRaf = requestAnimationFrame(mcTick); }
-function mcStart(){ mcDraw(performance.now()/1000); if(!REDUCED && !mcRaf) mcRaf = requestAnimationFrame(mcTick); }
+function mcStart(){ pmRefit(); mcDraw(performance.now()/1000); if(!REDUCED && !mcRaf) mcRaf = requestAnimationFrame(mcTick); }
 for(const h of document.querySelectorAll('.whit[data-go]')) h.addEventListener('click', () => $('#' + h.dataset.go).click());
 // picking a place: you walk down its path first (a short moment), then the mode opens; pointing at a sign or place makes it sparkle
 $('#playMap').addEventListener('click', e => {
@@ -12981,6 +13028,8 @@ const GA_VIEWS = {hub:'#gaHub', rec:'#gaRec', cards:'#gaCardsView', start:'#gaSt
    climb, or else your favorite starter. It only animates while the hub shows. */
 const BCH_W = 128, BCH_H = 160, BCH_STARS = Array.from({length:44}, (_, i) => [(i*53 + 7) % BCH_W, (i*29 + 3) % 78, i]).filter(([x, y]) => !(x > 96 && x < 112 && y < 22));
 let bchRaf = 0, bch = {lit:false, storm:0, lh:1, crit:null, name:''}, bchHot = null;
+let bchFit = null;
+function bchRefit(){ const f = worldFit($('#bcHero'), $('#gaMap'), BCH_W, BCH_H, [$('#gaTitle'), $('#gaStep')], [$('#gaBackBtn')]); if(f) bchFit = f; return f; }
 const BCH_SPOT = {gaClimbBtn:[44, 52, 15, 46], gaWsBtn:[15, 84, 17, 15], gaIdxBtn:[17, 132, 15, 11], gaRecBtn:[110, 124, 18, 16]};
 function bcHeroSet(){   // what the scene shows, read from your progress
   const st = gaStats(); bcpLoad();
@@ -12997,6 +13046,19 @@ function bcHeroSet(){   // what the scene shows, read from your progress
 function bcHeroDraw(t, cv){
   const g = (cv || $('#bcHero')).getContext('2d'), r = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); };
   const storm = bch.storm, HZ = 84, sky = storm ? ['#05070f', '#070a17', '#0a0e1e', '#0d1226', '#10162d', '#131a33'] : ['#070b22', '#0a1029', '#0d1532', '#111a3c', '#151f46', '#1a2650'];
+  if(!cv && (!bchFit || performance.now() - bchFit.at > 400)) bchRefit();
+  const F = (!cv && bchFit) || {W: BCH_W, H: BCH_H, ox: 0, oy: 0}, X0 = -F.ox, Y0 = -F.oy, FW = F.W, FH = F.H;
+  // around the scene, out to the screen's edges: more sky (and stars) above, more sea to the right and below,
+  // the cliff and the beach carrying on to the left, the beach on down under the scene
+  for(let y = 0; y < F.oy + HZ; y++) r(0, y, FW, 1, sky[Math.max(0, Math.min(5, (y - F.oy)/14 | 0))]);
+  if(!storm){ const ns = Math.round(44 * FW * (F.oy + 78) / (BCH_W * 78)); for(let i = 0; i < ns; i++){ const x = (i*53 + 7) % FW, y = (i*29 + 3) % Math.max(1, F.oy + 78); if(Math.sin(t*1.7 + i*1.3) > -.4) r(x, y, 1, 1, i % 3 ? '#bfd0ff' : '#ffffff'); } }
+  else for(let i = 0; i < Math.round(9*FW/BCH_W); i++){ const cx = ((i*31 + t*(2 + i % 3)) % (FW + 40)) - 20, cy = F.oy - 20 + (i*13) % (F.oy + 50); r(cx, cy, 24, 5, '#1a1f33'); r(cx + 4, cy - 2, 14, 3, '#1a1f33'); r(cx + 2, cy + 4, 20, 2, '#141829'); }
+  for(let y = F.oy + HZ; y < FH; y++){ const by = y - F.oy; r(0, y, FW, 1, by < HZ + 5 ? '#17365f' : by < HZ + 14 ? '#132d53' : by < HZ + 40 ? '#0f2445' : '#0c1d3a'); }
+  for(let i = 0; i < Math.round(30*FW*FH/(BCH_W*BCH_H)); i++){ const y = F.oy + HZ + 1 + (i*7) % Math.max(1, FH - F.oy - HZ), sp = 4 + (i % 3)*3 + (storm ? 4 : 0), x = ((i*37 + t*sp) % (FW + 12)) - 6; r(x, y, 3 + i % 3, 1, i % 4 ? '#2f5f9a' : '#5a8ac8'); }
+  if(F.ox > 0){ r(0, F.oy + 96, F.ox, FH - F.oy - 96, '#232739'); r(0, F.oy + 96, F.ox, 1, '#3c4260'); for(let x = 3; x < F.ox; x += 7) r(x, F.oy + 102, 1, 4, '#1a1d2c'); }
+  if(F.ox > 0 && FH > F.oy + 140){ r(0, F.oy + 140, F.ox, FH - F.oy - 140, '#3a3648'); r(0, F.oy + 140, F.ox, 1, '#54506a'); }
+  if(FH > F.oy + BCH_H) r(F.ox, F.oy + BCH_H, 104, FH - F.oy - BCH_H, '#3a3648');
+  g.save(); g.translate(F.ox, F.oy);
   for(let y = 0; y < HZ; y++) r(0, y, BCH_W, 1, sky[Math.min(5, y/14 | 0)]);
   if(!storm){
     for(const [x, y, p] of BCH_STARS) if(Math.sin(t*1.7 + p*1.3) > -.4) r(x, y, 1, 1, p % 3 ? '#bfd0ff' : '#ffffff');
@@ -13016,7 +13078,7 @@ function bcHeroDraw(t, cv){
   const top = x => x < 82 ? 96 + Math.round(Math.sin(x*.45)) : x < 96 ? 96 + Math.round((x - 82)*2.9) : 200;
   for(let x = 0; x < 96; x++){ const y0 = top(x); r(x, y0, 1, BCH_H - y0, '#232739'); r(x, y0, 1, 1, '#3c4260'); if(x % 7 === 3) r(x, y0 + 6, 1, 4, '#1a1d2c'); if(x % 9 === 5) r(x, y0 + 22, 1, 5, '#1a1d2c'); }
   for(let x = 0; x < 104; x++){ const y0 = 140 + Math.round(Math.sin(x*.3)*.8) + (x > 96 ? (x - 96) : 0); if(y0 < BCH_H){ r(x, y0, 1, BCH_H - y0, '#3a3648'); r(x, y0, 1, 1, '#54506a'); } }   // the beach
-  for(let x = 0; x < 104; x++) if((x + Math.floor(t*3)) % 6 < 2) r(x + Math.min(8, Math.max(0, x - 90)), 159, 1, 1, '#9ab4d8');
+  for(let x = 0; x < 104; x++) if((x + Math.floor(t*3)) % 6 < 2) r(x + Math.min(8, Math.max(0, x - 90)), FH - F.oy - 1, 1, 1, '#9ab4d8');
   // the keeper's cottage: the WORKSHOP (a forge glowing in the window, tools on the wall, an anvil by the door, a barrel, smoke and embers from the chimney)
   const fl = Math.sin(t*7) + Math.sin(t*11.3);
   r(20, 67, 5, 10, '#5e5866'); r(19, 66, 7, 2, '#45404e'); r(21, 69, 1, 6, '#6e6878');
@@ -13080,17 +13142,18 @@ function bcHeroDraw(t, cv){
       r(x, y, 1, 1, on ? '#fff6c0' : '#ffffff'); if(!on){ r(x - 1, y, 1, 1, '#ffe36a'); r(x + 1, y, 1, 1, '#ffe36a'); r(x, y - 1, 1, 1, '#ffe36a'); r(x, y + 1, 1, 1, '#ffe36a'); } } }
   if(storm){   // rain, and from STORM 3 lightning
     g.fillStyle = '#8fa6d8'; g.globalAlpha = .55;
-    for(let i = 0; i < 24 + storm*12; i++){ const x = ((i*41 + t*30) % (BCH_W + 20)) - 10, y = ((i*23 + t*(70 + i % 3*12)) % (BCH_H + 8)) - 4; g.fillRect(Math.round(x), Math.round(y), 1, 3); }
+    for(let i = 0; i < Math.round((24 + storm*12) * FW * FH / (BCH_W * BCH_H)); i++){ const x = X0 + ((i*41 + t*30) % (FW + 20)) - 10, y = Y0 + ((i*23 + t*(70 + i % 3*12)) % (FH + 8)) - 4; g.fillRect(Math.round(x), Math.round(y), 1, 3); }
     g.globalAlpha = 1;
-    if(storm >= 3){ const ph = (t*.45) % 1; if(ph < .05){ g.globalAlpha = .35*(1 - ph/.05); r(0, 0, BCH_W, BCH_H, '#dfe8ff'); g.globalAlpha = 1;
+    if(storm >= 3){ const ph = (t*.45) % 1; if(ph < .05){ g.globalAlpha = .35*(1 - ph/.05); r(X0, Y0, FW, FH, '#dfe8ff'); g.globalAlpha = 1;
       let x = 80 + ((t*.45) | 0) % 3*12; for(let y = 0; y < HZ; y += 5){ const nx = x + ((y/5) % 2 ? 2 : -2); r(Math.min(x, nx), y, Math.abs(nx - x) + 1, 5, '#ffffff'); x = nx; } } }
   }
+  g.restore();
 }
 for(const el of document.querySelectorAll('#gaMap .wspot')){
   const on = () => { bchHot = el.id; if(REDUCED) bcHeroDraw(0); }, off = () => { if(bchHot === el.id){ bchHot = null; if(REDUCED) bcHeroDraw(0); } };
   el.addEventListener('pointerenter', on); el.addEventListener('pointerleave', off); el.addEventListener('focus', on); el.addEventListener('blur', off); el.addEventListener('click', () => { bchHot = null; }); }
 function bcHeroTick(now){ bchRaf = 0; if(screens.gauntlet.hidden || gaV !== 'hub') return; bcHeroDraw(now/1000); if(!REDUCED) bchRaf = requestAnimationFrame(bcHeroTick); }
-function bcHeroStart(){ if(REDUCED) bcHeroDraw(0); else if(!bchRaf) bchRaf = requestAnimationFrame(bcHeroTick); }
+function bcHeroStart(){ bchRefit(); if(REDUCED) bcHeroDraw(0); else if(!bchRaf) bchRaf = requestAnimationFrame(bcHeroTick); }
 function gaView(v){
   gaV = v; screens.gauntlet.classList.toggle('worldscr', v === 'hub');
   for(const k in GA_VIEWS) $(GA_VIEWS[k]).hidden = k !== v;
@@ -13111,7 +13174,7 @@ function gaView(v){
     gcLoad(); $('#gaCardsSub').textContent = gc.packs ? `${gc.packs} pack${gc.packs === 1 ? '' : 's'} to open.` : 'Your cards and Beacon moves.';
   }
   if(v === 'cards') gcRender();
-  if(v === 'hub'){ bcHeroDraw(performance.now()/1000); bcHeroStart(); }
+  if(v === 'hub'){ bchRefit(); bcHeroDraw(performance.now()/1000); bcHeroStart(); }
   if(v === 'rec') gaRecRender();
   if(v === 'start'){ gaBuildCards(); tdropClose('#gaStart'); gaKsSync(); gaStSync(); }
   if(v === 'ws') wsRender();
