@@ -420,6 +420,26 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* phones never enla
 .grinfo.empty{justify-content:center;text-align:center}
 .grinfo.empty .mt{color:#5a4f72}
 #gaReward.place{gap:10px}
+.grinfo.rcinfo .chips{justify-content:flex-start}
+.grinfo.rcinfo .gt{gap:3px}
+.grinfo.rcinfo .rcst{flex:0 0 92px;display:flex;flex-direction:column;gap:2px}
+.grinfo.rcinfo .stat{margin-right:0;color:var(--ink)}
+#gaReward.camp .grscene{background:#0b1028}
+#gaReward.camp #grSwap{width:min(100%,460px);padding:8px 10px 10px;background:linear-gradient(#6a4a2e,#5a3e26);box-shadow:0 0 0 3px var(--ink),inset 0 2px 0 #8a6440}
+#gaReward.camp #grSwap .label{margin:0 0 6px;color:#ffe3a8}
+#gaReward.camp.full .grscene{width:min(100%,460px,calc((100dvh - 500px)*1.5));min-width:min(100%,165px)}
+#gaReward.camp #grSwap{padding:6px 8px 8px}
+.rcteam{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.rcmate{margin:0;padding:4px 5px;display:flex;align-items:center;gap:4px;min-width:0;text-align:left;background:#f4e6c8;color:var(--ink);border:0;box-shadow:0 0 0 2px var(--ink),0 3px 0 2px rgba(0,0,0,.35);border-radius:3px;cursor:pointer;font:inherit}
+.rcmate img{flex:none;width:30px;height:30px;image-rendering:pixelated}
+.rcmate span{display:flex;flex-direction:column;min-width:0}
+.rcmate b{font-family:var(--display);font-size:8px;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rcmate small{font-size:10px;font-weight:700;color:#6a5a48}
+.rcmate.ko img{filter:grayscale(1);opacity:.6}
+.rcmate[aria-pressed="true"]{background:#ffe08a;box-shadow:0 0 0 2px var(--ink),0 0 0 5px var(--volt)}
+.rcmate:focus-visible{outline:3px solid var(--volt);outline-offset:2px}
+#gaReward.camp.full{gap:8px}
+@media (max-height:600px){#gaReward.camp.full #grHint{display:none}}
 .gaitem{margin:0;padding:9px 10px;display:flex;flex-direction:row;align-items:center;gap:12px;min-width:0;text-align:left}
 .gaitem .gi{flex:none;display:grid;place-items:center;width:40px;height:40px;background:repeating-conic-gradient(#efe6d0 0 25%,#e6dcc4 0 50%) 0 0/8px 8px;box-shadow:0 0 0 2px var(--ink)}
 .gaitem .gi img{width:30px;height:30px;image-rendering:pixelated}
@@ -1860,13 +1880,13 @@ html.reduced .drag-ghost{rotate:none}
       <button class="btn alt small" id="gaQuitBtn" type="button">ABANDON CLIMB</button></div>
     </div>
     <div class="gastart" id="gaReward" hidden>
-      <p class="label" id="grTitle">PICK A NEW TEAMMATE</p>
+      <p class="label" id="grTitle">REWARD</p>
       <p class="hint" id="grHint"></p>
       <div class="cards" id="grCards"></div>
       <div class="gaitems wide" id="grItems"></div>
       <div class="grscene" id="grScene" hidden><canvas id="grCv" width="96" height="64" role="img" aria-label=""></canvas><div class="grhits" id="grHits"></div></div>
       <div class="gaitem grinfo" id="grInfo" aria-live="polite" hidden></div>
-      <div class="panelbox" id="grSwap" hidden><p class="label">WHO LEAVES?</p><div class="gateam" id="grTeam"></div></div>
+      <div class="panelbox" id="grSwap" hidden><p class="label">WHO STAYS BEHIND?</p><div class="gateam" id="grTeam"></div></div>
       <div class="gabtns"><button class="btn" id="grTakeBtn" type="button" disabled>TAKE</button><button class="btn alt" id="grSkipBtn" type="button">SKIP</button></div>
     </div>
     <div class="panelbox garshop" id="gaRShop" hidden>
@@ -14155,7 +14175,8 @@ const GR_FG = {
   ks(){},
 };
 function grDraw(t){
-  const rw = gaRun && gaRun.reward, cv = $('#grCv'); if(!rw || rw.k !== 'item' || !cv) return;
+  const rw = gaRun && gaRun.reward, cv = $('#grCv'); if(rw && rw.k === 'recruit'){ rcDraw(t); return; } if(!rw || rw.k !== 'item' || !cv) return;
+  if(cv.width !== GR_W){ cv.width = GR_W; cv.height = GR_H; }
   const g = cv.getContext('2d'), r = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); }, G = GR_PLACE[rw.g] ? rw.g : 'heal', sl = grSlots(G, rw.opts.length);
   g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; g.globalAlpha = 1; GR_BG[G](g, r, t);
   rw.opts.forEach((k, i) => { const [x, y] = sl[i]; if(!x) return;
@@ -14174,12 +14195,12 @@ function grDraw(t){
   });
   GR_FG[G](g, r, t);
 }
-function grTick(now){ grRaf = 0; if(gaV !== 'reward' || screens.gauntlet.hidden || !gaRun || !gaRun.reward || gaRun.reward.k !== 'item') return; grDraw(now/1000); if(!REDUCED || grFly) grRaf = requestAnimationFrame(grTick); }
+function grTick(now){ grRaf = 0; if(gaV !== 'reward' || screens.gauntlet.hidden || !gaRun || !gaRun.reward || !['item', 'recruit'].includes(gaRun.reward.k)) return; grDraw(now/1000); if(!REDUCED || grFly) grRaf = requestAnimationFrame(grTick); }
 function grStart(){ grDraw(performance.now()/1000); if(!grRaf) grRaf = requestAnimationFrame(grTick); }
 // the card under the scene: what you picked (or what to do)
 function grInfo(){
   const rw = gaRun.reward, P = GR_PLACE[rw.g] || GR_PLACE.heal, k = rw.opts.includes(grPick) ? grPick : null, it = k && grThing(k), box = $('#grInfo');
-  box.classList.toggle('empty', !k);
+  box.classList.toggle('empty', !k); box.classList.remove('rcinfo');
   if(!k){ box.innerHTML = `<span class="gt"><span class="mt">${P.tap}</span></span>`; return; }
   const have = GA_ITEMS[k] ? (it.held ? gaHeldN(k) : gaRun.bag[k] | 0) : 0;
   box.innerHTML = gaItemRow(k, it.name, it.desc, GEAR.ks[k] ? 'KEEP IT' : have ? `HAVE ${have}` : it.held ? 'TO HOLD' : 'BAG', GEAR.ks[k] ? 'coin' : '');
@@ -14204,33 +14225,149 @@ function grScene(){
     b.addEventListener('click', () => grPickIt(k)); hits.append(b); });
   grInfo(); grTakeSync(); grStart();
 }
+/* ---- THE DRIFTWOOD CAMP: a recruit reward is a place too. Strays the tide washed up sit around a campfire on the beach
+   under the lighthouse: one on a driftwood log, one by the tent, one on an upturned rowboat (four with the GULL WHISTLE,
+   one for A LOST CRITTER). They bob and blink in the firelight; tap one and it hops up, ready, and its card shows below.
+   RECRUIT and it jumps off to join you. With a full team you pick, under the scene, who stays behind at the camp.
+   The scene is 96 × 64 and drawn in 2×2 blocks, so the critters keep every pixel of their sprites. ---- */
+const RC_RES = 2;
+const RC_SLOTS = {1:[[48,46]], 2:[[21,50],[75,50]], 3:[[19,50],[48,45],[77,50]], 4:[[13,50],[36,45],[60,45],[83,50]]};
+const rcSlots = n => RC_SLOTS[Math.min(4, Math.max(1, n))];
+const rcSprC = new Map();
+function rcSpr(form){   // a recruit's frames at full detail: idle, idle 2, ready (a cheer), and a dimmed idle for the ones you didn't tap
+  if(rcSprC.has(form)) return rcSprC.get(form);
+  let out = null;
+  try{ const ast = armorDef(form) ? armorStage(form) : 0, sp = SPR[skinKey(form, ast)] || SPR[form], fr = sp.front, F = fr.frames || {};
+    const mk = (im, dim) => { const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(im, 0, 0, 32, 32, 0, 0, 32, 32);
+      if(dim){ g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(14,12,40,.38)'; g.fillRect(0, 0, 32, 32); } return c; };
+    const i0 = (F.idle0 || fr).img, i1 = (F.idle1 || F.idle0 || fr).img, up = (F.cheer || F.wag1 || F.idle1 || fr).img;
+    out = {a: mk(i0), b: mk(i1), up: mk(up), da: mk(i0, 1), db: mk(i1, 1), url: fr.img.toDataURL()}; }catch(e){ out = null; }
+  rcSprC.set(form, out); return out;
+}
+const rcForm = id => GA.levels === 'run' ? foeForm(id, gaRecLv()) : curForm(id);
+function rcBg(g, r, t){
+  for(let y = 0; y < 25; y++) r(0, y, 96, 1, y < 8 ? '#0b1028' : y < 16 ? '#111a3c' : '#18244c');   // the night sky
+  [[5, 3], [22, 2], [31, 9], [40, 4], [52, 2], [58, 10], [66, 5], [75, 13], [92, 3], [46, 14], [28, 16], [62, 18], [9, 19]].forEach(([x, y], i) => { if((Math.floor(t*1.7) + i) % 6) r(x, y, 1, 1, i % 3 ? '#cfe0ff' : '#ffffff'); });
+  for(let dy = -3; dy <= 3; dy++) for(let dx = -3; dx <= 3; dx++){ const d = dx*dx + dy*dy; if(d <= 10 && (dx + 1.6)**2 + (dy - .6)**2 > 6) r(13 + dx, 8 + dy, 1, 1, dx < 0 ? '#fff3c0' : '#e8d890'); }   // a thin moon
+  // the headland, and the lighthouse on it with its beam sweeping the sea
+  for(let x = 60; x < 96; x++){ const h = Math.round(5 + Math.sin((x - 60)*.13)*2 + (x > 78 ? 3 : 0)); r(x, 25 - h, 1, h, x % 7 ? '#1a2034' : '#222a40'); }
+  r(83, 7, 5, 14, '#e8e2d4'); r(83, 7, 1, 14, '#ffffff'); r(87, 7, 1, 14, '#b8b0a0'); for(const y of [10, 15]) r(83, y, 5, 2, '#c8483c');
+  r(82, 6, 7, 1, '#2a2a34'); r(83, 3, 5, 3, '#2a2a34'); r(84, 3, 3, 3, Math.floor(t*4) % 5 ? '#ffd45a' : '#fff3a8'); r(84, 2, 3, 1, '#3a3a44');
+  { const an = REDUCED ? 2.6 : t*.9, w = Math.cos(an), L = 70*Math.abs(w) + 6, dir = w < 0 ? -1 : 1;   // the beam, swinging toward you and away
+    g.globalAlpha = .16 + .1*Math.max(0, Math.sin(an)); g.fillStyle = '#fff3a8'; g.beginPath(); g.moveTo(85.5, 4.5); g.lineTo(85.5 + dir*L, 4.5 - 5); g.lineTo(85.5 + dir*L, 4.5 + 6); g.closePath(); g.fill(); g.globalAlpha = 1; }
+  // the sea, the foam line
+  r(0, 25, 96, 9, '#16325a'); for(let k = 0; k < 7; k++){ const x = Math.floor((t*3 + k*15) % 104) - 6; r(x, 27 + (k % 3)*2, 4, 1, '#2f5c8e'); }
+  for(let i = 0; i < 5; i++) if((Math.floor(t*3) + i) % 3) r(10 + (i*2) % 7, 27 + (i % 3)*2, 2, 1, '#8fb0e0');   // the moon on the water
+  const tide = REDUCED ? 0 : Math.round(Math.sin(t*1.1)*1.5);
+  r(0, 34 + tide, 96, 2, '#2a4a70'); for(let x = 0; x < 96; x++) if((x*7 + Math.floor(t*5)) % 9 > 1) r(x, 33 + tide + (x % 5 === 0 ? 1 : 0), 1, 1, '#d8ecff');
+  // the beach (wet near the water, dry up by the fire)
+  r(0, 36, 96, 28, '#7a6040'); r(0, 35 + tide, 96, 2, '#5a4a38');
+  for(let i = 0; i < 36; i++) r((i*29) % 96, 38 + (i*17) % 26, 1 + (i % 2), 1, i % 3 ? '#8a7050' : '#6a5236');
+  // the tent behind the fire, its flap open
+  r(36, 41, 24, 1, '#3a2a1c'); for(let y = 0; y < 13; y++){ const hw = Math.round(y*.95); r(48 - hw, 29 + y, hw*2 + 1, 1, y < 2 ? '#d8c8a0' : '#c8b088'); r(48 - hw, 29 + y, 1, 1, '#a8906a'); }
+  for(let y = 4; y < 13; y++){ const hw = Math.round((y - 4)*.5); r(48 - hw, 29 + y, hw*2 + 1, 1, '#3a2a20'); } r(48, 27, 1, 3, '#6a4a2a'); r(49, 27, 3, 1, '#e8483c');
+  // the driftwood log, a bucket, a shell
+  r(5, 50, 28, 4, '#8a6a4a'); r(5, 50, 28, 1, '#b8946a'); r(5, 53, 28, 1, '#4a3424'); r(4, 50, 2, 4, '#c8a878'); r(4, 51, 1, 2, '#8a6a4a'); for(const x of [12, 20, 27]) r(x, 51, 2, 1, '#6a4e34');
+  r(24, 44, 2, 6, '#6a4e34'); r(25, 43, 2, 1, '#6a4e34');   // a branch sticking up
+  r(2, 58, 6, 5, '#6a7a8a'); r(2, 58, 6, 1, '#9aaabb'); r(3, 57, 4, 1, '#3a3a44');
+  r(40, 61, 3, 2, '#f0c8c0'); r(41, 60, 1, 1, '#f0c8c0');
+  // the upturned rowboat
+  r(63, 51, 30, 1, '#2a1a14'); r(62, 52, 32, 4, '#c84a3a'); r(63, 56, 30, 1, '#8a2e24'); r(62, 53, 32, 1, '#f4efe2'); r(62, 52, 32, 1, '#e86a52');
+  r(61, 53, 1, 3, '#8a2e24'); r(94, 53, 1, 3, '#8a2e24'); r(70, 57, 1, 5, '#a8743e'); r(66, 61, 9, 1, '#a8743e');   // an oar leaning on it
+}
+function rcFire(g, r, t){
+  const fx = 48, fy = 58, gl = .3 + (REDUCED ? 0 : Math.sin(t*9)*.03 + Math.sin(t*5.3)*.03);
+  const gr = g.createRadialGradient(fx, fy - 3, 2, fx, fy - 3, 46); gr.addColorStop(0, `rgba(255,170,70,${gl})`); gr.addColorStop(.55, 'rgba(255,140,50,.08)'); gr.addColorStop(1, 'rgba(255,140,50,0)');
+  g.fillStyle = gr; g.fillRect(0, 26, 96, 38);
+  for(const [x, y] of [[-6, 2], [-4, 3], [0, 4], [4, 3], [6, 2], [-6, 0], [6, 0]]) { r(fx + x - 1, fy + y, 3, 2, '#5a5a66'); r(fx + x - 1, fy + y, 3, 1, '#8a8a9a'); }   // the stone ring
+  r(fx - 5, fy + 1, 10, 2, '#5a3a22'); r(fx - 3, fy, 6, 1, '#7a5232'); r(fx - 2, fy + 2, 4, 1, '#ff6a2a');
+  const f = REDUCED ? 0 : Math.floor(t*10) % 3;
+  r(fx - 3, fy - 2, 7, 2, '#e8483c'); r(fx - 2, fy - 4 - (f === 1 ? 1 : 0), 5, 2, '#ff8a2a'); r(fx - 1, fy - 6 - (f === 2 ? 1 : 0), 3, 2, '#ffb030'); r(fx, fy - 8 - f % 2, 1, 2, '#ffd45a'); r(fx - 1, fy - 3, 2, 2, '#fff3a8');
+  if(f === 0) r(fx - 3, fy - 5, 1, 2, '#ff8a2a'); if(f === 2) r(fx + 2, fy - 6, 1, 2, '#ff8a2a');
+  if(!REDUCED) for(let i = 0; i < 4; i++){ const a = (t*.7 + i*.25) % 1, x = fx + Math.round(Math.sin(t*2 + i*2.3)*3*a), y = fy - 7 - Math.round(a*20); g.globalAlpha = 1 - a; r(x, y, 1, 1, i % 2 ? '#ffd45a' : '#ff8a2a'); } g.globalAlpha = 1;
+}
+function rcDraw(t){
+  const rw = gaRun && gaRun.reward, cv = $('#grCv'); if(!rw || rw.k !== 'recruit' || !cv) return;
+  if(cv.width !== GR_W*RC_RES){ cv.width = GR_W*RC_RES; cv.height = GR_H*RC_RES; }
+  const g = cv.getContext('2d'), r = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); }, sl = rcSlots(rw.opts.length);
+  g.setTransform(RC_RES, 0, 0, RC_RES, 0, 0); g.imageSmoothingEnabled = false; g.globalAlpha = 1;
+  rcBg(g, r, t);
+  const order = rw.opts.map((id, i) => i).sort((a, b) => sl[a][1] - sl[b][1]);   // the ones further back first
+  for(const i of order){ const id = rw.opts[i], [x, y] = sl[i], sp = rcSpr(rcForm(id)); if(!sp) continue;
+    const on = grPick === id, fly = grFly && grFly.k === id, u = fly ? clamp((t - grFly.t0) / .4, 0, 1) : 0, any = !!grPick && !on;
+    const hop = fly ? Math.round(Math.sin(u*Math.PI)*12 + u*6) : on && !REDUCED ? Math.round(Math.abs(Math.sin(t*5))*3) : 0;
+    const blink = (t*1.3 + i*.7) % 2 < 1;
+    g.globalAlpha = .35; r(x - 6 + Math.min(2, hop/3), y - 1, 12 - Math.min(4, hop/2), 2, '#1a1008'); g.globalAlpha = 1;
+    if(on || fly){ const gr = g.createRadialGradient(x, y - 8 - hop, 2, x, y - 8 - hop, 14); gr.addColorStop(0, `rgba(255,243,168,${.45*(1 - u)})`); gr.addColorStop(1, 'rgba(255,243,168,0)'); g.fillStyle = gr; g.fillRect(x - 15, y - 23 - hop, 30, 30); }
+    g.globalAlpha = 1 - u*u*.9; g.drawImage(on || fly ? sp.up : any ? (blink ? sp.da : sp.db) : (blink ? sp.a : sp.b), x - 8, y - 16 - hop, 16, 16); g.globalAlpha = 1;
+    if(on && !fly) for(let j = 0; j < 4; j++){ const an = t*2.6 + j*Math.PI/2; r(x + Math.cos(an)*10, y - 8 - hop + Math.sin(an)*7, 1, 1, j % 2 ? '#ffffff' : '#ffe36a'); }
+    if(on && !fly){ const by = y - 19 - hop - (REDUCED ? 0 : Math.floor(t*2) % 2); r(x - 2, by - 7, 5, 7, '#1a1020'); r(x - 1, by - 6, 3, 5, '#fff8e6'); r(x, by - 5, 1, 2, '#e8483c'); r(x, by - 2, 1, 1, '#e8483c'); r(x - 1, by, 2, 1, '#1a1020'); }   // a "!" bubble over its head
+    if(fly && u < 1) for(let j = 0; j < 6; j++){ const an = j/6*Math.PI*2, d = 5 + u*12; r(x + Math.cos(an)*d, y - 8 - hop + Math.sin(an)*d*.7, 1, 1, j % 2 ? '#ffffff' : '#ffe36a'); }
+  }
+  rcFire(g, r, t);
+}
+function rcInfo(){
+  const rw = gaRun.reward, id = rw.opts.includes(grPick) ? grPick : null, box = $('#grInfo');
+  box.classList.toggle('empty', !id); box.classList.add('rcinfo');
+  if(!id){ box.innerHTML = `<span class="gt"><span class="mt">${rw.opts.length > 1 ? 'Tap a critter by the fire.' : 'Tap the critter by the fire.'}</span></span>`; return; }
+  const form = rcForm(id), sp = armorSp(form, armorDef(form) ? armorStage(form) : 0), s = rcSpr(form), lv = gaRecLv();
+  const chips = sp.types.map(t => `<span class="chip" style="--tc:${TYPES[t].c};--tx:${TYPES[t].t}">${t}</span>`).join('');
+  box.innerHTML = `<span class="gi"><img alt="" src="${s ? s.url : ''}"></span><span class="gt"><span class="mt">${sp.name}</span><span class="chips">${chips}</span><small>${ROLES[sp.role].label}</small></span>`
+    + `<span class="rcst"><span class="stat">HP<span class="bar"><i style="width:${Math.round(sp.hp/150*100)}%;--c:#58d26b"></i></span></span><span class="stat">SPD<span class="bar"><i style="width:${Math.round(sp.speed/MAX_SPD*100)}%;--c:#4fa3f7"></i></span></span></span><span class="gp">LV ${lv}</span>`;
+}
+function rcPickIt(id){
+  if(grFly || !gaRun || !gaRun.reward || !gaRun.reward.opts.includes(id)) return;
+  grPick = grPick === id ? null : id; sfx.blip(); if(grPick) tone(440, 880, .1, 'square', .025);
+  grRender();
+}
+function rcTeamRow(){   // a full team: slim chips, tap who stays behind at the camp
+  const el = $('#grTeam'); el.innerHTML = ''; el.className = 'rcteam';
+  gaRun.team.forEach((m, i) => { const key = gaForm(m), b = document.createElement('button'), hk = Object.keys(m.held || {});
+    b.type = 'button'; b.className = 'rcmate' + (m.hp <= 0 ? ' ko' : ''); b.setAttribute('aria-pressed', String(grOut === i));
+    b.innerHTML = `<img alt="" src="${SPR[skinKey(key, 0)].front.img.toDataURL()}"><span><b>${SPECIES[key].name}</b><small>LV ${gaLv(m)}${i === 0 ? ' · LEAD' : ''}</small></span>`;
+    b.setAttribute('aria-label', `${SPECIES[key].name}, LV ${gaLv(m)}${i === 0 ? ', lead' : ''}${m.hp <= 0 ? ', fainted' : ''}${hk.length ? ', holding items' : ''}`);
+    b.addEventListener('click', () => { if(grFly) return; grOut = grOut === i ? null : i; sfx.blip(); grRender(); });
+    el.append(b); });
+}
+function rcScene(full){
+  const rw = gaRun.reward, sl = rcSlots(rw.opts.length), hits = $('#grHits'), lv = gaRecLv();
+  $('#grCv').setAttribute('aria-label', 'A campfire on the beach at night, under the lighthouse, with stray critters sitting around it.'); $('#grScene').dataset.place = 'camp';
+  hits.innerHTML = '';
+  rw.opts.forEach((id, i) => { const [x, y] = sl[i], form = rcForm(id), b = document.createElement('button');
+    b.type = 'button'; b.className = 'grhit'; b.dataset.k = id; b.setAttribute('aria-pressed', String(grPick === id)); b.setAttribute('aria-label', `${SPECIES[form].name}, LV ${lv}`);
+    Object.assign(b.style, {left: (x - 10)/GR_W*100 + '%', top: (y - 20)/GR_H*100 + '%', width: 20/GR_W*100 + '%', height: 22/GR_H*100 + '%'});
+    b.addEventListener('click', () => rcPickIt(id)); hits.append(b); });
+  rcInfo(); grStart();
+}
 /* ---- REWARD after some floors: a new teammate (pick 1 of 3, any critter, even one you haven't unlocked; with a full team,
    pick who leaves) or an item (pick 1 of 3). SKIP passes. BACK leaves it waiting on the run screen. ---- */
 const gaRecLv = () => gaRun.ks === 'log' ? Math.max(...gaRun.team.map(m => m.lv)) : Math.max(GA.startLv, Math.max(...gaRun.team.map(m => m.lv)) - 1);   // SKIPPER'S LOG: no LV behind
 function grRender(){
   const rw = gaRun && gaRun.reward; if(!rw){ gaView('run'); return; }
-  const full = gaRun.team.length >= GA.team, lv = gaRecLv();
-  const cards = $('#grCards'), items = $('#grItems'); cards.innerHTML = ''; items.innerHTML = '';
-  cards.hidden = rw.k !== 'recruit'; items.hidden = true; $('#grScene').hidden = $('#grInfo').hidden = rw.k !== 'item';
-  $('#gaReward').classList.toggle('place', rw.k === 'item'); $('#grSkipBtn').textContent = rw.k === 'item' ? 'LEAVE IT ALL' : 'SKIP';
-  if(rw.k === 'item'){ grScene(); return; }   // an item reward is a place to look around in (THE ITEM PLACES)
-  $('#grTitle').textContent = 'PICK A NEW TEAMMATE';
-  $('#grHint').textContent = `Recruits join at LV ${lv} with full HP.${full ? ' Your team is full: pick who leaves.' : ''}`;
-  if(rw.k === 'recruit') for(const id of rw.opts){
-    const c = gaCard(id, lv, 1); c.setAttribute('aria-pressed', String(grPick === id));
-    c.addEventListener('click', () => { grPick = id; sfx.blip(); grRender(); });
-    cards.append(c);
-  }
-  const sw = rw.k === 'recruit' && full; $('#grSwap').hidden = !sw;
-  if(sw) gaTeamRow($('#grTeam'), i => { grOut = i; sfx.blip(); grRender(); }, grOut);
+  const full = gaRun.team.length >= GA.team, rec = rw.k === 'recruit';
+  const cards = $('#grCards'), items = $('#grItems'); cards.innerHTML = ''; items.innerHTML = ''; cards.hidden = items.hidden = true;
+  $('#grScene').hidden = $('#grInfo').hidden = !(rw.k === 'item' || rec);
+  $('#gaReward').classList.toggle('place', rw.k === 'item' || rec); $('#gaReward').classList.toggle('camp', rec); $('#gaReward').classList.toggle('full', rec && full);
+  $('#grSkipBtn').textContent = rw.k === 'item' ? 'LEAVE IT ALL' : 'MOVE ON';
+  if(rw.k === 'item'){ $('#grSwap').hidden = true; grScene(); return; }   // an item reward is a place to look around in (THE ITEM PLACES)
+  if(!rec){ gaRun.reward = null; gaView('run'); return; }
+  for(const b of document.querySelectorAll('#grHits .grhit')) b.setAttribute('aria-pressed', String(b.dataset.k === grPick));
+  const sw = full; $('#grSwap').hidden = !sw;   // THE DRIFTWOOD CAMP: a full team picks who stays behind at the fire
+  if(sw) rcTeamRow();
+  const lv = gaRecLv(); $('#grTitle').textContent = 'THE DRIFTWOOD CAMP';
+  $('#grHint').textContent = full ? `One stray can join you at LV ${lv}.` : `Strays by the fire. One will join you at LV ${lv} with full HP.`;
+  if(!$('#grHits').children.length || [...$('#grHits').children].map(b => b.dataset.k).join() !== rw.opts.join()) rcScene(full); else { rcInfo(); grStart(); }
   const ok = rw.opts.includes(grPick) && (!sw || (grOut !== null && grOut < gaRun.team.length));
-  const tb = $('#grTakeBtn'); tb.disabled = !ok;
-  tb.textContent = !ok ? (rw.opts.includes(grPick) ? 'PICK WHO LEAVES' : rw.k === 'recruit' ? 'PICK A CRITTER' : 'PICK AN ITEM')
-    : rw.k === 'recruit' ? (sw ? `SWAP ${SPECIES[gaForm(gaRun.team[grOut])].name} FOR ${SPECIES[foeForm(grPick, lv)].name}` : `RECRUIT ${SPECIES[foeForm(grPick, lv)].name}`) : `TAKE ${GA_ITEMS[grPick].name}`;
-  layoutCards();
+  const tb = $('#grTakeBtn'), nm = grPick && rw.opts.includes(grPick) ? SPECIES[rcForm(grPick)].name : '';
+  tb.disabled = !ok || !!grFly;
+  tb.textContent = !ok ? (nm ? 'PICK WHO STAYS' : 'PICK A CRITTER') : sw ? `SWAP IN ${nm}` : `RECRUIT ${nm}`;
 }
 function grTake(now){
   const rw = gaRun && gaRun.reward; if(!rw || !rw.opts.includes(grPick)) return;
+  if(rw.k === 'recruit' && !now){   // it hops up and off to join you first
+    if(grFly) return; if(gaRun.team.length >= GA.team && (grOut === null || !gaRun.team[grOut])) return; if(REDUCED){ grTake(true); return; }
+    grFly = {k: grPick, t0: performance.now()/1000}; $('#grTakeBtn').disabled = true; tone(523, 1046, .18, 'square', .03); grStart();
+    setTimeout(() => { grFly = null; if(gaRun && gaRun.reward === rw) grTake(true); }, 450); return; }
   if(rw.k === 'item' && !now){   // it flies up out of the place first
     if(grFly) return; if(REDUCED){ grTake(true); return; }
     grFly = {k: grPick, t0: performance.now()/1000}; grTakeSync(); tone(660, 1320, .16, 'square', .03); grStart();
@@ -14241,7 +14378,7 @@ function grTake(now){
     const lv = gaRecLv(), m = {id: grPick, lv, hp: 1, rec: 1}, name = SPECIES[gaForm(m)].name;
     if(full){ const old = gaRun.team[grOut], back = Object.keys(old.held || {});
       for(const k of back) gaRun.held[k] = (gaRun.held[k] | 0) + old.held[k];   // its held items go back in the bag
-      t = `${SPECIES[gaForm(old)].name} left${back.length ? ' and gave back what it held' : ''}. ${name} joined your team!`; gaRun.team[grOut] = m; }
+      t = `${SPECIES[gaForm(old)].name} stays behind at the camp${back.length ? ' and gave back what it held' : ''}. ${name} joined your team!`; gaRun.team[grOut] = m; }
     else { gaRun.team.push(m); t = `${name} joined your team!`; }
     if(!gaRun.team.some(x => x.hp > 0)) gaRun.team[0].hp = .01;   // never possible in practice: a whole team only faints in a lost battle
   } else if(GEAR.ks[grPick]){   // a keepsake from the tide pool: kept for good
@@ -14256,7 +14393,7 @@ function grTake(now){
   }
   gaRun.reward = null; grPick = null; grOut = null; gaSave(); sfx.go(); gaView('run'); gaMsg(t);
 }
-function grSkip(){ if(!gaRun || !gaRun.reward || grFly) return; const it = gaRun.reward.k === 'item'; gaRun.reward = null; grPick = null; grOut = null; gaSave(); sfx.blip(); gaView('run'); gaMsg(it ? 'You leave everything where you found it.' : 'Reward skipped.'); }
+function grSkip(){ if(!gaRun || !gaRun.reward || grFly) return; const it = gaRun.reward.k === 'item'; gaRun.reward = null; grPick = null; grOut = null; gaSave(); sfx.blip(); gaView('run'); gaMsg(it ? 'You leave everything where you found it.' : 'You leave the strays to their fire.'); }
 /* ---- THE SUPPLY BOAT: a stop. A few random things for sale (gaShopStock); SAIL ON climbs to the next floor. ---- */
 function rsRender(){
   if(!gaRun){ gaView('hub'); return; }
@@ -15272,19 +15409,41 @@ document.addEventListener('visibilitychange', () => { if(document.hidden && !net
 
 /* joystick: appears wherever the thumb lands */
 const joyEl = $('#joy'), knob = $('#knob'), touchEl = $('#touch');
-const joy = {id:null, ox:0, oy:0, R:38};
-function releaseJoy(){ joy.id = null; joyEl.hidden = true; input.jx = 0; input.jy = 0; knob.style.transform = ''; }
-touchEl.addEventListener('pointerdown', () => skipIntro(), {capture:true});
-touchEl.addEventListener('pointerdown', e => {
-  if(!(state==='fight' || state==='count')) return;
-  e.preventDefault();
-  if(joy.id !== null) releaseJoy();   // a new touch always takes over (an old one may never have reported lifting)
-  joy.id = e.pointerId; try{ touchEl.setPointerCapture(e.pointerId); }catch(_){}
+const joy = {id:null, tid:null, ox:0, oy:0, R:38};
+function releaseJoy(){ joy.id = null; joy.tid = null; joyEl.hidden = true; input.jx = 0; input.jy = 0; knob.style.transform = ''; }
+function startJoy(e){   // the stick appears under the finger (e: a pointer event or a Touch)
   const r = app.getBoundingClientRect();
   joy.ox = clamp(e.clientX-r.left, 48, r.width-48); joy.oy = clamp(e.clientY-r.top, 48, r.height-48);
   joyEl.style.left = joy.ox+'px'; joyEl.style.top = joy.oy+'px'; joyEl.hidden = false;
   moveJoy(e);
+}
+/* PHONES: the stick follows its own finger with touch events, which name every finger on the screen. While that finger is
+   still down nothing else can take the stick over: a second finger that taps the battle area (an attack tap that misses
+   its button by a little) is ignored, so you keep moving while you attack. Touch events keep coming even if the phone
+   cancels the pointer events for a moment. A finger that's no longer on the screen frees the stick for the next one. */
+const TOUCH_EV = 'ontouchstart' in window;
+touchEl.addEventListener('pointerdown', () => skipIntro(), {capture:true});
+touchEl.addEventListener('pointerdown', e => {
+  if(!(state==='fight' || state==='count')) return;
+  e.preventDefault();
+  if(TOUCH_EV && e.pointerType === 'touch') return;   // fingers: the touch events below
+  if(joy.id !== null) releaseJoy();   // a new press always takes over (an old one may never have reported lifting)
+  joy.id = e.pointerId; try{ touchEl.setPointerCapture(e.pointerId); }catch(_){}
+  startJoy(e);
 });
+if(TOUCH_EV){
+  touchEl.addEventListener('touchstart', e => {
+    if(!(state==='fight' || state==='count')) return;
+    if(e.cancelable) e.preventDefault();
+    if(joy.tid !== null && [...e.touches].some(t => t.identifier === joy.tid)) return;   // the stick's finger is still down: keep it
+    const t = e.changedTouches[0]; if(!t) return;
+    if(joy.id !== null) releaseJoy();
+    joy.tid = t.identifier; joy.id = 'touch'; startJoy(t);
+  }, {passive:false});
+  document.addEventListener('touchmove', e => { if(joy.tid === null) return; for(const t of e.changedTouches) if(t.identifier === joy.tid){ moveJoy(t); return; } }, {capture:true, passive:true});
+  const touchOff = e => { if(joy.tid === null) return; for(const t of e.changedTouches) if(t.identifier === joy.tid){ releaseJoy(); return; } };
+  document.addEventListener('touchend', touchOff, {capture:true, passive:true}); document.addEventListener('touchcancel', touchOff, {capture:true, passive:true});
+}
 function moveJoy(e){
   const r = app.getBoundingClientRect();
   let dx = e.clientX-r.left-joy.ox, dy = e.clientY-r.top-joy.oy; const len = hyp(dx,dy);
@@ -16559,7 +16718,7 @@ function gaSteps(){
   return [
     {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'<b>The Beacon</b> is an old lighthouse. Pick one critter and climb it floor by floor, through harder and harder battles. HP carries over between battles, and every win heals some of it. Lose your whole team and the climb is over.'},
     {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'Critters start a climb at <b>LV 0</b> and grow 1 LV with every win. The Beacon has its own moves for each critter, separate from the rest of the game. A move learned at a higher LV starts weaker and reaches full power at that LV.'},
-    {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'On the way up you find <b>items</b> (remedies, battle gear and keepsakes, each in its own place: tap one to take it), pick <b>new teammates</b> (up to 3, even critters you haven\'t unlocked) and earn <b>sparks</b>. Every 5th floor is a <b>trainer</b>, and <b>the Keeper</b> waits at the top. Beat it to light the lamp.'},
+    {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'On the way up you find <b>items</b> (remedies, battle gear and keepsakes, each in its own place: tap one to take it), meet <b>new teammates</b> by the campfire (up to 3, even critters you haven\'t unlocked) and earn <b>sparks</b>. Every 5th floor is a <b>trainer</b>, and <b>the Keeper</b> waits at the top. Beat it to light the lamp.'},
     {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'Some floors are <b>stops</b> with no battle. The <b>supply boat</b> sells a few random things for sparks: items for the climb, plus held items and <b>keepsakes</b> to keep. At an <b>event</b> you choose what to do: it might start a fight, avoid one, or win you a keepsake.'},
     ...bcSteps(),
     ...wsSteps().map(x => Object.assign({}, x, {nextLabel: undefined})),
