@@ -128,6 +128,7 @@ button{border:0;border-radius:0}
 #knob{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;background:rgba(248,243,227,.3);
   box-shadow:0 -3px 0 0 rgba(248,243,227,.5),0 3px 0 0 rgba(248,243,227,.5),-3px 0 0 0 rgba(248,243,227,.5),3px 0 0 0 rgba(248,243,227,.5)}
 
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* phones never enlarge text on their own (it would spill out of labels) */
 .screen{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:16px;
   padding-block:24px;--scrpb:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
   background:linear-gradient(rgba(18,13,34,.84),rgba(18,13,34,.95));text-align:center;overflow-y:auto;
@@ -616,6 +617,7 @@ button{border:0;border-radius:0}
   display:flex;gap:14px;justify-content:center;flex-wrap:wrap;background:linear-gradient(rgba(18,13,34,0),rgba(18,13,34,.98) 16px)}
 .dock .btn{margin-block:0}
 .dock:not(:has(> :not([hidden]))){display:none}
+#online > :first-child,#royale > :first-child{margin-top:auto}   /* with the pinned bar taking the space below, the menu would hug the top: center it */
 #online:has(#onLobby[hidden]) #onReadyBtn,#royale:has(#brLobby[hidden]) #brReadyBtn{display:none}
 #app.tutpad .dock{bottom:calc(var(--tutpad,0px) - var(--scrpb,24px))}
 .mtile{min-width:0;display:flex;flex-direction:column;gap:5px;padding:3px 3px 4px;background:var(--panel);cursor:pointer;font-family:var(--body);font-weight:600;
@@ -652,9 +654,9 @@ button{border:0;border-radius:0}
 #play .wbox{--wrim:#3f7f4a}
 #gauntlet .wbox{--wrim:#2c4a7a}
 /* a place in a world scene that is itself the button, with a floating name tag (icon, name, a short line) pointing at it */
-.wspot{position:absolute;padding:0;margin:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;z-index:2}
+.wspot{position:absolute;padding:0;margin:0;border:0;background:none;-webkit-appearance:none;appearance:none;color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;z-index:2}
 .wspot:focus-visible{outline:2px dashed #ffe36a;outline-offset:2px}
-.wtag{position:absolute;left:50%;bottom:calc(100% + 9px);translate:-50% 0;display:flex;align-items:center;gap:clamp(3px,1.3cqw,6px);padding:clamp(3px,1.1cqw,5px) clamp(5px,2cqw,9px) clamp(3px,1cqw,4px) clamp(4px,1.6cqw,7px);
+.wtag{position:absolute;left:50%;bottom:calc(100% + 9px);translate:-50% 0;width:max-content;max-width:none;box-sizing:border-box;display:flex;align-items:center;gap:clamp(3px,1.3cqw,6px);padding:clamp(3px,1.1cqw,5px) clamp(5px,2cqw,9px) clamp(3px,1cqw,4px) clamp(4px,1.6cqw,7px);
   background:linear-gradient(rgba(26,32,66,.94),rgba(12,16,38,.94));box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 0 0 2px #c89a3a,0 0 0 4px #120d1c,0 4px 0 3px rgba(4,4,12,.45);
   color:#fff3d6;text-align:left;white-space:nowrap;animation:wbob 1.8s ease-in-out infinite}
 .wtag::after{content:'';position:absolute;left:50%;top:calc(100% + 2px);translate:-50% 0;border:6px solid transparent;border-bottom:0;border-top-color:#c89a3a;filter:drop-shadow(0 2px 0 #120d1c)}
@@ -667,7 +669,7 @@ button{border:0;border-radius:0}
 .wtag.side{left:calc(100% + 10px);bottom:auto;translate:0 0;animation-name:wbobx}
 .wtag.side::after{left:auto;right:calc(100% + 2px);top:50%;translate:0 -50%;border:6px solid transparent;border-left:0;border-right-color:#c89a3a;filter:drop-shadow(-2px 0 0 #120d1c)}
 .wtag img{width:clamp(16px,5.6cqw,22px);height:clamp(16px,5.6cqw,22px);image-rendering:pixelated;flex:none}
-.wtag > span{display:flex;flex-direction:column;gap:2px}
+.wtag > span{display:flex;flex-direction:column;gap:2px;flex:none;width:max-content;min-width:0}
 .wtag b{font-family:var(--label);font-weight:400;font-size:clamp(10px,3.7cqw,15px);letter-spacing:.06em;line-height:1;color:#ffe9a0}
 .wtag small{font-family:var(--body);font-weight:700;font-size:clamp(8px,2.5cqw,11px);letter-spacing:.03em;line-height:1;color:#c8d4ff}
 .wtag small[hidden]{display:none}
@@ -1600,11 +1602,11 @@ html.reduced .drag-ghost{rotate:none}
       <div class="wstage"><canvas id="pmCv" width="128" height="160" role="img" aria-label="The island: the coliseum with a battle going on, the lighthouse, the training ground where your critter practices, and the harbor where players come in by boat, with paths meeting where you stand."></canvas><div class="wbox" id="playMap">
         <button class="whit" type="button" data-go="coBtn" tabindex="-1" aria-hidden="true" style="left:6%;top:12%;width:42%;height:22%"></button>
         <button class="whit" type="button" data-go="gaBtn" tabindex="-1" aria-hidden="true" style="left:64%;top:2%;width:30%;height:26%"></button>
-        <button class="whit" type="button" data-go="spBtn" tabindex="-1" aria-hidden="true" style="left:8%;top:62%;width:36%;height:18%"></button>
+        <button class="whit" type="button" data-go="spBtn" tabindex="-1" aria-hidden="true" style="left:15%;top:58%;width:29%;height:18%"></button>
         <button class="whit" type="button" data-go="mpBtn" tabindex="-1" aria-hidden="true" style="left:62%;top:60%;width:36%;height:22%"></button>
         <button class="btn alt wsign" id="coBtn" type="button" style="left:28%;top:41%" aria-label="COLISEUM: 2 to 6 players, the last critter standing wins."><span class="mt">COLISEUM</span><small>2-6 PLAYERS</small></button>
         <button class="btn alt wsign" id="gaBtn" type="button" style="left:79%;top:35%" aria-label="BEACON: climb a lighthouse, floor by floor."><span class="mt">BEACON</span><small>CLIMB</small></button>
-        <button class="btn alt wsign" id="spBtn" type="button" style="left:26%;top:87%" aria-label="SINGLE PLAYER: battle the computer, 1V1 or 3V3."><span class="mt">SINGLE PLAYER</span><small>VS COMPUTER</small></button>
+        <button class="btn alt wsign" id="spBtn" type="button" style="left:29%;top:84%" aria-label="SINGLE PLAYER: battle the computer, 1V1 or 3V3."><span class="mt">SINGLE PLAYER</span><small>VS COMPUTER</small></button>
         <button class="btn alt wsign" id="mpBtn" type="button" style="left:76%;top:91%" aria-label="MULTIPLAYER: battle other players online, 1V1 or 3V3."><span class="mt">MULTIPLAYER</span><small>ONLINE</small></button>
       </div></div>
     </div>
@@ -8001,7 +8003,7 @@ const input = {jx:0, jy:0}, keys = new Set();
 function update(dt){
   time += dt;
   if(state==='paused') return;
-  demo.on = (state === 'title' || state === 'select') && !net.on && !br && !tut.on && !!P && !!E;
+  demo.on = (state === 'title' || state === 'select' || state === 'online') && (!net.on || state === 'online') && !br && !tut.practice && !!P && !!E;   // menus and lobbies, never a real or practice fight
   const sndWas = SND.on; if(demo.on) SND.on = false;   // the menu battle is silent
   try{ update1(dt); } finally { SND.on = sndWas; }
   if(demo.on){ msgQ.length = 0; msg.t = 0; floats = []; shake = 0; flashA = 0; }
@@ -12179,8 +12181,8 @@ function mcSet(){
   pmHot = null; pmWalk = null; pmGoing = false;
 }
 // where each place is (for the sparkle ring when its sign is pointed at) and where you walk to when you pick it
-const PM_SPOT = {coBtn:[34, 42, 27, 19], gaBtn:[100, 28, 17, 27], spBtn:[32, 113, 23, 17], mpBtn:[104, 115, 23, 18]};
-const PM_GO = {coBtn:[37, 60], gaBtn:[94, 50], spBtn:[34, 101], mpBtn:[90, 112]};
+const PM_SPOT = {coBtn:[34, 42, 27, 19], gaBtn:[100, 28, 17, 27], spBtn:[37, 108, 22, 16], mpBtn:[104, 115, 23, 18]};
+const PM_GO = {coBtn:[37, 60], gaBtn:[94, 50], spBtn:[46, 96], mpBtn:[90, 112]};
 function mcDraw(t){
   const cv = $('#pmCv'); if(!cv) return; const g = cv.getContext('2d'), r = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); };
   if(!pmFit || performance.now() - pmFit.at > 400) pmRefit(); const F = pmFit || {W: PM_W, H: PM_H, ox: 0, oy: 0};
@@ -12198,7 +12200,7 @@ function mcDraw(t){
   // the paths, all meeting in the middle
   const C = [64, 84], path = (x1, y1) => { const n = Math.hypot(x1 - C[0], y1 - C[1]) | 0;
     for(let k = 0; k <= n; k++){ const u = k / n, x = C[0] + (x1 - C[0])*u + Math.sin(u*Math.PI*2)*2, y = C[1] + (y1 - C[1])*u; r(x - 2, y - 1, 4, 3, '#d8bc7c'); r(x - 2, y + 2, 4, 1, '#b89a5c'); } };
-  path(36, 56); path(98, 46); path(32, 112); path(94, 114);
+  path(36, 56); path(98, 46); path(46, 95); path(94, 114);
   r(57, 78, 14, 10, '#d8bc7c'); r(56, 80, 16, 6, '#d8bc7c');
   // COLISEUM: an oval arena, its wall, arches, banners and the crowd
   const ax = 34, ay = 38, rx = 23, ry = 14, ell = (dx, dy, k) => (dx*dx)/(rx*rx) + (dy*dy)/(ry*ry) <= k;
@@ -12214,7 +12216,9 @@ function mcDraw(t){
   // the BEACON: its rocks, the keeper's cottage and the lighthouse
   for(let dy = -10; dy <= 10; dy++) for(let dx = -13; dx <= 13; dx++) if(dx*dx/169 + dy*dy/100 <= 1) r(100 + dx, 40 + dy, 1, 1, dy < -6 ? '#8a90a2' : (dx + dy) % 5 ? '#6a7084' : '#5a6074');
   r(87, 37, 8, 5, '#e8dcc4'); r(86, 35, 10, 2, '#a83a30'); r(88, 34, 6, 1, '#a83a30'); r(92, 39, 2, 3, '#5a3a22'); r(88, 38, 2, 2, '#ffd45a');
-  const lx = 102; for(let y = 14; y < 40; y++){ const w = 5 + Math.round((y - 14)/26*3), x0 = lx - (w >> 1); r(x0 - 1, y, w + 2, 1, '#1a1020'); r(x0, y, w, 1, ((y - 14) >> 2) % 2 ? '#d0483c' : '#f4efe2'); }
+  const lx = 102; for(let y = 14; y < 40; y++){ const w = y < 22 ? 6 : y < 31 ? 8 : 10, x0 = lx - w/2, red = ((y - 14) >> 2) % 2;   // straight up, widening evenly on both sides
+    r(x0 - 1, y, w + 2, 1, '#1a1020'); r(x0, y, w, 1, red ? '#d0483c' : '#f4efe2'); r(x0 + w - 2, y, 2, 1, red ? '#a8342c' : '#cfc8b8'); }
+  r(lx - 1, 24, 2, 3, '#1a1020'); r(lx - 1, 32, 2, 3, '#1a1020'); r(lx - 1, 35, 2, 5, '#5a3a22');
   r(lx - 5, 12, 10, 2, '#1a1020'); r(lx - 3, 7, 6, 5, '#1a1020');
   if(bch.lit){ g.globalAlpha = .85 + .15*Math.sin(t*9); r(lx - 2, 8, 4, 3, '#ffe36a'); g.globalAlpha = 1;
     const a = Math.sin(t*.8), ex = lx + a*70, w = 2 + 6*(1 - Math.abs(a)); g.save(); g.globalAlpha = .18 + .18*(1 - Math.abs(a)); g.fillStyle = '#fff2b0';
@@ -12222,14 +12226,17 @@ function mcDraw(t){
   else r(lx - 2, 8, 4, 3, '#3a4058');
   r(lx - 3, 5, 6, 2, '#a83a30'); r(lx - 1, 3, 2, 2, '#a83a30');
   // SINGLE PLAYER: a fenced training ground with a straw dummy and a target
-  r(13, 101, 38, 25, '#7ccf64'); for(let y = 101; y < 126; y += 4) r(13, y, 38, 2, '#86d86e');
-  for(let x = 12; x <= 51; x += 4){ r(x, 99, 1, 4, '#7a4a24'); r(x, 124, 1, 4, '#7a4a24'); } r(12, 100, 40, 1, '#a0703a'); r(12, 125, 40, 1, '#a0703a');
-  for(let y = 99; y <= 127; y += 4){ r(12, y, 1, 3, '#7a4a24'); r(51, y, 1, 3, '#7a4a24'); }
+  g.globalAlpha = .25; r(21, 121, 34, 2, '#1a3a1a'); g.globalAlpha = 1;   // the pen sits in the grass, its fence casting a little shadow
+  r(21, 97, 33, 24, '#7ccf64'); for(let y = 97; y < 121; y += 4) r(21, y, 33, 2, '#86d86e'); r(29, 112, 16, 6, '#a8c87a'); r(31, 111, 12, 1, '#a8c87a');
+  for(let x = 20; x <= 54; x += 4){ if(x < 43 || x > 49) r(x, 95, 1, 4, '#7a4a24'); r(x, 119, 1, 4, '#7a4a24'); }
+  r(20, 96, 23, 1, '#a0703a'); r(50, 96, 5, 1, '#a0703a'); r(20, 120, 35, 1, '#a0703a'); r(43, 94, 1, 5, '#5a3820'); r(49, 94, 1, 5, '#5a3820');
+  for(let y = 95; y <= 122; y += 4){ r(20, y, 1, 3, '#7a4a24'); r(54, y, 1, 3, '#7a4a24'); }
+  for(const [x, y] of [[17, 104], [18, 114], [57, 100], [58, 112]]){ r(x, y, 2, 1, '#4f9a44'); r(x + 1, y - 1, 1, 1, '#4f9a44'); }
   const tp = t % 1.5, hit = tp < .22, sw = hit ? (Math.floor(tp*28) % 2 ? -1 : 1) : Math.round(Math.sin(t*2)*.4);
-  r(20, 106, 1, 14, '#7a4a24'); r(16 + sw, 109, 9, 1, '#c89a3a'); r(18 + sw, 107, 5, 7, '#e8c25a'); r(19 + sw, 103, 3, 4, '#f0d070'); r(19 + sw, 104, 1, 1, '#5a3820'); r(21 + sw, 104, 1, 1, '#5a3820');
-  r(46, 109, 1, 11, '#7a4a24'); for(const [rad, col] of [[4, '#e8483c'], [2, '#ffffff'], [0, '#e8483c']]) for(let dy = -rad; dy <= rad; dy++) for(let dx = -rad; dx <= rad; dx++) if(dx*dx + dy*dy <= rad*rad + 1) r(46 + dx, 108 + dy, 1, 1, col);
-  if(pmMon){ g.globalAlpha = .3; r(28, 121, 12, 2, '#1a3a1a'); g.globalAlpha = 1; g.drawImage(hit ? pmMon.hit : pmMon.idle, 26 - (hit ? 2 : 0), 106 - (!hit && Math.floor(t/.5) % 2 ? 1 : 0)); }
-  if(hit) for(const [dx, dy] of [[-1, -2], [1, 0], [-1, 2], [0, -1]]) r(25 + dx, 109 + dy, 1, 1, tp < .11 ? '#ffffff' : '#ffe36a');
+  r(27, 103, 1, 14, '#7a4a24'); r(23 + sw, 106, 9, 1, '#c89a3a'); r(25 + sw, 104, 5, 7, '#e8c25a'); r(26 + sw, 100, 3, 4, '#f0d070'); r(26 + sw, 101, 1, 1, '#5a3820'); r(28 + sw, 101, 1, 1, '#5a3820');
+  r(50, 106, 1, 11, '#7a4a24'); for(const [rad, col] of [[3, '#e8483c'], [2, '#ffffff'], [0, '#e8483c']]) for(let dy = -rad; dy <= rad; dy++) for(let dx = -rad; dx <= rad; dx++) if(dx*dx + dy*dy <= rad*rad + 1) r(50 + dx, 105 + dy, 1, 1, col);
+  if(pmMon){ g.globalAlpha = .3; r(35, 117, 12, 2, '#1a3a1a'); g.globalAlpha = 1; g.drawImage(hit ? pmMon.hit : pmMon.idle, 33 - (hit ? 2 : 0), 102 - (!hit && Math.floor(t/.5) % 2 ? 1 : 0)); }
+  if(hit) for(const [dx, dy] of [[-1, -2], [1, 0], [-1, 2], [0, -1]]) r(32 + dx, 106 + dy, 1, 1, tp < .11 ? '#ffffff' : '#ffe36a');
   // MULTIPLAYER: the harbor office, its radio mast and signal, the pier and a ferry coming in
   r(84, 108, 12, 9, '#e8dcc4'); r(83, 106, 14, 2, '#3a6ac8'); r(85, 105, 10, 1, '#3a6ac8'); r(89, 112, 3, 5, '#5a3a22'); r(86, 110, 2, 2, '#8fd0ff'); r(93, 110, 2, 2, '#8fd0ff');
   for(let y = 92; y < 117; y++){ const w = 1 + Math.floor((y - 92)/8); r(100 - w, y, 1, 1, '#4a4a5a'); r(100 + w, y, 1, 1, '#4a4a5a'); if(y % 4 === 0) r(100 - w, y, w*2 + 1, 1, '#4a4a5a'); }
@@ -12255,7 +12262,7 @@ function mcDraw(t){
   // trees, bushes, flowers and stones in the open grass
   const tree = (x, y, s) => { g.globalAlpha = .25; r(x - s + 1, y + 2, s*2, 2, '#1a3a1a'); g.globalAlpha = 1; r(x - 1, y - 1, 2, 4, '#6a4020');
     for(let dy = -s; dy <= s; dy++) for(let dx = -s; dx <= s; dx++) if(dx*dx + dy*dy <= s*s + 1) r(x + dx, y - s - 1 + dy, 1, 1, dy < 0 && dx < 0 && dx*dx + dy*dy > (s - 2)*(s - 2) ? '#5cb04c' : (dx*3 + dy*5) % 7 ? '#3f8a3c' : '#357a34'); };
-  for(const [x, y, s] of [[64, 24, 4], [73, 19, 3], [79, 28, 4], [60, 36, 3], [113, 66, 4], [118, 76, 3], [111, 84, 3], [14, 74, 3], [21, 84, 4], [13, 92, 3], [61, 132, 4], [70, 140, 3], [56, 146, 3], [77, 128, 3]]) tree(x, y, s);
+  for(const [x, y, s] of [[64, 24, 4], [73, 19, 3], [79, 28, 4], [60, 36, 3], [113, 66, 4], [118, 76, 3], [111, 84, 3], [14, 74, 3], [21, 84, 4], [12, 90, 3], [61, 132, 4], [70, 140, 3], [56, 146, 3], [77, 128, 3]]) tree(x, y, s);
   for(const [x, y] of [[44, 70], [80, 64], [50, 92], [72, 102], [24, 64], [86, 132], [66, 120], [52, 136], [74, 48], [118, 96], [40, 148]]){
     r(x, y, 1, 1, '#f4f0e0'); r(x + 2, y + 1, 1, 1, '#f07cb4'); r(x + 1, y + 3, 1, 1, '#f4c430'); r(x + 1, y + 1, 1, 1, '#58a04a'); }
   for(const [x, y] of [[28, 152], [96, 150], [10, 108], [119, 58], [47, 16]]){ r(x, y, 3, 2, '#9aa0b0'); r(x, y, 2, 1, '#c4c8d4'); }
