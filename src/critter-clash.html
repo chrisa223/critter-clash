@@ -990,10 +990,22 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
    counter's glass case below, and OPEN / BAG / WARDROBE are planks along the bottom. Everything is sized in --u
    (1/100 of the shop's width), which stRefit picks so the whole shop fits between the title and BACK. */
 #store > .sthub{position:absolute;inset:0;z-index:0;overflow:hidden;
-  background:linear-gradient(#5a3a1c 0 6px,transparent 6px) 0 0/100% 46px,repeating-linear-gradient(90deg,#8a5a30 0 calc(var(--u,4px)*14),#83552d calc(var(--u,4px)*14) calc(var(--u,4px)*28)),#8a5a30}
+  /* teal wallpaper: soft stripes with little cream diamonds */
+  background:radial-gradient(circle,#f6e7b8 0 1.5px,transparent 2px) calc(var(--u,4px)*5) calc(var(--u,4px)*5)/calc(var(--u,4px)*10) calc(var(--u,4px)*10),
+    repeating-linear-gradient(90deg,#3f8f8c 0 calc(var(--u,4px)*5),#47999a calc(var(--u,4px)*5) calc(var(--u,4px)*10)),#3f8f8c}
 .sthub[hidden]{display:none}
-.sthub::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(#0000 0 calc(var(--u,4px)*7 - 1px),#74482a calc(var(--u,4px)*7 - 1px) calc(var(--u,4px)*7));pointer-events:none}
-.sthub::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%,#0000 40%,rgba(20,10,4,.45));pointer-events:none}
+.sthub > i{position:absolute;left:0;right:0;pointer-events:none}
+/* wood paneling from the counter down, then a red and cream tiled floor under the planks */
+.st-wain{top:var(--cy,60%);bottom:0;background:repeating-linear-gradient(90deg,#8a5a30 0 calc(var(--u,4px)*9 - 2px),#6a4424 calc(var(--u,4px)*9 - 2px) calc(var(--u,4px)*9)),#8a5a30;box-shadow:0 -4px 0 #c99058,0 -7px 0 #3a2210}
+.st-floor{top:var(--fy,88%);bottom:0;background:conic-gradient(#f1dfb6 25%,#c4584a 0 50%,#f1dfb6 0 75%,#c4584a 0) 0 0/28px 28px;box-shadow:0 -3px 0 #3a2210,inset 0 6px 0 rgba(20,10,4,.25)}
+/* a striped awning along the top, scalloped at its edge */
+.st-awn{top:0;height:26px;background:repeating-linear-gradient(90deg,#d8453a 0 28px,#f6ecd2 28px 56px);
+  -webkit-mask:radial-gradient(circle 14px at 14px 0,#000 13.5px,transparent 14px) 0 100%/28px 14px repeat-x,linear-gradient(#000,#000) 0 0/100% calc(100% - 13px) no-repeat;
+  mask:radial-gradient(circle 14px at 14px 0,#000 13.5px,transparent 14px) 0 100%/28px 14px repeat-x,linear-gradient(#000,#000) 0 0/100% calc(100% - 13px) no-repeat;filter:drop-shadow(0 3px 0 rgba(20,10,4,.3))}
+/* a string of flags across the wall between the sign and the packs */
+.st-bunt{top:var(--by,18%);height:16px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='16' shape-rendering='crispEdges'%3E%3Crect y='0' width='72' height='2' fill='%233a2210'/%3E%3Cpath d='M2 2h14l-7 12z' fill='%23ffd23f'/%3E%3Cpath d='M20 2h14l-7 12z' fill='%23e0588a'/%3E%3Cpath d='M38 2h14l-7 12z' fill='%234fa3f7'/%3E%3Cpath d='M56 2h14l-7 12z' fill='%2358c04a'/%3E%3C/svg%3E") 0 0/72px 16px repeat-x;filter:drop-shadow(0 2px 0 rgba(20,10,4,.3))}
+.sthub::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%,#0000 45%,rgba(10,20,24,.4));pointer-events:none}
+#store.worldscr #stStep{color:#fff3d6;text-shadow:2px 0 0 #3a2210,-2px 0 0 #3a2210,0 2px 0 #3a2210,0 -2px 0 #3a2210}   /* readable over the awning */
 .st-shop{position:absolute;left:50%;top:0;translate:-50% 0;width:calc(var(--u,4px)*100);height:100%;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly}
 .st-sign{margin:0;display:flex;align-items:center;gap:calc(var(--u)*3);padding:calc(var(--u)*1.6) calc(var(--u)*4.5) calc(var(--u)*1.3);position:relative;
   background:linear-gradient(#a8703c 0 50%,#9a6434 50% 100%);box-shadow:inset 0 3px 0 rgba(255,220,160,.35),inset 0 -3px 0 rgba(40,20,5,.35),0 0 0 3px #3a2210,0 5px 0 2px rgba(8,4,16,.35)}
@@ -1005,6 +1017,13 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 .st-sign span b{font-family:var(--display);font-size:max(13px,calc(var(--u)*5));line-height:1;color:var(--volt)}
 .st-rail{position:relative;align-self:stretch;display:flex;justify-content:space-around;padding-top:calc(var(--u)*2.6)}
 .st-rail::before{content:'';position:absolute;left:-4%;right:-4%;top:0;height:calc(var(--u)*2.6);background:linear-gradient(#a0703a 0 40%,#6a4424 40%);box-shadow:0 0 0 2px #3a2210,0 4px 0 rgba(20,10,4,.35)}
+/* fairy lights along the rail: four colors, twinkling in turn */
+.st-rail::after{content:'';position:absolute;left:-4%;right:-4%;top:calc(var(--u)*2.6);height:8px;pointer-events:none;
+  background:radial-gradient(circle,#ffd23f 0 2.5px,transparent 3px) 0 0/40px 8px repeat-x,radial-gradient(circle,#ff6a9a 0 2.5px,transparent 3px) 10px 0/40px 8px repeat-x,
+    radial-gradient(circle,#6ad0ff 0 2.5px,transparent 3px) 20px 0/40px 8px repeat-x,radial-gradient(circle,#8aea6a 0 2.5px,transparent 3px) 30px 0/40px 8px repeat-x;
+  filter:drop-shadow(0 0 3px rgba(255,240,180,.8));animation:sttwinkle 1.8s steps(2) infinite}
+@keyframes sttwinkle{50%{opacity:.55}}
+:root.reduced .st-rail::after{animation:none}
 .st-item{all:unset;box-sizing:border-box;position:relative;display:flex;flex-direction:column;align-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .st-item:focus-visible{outline:2px dashed var(--volt);outline-offset:3px}
 .st-item .st-art{image-rendering:pixelated;display:block;filter:drop-shadow(0 calc(var(--u)*.8) 0 rgba(20,10,4,.4))}
@@ -1022,16 +1041,21 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 .st-item:active{translate:0 2px}
 .st-keep{align-self:stretch;position:relative;line-height:0}
 .st-keep canvas{width:100%;aspect-ratio:100/48;image-rendering:pixelated;display:block}
-.st-case{align-self:stretch;position:relative;margin-top:calc(var(--u)*-1.2);padding:calc(var(--u)*1.4) calc(var(--u)*3) calc(var(--u)*2.4);
+.st-case{align-self:stretch;position:relative;z-index:1;margin-top:calc(var(--u)*-1.2);padding:calc(var(--u)*1.4) calc(var(--u)*3) calc(var(--u)*2.4);
   background:linear-gradient(#a06a3a,#8a5a30);box-shadow:0 0 0 3px #3a2210,inset 0 calc(var(--u)*1) 0 #7a4a26}
-.st-caset{margin:0 0 calc(var(--u)*1);font-family:var(--label);font-size:max(8px,calc(var(--u)*2.8));letter-spacing:.1em;color:#fff3d6;text-shadow:1px 1px 0 #3a2210}
+.st-caset{display:table;margin:0 auto calc(var(--u)*1.2);padding:calc(var(--u)*.6) calc(var(--u)*2);background:#2a5a5c;box-shadow:0 0 0 2px #3a2210,inset 0 0 0 1px #f4c430;font-family:var(--label);font-size:max(8px,calc(var(--u)*2.8));letter-spacing:.1em;color:#fff3d6;text-shadow:1px 1px 0 #1a2a2a}
 .st-cubbies{display:flex;justify-content:space-between;gap:calc(var(--u)*2)}
-.st-cubbies .st-item{flex:1;padding:calc(var(--u)*2) 0 calc(var(--u)*1.6);background:linear-gradient(160deg,rgba(220,240,255,.32),rgba(150,190,220,.16) 45%,rgba(220,240,255,.26));box-shadow:inset 0 0 0 2px #3a2210,inset 0 0 0 calc(var(--u)*1.1) #6a4424}
+.st-cubbies .st-item{flex:1;padding:calc(var(--u)*2) 0 calc(var(--u)*1.6);--vel:#a83248;background:linear-gradient(160deg,rgba(230,245,255,.38),rgba(160,200,230,.08) 40%,rgba(230,245,255,.22) 62%,transparent 70%),radial-gradient(ellipse at 50% 70%,color-mix(in srgb,var(--vel) 70%,#fff) 0,var(--vel) 55%,color-mix(in srgb,var(--vel) 60%,#000));box-shadow:inset 0 0 0 2px #3a2210,inset 0 0 0 calc(var(--u)*1.1) #c99058,inset 0 0 0 calc(var(--u)*1.1 + 2px) #3a2210}
+.st-cubbies .st-item:nth-child(2){--vel:#3454a8}.st-cubbies .st-item:nth-child(3){--vel:#6e3aa8}   /* velvet: red, blue, purple */
 .st-cubbies .st-art{width:calc(var(--u)*13);height:calc(var(--u)*13)}
 .st-cubbies .st-item.own::after{content:'OWNED';position:absolute;top:calc(var(--u)*1.4);right:calc(var(--u)*1.6);font-family:var(--label);font-size:max(7px,calc(var(--u)*2.2));letter-spacing:.06em;color:#fff3d6;background:#2e7a3a;padding:1px 3px;box-shadow:0 0 0 1px #3a2210}
 .st-acts{align-self:stretch;display:flex;gap:calc(var(--u)*2.4)}
 .st-plank{all:unset;box-sizing:border-box;flex:1;position:relative;min-height:max(42px,calc(var(--u)*11));display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*1.5);padding:calc(var(--u)*1) calc(var(--u)*1.2);cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;
   color:#fff3d6;text-shadow:1px 1px 0 #3a2210;background:linear-gradient(#a8703c 0 50%,#9a6434 50% 100%);box-shadow:inset 0 2px 0 rgba(255,220,160,.35),inset 0 -2px 0 rgba(40,20,5,.35),0 0 0 2px #3a2210,0 4px 0 1px rgba(8,4,16,.4)}
+/* painted signs: OPEN purple, BAG green, WARDROBE pink */
+#stOpenBtn{background:linear-gradient(#9a6af0 0 50%,#8a5ae0 50% 100%)}
+#stBagBtn{background:linear-gradient(#58b068 0 50%,#4aa05a 50% 100%)}
+#stWardBtn{background:linear-gradient(#ec6a9a 0 50%,#dc5a8a 50% 100%)}
 .st-plank:hover,.st-plank:focus-visible{filter:brightness(1.12)}.st-plank:focus-visible{outline:2px dashed var(--volt);outline-offset:3px}
 .st-plank:active{translate:0 2px;box-shadow:inset 0 2px 0 rgba(255,220,160,.35),inset 0 -2px 0 rgba(40,20,5,.35),0 0 0 2px #3a2210,0 2px 0 1px rgba(8,4,16,.4)}
 .st-plank img{width:max(16px,calc(var(--u)*5.4));height:max(16px,calc(var(--u)*5.4));image-rendering:pixelated;flex:none}
@@ -1492,6 +1516,7 @@ html.reduced .drag-ghost{rotate:none}
     <p class="step" id="stStep">HOME</p>
     <h2 class="panel-title" id="stTitle">SHOP</h2>
     <div class="sthub" id="stHub">
+      <i class="st-wain" aria-hidden="true"></i><i class="st-floor" aria-hidden="true"></i><i class="st-awn" aria-hidden="true"></i><i class="st-bunt" aria-hidden="true"></i>
       <div class="st-shop" id="stShop">
         <p class="st-sign" id="stSign"><b>SHOP</b><span><img alt="" data-ic="coin"><b id="stSignN">0</b></span></p>
         <div class="st-rail" id="stRail" role="group" aria-label="Packs for sale"></div>
@@ -16490,7 +16515,12 @@ function stRefit(){
   const scr = screens.store, shop = $('#stShop'); if(!shop || scr.hidden || st.v !== 'hub') return;
   const top = (() => { const e = $('#stStep'); return e.offsetTop + e.offsetHeight + 4; })(), back = $('#stBackBtn'), bot = back.getClientRects().length ? wTop(back) - wTop(scr) - 8 : scr.clientHeight - 90;
   const H = Math.max(200, bot - top), W = scr.clientWidth - 24, u = Math.max(2.4, Math.min(W / 100, H / 152));
-  $('#stHub').style.setProperty('--u', u.toFixed(2) + 'px'); Object.assign(shop.style, {top: top + 'px', height: H + 'px'}); st.fitAt = performance.now();
+  const hub = $('#stHub'); hub.style.setProperty('--u', u.toFixed(2) + 'px'); Object.assign(shop.style, {top: top + 'px', height: H + 'px'}); st.fitAt = performance.now();
+  // the wall's paneling starts at the counter top, the tiled floor under the planks, the flags halfway between the sign and the packs
+  const y = el => wTop(el) - wTop(hub), cv = $('#stCv'), sg = $('#stSign'), rl = $('#stRail'), ac = shop.querySelector('.st-acts');
+  hub.style.setProperty('--cy', Math.round(y(cv) + cv.offsetHeight * 34 / 48) + 'px');
+  hub.style.setProperty('--fy', Math.round(y(ac) + ac.offsetHeight + u * 2.5) + 'px');
+  hub.style.setProperty('--by', Math.round((y(sg) + sg.offsetHeight + y(rl)) / 2 - 8) + 'px');
 }
 // the keeper's fur color, for the paws on the counter
 function stPawCol(){
@@ -16504,6 +16534,15 @@ function stDraw(t){
   const r = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); };
   if(performance.now() - st.fitAt > 400) stRefit();
   const cheer = performance.now() < st.cheer, bob = REDUCED ? 0 : cheer ? -Math.abs(Math.round(Math.sin(t * 14) * 3)) : Math.round(Math.sin(t * 2) * 1), lean = REDUCED ? 0 : Math.round(Math.sin(t * .9));
+  // the window (left): sky, a cloud drifting by, a flower box under it
+  r(3, 0, 20, 19, '#3a2210'); r(4, 1, 18, 17, '#8fd4ff'); r(4, 1, 18, 6, '#6ac0f4'); r(4, 12, 18, 6, '#b8e6ff');
+  { const cx = 4 + ((REDUCED ? 6 : t * 2) % 26) - 6; g.save(); g.beginPath(); g.rect(4, 1, 18, 17); g.clip(); r(cx, 5, 8, 3, '#fff'); r(cx + 2, 3, 4, 2, '#fff'); r(cx + 10, 11, 6, 2, '#fff'); g.restore(); }
+  r(12, 1, 2, 17, '#3a2210'); r(4, 9, 18, 2, '#3a2210'); r(4, 1, 18, 1, 'rgba(255,255,255,.5)');
+  r(2, 19, 22, 4, '#3a2210'); r(3, 19, 20, 3, '#c4584a');
+  [[5, '#ffd23f'], [9, '#ff6a9a'], [13, '#fff3d6'], [17, '#ff6a9a'], [20, '#ffd23f']].forEach(([x, c], i) => { r(x, 16 - (i % 2), 1, 3 + (i % 2), '#3d8a4c'); r(x - 1, 15 - (i % 2), 3, 2, c); });
+  // a shelf of bottles (right)
+  r(76, 15, 22, 2, '#3a2210'); r(76, 15, 22, 1, '#c99058'); r(78, 17, 2, 3, '#3a2210'); r(94, 17, 2, 3, '#3a2210');
+  [[78, '#e8483c', 7], [84, '#4fa3f7', 9], [90, '#8aea6a', 6]].forEach(([x, c, h]) => { r(x, 15 - h, 5, h, '#2a1a30'); r(x + 1, 16 - h, 3, h - 2, c); r(x + 1, 16 - h, 1, h - 3, 'rgba(255,255,255,.45)'); r(x + 1, 13 - h, 3, 2, '#a0703a'); });
   const fr = SPR[ST_KEEPER] && SPR[ST_KEEPER].front;
   if(fr){ const fs = fr.frames || {}, im = ((cheer && fs.cheer) || fs[Math.floor(t / .55) % 2 ? 'idle1' : 'idle0'] || fr).img;
     g.save(); g.translate(50 + lean, 2 + bob); g.rotate(lean * .03); g.drawImage(im, -32, 0, 64, 64); g.restore(); }
@@ -16515,7 +16554,14 @@ function stDraw(t){
   for(const x of [30 + lean, 61 + lean]){ r(x, py, 9, 6, '#2a1a30'); r(x + 1, py, 7, 5, pc); r(x + 2, py + 4, 1, 1, '#2a1a30'); r(x + 4, py + 4, 1, 1, '#2a1a30'); r(x + 6, py + 4, 1, 1, '#2a1a30'); r(x + 2, py + 1, 2, 1, 'rgba(255,255,255,.35)'); }
   // a bell on the right, a stack of coins on the left
   r(84, 31, 9, 4, '#3a2210'); r(85, 30, 7, 4, '#f4c430'); r(86, 29, 5, 1, '#f4c430'); r(88, 27, 1, 2, '#3a2210'); r(86, 30, 2, 1, '#fff3a8'); r(83, 34, 11, 1, '#3a2210');
-  for(let i = 0; i < 3; i++){ r(8, 33 - i * 2, 8, 2, '#3a2210'); r(9, 33 - i * 2, 6, 1, '#f4c430'); } r(10, 28, 4, 1, '#fff3a8');
+  for(let i = 0; i < 3; i++){ r(4, 33 - i * 2, 8, 2, '#3a2210'); r(5, 33 - i * 2, 6, 1, '#f4c430'); } r(6, 28, 4, 1, '#fff3a8');
+  // a jar of candies by the coins, a potted flower by the bell
+  r(15, 26, 10, 9, '#3a2210'); r(16, 27, 8, 7, 'rgba(210,240,255,.55)'); r(15, 25, 10, 2, '#e0588a');
+  [[17, 30, '#ffd23f'], [20, 31, '#4fa3f7'], [22, 29, '#e8483c'], [18, 32, '#8aea6a'], [21, 28, '#ff9ac0'], [17, 28, '#c58bff']].forEach(([x, y, c]) => r(x, y, 2, 2, c));
+  r(16, 27, 1, 6, 'rgba(255,255,255,.6)');
+  r(74, 29, 7, 6, '#3a2210'); r(75, 29, 5, 5, '#c4584a'); r(75, 29, 5, 1, '#e8785a');
+  r(77, 22, 1, 7, '#3d8a4c'); r(78, 25, 2, 1, '#58c04a'); r(75, 24, 2, 1, '#58c04a');
+  { const sw = REDUCED ? 0 : Math.round(Math.sin(t * 1.6) * .6); r(75 + sw, 19, 5, 3, '#ffd23f'); r(76 + sw, 18, 3, 5, '#ffd23f'); r(77 + sw, 20, 1, 1, '#e8483c'); }
 }
 function stTick(now){ st.raf = 0; if(screens.store.hidden || st.v !== 'hub') return; stDraw(now / 1000); if(!REDUCED || performance.now() < st.cheer) st.raf = requestAnimationFrame(stTick); }
 function stStart(){ stRefit(); stDraw(0); if(!st.raf) st.raf = requestAnimationFrame(stTick); }
