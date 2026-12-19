@@ -604,8 +604,9 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* phones never enla
 .dbtn[aria-pressed="true"] small,.mbtn[aria-pressed="true"] small{color:#6a5410}
 .dbtn:disabled,.mbtn:disabled{cursor:not-allowed;opacity:.55;box-shadow:var(--pb);
   background:repeating-linear-gradient(45deg,#231c37 0 6px,#2d2546 6px 12px)}
-#onModeRow .mbtn:disabled{cursor:default}   /* the guest sees the host's choice: the chosen mode stays lit */
-#onModeRow .mbtn:disabled[aria-pressed="true"]{opacity:1;background:var(--volt);color:var(--ink);box-shadow:var(--bevel),var(--pb),var(--lip)}
+#onModeRow .mbtn:disabled,#modeRow .mbtn:disabled{cursor:default}   /* the guest sees the host's choice: the chosen mode stays lit */
+#onModeRow .mbtn:disabled[aria-pressed="true"],#modeRow .mbtn:disabled[aria-pressed="true"]{opacity:1;background:var(--volt);color:var(--ink);box-shadow:var(--bevel),var(--pb),var(--lip)}
+#onPubRow .mbtn:disabled[aria-pressed="true"],#brPubRow .mbtn:disabled[aria-pressed="true"]{opacity:.75;background:var(--volt);color:var(--ink)}   /* locked PUBLIC / PRIVATE: the choice stays readable (dark text on the dark stripes hid it) */
 
 .maps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px 12px;width:100%;max-width:430px;padding:6px 8px 10px}
 #selectMap > :first-child{margin-top:auto}
@@ -8382,7 +8383,7 @@ function updateProjs(dt){
     else if(p.k==='bolt'){ if(Math.random()<.9) parts.push({k:'spark',x:p.x+rand(-2,2),y:p.y+rand(-2,2),vx:rand(-20,20)-p.vx*.1,vy:rand(-20,20)-p.vy*.1,t:0,life:.18,s:1,col:Math.random()<.5?'#ffe95c':'#ffffff'}); }
     else if(p.k==='shadow'){ if(Math.random()<.9) parts.push({k:'spark',x:p.x+rand(-3,3),y:p.y+rand(-3,3),vx:rand(-15,15)-p.vx*.15,vy:rand(-15,15)-p.vy*.15,t:0,life:.26,s:Math.random()<.5?2:1,col:Math.random()<.55?'#2a1748':'#8f7cc8'}); }
     else if(p.k==='ddust'){
-      if(p.m.settleNear && !net.flip){   // it went past a foe without touching them: it settles right there, beside them
+      if(!net.flip && p.m && p.m.settleNear){   // (an online guest's copy has no move: the host settles it) it went past a foe without touching them: it settles right there, beside them
         let d = 1e9; for(const t of foesOf(p.o)) if(!t.ko) d = Math.min(d, hyp(p.x - t.x, p.y - (t.y - 12)));
         if(p.dmin !== undefined && p.dmin < p.m.settleNear && d > p.dmin + 3){ dustSettle(p); continue; }
         p.dmin = Math.min(p.dmin ?? 1e9, d); }
@@ -9057,6 +9058,8 @@ function drawFx(e, layer){
       const fade = p > .75 ? Math.max(0, 1 - (p - .75)/.25) : 1;
       ctx.save(); ctx.font = canvasFont(tier === 3 ? 12 : 10);
       const fit = Math.min(1, (br ? 150 : A.w - 10)/Math.max(1, ctx.measureText(e.txt).width)), sc = sc0*fit;
+      if(br && br.camAt){ const c = br.camAt, hw = VIEW.w/(2*c.z) - 3, hh = VIEW.h/(2*c.z), half = Math.min(hw, ctx.measureText(e.txt).width*sc/2);   // coliseum: keep the name on screen when the user is near its edge
+        x = clamp(x, c.x - hw + half, c.x + hw - half); y = Math.max(y, c.y - hh + 12); }
       if(tier === 3 && !br){   // a dark band across the arena, edged in the type's color, that opens out from the middle
         const w = A.w*Math.min(1, t/.14), bx = Math.round(x - w/2), by = Math.round(y - 12);
         ctx.globalAlpha = .6*fade; px(bx, by, Math.round(w), 24, '#140a1e');
@@ -9815,6 +9818,9 @@ function render0(){
       text(String(n), W/2, midY-52 - (1-k)*4, 22, '#ffd23f', 'center', K);
     }
     if(goT>0){ ctx.globalAlpha = Math.min(1,goT*3); text('FIGHT!', W/2, midY-50, 16, '#ff6a3d', 'center', K); ctx.globalAlpha = 1; }
+    // online guest: nothing has come from the host for a while (their game is hidden or their connection is slow), so say so instead of a frozen arena
+    if(net.flip && net.inMatch && ['intro','count','fight','ko','swap'].includes(state) && performance.now() - (net.snapAt || 0) > 1500){
+      ctx.globalAlpha = .65 + .35*Math.sin(performance.now()/250); text('WAITING FOR THE HOST...', W/2, midY - 20, 7, '#f8f3e3', 'center', K); ctx.globalAlpha = 1; }
   }
 }
 
@@ -10536,7 +10542,7 @@ function brShowResult(){
   if(state === 'result') return;
   const n = br.fs.length, ranked = br.fs.slice().sort((a, b) => (a.place || 1) - (b.place || 1)), me = P.place || 1;
   countBattle([P.key], null);
-  if(net.on) net.resultShown = true;
+  if(net.on){ net.resultShown = true; net.pauseOpen = false; }
   const t = $('#resTitle'); t.textContent = me === 1 ? '1ST PLACE!' : `${ordinal(me)} PLACE`; t.classList.toggle('lose', me !== 1);
   $('#resSub').textContent = '';   // the ranking below says it
   const box = $('#brRank'); box.innerHTML = '';
@@ -14318,7 +14324,7 @@ function brPublicMatches(){
   const out = new Map();
   for(const c of frAllSeen()){ const v = frSeen(c); if(v && v.st === 'hb' && v.c && !v.pv && v.c !== net.code) out.set(v.c, v.c); }
   for(const v of PUB.seen.values()) if(v.b && v.c !== net.code) out.set(v.c, v.c);
-  return [...out.values()];
+  return [...out.values()].filter(c => !kickedFrom.has('cb-' + c));
 }
 // JOIN shows no list: QUICK JOIN grays out (and says so) while there's no public coliseum to join
 function brQuickRender(){
@@ -14362,6 +14368,7 @@ async function brHostStart(){
 async function brJoin(raw){
   const code = (raw||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
   if(code.length !== 5 || [...code].some(c => !CODE_CHARS.includes(c))){ brMsg('Codes are 5 letters and numbers, like K7Q4M.'); return; }
+  if(kickedFrom.has('cb-' + code)){ brMsg('The host removed you from that coliseum. Tap QUICK JOIN to find another.'); return; }
   $('#brJoinBtn').disabled = true; brQuickRender(); brMsg(`Looking for coliseum ${code}...`);
   try{ await brEnter(code, 'guest'); }
   catch(e){ $('#brJoinBtn').disabled = false; brQuickRender(); brMsg(`Couldn't reach coliseum ${code}. Check the code and try again.`); return; }
@@ -14403,11 +14410,11 @@ function brKick(id, name){
   net.brKicked = net.brKicked.concat(id).slice(-30);
   pres({kick: net.brKicked.slice(), lob: (net.me.lob || ['H']).filter(x => x !== id)}); brMsg(`You kicked ${name}.`); brLobbyRender();
 }
-async function brKicked(){ await leaveRoomOnly(); net.br = false; $('#brJoinBtn').disabled = false; brSetView('join'); brMsg('The host removed you from the coliseum.'); }
+async function brKicked(){ kickedFrom.add('cb-' + net.code); await leaveRoomOnly(); net.br = false; $('#brJoinBtn').disabled = false; brSetView('join'); brMsg('The host removed you from the coliseum.'); }
 async function brFull(){ await leaveRoomOnly(); net.br = false; $('#brJoinBtn').disabled = false; brSetView('join'); brMsg(`That coliseum is full (${BR_MAX} players). Tap QUICK JOIN to find another.`); }
 async function brHostLeft(){
   const inMatch = net.inMatch;
-  await leaveRoomOnly(); Object.assign(net, {on:false, br:false, inMatch:false, flip:false}); endMatchView(); setControls(false);
+  await leaveRoomOnly(); Object.assign(net, {on:false, br:false, inMatch:false, flip:false, pauseOpen:false}); endMatchView(); setControls(false);
   scarsReset(); fx=[]; parts=[]; projs=[]; floats=[]; msgQ=[]; msg.t=0; demoScene(); restoreResultButtons();
   state = 'online'; show('royale'); $('#brJoinBtn').disabled = false; brSetView('join');
   brMsg((inMatch ? 'The host left the match.' : 'The host left.') + ' Tap QUICK JOIN to find another coliseum.');
@@ -14456,7 +14463,7 @@ function brToggleReady(){
 }
 // the host starts as soon as 2 to 6 players are in and everyone has picked and is ready
 function brTryStart(){
-  if(net.role!=='host' || net.inMatch || screens.royale.hidden) return;
+  if(net.role!=='host' || net.inMatch || screens.royale.hidden || document.hidden) return;   // a hidden host can't run the match
   const slots = brSlots();
   if(slots.length < 2 || !slots.every(s => s.pres.ready && s.pres.st==='ready' && SPECIES[s.pres.team])) return;
   const match = {id: Date.now().toString(36) + (Math.random()*1e4|0), h: H,
@@ -14468,7 +14475,7 @@ function brTryStart(){
 function brBeginMatch(match){
   const me = match.ents.findIndex(e => net.role==='host' ? e.peer === 'H' : e.peer === net.myPeer);
   if(me < 0) return;
-  tutEnd(); net.on = true; net.inMatch = true; net.resultShown = false; net.lastEv = 0; net.lastG = null; net.hostState = null; net.myMv = [0,0,0];
+  tutEnd(); net.on = true; net.inMatch = true; net.resultShown = false; net.lastEv = 0; net.lastG = null; net.hostState = null; net.myMv = [0,0,0]; net.snapAt = performance.now(); net.pauseOpen = false;
   const ents = match.ents.map(e => Object.assign({}, e, {ctl: 'net'}));
   beginBr(ents, me);
   for(const f of br.fs) f.seenMv = [0,0,0];
@@ -14670,7 +14677,7 @@ window.addEventListener('keydown', e => {
   const idx = {KeyJ:0,KeyK:1,KeyL:2}[e.code];
   if(idx !== undefined && P && state==='fight') pressMove(idx);
   if(e.code==='Escape' && !['fight','count','paused','intro','ko','swap'].includes(state) && !net.pauseOpen){ goBack(); return; }   // menus: Escape = BACK
-  if(e.code==='KeyP' || e.code==='Escape'){ state==='paused' ? resumeGame() : pauseGame(); }
+  if(e.code==='KeyP' || e.code==='Escape'){ state==='paused' || net.pauseOpen ? resumeGame() : pauseGame(); }   // online the match keeps going (no 'paused' state), so the open menu closes again
   if(e.code==='KeyF' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) fullToggle();   // F: fullscreen on / off
 });
 window.addEventListener('keyup', e => keys.delete(e.code));
@@ -15034,6 +15041,7 @@ function publicMatches(){
   const out = new Map();
   for(const c of frAllSeen()){ const v = frSeen(c); if(v && v.st === 'h1' && v.c && !v.pv && v.c !== net.code) out.set(v.c, {c:v.c, n:v.n || 'PLAYER', md:v.md}); }
   for(const v of PUB.seen.values()) if(!v.b && v.c !== net.code && !out.has(v.c)) out.set(v.c, {c:v.c, n:v.n || 'PLAYER', md:v.md});
+  for(const c of [...out.keys()]) if(kickedFrom.has('cc-' + c)) out.delete(c);
   return [...out.values()].sort((a, b) => a.n.localeCompare(b.n) || a.c.localeCompare(b.c));
 }
 // PLAY shows no list: QUICK JOIN grays out (and says so) while there's no public match to join
@@ -15139,9 +15147,11 @@ function kickBtn(id, name, onKick, rerender){
 function vsKick(id, name){
   if(net.role !== 'host' || net.peer !== id || net.inMatch) return;
   net.kicked = (net.kicked || []).concat(id).slice(-20); pres({kick: net.kicked.slice()});
-  friendLeft(); netMsg(`You kicked ${name}. Anyone else can still join with this code.`);
+  friendLeft(); net.lobNote = `You kicked ${name}. Anyone else can still join with this code.`; netMsg(net.lobNote);   // lobNote: the lobby's re-render keeps it
 }
+const kickedFrom = new Set();   // 'cc-CODE' / 'cb-CODE' of matches whose host removed you (this visit): your peer id is new on every join, so the host's list alone can't keep you out
 async function vsKicked(){
+  kickedFrom.add('cc-' + net.code);
   Object.assign(net, {on:false, lobby:false, lob:false, peer:null, other:null, otherRaw:null}); setScreenMode();
   state = 'online'; show('online'); await joinFail('The host removed you from the match.');
 }
@@ -15165,7 +15175,7 @@ function lobbyCardsSync(){
   $('#onPickLabel').textContent = tm ? `YOUR TEAM (${pickTeam.length}/3)` : 'YOUR CRITTER';
 }
 function onLobbyRender(){
-  if(onView !== 'lobby') return;
+  if(onView !== 'lobby' || net.inMatch) return;   // not during a match (the other player's updates arrive many times a second)
   const host = net.role === 'host', o = net.other || {};
   const theirN = net.peer ? (o.tr && typeof o.tr.n === 'string' && o.tr.n.trim() ? o.tr.n.slice(0, 16) : 'PLAYER') : '';
   const mine = {n:myLook().n, me:true, rd:!!net.me.ready}, theirs = net.peer ? {n:theirN, rd:!!(o.ready && o.st === 'ready')} : null;
@@ -15265,6 +15275,7 @@ async function enterRoom(code, role){
 async function joinCode(raw){
   const code = (raw||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
   if(code.length !== 5 || [...code].some(c => !CODE_CHARS.includes(c))){ netMsg('Codes are 5 letters and numbers, like K7Q4M.'); return; }
+  if(kickedFrom.has('cc-' + code)){ netMsg('The host removed you from that match. Tap QUICK JOIN to find another.'); return; }
   $('#joinBtn').disabled = true; netMsg(`Looking for match ${code}...`); joinListRender();
   try{ await enterRoom(code, 'guest'); }
   catch(e){ joinFail(`Couldn't reach match ${code}. Check the code and try again.`); return; }
@@ -15373,7 +15384,7 @@ function toggleReady(){
   tryStart();
 }
 function tryStart(){
-  if(net.role!=='host' || net.inMatch) return;
+  if(net.role!=='host' || net.inMatch || document.hidden) return;   // a hidden host can't run the match (see below)
   const o = net.other || {};
   const tm = battleMode==='team', ot = Array.isArray(o.team3) ? o.team3.filter(k => SPECIES[k]) : [];
   const lob = vsLobby() && !net.setup;
@@ -15385,9 +15396,12 @@ function tryStart(){
     beginMatch(match);
   }
 }
+// A host whose game is hidden (another app or tab in front) gets no frames, so it can't run a match: the guest would sit in an
+// empty arena. The match starts once the host is back instead.
+document.addEventListener('visibilitychange', () => { if(document.hidden || !net.room || net.inMatch || net.role !== 'host') return; if(net.br) brTryStart(); else tryStart(); });
 function beginMatch(match){
   if(net.lob){ net.lob = false; net.lobby = false; $('#app').classList.add('net-on'); }   // straight from the lobby into the arena
-  net.inMatch = true; net.resultShown = false; net.lastEv = 0; net.lastG = null; net.hostState = null;
+  net.inMatch = true; net.resultShown = false; net.lastEv = 0; net.lastG = null; net.hostState = null; net.snapAt = performance.now(); net.pauseOpen = false;
   net.matchH = match.h; resize();
   setMap(match.map); musicDuck(1); musicPlay(battleMusic(curMap));
   scarsReset(); fx = []; parts = []; projs = []; floats = []; traps = []; ices = []; puddles = []; blights = []; msg.t = 0; msgQ = [];
@@ -15411,7 +15425,7 @@ function endMatchView(){
 function showOnlineResult(win){
   $('#brRank').hidden = true;
   countBattle(team ? team.P.list.map(f => f.key) : [P.key], curMap);
-  net.resultShown = true;
+  net.resultShown = true; net.pauseOpen = false;
   const t = $('#resTitle'); t.textContent = win ? 'YOU WIN!' : 'YOU LOST'; t.classList.toggle('lose', !win);
   $('#resSub').textContent = '';   // no summary line under the title
   $('#recRes').textContent = 'ONLINE MATCH · CODE ' + net.code; closeSwapTray();
@@ -15441,13 +15455,13 @@ async function leaveOnline(to){
   demoScene(); setControls(false); state = 'title'; if(to === 'play') openPlay(); else show('title');
 }
 function friendLeft(){
-  const wasMatch = net.inMatch;
+  const wasMatch = net.inMatch; net.pauseOpen = false;
   if(net.lobby && net.role === 'host'){   // left the lobby: keep the code open for them (or someone else) to join again
     Object.assign(net, {on:false, lobby:false, peer:null, other:null, otherRaw:null}); setScreenMode();
     pres({st: net.me.ready ? 'ready' : 'wait'});
     if(net.setup){ $('#stepMap').textContent = 'MATCH SETUP'; $('#fightBtn').textContent = 'CONFIRM ARENA'; $('#mapBackBtn').hidden = false; }
     else { state = 'online'; show('online'); setOnView('lobby'); }
-    netMsg('Your friend left the lobby. Waiting for someone to join with this code...'); return;
+    net.lobNote = 'Your friend left the lobby. Waiting for someone to join with this code...'; netMsg(net.lobNote); return;
   }
   net.lobby = false;
   Object.assign(net, {on:false, peer:null, other:null, otherRaw:null});
@@ -15548,7 +15562,7 @@ function netSendState(){
 
 /* ---- guest side ---- */
 function takeSnapshot(g){
-  net.hostState = g;
+  net.hostState = g; net.snapAt = performance.now();
   projs = (g.pr||[]).map(([k,x,y,vx,vy,t,hm,pr]) => { const kk = PROJ_KINDS[k]||'bolt'; return {k: kk, x: mirX(x), y: mirPY(y), vx: br ? vx : -vx, vy: br ? vy : -vy, r: (kk==='eball' || kk==='cloud' || kk==='crescent' || kk==='ddust' || kk==='mfall' || kk==='dpatch') && pr ? pr : SHOT[kk] ? MOVES[SHOT[kk].move].r || 5 : kk==='water' ? MOVES.waterGun.r : kk==='rock' ? 5 : kk==='slab' ? 10 : k ? 7 : 5, t, aiSeen: true, hm: hm ? 1 : 0,
     maxT: SHOT[kk] && MOVES[SHOT[kk].move].range ? MOVES[SHOT[kk].move].range/MOVES[SHOT[kk].move].spd : kk==='snore' ? MOVES.snore.range/MOVES.snore.spd : kk==='hypno' ? MOVES.hypnosis.range/MOVES.hypnosis.spd : 0}; });
   puddles = (g.pd||[]).map(([x,y,r,t,sd]) => ({x: mirX(x), y: mirFY(y), r, t, life:SAP.life, s:sd|0}));
