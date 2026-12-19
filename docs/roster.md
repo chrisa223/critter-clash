@@ -581,9 +581,27 @@ Every move has its own look. The big late unlocks are over the top; early moves 
 
 ## Coins, packs and the SHOP stall
 - COINS: earned in every mode, the same amounts the old embers paid. Single player win 8 / 12 / 16 (Easy / Medium / Hard), loss 3, 3V3 ×1.5; online win 15, loss 5; Coliseum win 15, other places 5; Beacon: 4 per floor cleared + 10 per trainer beaten when the climb ends, plus the lamp (BEACON's or a night's keeper) and each dawn. The result screen shows a COINS +n chip; a climb's end shows +n COINS FOR THE SHOP.
-- PACKS (CRITTER PACK, cosmetics for critters and the trainer) cost 750 coins (about 60 Medium wins). BUY asks for a second tap (TAP AGAIN TO PAY 750) so a pack is never bought by accident.
-- Trainer levels give packs: every other level up to level 20 (2, 4 ... 20), then every level (21-50): 40 packs in all. Levels reached before packs existed are paid the first time the home screen shows. A level-up with a pack adds "+1 CRITTER PACK" to the TRAINER LEVEL UP! pop-up and to the trainer's reward tags.
-- Packs can't be opened yet (OPEN: COMING SOON); they are kept.
-- The SHOP is a market stall on the home scene (bottom left, by the trail: a striped awning, packs and a stack of coins on the counter). Its sign shows SHOP and your coin count next to a coin icon, with a dot when you can afford a pack. The home tutorial points it out, and the SHOP has its own 3-step tutorial the first time it opens.
-- The SHOP screen: COINS (with a +1000 dev button in dev mode), the CRITTER PACK with its BUY button, MY PACKS with the count, and BACK.
-- Saved under critterclash.coins {v, c, earned, packs, bought, lvPaid} (a dev-mode key too). The old shop and embers stay switched off.
+- Trainer levels give UNLOCK PACKS: every other level up to level 20 (2, 4 ... 20), then every level (21-50): 40 packs in all. Levels reached before packs existed are paid the first time the home screen shows. A level-up with a pack adds "+1 UNLOCK PACK" to the TRAINER LEVEL UP! pop-up and to the trainer's reward tags.
+- The SHOP is a market stall on the home scene (bottom left, by the trail). Its sign shows your coin count next to a coin icon, with a dot when you can afford a pack or have one to open.
+- Saved under critterclash.coins (a dev-mode key too). The old shop and embers stay switched off.
+
+## The SHOP: packs, the shelf, the bag, scrolls and charms
+- The SHOP is a market stall up close (a world scene like the Beacon's): the keeper (PATBUD) behind the counter, the coin sign, and five tap spots. PACKS (the pack display on the counter), SHELF (held items on the back wall, TODAY), WARDROBE (cosmetics), OPEN (the table) and BAG (the satchel). Each opens a view; BACK goes to the stall, then home. Its own 4-step tutorial shows the first time.
+- PACKS: UNLOCK PACK 750 coins (3 drops, at least 1 RARE); UNLOCK BUNDLE 3,000 coins (5 UNLOCK PACKS); COSMETIC PACK 1,500 (3 drops, at least 1 RARE); BIG COSMETIC PACK 4,000 (5 drops, 1 LEGENDARY for sure). Cosmetic packs show COMING SOON until cosmetics exist. Buying asks for a second tap (TAP AGAIN). Trainer level-ups give UNLOCK PACKS.
+- Rarity odds per drop: COMMON 70%, RARE 22%, EPIC 7%, LEGENDARY 1%. Every pack: a 3% BIG DROP (one drop becomes LEGENDARY) and a 1 in 1000 GOD PACK (every drop LEGENDARY).
+- UNLOCK PACK drops (critter things only):
+  | Rarity | Drop |
+  |---|---|
+  | COMMON | SMALL XP SNACK (60 XP) or COMMON SCROLL |
+  | RARE | MEDIUM XP SNACK (200 XP) or RARE SCROLL |
+  | EPIC | LARGE XP SNACK (600 XP) or EVOLUTION CHARM |
+  | LEGENDARY | a locked critter (5% a pack, sure by the 20th pack without one) or LEGENDARY SCROLL |
+  With every critter unlocked, the critter prize is 1,500 coins. An EVOLUTION CHARM comes at least once every 8 UNLOCK PACKS.
+- Opening (OPEN at the table): tap or swipe the pack to tear it; the drops come face down and flip one by one (a LEGENDARY waits a beat, with sparks). Tap a card to flip it now, or tap around them to flip them all. BIG DROP! and GOD PACK! banners. DONE or OPEN ANOTHER. Prizes are saved the moment the pack is torn.
+- MOVE SCROLLS teach a locked level-up move early (one scroll, one move, kept forever): COMMON for the line's 1st-3rd level-up moves, RARE for the 4th-6th, LEGENDARY for the 7th on. Critters still learn every move by leveling. A taught move works in single player and the Beacon; online it sits out until the level is reached (the loadout fills with known moves).
+- THE LEVEL STOP: a critter can't level past its evolution level (or its next armor stage) until it uses an EVOLUTION CHARM. XP stops at that level everywhere (battles, the Beacon, snacks). The XP bar says NEEDS AN EVOLUTION CHARM. Forms that could already evolve when charms came in get that one evolution free. Already-evolved forms stay. Dev mode has no stop and needs no charm.
+- THE SHELF: 3 of the 6 held items a day (THORNBAND, OAKHEART, WINDLEAF, STEELBARK 3,000; QUICKROOT, LUCKY CLOVER 4,000), new ones each day. Bought items are kept for good; each critter holds 1 (swap it on the critter's page). Single player only.
+- THE BAG lists snacks, scrolls, charms and held items, with a MY CRITTERS button. THE WARDROBE lists the cosmetic kinds (colors, frames, outfits, backgrounds), all coming soon.
+- The critter page (MY CRITTERS): FEED (tap a snack, the level-up tune plays on a level), TEACH (in a locked move's info box: TEACH · 1 COMMON SCROLL), EVOLVE (the button says 1 CHARM; without one it says how to get one), and HELD ITEM.
+- Cosmetics: the framework is in (COSMETICS lists per kind, cosmetic pack rolls, duplicates pay coins: COMMON 100, RARE 300, EPIC 800, LEGENDARY 2,000). Nothing is added yet.
+- Saved under critterclash.coins: c, earned, packs, cpk, bcpk, bought, opened, lvPaid, pity {crit, charm}, bag {s, m, l, sc, sr, sl, ch}, taught {line: [moves]}, free (forms with a free evolution), evoMig, cos {}.

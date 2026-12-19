@@ -970,17 +970,48 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 .hs-hit{position:absolute;padding:0;margin:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .hs-tr{left:11%;top:36%;width:26%;height:31%}
 .hs-mon{left:53%;top:43%;width:28%;height:25%}
-/* SHOP: coins, the pack for sale and the packs you own */
+/* SHOP: the stall scene's coin sign, the coin line over each view, the pack opening, FEED on a critter's page */
 .stcoin{margin:0;display:flex;align-items:center;justify-content:center;gap:10px}
-.stcoin img{width:28px;height:28px;image-rendering:pixelated}
-.stcoin b{font-family:var(--display);font-size:34px;color:var(--volt);letter-spacing:.04em}
-.panelbox.stpack{flex-direction:row;align-items:center;gap:16px}
-.stpack canvas{width:64px;height:88px;image-rendering:pixelated;flex:none}
-.stpi{display:flex;flex-direction:column;gap:8px;align-items:flex-start;min-width:0;text-align:left}
-.stpi > b{font-family:var(--label);font-weight:400;font-size:16px;letter-spacing:.06em;color:var(--cream)}
-.stpi .hint{margin:0;text-align:left}
-.stpi .btn{margin:0}
-#stBuyBtn.armed{background:var(--volt);color:var(--ink)}
+.stcoin img{width:26px;height:26px;image-rendering:pixelated}
+.stcoin b{font-family:var(--display);font-size:28px;color:var(--volt);letter-spacing:.04em}
+.stcoin span{font-family:var(--label);font-size:12px;letter-spacing:.08em;color:var(--muted)}
+.wtag.stsign{left:50%;top:9%;bottom:auto;translate:-50% 0;pointer-events:none}
+.wtag.stsign::after{display:none}
+.gaitem.armed .gp{background:var(--volt);color:var(--ink)}
+#popen{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:24px 12px;background:rgba(10,6,22,.94)}
+#popen[hidden]{display:none}
+.po-ban{margin:0;font-family:var(--display);font-size:clamp(22px,7vw,34px);letter-spacing:.06em;color:var(--volt);text-shadow:0 0 18px rgba(255,214,90,.8),3px 3px 0 #3a2210;animation:poban 1s ease-in-out infinite alternate}
+.po-ban.god{color:#fff3a8;text-shadow:0 0 24px #ffd23f,0 0 48px #ff9a3c,3px 3px 0 #3a2210}
+@keyframes poban{to{scale:1.08}}
+.po-pack{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:14px;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.po-pack canvas{width:128px;height:176px;image-rendering:pixelated;filter:drop-shadow(0 0 16px rgba(197,139,255,.55));animation:pofloat 1.6s ease-in-out infinite alternate}
+.po-pack span{font-family:var(--label);font-size:13px;letter-spacing:.1em;color:var(--cream)}
+.po-pack:focus-visible canvas{outline:3px dashed var(--volt);outline-offset:6px}
+@keyframes pofloat{to{translate:0 -6px}}
+.po-pack.tear canvas{animation:potear .5s cubic-bezier(.5,0,1,1) forwards}
+@keyframes potear{30%{rotate:-6deg;scale:1.08}60%{rotate:6deg;scale:1.12}100%{scale:1.6;opacity:0}}
+.po-cards{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:560px}
+.po-card{position:relative;width:clamp(78px,24vw,104px);aspect-ratio:3/4;perspective:600px;cursor:pointer}
+.po-card > i{position:absolute;inset:0;backface-visibility:hidden;transition:rotate .45s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:6px;box-shadow:0 0 0 3px var(--ink),0 6px 0 0 rgba(4,4,12,.5)}
+.po-card .pb{background:repeating-linear-gradient(45deg,#4a2a8a 0 6px,#5a34a0 6px 12px);rotate:y 0deg}
+.po-card .pb::after{content:'?';font-family:var(--display);font-size:28px;color:#c8a8ff}
+.po-card .pf{background:var(--cream);rotate:y 180deg;--rc:#c8c4dc;box-shadow:0 0 0 3px var(--ink),inset 0 0 0 4px var(--rc),0 6px 0 0 rgba(4,4,12,.5)}
+.po-card.up .pb{rotate:y -180deg}.po-card.up .pf{rotate:y 0deg}
+.po-card.up.L .pf{animation:poglow 1s ease-in-out infinite alternate}
+@keyframes poglow{to{box-shadow:0 0 0 3px var(--ink),inset 0 0 0 4px var(--rc),0 0 22px 6px rgba(255,214,90,.75)}}
+.po-card .pf img{width:56%;aspect-ratio:1;image-rendering:pixelated}
+.po-card .pf b{font-family:var(--label);font-weight:400;font-size:clamp(8px,2.4vw,10px);letter-spacing:.03em;line-height:1.15;text-align:center;color:var(--ink)}
+.po-card .pf small{font-family:var(--label);font-size:clamp(7px,2vw,9px);letter-spacing:.08em;color:var(--rc);text-shadow:1px 1px 0 var(--ink)}
+.po-btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.po-btns[hidden]{display:none}
+.monfeed{width:100%;max-width:420px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.monfeed[hidden]{display:none}
+.snacks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
+.snacks .btn{margin:0;padding:7px 4px 6px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;letter-spacing:.03em;min-width:0}
+.snacks .btn img{width:24px;height:24px;image-rendering:pixelated}
+.snacks .btn small{font-family:var(--body);font-weight:700;font-size:10px;letter-spacing:0;text-transform:none}
+.mon-need{margin:0;max-width:360px}
+.mi-btn.teach{margin-top:8px}
 .hs-hit:focus-visible{outline:2px dashed var(--volt);outline-offset:1px}
 /* the home screen's smaller doors: MY CRITTERS, MY TRAINER, (SHOP) and FRIENDS as icon tiles in one row under PLAY */
 .hicons{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:clamp(6px,1.7vh,12px);margin-inline:3px}
@@ -1333,6 +1364,12 @@ html.reduced .drag-ghost{rotate:none}
       </div>
     </div>
   </div>
+  <div id="popen" hidden role="dialog" aria-label="Opening a pack">
+    <p class="po-ban" id="poBan" hidden></p>
+    <button class="po-pack" id="poPack" type="button" aria-label="Tear the pack open"><canvas id="poPackCv" width="16" height="22"></canvas><span id="poTap">TAP TO OPEN</span></button>
+    <div class="po-cards" id="poCards"></div>
+    <div class="po-btns" id="poBtns" hidden><button class="btn alt" id="poDone" type="button">DONE</button><button class="btn" id="poMore" type="button">OPEN ANOTHER</button></div>
+  </div>
   <div id="netbar" hidden role="status"><span id="netbarCode"></span><span id="netbarText"></span></div>
 
   <section id="title" class="screen worldscr">
@@ -1398,23 +1435,25 @@ html.reduced .drag-ghost{rotate:none}
   </section>
 
   <section id="store" class="screen" hidden>
-    <p class="step">HOME</p>
-    <h2 class="panel-title">SHOP</h2>
-    <div class="panelbox" id="stCoins">
-      <p class="gafloor">COINS</p>
-      <p class="stcoin"><img alt="" data-ic="coin"><b id="stCoinN">0</b></p>
-      <p class="hint">Every battle pays coins, in every mode. Wins pay more.</p>
-      <button class="btn alt small" id="stDevBtn" type="button" hidden>+1000 COINS (DEV)</button>
+    <p class="step" id="stStep">HOME</p>
+    <h2 class="panel-title" id="stTitle">SHOP</h2>
+    <div class="world" id="stHub">
+      <div class="wstage"><canvas id="stCv" width="128" height="160" role="img" aria-label="The market stall"></canvas><div class="wbox" id="stMap">
+        <span class="wtag stsign" id="stSign" aria-hidden="true"><img alt="" data-ic="coin"><span><b id="stSignN">0</b></span></span>
+        <button class="wspot" id="stPackBtn" type="button" style="left:32%;top:41%;width:36%;height:13%"><span class="wtag main below"><img alt="" data-ic="packU"><span><b>PACKS</b></span></span></button>
+        <button class="wspot" id="stShelfBtn" type="button" style="left:4%;top:22%;width:31%;height:16%"><span class="wtag start"><img alt="" data-ic="thorn"><span><b>SHELF</b><small>TODAY</small></span></span></button>
+        <button class="wspot" id="stWardBtn" type="button" style="left:71%;top:21%;width:25%;height:44%"><span class="wtag end"><img alt="" data-ic="frame"><span><b>WARDROBE</b></span></span></button>
+        <button class="wspot" id="stOpenBtn" type="button" style="left:4%;top:70%;width:32%;height:17%"><span class="wtag start below"><img alt="" data-ic="cards"><span><b>OPEN</b><small id="stOpenSub">0 PACKS</small></span><i class="gadot" id="stOpenDot" hidden></i></span></button>
+        <button class="wspot" id="stBagBtn" type="button" style="left:66%;top:72%;width:28%;height:16%"><span class="wtag end below"><img alt="" data-ic="bag"><span><b>BAG</b><small id="stBagSub">0 ITEMS</small></span></span></button>
+      </div></div>
     </div>
-    <div class="panelbox stpack" id="stPack">
-      <canvas id="stPackCv" width="16" height="22" aria-hidden="true"></canvas>
-      <div class="stpi"><b>CRITTER PACK</b><p class="hint">Cosmetics for your critters and your trainer.</p><button class="btn" id="stBuyBtn" type="button">BUY</button></div>
-    </div>
-    <div class="panelbox" id="stOwn">
-      <p class="gafloor">MY PACKS <b id="stOwnN">0</b></p>
-      <p class="hint">Trainer level-ups give packs too. Opening packs is coming soon.</p>
-      <button class="btn small" id="stOpenBtn" type="button" disabled>OPEN: COMING SOON</button>
-    </div>
+    <p class="stcoin stbar" id="stBar" hidden><img alt="" data-ic="coin"><b id="stCoinN">0</b><span>COINS</span></p>
+    <div class="panelbox gaws" id="stPacksV" hidden><div class="gaitems wide" id="stPackList"></div><p class="hint">Battles in every mode pay coins. Trainer level-ups give UNLOCK PACKS too.</p>
+      <button class="btn alt small" id="stDevBtn" type="button" hidden>+1000 COINS (DEV)</button></div>
+    <div class="panelbox gaws" id="stShelfV" hidden><p class="galbl" id="stShelfT">TODAY'S SHELF</p><div class="gaitems wide" id="stShelfList"></div><p class="hint">Held items work in your single-player battles. Give them out on a critter's page in MY CRITTERS.</p></div>
+    <div class="panelbox gaws" id="stOpenV" hidden><div class="gaitems wide" id="stOpenList"></div><p class="hint" id="stOpenHint"></p></div>
+    <div class="panelbox gaws" id="stBagV" hidden><div class="gaitems wide" id="stBagList"></div><p class="hint">Use these on a critter's page in MY CRITTERS.</p><button class="btn small" id="stToColBtn" type="button">MY CRITTERS</button></div>
+    <div class="panelbox gaws" id="stWardV" hidden><div class="gaitems wide" id="stWardList"></div><p class="hint">Cosmetics are coming soon. They will come from COSMETIC PACKS.</p></div>
     <p class="hint" id="stMsg" aria-live="polite"></p>
     <div class="dock">
       <button class="btn alt" id="stBackBtn" type="button">BACK</button>
@@ -1448,6 +1487,7 @@ html.reduced .drag-ghost{rotate:none}
     <p class="mon-blurb" id="monBlurb"></p>
     </div>
     <div class="monup" id="monUp"><button class="btn" id="monUpBtn" type="button"></button><p class="hint" id="monUpHint"></p></div>
+    <div class="monfeed" id="monFeed" hidden><p class="label mon-h">FEED</p><div class="snacks" id="monSnacks" role="group" aria-label="XP snacks"></div><p class="hint" id="monFeedHint"></p></div>
     <p class="label mon-h">EQUIPPED MOVES</p>
     <div class="mon-list" id="monMoves" role="group" aria-label="Equipped moves"></div>
     <p class="label mon-h">MOVE POOL</p>
@@ -1458,6 +1498,7 @@ html.reduced .drag-ghost{rotate:none}
     <p class="label mon-h" id="monEvoH">EVOLUTION</p>
     <div class="evo-chain" id="monEvo" role="group" aria-label="Evolution"></div>
     <button class="btn" id="monEvoBtn" type="button" hidden>EVOLVE!</button>
+    <p class="hint mon-need" id="monEvoNeed" hidden></p>
     <div class="tdrop monitem" id="monItem"><button class="tdrop-h" type="button" aria-expanded="false" aria-controls="monItemP"><span class="tdl">HELD ITEM</span><span class="tdv" id="monItemV">NONE</span><i aria-hidden="true"></i></button>
       <div class="tdrop-p" id="monItemP" data-still hidden><p class="hint" id="monItemHint"></p><div class="gaitems" id="monItems" role="group" aria-label="Held item"></div></div></div>
     <div class="mon-info" id="monInfo" aria-live="polite" hidden></div>
@@ -5442,6 +5483,20 @@ function armorUp(key){ if(!canArmorUp(key)) return null; armorData[key] = armorS
 const xpNeed = L => 40 + 15*L;                                  // XP to go from level L to L+1
 function levelInfo(xp){ let L = 0; xp = Math.max(0, xp|0); while(L < LEVEL.max && xp >= xpNeed(L)){ xp -= xpNeed(L); L++; } return {lv:L, into:xp, need: L < LEVEL.max ? xpNeed(L) : 0}; }
 const levelOf = key => levelInfo(xpData[key] || 0).lv;
+const xpAt = L => { let n = 0; for(let l = 0; l < L; l++) n += xpNeed(l); return n; };   // the XP total that reaches level L
+// the level a critter can't pass until it evolves (or grows its armor) with an EVOLUTION CHARM; null: nothing stops it
+function evoStop(key){
+  if(DEV) return null;
+  const a = armorDef(key); if(a){ const st = armorData[key] | 0; return st < a.at.length ? a.at[st] : null; }
+  const n = nextEvo(key); return n && n.to && SPECIES[n.to] ? n.lv : null;
+}
+const evoStopped = key => { const st = evoStop(key); return st !== null && levelOf(key) >= st; };
+// every XP gain goes through here: it stops at the critter's next evolution level; returns the XP actually given
+function xpGive(k, g){
+  const cur = xpData[k] || 0, st = evoStop(k); g = Math.max(0, Math.round(g));
+  if(st !== null) g = Math.max(0, Math.min(g, xpAt(st) - cur));
+  xpData[k] = cur + g; return g;
+}
 const lvMult = lv => 1 + LEVEL.per*lv;
 // a move with lvGrow gains level power normally up to LV_KNEE, then at that fraction of the speed (CRESCENT BOOMERANG: strong early, not dominant late)
 const LV_KNEE = 5;
@@ -9976,6 +10031,7 @@ const BACK_BTN = {friends:'#frBackBtn', codes:'#codesBackBtn', store:'#stBackBtn
   selectMode:'#modeBackBtn', selectFoe:'#foeBackBtn', selectMap:'#mapBackBtn', pause:'#resumeBtn', result:'#menuBtn', evolve:'#evoStop'};
 function goBack(){
   if(gcu){ gcUpTap(); return; }   // the card upgrade pop-up: skip its animation, or close it
+  if(!$('#popen').hidden){ if(po.step === 1) poDone(); else if(po.step === 2) poClose(); else poTear(); return; }   // opening a pack
   const k = Object.keys(screens).find(n => !screens[n].hidden);
   if(!k){ if(state === 'fight' || state === 'count') pauseGame(); return; }
   if(tut.on && !tut.practice && k !== 'title') tutEnd();   // back (Escape or the phone's gesture) during a menu tutorial skips it, as its own BACK does; left on, it kept its padding on every screen
@@ -10354,16 +10410,52 @@ const myLook = () => trainer || TR_DEFAULT;
 // Titles: shown on the player card under the name. None exist yet; each will be {name, how}.
 const TITLES = {};
 // Trainer XP: every battle gives the trainer XP too (its level only shows in MY TRAINER)
-/* ================= COINS AND PACKS =================
+/* ================= COINS, PACKS AND THE BAG =================
    COINS are earned in every mode (a battle in single player, an online match, the Coliseum, a Beacon climb; the same amounts
-   the old embers paid) and spent in the SHOP (the stall on the home scene) on PACKS. Packs are expensive (COIN.pack: about
-   60 wins). Packs also come from trainer levels: every other level up to level COIN.everyOtherTo, then every level (levels
-   take longer by then). Levels reached before packs existed are paid too. Packs can't be opened yet: they are kept.
-   Saved under critterclash.coins: {v:1, c: coins now, earned, packs: packs owned, bought, lvPaid: the trainer level packs are paid up to} */
+   the old embers paid) and spent in the SHOP (the market stall on the home scene).
+   UNLOCK PACKS (750, or 5 for 3000 in the bundle; trainer levels give them too: every other level up to level 20, then every
+   level) hold critter things only: XP SNACKS, MOVE SCROLLS, EVOLUTION CHARMS and sometimes a locked CRITTER. Each drop rolls a
+   rarity (PACKS.odds); a pack always has at least 1 RARE. Every pack has a small chance of a BIG DROP (one drop made
+   LEGENDARY) and a tiny chance of a GOD PACK (every drop LEGENDARY). About 1 pack in 20 holds a critter, and the 20th pack in a
+   row without one always does; at least 1 pack in 8 holds an EVOLUTION CHARM.
+   COSMETIC PACKS (1500; the BIG one 4000 with 5 drops and a LEGENDARY for sure) roll from COSMETICS; while that list is empty
+   they're COMING SOON. A cosmetic you already have turns into coins (COS_DUPE).
+   SNACKS give a critter XP. A SCROLL teaches a critter one of its level-up moves early (COMMON: its first 3, RARE: the next 3,
+   LEGENDARY: the 7th on). A critter can't level past its next evolution (or armor stage) until it uses an EVOLUTION CHARM.
+   Critters that could already evolve when charms came in get one free evolution (coins.free).
+   Saved under critterclash.coins: {v:1, c: coins now, earned, packs: unlock packs, cpk / bcpk: cosmetic packs, bought, opened,
+   lvPaid: the trainer level packs are paid up to, pity:{crit, charm}, bag:{s,m,l,sc,sr,sl,ch}, taught:{line:[moves]},
+   free:[forms that may evolve once without a charm], evoMig, cos:{id:true}} */
 const COIN = {pack:750, everyOtherTo:20, dev:1000};
-let coins = {v:1, c:0, earned:0, packs:0, bought:0, lvPaid:1};
+const PACKS = {
+  unlock:{name:'UNLOCK PACK', cost:750, n:3, ic:'packU', desc:'3 drops: XP snacks, move scrolls, evolution charms, maybe a new critter. At least 1 RARE.'},
+  bundle:{name:'UNLOCK BUNDLE', cost:3000, give:5, ic:'packU', desc:'5 UNLOCK PACKS for the price of 4.'},
+  cos:{name:'COSMETIC PACK', cost:1500, n:3, ic:'packC', desc:'3 cosmetics. At least 1 RARE.'},
+  bigcos:{name:'BIG COSMETIC PACK', cost:4000, n:5, legend:true, ic:'packCB', desc:'5 cosmetics. 1 LEGENDARY for sure.'},
+  odds:{L:.01, E:.07, R:.22}, big:.03, god:.001, crit:.05, critPity:20, charmPity:8, critCoins:1500,
+};
+const RARITY = {C:{name:'COMMON', col:'#9a94b8'}, R:{name:'RARE', col:'#4fa3f7'}, E:{name:'EPIC', col:'#c58bff'}, L:{name:'LEGENDARY', col:'#f4b400'}};
+const BAG = {
+  s: {name:'SMALL XP SNACK', xp:60, rar:'C', ic:'snackS', desc:'Gives a critter 60 XP.'},
+  m: {name:'MEDIUM XP SNACK', xp:200, rar:'R', ic:'snackM', desc:'Gives a critter 200 XP.'},
+  l: {name:'LARGE XP SNACK', xp:600, rar:'E', ic:'snackL', desc:'Gives a critter 600 XP.'},
+  sc:{name:'COMMON SCROLL', rar:'C', ic:'scrollC', from:0, to:3, desc:"Teaches a critter one of its first 3 level-up moves early."},
+  sr:{name:'RARE SCROLL', rar:'R', ic:'scrollR', from:3, to:6, desc:"Teaches a critter one of its 4th to 6th level-up moves early."},
+  sl:{name:'LEGENDARY SCROLL', rar:'L', ic:'scrollL', from:6, to:99, desc:"Teaches a critter its 7th level-up move or a later one early."},
+  ch:{name:'EVOLUTION CHARM', rar:'E', ic:'charm', desc:'Lets a critter evolve, or grow its armor, once it reaches the level.'},
+};
+const HELD_PRICE = {thorn:3000, oak:3000, wind:3000, bark:3000, root:4000, clover:4000}, SHELF_N = 3;
+// COSMETICS: added later. Each entry {id, name, rar:'C'|'R'|'E'|'L'}; the four kinds already have their places.
+const COSMETICS = {color:[], frame:[], outfit:[], bg:[]};
+const COS_KIND = {color:'CRITTER COLORS', frame:'CARD FRAMES', outfit:'TRAINER OUTFITS', bg:'CARD BACKGROUNDS'};
+const COS_DUPE = {C:100, R:300, E:800, L:2000};
+const cosAll = () => Object.values(COSMETICS).flat();
+const coin0 = () => ({v:1, c:0, earned:0, packs:0, cpk:0, bcpk:0, bought:0, opened:0, lvPaid:1, pity:{crit:0, charm:0}, bag:{s:0, m:0, l:0, sc:0, sr:0, sl:0, ch:0}, taught:{}, free:[], evoMig:0, cos:{}});
+let coins = coin0();
 function coinLoad(){ let o = null; try{ o = JSON.parse(STORE.getItem('critterclash.coins') || 'null'); }catch(e){}
-  coins = Object.assign({v:1, c:0, earned:0, packs:0, bought:0, lvPaid:1}, o && typeof o === 'object' ? o : {}); return coins; }
+  const z = coin0(); o = o && typeof o === 'object' ? o : {};
+  coins = Object.assign(z, o, {pity: Object.assign(z.pity, o.pity || {}), bag: Object.assign(z.bag, o.bag || {}), taught: o.taught && typeof o.taught === 'object' ? o.taught : {}, free: Array.isArray(o.free) ? o.free : [], cos: o.cos && typeof o.cos === 'object' ? o.cos : {}});
+  return coins; }
 function coinSave(){ try{ STORE.setItem('critterclash.coins', JSON.stringify(coins)); }catch(e){} }
 function coinAdd(n){ n = Math.round(+n || 0); if(n <= 0) return 0; coinLoad(); coins.c += n; coins.earned += n; coinSave(); return n; }
 const lvPacks = L => { let n = 0; for(let l = 2; l <= L; l++) if(l > COIN.everyOtherTo || l % 2 === 0) n++; return n; };   // packs earned by reaching trainer level L
@@ -10385,7 +10477,7 @@ function awardTrainerXp(base, win, mult, lossBase){
 }
 function showTrainerXp(r){
   const a = trLevel(trainerXp), b = trLevel(trainerXp - r.gain), up = a.lv > b.lv, maxed = !a.need;
-  const tc = trainerCanvas(myLook(), 'stand'), pk = up ? packsFromLevels() : 0, pkT = pk ? `+${pk} CRITTER PACK${pk === 1 ? '' : 'S'}` : '';
+  const tc = trainerCanvas(myLook(), 'stand'), pk = up ? packsFromLevels() : 0, pkT = pk ? `+${pk} UNLOCK PACK${pk === 1 ? '' : 'S'}` : '';
   if(up){ const rows = $('#resXp .xplist') ? $('#resXp .xplist').children.length : 0, st = starsUpTo(a.lv) - starsUpTo(b.lv), at = XP_ROW_AT + rows*XP_ROW_GAP + XP_FILL + 350;
     setTimeout(() => { if(screens.result.hidden) return;   // a pop-up once the trainer's bar fills (no level number: that stays in MY TRAINER)
       const ok = unlCheapest() && starsHave() >= unlCheapest();
@@ -10621,7 +10713,7 @@ function endBr(){
 // coliseum critter XP: a medium win's worth, scaled by place like trainer XP (1st gets the most); no level gap online
 function awardBrXp(key, mult){
   const before = levelInfo(xpData[key] || 0), gain = Math.max(1, Math.round(LEVEL.win.medium * mult));
-  xpData[key] = (xpData[key] || 0) + gain; saveXp(); return [{k: key, gain, before, after: levelInfo(xpData[key])}];
+  const got = xpGive(key, gain); saveXp(); return [{k: key, gain: got, before, after: levelInfo(xpData[key])}];
 }
 function brXpMult(place, n){ return place <= 1 ? 1 : n <= 1 ? 1 : XP_PAY.loseBase + (1 - XP_PAY.loseBase)*.8*(n - place)/(n - 1); }
 function brShowResult(){
@@ -11179,7 +11271,7 @@ function homeLines(){
   try{ gcLoad(); if(CARDS_ON && gc && gc.packs) out.push(gc.packs === 1 ? 'A card pack is waiting for us!' : `${gc.packs} card packs are waiting for us!`); }catch(e){}
   try{ const r = JSON.parse(STORE.getItem('critterclash.gauntlet') || 'null'); if(r && r.floor) out.push(`Our Beacon climb is waiting on floor ${r.floor}!`); }catch(e){}
   if(!trainer) out.push('Make your trainer in MY TRAINER!');
-  try{ coinLoad(); if(coins.c >= COIN.pack) out.push('We have enough coins for a pack in the SHOP!'); }catch(e){}
+  try{ coinLoad(); if(coins.packs) out.push(coins.packs === 1 ? 'We have a pack to open in the SHOP!' : `We have ${coins.packs} packs to open in the SHOP!`); else if(coins.c >= PACKS.unlock.cost) out.push('We have enough coins for a pack in the SHOP!'); }catch(e){}
   try{ const c = unlCheapest(); if(c && starsHave() >= c) out.push('We can unlock a new critter in MY CRITTERS!'); }catch(e){}
   out.push(act === 'moon' && tod !== 'night' ? 'Hop, hop! Ready to go!' : HOME_SAY[act] || 'Ready to battle!');
   out.push(tod === 'morning' ? 'Good morning! Ready to battle?' : tod === 'night' ? 'One more battle before bed?' : tod === 'sunset' ? 'What a sunset! Battle time?' : "Let's battle!");
@@ -11216,9 +11308,10 @@ function homeSync(){
   try{ const r = JSON.parse(STORE.getItem('critterclash.gauntlet') || 'null'); run = !!(r && r.floor); }catch(e){}
   $('#playNew').hidden = !run;   // something waits in PLAY: a Beacon run to finish
   $('#playBtn').setAttribute('aria-label', run ? 'Play, a Beacon climb to finish' : 'Play');
-  try{ packsFromLevels(); coinLoad(); }catch(e){}
-  $('#hsShopSub').textContent = coins.c;   // just the number: the coin icon says what it is $('#hsShopDot').hidden = coins.c < COIN.pack;
-  $('#hsShop').setAttribute('aria-label', `Shop: ${coins.c} coins${coins.c >= COIN.pack ? ', enough for a pack' : ''}`);
+  try{ packsFromLevels(); charmMigrate(); coinLoad(); }catch(e){}
+  $('#hsShopSub').textContent = coins.c;   // just the number: the coin icon says what it is
+  $('#hsShopDot').hidden = coins.c < PACKS.unlock.cost && !(coins.packs + coins.cpk + coins.bcpk);
+  $('#hsShop').setAttribute('aria-label', `Shop: ${coins.c} coins${coins.packs ? `, ${coins.packs} packs to open` : ''}`);
   $('#shopBtn').hidden = !SHOP_OPEN; $('#shopNew').hidden = !packs; $('#shopBtn').setAttribute('aria-label', packs ? 'Shop, card packs to open' : 'Shop');   // packs you own open in the SHOP
 }
 function homeStart(){
@@ -11348,16 +11441,25 @@ let loadouts = {};
 try{ const l = JSON.parse(STORE.getItem('critterclash.loadout') || '{}'); if(l && typeof l === 'object') loadouts = l; }catch(e){}
 for(const k in loadouts) if(Array.isArray(loadouts[k])) loadouts[k] = loadouts[k].map(m => m === 'fullMoon' ? 'moonfall' : m);   // FULL MOON became MOONFALL: keep the slot
 function saveLoadouts(){ try{ STORE.setItem('critterclash.loadout', JSON.stringify(loadouts)); }catch(e){} }
-function knownMoves(key){ const lv = levelOf(key); return [...SPECIES[key].moves, ...learnsetOf(key).filter(e => e.move && MOVES[e.move] && lv >= e.lv).map(e => e.move)]; }
+const taughtOf = key => coins.taught[lineIdOf(key)] || [];
+function knownMoves(key, solo){ const lv = levelOf(key), t = solo === false ? [] : taughtOf(key); return [...SPECIES[key].moves, ...learnsetOf(key).filter(e => e.move && MOVES[e.move] && (lv >= e.lv || t.includes(e.move))).map(e => e.move)]; }
+// a line's level-up moves in order (what the scrolls go by)
+function lvMovesOf(key){ const id = lineIdOf(key), ll = LINE_LEARN[id]; return (ll ? ll.slice().sort((a, b) => a.lv - b.lv) : learnsetOf(curForm(id))).filter(x => x.move && MOVES[x.move]); }
+function scrollFor(key, move){ const i = lvMovesOf(key).findIndex(x => x.move === move); return i < 0 ? null : Object.keys(BAG).find(k => BAG[k].from !== undefined && i >= BAG[k].from && i < BAG[k].to); }
+function teachMove(key, move){
+  const t = scrollFor(key, move); coinLoad(); if(!t || !(coins.bag[t] > 0) || knownMoves(key).includes(move)) return false;
+  coins.bag[t]--; const id = lineIdOf(key); (coins.taught[id] ||= []).push(move); coinSave(); return true;
+}
 // online: the equipped moves each player brings (only for the critters they picked), checked on arrival
-function equipMap(){ const m = {}; for(const k of new Set([pick, ...pickTeam, brPick])) if(k && SPECIES[k]) m[k] = loadoutOf(k); return m; }
+function equipMap(){ const m = {}; for(const k of new Set([pick, ...pickTeam, brPick])) if(k && SPECIES[k]) m[k] = loadoutOf(k, true); return m; }
 function netMoves(key, l, def){
   if(!SPECIES[key] || !Array.isArray(l) || l.length !== 3 || new Set(l).size !== 3) return def;
   const ok = [...SPECIES[key].moves, ...learnsetOf(key).map(e => e.move)];
   return l.every(m => typeof m === 'string' && MOVES[m] && ok.includes(m)) ? l.slice() : def;
 }
-function loadoutOf(key){
-  const def = SPECIES[key].moves, l = loadouts[key], known = knownMoves(key);
+function loadoutOf(key, online){
+  const def = SPECIES[key].moves, known = knownMoves(key, !online); let l = loadouts[key];
+  if(online && Array.isArray(l) && l.length === 3){ const ok = l.filter(m => known.includes(m)); for(const m of known) if(ok.length < 3 && !ok.includes(m)) ok.push(m); l = ok; }   // online: a move taught early sits out
   if(!Array.isArray(l) || l.length !== 3 || new Set(l).size !== 3 || !l.every(m => known.includes(m))) return def.slice();
   return l.slice();
 }
@@ -11407,7 +11509,15 @@ function foeForm(x, lv){
 }
 function evoLineOf(key){ for(const L of EVO_LINES){ const i = L.stages.indexOf(key); if(i >= 0) return {L, i}; } return null; }
 function nextEvo(key){ const e = evoLineOf(key); if(!e || e.i >= e.L.stages.length - 1) return null; return {to: e.L.stages[e.i+1], lv: e.L.at[e.i]}; }
-function canEvolve(key){ if(armorDef(key)) return canArmorUp(key); const n = nextEvo(key); return !!(n && n.to && SPECIES[n.to] && levelOf(key) >= n.lv); }
+function evoReady(key){ if(armorDef(key)) return canArmorUp(key); const n = nextEvo(key); return !!(n && n.to && SPECIES[n.to] && levelOf(key) >= n.lv); }   // the level is there
+const charmOk = key => DEV || coins.free.includes(key) || coins.bag.ch > 0;
+const canEvolve = key => evoReady(key) && charmOk(key);   // ...and a charm (or a free evolution) to do it with
+function charmSpend(key){ coinLoad(); const i = coins.free.indexOf(key); if(i >= 0) coins.free.splice(i, 1); else if(!DEV && coins.bag.ch > 0) coins.bag.ch--; coinSave(); }
+function charmMigrate(){   // once: critters that could already evolve when charms came in keep that one evolution for free
+  coinLoad(); if(coins.evoMig) return; coins.evoMig = 1;
+  for(const id of LINE_IDS){ const k = curForm(id); if(k && SPECIES[k] && evoReady(k) && !coins.free.includes(k)) coins.free.push(k); }
+  coinSave();
+}
 function evolveNow(key){
   const n = nextEvo(key); if(!canEvolve(key)) return null;
   const keep = loadoutOf(key);   // evolving keeps the equipped moves
@@ -11582,13 +11692,9 @@ function openMonster(key){
   $('#monArt').style.setProperty('--suit', TYPES[sp.types[0]].c); $('#monArt').classList.toggle('locked', !open); $('#monLock').hidden = open;
   $('#monTypes').innerHTML = sp.types.map(chipHtml).join('');
   $('#monRole').textContent = `${ro.label} CLASS`;
-  const li = levelInfo(xpData[key] || 0), hpNow = Math.round(sp.hp * lvMult(li.lv));
-  $('#monLv').innerHTML = `LEVEL ${li.lv}${li.lv >= LEVEL.max ? ' MAX' : ''}<small>+${Math.round(li.lv*LEVEL.per*100)}% HP &amp; DMG</small>`;
-  $('#monXpBar').style.width = (li.lv >= LEVEL.max ? 100 : Math.round(li.into/li.need*100)) + '%';
-  $('#monXpTxt').textContent = li.lv >= LEVEL.max ? 'MAX LEVEL' : `XP ${li.into} / ${li.need} TO LEVEL ${li.lv+1}`;
+  monLvSync(key);
   monUpSync(key);
-  $('#monHp').textContent = hpNow; $('#monSpd').textContent = sp.speed;
-  Object.assign($('#monHpBar').style, {width: Math.min(100, Math.round(hpNow/200*100)) + '%', background:'#58d26b'});
+  $('#monSpd').textContent = sp.speed;
   Object.assign($('#monSpdBar').style, {width: Math.round(sp.speed/MAX_SPD*100) + '%', background:'#4fa3f7'});
   $('#monBlurb').textContent = sp.blurb;
   renderMoveLists(key);
@@ -11751,8 +11857,8 @@ function renderEvoChain(key){
       n.innerHTML = `<img alt=""${i > cur ? ' class="sil"' : ''} src="${SPR[skinKey(key, i)].front.img.toDataURL()}"><span>ARMOR ${i+1}</span>`;
       n.addEventListener('click', () => showArmorInfo(n, key, i)); box.appendChild(n);
     }
-    const btn = $('#monEvoBtn'); btn.hidden = !canArmorUp(key); if(!btn.hidden) btn.textContent = 'ARMOR UP!';
-    return;
+    const btn = $('#monEvoBtn'); btn.hidden = !canEvolve(key); if(!btn.hidden) btn.textContent = `ARMOR UP!${DEV || coins.free.includes(key) ? '' : ` (1 CHARM \u00b7 \u00d7${coins.bag.ch})`}`;
+    monEvoNeed(key); return;
   }
   const stages = e ? e.L.stages : [key], at = e ? e.L.at : [];
   stages.forEach((k, i) => {
@@ -11764,8 +11870,12 @@ function renderEvoChain(key){
     box.appendChild(n);
   });
   const btn = $('#monEvoBtn'); btn.hidden = !canEvolve(key);
-  if(!btn.hidden) btn.textContent = `EVOLVE INTO ${SPECIES[nextEvo(key).to].name}!`;
+  if(!btn.hidden) btn.textContent = `EVOLVE INTO ${SPECIES[nextEvo(key).to].name}!${DEV || coins.free.includes(key) ? '' : ` (1 CHARM \u00b7 \u00d7${coins.bag.ch})`}`;
+  monEvoNeed(key);
 }
+// the level is there but there's no charm: say where charms come from
+function monEvoNeed(key){ const el = $('#monEvoNeed'), need = isUnlocked(key) && evoReady(key) && !charmOk(key); el.hidden = !need;
+  if(need) el.textContent = `It needs an EVOLUTION CHARM to ${armorDef(key) ? 'grow its armor' : 'evolve'}, and it can't level up until then. Charms come in UNLOCK PACKS from the SHOP.`; }
 function showArmorInfo(node, key, i){
   if(toggledShut(node)) return;
   const a = armorDef(key), cur = armorStage(key), lv = levelOf(key), name = SPECIES[key].name;
@@ -11809,7 +11919,7 @@ function startEvolution(key, back){
 }
 function finishEvolution(){
   const r = evoRun; if(!r || r.done) return; r.done = true;
-  const to = r.arm ? armorUp(r.key) : evolveNow(r.key); if(!to) return;
+  const to = r.arm ? armorUp(r.key) : evolveNow(r.key); if(!to) return; charmSpend(r.key);
   const c = $('#evoCv').getContext('2d'); c.clearRect(0, 0, 32, 32); c.drawImage(SPR[r.arm ? r.toK : to].front.img, 0, 0);
   const done = r.arm ? `${SPECIES[r.key].name}'s armor grew stronger!` : `${SPECIES[r.key].name} evolved into ${SPECIES[to].name}!`;
   $('#evoText').textContent = done; $('#evoStop').hidden = true; $('#evoDone').hidden = false;
@@ -11829,7 +11939,8 @@ function showMonInfo(btn, what, k, keyboard){
   let html;
   if(what === 'locked'){
     const lv = levelOf(monKey), left = k.lv - lv;
-    html = `<p class="mi-t">${k.move && MOVES[k.move] ? MOVES[k.move].name : '??? NEW MOVE'}</p><p class="mi-s">LOCKED · LEARNS AT LEVEL ${k.lv}</p><p>A new move for ${sp.name}. ${left > 0 ? `Keep battling with it: ${left} more level${left > 1 ? 's' : ''} to go.` : 'Coming soon!'}</p>`;
+    const st = k.move && MOVES[k.move] ? scrollFor(monKey, k.move) : null;
+    html = `<p class="mi-t">${k.move && MOVES[k.move] ? MOVES[k.move].name : '??? NEW MOVE'}</p><p class="mi-s">LOCKED · LEARNS AT LEVEL ${k.lv}</p><p>A new move for ${sp.name}. ${left > 0 ? `Keep battling with it: ${left} more level${left > 1 ? 's' : ''} to go${evoStopped(monKey) && evoStop(monKey) < k.lv ? ` (after it ${armorDef(monKey) ? 'grows its armor' : 'evolves'})` : ''}.` : 'Coming soon!'}${st && left > 0 ? ` Or teach it now with a <b>${BAG[st].name}</b> (you have ${coins.bag[st] | 0}).` : ''}</p>`;
   } else if(what === 'passive'){
     const d = sp.passive.desc, pw = sp.passive.power, grows = pw !== undefined && pw < 1;
     html = `<p class="mi-t">${sp.passive.name}</p><p class="mi-s">PASSIVE · ALWAYS ON${pw !== undefined ? ` · ${Math.round(pw*100)}% POWER` : ''}</p><p>${d[0].toUpperCase() + d.slice(1)}.</p>${grows ? `<p style="margin-top:6px">It gets stronger each time ${armorDef(monKey) ? 'its armor grows' : 'it evolves'}.</p>` : ''}`;
@@ -11841,6 +11952,11 @@ function showMonInfo(btn, what, k, keyboard){
     html = `<p class="mi-t">${m.name}</p><p class="mi-s">${[m.type, (KIND_NAME[m.kind]||'Special').toUpperCase(), pow, `COOLDOWN ${cd} S`].map(nb).join(' · ')}</p><p>${MOVE_INFO[k] || ''}</p>${extra}`;
   }
   const box = openMonInfo(btn, html);
+  if(what === 'locked' && k.move && MOVES[k.move] && isUnlocked(monKey)){ const st = scrollFor(monKey, k.move);   // TEACH: a scroll teaches it now
+    if(st && coins.bag[st] > 0 && levelOf(monKey) < k.lv){ const tb = document.createElement('button'); tb.type = 'button'; tb.className = 'btn small mi-btn teach'; tb.textContent = `TEACH \u00b7 1 ${BAG[st].name}`;
+      tb.addEventListener('click', () => { if(!teachMove(monKey, k.move)) return; sfx.go(); srSay(`${sp.name} learned ${MOVES[k.move].name}!`); closeMonInfo(); renderMoveLists(monKey);
+        const row = [...document.querySelectorAll('#monLearn .mrow')].find(b => b.dataset.move === k.move); if(row) row.animate([{scale:1.06, filter:'brightness(1.4)'}, {scale:1, filter:'none'}], {duration:500}); });
+      box.appendChild(tb); } }
   // with a keyboard there's no dragging: EQUIP, then pick the slot
   if(keyboard && what === 'learn' && !loadoutOf(monKey).includes(k)){
     const eb = document.createElement('button'); eb.type = 'button'; eb.className = 'btn small mi-btn'; eb.textContent = 'EQUIP';
@@ -11871,6 +11987,36 @@ $('#colBtn').addEventListener('click', () => { ac(); buildCollection(); show('co
 $('#colBackBtn').addEventListener('click', () => { demoScene(); state = 'title'; show('title'); });
 $('#monBackBtn').addEventListener('click', () => { buildCollection(); show('collection'); });
 // the button under a locked critter: UNLOCK (costs stars); hidden once it's unlocked
+// the level, XP bar and HP on a critter's page (also after FEED)
+function monLvSync(key){
+  const sp = armorSp(key, armorStage(key)), li = levelInfo(xpData[key] || 0), hpNow = Math.round(sp.hp * lvMult(li.lv)), stop = evoStopped(key);
+  $('#monLv').innerHTML = `LEVEL ${li.lv}${li.lv >= LEVEL.max ? ' MAX' : ''}<small>+${Math.round(li.lv*LEVEL.per*100)}% HP &amp; DMG</small>`;
+  $('#monXpBar').style.width = (li.lv >= LEVEL.max || stop ? 100 : Math.round(li.into/li.need*100)) + '%';
+  $('#monXpTxt').textContent = li.lv >= LEVEL.max ? 'MAX LEVEL' : stop ? `NEEDS AN EVOLUTION CHARM` : `XP ${li.into} / ${li.need} TO LEVEL ${li.lv+1}`;
+  $('#monHp').textContent = hpNow; Object.assign($('#monHpBar').style, {width: Math.min(100, Math.round(hpNow/200*100)) + '%', background:'#58d26b'});
+  monFeedSync(key);
+}
+// FEED: XP snacks from the bag
+function monFeedSync(key){
+  coinLoad(); const open = isUnlocked(key) && !isSoon(key), box = $('#monSnacks'); $('#monFeed').hidden = !open; if(!open) return;
+  const lv = levelOf(key), max = lv >= LEVEL.max, stop = evoStopped(key);
+  box.innerHTML = '';
+  for(const t of ['s', 'm', 'l']){ const n = coins.bag[t] | 0, b = document.createElement('button'); b.type = 'button'; b.className = 'btn alt';
+    b.disabled = !n || max || stop; b.innerHTML = `<img alt="" src="${gaItemIcon(BAG[t].ic)}">${BAG[t].name.split(' ')[0]} \u00d7${n}<small>+${BAG[t].xp} XP</small>`;
+    b.setAttribute('aria-label', `${BAG[t].name}: ${n} in your bag, gives ${BAG[t].xp} XP`);
+    b.addEventListener('click', () => monFeed(key, t)); box.appendChild(b); }
+  const any = coins.bag.s + coins.bag.m + coins.bag.l;
+  $('#monFeedHint').textContent = max ? 'MAX LEVEL: it can\'t eat any more.' : stop ? `It's stopped at LV ${lv} until it ${armorDef(key) ? 'grows its armor' : 'evolves'}.` : any ? 'Tap a snack to feed it.' : 'XP snacks come in UNLOCK PACKS from the SHOP.';
+}
+function monFeed(key, t){
+  coinLoad(); if(!(coins.bag[t] > 0)) return;
+  const b0 = levelOf(key), g = xpGive(key, BAG[t].xp); if(g <= 0){ sfx.blip(); return; }
+  coins.bag[t]--; coinSave(); saveXp(); refreshLevelBadges();
+  const b1 = levelOf(key); monLvSync(key);
+  if(b1 > b0){ if(SND.on) [523,659,784,1047].forEach((f,i) => tone(f, f, .12, 'square', .04, i*.09)); srSay(`${SPECIES[key].name} reached level ${b1}!`); renderMoveLists(key); renderEvoChain(key); }
+  else { sfx.go(); srSay(`+${g} XP`); }
+  $('#monXpBar').parentElement.animate([{scale:1.06}, {scale:1}], {duration:260, easing:'cubic-bezier(.2,.8,.2,1)'});
+}
 function monUpSync(key, note){
   const id = lineIdOf(key), b = $('#monUpBtn'), h = $('#monUpHint');
   $('#monUp').hidden = isSoon(key) || (isUnlocked(id) && !note); if(isSoon(key)) return;
@@ -12204,7 +12350,7 @@ function showStreak(st){
 function awardXp(keys, win, mult){
   if(mult === undefined) mult = win ? 1 : LEVEL.lose;
   const base = (win ? LEVEL.win[diff] : LEVEL.win.easy) * mult, foeLv = foeLevelNow();
-  const out = keys.map(k => { const before = levelInfo(xpData[k] || 0), gain = Math.max(1, Math.round(base * gapMult(before.lv, foeLv, win) * (1 + ((gearOf(k) || {}).xp || 0)))); xpData[k] = (xpData[k] || 0) + gain; const after = levelInfo(xpData[k]); return {k, gain, before, after}; });
+  const out = keys.map(k => { const before = levelInfo(xpData[k] || 0), gain = Math.max(1, Math.round(base * gapMult(before.lv, foeLv, win) * (1 + ((gearOf(k) || {}).xp || 0)))); const got = xpGive(k, gain); const after = levelInfo(xpData[k]); return {k, gain: got, before, after}; });
   saveXp(); return out;
 }
 function showXp(rows){
@@ -12213,14 +12359,14 @@ function showXp(rows){
   rows.forEach(r => {
     const up = r.after.lv > r.before.lv, maxed = r.after.lv >= LEVEL.max;
     const learned = up ? learnsetOf(r.k).filter(e => e.move && MOVES[e.move] && e.lv > r.before.lv && e.lv <= r.after.lv).map(e => MOVES[e.move].name) : [];
-    const tags = (up ? [{t: 'LEVEL UP!'}] : []).concat(learned.map(n => ({t: `NEW MOVE \u00b7 ${n}`, c: 'xmv'})));
+    const tags = (up ? [{t: 'LEVEL UP!'}] : []).concat(learned.map(n => ({t: `NEW MOVE \u00b7 ${n}`, c: 'xmv'})), evoStopped(r.k) && !canEvolve(r.k) ? [{t: 'NEEDS AN EVOLUTION CHARM', c: 'xmv'}] : []);
     xpEntry({icon: critterIcon(r.k), name: SPECIES[r.k].name, lv0: r.before.lv, lv1: r.after.lv, maxed, up,
       from: up ? (r.before.need ? r.before.into / r.before.need * 100 : 100) : (r.before.need ? r.before.into / r.before.need * 100 : 100), to: maxed ? 100 : r.after.into / r.after.need * 100,
       gain: r.gain, tags});
     if(up) ups++;
   });
   const ready = rows.map(r => r.k).find(canEvolve), eb = $('#resEvoBtn'); eb.hidden = !ready;
-  if(ready){ eb.dataset.k = ready; eb.textContent = `${SPECIES[ready].name} CAN ${armorDef(ready) ? 'ARMOR UP' : 'EVOLVE'}!`; }
+  if(ready){ eb.dataset.k = ready; eb.textContent = `${SPECIES[ready].name} CAN ${armorDef(ready) ? 'ARMOR UP' : 'EVOLVE'}!${DEV || coins.free.includes(ready) ? '' : ' (1 CHARM)'}`; }
   if(ups){ setTimeout(() => { if(state !== 'result') return; if(SND.on){ [523,659,784,1047].forEach((f,i) => tone(f, f, .12, 'square', .04, i*.09)); } srSay('Level up!'); }, motionOK() ? XP_ROW_AT + 300 + XP_FILL : 300); }
 }
 let mapTilesBuilt = false;
@@ -12515,6 +12661,17 @@ GA_ICON.flag = ['.KK.........','.KcKKKKKKK..','.KcKrrrrrrK.','.KcKrWrrrrK.','.Kc
 GA_ICON.ribbon = ['...KKKKKK...','..KyyyyyyK..','.KyYYyyyyyK.','.KyYyyyydyK.','.KyyyyyyddK.','..KyyyyddK..','...KKKKKK...','...KrrKbbK..','..KrrK.KbbK.','..KrK...KbK.','..KK.....KK.','............'];
 GA_ICON.help = ['...KKKKKK...','..KyyyyyyK..','.KyyKKKKyyK.','.KKK...KyyK.','......KyyyK.','.....KyyyK..','....KyyyK...','....KyyK....','....KKKK....','....KKKK....','....KyyK....','....KKKK....'];
 GA_ICON.gear = ['....KKKK....','.KK.KwwK.KK.','.KwKKwwKKwK.','..KwWwwwwK..','KKKwwKKwwKKK','KwwwK..KwwwK','KwwwK..KwwwK','KKKwwKKwwKKK','..KwwwwwwK..','.KwKKwwKKwK.','.KK.KwwK.KK.','....KKKK....'];
+GA_ICON_PAL.v = '#7a4ad0'; GA_ICON_PAL.V = '#a07aee'; GA_ICON_PAL.m = '#d0487a'; GA_ICON_PAL.M = '#ff9ac0';
+{ const pk = (x, v) => ['...K.K.K.K..','..KKKKKKKKK.','..KVXXXXXXK.','..KVXXXXXXK.','..KyyyyyyyK.','..KyyWYyyyK.','..KyyyyyyyK.','..KVXXXXXXK.','..KVXXXXXXK.','..KVXXXXXXK.','..KKKKKKKKK.','...K.K.K.K..'].map(r => r.replace(/X/g, x).replace(/V/g, v));
+  GA_ICON.packU = pk('v', 'V'); GA_ICON.packC = pk('m', 'M'); GA_ICON.packCB = pk('y', 'Y').map((r, i) => i >= 4 && i <= 6 ? r.replace(/y/g, 'm').replace(/Y|W/g, 'M') : r);
+  const sn = x => ['.....Kg.....','....KggK....','...KKKKKK...','..KXXXXXXK..','.KXWXXXXXXK.','.KXWXXXXXXK.','.KXXXXXXXXK.','.KXXXXXXXXK.','..KXXXXXXK..','...KKKKKK...','............','............'].map(r => r.replace(/X/g, x));
+  GA_ICON.snackS = sn('o'); GA_ICON.snackM = sn('r'); GA_ICON.snackL = sn('p');
+  const sc = x => ['..KKKKKKKK..','.KXXXXXXXXK.','.KXKKKKKKXK.','..KOOOOOOK..','..KOddddOK..','..KOOOOOOK..','..KOddddOK..','..KOOOOOOK..','..KOdddOOK..','.KXKKKKKKXK.','.KXXXXXXXXK.','..KKKKKKKK..'].map(r => r.replace(/X/g, x));
+  GA_ICON.scrollC = sc('c'); GA_ICON.scrollR = sc('b'); GA_ICON.scrollL = sc('y');
+  GA_ICON.charm = ['.....KK.....','....K..K....','.....KK.....','....KppK....','...KpPPpK...','..KpPWPPpK..','.KpPPPPPPpK.','..KpPPPPpK..','...KpPPpK...','....KppK....','.....KK.....','............'];
+  GA_ICON.bag = ['....KKKK....','...K....K...','..KKKKKKKK..','.KccccccccK.','KccKKKKKKccK','KcKyyyyyyKcK','KccKKKKKKccK','KccccccccccK','KccccccccccK','KdccccccccdK','.KKKKKKKKKK.','............'];
+  GA_ICON.cards = ['............','.KKKK.......','.KWWKKKK....','.KWKVVVVK...','.KWKVWWVKKK.','.KKKVWWVKyK.','..KKVVVVKyK.','...KKKKKKyK.','.....KyyyyK.','.....KKKKKK.','............','............'];
+  GA_ICON.frame = ['KKKKKKKKKKKK','KyyyyyyyyyyK','KyKKKKKKKKyK','KyKwwwwwwKyK','KyKwwwwwwKyK','KyKwwwwwwKyK','KyKwwwwwwKyK','KyKwwwwwwKyK','KyKwwwwwwKyK','KyKKKKKKKKyK','KyyyyyyyyyyK','KKKKKKKKKKKK']; }
 GA_ICON.coin = ['...KKKKKK...','..KyyyyyyK..','.KyYYyyyyyK.','KyYyddddyydK','KyYdyyyydydK','KyydyyyydydK','KyydyyyydydK','KyyyddddyydK','.KyyyyyyydK.','.KdyyyyyddK.','..KKddddKK..','...KKKKKK...'];
 GA_ICON.ticket = ['............','............','KKKKKKKKKKKK','KyyyydyyyyyK','KyYyyyyKKKyK','.KyyydyyyyK.','.KyyyyyKKyK.','KyyyydyyyyyK','KyyyyyyyyyyK','KKKKKKKKKKKK','............','............'];
 const gaIconUrl = {};
@@ -12637,7 +12794,7 @@ function monItemSync(key){
   gearLoad(); const open = isUnlocked(key); $('#monItem').hidden = !open; if(!open) return;
   const id = lineIdOf(key), cur = gear.held[id] || '', owned = Object.keys(GEAR.items).filter(k => gear.own[k] > 0), box = $('#monItems');
   $('#monItemV').textContent = cur ? GEAR.items[cur].name : 'NONE';
-  $('#monItemHint').textContent = owned.length ? 'Works in your 1V1 and 3V3 battles. Each copy can be held by one critter.' : (SHOP_OPEN ? 'You have no items yet. Buy them in the SHOP.' : 'You have no items yet. The supply boat in the Beacon sells them.');
+  $('#monItemHint').textContent = owned.length ? 'Works in your 1V1 and 3V3 battles. Each copy can be held by one critter.' : 'You have no items yet. The SHELF in the SHOP sells them, and so does the supply boat in the Beacon.';
   box.innerHTML = ''; box.hidden = !owned.length; if(!owned.length) return;
   gearRow(box, 'none', 'NONE', 'Hold no item.', cur ? '' : 'ON', 'ok', !cur, () => monGive(key, ''));
   for(const k of owned){
@@ -13651,8 +13808,8 @@ function gaResult(win){
   const txp = awardTrainerXp(GA.trXp(fl.kind, fl.n), true, 1).gain; gaRun.txp = (gaRun.txp | 0) + txp; rfx.txp = txp;   // trainer XP: the same pool as every other mode
   const cups = [];   // critter XP: the levels in MY CRITTERS (not the run's LV)
   { const cx = GA.critXp(fl.kind, fl.n); let any = false;
-    gaRun.team.forEach((m, i) => { if(m.hp <= 0 || !isUnlocked(m.id)) return; const k = curForm(m.id), b0 = levelInfo(xpData[k] || 0).lv, g = Math.max(1, Math.round(cx * (1 + ((gearOf(k) || {}).xp || 0))));
-      xpData[k] = (xpData[k] || 0) + g; any = true; if(i === 0) rfx.cxp = g; const a = levelInfo(xpData[k]).lv; if(a > b0) cups.push(`${SPECIES[k].name} reached LEVEL ${a} in MY CRITTERS!`); });
+    gaRun.team.forEach((m, i) => { if(m.hp <= 0 || !isUnlocked(m.id)) return; const k = curForm(m.id), b0 = levelInfo(xpData[k] || 0).lv; let g = Math.max(1, Math.round(cx * (1 + ((gearOf(k) || {}).xp || 0))));
+      g = xpGive(k, g); any = true; if(i === 0) rfx.cxp = g; const a = levelInfo(xpData[k]).lv; if(a > b0) cups.push(`${SPECIES[k].name} reached LEVEL ${a} in MY CRITTERS!`); });
     if(any){ saveXp(); refreshLevelBadges(); } }
   { const lead = gaRun.team[0]; if(CARDS_ON && lead && Math.random() < SH.bond.chance){ gcLoad(); gc.cards[lead.id] = (gc.cards[lead.id] | 0) + SH.bond.n; gcSave(); rfx.bond = SH.bond.n; } }   // BOND CARDS: the lead may drop its cards
   if(fl.kind === 'trainer' || fl.kind === 'boss') gaRun.tb++;
@@ -16039,14 +16196,16 @@ function gaSteps(){
 // MY CRITTERS, the first time it opens: unlocking with stars
 function colSteps(){
   return [
-    {screen:'collection', target:()=>$('#colCount'), place:'bottom', nextLabel:'GOT IT', text:'<b>Locked</b> critters cost <b>★ STARS</b>. Your trainer earns stars every time it levels up. Open a locked critter to unlock it.'},
+    {screen:'collection', target:()=>$('#colCount'), place:'bottom', text:'<b>Locked</b> critters cost <b>★ STARS</b>. Your trainer earns stars every time it levels up. Open a locked critter to unlock it.'},
+    {screen:'collection', target:()=>$('#colCount'), place:'bottom', nextLabel:'GOT IT', text:'A critter stops leveling at its evolution level until it uses an <b>EVOLUTION CHARM</b>. Open a critter to feed it XP snacks, teach moves with scrolls and give it a held item.'},
   ];
 }
-function storeSteps(){
+function martSteps(){
   return [
-    {screen:'store', target:()=>$('#stCoins'), place:'bottom', text:'Every battle pays <b>coins</b>, in every mode. Wins pay more than losses.'},
-    {screen:'store', target:()=>$('#stPack'), place:'bottom', text:'<b>Packs</b> cost a lot of coins, so save up. Your trainer also earns packs by leveling up.'},
-    {screen:'store', target:()=>$('#stOwn'), place:'top', nextLabel:'GOT IT', text:'Your packs wait here. Opening them is <b>coming soon</b>.'},
+    {screen:'store', target:()=>$('#stPackBtn'), place:'bottom', text:'Buy <b>packs</b> with coins. Battles in every mode pay coins, and your trainer earns <b>UNLOCK PACKS</b> by leveling up.'},
+    {screen:'store', target:()=>$('#stOpenBtn'), place:'top', text:'<b>Open</b> your packs at the table. UNLOCK PACKS hold XP snacks, move scrolls, evolution charms and sometimes a new critter.'},
+    {screen:'store', target:()=>$('#stShelfBtn'), place:'bottom', text:'The <b>shelf</b> sells held items. Only a few show at a time, and they change every day.'},
+    {screen:'store', target:()=>$('#stBagBtn'), place:'top', nextLabel:'GOT IT', text:'What you get waits in your <b>bag</b>. Use it on a critter\'s page in <b>MY CRITTERS</b>: feed snacks, teach moves early, and evolve with a charm.'},
   ];
 }
 function shopSteps(){
@@ -16058,14 +16217,14 @@ function shopSteps(){
   ];
 }
 function tutStart(kind){
-  Object.assign(tut, {on:true, kind, i:0, steps: kind==='sp' ? spSteps() : kind==='team' ? teamSteps() : kind==='br' ? brSteps() : kind==='fr' ? frSteps() : kind==='ga' ? gaSteps() : kind==='home' ? homeSteps() : kind==='shop' ? shopSteps() : kind==='store' ? storeSteps() : kind==='bc' ? bcSteps() : kind==='ws' ? wsSteps() : kind==='ix' ? ixSteps() : kind==='col' ? colSteps() : mpSteps(), practice:false, data:{moved:0}});
+  Object.assign(tut, {on:true, kind, i:0, steps: kind==='sp' ? spSteps() : kind==='team' ? teamSteps() : kind==='br' ? brSteps() : kind==='fr' ? frSteps() : kind==='ga' ? gaSteps() : kind==='home' ? homeSteps() : kind==='shop' ? shopSteps() : kind==='mart' ? martSteps() : kind==='bc' ? bcSteps() : kind==='ws' ? wsSteps() : kind==='ix' ? ixSteps() : kind==='col' ? colSteps() : mpSteps(), practice:false, data:{moved:0}});
   $('#coachSkip').hidden = false;   // every tutorial can be skipped
   tutEl.root.hidden = false; tutShow();
 }
 function tutShow(){
   const s = tut.steps[tut.i]; if(!s){ tutEnd(); return; }
   if(s.enter) s.enter();
-  tutEl.step.textContent = `${tut.kind==='sp' ? 'HOW TO PLAY' : tut.kind==='team' ? 'TEAM BATTLES' : tut.kind==='br' ? 'COLISEUM' : tut.kind==='fr' ? 'FRIENDS' : tut.kind==='ga' ? 'BEACON' : tut.kind==='bc' ? 'BEACON NIGHTS' : tut.kind==='ws' ? 'BEACON WORKSHOP' : tut.kind==='ix' ? 'BEACON INDEX' : tut.kind==='home' ? 'HOME' : tut.kind==='shop' || tut.kind==='store' ? 'SHOP' : tut.kind==='col' ? 'MY CRITTERS' : 'PLAYING ONLINE'} · ${tut.i+1}/${tut.steps.length}`;
+  tutEl.step.textContent = `${tut.kind==='sp' ? 'HOW TO PLAY' : tut.kind==='team' ? 'TEAM BATTLES' : tut.kind==='br' ? 'COLISEUM' : tut.kind==='fr' ? 'FRIENDS' : tut.kind==='ga' ? 'BEACON' : tut.kind==='bc' ? 'BEACON NIGHTS' : tut.kind==='ws' ? 'BEACON WORKSHOP' : tut.kind==='ix' ? 'BEACON INDEX' : tut.kind==='home' ? 'HOME' : tut.kind==='shop' || tut.kind==='mart' ? 'SHOP' : tut.kind==='col' ? 'MY CRITTERS' : 'PLAYING ONLINE'} · ${tut.i+1}/${tut.steps.length}`;
   tutEl.text.innerHTML = typeof s.text === 'function' ? s.text() : s.text;
   const waits = !!(s.wait || s.until);
   tutEl.next.hidden = waits || !!s.noNext;
@@ -16205,37 +16364,239 @@ async function tryCode(raw){
   if(!act || !CODE_ACTIONS[act]){ sfx.blip(); $('#cheatIn').value = ''; codeMsg("That code doesn't work."); return; }
   $('#cheatIn').value = ''; CODE_ACTIONS[act]();
 }
-// the SHOP: buy a pack (tap BUY, then tap again to pay), see your coins and packs
-function packArt(cv){   // a foil pack: crimped ends, a gold band with a star
+/* ================= THE SHOP (a market stall up close) =================
+   A world scene like the Beacon's: the keeper behind the counter, the pack display (PACKS), the held-item SHELF on the back
+   wall, the WARDROBE (cosmetics), the table where packs are OPENed and the BAG. Each spot opens a view; BACK goes back to
+   the stall, then home. Buying asks for a second tap. */
+const ST_VIEWS = {hub:'#stHub', packs:'#stPacksV', shelf:'#stShelfV', open:'#stOpenV', bag:'#stBagV', ward:'#stWardV'};
+const ST_W = 128, ST_H = 160, ST_KEEPER = 'patbud';
+const st = {v:'hub', armed:'', t:0, fit:null, raf:0, pk:{}};
+function packArt(cv, type){   // a foil pack: crimped ends, a gold band with a star (purple: unlock; pink: cosmetic; gold: big cosmetic)
   const g = cv.getContext('2d'), r = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+  const [body, dark, hi, band, star] = {unlock:['#7a4ad0', '#5a34a0', '#a07aee', '#f4c430', '#fff3a8'], cos:['#d0487a', '#a8305e', '#ff9ac0', '#f4c430', '#fff3a8'], bigcos:['#f4c430', '#c89a20', '#fff3a8', '#d0487a', '#ff9ac0']}[type] || ['#7a4ad0', '#5a34a0', '#a07aee', '#f4c430', '#fff3a8'];
   g.clearRect(0, 0, 16, 22);
-  r(1, 2, 14, 18, '#1a1020'); r(2, 3, 12, 16, '#7a4ad0'); r(11, 3, 3, 16, '#5a34a0'); r(3, 3, 1, 16, '#a07aee');
-  for(let i = 0; i < 14; i++){ const h = i % 2 ? 2 : 3; r(1 + i, 0, 1, h, '#1a1020'); r(1 + i, 20 - (h - 2), 1, h, '#1a1020'); if(i && i < 13){ r(1 + i, 1, 1, h - 1, '#c8c4dc'); r(1 + i, 20 - (h - 2), 1, h - 2 || 1, '#c8c4dc'); } }
-  r(2, 8, 12, 6, '#f4c430'); r(2, 8, 12, 1, '#fff3a8'); r(2, 13, 12, 1, '#a06a1a');
-  r(7, 9, 2, 4, '#fff3a8'); r(6, 10, 4, 2, '#fff3a8'); r(7, 10, 2, 2, '#ffffff');
+  r(1, 2, 14, 18, '#1a1020'); r(2, 3, 12, 16, body); r(11, 3, 3, 16, dark); r(3, 3, 1, 16, hi);
+  for(let i = 0; i < 14; i++){ const h = i % 2 ? 2 : 3; r(1 + i, 0, 1, h, '#1a1020'); r(1 + i, 22 - h, 1, h, '#1a1020'); if(i && i < 13){ r(1 + i, 1, 1, h - 1, '#c8c4dc'); r(1 + i, 22 - h, 1, 1, '#c8c4dc'); } }
+  r(2, 8, 12, 6, band); r(2, 8, 12, 1, '#ffffff55'); r(2, 13, 12, 1, '#00000040');
+  r(7, 9, 2, 4, star); r(6, 10, 4, 2, star); r(7, 10, 2, 2, '#ffffff');
 }
 function stMsg(t){ $('#stMsg').textContent = t || ''; }
-function stRender(){
-  coinLoad(); $('#stCoinN').textContent = coins.c; $('#stOwnN').textContent = coins.packs;
-  const b = $('#stBuyBtn'), can = coins.c >= COIN.pack; b.disabled = !can; b.classList.toggle('armed', can && !!st.armed);
-  b.textContent = !can ? `${COIN.pack} COINS · NEED ${COIN.pack - coins.c} MORE` : st.armed ? `TAP AGAIN TO PAY ${COIN.pack}` : `BUY · ${COIN.pack} COINS`;
-  $('#stDevBtn').hidden = !DEV;
+const shelfToday = () => gaPickN(gaRng('shelf:' + gsDay()), Object.keys(HELD_PRICE), SHELF_N);
+const bagCount = () => Object.values(coins.bag).reduce((a, n) => a + (n | 0), 0);
+// the stall
+function stRefit(){ const f = worldFit($('#stCv'), $('#stMap'), ST_W, ST_H, [$('#stTitle'), $('#stStep')], [$('#stBackBtn')]); if(f) st.fit = f; return f; }
+const stIcons = {};
+function stIcon(k){ if(stIcons[k]) return stIcons[k]; const im = new Image(); im.src = gaItemIcon(k); return stIcons[k] = im; }
+function stDraw(t){
+  const cv = $('#stCv'); if(!cv) return; const g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
+  if(!st.fit || performance.now() - st.fit.at > 400) stRefit();
+  const F = st.fit || {W: ST_W, H: ST_H, ox: 0, oy: 0}, r = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); };
+  // around the stall: a warm sky and the market street, out to the screen's edges
+  for(let y = 0; y < F.H; y++){ const by = y - F.oy; r(0, y, F.W, 1, by < 112 ? (by < 30 ? '#f2b278' : by < 70 ? '#f6c48c' : '#f8d4a0') : (by % 6 === 0 ? '#8a7060' : '#a08672')); }
+  for(let i = 0; i < 40; i++){ const x = (i * 37) % F.W, y = F.oy + 114 + (i * 13) % Math.max(8, F.H - F.oy - 116); r(x, y, 3, 1, '#7a6050'); }
+  for(const side of [-1, 1]){ for(let x = side < 0 ? F.ox - 40 : F.ox + ST_W + 6; side < 0 ? x > -40 : x < F.W; x += side * 46){   // more stalls along the street
+    const c = (Math.abs(x - F.ox) / 46 | 0) % 2 ? '#4f8fe0' : '#58c04a'; r(x, F.oy + 40, 34, 4, '#5a3a1c'); for(let i = 0; i < 34; i++) r(x + i, F.oy + 30, 1, 10, (i / 4 | 0) % 2 ? '#f6ecd2' : c);
+    r(x + 2, F.oy + 44, 2, 68, '#6a4424'); r(x + 30, F.oy + 44, 2, 68, '#6a4424'); r(x, F.oy + 86, 34, 26, '#8a5a30'); r(x, F.oy + 86, 34, 3, '#b07a44'); } }
+  g.save(); g.translate(F.ox, F.oy);
+  // the back wall: planks
+  r(2, 12, 124, 100, '#8a5a30'); for(let y = 16; y < 112; y += 7) r(2, y, 124, 1, '#74482a'); for(let i = 0; i < 9; i++) r(10 + i * 14, 12 + (i % 3) * 7, 1, 6, '#74482a');
+  // the shelf (today's held items on it)
+  r(6, 58, 38, 3, '#5a3a1c'); r(6, 58, 38, 1, '#a0703a'); r(9, 61, 2, 4, '#5a3a1c'); r(39, 61, 2, 4, '#5a3a1c');
+  shelfToday().forEach((k, i) => { const im = stIcon(k); if(im.complete) g.drawImage(im, 8 + i * 12, 46, 12, 12); });
+  r(6, 40, 38, 2, '#5a3a1c');
+  // the wardrobe
+  r(92, 34, 30, 72, '#3a2210'); r(93, 35, 28, 70, '#7a4a26'); r(95, 38, 11, 64, '#8a5a30'); r(108, 38, 11, 64, '#8a5a30'); r(106, 38, 2, 64, '#3a2210');
+  r(104, 66, 1, 4, '#f4c430'); r(109, 66, 1, 4, '#f4c430'); r(92, 30, 30, 4, '#5a3a1c'); r(96, 104, 3, 4, '#3a2210'); r(115, 104, 3, 4, '#3a2210');
+  { const sw = REDUCED ? 0 : Math.round(Math.sin(t * 1.3)); r(98 + sw, 102, 6, 3, '#d0487a'); r(99 + sw, 101, 4, 1, '#ff9ac0'); }   // a scarf peeking out
+  // the keeper, behind the counter
+  { const fr = SPR[ST_KEEPER] && SPR[ST_KEEPER].front; if(fr){ const im = ((fr.frames && fr.frames[Math.floor(t / .5) % 2 ? 'idle1' : 'idle0']) || fr).img; g.drawImage(im, 48, 54 + (REDUCED ? 0 : Math.round(Math.sin(t * 2)))); } }
+  // the counter and the packs on display
+  r(4, 84, 120, 4, '#c99058'); r(4, 88, 120, 24, '#a06a3a'); r(4, 88, 120, 1, '#7a4a26');
+  for(let x = 10; x < 120; x += 22) r(x, 92, 16, 16, '#8a5a30');
+  [['unlock', 46], ['cos', 59], ['bigcos', 72]].forEach(([k, x], i) => { const pc = st.pk[k]; if(pc) g.drawImage(pc, x, 70 - (REDUCED ? 0 : Math.round(Math.max(0, Math.sin(t * 2.2 - i)) * 2)), 10, 14); });
+  r(86, 80, 6, 1, '#f4c430'); r(86, 81, 6, 1, '#a06a1a'); r(86, 82, 6, 1, '#f4c430'); r(87, 78, 4, 2, '#f4c430');   // coins on the counter
+  // the awning, its poles and a string of flags
+  r(0, 0, 4, 112, '#5a3a1c'); r(124, 0, 4, 112, '#5a3a1c');
+  for(let i = 0; i < 128; i++){ const c = (i / 8 | 0) % 2 ? '#f6ecd2' : '#d8453a'; r(i, 0, 1, 12, c); if(i % 8 > 1 && i % 8 < 7) r(i, 12, 1, 2, c); }
+  r(0, 11, 128, 1, 'rgba(0,0,0,.18)');
+  for(let i = 0; i < 9; i++){ const x = 8 + i * 14, c = ['#f4c430', '#4f8fe0', '#58c04a'][i % 3]; r(x, 17, 5, 1, c); r(x + 1, 18, 3, 1, c); r(x + 2, 19, 1, 1, c); }
+  r(4, 16, 120, 1, '#5a3a1c');
+  // the table where packs are opened: an open pack and two cards
+  r(8, 118, 36, 3, '#c99058'); r(8, 121, 36, 2, '#8a5a30'); r(11, 123, 3, 14, '#6a4424'); r(38, 123, 3, 14, '#6a4424');
+  r(12, 110, 8, 8, '#7a4ad0'); r(12, 110, 8, 2, '#f4c430'); r(22, 108, 8, 10, '#f6ecd2'); r(22, 108, 8, 2, '#f4b400'); r(32, 109, 8, 9, '#f6ecd2'); r(32, 109, 8, 2, '#4fa3f7');
+  // the bag: a satchel with a snack and a scroll peeking out
+  r(90, 124, 28, 16, '#3a2210'); r(91, 125, 26, 14, '#a0703a'); r(91, 125, 26, 5, '#8a5a30'); r(102, 129, 4, 3, '#f4c430');
+  r(94, 120, 5, 5, '#e8483c'); r(95, 119, 1, 1, '#58c04a'); r(108, 118, 3, 8, '#ffd6a8'); r(107, 118, 5, 1, '#a0703a');
+  g.restore();
 }
-const st = {armed:false, t:0};
+function stTick(now){ st.raf = 0; if(screens.store.hidden || st.v !== 'hub') return; stDraw(now / 1000); if(!REDUCED) st.raf = requestAnimationFrame(stTick); }
+function stStart(){ stRefit(); if(REDUCED) stDraw(0); else if(!st.raf) st.raf = requestAnimationFrame(stTick); }
+function stHubSync(){
+  $('#stSignN').textContent = coins.c;
+  const pk = coins.packs + coins.cpk + coins.bcpk; $('#stOpenSub').textContent = `${pk} PACK${pk === 1 ? '' : 'S'}`; $('#stOpenDot').hidden = !pk;
+  const n = bagCount(); $('#stBagSub').textContent = `${n} ITEM${n === 1 ? '' : 'S'}`;
+}
+function stView(v){
+  st.v = v; st.armed = ''; clearTimeout(st.t); screens.store.classList.toggle('worldscr', v === 'hub');
+  for(const k in ST_VIEWS) $(ST_VIEWS[k]).hidden = k !== v;
+  $('#stTitle').textContent = {packs:'PACKS', shelf:'SHELF', open:'OPEN PACKS', bag:'BAG', ward:'WARDROBE'}[v] || 'SHOP';
+  $('#stStep').textContent = v === 'hub' ? 'HOME' : 'SHOP';
+  $('#stBar').hidden = v === 'hub' || v === 'ward' || v === 'bag';
+  stRender(); screens.store.scrollTop = 0;
+  if(v === 'hub') stStart();
+}
+function stRender(){
+  coinLoad(); gearLoad(); $('#stCoinN').textContent = coins.c; stHubSync();
+  const v = st.v, arm = id => st.armed === id;
+  if(v === 'packs'){ const box = $('#stPackList'); box.innerHTML = ''; const cosOn = cosAll().length > 0;
+    for(const id of ['unlock', 'bundle', 'cos', 'bigcos']){ const P = PACKS[id], soon = (id === 'cos' || id === 'bigcos') && !cosOn, can = coins.c >= P.cost;
+      gearRow(box, P.ic, P.name, P.desc, soon ? 'COMING SOON' : arm(id) ? 'TAP AGAIN' : can ? `${P.cost}` : `${P.cost} \u00b7 NEED ${P.cost - coins.c}`, !soon && can ? 'ok' : '', false, () => stBuyPack(id));
+      const b = box.lastElementChild; b.disabled = soon; b.classList.toggle('armed', arm(id)); }
+    $('#stDevBtn').hidden = !DEV; }
+  if(v === 'shelf'){ const box = $('#stShelfList'); box.innerHTML = ''; $('#stShelfT').textContent = `TODAY'S SHELF \u00b7 NEW ITEMS IN ${gsLeft()}`;
+    for(const k of shelfToday()){ const it = GEAR.items[k], cost = HELD_PRICE[k], own = gear.own[k] | 0;
+      gearRow(box, k, it.name, it.desc + (own ? ` You have ${own}.` : ''), arm(k) ? 'TAP AGAIN' : coins.c >= cost ? `${cost}` : `${cost} \u00b7 NEED ${cost - coins.c}`, coins.c >= cost ? 'ok' : '', false, () => stBuyHeld(k));
+      box.lastElementChild.classList.toggle('armed', arm(k)); } }
+  if(v === 'open'){ const box = $('#stOpenList'); box.innerHTML = '';
+    const rows = [['unlock', 'packs'], ['cos', 'cpk'], ['bigcos', 'bcpk']].filter(([, f]) => coins[f] > 0 || f === 'packs');
+    for(const [id, f] of rows){ const P = PACKS[id], n = coins[f] | 0;
+      gearRow(box, P.ic, `${P.name} \u00d7${n}`, n ? 'Tap to open one.' : 'You have none. Buy them at PACKS, or level up your trainer.', n ? 'OPEN' : '', n ? 'ok' : '', false, () => { if(n) packOpen(id); });
+      box.lastElementChild.disabled = !n; }
+    $('#stOpenHint').textContent = `Packs opened: ${coins.opened}. While any critter is locked, one comes at least every ${PACKS.critPity} UNLOCK PACKS.`; }
+  if(v === 'bag'){ const box = $('#stBagList'); box.innerHTML = ''; let any = false;
+    const row = (ic, name, desc, n) => { any = true; box.insertAdjacentHTML('beforeend', `<div class="btn gaitem stbagrow">${gaItemRow(ic, name, desc, `\u00d7${n}`, '')}</div>`); };
+    for(const k in BAG){ const n = coins.bag[k] | 0; if(n) row(BAG[k].ic, BAG[k].name, BAG[k].desc, n); }
+    for(const k in GEAR.items){ const n = gear.own[k] | 0; if(n) row(k, GEAR.items[k].name, GEAR.items[k].desc + ' A held item.', n); }
+    if(!any) box.innerHTML = '<p class="hint">Your bag is empty. Open UNLOCK PACKS to fill it.</p>'; }
+  if(v === 'ward'){ const box = $('#stWardList'); box.innerHTML = '';
+    for(const k in COSMETICS){ const all = COSMETICS[k], have = all.filter(c => coins.cos[c.id]).length;
+      box.insertAdjacentHTML('beforeend', `<div class="btn gaitem stbagrow">${gaItemRow({frame:'frame', outfit:'cap', bg:'ticket', color:'paw'}[k], COS_KIND[k], all.length ? `${have} of ${all.length} found.` : 'Coming soon.', `${have}/${all.length}`, '')}</div>`); } }
+}
+// tap once to pick, tap again (within 3 s) to pay
+function stArm(id){ if(st.armed === id){ clearTimeout(st.t); st.armed = ''; return true; } sfx.blip(); st.armed = id; clearTimeout(st.t); st.t = setTimeout(() => { st.armed = ''; if(!screens.store.hidden) stRender(); }, 3000); stRender(); return false; }
+function stBuyPack(id){
+  const P = PACKS[id]; coinLoad(); if(coins.c < P.cost || ((id === 'cos' || id === 'bigcos') && !cosAll().length)) return;
+  if(!stArm(id)) return;
+  coins.c -= P.cost; coins.bought++;
+  if(id === 'bundle') coins.packs += P.give; else if(id === 'unlock') coins.packs++; else if(id === 'cos') coins.cpk++; else coins.bcpk++;
+  coinSave(); sfx.chime(); buzz([18, 30, 26]); stRender(); stMsg(id === 'bundle' ? `You bought ${P.give} UNLOCK PACKS! Open them at the table.` : `You bought a${id === 'unlock' ? 'n' : ''} ${P.name}! Open it at the table.`);
+}
+function stBuyHeld(k){
+  const cost = HELD_PRICE[k]; coinLoad(); if(coins.c < cost) return;
+  if(!stArm(k)) return;
+  coins.c -= cost; coinSave(); gearLoad(); gear.own[k] = Math.min(99, (gear.own[k] | 0) + 1); gearSave();
+  sfx.chime(); buzz([18, 30, 26]); stRender(); stMsg(`You bought ${GEAR.items[k].name}! Give it to a critter in MY CRITTERS.`);
+}
+/* ---- opening a pack: roll it (the prizes are saved right away), then the pack tears open and the drops flip over ---- */
+function rollRar(){ const r = Math.random(), o = PACKS.odds; return r < o.L ? 'L' : r < o.L + o.E ? 'E' : r < o.L + o.E + o.R ? 'R' : 'C'; }
+function unlockFree(id){ id = lineIdOf(id); if(isUnlocked(id)) return false; unlLoad().push(id); unlNew.add(id); try{ STORE.setItem('critterclash.unlocked', JSON.stringify(unlList)); }catch(e){} if(cardsBuilt) buildCardGrids(); return true; }
+function packRoll(type){
+  const P = PACKS[type], n = P.n; coinLoad();
+  let rars = Array.from({length:n}, rollRar); const god = Math.random() < PACKS.god; let big = false;
+  if(god) rars = rars.map(() => 'L');
+  else {
+    if(P.legend && !rars.includes('L')) rars[n - 1] = 'L';
+    if(!rars.some(x => x !== 'C')) rars[n - 1] = 'R';   // at least 1 RARE
+    if(Math.random() < PACKS.big){ const i = rars.findIndex(x => x !== 'L'); if(i >= 0){ rars[i] = 'L'; big = true; } }
+  }
+  const drops = type === 'unlock' ? unlockDrops(rars, god) : cosDrops(rars);
+  coins.opened++; coinSave();
+  return {type, drops, god, big};
+}
+function unlockDrops(rars, god){
+  const locked = PLAY_IDS.filter(id => !isUnlocked(id)).sort(() => Math.random() - .5), anyLocked = locked.length > 0;
+  let crit = god || Math.random() < PACKS.crit || (anyLocked && coins.pity.crit >= PACKS.critPity - 1);
+  if(crit && !rars.includes('L')) rars[rars.length - 1] = 'L';   // a critter is always a LEGENDARY drop
+  const drops = rars.map(rar => ({rar}));
+  for(const d of drops){
+    if(d.rar === 'L' && crit){ if(locked.length){ d.kind = 'crit'; d.id = locked.shift(); } else { d.kind = 'coins'; d.n = PACKS.critCoins; } if(!god) crit = false; continue; }
+    const two = {C:['s', 'sc'], R:['m', 'sr'], E:['l', 'ch'], L:['sl', 'sl']}[d.rar]; d.kind = 'bag'; d.k = two[Math.random() < .5 ? 0 : 1];
+  }
+  if(coins.pity.charm >= PACKS.charmPity - 1 && !drops.some(d => d.k === 'ch')){   // the charm pity: turn the plainest drop into a charm
+    const d = drops.filter(x => x.kind === 'bag').sort((a, b) => 'CREL'.indexOf(a.rar) - 'CREL'.indexOf(b.rar))[0]; if(d){ if(d.rar !== 'L') d.rar = 'E'; d.k = 'ch'; } }
+  for(const d of drops){
+    if(d.kind === 'crit') unlockFree(d.id);
+    else if(d.kind === 'coins'){ coins.c += d.n; coins.earned += d.n; }
+    else coins.bag[d.k] = (coins.bag[d.k] | 0) + 1;
+  }
+  coins.pity.crit = !anyLocked || drops.some(d => d.kind === 'crit') ? 0 : coins.pity.crit + 1;
+  coins.pity.charm = drops.some(d => d.k === 'ch') ? 0 : coins.pity.charm + 1;
+  return drops;
+}
+function cosDrops(rars){
+  return rars.map(rar => { const pool = cosAll().filter(c => c.rar === rar), c = pool[Math.random() * pool.length | 0];
+    if(!c || coins.cos[c.id]){ const n = COS_DUPE[rar]; coins.c += n; coins.earned += n; return {rar, kind:'coins', n, dupe: !!c, name: c ? c.name : ''}; }
+    coins.cos[c.id] = true; return {rar, kind:'cos', id:c.id, name:c.name}; });
+}
+const po = {res:null, step:0, t:[]};
+function packOpen(type){
+  coinLoad(); const f = {unlock:'packs', cos:'cpk', bigcos:'bcpk'}[type]; if(!(coins[f] > 0)) return;
+  coins[f]--; coinSave(); const res = packRoll(type); stRender();
+  po.res = res; po.step = 0; po.t.forEach(clearTimeout); po.t = [];
+  packArt($('#poPackCv'), type); $('#poPack').hidden = false; $('#poPack').classList.remove('tear'); $('#poTap').textContent = TOUCH ? 'TAP TO OPEN' : 'CLICK TO OPEN';
+  $('#poCards').innerHTML = ''; $('#poBtns').hidden = true;
+  const ban = $('#poBan'); ban.hidden = !res.god; ban.className = 'po-ban' + (res.god ? ' god' : ''); ban.textContent = res.god ? 'GOD PACK!' : '';
+  $('#popen').hidden = false; sfx.blip(); try{ $('#poPack').focus({preventScroll:true}); }catch(e){}
+  if(res.god){ tone(392, 1568, .5, 'square', .04); buzz([30, 40, 30, 40, 60]); }
+}
+function poDropFace(d){
+  if(d.kind === 'crit'){ const k = curForm(d.id); return {img: SPR[k].front.img.toDataURL(), name: SPECIES[k].name, sub: 'NEW CRITTER!'}; }
+  if(d.kind === 'coins') return {img: gaItemIcon('coin'), name: `${d.n} COINS`, sub: d.dupe ? `${d.name} (HAD IT)` : RARITY[d.rar].name};
+  if(d.kind === 'cos') return {img: gaItemIcon('frame'), name: d.name, sub: RARITY[d.rar].name};
+  return {img: gaItemIcon(BAG[d.k].ic), name: BAG[d.k].name, sub: RARITY[d.rar].name};
+}
+function poTear(){
+  if(!po.res || po.step) return; po.step = 1; $('#poPack').classList.add('tear'); sfx.go(); buzz([20]);
+  po.t.push(setTimeout(poShow, REDUCED ? 0 : 480));
+}
+function poShow(){   // the pack is gone: lay out the face-down drops and flip them one by one
+    if(!po.res || $('#poCards').children.length) return;
+    $('#poPack').hidden = true; if(po.res.big && !po.res.god){ $('#poBan').hidden = false; $('#poBan').textContent = 'BIG DROP!'; }
+    const box = $('#poCards'); box.innerHTML = '';
+    po.res.drops.forEach((d, i) => { const f = poDropFace(d), c = document.createElement('button'); c.type = 'button'; c.className = 'po-card ' + d.rar; c.style.setProperty('--rc', RARITY[d.rar].col);
+      c.innerHTML = `<i class="pb"></i><i class="pf" style="--rc:${RARITY[d.rar].col}"><img alt="" src="${f.img}"><b>${f.name}</b><small>${f.sub}</small></i>`;
+      c.setAttribute('aria-label', 'A face-down drop'); c.addEventListener('click', () => poFlip(c, d)); box.appendChild(c);
+      if(!REDUCED) c.animate([{opacity:0, translate:'0 30px'}, {opacity:1, translate:'0 0'}], {duration:260, delay:i * 70, easing:'cubic-bezier(.2,.8,.2,1)', fill:'backwards'}); });
+    // they flip by themselves, one after another (a LEGENDARY waits a beat longer); tapping one flips it now
+    let at = 500; po.res.drops.forEach((d, i) => { po.t.push(setTimeout(() => poFlip(box.children[i], d), at)); at += d.rar === 'L' ? 900 : 420; });
+    po.t.push(setTimeout(poDone, at + 200));
+}
+function poFlip(c, d){
+  if(!c || c.classList.contains('up')) return; c.classList.add('up'); const f = poDropFace(d);
+  c.setAttribute('aria-label', `${f.name}, ${RARITY[d.rar].name}`);
+  if(d.rar === 'L'){ tone(523, 1568, .35, 'square', .04); buzz([20, 30, 40]);
+    if(!REDUCED){ const r = c.getBoundingClientRect(); for(let i = 0; i < 14; i++){ const sp = document.createElement('i');
+      Object.assign(sp.style, {position:'fixed', left: r.left + r.width/2 + 'px', top: r.top + r.height/2 + 'px', width:'6px', height:'6px', background: i % 2 ? '#fff3a8' : '#f4b400', zIndex:41, pointerEvents:'none'});
+      document.body.appendChild(sp); const a = i / 14 * Math.PI * 2, dd = 60 + Math.random() * 50;
+      sp.animate([{translate:'0 0', opacity:1}, {translate:`${Math.cos(a) * dd}px ${Math.sin(a) * dd}px`, opacity:0}], {duration:700, easing:'cubic-bezier(.2,.8,.2,1)'}).onfinish = () => sp.remove(); } } }
+  else if(d.rar === 'E') tone(440, 880, .18, 'square', .035); else sfx.blip();
+  if(d.kind === 'crit') srSay(`New critter: ${f.name}!`);
+  if(po.step === 1 && [...$('#poCards').children].every(x => x.classList.contains('up'))) poDone();
+}
+function poDone(){
+  if(!po.res || po.step === 2) return; po.t.forEach(clearTimeout); po.t = []; poShow(); po.step = 2; po.t.forEach(clearTimeout); po.t = [];
+  [...$('#poCards').children].forEach((c, i) => poFlip(c, po.res.drops[i]));
+  coinLoad(); const more = {unlock:coins.packs, cos:coins.cpk, bigcos:coins.bcpk}[po.res.type] > 0;
+  $('#poMore').hidden = !more; $('#poBtns').hidden = false; try{ $('#poDone').focus({preventScroll:true}); }catch(e){}
+}
+function poClose(){ po.t.forEach(clearTimeout); po.t = []; po.res = null; po.step = 0; $('#popen').hidden = true; $('#poBan').hidden = true; if(!screens.store.hidden) stRender(); }
+$('#poPack').addEventListener('click', poTear);
+{ let y0 = null; $('#poPack').addEventListener('pointerdown', e => { y0 = e.clientY; }); $('#poPack').addEventListener('pointermove', e => { if(y0 !== null && Math.abs(e.clientY - y0) > 30){ y0 = null; poTear(); } }); }   // a swipe tears it too
+$('#popen').addEventListener('click', e => { if(po.step === 1 && $('#poCards').children.length && !e.target.closest('.po-card, #poPack')) poDone(); });   // tapping around the cards turns them all over
+$('#poDone').addEventListener('click', () => { sfx.blip(); poClose(); });
+$('#poMore').addEventListener('click', () => { const t = po.res && po.res.type; poClose(); if(t) packOpen(t); });
+// open the SHOP
 function openStore(){
-  st.armed = false; stMsg(''); state = 'title'; packArt($('#stPackCv')); show('store'); stRender(); screens.store.scrollTop = 0;
-  if(!tut.on && !tutSeen.store) setTimeout(() => { if(!tut.on && !screens.store.hidden && !tutSeen.store) tutStart('store'); }, 500);
+  stMsg(''); state = 'title'; for(const k of ['unlock', 'cos', 'bigcos']){ const c = document.createElement('canvas'); c.width = 16; c.height = 22; packArt(c, k); st.pk[k] = c; }
+  coinLoad(); show('store'); stView('hub');
+  if(!tut.on && !tutSeen.mart) setTimeout(() => { if(!tut.on && !screens.store.hidden && st.v === 'hub' && !tutSeen.mart) tutStart('mart'); }, 600);
 }
 $('#hsShop').addEventListener('click', () => { ac(); sfx.blip(); openStore(); });
-$('#stBuyBtn').addEventListener('click', () => {
-  coinLoad(); if(coins.c < COIN.pack) return;
-  if(!st.armed){ sfx.blip(); st.armed = true; clearTimeout(st.t); st.t = setTimeout(() => { st.armed = false; if(!screens.store.hidden) stRender(); }, 3000); stRender(); return; }
-  clearTimeout(st.t); st.armed = false; coins.c -= COIN.pack; coins.packs++; coins.bought++; coinSave();
-  sfx.chime(); buzz([18, 30, 26]); stRender(); stMsg('You bought a CRITTER PACK!');
-  $('#stOwnN').animate([{scale:1.4}, {scale:1}], {duration:300, easing:'cubic-bezier(.2,.8,.2,1)'});
-});
+for(const [b, v] of [['#stPackBtn', 'packs'], ['#stShelfBtn', 'shelf'], ['#stOpenBtn', 'open'], ['#stBagBtn', 'bag'], ['#stWardBtn', 'ward']])
+  $(b).addEventListener('click', () => { sfx.blip(); stMsg(''); stView(v); });
 $('#stDevBtn').addEventListener('click', () => { if(!DEV) return; sfx.blip(); coinAdd(COIN.dev); stRender(); });
-$('#stBackBtn').addEventListener('click', () => { sfx.blip(); st.armed = false; clearTimeout(st.t); state = 'title'; show('title'); });
+$('#stToColBtn').addEventListener('click', () => { sfx.blip(); $('#colBtn').click(); });
+$('#stBackBtn').addEventListener('click', () => { sfx.blip(); stMsg(''); if(st.v !== 'hub'){ stView('hub'); return; } st.armed = ''; clearTimeout(st.t); state = 'title'; show('title'); });
 $('#codesBtn').addEventListener('click', () => { ac(); sfx.blip(); codeMsg(''); $('#cheatIn').value = ''; $('#cheatGo').disabled = false; state = 'title'; show('codes'); });
 $('#codesBackBtn').addEventListener('click', () => { sfx.blip(); $('#cheatIn').blur(); demoScene(); state = 'title'; show('title'); });
 $('#cheatForm').addEventListener('submit', e => { e.preventDefault(); ac(); $('#cheatIn').blur(); tryCode($('#cheatIn').value); });
