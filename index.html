@@ -1015,8 +1015,83 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 .stcoin img{width:26px;height:26px;image-rendering:pixelated}
 .stcoin b{font-family:var(--display);font-size:28px;color:var(--volt);letter-spacing:.04em}
 .stcoin span{font-family:var(--label);font-size:12px;letter-spacing:.08em;color:var(--muted)}
-.wtag.stsign{left:50%;top:9%;bottom:auto;translate:-50% 0;pointer-events:none}
-.wtag.stsign::after{display:none}
+/* THE SHOP, close up: the keeper leans over the counter; packs hang from a rail above, today's held items sit in the
+   counter's glass case below, and OPEN / BAG / WARDROBE are planks along the bottom. Everything is sized in --u
+   (1/100 of the shop's width), which stRefit picks so the whole shop fits between the title and BACK. */
+#store > .sthub{position:absolute;inset:0;z-index:0;overflow:hidden;
+  background:linear-gradient(#5a3a1c 0 6px,transparent 6px) 0 0/100% 46px,repeating-linear-gradient(90deg,#8a5a30 0 calc(var(--u,4px)*14),#83552d calc(var(--u,4px)*14) calc(var(--u,4px)*28)),#8a5a30}
+.sthub[hidden]{display:none}
+.sthub::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(#0000 0 calc(var(--u,4px)*7 - 1px),#74482a calc(var(--u,4px)*7 - 1px) calc(var(--u,4px)*7));pointer-events:none}
+.sthub::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%,#0000 40%,rgba(20,10,4,.45));pointer-events:none}
+.st-shop{position:absolute;left:50%;top:0;translate:-50% 0;width:calc(var(--u,4px)*100);height:100%;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly}
+.st-sign{margin:0;display:flex;align-items:center;gap:calc(var(--u)*3);padding:calc(var(--u)*1.6) calc(var(--u)*4.5) calc(var(--u)*1.3);position:relative;
+  background:linear-gradient(#a8703c 0 50%,#9a6434 50% 100%);box-shadow:inset 0 3px 0 rgba(255,220,160,.35),inset 0 -3px 0 rgba(40,20,5,.35),0 0 0 3px #3a2210,0 5px 0 2px rgba(8,4,16,.35)}
+.st-sign::before,.st-sign::after{content:'';position:absolute;bottom:100%;width:3px;height:calc(var(--u)*3);background:#3a2210}
+.st-sign::before{left:18%}.st-sign::after{right:18%}
+.st-sign > b{font-family:var(--display);font-size:max(18px,calc(var(--u)*7.5));line-height:1;color:#fff3d6;text-shadow:2px 2px 0 #3a2210;letter-spacing:.04em}
+.st-sign > span{display:flex;align-items:center;gap:calc(var(--u)*1.2);padding:calc(var(--u)*.8) calc(var(--u)*2);background:#3a2210;box-shadow:inset 0 0 0 2px #5a3a1c}
+.st-sign img{width:max(14px,calc(var(--u)*5));height:max(14px,calc(var(--u)*5));image-rendering:pixelated}
+.st-sign span b{font-family:var(--display);font-size:max(13px,calc(var(--u)*5));line-height:1;color:var(--volt)}
+.st-rail{position:relative;align-self:stretch;display:flex;justify-content:space-around;padding-top:calc(var(--u)*2.6)}
+.st-rail::before{content:'';position:absolute;left:-4%;right:-4%;top:0;height:calc(var(--u)*2.6);background:linear-gradient(#a0703a 0 40%,#6a4424 40%);box-shadow:0 0 0 2px #3a2210,0 4px 0 rgba(20,10,4,.35)}
+.st-item{all:unset;box-sizing:border-box;position:relative;display:flex;flex-direction:column;align-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.st-item:focus-visible{outline:2px dashed var(--volt);outline-offset:3px}
+.st-item .st-art{image-rendering:pixelated;display:block;filter:drop-shadow(0 calc(var(--u)*.8) 0 rgba(20,10,4,.4))}
+.st-rail .st-item{width:calc(var(--u)*22);transform-origin:50% 0;animation:stswing 3.2s ease-in-out infinite alternate}
+.st-rail .st-item:nth-child(2){animation-delay:-.8s}.st-rail .st-item:nth-child(3){animation-delay:-1.6s}.st-rail .st-item:nth-child(4){animation-delay:-2.4s}
+.st-rail .st-item::before{content:'';width:2px;height:calc(var(--u)*3.2);background:#2a1808}
+.st-rail .st-art{height:calc(var(--u)*19.5)}
+@keyframes stswing{from{rotate:-2.5deg}to{rotate:2.5deg}}
+.st-tag{display:flex;align-items:center;gap:calc(var(--u)*.8);margin-top:calc(var(--u)*1.2);padding:calc(var(--u)*.6) calc(var(--u)*1.6);background:#f6ecd2;box-shadow:0 0 0 2px #3a2210,0 3px 0 rgba(20,10,4,.35);font-family:var(--display);font-size:max(10px,calc(var(--u)*3.6));line-height:1;color:#3a2210;white-space:nowrap}
+.st-tag img{width:max(10px,calc(var(--u)*3.4));height:max(10px,calc(var(--u)*3.4));image-rendering:pixelated}
+.st-tag.need{color:#a8305e}
+.st-item.soon .st-art{filter:grayscale(1) brightness(.7)}
+.st-item.soon .st-tag{background:#c8bca4;color:#5a4a3a;font-family:var(--label);font-size:max(8px,calc(var(--u)*2.8));letter-spacing:.06em}
+.st-item:hover .st-art,.st-item:focus-visible .st-art{filter:brightness(1.15) drop-shadow(0 calc(var(--u)*.8) 0 rgba(20,10,4,.4))}
+.st-item:active{translate:0 2px}
+.st-keep{align-self:stretch;position:relative;line-height:0}
+.st-keep canvas{width:100%;aspect-ratio:100/48;image-rendering:pixelated;display:block}
+.st-case{align-self:stretch;position:relative;margin-top:calc(var(--u)*-1.2);padding:calc(var(--u)*1.4) calc(var(--u)*3) calc(var(--u)*2.4);
+  background:linear-gradient(#a06a3a,#8a5a30);box-shadow:0 0 0 3px #3a2210,inset 0 calc(var(--u)*1) 0 #7a4a26}
+.st-caset{margin:0 0 calc(var(--u)*1);font-family:var(--label);font-size:max(8px,calc(var(--u)*2.8));letter-spacing:.1em;color:#fff3d6;text-shadow:1px 1px 0 #3a2210}
+.st-cubbies{display:flex;justify-content:space-between;gap:calc(var(--u)*2)}
+.st-cubbies .st-item{flex:1;padding:calc(var(--u)*2) 0 calc(var(--u)*1.6);background:linear-gradient(160deg,rgba(220,240,255,.32),rgba(150,190,220,.16) 45%,rgba(220,240,255,.26));box-shadow:inset 0 0 0 2px #3a2210,inset 0 0 0 calc(var(--u)*1.1) #6a4424}
+.st-cubbies .st-art{width:calc(var(--u)*13);height:calc(var(--u)*13)}
+.st-cubbies .st-item.own::after{content:'OWNED';position:absolute;top:calc(var(--u)*1.4);right:calc(var(--u)*1.6);font-family:var(--label);font-size:max(7px,calc(var(--u)*2.2));letter-spacing:.06em;color:#fff3d6;background:#2e7a3a;padding:1px 3px;box-shadow:0 0 0 1px #3a2210}
+.st-acts{align-self:stretch;display:flex;gap:calc(var(--u)*2.4)}
+.st-plank{all:unset;box-sizing:border-box;flex:1;position:relative;min-height:max(42px,calc(var(--u)*11));display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*1.5);padding:calc(var(--u)*1) calc(var(--u)*1.2);cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  color:#fff3d6;text-shadow:1px 1px 0 #3a2210;background:linear-gradient(#a8703c 0 50%,#9a6434 50% 100%);box-shadow:inset 0 2px 0 rgba(255,220,160,.35),inset 0 -2px 0 rgba(40,20,5,.35),0 0 0 2px #3a2210,0 4px 0 1px rgba(8,4,16,.4)}
+.st-plank:hover,.st-plank:focus-visible{filter:brightness(1.12)}.st-plank:focus-visible{outline:2px dashed var(--volt);outline-offset:3px}
+.st-plank:active{translate:0 2px;box-shadow:inset 0 2px 0 rgba(255,220,160,.35),inset 0 -2px 0 rgba(40,20,5,.35),0 0 0 2px #3a2210,0 2px 0 1px rgba(8,4,16,.4)}
+.st-plank img{width:max(16px,calc(var(--u)*5.4));height:max(16px,calc(var(--u)*5.4));image-rendering:pixelated;flex:none}
+.st-plank > span{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
+.st-plank b{font-family:var(--display);font-weight:400;font-size:max(10px,calc(var(--u)*3.4));line-height:1;letter-spacing:.03em}
+.st-plank small{font-family:var(--body);font-weight:700;font-size:max(8px,calc(var(--u)*2.5));line-height:1;opacity:.85;white-space:nowrap}
+.st-plank .gadot{position:absolute;top:-5px;right:-5px;width:10px;height:10px;background:#ffd23f;box-shadow:0 0 0 2px var(--ink)}
+:root.reduced .st-rail .st-item{animation:none}
+/* the item pop-up: a paper price card in a wooden frame */
+#store > .st-pop{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:20px 16px;background:rgba(10,6,22,.72)}
+#store > .st-pop[hidden]{display:none}
+.st-popcard{position:relative;width:min(320px,100%);box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 16px 16px;background:#f6ecd2;color:#3a2210;
+  box-shadow:0 0 0 4px #a06a3a,0 0 0 7px #3a2210,0 10px 0 4px rgba(8,4,16,.45);animation:stpop .22s cubic-bezier(.2,.8,.2,1)}
+@keyframes stpop{from{scale:.85;opacity:0}to{scale:1;opacity:1}}
+:root.reduced .st-popcard{animation:none}
+.st-popart{line-height:0}
+.st-popart canvas,.st-popart img{image-rendering:pixelated;height:96px;width:auto}
+.st-popname{margin:0;font-family:var(--display);font-size:20px;line-height:1.1;letter-spacing:.03em;color:#3a2210}
+.st-popkind{margin:0;font-family:var(--label);font-size:10px;letter-spacing:.1em;color:#8a5a30}
+.st-popdesc{margin:0;font-size:14px;line-height:1.35;color:#3a2a1a}
+.st-popprice{margin:2px 0 0;display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center}
+.st-popprice img{width:22px;height:22px;image-rendering:pixelated}
+.st-popprice b{font-family:var(--display);font-size:22px;line-height:1;color:#3a2210}
+.st-popprice span{font-family:var(--label);font-size:10px;letter-spacing:.06em;color:#8a5a30}
+.st-popprice.need b{color:#a8305e}
+.st-popmsg{margin:0;min-height:0;font-size:13px;font-weight:700;color:#2e7a3a}
+.st-popmsg:empty{display:none}
+.st-popbtns{display:flex;gap:10px;margin-top:4px}
+.st-popbtns .btn{margin:0}
+#stPopBuy.armed{background:#ffd23f;animation:stpulse .5s ease-in-out infinite alternate}
+@keyframes stpulse{to{filter:brightness(1.15)}}
 .gaitem.armed .gp{background:var(--volt);color:var(--ink)}
 #popen{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:24px 12px;background:rgba(10,6,22,.94)}
 #popen[hidden]{display:none}
@@ -1477,26 +1552,38 @@ html.reduced .drag-ghost{rotate:none}
   <section id="store" class="screen" hidden>
     <p class="step" id="stStep">HOME</p>
     <h2 class="panel-title" id="stTitle">SHOP</h2>
-    <div class="world" id="stHub">
-      <div class="wstage"><canvas id="stCv" width="128" height="160" role="img" aria-label="The market stall"></canvas><div class="wbox" id="stMap">
-        <span class="wtag stsign" id="stSign" aria-hidden="true"><img alt="" data-ic="coin"><span><b id="stSignN">0</b></span></span>
-        <button class="wspot" id="stPackBtn" type="button" style="left:32%;top:41%;width:36%;height:13%"><span class="wtag main below"><img alt="" data-ic="packU"><span><b>PACKS</b></span></span></button>
-        <button class="wspot" id="stShelfBtn" type="button" style="left:4%;top:22%;width:31%;height:16%"><span class="wtag start"><img alt="" data-ic="thorn"><span><b>SHELF</b><small>TODAY</small></span></span></button>
-        <button class="wspot" id="stWardBtn" type="button" style="left:71%;top:21%;width:25%;height:44%"><span class="wtag end"><img alt="" data-ic="frame"><span><b>WARDROBE</b></span></span></button>
-        <button class="wspot" id="stOpenBtn" type="button" style="left:4%;top:70%;width:32%;height:17%"><span class="wtag start below"><img alt="" data-ic="cards"><span><b>OPEN</b><small id="stOpenSub">0 PACKS</small></span><i class="gadot" id="stOpenDot" hidden></i></span></button>
-        <button class="wspot" id="stBagBtn" type="button" style="left:66%;top:72%;width:28%;height:16%"><span class="wtag end below"><img alt="" data-ic="bag"><span><b>BAG</b><small id="stBagSub">0 ITEMS</small></span></span></button>
-      </div></div>
+    <div class="sthub" id="stHub">
+      <div class="st-shop" id="stShop">
+        <p class="st-sign" id="stSign"><b>SHOP</b><span><img alt="" data-ic="coin"><b id="stSignN">0</b></span></p>
+        <div class="st-rail" id="stRail" role="group" aria-label="Packs for sale"></div>
+        <div class="st-keep"><canvas id="stCv" width="100" height="48" role="img" aria-label="PATBUD, the shopkeeper, leans over the counter"></canvas></div>
+        <div class="st-case" id="stCase" role="group" aria-label="Today's held items"><p class="st-caset" id="stCaseT">TODAY</p><div class="st-cubbies" id="stCubbies"></div></div>
+        <div class="st-acts">
+          <button class="st-plank" id="stOpenBtn" type="button"><img alt="" data-ic="cards"><span><b>OPEN</b><small id="stOpenSub">0 PACKS</small></span><i class="gadot" id="stOpenDot" hidden></i></button>
+          <button class="st-plank" id="stBagBtn" type="button"><img alt="" data-ic="bag"><span><b>BAG</b><small id="stBagSub">0 ITEMS</small></span></button>
+          <button class="st-plank" id="stWardBtn" type="button"><img alt="" data-ic="frame"><span><b>WARDROBE</b><small>SOON</small></span></button>
+        </div>
+      </div>
     </div>
     <p class="stcoin stbar" id="stBar" hidden><img alt="" data-ic="coin"><b id="stCoinN">0</b><span>COINS</span></p>
-    <div class="panelbox gaws" id="stPacksV" hidden><div class="gaitems wide" id="stPackList"></div><p class="hint">Battles in every mode pay coins. Trainer level-ups give UNLOCK PACKS too.</p>
-      <button class="btn alt small" id="stDevBtn" type="button" hidden>+1000 COINS (DEV)</button></div>
-    <div class="panelbox gaws" id="stShelfV" hidden><p class="galbl" id="stShelfT">TODAY'S SHELF</p><div class="gaitems wide" id="stShelfList"></div><p class="hint">Held items work in your single-player battles. Give them out on a critter's page in MY CRITTERS.</p></div>
     <div class="panelbox gaws" id="stOpenV" hidden><div class="gaitems wide" id="stOpenList"></div><p class="hint" id="stOpenHint"></p></div>
     <div class="panelbox gaws" id="stBagV" hidden><div class="gaitems wide" id="stBagList"></div><p class="hint">Use these on a critter's page in MY CRITTERS.</p><button class="btn small" id="stToColBtn" type="button">MY CRITTERS</button></div>
     <div class="panelbox gaws" id="stWardV" hidden><div class="gaitems wide" id="stWardList"></div><p class="hint">Cosmetics are coming soon. They will come from COSMETIC PACKS.</p></div>
     <p class="hint" id="stMsg" aria-live="polite"></p>
     <div class="dock">
       <button class="btn alt" id="stBackBtn" type="button">BACK</button>
+    </div>
+    <div class="st-pop" id="stPop" hidden role="dialog" aria-modal="true" aria-labelledby="stPopName">
+      <div class="st-popcard" id="stPopCard">
+        <div class="st-popart" id="stPopArt"></div>
+        <p class="st-popname" id="stPopName"></p>
+        <p class="st-popkind" id="stPopKind"></p>
+        <p class="st-popdesc" id="stPopDesc"></p>
+        <p class="st-popprice"><img alt="" data-ic="coin"><b id="stPopCost"></b><span id="stPopHave"></span></p>
+        <p class="st-popmsg" id="stPopMsg" aria-live="polite"></p>
+        <div class="st-popbtns"><button class="btn alt" id="stPopBack" type="button">BACK</button><button class="btn" id="stPopBuy" type="button">BUY</button></div>
+        <button class="btn alt small" id="stDevBtn" type="button" hidden>+1000 COINS (DEV)</button>
+      </div>
     </div>
   </section>
 
@@ -10072,6 +10159,7 @@ const BACK_BTN = {friends:'#frBackBtn', codes:'#codesBackBtn', store:'#stBackBtn
 function goBack(){
   if(gcu){ gcUpTap(); return; }   // the card upgrade pop-up: skip its animation, or close it
   if(!$('#popen').hidden){ if(po.step === 1) poDone(); else if(po.step === 2) poClose(); else poTear(); return; }   // opening a pack
+  if(!$('#stPop').hidden){ stPopClose(); return; }   // a shop item's pop-up
   const k = Object.keys(screens).find(n => !screens[n].hidden);
   if(!k){ if(state === 'fight' || state === 'count') pauseGame(); return; }
   if(tut.on && !tut.practice && k !== 'title') tutEnd();   // back (Escape or the phone's gesture) during a menu tutorial skips it, as its own BACK does; left on, it kept its padding on every screen
@@ -16246,9 +16334,9 @@ function colSteps(){
 }
 function martSteps(){
   return [
-    {screen:'store', target:()=>$('#stPackBtn'), place:'bottom', text:'Buy <b>packs</b> with coins. Battles in every mode pay coins, and your trainer earns <b>UNLOCK PACKS</b> by leveling up.'},
-    {screen:'store', target:()=>$('#stOpenBtn'), place:'top', text:'<b>Open</b> your packs at the table. UNLOCK PACKS hold XP snacks, move scrolls, evolution charms and sometimes a new critter.'},
-    {screen:'store', target:()=>$('#stShelfBtn'), place:'bottom', text:'The <b>shelf</b> sells held items. Only a few show at a time, and they change every day.'},
+    {screen:'store', target:()=>$('#stRail'), place:'bottom', text:'<b>Packs</b> hang up top. Tap one to see what it holds and what it costs. Battles in every mode pay coins, and your trainer earns <b>UNLOCK PACKS</b> by leveling up.'},
+    {screen:'store', target:()=>$('#stCase'), place:'top', text:'The <b>glass case</b> sells held items. Only a few show at a time, and they change every day.'},
+    {screen:'store', target:()=>$('#stOpenBtn'), place:'top', text:'<b>Open</b> your packs here. UNLOCK PACKS hold XP snacks, move scrolls, evolution charms and sometimes a new critter.'},
     {screen:'store', target:()=>$('#stBagBtn'), place:'top', nextLabel:'GOT IT', text:'What you get waits in your <b>bag</b>. Use it on a critter\'s page in <b>MY CRITTERS</b>: feed snacks, teach moves early, and evolve with a charm.'},
   ];
 }
@@ -16412,9 +16500,9 @@ async function tryCode(raw){
    A world scene like the Beacon's: the keeper behind the counter, the pack display (PACKS), the held-item SHELF on the back
    wall, the WARDROBE (cosmetics), the table where packs are OPENed and the BAG. Each spot opens a view; BACK goes back to
    the stall, then home. Buying asks for a second tap. */
-const ST_VIEWS = {hub:'#stHub', packs:'#stPacksV', shelf:'#stShelfV', open:'#stOpenV', bag:'#stBagV', ward:'#stWardV'};
-const ST_W = 128, ST_H = 160, ST_KEEPER = 'patbud';
-const st = {v:'hub', armed:'', t:0, fit:null, raf:0, pk:{}};
+const ST_VIEWS = {hub:'#stHub', open:'#stOpenV', bag:'#stBagV', ward:'#stWardV'};
+const ST_KEEPER = 'patbud';
+const st = {v:'hub', armed:'', t:0, raf:0, pk:{}, it:null, cheer:0, paw:null, fitAt:0};
 function packArt(cv, type){   // a foil pack: crimped ends, a gold band with a star (purple: unlock; pink: cosmetic; gold: big cosmetic)
   const g = cv.getContext('2d'), r = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
   const [body, dark, hi, band, star] = {unlock:['#7a4ad0', '#5a34a0', '#a07aee', '#f4c430', '#fff3a8'], cos:['#d0487a', '#a8305e', '#ff9ac0', '#f4c430', '#fff3a8'], bigcos:['#f4c430', '#c89a20', '#fff3a8', '#d0487a', '#ff9ac0']}[type] || ['#7a4ad0', '#5a34a0', '#a07aee', '#f4c430', '#fff3a8'];
@@ -16427,54 +16515,102 @@ function packArt(cv, type){   // a foil pack: crimped ends, a gold band with a s
 function stMsg(t){ $('#stMsg').textContent = t || ''; }
 const shelfToday = () => gaPickN(gaRng('shelf:' + gsDay()), Object.keys(HELD_PRICE), SHELF_N);
 const bagCount = () => Object.values(coins.bag).reduce((a, n) => a + (n | 0), 0);
-// the stall
-function stRefit(){ const f = worldFit($('#stCv'), $('#stMap'), ST_W, ST_H, [$('#stTitle'), $('#stStep')], [$('#stBackBtn')]); if(f) st.fit = f; return f; }
-const stIcons = {};
-function stIcon(k){ if(stIcons[k]) return stIcons[k]; const im = new Image(); im.src = gaItemIcon(k); return stIcons[k] = im; }
-function stDraw(t){
-  const cv = $('#stCv'); if(!cv) return; const g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
-  if(!st.fit || performance.now() - st.fit.at > 400) stRefit();
-  const F = st.fit || {W: ST_W, H: ST_H, ox: 0, oy: 0}, r = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); };
-  // around the stall: a warm sky and the market street, out to the screen's edges
-  for(let y = 0; y < F.H; y++){ const by = y - F.oy; r(0, y, F.W, 1, by < 112 ? (by < 30 ? '#f2b278' : by < 70 ? '#f6c48c' : '#f8d4a0') : (by % 6 === 0 ? '#8a7060' : '#a08672')); }
-  for(let i = 0; i < 40; i++){ const x = (i * 37) % F.W, y = F.oy + 114 + (i * 13) % Math.max(8, F.H - F.oy - 116); r(x, y, 3, 1, '#7a6050'); }
-  for(const side of [-1, 1]){ for(let x = side < 0 ? F.ox - 40 : F.ox + ST_W + 6; side < 0 ? x > -40 : x < F.W; x += side * 46){   // more stalls along the street
-    const c = (Math.abs(x - F.ox) / 46 | 0) % 2 ? '#4f8fe0' : '#58c04a'; r(x, F.oy + 40, 34, 4, '#5a3a1c'); for(let i = 0; i < 34; i++) r(x + i, F.oy + 30, 1, 10, (i / 4 | 0) % 2 ? '#f6ecd2' : c);
-    r(x + 2, F.oy + 44, 2, 68, '#6a4424'); r(x + 30, F.oy + 44, 2, 68, '#6a4424'); r(x, F.oy + 86, 34, 26, '#8a5a30'); r(x, F.oy + 86, 34, 3, '#b07a44'); } }
-  g.save(); g.translate(F.ox, F.oy);
-  // the back wall: planks
-  r(2, 12, 124, 100, '#8a5a30'); for(let y = 16; y < 112; y += 7) r(2, y, 124, 1, '#74482a'); for(let i = 0; i < 9; i++) r(10 + i * 14, 12 + (i % 3) * 7, 1, 6, '#74482a');
-  // the shelf (today's held items on it)
-  r(6, 58, 38, 3, '#5a3a1c'); r(6, 58, 38, 1, '#a0703a'); r(9, 61, 2, 4, '#5a3a1c'); r(39, 61, 2, 4, '#5a3a1c');
-  shelfToday().forEach((k, i) => { const im = stIcon(k); if(im.complete) g.drawImage(im, 8 + i * 12, 46, 12, 12); });
-  r(6, 40, 38, 2, '#5a3a1c');
-  // the wardrobe
-  r(92, 34, 30, 72, '#3a2210'); r(93, 35, 28, 70, '#7a4a26'); r(95, 38, 11, 64, '#8a5a30'); r(108, 38, 11, 64, '#8a5a30'); r(106, 38, 2, 64, '#3a2210');
-  r(104, 66, 1, 4, '#f4c430'); r(109, 66, 1, 4, '#f4c430'); r(92, 30, 30, 4, '#5a3a1c'); r(96, 104, 3, 4, '#3a2210'); r(115, 104, 3, 4, '#3a2210');
-  { const sw = REDUCED ? 0 : Math.round(Math.sin(t * 1.3)); r(98 + sw, 102, 6, 3, '#d0487a'); r(99 + sw, 101, 4, 1, '#ff9ac0'); }   // a scarf peeking out
-  // the keeper, behind the counter
-  { const fr = SPR[ST_KEEPER] && SPR[ST_KEEPER].front; if(fr){ const im = ((fr.frames && fr.frames[Math.floor(t / .5) % 2 ? 'idle1' : 'idle0']) || fr).img; g.drawImage(im, 48, 54 + (REDUCED ? 0 : Math.round(Math.sin(t * 2)))); } }
-  // the counter and the packs on display
-  r(4, 84, 120, 4, '#c99058'); r(4, 88, 120, 24, '#a06a3a'); r(4, 88, 120, 1, '#7a4a26');
-  for(let x = 10; x < 120; x += 22) r(x, 92, 16, 16, '#8a5a30');
-  [['unlock', 46], ['cos', 59], ['bigcos', 72]].forEach(([k, x], i) => { const pc = st.pk[k]; if(pc) g.drawImage(pc, x, 70 - (REDUCED ? 0 : Math.round(Math.max(0, Math.sin(t * 2.2 - i)) * 2)), 10, 14); });
-  r(86, 80, 6, 1, '#f4c430'); r(86, 81, 6, 1, '#a06a1a'); r(86, 82, 6, 1, '#f4c430'); r(87, 78, 4, 2, '#f4c430');   // coins on the counter
-  // the awning, its poles and a string of flags
-  r(0, 0, 4, 112, '#5a3a1c'); r(124, 0, 4, 112, '#5a3a1c');
-  for(let i = 0; i < 128; i++){ const c = (i / 8 | 0) % 2 ? '#f6ecd2' : '#d8453a'; r(i, 0, 1, 12, c); if(i % 8 > 1 && i % 8 < 7) r(i, 12, 1, 2, c); }
-  r(0, 11, 128, 1, 'rgba(0,0,0,.18)');
-  for(let i = 0; i < 9; i++){ const x = 8 + i * 14, c = ['#f4c430', '#4f8fe0', '#58c04a'][i % 3]; r(x, 17, 5, 1, c); r(x + 1, 18, 3, 1, c); r(x + 2, 19, 1, 1, c); }
-  r(4, 16, 120, 1, '#5a3a1c');
-  // the table where packs are opened: an open pack and two cards
-  r(8, 118, 36, 3, '#c99058'); r(8, 121, 36, 2, '#8a5a30'); r(11, 123, 3, 14, '#6a4424'); r(38, 123, 3, 14, '#6a4424');
-  r(12, 110, 8, 8, '#7a4ad0'); r(12, 110, 8, 2, '#f4c430'); r(22, 108, 8, 10, '#f6ecd2'); r(22, 108, 8, 2, '#f4b400'); r(32, 109, 8, 9, '#f6ecd2'); r(32, 109, 8, 2, '#4fa3f7');
-  // the bag: a satchel with a snack and a scroll peeking out
-  r(90, 124, 28, 16, '#3a2210'); r(91, 125, 26, 14, '#a0703a'); r(91, 125, 26, 5, '#8a5a30'); r(102, 129, 4, 3, '#f4c430');
-  r(94, 120, 5, 5, '#e8483c'); r(95, 119, 1, 1, '#58c04a'); r(108, 118, 3, 8, '#ffd6a8'); r(107, 118, 5, 1, '#a0703a');
-  g.restore();
+// the shop's size: --u is 1/100 of its width, as big as fits between the step line and BACK
+function stRefit(){
+  const scr = screens.store, shop = $('#stShop'); if(!shop || scr.hidden || st.v !== 'hub') return;
+  const top = (() => { const e = $('#stStep'); return e.offsetTop + e.offsetHeight + 4; })(), back = $('#stBackBtn'), bot = back.getClientRects().length ? wTop(back) - wTop(scr) - 8 : scr.clientHeight - 90;
+  const H = Math.max(200, bot - top), W = scr.clientWidth - 24, u = Math.max(2.4, Math.min(W / 100, H / 152));
+  $('#stHub').style.setProperty('--u', u.toFixed(2) + 'px'); Object.assign(shop.style, {top: top + 'px', height: H + 'px'}); st.fitAt = performance.now();
 }
-function stTick(now){ st.raf = 0; if(screens.store.hidden || st.v !== 'hub') return; stDraw(now / 1000); if(!REDUCED) st.raf = requestAnimationFrame(stTick); }
-function stStart(){ stRefit(); if(REDUCED) stDraw(0); else if(!st.raf) st.raf = requestAnimationFrame(stTick); }
+// the keeper's fur color, for the paws on the counter
+function stPawCol(){
+  if(st.paw) return st.paw; try{ const im = SPR[ST_KEEPER].front.img, d = im.getContext('2d').getImageData(0, 0, im.width, im.height).data, n = {};
+    for(let i = 0; i < d.length; i += 4) if(d[i+3] > 200 && d[i] + d[i+1] + d[i+2] > 260){ const k = `${d[i]},${d[i+1]},${d[i+2]}`; n[k] = (n[k] || 0) + 1; }
+    const [c] = Object.entries(n).sort((a, b) => b[1] - a[1])[0]; return st.paw = `rgb(${c})`; }catch(e){ return st.paw = '#a07ad0'; }
+}
+// the keeper, close up: leaning over the counter top with both paws on it (a bell and a coin stack beside them)
+function stDraw(t){
+  const cv = $('#stCv'); if(!cv) return; const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, 100, 48);
+  const r = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); };
+  if(performance.now() - st.fitAt > 400) stRefit();
+  const cheer = performance.now() < st.cheer, bob = REDUCED ? 0 : cheer ? -Math.abs(Math.round(Math.sin(t * 14) * 3)) : Math.round(Math.sin(t * 2) * 1), lean = REDUCED ? 0 : Math.round(Math.sin(t * .9));
+  const fr = SPR[ST_KEEPER] && SPR[ST_KEEPER].front;
+  if(fr){ const fs = fr.frames || {}, im = ((cheer && fs.cheer) || fs[Math.floor(t / .55) % 2 ? 'idle1' : 'idle0'] || fr).img;
+    g.save(); g.translate(50 + lean, 2 + bob); g.rotate(lean * .03); g.drawImage(im, -32, 0, 64, 64); g.restore(); }
+  // the counter top (it hides the keeper's lower half) and its front edge
+  r(0, 34, 100, 9, '#c99058'); r(0, 34, 100, 1, '#e2b07a'); for(let x = 6; x < 100; x += 17) r(x, 36 + (x % 3), 7, 1, '#b07a44');
+  r(0, 43, 100, 5, '#7a4a26'); r(0, 43, 100, 1, '#5a3a1c');
+  // paws resting on the counter
+  const pc = stPawCol(), py = 31 + (cheer && !REDUCED ? Math.round(Math.sin(t * 14)) : 0);
+  for(const x of [30 + lean, 61 + lean]){ r(x, py, 9, 6, '#2a1a30'); r(x + 1, py, 7, 5, pc); r(x + 2, py + 4, 1, 1, '#2a1a30'); r(x + 4, py + 4, 1, 1, '#2a1a30'); r(x + 6, py + 4, 1, 1, '#2a1a30'); r(x + 2, py + 1, 2, 1, 'rgba(255,255,255,.35)'); }
+  // a bell on the right, a stack of coins on the left
+  r(84, 31, 9, 4, '#3a2210'); r(85, 30, 7, 4, '#f4c430'); r(86, 29, 5, 1, '#f4c430'); r(88, 27, 1, 2, '#3a2210'); r(86, 30, 2, 1, '#fff3a8'); r(83, 34, 11, 1, '#3a2210');
+  for(let i = 0; i < 3; i++){ r(8, 33 - i * 2, 8, 2, '#3a2210'); r(9, 33 - i * 2, 6, 1, '#f4c430'); } r(10, 28, 4, 1, '#fff3a8');
+}
+function stTick(now){ st.raf = 0; if(screens.store.hidden || st.v !== 'hub') return; stDraw(now / 1000); if(!REDUCED || performance.now() < st.cheer) st.raf = requestAnimationFrame(stTick); }
+function stStart(){ stRefit(); stDraw(0); if(!st.raf) st.raf = requestAnimationFrame(stTick); }
+// the things for sale: the 4 packs on the rail, today's 3 held items in the case
+function stArtFor(it, big){
+  if(it.kind === 'pack'){ const c = document.createElement('canvas');
+    if(it.id === 'bundle'){ c.width = 24; c.height = 25; const p = document.createElement('canvas'); p.width = 16; p.height = 22; packArt(p, 'unlock'); const g = c.getContext('2d'); [[8, 0], [4, 1.5], [0, 3]].forEach(([x, y]) => g.drawImage(p, x, Math.round(y))); }
+    else { c.width = 16; c.height = 22; packArt(c, it.id); }
+    c.className = 'st-art'; return c; }
+  const im = new Image(); im.alt = ''; im.src = gaItemIcon(it.id); im.className = 'st-art'; return im;
+}
+function stInfo(it){
+  coinLoad(); gearLoad();
+  if(it.kind === 'pack'){ const P = PACKS[it.id], soon = (it.id === 'cos' || it.id === 'bigcos') && !cosAll().length;
+    const have = it.id === 'cos' ? coins.cpk : it.id === 'bigcos' ? coins.bcpk : coins.packs;
+    return {name: P.name, kind: it.id === 'bundle' ? 'BUNDLE \u00b7 5 UNLOCK PACKS' : it.id === 'unlock' ? 'PACK \u00b7 CRITTER STUFF' : 'PACK \u00b7 COSMETICS', desc: P.desc, cost: P.cost, soon,
+      have: soon ? '' : `YOU HAVE ${have} ${it.id === 'cos' || it.id === 'bigcos' ? 'TO OPEN' : 'UNLOCK PACK' + (have === 1 ? '' : 'S') + ' TO OPEN'}`}; }
+  const G = GEAR.items[it.id], own = gear.own[it.id] | 0;
+  return {name: G.name, kind: `HELD ITEM \u00b7 NEW ONES IN ${gsLeft()}`, desc: G.desc + ' A critter holds it in single-player battles.', cost: HELD_PRICE[it.id], soon: false, have: own ? `YOU HAVE ${own}` : ''};
+}
+function stBuild(){
+  const rail = $('#stRail'), cub = $('#stCubbies'); rail.innerHTML = ''; cub.innerHTML = '';
+  const add = (box, it) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'st-item'; b.dataset.id = it.id; b.appendChild(stArtFor(it));
+    b.insertAdjacentHTML('beforeend', `<span class="st-tag"></span>`); b.addEventListener('click', () => { sfx.blip(); stPopOpen(it, b); }); b._it = it; box.appendChild(b); };
+  for(const id of ['unlock', 'bundle', 'cos', 'bigcos']) add(rail, {kind:'pack', id});
+  for(const k of shelfToday()) add(cub, {kind:'held', id:k});
+  stTags();
+}
+function stTags(){
+  coinLoad(); gearLoad(); $('#stCaseT').textContent = `TODAY'S HELD ITEMS \u00b7 NEW IN ${gsLeft()}`;
+  for(const b of document.querySelectorAll('#stShop .st-item')){ const f = stInfo(b._it), tag = b.querySelector('.st-tag');
+    b.classList.toggle('soon', f.soon); b.classList.toggle('own', b._it.kind === 'held' && !!(gear.own[b._it.id] | 0));
+    tag.className = 'st-tag' + (!f.soon && coins.c < f.cost ? ' need' : '');
+    tag.innerHTML = f.soon ? 'SOON' : `<img alt="" src="${gaItemIcon('coin')}">${f.cost}`;
+    b.setAttribute('aria-label', `${f.name}, ${f.soon ? 'coming soon' : f.cost + ' coins'}`); }
+}
+// the pop-up: what it is, what it costs, BUY (tap again to pay)
+function stPopOpen(it, from){
+  st.it = it; st.from = from || null; st.armed = ''; clearTimeout(st.t); $('#stPopMsg').textContent = '';
+  const art = $('#stPopArt'); art.innerHTML = ''; art.appendChild(stArtFor(it));
+  $('#stPop').hidden = false; stPopSync(); try{ $('#stPopBuy').disabled ? $('#stPopBack').focus({preventScroll:true}) : $('#stPopBuy').focus({preventScroll:true}); }catch(e){}
+}
+function stPopSync(){
+  const it = st.it; if(!it) return; const f = stInfo(it), can = !f.soon && coins.c >= f.cost, b = $('#stPopBuy');
+  $('#stPopName').textContent = f.name; $('#stPopKind').textContent = f.kind; $('#stPopDesc').textContent = f.desc;
+  $('#stPopCost').textContent = f.soon ? 'COMING SOON' : f.cost; $('#stPopCost').previousElementSibling.hidden = f.soon;
+  $('#stPopHave').textContent = f.soon ? '' : can ? f.have : `NEED ${f.cost - coins.c} MORE${f.have ? ' \u00b7 ' + f.have : ''}`;
+  $('#stPopCost').parentElement.classList.toggle('need', !f.soon && !can);
+  b.disabled = !can; b.classList.toggle('armed', st.armed === it.id); b.textContent = f.soon ? 'SOON' : st.armed === it.id ? 'TAP AGAIN TO PAY' : 'BUY';
+  $('#stDevBtn').hidden = !DEV;
+}
+function stPopClose(){ st.it = null; st.armed = ''; clearTimeout(st.t); $('#stPop').hidden = true; const f = st.from; st.from = null; if(f && f.isConnected) try{ f.focus({preventScroll:true}); }catch(e){} }
+function stBuy(){
+  const it = st.it; if(!it) return; const f = stInfo(it); if(f.soon || coins.c < f.cost) return;
+  if(st.armed !== it.id){ sfx.blip(); st.armed = it.id; clearTimeout(st.t); st.t = setTimeout(() => { st.armed = ''; stPopSync(); }, 3000); stPopSync(); return; }
+  st.armed = ''; clearTimeout(st.t); coins.c -= f.cost;
+  if(it.kind === 'pack'){ coins.bought++; if(it.id === 'bundle') coins.packs += PACKS.bundle.give; else if(it.id === 'unlock') coins.packs++; else if(it.id === 'cos') coins.cpk++; else coins.bcpk++; coinSave(); }
+  else { coinSave(); gearLoad(); gear.own[it.id] = Math.min(99, (gear.own[it.id] | 0) + 1); gearSave(); }
+  sfx.chime(); buzz([18, 30, 26]); st.cheer = performance.now() + 1200; if(!st.raf) st.raf = requestAnimationFrame(stTick);
+  $('#stPopMsg').textContent = it.kind === 'held' ? 'Thanks! Give it to a critter in MY CRITTERS.' : it.id === 'bundle' ? `Thanks! ${PACKS.bundle.give} packs are waiting at OPEN.` : 'Thanks! Open it at OPEN.';
+  stPopSync(); stTags(); stHubSync();
+}
+$('#stPopBuy').addEventListener('click', stBuy);
+$('#stPopBack').addEventListener('click', () => { sfx.blip(); stPopClose(); });
+$('#stPop').addEventListener('click', e => { if(!e.target.closest('#stPopCard')) stPopClose(); });
 function stHubSync(){
   $('#stSignN').textContent = coins.c;
   const pk = coins.packs + coins.cpk + coins.bcpk; $('#stOpenSub').textContent = `${pk} PACK${pk === 1 ? '' : 'S'}`; $('#stOpenDot').hidden = !pk;
@@ -16483,7 +16619,7 @@ function stHubSync(){
 function stView(v){
   st.v = v; st.armed = ''; clearTimeout(st.t); screens.store.classList.toggle('worldscr', v === 'hub');
   for(const k in ST_VIEWS) $(ST_VIEWS[k]).hidden = k !== v;
-  $('#stTitle').textContent = {packs:'PACKS', shelf:'SHELF', open:'OPEN PACKS', bag:'BAG', ward:'WARDROBE'}[v] || 'SHOP';
+  $('#stTitle').textContent = {open:'OPEN PACKS', bag:'BAG', ward:'WARDROBE'}[v] || 'SHOP'; $('#stTitle').hidden = v === 'hub';   // the shop's own sign says SHOP
   $('#stStep').textContent = v === 'hub' ? 'HOME' : 'SHOP';
   $('#stBar').hidden = v === 'hub' || v === 'ward' || v === 'bag';
   stRender(); screens.store.scrollTop = 0;
@@ -16492,15 +16628,6 @@ function stView(v){
 function stRender(){
   coinLoad(); gearLoad(); $('#stCoinN').textContent = coins.c; stHubSync();
   const v = st.v, arm = id => st.armed === id;
-  if(v === 'packs'){ const box = $('#stPackList'); box.innerHTML = ''; const cosOn = cosAll().length > 0;
-    for(const id of ['unlock', 'bundle', 'cos', 'bigcos']){ const P = PACKS[id], soon = (id === 'cos' || id === 'bigcos') && !cosOn, can = coins.c >= P.cost;
-      gearRow(box, P.ic, P.name, P.desc, soon ? 'COMING SOON' : arm(id) ? 'TAP AGAIN' : can ? `${P.cost}` : `${P.cost} \u00b7 NEED ${P.cost - coins.c}`, !soon && can ? 'ok' : '', false, () => stBuyPack(id));
-      const b = box.lastElementChild; b.disabled = soon; b.classList.toggle('armed', arm(id)); }
-    $('#stDevBtn').hidden = !DEV; }
-  if(v === 'shelf'){ const box = $('#stShelfList'); box.innerHTML = ''; $('#stShelfT').textContent = `TODAY'S SHELF \u00b7 NEW ITEMS IN ${gsLeft()}`;
-    for(const k of shelfToday()){ const it = GEAR.items[k], cost = HELD_PRICE[k], own = gear.own[k] | 0;
-      gearRow(box, k, it.name, it.desc + (own ? ` You have ${own}.` : ''), arm(k) ? 'TAP AGAIN' : coins.c >= cost ? `${cost}` : `${cost} \u00b7 NEED ${cost - coins.c}`, coins.c >= cost ? 'ok' : '', false, () => stBuyHeld(k));
-      box.lastElementChild.classList.toggle('armed', arm(k)); } }
   if(v === 'open'){ const box = $('#stOpenList'); box.innerHTML = '';
     const rows = [['unlock', 'packs'], ['cos', 'cpk'], ['bigcos', 'bcpk']].filter(([, f]) => coins[f] > 0 || f === 'packs');
     for(const [id, f] of rows){ const P = PACKS[id], n = coins[f] | 0;
@@ -16515,21 +16642,6 @@ function stRender(){
   if(v === 'ward'){ const box = $('#stWardList'); box.innerHTML = '';
     for(const k in COSMETICS){ const all = COSMETICS[k], have = all.filter(c => coins.cos[c.id]).length;
       box.insertAdjacentHTML('beforeend', `<div class="btn gaitem stbagrow">${gaItemRow({frame:'frame', outfit:'cap', bg:'ticket', color:'paw'}[k], COS_KIND[k], all.length ? `${have} of ${all.length} found.` : 'Coming soon.', `${have}/${all.length}`, '')}</div>`); } }
-}
-// tap once to pick, tap again (within 3 s) to pay
-function stArm(id){ if(st.armed === id){ clearTimeout(st.t); st.armed = ''; return true; } sfx.blip(); st.armed = id; clearTimeout(st.t); st.t = setTimeout(() => { st.armed = ''; if(!screens.store.hidden) stRender(); }, 3000); stRender(); return false; }
-function stBuyPack(id){
-  const P = PACKS[id]; coinLoad(); if(coins.c < P.cost || ((id === 'cos' || id === 'bigcos') && !cosAll().length)) return;
-  if(!stArm(id)) return;
-  coins.c -= P.cost; coins.bought++;
-  if(id === 'bundle') coins.packs += P.give; else if(id === 'unlock') coins.packs++; else if(id === 'cos') coins.cpk++; else coins.bcpk++;
-  coinSave(); sfx.chime(); buzz([18, 30, 26]); stRender(); stMsg(id === 'bundle' ? `You bought ${P.give} UNLOCK PACKS! Open them at the table.` : `You bought a${id === 'unlock' ? 'n' : ''} ${P.name}! Open it at the table.`);
-}
-function stBuyHeld(k){
-  const cost = HELD_PRICE[k]; coinLoad(); if(coins.c < cost) return;
-  if(!stArm(k)) return;
-  coins.c -= cost; coinSave(); gearLoad(); gear.own[k] = Math.min(99, (gear.own[k] | 0) + 1); gearSave();
-  sfx.chime(); buzz([18, 30, 26]); stRender(); stMsg(`You bought ${GEAR.items[k].name}! Give it to a critter in MY CRITTERS.`);
 }
 /* ---- opening a pack: roll it (the prizes are saved right away), then the pack tears open and the drops flip over ---- */
 function rollRar(){ const r = Math.random(), o = PACKS.odds; return r < o.L ? 'L' : r < o.L + o.E ? 'E' : r < o.L + o.E + o.R ? 'R' : 'C'; }
@@ -16631,14 +16743,14 @@ $('#poDone').addEventListener('click', () => { sfx.blip(); poClose(); });
 $('#poMore').addEventListener('click', () => { const t = po.res && po.res.type; poClose(); if(t) packOpen(t); });
 // open the SHOP
 function openStore(){
-  stMsg(''); state = 'title'; for(const k of ['unlock', 'cos', 'bigcos']){ const c = document.createElement('canvas'); c.width = 16; c.height = 22; packArt(c, k); st.pk[k] = c; }
-  coinLoad(); show('store'); stView('hub');
+  stMsg(''); state = 'title';
+  coinLoad(); stPopClose(); stBuild(); show('store'); stView('hub');
   if(!tut.on && !tutSeen.mart) setTimeout(() => { if(!tut.on && !screens.store.hidden && st.v === 'hub' && !tutSeen.mart) tutStart('mart'); }, 600);
 }
 $('#hsShop').addEventListener('click', () => { ac(); sfx.blip(); openStore(); });
-for(const [b, v] of [['#stPackBtn', 'packs'], ['#stShelfBtn', 'shelf'], ['#stOpenBtn', 'open'], ['#stBagBtn', 'bag'], ['#stWardBtn', 'ward']])
+for(const [b, v] of [['#stOpenBtn', 'open'], ['#stBagBtn', 'bag'], ['#stWardBtn', 'ward']])
   $(b).addEventListener('click', () => { sfx.blip(); stMsg(''); stView(v); });
-$('#stDevBtn').addEventListener('click', () => { if(!DEV) return; sfx.blip(); coinAdd(COIN.dev); stRender(); });
+$('#stDevBtn').addEventListener('click', () => { if(!DEV) return; sfx.blip(); coinAdd(COIN.dev); stRender(); stTags(); stPopSync(); });
 $('#stToColBtn').addEventListener('click', () => { sfx.blip(); $('#colBtn').click(); });
 $('#stBackBtn').addEventListener('click', () => { sfx.blip(); stMsg(''); if(st.v !== 'hub'){ stView('hub'); return; } st.armed = ''; clearTimeout(st.t); state = 'title'; show('title'); });
 $('#codesBtn').addEventListener('click', () => { ac(); sfx.blip(); codeMsg(''); $('#cheatIn').value = ''; $('#cheatGo').disabled = false; state = 'title'; show('codes'); });
