@@ -221,6 +221,17 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* phones never enla
 /* the packs: CARD (orange), MEGA (purple) */
 .pack.mega,.shpk.mega{--pkb:linear-gradient(160deg,#b77cff 0%,#7a3fd0 45%,#341a6e 100%);--pkf:linear-gradient(172deg,#c89bff,#a46cf0 70%,#9358e6)}
 .shpk.mega{background:var(--pkb)}
+/* the SHOP's packs: UNLOCK (violet), COSMETIC (pink), BIG COSMETIC (gold) */
+.pack.unlock{--pkb:linear-gradient(160deg,#9a6cf0 0%,#6a3ec8 45%,#2c1866 100%);--pkf:linear-gradient(172deg,#b48cff,#8a5ae6 70%,#7a4ad0)}
+.pack.cos{--pkb:linear-gradient(160deg,#ff8ab8 0%,#d0487a 45%,#6a1a40 100%);--pkf:linear-gradient(172deg,#ffa8c8,#f06a9a 70%,#e0588a)}
+.pack.bigcos{--pkb:linear-gradient(160deg,#ffe27a 0%,#f4b400 45%,#8a5a10 100%);--pkf:linear-gradient(172deg,#fff0a8,#ffd23f 70%,#f4c430)}
+.pack.bigcos .pklogo,.pack.bigcos .pkname,.pack.bigcos .pkn{color:#3a2210;text-shadow:1px 1px 0 #fff3a8}
+/* a shop drop's card: its picture big, its name and what it does */
+.card.pkdrop{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;padding:12px 10px;cursor:default}
+.card.pkdrop img{width:84px;height:84px;image-rendering:pixelated;flex:none}
+.card.pkdrop b{font-family:var(--display);font-weight:400;font-size:13px;line-height:1.15;letter-spacing:.03em;color:var(--ink)}
+.card.pkdrop small{font-family:var(--label);font-size:9px;letter-spacing:.1em;color:var(--rc,#9a94b8);text-shadow:1px 1px 0 var(--ink)}
+.card.pkdrop p{margin:0;font-size:10px;line-height:1.3;color:#3a2a3a}
 .shown{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .shown .gafloor{margin:0}
 .shown .btn{margin:0}
@@ -1053,32 +1064,6 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 #stPopBuy.armed{background:#ffd23f;animation:stpulse .5s ease-in-out infinite alternate}
 @keyframes stpulse{to{filter:brightness(1.15)}}
 .gaitem.armed .gp{background:var(--volt);color:var(--ink)}
-#popen{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:24px 12px;background:rgba(10,6,22,.94)}
-#popen[hidden]{display:none}
-.po-ban{margin:0;font-family:var(--display);font-size:clamp(22px,7vw,34px);letter-spacing:.06em;color:var(--volt);text-shadow:0 0 18px rgba(255,214,90,.8),3px 3px 0 #3a2210;animation:poban 1s ease-in-out infinite alternate}
-.po-ban.god{color:#fff3a8;text-shadow:0 0 24px #ffd23f,0 0 48px #ff9a3c,3px 3px 0 #3a2210}
-@keyframes poban{to{scale:1.08}}
-.po-pack{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:14px;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-.po-pack canvas{width:128px;height:176px;image-rendering:pixelated;filter:drop-shadow(0 0 16px rgba(197,139,255,.55));animation:pofloat 1.6s ease-in-out infinite alternate}
-.po-pack span{font-family:var(--label);font-size:13px;letter-spacing:.1em;color:var(--cream)}
-.po-pack:focus-visible canvas{outline:3px dashed var(--volt);outline-offset:6px}
-@keyframes pofloat{to{translate:0 -6px}}
-.po-pack.tear canvas{animation:potear .5s cubic-bezier(.5,0,1,1) forwards}
-@keyframes potear{30%{rotate:-6deg;scale:1.08}60%{rotate:6deg;scale:1.12}100%{scale:1.6;opacity:0}}
-.po-cards{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:560px}
-.po-card{position:relative;width:clamp(78px,24vw,104px);aspect-ratio:3/4;perspective:600px;cursor:pointer}
-.po-card > i{position:absolute;inset:0;backface-visibility:hidden;transition:rotate .45s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:6px;box-shadow:0 0 0 3px var(--ink),0 6px 0 0 rgba(4,4,12,.5)}
-.po-card .pb{background:repeating-linear-gradient(45deg,#4a2a8a 0 6px,#5a34a0 6px 12px);rotate:y 0deg}
-.po-card .pb::after{content:'?';font-family:var(--display);font-size:28px;color:#c8a8ff}
-.po-card .pf{background:var(--cream);rotate:y 180deg;--rc:#c8c4dc;box-shadow:0 0 0 3px var(--ink),inset 0 0 0 4px var(--rc),0 6px 0 0 rgba(4,4,12,.5)}
-.po-card.up .pb{rotate:y -180deg}.po-card.up .pf{rotate:y 0deg}
-.po-card.up.L .pf{animation:poglow 1s ease-in-out infinite alternate}
-@keyframes poglow{to{box-shadow:0 0 0 3px var(--ink),inset 0 0 0 4px var(--rc),0 0 22px 6px rgba(255,214,90,.75)}}
-.po-card .pf img{width:56%;aspect-ratio:1;image-rendering:pixelated}
-.po-card .pf b{font-family:var(--label);font-weight:400;font-size:clamp(8px,2.4vw,10px);letter-spacing:.03em;line-height:1.15;text-align:center;color:var(--ink)}
-.po-card .pf small{font-family:var(--label);font-size:clamp(7px,2vw,9px);letter-spacing:.08em;color:var(--rc);text-shadow:1px 1px 0 var(--ink)}
-.po-btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
-.po-btns[hidden]{display:none}
 .monfeed{width:100%;max-width:420px;display:flex;flex-direction:column;align-items:center;gap:6px}
 .monfeed[hidden]{display:none}
 .snacks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
@@ -1438,12 +1423,6 @@ html.reduced .drag-ghost{rotate:none}
         <button class="btn" id="coachNext" type="button">NEXT</button>
       </div>
     </div>
-  </div>
-  <div id="popen" hidden role="dialog" aria-label="Opening a pack">
-    <p class="po-ban" id="poBan" hidden></p>
-    <button class="po-pack" id="poPack" type="button" aria-label="Tear the pack open"><canvas id="poPackCv" width="16" height="22"></canvas><span id="poTap">TAP TO OPEN</span></button>
-    <div class="po-cards" id="poCards"></div>
-    <div class="po-btns" id="poBtns" hidden><button class="btn alt" id="poDone" type="button">DONE</button><button class="btn" id="poMore" type="button">OPEN ANOTHER</button></div>
   </div>
   <div id="netbar" hidden role="status"><span id="netbarCode"></span><span id="netbarText"></span></div>
 
@@ -10118,7 +10097,6 @@ const BACK_BTN = {friends:'#frBackBtn', codes:'#codesBackBtn', store:'#stBackBtn
   selectMode:'#modeBackBtn', selectFoe:'#foeBackBtn', selectMap:'#mapBackBtn', pause:'#resumeBtn', result:'#menuBtn', evolve:'#evoStop'};
 function goBack(){
   if(gcu){ gcUpTap(); return; }   // the card upgrade pop-up: skip its animation, or close it
-  if(!$('#popen').hidden){ if(po.step === 1) poDone(); else if(po.step === 2) poClose(); else poTear(); return; }   // opening a pack
   if(!$('#stPop').hidden){ stPopClose(); return; }   // a shop item's pop-up
   const k = Object.keys(screens).find(n => !screens[n].hidden);
   if(!k){ if(state === 'fight' || state === 'count') pauseGame(); return; }
@@ -14358,7 +14336,18 @@ $('#gsDevBtn').addEventListener('click', () => { if(!DEV) return; gsLoad(); gs.e
 /* ---- CARD PACK: tear the top off (touch: swipe across the top; mouse: click the pack, or drag across the top), then flip
    the cards one at a time (SKIP shows them all). The pack is used, and its cards added, the moment it tears open. ---- */
 const PK = {dist: .45, finish: .45, flick: .15, any: 36};   // the top share of the pack you can swipe on; how far across a full tear goes (share of its width); letting go past `finish` of it (or a quick flick past `flick`) finishes the tear
-let pk = {phase:'pack', cards:[], i:0, rev:true, busy:false, isNew:[], t:[]}, pkDrag = null, pkFrom = 'cards';   // pkFrom: where BACK goes (CARDS, or the SHOP the packs were bought in)
+let pk = {phase:'pack', cards:[], i:0, rev:true, busy:false, isNew:[], t:[]}, pkDrag = null, pkFrom = 'cards';   // pkFrom: where BACK goes (CARDS, the Beacon's SHOP, or the home SHOP ('store'))
+// the home SHOP's packs open here too (UNLOCK, COSMETIC, BIG COSMETIC): each drop is a card, in the same tear, stack, swipe and flip
+const SHOP_PK = {unlock:'packs', cos:'cpk', bigcos:'bcpk'};
+const pkRi = c => c.drop ? c.r.i : GC.rar.indexOf(c.r);   // 0 COMMON .. 3 LEGENDARY
+const pkKey = c => c.drop ? (c.drop.kind === 'crit' ? curForm(c.drop.id) : null) : gaBase(c.id);
+const pkWhat = c => c.drop ? dropFace(c.drop).name : SPECIES[gaBase(c.id)].name;
+function pkShopCard(c){   // a shop drop as a card (a new critter is its own critter card)
+  const d = c.drop; if(d.kind === 'crit') return makeCard(curForm(d.id), 'me').cloneNode(true);
+  const f = dropFace(d), el = document.createElement('div'); el.className = 'card pkdrop'; el.style.setProperty('--rc', c.r.c);
+  const desc = d.kind === 'bag' ? BAG[d.k].desc : d.kind === 'coins' ? (d.dupe ? 'You had it already, so it turned into coins.' : 'Added to your coins.') : 'A new cosmetic.';
+  el.innerHTML = `<img alt="" src="${f.img}"><b>${f.name}</b><small>${c.r.k}</small><p>${desc}</p>`; return el;
+}
 const pkCoarse = () => matchMedia('(pointer:coarse)').matches;
 function pkRoll(kind){
   const P = shPack(kind), f = shFocus();
@@ -14369,20 +14358,22 @@ function pkRoll(kind){
   return out.sort((a, b) => GC.rar.indexOf(a.r) - GC.rar.indexOf(b.r));      // the best card comes last
 }
 function openPack(kind, cost){
-  kind = kind || 'card'; cost = cost | 0;
-  gcLoad(); gsLoad(); if(cost ? gs.embers < cost : !gc.packs) return;
-  pkClear(); if(pk.em) pkEmergeEnd(); pk = {phase:'pack', cards:[], i:0, rev:true, busy:false, isNew:[], t:[], kind, cost, xp:{}}; pkDrag = null;
+  kind = kind || 'card'; cost = cost | 0; const shop = !!SHOP_PK[kind];
+  if(shop){ coinLoad(); if(!(coins[SHOP_PK[kind]] > 0)) return; }
+  else { gcLoad(); gsLoad(); if(cost ? gs.embers < cost : !gc.packs) return; }
+  pkClear(); if(pk.em) pkEmergeEnd(); pk = {phase:'pack', cards:[], i:0, rev:true, busy:false, isNew:[], t:[], kind, cost, xp:{}, shop}; pkDrag = null;
   const pack = $('#pkPack'), flap = $('#pkFlap');
   flap.getAnimations().forEach(a => a.cancel()); pack.style.opacity = ''; $('#pkTip').classList.remove('on'); $('#pkReveal').style.clipPath = ''; $('#pkReveal').style.transform = '';
   pack.style.removeProperty('--cc'); $('#pkStack').classList.remove('shine'); $('#pkUnder').innerHTML = ''; $('#pkCard').innerHTML = ''; $('#pkBurst').classList.remove('go');
   pack.className = 'pack ' + kind; pack.style.transform = ''; flap.className = 'pkflap'; flap.style.transform = ''; flap.style.opacity = ''; $('#pkCut').style.width = '0'; $('#pkReveal').classList.remove('emerge');
   pack.hidden = false; $('#pkReveal').hidden = true; $('#pkSum').hidden = true; $('#pkSkipBtn').hidden = true; $('#pkAgainBtn').hidden = true; $('#pkBackBtn').hidden = false;
-  const P = shPack(kind), nm = P.name;
-  $('#pkTitle').textContent = nm; $('#pkStep').textContent = pkFrom === 'shop' ? 'SHOP' : 'BEACON';
-  $('#pkName').textContent = nm; $('#pkN').textContent = `${P.n} CARDS`;
+  const P = shop ? PACKS[kind] : shPack(kind), nm = P.name;
+  $('#pkTitle').textContent = nm; $('#pkStep').textContent = pkFrom === 'shop' || pkFrom === 'store' ? 'SHOP' : 'BEACON';
+  $('#pkName').textContent = nm; $('#pkN').textContent = `${P.n} ${shop ? 'DROPS' : 'CARDS'}`;
   pack.setAttribute('aria-label', `${nm}${cost ? `, ${cost} embers` : ''}. Swipe across it or tap it to tear it open.`);
   $('#pkHint').textContent = pkCoarse() ? 'Swipe across the pack (or tap it) to tear it open.' : 'Click the pack, or drag across it, to tear it open.';
-  $('#pkOdds').textContent = GC.rar.map(r => `${r.k} ${r.w}%`).join(' · ') + (kind === 'mega' ? '. At least one EPIC.' : '. At least one RARE in every pack.') + (cost ? ` Paid when it opens: ${cost} embers.` : '');
+  if(shop){ const o = PACKS.odds; $('#pkOdds').textContent = [['C', 1 - o.R - o.E - o.L], ['R', o.R], ['E', o.E], ['L', o.L]].map(([k, w]) => `${RARITY[k].name} ${Math.round(w * 100)}%`).join(' · ') + (P.legend ? '. One LEGENDARY for sure.' : '. At least one RARE in every pack.'); }
+  else $('#pkOdds').textContent = GC.rar.map(r => `${r.k} ${r.w}%`).join(' · ') + (kind === 'mega' ? '. At least one EPIC.' : '. At least one RARE in every pack.') + (cost ? ` Paid when it opens: ${cost} embers.` : '');
   $('#pkOdds').hidden = false; $('#pkOdds').style.visibility = '';
   state = 'title'; show('pack');
 }
@@ -14406,17 +14397,25 @@ function pkAuto(dir){   // a tap, click or key: the cut sweeps across by itself,
 }
 function pkOpen(dir){
   if(pk.phase !== 'pack') return;
-  gcLoad();
-  if(pk.cost){ gsLoad(); if(gs.embers < pk.cost) return; gs.embers -= pk.cost; gsSave(); }   // a bought pack is paid for the moment it tears open
-  else { if(!gc.packs) return; gc.packs--; }
+  if(pk.shop){   // a shop pack: used up and rolled the moment it tears (its prizes are saved right away)
+    coinLoad(); const f = SHOP_PK[pk.kind]; if(!(coins[f] > 0)) return; coins[f]--; coinSave();
+    const res = packRoll(pk.kind); pk.res = res;
+    pk.cards = res.drops.map(d => ({drop: d, r: {k: RARITY[d.rar].name, c: RARITY[d.rar].col, n: 1, i: 'CREL'.indexOf(d.rar)}})).sort((a, b) => a.r.i - b.r.i);   // the best drop comes last
+    pk.isNew = pk.cards.map(c => c.drop.kind === 'crit');
+    if(res.god || res.big) setTimeout(() => { $('#pkTitle').textContent = res.god ? 'GOD PACK!' : 'BIG DROP!'; if(res.god){ tone(392, 1568, .5, 'square', .04); buzz([30, 40, 30, 40, 60]); } }, pkT(500));
+  } else {
+    gcLoad();
+    if(pk.cost){ gsLoad(); if(gs.embers < pk.cost) return; gs.embers -= pk.cost; gsSave(); }   // a bought pack is paid for the moment it tears open
+    else { if(!gc.packs) return; gc.packs--; }
+    pk.cards = pkRoll(pk.kind); gc.opened++;
+    const seen = new Set(); pk.isNew = pk.cards.map(c => { const nw = !(gc.cards[c.id] | 0) && !seen.has(c.id); seen.add(c.id); return nw; });   // NEW: critters you had no cards of
+    for(const c of pk.cards) gc.cards[c.id] = (gc.cards[c.id] | 0) + c.r.n;
+    gcSave();
+  }
   pk.phase = 'tearing'; pkDrag = null; pk.auto = false; $('#pkBackBtn').hidden = true;
-  pk.cards = pkRoll(pk.kind); gc.opened++;
-  const seen = new Set(); pk.isNew = pk.cards.map(c => { const nw = !(gc.cards[c.id] | 0) && !seen.has(c.id); seen.add(c.id); return nw; });   // NEW: critters you had no cards of
-  for(const c of pk.cards) gc.cards[c.id] = (gc.cards[c.id] | 0) + c.r.n;
-  gcSave();
   const pack = $('#pkPack'), flap = $('#pkFlap'), W = pack.clientWidth;
   pack.classList.remove('drag'); pack.style.transform = ''; $('#pkTip').classList.remove('on');
-  const best = pk.cards[pk.cards.length - 1].r, bi = GC.rar.indexOf(best);   // the light from the cut takes the color of the best card inside (white for COMMON and RARE)
+  const best = pk.cards[pk.cards.length - 1].r, bi = pkRi(pk.cards[pk.cards.length - 1]);   // the light from the cut takes the color of the best card inside (white for COMMON and RARE)
   if(bi >= 2) pack.style.setProperty('--cc', best.c);
   $('#pkCut').style.left = '0'; $('#pkCut').style.width = W + 'px';
   const bu = $('#pkBurst'); bu.style.setProperty('--bc', bi >= 2 ? best.c : 'rgba(255,255,255,.7)');
@@ -14462,18 +14461,18 @@ function pkEmerge(){   // the card rises out of the open pack (hidden below its 
   pk.em = requestAnimationFrame(step);
 }
 const pkT = ms => REDUCED ? 0 : ms;
-const pkSpecial = c => GC.rar.indexOf(c.r) >= 2;   // EPIC and LEGENDARY come out face down, charge up and flip themselves
+const pkSpecial = c => pkRi(c) >= 2;   // EPIC and LEGENDARY come out face down, charge up and flip themselves
 function pkClear(){ for(const t of pk.t || []) clearTimeout(t); pk.t = []; }
 const pkLater = (f, ms) => pk.t.push(setTimeout(f, pkT(ms)));
 function pkFace(c, i){   // a card's face, its foil shimmer and its NEW tag
-  const key = gaBase(c.id), ri = GC.rar.indexOf(c.r), w = document.createDocumentFragment();
-  const card = makeCard(key, 'me').cloneNode(true), lv = card.querySelector('.lvb');
-  if(lv){ lv.removeAttribute('data-lvk'); lv.textContent = '×' + c.r.n; }
+  const ri = pkRi(c), w = document.createDocumentFragment();
+  const card = c.drop ? pkShopCard(c) : makeCard(gaBase(c.id), 'me').cloneNode(true), lv = card.querySelector('.lvb');
+  if(lv && !c.drop){ lv.removeAttribute('data-lvk'); lv.textContent = '×' + c.r.n; }
   if(ri > 0) card.classList.add('foil');
   card.style.boxShadow = `0 0 0 4px ${c.r.c}, 0 0 ${8 + ri*8}px ${2 + ri*2}px ${c.r.c}`;
   w.append(card);
   if(ri > 0){ const h = document.createElement('span'); h.className = 'pkholo' + (ri === 1 ? ' r1' : ''); w.append(h); }
-  if(pk.isNew[i]){ const n = document.createElement('span'); n.className = 'pknew'; n.textContent = 'NEW!'; w.append(n); }
+  if(pk.isNew[i]){ const n = document.createElement('span'); n.className = 'pknew'; n.textContent = c.drop ? 'NEW CRITTER!' : 'NEW!'; w.append(n); }
   return w;
 }
 function pkBack(c){ const d = document.createElement('div'); d.className = 'pkback' + (c ? ' aura' : ''); if(c) d.style.setProperty('--rc', c.r.c); d.innerHTML = '<span>CC</span>'; return d; }
@@ -14486,7 +14485,7 @@ function pkLayers(){   // under the top card: the next card exactly beneath it (
     u.append(d);
   }
 }
-function pkLabel(c){ $('#pkRar').textContent = `${c.r.k} ×${c.r.n}`; $('#pkRar').style.color = c.r.c; }
+function pkLabel(c){ $('#pkRar').textContent = c.drop ? c.r.k : `${c.r.k} ×${c.r.n}`; $('#pkRar').style.color = c.r.c; }
 function pkHintSet(){
   const last = pk.i >= pk.cards.length - 1;
   $('#pkHint').textContent = !pk.rev ? 'Something special...' : pkCoarse() ? (last ? 'Swipe the card away to see everything you got.' : 'Swipe the card away for the next one.')
@@ -14494,7 +14493,7 @@ function pkHintSet(){
 }
 function pkShow(first){   // the top card of the stack (the first time, the whole stack rises out of the pack)
   pkClear();
-  const c = pk.cards[pk.i], el = $('#pkCard'), rv = $('#pkReveal'), ri = GC.rar.indexOf(c.r);
+  const c = pk.cards[pk.i], el = $('#pkCard'), rv = $('#pkReveal'), ri = pkRi(c);
   rv.hidden = false; $('#pkStack').classList.remove('shine');
   el.classList.remove('charge', 'flip'); el.style.transition = ''; el.style.transform = '';
   pk.rev = !pkSpecial(c); pk.busy = false;
@@ -14503,7 +14502,7 @@ function pkShow(first){   // the top card of the stack (the first time, the whol
   if(first) pkEmerge();
   $('#pkCount').textContent = `${pk.i + 1} / ${pk.cards.length}`;
   if(pk.rev){
-    pkLabel(c); el.setAttribute('aria-label', `${SPECIES[gaBase(c.id)].name}, ${c.r.k}, ${c.r.n} card${c.r.n === 1 ? '' : 's'}${pk.isNew[pk.i] ? ', new' : ''}. Next card`);
+    pkLabel(c); el.setAttribute('aria-label', `${pkWhat(c)}, ${c.r.k}${c.drop ? '' : `, ${c.r.n} card${c.r.n === 1 ? '' : 's'}`}${pk.isNew[pk.i] ? ', new' : ''}. Next card`);
     if(ri) tone(520 + ri*160, 700 + ri*220, .08, 'square', .03);
     if(ri) buzz(8);
   } else {   // face down: it glows in its color, shakes harder and harder, then flips (a tap flips it right away)
@@ -14517,15 +14516,16 @@ function pkShow(first){   // the top card of the stack (the first time, the whol
 function pkReveal(){
   if(pk.rev || pk.phase !== 'reveal') return;
   pkClear();
-  const c = pk.cards[pk.i], el = $('#pkCard'), key = gaBase(c.id), ri = GC.rar.indexOf(c.r);
+  const c = pk.cards[pk.i], el = $('#pkCard'), key = pkKey(c), ri = pkRi(c);
   pk.rev = true; pk.busy = true;
   el.classList.remove('charge', 'flip'); void el.offsetWidth; el.classList.add('flip');
   pkLater(() => {   // the face swaps in at the flip's halfway point, with light rays behind and a burst
     el.innerHTML = ''; el.append(pkFace(c, pk.i));
     const st = $('#pkStack'); st.style.setProperty('--rc', c.r.c); st.classList.add('shine');
-    pkLabel(c); el.setAttribute('aria-label', `${SPECIES[key].name}, ${c.r.k}, ${c.r.n} cards${pk.isNew[pk.i] ? ', new' : ''}. Next card`);
+    pkLabel(c); el.setAttribute('aria-label', `${pkWhat(c)}, ${c.r.k}${c.drop ? '' : `, ${c.r.n} cards`}${pk.isNew[pk.i] ? ', new' : ''}. Next card`);
     tone(520 + ri*160, 900 + ri*240, .18, 'square', .04); buzz([12, 40, 22]);
-    if(ri >= 3 && CRY[key] && SND.on) CRY[key]();
+    if(ri >= 3 && key && CRY[key] && SND.on) CRY[key]();
+    if(c.drop && c.drop.kind === 'crit') srSay(`New critter: ${pkWhat(c)}!`);
   }, 180);
   pkLater(() => { pk.busy = false; pkHintSet(); }, 380);
 }
@@ -14543,6 +14543,16 @@ function pkSummary(){
   pkClear(); pk.phase = 'sum'; gcLoad(); $('#pkOdds').hidden = true; $('#pkStack').classList.remove('shine');
   $('#pkReveal').hidden = true; $('#pkSkipBtn').hidden = true; $('#pkTitle').textContent = 'YOU GOT';
   const box = $('#pkSum'); box.innerHTML = ''; box.hidden = false;
+  if(pk.shop){   // YOU GOT: every drop's card, then OPEN ANOTHER while there are more of these packs
+    if(pk.res && (pk.res.god || pk.res.big)) $('#pkTitle').textContent = pk.res.god ? 'GOD PACK!' : 'BIG DROP!';
+    pk.cards.forEach((c, j) => { const w = document.createElement('div'); w.className = 'gcw pkpop'; w.style.animationDelay = (j*80) + 'ms';
+      const card = pkShopCard(c); if(c.r.i > 0) card.classList.add('foil'); card.style.boxShadow = `0 0 0 4px ${c.r.c}`; card.tabIndex = -1; w.append(card);
+      if(pk.isNew[j]){ const n = document.createElement('span'); n.className = 'pknew'; n.textContent = 'NEW CRITTER!'; w.append(n); }
+      box.append(w); });
+    $('#pkHint').textContent = `${tapW(true)} anywhere to continue.${pk.cards.some(c => c.drop.kind === 'bag') ? ' Snacks, scrolls and charms wait in your BAG.' : ''}`;
+    coinLoad(); const n = coins[SHOP_PK[pk.kind]] | 0; $('#pkAgainBtn').hidden = !n; $('#pkAgainBtn').textContent = `OPEN ANOTHER (${n})`;
+    layoutCards(); return;
+  }
   const got = {}; pk.cards.forEach((c, i) => { got[c.id] ||= {n:0, ri:0, nw:false}; got[c.id].n += c.r.n; got[c.id].ri = Math.max(got[c.id].ri, GC.rar.indexOf(c.r)); got[c.id].nw ||= !!pk.isNew[i]; });
   Object.entries(got).forEach(([id, g], j) => {
     const w = document.createElement('div'); w.className = 'gcw pkpop'; w.style.animationDelay = (j*80) + 'ms';   // the cards pop in one after another
@@ -14632,7 +14642,7 @@ function pkNext(dir){
 $('#pkSkipBtn').addEventListener('click', () => { sfx.blip(); if(pk.phase === 'reveal') pkSummary(); });
 $('#pkAgainBtn').addEventListener('click', () => { ac(); sfx.blip(); openPack(pk.kind, pk.cost); });
 // BACK: an unopened pack stays in your stash; once it's torn, its cards are already yours
-function pkLeave(){ state = 'title'; if(pkFrom === 'shop') openShop(); else { show('gauntlet'); gaView('cards'); } }
+function pkLeave(){ state = 'title'; if(pkFrom === 'store'){ openStore(); stView('open'); } else if(pkFrom === 'shop') openShop(); else { show('gauntlet'); gaView('cards'); } }
 $('#pkBackBtn').addEventListener('click', () => { sfx.blip(); if(pk.phase !== 'pack') return; pkLeave(); });   // only before the pack is opened
 // once the pack is open there's no BACK: a tap anywhere shows the next card, and on YOU GOT a tap anywhere leaves
 // (the card being swiped, OPEN ANOTHER, SKIP and the UPGRADE buttons keep their own jobs)
@@ -16591,7 +16601,7 @@ function stRender(){
   if(v === 'open'){ const box = $('#stOpenList'); box.innerHTML = '';
     const rows = [['unlock', 'packs'], ['cos', 'cpk'], ['bigcos', 'bcpk']].filter(([, f]) => coins[f] > 0 || f === 'packs');
     for(const [id, f] of rows){ const P = PACKS[id], n = coins[f] | 0;
-      gearRow(box, P.ic, `${P.name} \u00d7${n}`, n ? 'Tap to open one.' : 'You have none. Buy them at PACKS, or level up your trainer.', n ? 'OPEN' : '', n ? 'ok' : '', false, () => { if(n) packOpen(id); });
+      gearRow(box, P.ic, `${P.name} \u00d7${n}`, n ? 'Tap to open one.' : 'You have none. Buy them at PACKS, or level up your trainer.', n ? 'OPEN' : '', n ? 'ok' : '', false, () => { if(!n) return; ac(); sfx.blip(); pkFrom = 'store'; openPack(id); });
       box.lastElementChild.disabled = !n; }
     $('#stOpenHint').textContent = `Packs opened: ${coins.opened}. While any critter is locked, one comes at least every ${PACKS.critPity} UNLOCK PACKS.`; }
   if(v === 'bag'){ const box = $('#stBagList'); box.innerHTML = ''; let any = false;
@@ -16644,63 +16654,13 @@ function cosDrops(rars){
     if(!c || coins.cos[c.id]){ const n = COS_DUPE[rar]; coins.c += n; coins.earned += n; return {rar, kind:'coins', n, dupe: !!c, name: c ? c.name : ''}; }
     coins.cos[c.id] = true; return {rar, kind:'cos', id:c.id, name:c.name}; });
 }
-const po = {res:null, step:0, t:[]};
-function packOpen(type){
-  coinLoad(); const f = {unlock:'packs', cos:'cpk', bigcos:'bcpk'}[type]; if(!(coins[f] > 0)) return;
-  coins[f]--; coinSave(); const res = packRoll(type); stRender();
-  po.res = res; po.step = 0; po.t.forEach(clearTimeout); po.t = [];
-  packArt($('#poPackCv'), type); $('#poPack').hidden = false; $('#poPack').classList.remove('tear'); $('#poTap').textContent = TOUCH ? 'TAP TO OPEN' : 'CLICK TO OPEN';
-  $('#poCards').innerHTML = ''; $('#poBtns').hidden = true;
-  const ban = $('#poBan'); ban.hidden = !res.god; ban.className = 'po-ban' + (res.god ? ' god' : ''); ban.textContent = res.god ? 'GOD PACK!' : '';
-  $('#popen').hidden = false; sfx.blip(); try{ $('#poPack').focus({preventScroll:true}); }catch(e){}
-  if(res.god){ tone(392, 1568, .5, 'square', .04); buzz([30, 40, 30, 40, 60]); }
-}
-function poDropFace(d){
+// what a shop drop looks like on its card: a picture, a name and a line under it
+function dropFace(d){
   if(d.kind === 'crit'){ const k = curForm(d.id); return {img: SPR[k].front.img.toDataURL(), name: SPECIES[k].name, sub: 'NEW CRITTER!'}; }
   if(d.kind === 'coins') return {img: gaItemIcon('coin'), name: `${d.n} COINS`, sub: d.dupe ? `${d.name} (HAD IT)` : RARITY[d.rar].name};
   if(d.kind === 'cos') return {img: gaItemIcon('frame'), name: d.name, sub: RARITY[d.rar].name};
   return {img: gaItemIcon(BAG[d.k].ic), name: BAG[d.k].name, sub: RARITY[d.rar].name};
 }
-function poTear(){
-  if(!po.res || po.step) return; po.step = 1; $('#poPack').classList.add('tear'); sfx.go(); buzz([20]);
-  po.t.push(setTimeout(poShow, REDUCED ? 0 : 480));
-}
-function poShow(){   // the pack is gone: lay out the face-down drops and flip them one by one
-    if(!po.res || $('#poCards').children.length) return;
-    $('#poPack').hidden = true; if(po.res.big && !po.res.god){ $('#poBan').hidden = false; $('#poBan').textContent = 'BIG DROP!'; }
-    const box = $('#poCards'); box.innerHTML = '';
-    po.res.drops.forEach((d, i) => { const f = poDropFace(d), c = document.createElement('button'); c.type = 'button'; c.className = 'po-card ' + d.rar; c.style.setProperty('--rc', RARITY[d.rar].col);
-      c.innerHTML = `<i class="pb"></i><i class="pf" style="--rc:${RARITY[d.rar].col}"><img alt="" src="${f.img}"><b>${f.name}</b><small>${f.sub}</small></i>`;
-      c.setAttribute('aria-label', 'A face-down drop'); c.addEventListener('click', () => poFlip(c, d)); box.appendChild(c);
-      if(!REDUCED) c.animate([{opacity:0, translate:'0 30px'}, {opacity:1, translate:'0 0'}], {duration:260, delay:i * 70, easing:'cubic-bezier(.2,.8,.2,1)', fill:'backwards'}); });
-    // they flip by themselves, one after another (a LEGENDARY waits a beat longer); tapping one flips it now
-    let at = 500; po.res.drops.forEach((d, i) => { po.t.push(setTimeout(() => poFlip(box.children[i], d), at)); at += d.rar === 'L' ? 900 : 420; });
-    po.t.push(setTimeout(poDone, at + 200));
-}
-function poFlip(c, d){
-  if(!c || c.classList.contains('up')) return; c.classList.add('up'); const f = poDropFace(d);
-  c.setAttribute('aria-label', `${f.name}, ${RARITY[d.rar].name}`);
-  if(d.rar === 'L'){ tone(523, 1568, .35, 'square', .04); buzz([20, 30, 40]);
-    if(!REDUCED){ const r = c.getBoundingClientRect(); for(let i = 0; i < 14; i++){ const sp = document.createElement('i');
-      Object.assign(sp.style, {position:'fixed', left: r.left + r.width/2 + 'px', top: r.top + r.height/2 + 'px', width:'6px', height:'6px', background: i % 2 ? '#fff3a8' : '#f4b400', zIndex:41, pointerEvents:'none'});
-      document.body.appendChild(sp); const a = i / 14 * Math.PI * 2, dd = 60 + Math.random() * 50;
-      sp.animate([{translate:'0 0', opacity:1}, {translate:`${Math.cos(a) * dd}px ${Math.sin(a) * dd}px`, opacity:0}], {duration:700, easing:'cubic-bezier(.2,.8,.2,1)'}).onfinish = () => sp.remove(); } } }
-  else if(d.rar === 'E') tone(440, 880, .18, 'square', .035); else sfx.blip();
-  if(d.kind === 'crit') srSay(`New critter: ${f.name}!`);
-  if(po.step === 1 && [...$('#poCards').children].every(x => x.classList.contains('up'))) poDone();
-}
-function poDone(){
-  if(!po.res || po.step === 2) return; po.t.forEach(clearTimeout); po.t = []; poShow(); po.step = 2; po.t.forEach(clearTimeout); po.t = [];
-  [...$('#poCards').children].forEach((c, i) => poFlip(c, po.res.drops[i]));
-  coinLoad(); const more = {unlock:coins.packs, cos:coins.cpk, bigcos:coins.bcpk}[po.res.type] > 0;
-  $('#poMore').hidden = !more; $('#poBtns').hidden = false; try{ $('#poDone').focus({preventScroll:true}); }catch(e){}
-}
-function poClose(){ po.t.forEach(clearTimeout); po.t = []; po.res = null; po.step = 0; $('#popen').hidden = true; $('#poBan').hidden = true; if(!screens.store.hidden) stRender(); }
-$('#poPack').addEventListener('click', poTear);
-{ let y0 = null; $('#poPack').addEventListener('pointerdown', e => { y0 = e.clientY; }); $('#poPack').addEventListener('pointermove', e => { if(y0 !== null && Math.abs(e.clientY - y0) > 30){ y0 = null; poTear(); } }); }   // a swipe tears it too
-$('#popen').addEventListener('click', e => { if(po.step === 1 && $('#poCards').children.length && !e.target.closest('.po-card, #poPack')) poDone(); });   // tapping around the cards turns them all over
-$('#poDone').addEventListener('click', () => { sfx.blip(); poClose(); });
-$('#poMore').addEventListener('click', () => { const t = po.res && po.res.type; poClose(); if(t) packOpen(t); });
 // open the SHOP
 function openStore(){
   stMsg(''); state = 'title';
