@@ -11374,8 +11374,9 @@ function homeFrame(now){
   const has = k => !!(fr && fr.frames && fr.frames[k]), act = HOME_ACT[HOME.fav] || 'bob';
   // the trainer: a wave after a tap, else a slow breath
   const tr = trainerCanvas(myLook(), HOME.wave > t ? 'cheer' : 'stand');
-  homeShadow(c, HOME_TR.x + 16, HOME_TR.y + 40, 18, shade);
-  c.drawImage(tr, HOME_TR.x, HOME_TR.y + (HOME.wave > t || REDUCED ? 0 : Math.floor(t / .9) % 2));
+  homeShadow(c, HOME_TR.x + 16, HOME_TR.y + 36, 18, shade);   // under the feet (the sprite's lowest row is 37)
+  { const br = HOME.wave > t || REDUCED ? 0 : Math.floor(t / .9) % 2;   // the breath moves the upper body only: the feet stay on the ground
+    c.drawImage(tr, 0, 30, TR_W, TR_H - 30, HOME_TR.x, HOME_TR.y + 30, TR_W, TR_H - 30); c.drawImage(tr, 0, 0, TR_W, 30, HOME_TR.x, HOME_TR.y + br, TR_W, 30); }
   // the favorite critter
   const m = homeMon(t, dt, act, has);
   if(act === 'splash'){ hpx(c, HOME_MON.x + 4, HOME_MON.y + 30, 24, 2, '#4f9fe0'); hpx(c, HOME_MON.x + 7, HOME_MON.y + 29, 18, 1, '#8fd0ff'); }
@@ -12678,7 +12679,9 @@ function mcDraw(t){
   if(pmWalk){ const u = Math.min(1, (t - pmWalk.t0) / .42); fx = 64 + (pmWalk.to[0] - 64)*u; fy = 85 + (pmWalk.to[1] - 85)*u; bob = Math.floor(t*14) % 2;
     g.globalAlpha = .5; for(let k = 1; k <= 3; k++) r(fx - (pmWalk.to[0] - 64)*.06*k, fy - (pmWalk.to[1] - 85)*.06*k, 2, 1, '#e8d49a'); g.globalAlpha = 1; }
   g.globalAlpha = .3; r(fx - 6, fy - 1, 12, 2, '#3a2a10'); g.globalAlpha = 1;
-  if(pmTr){ g.imageSmoothingEnabled = false; g.drawImage(pmTr, Math.round(fx - 8), Math.round(fy - 21) + bob, 16, 21); }
+  if(pmTr){ g.imageSmoothingEnabled = false; const x = Math.round(fx - 8), y = Math.round(fy) - 19.5;   // feet (sprite row 37) on the shadow
+    if(pmWalk) g.drawImage(pmTr, x, y - bob*.5, 16, 21);   // walking: a little hop each step
+    else { g.drawImage(pmTr, 0, 30, 32, 12, x, y + 15, 16, 6); g.drawImage(pmTr, 0, 0, 32, 30, x, y + bob*.5, 16, 15); } }   // standing: the breath moves the upper body only
   g.restore();
 }
 function mcTick(now){ mcRaf = 0; if(screens.play.hidden) return; mcDraw(now/1000); if(!REDUCED) mcRaf = requestAnimationFrame(mcTick); }
