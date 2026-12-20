@@ -1010,7 +1010,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 .hs-who b{font-weight:400;color:var(--cream);overflow:hidden;text-overflow:ellipsis}
 .hs-who span{color:var(--muted);font-size:.86em;overflow:hidden;text-overflow:ellipsis}
 .hs-fav{color:var(--volt);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.9em}
-/* the next critter unlock: stars saved up toward the cheapest locked critter (the trainer level itself stays in MY TRAINER) */
+/* the next critter unlock: how close the UNLOCK PACKS are to a sure critter (the trainer level itself stays in MY TRAINER) */
 .hs-next{display:flex;flex-direction:column;gap:3px;width:100%;color:var(--muted);font-size:.78em;white-space:nowrap}
 .hs-next i{display:block;height:4px;width:100%;max-width:120px;background:#3a3150;box-shadow:0 0 0 1px var(--ink)}
 .hs-next b{display:block;height:100%;width:0;background:var(--volt)}
@@ -10613,14 +10613,13 @@ function awardTrainerXp(base, win, mult, lossBase){
 function showTrainerXp(r){
   const a = trLevel(trainerXp), b = trLevel(trainerXp - r.gain), up = a.lv > b.lv, maxed = !a.need;
   const tc = trainerCanvas(myLook(), 'stand'), pk = up ? packsFromLevels() : 0, pkT = pk ? `+${pk} UNLOCK PACK${pk === 1 ? '' : 'S'}` : '';
-  if(up){ const rows = $('#resXp .xplist') ? $('#resXp .xplist').children.length : 0, st = starsUpTo(a.lv) - starsUpTo(b.lv), at = XP_ROW_AT + rows*XP_ROW_GAP + XP_FILL + 350;
+  if(up){ const rows = $('#resXp .xplist') ? $('#resXp .xplist').children.length : 0, at = XP_ROW_AT + rows*XP_ROW_GAP + XP_FILL + 350;
     setTimeout(() => { if(screens.result.hidden) return;   // a pop-up once the trainer's bar fills (no level number: that stays in MY TRAINER)
-      const ok = unlCheapest() && starsHave() >= unlCheapest();
-      celebrate({title: 'TRAINER LEVEL UP!', img: tc.toDataURL(), lines: [`+${st} \u2605 ${UNL.name}`, ...(pk ? [`${pkT} (SHOP)`] : []), ...(ok ? ['A new critter is ready to unlock in MY CRITTERS!'] : [])]}); }, at); }
+      celebrate({title: 'TRAINER LEVEL UP!', img: tc.toDataURL(), lines: pk ? [`${pkT} (SHOP)`, 'Packs can hold a new critter!'] : ['Your trainer is getting stronger!']}); }, at); }
   xpEntry({icon: xpIcon(tc, 0, 3, 32, 32), name: myLook().n, cls: 'tr', lvp: 'TRAINER', noLv: true,   // the trainer level itself only shows on MY TRAINER
     lv0: up ? b.lv : a.lv, lv1: a.lv, maxed, up,
     from: up ? (b.need ? b.into / b.need * 100 : 100) : (b.need ? b.into / b.need * 100 : 100), to: maxed ? 100 : a.into / a.need * 100,
-    gain: r.gain, tags: up ? [{t: 'TRAINER LEVEL UP!'}, {t: `+${starsUpTo(a.lv) - starsUpTo(b.lv)} ★ ${UNL.name}`, c: 'xst'}, ...(pk ? [{t: pkT, c: 'xst'}] : [])] : []});
+    gain: r.gain, tags: up ? [{t: 'TRAINER LEVEL UP!'}, ...(pk ? [{t: pkT, c: 'xst'}] : [])] : []});
 }
 /* REWARDS PANEL on the result screen (see the CSS): xpPanel() builds it on first use, xpEntry() adds a critter or trainer
    row and plays its bar, count-up and badges in turn, xpMod() adds a chip to the footer. */
@@ -11408,7 +11407,6 @@ function homeLines(){
   try{ const r = JSON.parse(STORE.getItem('critterclash.gauntlet') || 'null'); if(r && r.floor) out.push(`Our Beacon climb is waiting on floor ${r.floor}!`); }catch(e){}
   if(!trainer) out.push('Make your trainer in MY TRAINER!');
   try{ coinLoad(); if(coins.packs) out.push(coins.packs === 1 ? 'We have a pack to open in the SHOP!' : `We have ${coins.packs} packs to open in the SHOP!`); else if(coins.c >= PACKS.unlock.cost) out.push('We have enough coins for a pack in the SHOP!'); }catch(e){}
-  try{ const c = unlCheapest(); if(c && starsHave() >= c) out.push('We can unlock a new critter in MY CRITTERS!'); }catch(e){}
   out.push(act === 'moon' && tod !== 'night' ? 'Hop, hop! Ready to go!' : HOME_SAY[act] || 'Ready to battle!');
   out.push(tod === 'morning' ? 'Good morning! Ready to battle?' : tod === 'night' ? 'One more battle before bed?' : tod === 'sunset' ? 'What a sunset! Battle time?' : "Let's battle!");
   return out;
@@ -11437,8 +11435,9 @@ function homeSync(){
   const f = HOME.pet, L = myLook();
   $('#hsName').textContent = trainer ? L.n : 'NEW TRAINER'; $('#hsTitle').textContent = trainer && trainer.title && TITLES[trainer.title] ? TITLES[trainer.title].name : '';   // no title yet: just the name
   $('#hsFav').innerHTML = `&#9733; ${esc(SPECIES[f].name)}`;
-  { const cost = trainer && !DEV ? unlCheapest() : 0, have = starsHave(), nx = $('#hsNext'); nx.hidden = !cost;   // every critter unlocked: nothing to show
-    if(cost){ const ok = have >= cost; nx.classList.toggle('ready', ok); $('#hsNextT').textContent = ok ? 'NEW CRITTER READY! (MY CRITTERS)' : `NEXT CRITTER: \u2605 ${have} / ${cost}`; $('#hsNextBar').style.width = Math.min(100, Math.round(have/cost*100)) + '%'; } }
+  { const any = trainer && !DEV && PLAY_IDS.some(id => !isUnlocked(id)), nx = $('#hsNext'); nx.hidden = !any;   // every critter unlocked: nothing to show
+    if(any){ try{ coinLoad(); }catch(e){} const n = Math.min(PACKS.critPity - 1, coins.pity.crit | 0), left = PACKS.critPity - n, ok = (coins.packs | 0) > 0;   // UNLOCK PACKS: a locked critter is sure by the critPity-th pack
+      nx.classList.toggle('ready', ok); $('#hsNextT').textContent = ok ? 'PACK TO OPEN! (SHOP)' : `NEW CRITTER: SURE IN ${left} PACK${left === 1 ? '' : 'S'}`; $('#hsNextBar').style.width = Math.round(n/PACKS.critPity*100) + '%'; } }
   $('#hsMon').setAttribute('aria-label', `Say hi to ${SPECIES[f].name}`); $('#hsTr').setAttribute('aria-label', trainer ? `${L.n}: wave` : 'Wave');
   let packs = 0, run = false; try{ gcLoad(); packs = gc ? gc.packs | 0 : 0; }catch(e){}
   try{ const r = JSON.parse(STORE.getItem('critterclash.gauntlet') || 'null'); run = !!(r && r.floor); }catch(e){}
@@ -11666,19 +11665,11 @@ function evolveNow(key){
   loadouts[n.to] = keep; saveLoadouts();
   return n.to;
 }
-/* CRITTER UNLOCKS: a new trainer starts with three lines (UNL.start). Every other line is unlocked in MY CRITTERS with
-   STARS, the trainer's reward money: each trainer level up gives UNL.per (UNL.bonus on every 5th level). Stars are worked
-   out from the trainer level (so levels reached before stars existed count too) minus what was spent (critterclash.stars:
-   {spent}). Unlocked lines: critterclash.unlocked (a list of line ids; unlocking a line covers all its forms). A save from
-   before unlocks keeps every line it has any XP in. Dev mode has everything. */
-const UNL = {name:'STARS', start:['voltix', 'pyrrak', 'tydrak'], per:100, bonus:250,
-  cost:{patlax:200, melochamp:200, grimble:300, kragoth:300, tuskoloss:300, ivyrath:400, armaven:400, eclipshare:400}, def:300};
-const unlCost = id => UNL.cost[lineIdOf(id)] ?? UNL.def;
-const starsAt = L => L % 5 === 0 ? UNL.bonus : UNL.per;   // stars for reaching trainer level L
-const starsUpTo = lv => { let t = 0; for(let L = 2; L <= lv; L++) t += starsAt(L); return t; };
-let starSpent = 0;
-try{ starSpent = Math.max(0, (JSON.parse(STORE.getItem('critterclash.stars') || '{}') || {}).spent | 0); }catch(e){}
-const starsHave = () => Math.max(0, starsUpTo(trLevel(trainerXp).lv) - starSpent);
+/* CRITTER UNLOCKS: a new trainer starts with three lines (UNL.start). Every other line comes only from UNLOCK PACKS
+   (unlockDrops: a LEGENDARY critter drop, sure by PACKS.critPity packs). Unlocked lines: critterclash.unlocked (a list of
+   line ids; unlocking a line covers all its forms). A save from before unlocks keeps every line it has any XP in. Dev mode
+   has everything. (The old STARS are gone; critterclash.stars stays in old saves, unread.) */
+const UNL = {start:['voltix', 'pyrrak', 'tydrak']};
 let unlList = null;
 function unlLoad(){
   if(unlList) return unlList;
@@ -11691,15 +11682,7 @@ function unlLoad(){
   return unlList = u.filter(x => typeof x === 'string');
 }
 function isUnlocked(key){ if(DEV) return true; if(isSoon(key)) return false; const u = unlLoad(); return u.includes(lineIdOf(key)) || u.includes(key); }
-function unlockLine(id){
-  id = lineIdOf(id); if(isUnlocked(id) || isSoon(id) || starsHave() < unlCost(id)) return false;
-  starSpent += unlCost(id); unlLoad().push(id); unlNew.add(id);
-  try{ STORE.setItem('critterclash.stars', JSON.stringify({spent: starSpent})); STORE.setItem('critterclash.unlocked', JSON.stringify(unlList)); }catch(e){}
-  if(cardsBuilt) buildCardGrids();
-  return true;
-}
 const unlNew = new Set();   // critters unlocked this visit: their cards wear a NEW badge until picked
-const unlCheapest = () => { const l = PLAY_IDS.filter(id => !isUnlocked(id)).map(unlCost); return l.length ? Math.min(...l) : 0; };
 // What each move does: shown only on a critter's own page, when its move is tapped.
 const MOVE_INFO = {
   tackle:      'A quick charge straight at the foe that knocks it back.',
@@ -11821,9 +11804,9 @@ function buildCollection(){
   gcLoad();
   for(const key of keys){ const c = makeCard(key, 'col'); const open = isUnlocked(key), id = lineIdOf(key); c.classList.toggle('locked', !open && !isSoon(key));
     const lb = c.querySelector('.lvb');
-    if(lb && !open && !isSoon(key)){ lb.removeAttribute('data-lvk'); lb.textContent = `★ ${unlCost(id)}`; lb.classList.add('cost'); }   // locked: what it costs to unlock
-    if(!isSoon(key)) c.setAttribute('aria-label', `${SPECIES[key].name}${open ? '' : `, locked, ${unlCost(id)} stars to unlock`}`); box.appendChild(c); }
-  $('#colCount').textContent = `${keys.filter(isUnlocked).length} / ${keys.filter(k => !isSoon(k)).length} UNLOCKED · ★ ${starsHave()} ${UNL.name}`;
+    if(lb && !open && !isSoon(key)){ lb.removeAttribute('data-lvk'); lb.textContent = 'IN PACKS'; lb.classList.add('cost'); }   // locked: it comes in UNLOCK PACKS
+    if(!isSoon(key)) c.setAttribute('aria-label', `${SPECIES[key].name}${open ? '' : ', locked: it can come in an UNLOCK PACK'}`); box.appendChild(c); }
+  $('#colCount').textContent = `${keys.filter(isUnlocked).length} / ${keys.filter(k => !isSoon(k)).length} UNLOCKED`;
 }
 function chipHtml(t){ return `<span class="chip" style="--tc:${TYPES[t].c};--tx:${TYPES[t].t}">${t}</span>`; }
 function openMonster(key){
@@ -12126,7 +12109,7 @@ $('#monArt').addEventListener('click', () => { if(!monKey) return; monCheer = 3;
 $('#colBtn').addEventListener('click', () => { ac(); buildCollection(); show('collection'); if(!tutSeen.col) setTimeout(() => { if(!screens.collection.hidden && !tut.on) tutStart('col'); }, 350); });
 $('#colBackBtn').addEventListener('click', () => { demoScene(); state = 'title'; show('title'); });
 $('#monBackBtn').addEventListener('click', () => { buildCollection(); show('collection'); });
-// the button under a locked critter: UNLOCK (costs stars); hidden once it's unlocked
+// under a locked critter: where it comes from (UNLOCK PACKS); nothing once it's unlocked
 // the level, XP bar and HP on a critter's page (also after FEED)
 function monLvSync(key){
   const sp = armorSp(key, armorStage(key)), li = levelInfo(xpData[key] || 0), hpNow = Math.round(sp.hp * lvMult(li.lv)), stop = evoStopped(key);
@@ -12161,9 +12144,8 @@ function monUpSync(key, note){
   const id = lineIdOf(key), b = $('#monUpBtn'), h = $('#monUpHint');
   $('#monUp').hidden = isSoon(key) || (isUnlocked(id) && !note); if(isSoon(key)) return;
   if(!isUnlocked(id)){
-    const cost = unlCost(id), have = starsHave();
-    b.hidden = false; b.dataset.act = 'unlock'; b.disabled = have < cost; b.textContent = `UNLOCK · ★ ${cost}`;
-    h.textContent = note || `You have ★ ${have} ${UNL.name}.${have < cost ? ' Level up your trainer to earn more.' : ''}`;
+    b.hidden = true; b.dataset.act = '';
+    h.textContent = note || 'LOCKED. It can come in an UNLOCK PACK from the SHOP.';
     return;
   }
   b.hidden = true; h.textContent = note || '';
@@ -12171,12 +12153,7 @@ function monUpSync(key, note){
 $('#monUpBtn').addEventListener('click', () => {
   const b = $('#monUpBtn'), id = lineIdOf(monKey); if(b.disabled || !id) return;
   ac();
-  if(b.dataset.act === 'unlock'){
-    if(!unlockLine(id)) return;
-    if(CRY[monKey] && SND.on) CRY[monKey]();
-    celebrate({title: 'NEW CRITTER!', img: SPR[monKey].front.img.toDataURL(), lines: [`${SPECIES[monKey].name} joins your team!`, 'It can battle in every mode now.']});
-    openMonster(curForm(id)); monUpSync(monKey, `${SPECIES[monKey].name} is unlocked! It can battle in every mode now.`); srSay(`${SPECIES[monKey].name} unlocked.`);
-  }
+  // (no buttons here now: critters unlock only from UNLOCK PACKS)
 });
 function celebrate(o){
   document.querySelector('.cele')?.remove();
@@ -16578,7 +16555,7 @@ function spSteps(){
     {screen:'selectMode', free:true, wait:'mode-1v1', place:'top', enter:()=>{ $('#mode3Btn').disabled = true; }, text:`<b>Your turn:</b> ${tapW()} <b>1V1</b> to learn the basics.`},
     {screen:'select', target:()=>$('#cards'), place:'bottom', enter:()=>{ $('#mode3Btn').disabled = false; }, text:'<b>Choose your critter.</b> Cards show its types, class, HP and speed. Most critters also have a <b>passive</b>, an always-on bonus.'},
     {screen:'select', target:()=>$('#cards'), place:'bottom', text:'Critters earn <b>XP</b> by battling, most from wins. Level ups add HP and damage, teach <b>new moves</b>, and some critters <b>evolve</b>. Fighting the <b>same foe</b> again and again earns less.'},
-    {screen:'select', place:'bottom', text:'Your <b>trainer</b> earns XP too. Each trainer level up gives <b>★ STARS</b> to unlock new critters.'},
+    {screen:'select', place:'bottom', text:'Your <b>trainer</b> earns XP too. Trainer level ups give <b>UNLOCK PACKS</b>, and packs can hold <b>new critters</b>.'},
     {screen:'select', target:()=>$('#cards'), place:'bottom', text:`<b>${R.agile.label}</b>: fast but fragile. <b>${R.balanced.label}</b>: in between. <b>${R.bulky.label}</b>: slow, tough, hits hard.`},
     {screen:'select', target:()=>$('#vsLine'), place:'top', text:`This line shows the picked critter's moves. To change them, ${tapW()} <b>&#8644; MOVES</b> on its card. <b>RANDOM</b> picks a critter for you.` + (PLAY_IDS.length < LINE_IDS.length ? ' Grey <b>COMING SOON</b> cards are critters on the way; they can\'t be picked yet.' : '')},
     {screen:'select', free:true, wait:'meNext', place:'top', text:`<b>Your turn:</b> pick a critter, then ${tapW()} <b>NEXT</b>.`},
@@ -16686,10 +16663,10 @@ function gaSteps(){
     ...(CARDS_ON ? [{screen:'gauntlet', target:()=>$('#gaCardsBtn'), place:'top', nextLabel:'GOT IT', text:`In <b>CARDS</b>, see the cards you've collected from packs and wins. ${tapW(true)} a card to change its Beacon moves.`}] : []),
   ];
 }
-// MY CRITTERS, the first time it opens: unlocking with stars
+// MY CRITTERS, the first time it opens: where new critters come from
 function colSteps(){
   return [
-    {screen:'collection', target:()=>$('#colCount'), place:'bottom', text:'<b>Locked</b> critters cost <b>★ STARS</b>. Your trainer earns stars every time it levels up. Open a locked critter to unlock it.'},
+    {screen:'collection', target:()=>$('#colCount'), place:'bottom', text:'<b>Locked</b> critters come only from <b>UNLOCK PACKS</b> in the SHOP. Keep opening packs and a new critter is sure to show up.'},
     {screen:'collection', target:()=>$('#colCount'), place:'bottom', nextLabel:'GOT IT', text:'A critter stops leveling at its evolution level until it uses an <b>EVOLUTION CHARM</b>. Open a critter to feed it XP snacks, teach moves with scrolls and give it a held item.'},
   ];
 }
