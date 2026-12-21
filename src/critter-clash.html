@@ -394,6 +394,34 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* phones never enla
 .gacoin b{text-align:right !important;font-size:24px !important;color:#ffd23f !important}
 .gatag{align-self:center;margin:0;font-family:var(--display);font-size:9px;letter-spacing:.08em;color:var(--ink);background:var(--volt);padding:5px 7px;box-shadow:0 0 0 2px var(--ink)}
 .gateam{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
+/* THE KEEPER'S STUDY */
+#gaStudy{gap:8px}
+#gaStudy .grscene{width:min(100%,460px,calc((100dvh - 468px)*1.5));min-width:min(100%,176px);background:#1c1830}
+#gaStudy .gateam{width:min(100%,460px);gap:6px}
+#gaStudy .gateam .gaslot{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;justify-items:start;column-gap:6px;row-gap:1px;padding:3px 8px 3px 5px}
+#gaStudy .gateam .gaslot img{width:26px;height:26px;grid-row:span 2}
+#gaStudy .gateam .gaslot .gsn{font-size:12px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#gaStudy .gateam .gaslot .gahp,#gaStudy .gateam .gaslot em,#gaStudy .gateam .gaslot .gsi,#gaStudy .gateam .gaslot .gsk{display:none}
+.sdinfo{width:min(100%,460px);display:flex;align-items:center;gap:10px;padding:6px 12px;background:#fff8e6;box-shadow:0 0 0 3px var(--ink);min-height:40px;font-family:var(--label);color:var(--ink)}
+.sdinfo b.sq{width:12px;height:12px;flex:none;background:var(--tc);box-shadow:0 0 0 2px var(--ink)}
+.sdinfo .nm{flex:1;min-width:0;font-size:18px;line-height:1.1}
+.sdinfo .nm small{display:block;font-size:13px;color:#5a4f72}
+.sdinfo .pw{flex:none;font-family:var(--display);font-size:9px;letter-spacing:.06em;padding:5px 6px;background:#241a38;color:var(--volt)}
+.sdinfo .pw.full{color:#7fe08a}
+.sdinfo.empty{justify-content:center;text-align:center;color:#5a4f72;font-size:16px}
+.sdinfo.said{background:#e8f7e0}
+.sdold{width:min(100%,460px);display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.sdold .lbl,.sdask{margin:0;font-family:var(--display);font-size:8px;letter-spacing:.1em;color:var(--muted)}
+.sdchip{display:flex;align-items:center;gap:6px;padding:6px 8px 5px;border:0;background:#2a3d6e;box-shadow:0 0 0 2px var(--ink);font-family:var(--label);font-size:14px;color:var(--cream);cursor:pointer}
+.sdchip b{width:8px;height:8px;background:var(--tc);box-shadow:0 0 0 2px var(--ink)}
+.sdchip[aria-pressed="true"]{background:#fff8e6;color:var(--ink);box-shadow:0 0 0 3px var(--ink),0 0 10px rgba(255,212,90,.6)}
+.sdforget{width:min(100%,460px);display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.sdforget .glrow{padding:8px 6px 7px;font-size:14px;gap:6px}
+.sdforget .glrow b{width:9px;height:9px}
+.sdforget .glrow em{display:none}
+#gaStudy .gabtns{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}
+#gaStudy .gabtns .btn{padding:10px 16px}
+@media (max-height:820px){#gaStudy #sdHint{display:none}}
 .gaslot{all:unset;box-sizing:border-box;position:relative;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 4px 6px;background:#241a38;box-shadow:0 0 0 2px var(--ink);min-width:0}
 .gaslot:focus-visible{outline:3px solid #8fb4f0;outline-offset:2px}
 .gaslot.sel{background:#3a2c55;box-shadow:0 0 0 2px var(--ink),0 0 0 4px var(--volt)}
@@ -1930,6 +1958,17 @@ html.reduced .drag-ghost{rotate:none}
       <div class="gaitem grinfo" id="grInfo" aria-live="polite" hidden></div>
       <div class="panelbox" id="grSwap" hidden><p class="label">WHO STAYS BEHIND?</p><div class="gateam" id="grTeam"></div></div>
       <div class="gabtns"><button class="btn" id="grTakeBtn" type="button" disabled>TAKE</button><button class="btn alt" id="grSkipBtn" type="button">SKIP</button></div>
+    </div>
+    <div class="gastart" id="gaStudy" hidden>
+      <p class="label" id="sdTitle">THE KEEPER'S STUDY</p>
+      <p class="hint" id="sdHint">Old logbooks full of moves. Teach your critters, even moves beyond their level.</p>
+      <div class="gateam" id="sdTeam" role="group" aria-label="Pick a critter"></div>
+      <div class="grscene" id="sdScene"><canvas id="sdCv" width="96" height="64" role="img" aria-label="The keeper's study at the top of the lighthouse: a desk with an open logbook and scrolls, bookshelves, and a window on the night sea."></canvas><div class="grhits" id="sdHits"></div></div>
+      <div class="sdinfo" id="sdInfo" aria-live="polite"></div>
+      <div class="sdold" id="sdOld" hidden></div>
+      <p class="sdask" id="sdAsk">PICK A MOVE TO FORGET</p>
+      <div class="sdforget" id="sdForget" role="group" aria-label="Moves it knows"></div>
+      <div class="gabtns"><button class="btn" id="sdTeachBtn" type="button" disabled>TEACH</button><button class="btn alt" id="sdLeaveBtn" type="button">LEAVE THE STUDY</button></div>
     </div>
     <div class="panelbox garshop" id="gaRShop" hidden>
       <p class="gafloor">SPARKS <b id="rsCoins">0</b></p>
@@ -13133,7 +13172,8 @@ function gaLoad(){
       r.team.forEach(m => { m.lv = clamp(m.lv|0, 0, LEVEL.max); m.hp = clamp(+m.hp || 0, 0, 1); m.rec = m.rec ? 1 : 0; });
       { const ok = o => { const out = {}; if(o && typeof o === 'object') for(const k in o) if(GA_ITEMS[k] && GA_ITEMS[k].held && o[k] > 0) out[k] = Math.min(GA_ITEMS[k].max, o[k]|0); return out; };
         r.team.forEach(m => { m.held = ok(m.held); if(!Object.keys(m.held).length) delete m.held; }); }
-      r.team.forEach(m => { if(!gaMvOk(m.mv)) delete m.mv; });   // its own moves (an older save's critters get theirs on first look)
+      r.team.forEach(m => { if(!gaMvOk(m.mv)) delete m.mv; });
+      if(!(r.study && Number.isFinite(r.study.n) && r.study.offers && typeof r.study.offers === 'object')) delete r.study;   // THE KEEPER'S STUDY: this visit's scrolls   // its own moves (an older save's critters get theirs on first look)
       if(Array.isArray(r.learn)) r.learn = r.learn.filter(e => e && r.team.some(m => m.id === e.id) && MOVES[e.mv]).map(e => ({id: e.id, mv: e.mv})); if(!Array.isArray(r.learn) || !r.learn.length) delete r.learn;   // moves waiting to be learned
       if(Array.isArray(r.team)) r.team.forEach(m => { if(m && m.brew && !(GA_ITEMS[m.brew] && GA_ITEMS[m.brew].use === 'brew')) delete m.brew; });   // a brew waiting for its next battle   // held items attached to each critter
       r.floor = Math.max(1, r.floor|0); r.coins = Math.max(0, r.coins|0); r.tb = Math.max(0, r.tb|0); r.txp = Math.max(0, r.txp|0); r.champ = r.champ ? 1 : 0;
@@ -13346,15 +13386,17 @@ const gaKind = n => { const w = bcWhere(n);
   if(w.lh === 1 ? n === GA.boss : w.step === BC.climb) return 'boss';
   if(w.lh > 1 && w.tw.k === 'aurora') return 'trainer';   // AURORA: a trainer on every floor
   return w.step % 5 === 0 ? 'trainer' : 'wild'; };
-/* STOPS: floors with no battle waiting. Floor 4 of every 5 (in every lighthouse) is a stop: the SUPPLY BOAT or an EVENT
-   (half and half); the floor after a trainer can be an EVENT too. Never the first floor, a Keeper or a lamp defense. */
-const GA_STOP = {shop:50, after:30, stock:4, ksSell:60};
+/* STOPS: floors with no battle waiting. Floor 4 of every 5 (in every lighthouse) is a stop: the SUPPLY BOAT (40%),
+   THE KEEPER'S STUDY (25%) or an EVENT (35%); the floor after a trainer can be an EVENT too. Never the first floor, a Keeper or a lamp defense. */
+const GA_STOP = {shop:40, study:25, after:30, stock:4, ksSell:60};
 function gaStop(n){
   if(!gaRun || n < 2) return '';
   const w = bcWhere(n), s = w.step; if(w.defend || gaKind(n) === 'boss') return '';
   const r = gaRng(gaRun.seed + ':st' + n);
   const cp = gaRun.ks === 'compass';   // DRIFTWOOD COMPASS: events far more often
-  if(s % 5 === 4) return r(100) < (cp ? 25 : GA_STOP.shop) ? 'shop' : 'event';
+  if(s % 5 === 4){
+    if(gaRun.ev && gaRun.ev.n === n) return 'event'; if(gaRun.shop && gaRun.shop.n === n) return 'shop';   // already started there (an older save's roll)
+    const x = r(100); return x < (cp ? 20 : GA_STOP.shop) ? 'shop' : x < (cp ? 30 : GA_STOP.shop + GA_STOP.study) ? 'study' : 'event'; }
   if(s % 5 === 1 && s > 1) return r(100) < (cp ? 60 : GA_STOP.after) ? 'event' : '';
   return '';
 }
@@ -13541,7 +13583,7 @@ function gaPlay(fx, D){
       gaFloat($('#gaRun .gainfo'), 'EVOLVED!', '#ff9a3c', {right:'0', top:'2px'}); }, D + 960);
   }
 }
-const GA_VIEWS = {hub:'#gaHub', rec:'#gaRec', cards:'#gaCardsView', start:'#gaStart', run:'#gaRun', reward:'#gaReward', rshop:'#gaRShop', event:'#gaEvent', ws:'#gaWs', idx:'#gaIdx', over:'#gaOver'};
+const GA_VIEWS = {hub:'#gaHub', rec:'#gaRec', cards:'#gaCardsView', start:'#gaStart', run:'#gaRun', reward:'#gaReward', rshop:'#gaRShop', study:'#gaStudy', event:'#gaEvent', ws:'#gaWs', idx:'#gaIdx', over:'#gaOver'};
 /* BEACON HUB SCENE: the hub's big picture, and it shows how far you have come. The lighthouse on its cliff at night with
    the keeper's cottage, stars, waves and the supply boat. Its lamp stays dark until you first beat the Keeper, then its
    beam sweeps the sea; one more far-off light on the horizon for every lighthouse reached; the STORM you picked brings
@@ -13678,7 +13720,7 @@ function bcHeroStart(){ bchRefit(); if(REDUCED) bcHeroDraw(0); else if(!bchRaf) 
 function gaView(v){
   gaV = v; screens.gauntlet.classList.toggle('worldscr', v === 'hub');
   for(const k in GA_VIEWS) $(GA_VIEWS[k]).hidden = k !== v;
-  $('#gaTitle').textContent = {over:'LIGHTS OUT', rec:'LOGBOOK', start:'CLIMB', run:'CLIMB', reward:'REWARD', rshop:'SUPPLY BOAT', event:'EVENT', ws:'WORKSHOP', idx:'INDEX', cards:'CARDS', shop:'SHOP'}[v] || 'BEACON';
+  $('#gaTitle').textContent = {over:'LIGHTS OUT', rec:'LOGBOOK', start:'CLIMB', run:'CLIMB', reward:'REWARD', rshop:'SUPPLY BOAT', study:'STUDY', event:'EVENT', ws:'WORKSHOP', idx:'INDEX', cards:'CARDS', shop:'SHOP'}[v] || 'BEACON';
   $('#gaStep').textContent = v === 'hub' ? 'PLAY' : 'BEACON';
   ga.armed = false; $('#gaQuitBtn').textContent = 'ABANDON CLIMB';
   if(v === 'hub'){
@@ -13708,12 +13750,13 @@ function gaView(v){
   if(v === 'reward') grRender();
   if(v === 'rshop') rsRender();
   if(v === 'event') geRender();
+  if(v === 'study') sdRender();
   if(GL_VIEWS.includes(v) && gaRun && gaRun.learn) gaLearnOpen(gaFx ? 1100 : 250); else glClose();
   screens.gauntlet.scrollTop = 0;
 }
 /* NEW MOVE: a critter that reaches a move's level in a climb can learn it. gaRun.learn: [{id, mv}] (saved), answered one
    at a time over the climb screens. It knows 3 moves: pick one to forget, or don't learn it. */
-const GL_VIEWS = ['run', 'reward', 'rshop', 'event'], gl = {slot: null, done: null, t: 0};
+const GL_VIEWS = ['run', 'reward', 'rshop', 'event', 'study'], gl = {slot: null, done: null, t: 0};
 function glNext(){   // the first waiting move that still makes sense: its critter is on the team and doesn't know it yet
   const q = gaRun && gaRun.learn; if(!q) return null;
   while(q.length){ const e = q[0], m = gaRun.team.find(x => x.id === e.id); if(m && MOVES[e.mv] && !gaMoves(m).includes(e.mv)) return {e, m}; q.shift(); }
@@ -13832,7 +13875,7 @@ function gaRender(enter){
   gaSel = clamp(gaSel, 0, gaRun.team.length - 1);
   const m = gaRun.team[gaSel], key = gaForm(m), sp = SPECIES[key], f = gaFloor(gaRun.floor);
   $('#gaFloor').textContent = gaRun.floor; tickNum($('#gaCoins'), gaRun.coins);
-  const w = f.w, tag = f.stop === 'shop' ? 'SUPPLY BOAT' : f.stop === 'event' ? 'EVENT' : f.kind === 'boss' ? 'KEEPER' : f.kind === 'trainer' ? 'TRAINER' : f.kind === 'defend' ? `WAVE ${w.defend}/${BC.waves}` : '';
+  const w = f.w, tag = f.stop === 'shop' ? 'SUPPLY BOAT' : f.stop === 'study' ? 'STUDY' : f.stop === 'event' ? 'EVENT' : f.kind === 'boss' ? 'KEEPER' : f.kind === 'trainer' ? 'TRAINER' : f.kind === 'defend' ? `WAVE ${w.defend}/${BC.waves}` : '';
   $('#gaTag').textContent = tag; $('#gaTag').hidden = !tag;
   // where the run is: the lighthouse (and its night), the part of it, and the night's weather
   $('#gaPlace').textContent = (w.lh === 1 ? 'BEACON' : `NIGHT ${w.lh} · ${bcLh(w)}`) + ' · ' + (w.defend ? 'LAMP DEFENSE' : BC.parts[w.part].name);
@@ -13889,13 +13932,13 @@ function gaRender(enter){
   else { ni.className = 'tr'; ni.src = trainerCanvas(npcLook(f.tr), 'stand').toDataURL(); }
   if(f.kind === 'defend'){ ni.className = ''; ni.src = SPR[skinKey(f.key, 0)].front.img.toDataURL(); }
   const evw = f.stop === 'event' && !f.ev ? GA_EVENTS[f.evId] : null;   // a stop: the supply boat, or an event before it turns into a fight
-  if(f.stop === 'shop' || evw) gaArt(ni, f);
-  $('#gaNextT').textContent = f.stop === 'shop' ? 'SUPPLY BOAT' : evw ? evw.who : f.kind === 'wild' ? `WILD ${SPECIES[f.key].name}` : f.kind === 'defend' ? (n > 1 ? `${n} WILD CRITTERS` : `WILD ${SPECIES[f.key].name}`) : f.kind === 'boss' ? bcKeeper(w) : `TRAINER ${gaTrName(f)}`;
-  $('#gaNext').textContent = f.stop === 'shop' ? 'A few things for sale. Pay with sparks.' : evw ? (gaRun.ev && gaRun.ev.pick !== null ? 'You made your choice. Climb on.' : 'Something waits on the stairs. What will you do?') : f.kind === 'wild' ? `LV ${f.lv}${pw}` : f.kind === 'defend' ? `LV ${f.lv}${pw}. No healing until dawn.`
+  if(f.stop === 'shop' || f.stop === 'study' || evw) gaArt(ni, f);
+  $('#gaNextT').textContent = f.stop === 'shop' ? 'SUPPLY BOAT' : f.stop === 'study' ? "THE KEEPER'S STUDY" : evw ? evw.who : f.kind === 'wild' ? `WILD ${SPECIES[f.key].name}` : f.kind === 'defend' ? (n > 1 ? `${n} WILD CRITTERS` : `WILD ${SPECIES[f.key].name}`) : f.kind === 'boss' ? bcKeeper(w) : `TRAINER ${gaTrName(f)}`;
+  $('#gaNext').textContent = f.stop === 'shop' ? 'A few things for sale. Pay with sparks.' : f.stop === 'study' ? 'Old logbooks full of moves. Teach your team.' : evw ? (gaRun.ev && gaRun.ev.pick !== null ? 'You made your choice. Climb on.' : 'Something waits on the stairs. What will you do?') : f.kind === 'wild' ? `LV ${f.lv}${pw}` : f.kind === 'defend' ? `LV ${f.lv}${pw}. No healing until dawn.`
     : `${n} critters · LV ${f.lv}${pw}${f.kind === 'boss' ? (w.lh === 1 ? '. Win to light the lamp.' : '. Win to light the lamp, then defend it.') : ''}`;
   const fb = $('#gaFightBtn'), rw = !!gaRun.reward;
-  fb.textContent = rw ? 'CHOOSE YOUR REWARD' : f.stop === 'shop' ? 'BOARD THE BOAT' : evw ? (gaRun.ev && gaRun.ev.pick !== null ? 'CONTINUE' : 'SEE WHAT IT IS') : f.ev ? 'FIGHT' : first ? 'BEGIN' : f.kind === 'boss' ? 'FACE THE KEEPER' : f.kind === 'defend' ? 'DEFEND THE LAMP' : 'NEXT BATTLE';
-  fb.dataset.rw = rw ? '1' : ''; fb.dataset.go = rw ? '' : f.stop === 'shop' ? 'rshop' : evw ? 'event' : '';
+  fb.textContent = rw ? 'CHOOSE YOUR REWARD' : f.stop === 'shop' ? 'BOARD THE BOAT' : f.stop === 'study' ? 'ENTER THE STUDY' : evw ? (gaRun.ev && gaRun.ev.pick !== null ? 'CONTINUE' : 'SEE WHAT IT IS') : f.ev ? 'FIGHT' : first ? 'BEGIN' : f.kind === 'boss' ? 'FACE THE KEEPER' : f.kind === 'defend' ? 'DEFEND THE LAMP' : 'NEXT BATTLE';
+  fb.dataset.rw = rw ? '1' : ''; fb.dataset.go = rw ? '' : f.stop === 'shop' ? 'rshop' : f.stop === 'study' ? 'study' : evw ? 'event' : '';
   const sb = $('#gaRShopBtn'); sb.hidden = !gaRun.shop || gaRun.shop.n !== undefined; if(gaRun.shop) sb.textContent = `SUPPLY BOAT (${gaRun.coins} SPARKS)`;   // an old save's boat after a trainer (stops have their own button)
   if(enter) gaEnter();
   if(enter && !tut.on && !tutSeen.hold && Object.keys(gaRun.held).length) setTimeout(() => { if(gaV === 'run' && gaRun && !tut.on && !tutSeen.hold && !screens.gauntlet.hidden && $('#gaBag .give')) tutStart('hold'); }, 600);   // the first held item in the bag: how to GIVE it
@@ -14067,6 +14110,7 @@ function gaPrize(p){
 }
 // the picture: a trainer, a critter, or an item-style drawing
 function gaArt(img, f){
+  if(f.stop === 'study'){ img.className = 'ic'; img.src = sdIcon(); return; }
   const art = f.stop === 'shop' ? 'boat' : GA_EVENTS[f.evId].art;
   if(art === 'trainer'){ img.className = 'tr'; img.src = trainerCanvas(npcLook(f.tr), 'stand').toDataURL(); }
   else if(art === 'brute' || art === 'critter'){ img.className = ''; img.src = SPR[skinKey(f.key, 0)].front.img.toDataURL(); }
@@ -14518,6 +14562,158 @@ function rsBuy(i){
     if(!gaRun.ks && k !== 'journal'){ gaRun.ks = k; t += ' It works for the rest of this climb.'; } else t += ' Pick it before your next climb.'; }
   gaRun.coins -= gaCost(it); sh.sold.push(i); gaSave(); sfx.go(); rsRender(); gaMsg(t);
 }
+/* ---- THE KEEPER'S STUDY: a stop. The keeper's round study near the top of the tower, by night: a bookshelf (the
+   keeper's gull dozes on top of it), a brass lamp hanging from the ceiling, a desk with an open logbook (its pages turn
+   now and then), a candle, an inkwell and quill, and a tall arched window on the night sea where the beam sweeps past.
+   Each critter gets a few SCROLLS on the desk: moves its line learns at a higher LV than it is now (they start weaker and
+   reach full power at their LV, like any move used early). It can also take back any OLD MOVE it has passed by level.
+   Pick a critter, a scroll (or an old move) and the move to forget, then TEACH; as often as you like. LEAVE climbs on.
+   gaRun.study = {n: floor, offers: {line: [moves]}} (the scrolls are rolled once per visit). ---- */
+const SD_N = 3, SD_SLOTS = {1:[[70,41]], 2:[[63,41],[79,41]], 3:[[57,41],[71,41],[85,41]]};
+let sdSel = 0, sdPick = null, sdOut = null, sdFly = null, sdRaf = 0, sdSaid = '';
+function sdAll(m){   // this visit's scrolls for a critter (rolled once, kept in the save)
+  const st = gaRun.study, id = lineIdOf(m.id);
+  if(!Array.isArray(st.offers[id])){ const r = gaRng(gaRun.seed + ':sd' + st.n + id), c = gaPool(m.id).filter(e => e.lv > m.lv && !gaMoves(m).includes(e.move)).map(e => e.move), out = [];
+    while(c.length && out.length < SD_N) out.push(c.splice(r(c.length), 1)[0]);
+    st.offers[id] = out.sort((a, b) => gaLearnLv(m.id, a) - gaLearnLv(m.id, b)); gaSave(); }
+  return st.offers[id].filter(k => MOVES[k]);
+}
+const sdOffers = m => { const kn = gaMoves(m); return sdAll(m).filter(k => !kn.includes(k)); };   // the scrolls still on the desk
+const sdOldMoves = m => { const kn = gaMoves(m); return gaPool(m.id).filter(e => e.lv <= m.lv && !kn.includes(e.move)).map(e => e.move); };
+function sdIcon(){   // the run screen's picture for the stop: a scroll tied with a red ribbon
+  if(sdIcon.u) return sdIcon.u;
+  const c = document.createElement('canvas'); c.width = c.height = 12; const g = c.getContext('2d'), r = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
+  r(1, 3, 10, 6, '#2a1a10'); r(2, 4, 8, 4, '#f0e0b0'); r(2, 4, 8, 1, '#fff4d0'); r(2, 7, 8, 1, '#c8b080'); r(0, 4, 2, 4, '#2a1a10'); r(10, 4, 2, 4, '#2a1a10'); r(1, 5, 1, 2, '#b89a60'); r(10, 5, 1, 2, '#b89a60');
+  r(5, 3, 2, 6, '#2a1a10'); r(5, 4, 2, 4, '#d84a4a'); r(4, 9, 1, 2, '#d84a4a'); r(7, 9, 1, 2, '#d84a4a');
+  return sdIcon.u = c.toDataURL();
+}
+function sdScroll(g, r, x, y, col, open, t){   // a scroll on the desk (x, y: the middle of its bottom); open: unrolled, lifted
+  if(!open){
+    g.globalAlpha = .3; r(x - 6, y, 13, 1, '#1a0e06'); g.globalAlpha = 1;
+    r(x - 6, y - 5, 13, 5, '#2a1a10'); r(x - 5, y - 4, 11, 3, '#f0e0b0'); r(x - 5, y - 4, 11, 1, '#fff4d0'); r(x - 5, y - 2, 11, 1, '#c8b080');
+    r(x - 7, y - 4, 1, 3, '#2a1a10'); r(x + 7, y - 4, 1, 3, '#2a1a10'); r(x - 6, y - 4, 1, 3, '#b89a60'); r(x + 6, y - 4, 1, 3, '#b89a60');
+    r(x - 1, y - 5, 3, 5, '#2a1a10'); r(x, y - 4, 1, 3, col); return;
+  }
+  const lift = 3 + (REDUCED ? 0 : Math.floor(t*3) % 2), top = y - 17 - lift;
+  r(x - 7, top, 15, 14, '#2a1a10'); r(x - 6, top + 2, 13, 10, '#f4e6c0'); r(x - 6, top + 2, 13, 1, '#fff6d8');
+  r(x - 7, top, 15, 2, '#d8c490'); r(x - 7, top + 12, 15, 2, '#d8c490'); r(x - 8, top, 1, 2, '#2a1a10'); r(x + 8, top, 1, 2, '#2a1a10'); r(x - 8, top + 12, 1, 2, '#2a1a10'); r(x + 8, top + 12, 1, 2, '#2a1a10');
+  for(const [dy, w] of [[4, 9], [6, 11], [8, 7]]) r(x - 5, top + dy, w, 1, '#8a7a6a');
+  r(x + 2, top + 8, 4, 4, '#2a1a10'); r(x + 3, top + 9, 2, 2, col);   // the move's seal, in its type's colour
+}
+function sdBg(g, r, t){
+  r(0, 0, 96, 64, '#26223a');
+  for(let y = 0; y < 56; y += 5){ const off = (y/5) % 2 ? 0 : 6; for(let x = -off; x < 96; x += 12){ r(x, y, 11, 4, '#332e4c'); r(x, y, 11, 1, '#3e3858'); } }   // the stone wall of the tower
+  // the tall arched window on the night sea, the beam sweeping past
+  const inWin = (x, y) => y >= 4 && y <= 36 && x >= 61 && x <= 89 && (y >= 18 || (x - 75)**2 + (y - 18)**2 <= 196);
+  const bx = 50 + ((t*.22) % 1)*60;
+  for(let y = 4; y <= 36; y++) for(let x = 61; x <= 89; x++){ if(!inWin(x, y)) continue;
+    let c = y < 12 ? '#0b1028' : y < 20 ? '#111a3c' : y < 27 ? '#18244c' : '#1f4a7a';
+    if(y >= 27 && (x*3 + y*7 + Math.floor(t*4)) % 11 === 0) c = '#4f8ac0';
+    r(x, y, 1, 1, c); }
+  [[66, 9], [72, 6], [86, 13], [69, 16], [80, 22], [64, 23]].forEach(([x, y], i) => { if((Math.floor(t*1.6) + i) % 5) r(x, y, 1, 1, i % 2 ? '#cfe0ff' : '#ffffff'); });
+  r(81, 8, 3, 3, '#fff3c0'); r(82, 9, 1, 1, '#e8d890');   // the moon
+  g.globalAlpha = .2; for(let y = 4; y <= 36; y++) for(let x = 61; x <= 89; x++) if(inWin(x, y) && Math.abs(x - bx - (y - 20)*.35) < 3.5) r(x, y, 1, 1, '#fff3a8'); g.globalAlpha = 1;
+  for(let y = 4; y <= 36; y++) for(let x = 60; x <= 90; x++) if(!inWin(x, y) && (inWin(x - 1, y) || inWin(x + 1, y) || inWin(x, y + 1) || inWin(x, y - 1))) r(x, y, 1, 1, '#6a4a2e');   // the frame
+  r(75, 5, 1, 31, '#6a4a2e'); r(61, 21, 29, 1, '#6a4a2e');
+  r(58, 36, 34, 3, '#8a6440'); r(58, 36, 34, 1, '#a8784a'); r(58, 39, 34, 1, '#2a1a10');   // the sill
+  // the bookshelf, and the keeper's gull asleep on top of it
+  r(2, 9, 23, 45, '#2a1a10'); r(3, 10, 21, 43, '#3a2418');
+  const BK = ['#a83a3a', '#3a6aa8', '#3a8a5a', '#c89a3a', '#7a4aa8', '#c8c0a8', '#a85a2a', '#2a6a7a'];
+  [19, 29, 39, 49].forEach((sy, si) => { r(2, sy, 23, 2, '#7a5232'); r(2, sy, 23, 1, '#9a6a42');
+    let x = 4; for(let i = 0; x < 22; i++){ const w = 2 + ((i + si) % 2), h = 6 + ((i*3 + si) % 3), c = BK[(i*5 + si*3) % BK.length];
+      if((i + si*2) % 7 === 5){ for(let k = 0; k < h; k++) r(x + Math.floor(k/3), sy - 1 - k, 2, 1, c); x += 4; continue; }   // a book leaning over
+      r(x, sy - h, w, h, c); r(x, sy - h + 1, w, 1, '#e8d8a8'); x += w + (i % 3 === 2 ? 1 : 0); } });
+  { const br = REDUCED ? 0 : Math.floor(t*1.1) % 2, bl = (t % 4.2) < .15, lk = !REDUCED && (t % 6.5) > 5.3;   // the keeper's gull on top of the shelf: it breathes, blinks, and looks round now and then
+    const W = '#f4f4f0', S = '#d8dad8', G = '#a8b0bc', K = '#3a3a44';
+    r(6, 5, 3, 2, W); r(6, 6, 1, 1, K); r(9, 4 + br, 9, 4 - br, W); r(10, 3 + br, 7, 1, W); r(10, 7, 8, 1, S);
+    r(10, 4 + br, 6, 2, G); r(10, 4 + br, 6, 1, '#c8d0dc'); r(8, 5 + br, 2, 1, K);
+    const hx = lk ? 12 : 15; r(hx, 1 + br, 4, 3, W); r(hx + 1, br, 2, 1, W); r(lk ? hx + 1 : hx + 2, 1 + br, 1, 1, bl ? G : '#1a1a22');
+    if(lk){ r(hx - 2, 2 + br, 2, 1, '#f0b030'); r(hx - 2, 3 + br, 1, 1, '#e04a3a'); } else { r(hx + 4, 2 + br, 2, 1, '#f0b030'); r(hx + 5, 3 + br, 1, 1, '#e04a3a'); }
+    r(12, 8, 1, 1, '#e09030'); r(15, 8, 1, 1, '#e09030'); }
+  // the brass lamp hanging from the ceiling
+  r(42, 0, 1, 6, '#6a6e7a'); r(39, 6, 7, 2, '#8a6a30'); r(39, 6, 7, 1, '#c8a050'); r(40, 8, 5, 4, Math.floor(t*7) % 5 ? '#ffd45a' : '#ffe890'); r(41, 9, 1, 2, '#fff6c0'); r(39, 12, 7, 1, '#8a6a30'); r(41, 13, 3, 1, '#6a4a20');
+  // the floor and a round rug
+  r(0, 54, 96, 10, '#3a2418'); r(0, 54, 96, 1, '#4e3222'); for(let x = 5; x < 96; x += 13) r(x, 55, 1, 9, '#2e1c12');
+  for(let dy = -4; dy <= 4; dy++) for(let dx = -22; dx <= 22; dx++){ const d = (dx/22)**2 + (dy/4)**2; if(d <= 1) r(58 + dx, 60 + dy, 1, 1, d > .7 ? '#c8a050' : d > .45 ? '#8a2a3a' : '#a8384a'); }
+  // the desk
+  r(26, 44, 69, 2, '#a8743e'); r(26, 44, 69, 1, '#d0985a'); r(26, 46, 69, 5, '#7a5232'); r(26, 51, 69, 1, '#2e1c12');
+  r(44, 47, 14, 3, '#6a4428'); r(50, 48, 3, 1, '#c8a050'); r(70, 47, 14, 3, '#6a4428'); r(76, 48, 3, 1, '#c8a050');
+  r(28, 52, 3, 6, '#5a3a24'); r(90, 52, 3, 6, '#5a3a24');
+  // on the desk: the candle, the keeper's logbook, the inkwell and quill
+  r(27, 42, 6, 2, '#c8a050'); r(29, 36, 2, 6, '#f4efe2'); r(29, 36, 1, 6, '#ffffff');
+  { const fl = Math.floor(t*9) % 3; r(29 + (fl === 2 ? 1 : 0), 33, 1, 3, '#ffb030'); r(29, 34, 1, 1, '#fff3a8'); }
+  r(33, 43, 17, 1, '#6a2a20'); r(33, 39, 8, 4, '#f4ead0'); r(42, 39, 8, 4, '#efe2c0'); r(41, 38, 1, 5, '#8a3a2a');
+  for(const [x, y, w] of [[34, 40, 5], [34, 41, 6], [43, 40, 6], [43, 41, 4]]) r(x, y, w, 1, '#9a8a7a');
+  { const ph = (t % 7) / 1.1; if(!REDUCED && ph < 1){ const w = Math.max(1, Math.round(8*Math.abs(1 - 2*ph))), x = ph < .5 ? 42 : 41 - w; r(x, 37 - Math.round(Math.sin(ph*Math.PI)*2), w, 4, '#fff8e0'); } }   // a page turns
+  r(51, 40, 4, 4, '#1a1a2e'); r(52, 39, 2, 1, '#3a3a5a'); r(52, 40, 1, 1, '#5a5a8a');
+  { const wg = REDUCED ? 0 : Math.round(Math.sin(t*1.3)*.6); for(let i = 0; i < 7; i++) r(53 + Math.round(i*.5) + (i > 3 ? wg : 0), 39 - i, 1, 1, '#e8e8e0'); r(54 + wg, 34, 2, 1, '#ffffff'); r(55 + wg, 33, 1, 1, '#ffffff'); }
+}
+function sdFg(g){
+  for(const [x, y, rad, a] of [[30, 34, 30, .26], [42, 10, 34, .2]]){ const gr = g.createRadialGradient(x, y, 1, x, y, rad); gr.addColorStop(0, `rgba(255,196,96,${a})`); gr.addColorStop(1, 'rgba(255,196,96,0)'); g.fillStyle = gr; g.fillRect(0, 0, 96, 64); }
+  for(const [x0, x1] of [[0, 14], [96, 82]]){ const gr = g.createLinearGradient(x0, 0, x1, 0); gr.addColorStop(0, 'rgba(6,4,16,.5)'); gr.addColorStop(1, 'rgba(6,4,16,0)'); g.fillStyle = gr; g.fillRect(Math.min(x0, x1), 0, 14, 64); }   // the round room curves away
+}
+function sdDraw(t){
+  const cv = $('#sdCv'); if(!cv || !gaRun || !gaRun.study) return;
+  const g = cv.getContext('2d'), r = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); };
+  g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; g.globalAlpha = 1; sdBg(g, r, t);
+  const m = gaRun.team[sdSel]; if(m){ const all = sdAll(m), on = sdOffers(m), sl = SD_SLOTS[Math.max(1, Math.min(3, all.length))] || [];
+    all.forEach((k, i) => { if(!on.includes(k) || !sl[i]) return; const [x, y] = sl[i], col = TYPES[MOVES[k].type].c, pick = sdPick === k, fly = sdFly && sdFly.k === k;
+      const u = fly ? clamp((t - sdFly.t0)/.38, 0, 1) : 0;
+      if(pick || fly){ const gr = g.createRadialGradient(x, y - 10, 1, x, y - 10, 13); gr.addColorStop(0, `rgba(255,243,168,${.5*(1 - u)})`); gr.addColorStop(1, 'rgba(255,243,168,0)'); g.fillStyle = gr; g.fillRect(x - 14, y - 24, 28, 28); }
+      g.save(); g.translate(0, -Math.round(u*u*24)); g.globalAlpha = 1 - u*u; sdScroll(g, r, x, y, col, pick || fly, t); g.restore(); g.globalAlpha = 1;
+      if(pick && !fly) for(let j = 0; j < 4; j++){ const an = t*2.6 + j*Math.PI/2; r(x + Math.cos(an)*10, y - 10 + Math.sin(an)*9, 1, 1, j % 2 ? '#ffffff' : '#ffe36a'); }
+      else if(!fly && ((t + i*.8) % 2.4) < .16){ r(x - 3, y - 5, 1, 3, '#ffffff'); r(x - 4, y - 4, 3, 1, '#ffffff'); }
+      if(fly && u < 1) for(let j = 0; j < 6; j++){ const an = j/6*Math.PI*2, d = 4 + u*12; r(x + Math.cos(an)*d, y - 12 - u*u*24 + Math.sin(an)*d, 1, 1, j % 2 ? '#ffffff' : '#ffe36a'); } }); }
+  sdFg(g);
+}
+function sdTick(now){ sdRaf = 0; if(gaV !== 'study' || screens.gauntlet.hidden || !gaRun) return; sdDraw(now/1000); if(!REDUCED || sdFly) sdRaf = requestAnimationFrame(sdTick); }
+function sdStart(){ sdDraw(performance.now()/1000); if(!sdRaf) sdRaf = requestAnimationFrame(sdTick); }
+function sdRender(){
+  if(!gaRun){ gaView('hub'); return; }
+  const f = gaFloor(gaRun.floor); if(f.stop !== 'study'){ gaView('run'); return; }
+  if(!gaRun.study || gaRun.study.n !== f.n){ gaRun.study = {n: f.n, offers: {}}; gaSave(); sdSel = 0; sdPick = null; sdOut = null; sdSaid = ''; }
+  sdSel = clamp(sdSel, 0, gaRun.team.length - 1);
+  const m = gaRun.team[sdSel], name = SPECIES[gaForm(m)].name, all = sdAll(m), offers = sdOffers(m), old = sdOldMoves(m), known = gaMoves(m);
+  if(sdPick && !offers.includes(sdPick) && !old.includes(sdPick)){ sdPick = null; sdOut = null; }
+  $('#sdTeam').hidden = gaRun.team.length < 2;
+  gaTeamRow($('#sdTeam'), i => { if(i === sdSel || sdFly) return; sdSel = i; sdPick = null; sdOut = null; sdSaid = ''; sfx.blip(); sdRender(); }, sdSel);
+  const sl = SD_SLOTS[Math.max(1, Math.min(3, all.length))] || [], hits = $('#sdHits'); hits.innerHTML = '';
+  all.forEach((k, i) => { if(!offers.includes(k) || !sl[i]) return; const [x, y] = sl[i], b = document.createElement('button'), L = gaLearnLv(m.id, k);
+    b.type = 'button'; b.className = 'grhit'; b.dataset.k = k; b.setAttribute('aria-pressed', String(sdPick === k)); b.setAttribute('aria-label', `Scroll: ${MOVES[k].name}, ${MOVES[k].type}, full power at level ${L}`);
+    Object.assign(b.style, {left: (x - 9)/96*100 + '%', top: (y - 15)/64*100 + '%', width: 18/96*100 + '%', height: 18/64*100 + '%'});
+    b.addEventListener('click', () => sdPickIt(k)); hits.append(b); });
+  const box = $('#sdInfo'); box.className = 'sdinfo';
+  if(sdSaid && !sdPick){ box.classList.add('said'); box.innerHTML = `<span class="nm">${sdSaid}</span>`; }
+  else if(!sdPick){ box.classList.add('empty'); box.textContent = offers.length ? `Tap a scroll to teach ${name}.` : old.length ? `No scrolls left. Try an old move.` : `Nothing new for ${name} here.`; }
+  else { const L = gaLearnLv(m.id, sdPick), pc = gaPct(m.id, sdPick, m.lv), mv = MOVES[sdPick];
+    box.innerHTML = `<b class="sq" style="--tc:${TYPES[mv.type].c}"></b><span class="nm">${mv.name}<small>${L > m.lv ? `Grows to full power at LV ${L}.` : 'A move it learned before.'}</small></span><span class="pw${pc >= 100 ? ' full' : ''}">${pc >= 100 ? 'FULL' : pc + '%'}</span>`; }
+  const ob = $('#sdOld'); ob.hidden = !old.length; ob.innerHTML = old.length ? '<p class="lbl">OLD MOVES</p>' : '';
+  old.forEach(k => { const b = document.createElement('button'); b.type = 'button'; b.className = 'sdchip'; b.style.setProperty('--tc', TYPES[MOVES[k].type].c);
+    b.innerHTML = `<b aria-hidden="true"></b>${MOVES[k].name}`; b.setAttribute('aria-pressed', String(sdPick === k)); b.setAttribute('aria-label', `Old move: ${MOVES[k].name}, ${MOVES[k].type}`);
+    b.addEventListener('click', () => sdPickIt(k)); ob.append(b); });
+  $('#sdAsk').textContent = sdPick ? 'PICK A MOVE TO FORGET' : `${name} KNOWS`;
+  const fb = $('#sdForget'); fb.innerHTML = '';
+  known.forEach((k, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'glrow' + (sdOut === i ? ' out' : ''); b.disabled = !sdPick;
+    b.innerHTML = `<b style="--tc:${TYPES[MOVES[k].type].c}" aria-hidden="true"></b><span>${MOVES[k].name}</span>`; b.setAttribute('aria-pressed', String(sdOut === i)); b.setAttribute('aria-label', `${MOVES[k].name}. Forget it`);
+    b.addEventListener('click', () => { if(!sdPick || sdFly) return; sdOut = sdOut === i ? null : i; sfx.blip(); sdRender(); const x = $('#sdForget').children[i]; if(x) x.focus({preventScroll:true}); }); fb.append(b); });
+  const tb = $('#sdTeachBtn'); tb.disabled = !sdPick || sdOut == null || !!sdFly; tb.textContent = sdPick ? `TEACH ${MOVES[sdPick].name}` : 'TEACH';
+  sdStart();
+}
+function sdPickIt(k){
+  if(sdFly || !gaRun) return; sdPick = sdPick === k ? null : k; sdOut = null; sdSaid = '';
+  sfx.blip(); if(sdPick) tone(520, 880, .08, 'square', .025); sdRender();
+}
+function sdTeach(){
+  const m = gaRun && gaRun.team[sdSel]; if(!m || !sdPick || sdOut == null || sdFly) return;
+  const l = gaMoves(m).slice(), old = l[sdOut], k = sdPick, desk = sdAll(m).includes(k); if(l.includes(k)) return;
+  const go = () => { l[sdOut] = k; m.mv = l; gaSave(); const nm = SPECIES[gaForm(m)].name;
+    sdSaid = `${nm} forgot ${MOVES[old].name} and learned <b>${MOVES[k].name}</b>!`; sdPick = null; sdOut = null; sdFly = null;
+    [523, 659, 784, 1047].forEach((f, i) => tone(f, f, .09, 'square', .035, i*.07)); srSay(`${nm} forgot ${MOVES[old].name} and learned ${MOVES[k].name}!`); sdRender(); };
+  if(desk && !REDUCED){ sdFly = {k, t0: performance.now()/1000}; tone(660, 1320, .16, 'square', .03); sdRender(); setTimeout(() => { if(sdFly) go(); }, 420); }
+  else go();
+}
+$('#sdTeachBtn').addEventListener('click', sdTeach);
+$('#sdLeaveBtn').addEventListener('click', () => { if(!gaRun || sdFly || gaFloor(gaRun.floor).stop !== 'study') return; sdPick = null; sdOut = null; sdSaid = ''; gaPass(); });
 $('#gaBtn').addEventListener('click', () => { ac(); sfx.blip(); if(needTrainer(() => $('#gaBtn').click())) return; if(tut.on) tutEnd(); buildCards(); openBeacon(); });
 $('#gaGoBtn').addEventListener('click', () => { ac(); gaStartRun(); });
 $('#gaFightBtn').addEventListener('click', e => { ac(); if(e.currentTarget.dataset.rw){ sfx.blip(); gaMsg(''); gaView('reward'); return; }
@@ -14540,7 +14736,7 @@ $('#gaQuitBtn').addEventListener('click', () => {
   sfx.blip(); gaOver('Climb abandoned.');
 });
 // BACK: the hub goes to PLAY; a reward, the supply boat or an event goes to the run; every other view goes to the hub
-$('#gaBackBtn').addEventListener('click', () => { sfx.blip(); gaMsg(''); if(gaV === 'hub') openPlay(); else if(gaV === 'event' && geWin){ geWin = null; gaView(gaRun && gaRun.reward ? 'reward' : 'run'); } else gaView((gaV === 'reward' || gaV === 'rshop' || gaV === 'event') && gaRun ? 'run' : 'hub'); });
+$('#gaBackBtn').addEventListener('click', () => { sfx.blip(); gaMsg(''); if(gaV === 'hub') openPlay(); else if(gaV === 'event' && geWin){ geWin = null; gaView(gaRun && gaRun.reward ? 'reward' : 'run'); } else gaView((gaV === 'reward' || gaV === 'rshop' || gaV === 'event' || gaV === 'study') && gaRun ? 'run' : 'hub'); });
 $('#gaCardsBtn').addEventListener('click', () => { if(!CARDS_ON) return; sfx.blip(); gaMsg(''); gaView('cards'); gcGift(); });
 /* ---- CARDS: every critter line collects copies of its card (packs from the SHOP, the SHOP's daily cards, bond cards).
    Cards don't level critters: critters level up by battling (critterclash.xp). What cards unlock is still to come. A
@@ -16816,7 +17012,7 @@ function gaSteps(){
     {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'<b>The Beacon</b> is an old lighthouse. Pick one critter and climb it floor by floor, through harder and harder battles. HP carries over between battles, and every win heals some of it. Lose your whole team and the climb is over.'},
     {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'Critters start a climb at <b>LV 0</b> and grow 1 LV with every win. Each critter starts with its first moves and <b>learns new ones</b> as it levels up: keep the new move or the ones it knows.'},
     {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'On the way up you find <b>items</b> (remedies and battle gear, each in its own place: tap one to take it), meet <b>new teammates</b> by the campfire (up to 3, even critters you haven\'t unlocked) and earn <b>sparks</b>. Every 5th floor is a <b>trainer</b>, and <b>the Keeper</b> waits at the top. Beat it to light the lamp.'},
-    {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'Some floors are <b>stops</b> with no battle. The <b>supply boat</b> sells a few random items for the climb, for sparks. At an <b>event</b> you choose what to do: it might start a fight, avoid one, or win you something.'},
+    {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'Some floors are <b>stops</b> with no battle. The <b>supply boat</b> sells a few random items for the climb, for sparks. In the <b>study</b> your critters can learn moves beyond their level. At an <b>event</b> you choose what to do: it might start a fight, avoid one, or win you something.'},
     ...bcSteps(),
     ...wsSteps().map(x => Object.assign({}, x, {nextLabel: undefined})),
     ...ixSteps().map(x => Object.assign({}, x, {nextLabel: undefined})),
