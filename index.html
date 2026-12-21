@@ -153,6 +153,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* phones never enla
 .btn.alt{background:var(--cream)}
 .btn:focus-visible,.card:focus-visible,#pause:focus-visible,.mv:focus-visible,.dbtn:focus-visible{outline:3px solid #8fb4f0;outline-offset:6px}
 .row{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.homebtn{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.homei{width:17px;height:16px;flex:none;margin-top:-2px}
 .hint{font-size:14px;color:var(--muted);margin:0;max-width:36ch;line-height:1.35}
 .panel-title{font-family:var(--display);font-size:15px;margin:0;color:var(--cream);text-shadow:2px 2px 0 var(--ink);line-height:1.45}
 .step{font-family:var(--display);font-size:10px;letter-spacing:.12em;color:var(--muted);margin:0 0 -8px}
@@ -2160,7 +2162,7 @@ html.reduced .drag-ghost{rotate:none}
       <button class="btn" id="nextBtn" hidden>TRY MEDIUM</button>
       <button class="btn" id="rematchBtn">REMATCH</button>
       <button class="btn alt" id="changeBtn">CHANGE CRITTERS</button>
-      <button class="btn" id="menuBtn">CONTINUE</button>
+      <button class="btn alt homebtn" id="menuBtn" type="button"><svg class="homei" viewBox="0 0 11 10" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M5 0h1v1h1v1h1v1h1v1h1v1h1v1h-2v4h-3v-3h-1v3h-3v-4h-2v-1h1v-1h1v-1h1v-1h1v-1h1z"/></svg>MAIN MENU</button>
     </div>
   </section>
 
@@ -12659,7 +12661,7 @@ function resumeGame(){
   if(state!=='paused') return; state = prevState; show(null); setControls(true);
 }
 function toSelect(scr = 'select'){ state = 'select'; scarsReset(); fx=[]; parts=[]; projs=[]; floats=[]; msgQ=[]; msg.t=0; clampDiff(); syncCards(); demoScene(); show(scr); }
-// single player results: REMATCH (the same fight again), NEW FOE (keep your critters, pick another opponent) and CONTINUE (home)
+// single player results: REMATCH (the same fight again), NEW FOE (keep your critters, pick another opponent) and MAIN MENU (home)
 function spResultBtns(){ const r = $('#rematchBtn'), c = $('#changeBtn'); r.textContent = 'REMATCH'; r.hidden = false; c.textContent = 'NEW FOE'; c.dataset.to = 'foe'; c.hidden = false; }
 
 function toModeSelect(){ state = 'select'; scarsReset(); fx=[]; parts=[]; projs=[]; floats=[]; msgQ=[]; msg.t=0; demoScene(); $('#recMode').textContent = recText(); show('selectMode'); }
