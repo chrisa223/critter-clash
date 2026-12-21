@@ -543,6 +543,35 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* phones never enla
 #gcCards .cwrap > .card{cursor:pointer}
 .gcbar .gcup{margin:4px 0 0;padding:8px 4px;font-size:10px}
 /* CARDS pop-up (YOU GOT): the card lands, its count fills and it bursts; tap to close */
+#gaLearn{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(4,8,22,.82);opacity:0;transition:opacity .2s ease;
+  --volt:#ffd45a;--panel:#162246;--muted:#a9b8d8}
+#gaLearn.on{opacity:1}
+#gaLearn[hidden]{display:none}
+.glbox{width:min(100%,360px);display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px 14px 14px;background:var(--panel);box-shadow:var(--pb),0 7px 0 0 rgba(8,4,16,.55);transform:translateY(10px) scale(.96);transition:transform .25s cubic-bezier(.2,.9,.25,1.3)}
+#gaLearn.on .glbox{transform:none}
+.gltop{margin:0;font-family:var(--display);font-size:16px;letter-spacing:.1em;color:var(--volt);text-shadow:0 0 10px rgba(255,212,90,.45)}
+.glhead{display:flex;align-items:center;gap:12px;width:100%}
+.glimg{width:72px;height:72px;flex:none;display:grid;place-items:center;background:radial-gradient(circle,rgba(255,212,90,.28),rgba(255,212,90,0) 70%)}
+.glimg img{width:64px;height:64px;image-rendering:pixelated}
+#gaLearn.done .glimg img{animation:lvpop .45s ease-out}
+.glsay{margin:0;flex:1;font-family:var(--label);font-size:17px;line-height:1.25;color:var(--cream)}
+.glsay b{color:var(--volt);font-weight:normal}
+.glmoves{width:100%;display:flex;flex-direction:column;gap:6px}
+.glrow{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px 8px;border:0;background:#241a38;box-shadow:0 0 0 2px var(--ink);font-family:var(--label);font-size:17px;color:var(--cream);text-align:left;transition:background .15s ease,translate .12s ease}
+.glrow b{width:11px;height:11px;flex:none;background:var(--tc);box-shadow:0 0 0 2px var(--ink)}
+.glrow span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.glrow em{flex:none;font-style:normal;font-family:var(--display);font-size:8px;letter-spacing:.08em}
+button.glrow{cursor:pointer}
+button.glrow:hover{background:#2f2448}
+button.glrow:active{translate:0 1px}
+.glrow.new{background:#fff8e6;color:var(--ink);box-shadow:0 0 0 3px var(--ink),0 0 14px rgba(255,212,90,.5)}
+.glrow.new em{color:#b07a00}
+.glrow.out{background:#3a1f2e;color:#c9a9b6;box-shadow:0 0 0 2px #e05a6a}
+.glrow.out span{text-decoration:line-through}
+.glrow.out em{color:#ff8a96}
+.glask{margin:2px 0 0;font-family:var(--display);font-size:9px;letter-spacing:.1em;color:var(--muted);text-align:center}
+#gaLearn .gabtns{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;width:100%}
+:root.reduced #gaLearn *,:root.reduced #gaLearn{animation:none !important;transition:none !important}
 #gcUp{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(10,6,20,.9);opacity:0;transition:opacity .25s ease;cursor:pointer;--volt:#ff9a3c;--ch:0;overflow:hidden}
 #gcUp.on{opacity:1}
 #gcUp[hidden]{display:none}
@@ -1343,10 +1372,11 @@ html.reduced .drag-ghost{rotate:none}
 .mvrow span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mvrow em{font-style:normal;color:#8a7fa0;font-size:11px;flex:none}
 .mvrow.lock{background:#e6dfcc;color:#8a7fa0;cursor:default}
+.mvrow.gal{cursor:default}
 .mvrow.lock b{background:#b8b0c6}
 .mvrow{transition:background .15s ease,translate .12s ease}
-.mvrow:not(.lock):hover{background:#fff3c4}
-.mvrow:not(.lock):active{translate:0 1px}
+.mvrow:not(.lock):not(.gal):hover{background:#fff3c4}
+.mvrow:not(.lock):not(.gal):active{translate:0 1px}
 .mvrow.just{animation:mvJust .7s ease-out}
 @keyframes mvJust{0%{background:var(--volt)}100%{background:#fffaf0}}
 .mvback .foot{display:flex;justify-content:center}
@@ -1465,6 +1495,16 @@ html.reduced .drag-ghost{rotate:none}
     <div id="swapTray" hidden role="dialog" aria-labelledby="swTitle">
       <div class="swHead"><span id="swTitle">CHOOSE WHO SWITCHES IN</span><span id="swTimer"></span><button type="button" id="swClose" aria-label="Cancel switch">X</button></div>
       <div id="swCards"></div>
+    </div>
+  </div>
+  <div id="gaLearn" hidden role="dialog" aria-modal="true" aria-labelledby="glTitle">
+    <div class="glbox">
+      <p class="gltop" id="glTitle">NEW MOVE!</p>
+      <div class="glhead"><div class="glimg"><img id="glImg" alt=""></div><p class="glsay" id="glSay" aria-live="polite"></p></div>
+      <div class="glmoves" id="glNew"></div>
+      <p class="glask" id="glAsk">IT KNOWS 3 MOVES. PICK ONE TO FORGET.</p>
+      <div class="glmoves" id="glOld" role="group" aria-label="Moves it knows"></div>
+      <div class="gabtns"><button class="btn" id="glLearnBtn" type="button" disabled>LEARN</button><button class="btn alt" id="glSkipBtn" type="button">DON'T LEARN</button></div>
     </div>
   </div>
   <div id="gcUp" hidden tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="gcuTitle">
@@ -1856,7 +1896,7 @@ html.reduced .drag-ghost{rotate:none}
         <button class="btn" id="gcOpenBtn" type="button">OPEN A PACK</button>
         <button class="btn alt small" id="gcDevBtn" type="button" hidden>+100 PACKS (DEV)</button>
       </div>
-      <p class="hint">Collect critters' cards from packs and wins. A critter's level counts in the Beacon too. Tap a card to change its Beacon moves.</p>
+      <p class="hint">Collect critters' cards from packs and wins. A critter's level counts in the Beacon too. Tap a card to see the moves it learns in a climb.</p>
       <div class="cards" id="gcCards"></div>
     </div>
     <div class="gastart" id="gaStart" hidden>
@@ -7468,7 +7508,13 @@ function flipRender(w, focus, dir = 0){
   back.innerHTML = ''; back.style.setProperty('--suit', TYPES[sp.types[0]].c); back.setAttribute('aria-label', `${sp.name}'s moves`);
   const list = document.createElement('div'); list.className = 'list'; let first = null;
   const head = (h, sub) => back.insertAdjacentHTML('beforeend', `<h4>${h}</h4><div class="sub">${sub}</div>`);
-  if(FLIP.slot == null){
+  if(ga){   // BEACON: what the line learns as it levels up in a climb (no swapping: moves are learned during the climb)
+    head(sp.name, 'LEARNS IN A CLIMB');
+    gaPool(ga).slice().sort((a, b) => a.lv - b.lv).forEach(e => { const d = document.createElement('div'); d.className = 'mvrow gal'; d.style.setProperty('--tc', TYPES[MOVES[e.move].type].c);
+      d.innerHTML = `<b aria-hidden="true"></b><span>${MOVES[e.move].name}</span><em>${e.lv ? 'LV ' + e.lv : 'START'}</em>`;
+      d.setAttribute('role', 'note'); d.setAttribute('aria-label', `${MOVES[e.move].name}, ${e.lv ? 'learned at level ' + e.lv : 'known from the start'}`); list.appendChild(d); });
+    FLIP.slot = null;
+  } else if(FLIP.slot == null){
     head(sp.name, `${TOUCH ? 'TAP' : 'CLICK'} A MOVE TO SWAP`);
     eq.forEach((k, i) => { const r = lvTag(flipRow(k), k); r.dataset.slot = i; r.setAttribute('aria-label', `${MOVES[k].name}, ${MOVES[k].type}. Swap it out`);
       r.addEventListener('click', () => { sfx.blip(); FLIP.slot = i; flipRender(w, true, 1); }); list.appendChild(r); if(!first) first = r; });
@@ -10072,7 +10118,8 @@ function show(name){
     const i = scrStack.indexOf(name);
     if(i >= 0){ mDir = i === scrStack.length - 1 ? 0 : -1; scrStack.length = i + 1; } else { mDir = 1; scrStack.push(name); }
   }
-  if(Object.keys(screens).find(k => !screens[k].hidden) !== name) flipReset();   // a card left flipped open closes when the screen changes (its moves are already saved)
+  if(Object.keys(screens).find(k => !screens[k].hidden) !== name) flipReset();
+  if(name !== 'gauntlet') glClose();   // a NEW MOVE pop-up waits for the next visit to the climb   // a card left flipped open closes when the screen changes (its moves are already saved)
   else flipHeal();
   for(const k in screens) screens[k].hidden = (k !== name);
   if(name !== 'title'){ try{ armBack(); }catch(e){} }   // the phone's back gesture presses BACK (see goBack)
@@ -13086,6 +13133,8 @@ function gaLoad(){
       r.team.forEach(m => { m.lv = clamp(m.lv|0, 0, LEVEL.max); m.hp = clamp(+m.hp || 0, 0, 1); m.rec = m.rec ? 1 : 0; });
       { const ok = o => { const out = {}; if(o && typeof o === 'object') for(const k in o) if(GA_ITEMS[k] && GA_ITEMS[k].held && o[k] > 0) out[k] = Math.min(GA_ITEMS[k].max, o[k]|0); return out; };
         r.team.forEach(m => { m.held = ok(m.held); if(!Object.keys(m.held).length) delete m.held; }); }
+      r.team.forEach(m => { if(!gaMvOk(m.mv)) delete m.mv; });   // its own moves (an older save's critters get theirs on first look)
+      if(Array.isArray(r.learn)) r.learn = r.learn.filter(e => e && r.team.some(m => m.id === e.id) && MOVES[e.mv]).map(e => ({id: e.id, mv: e.mv})); if(!Array.isArray(r.learn) || !r.learn.length) delete r.learn;   // moves waiting to be learned
       if(Array.isArray(r.team)) r.team.forEach(m => { if(m && m.brew && !(GA_ITEMS[m.brew] && GA_ITEMS[m.brew].use === 'brew')) delete m.brew; });   // a brew waiting for its next battle   // held items attached to each critter
       r.floor = Math.max(1, r.floor|0); r.coins = Math.max(0, r.coins|0); r.tb = Math.max(0, r.tb|0); r.txp = Math.max(0, r.txp|0); r.champ = r.champ ? 1 : 0;
       r.ks = GEAR.ks[r.ks] ? r.ks : ''; r.lant = r.lant ? 1 : 0; r.dawns = Math.max(0, r.dawns|0);   // the run's keepsake, and whether the OLD LANTERN was used
@@ -13130,7 +13179,22 @@ const gaForm = m => GA.levels === 'run' ? foeForm(m.id, m.lv) : curForm(m.id);
 const gaLv = m => GA.levels === 'run' ? m.lv : levelOf(curForm(m.id));
 // moves: a critter you have brings its BEACON MOVESET (its own, not MY CRITTERS'), each at a share of its power by the run level;
 // a recruit you haven't unlocked brings its line's best set for its level
-const gaMoves = m => m.rec && !isUnlocked(m.id) ? gaFoeMoves(m.id, gaLv(m)) : gaSet(m.id);
+// RUN MOVES: each critter in a climb has its own 3 moves (m.mv) and learns new ones as it levels up (NEW MOVE pop-up).
+// It joins with its first form's moves at LV 0, or its line's best set for the level it joins at.
+const gaMvOk = l => Array.isArray(l) && l.length === 3 && new Set(l).size === 3 && l.every(k => MOVES[k]);
+const gaStartMv = (id, lv) => lv > 0 ? gaFoeMoves(id, lv) : SPECIES[gaBase(id)].moves.slice();
+function gaMoves(m){
+  if(gaMvOk(m.mv)) return m.mv;
+  const l = m.rec && !isUnlocked(m.id) ? gaFoeMoves(m.id, gaLv(m)) : gaSet(m.id);   // an older save's critter keeps the moves it had
+  if(gaRun && gaRun.team.includes(m)) m.mv = l.slice();
+  return l;
+}
+// a critter that levels up from one LV to another: the moves its line learns on the way wait for an answer
+function gaLearnQ(m, from, to){
+  if(!gaRun || to <= from) return; const known = gaMoves(m);
+  const add = gaPool(m.id).filter(e => e.lv > from && e.lv <= to && !known.includes(e.move)).sort((a, b) => a.lv - b.lv);
+  if(add.length) gaRun.learn = (gaRun.learn || []).concat(add.map(e => ({id: m.id, mv: e.move})));
+}
 function gaLearnLv(id, move){ const e = gaPool(id).find(x => x.move === move); return e ? e.lv : 0; }
 function gaPct(id, move, lv){ const L = gaLearnLv(id, move); return L <= 0 || lv >= L ? 100 : Math.round(100*clamp(GA.moveMin + (1 - GA.moveMin)*lv/L, GA.moveMin, 1)); }
 function gaMoveRows(m, lv){
@@ -13644,8 +13708,70 @@ function gaView(v){
   if(v === 'reward') grRender();
   if(v === 'rshop') rsRender();
   if(v === 'event') geRender();
+  if(GL_VIEWS.includes(v) && gaRun && gaRun.learn) gaLearnOpen(gaFx ? 1100 : 250); else glClose();
   screens.gauntlet.scrollTop = 0;
 }
+/* NEW MOVE: a critter that reaches a move's level in a climb can learn it. gaRun.learn: [{id, mv}] (saved), answered one
+   at a time over the climb screens. It knows 3 moves: pick one to forget, or don't learn it. */
+const GL_VIEWS = ['run', 'reward', 'rshop', 'event'], gl = {slot: null, done: null, t: 0};
+function glNext(){   // the first waiting move that still makes sense: its critter is on the team and doesn't know it yet
+  const q = gaRun && gaRun.learn; if(!q) return null;
+  while(q.length){ const e = q[0], m = gaRun.team.find(x => x.id === e.id); if(m && MOVES[e.mv] && !gaMoves(m).includes(e.mv)) return {e, m}; q.shift(); }
+  delete gaRun.learn; gaSave(); return null;
+}
+function gaLearnOpen(delay = 0){
+  clearTimeout(gl.t);
+  gl.t = setTimeout(() => { if(screens.gauntlet.hidden || !GL_VIEWS.includes(gaV) || !gaRun || state === 'fight') return; if(!$('#gaLearn').hidden) return;
+    if(!glNext()) return; gl.slot = null; gl.done = null; const ov = $('#gaLearn'); ov.hidden = false; void ov.offsetWidth; ov.classList.add('on');
+    tone(660, 990, .1, 'square', .03); tone(990, 1320, .12, 'square', .03, .1); glRender(true); }, delay);
+}
+function glClose(){
+  clearTimeout(gl.t); const ov = $('#gaLearn'); if(ov.hidden) return;
+  ov.hidden = true; ov.classList.remove('on', 'done'); gl.slot = null; gl.done = null;
+  if(gaV === 'run' && !screens.gauntlet.hidden && gaRun) gaRender();
+}
+const glRow = (k, cls, tag) => `<b style="--tc:${TYPES[MOVES[k].type].c}" aria-hidden="true"></b><span>${MOVES[k].name}</span>${tag ? `<em>${tag}</em>` : ''}`;
+function glRender(focus){
+  const ov = $('#gaLearn'), d = gl.done, n = d ? null : glNext();
+  if(!d && !n) return glClose();
+  const m = d ? null : n.m, key = d ? d.key : gaForm(m), name = SPECIES[key].name;
+  ov.classList.toggle('done', !!d);
+  $('#glImg').src = SPR[skinKey(key, 0)].front.img.toDataURL();
+  $('#glTitle').textContent = d ? 'LEARNED!' : 'NEW MOVE!';
+  const nb = $('#glNew'), ob = $('#glOld'), lb = $('#glLearnBtn'), sb = $('#glSkipBtn');
+  nb.innerHTML = ''; ob.innerHTML = '';
+  if(d){
+    $('#glSay').innerHTML = `${name} forgot ${MOVES[d.old].name} and learned <b>${MOVES[d.mv].name}</b>!`;
+    nb.hidden = true; $('#glAsk').hidden = true;
+    d.l.forEach(k => { const r = document.createElement('div'); r.className = 'glrow' + (k === d.mv ? ' new' : ''); r.innerHTML = glRow(k, '', k === d.mv ? 'NEW' : ''); ob.appendChild(r); });
+    lb.disabled = false; lb.textContent = 'OK'; sb.hidden = true;
+    if(focus) lb.focus({preventScroll:true}); return;
+  }
+  const mv = n.e.mv, l = gaMoves(m);
+  $('#glSay').innerHTML = `${name} wants to learn <b>${MOVES[mv].name}</b>!`;
+  nb.hidden = false; $('#glAsk').hidden = false;
+  { const r = document.createElement('div'); r.className = 'glrow new'; r.innerHTML = glRow(mv, '', 'NEW'); r.setAttribute('aria-label', `New move: ${MOVES[mv].name}, ${MOVES[mv].type}`); nb.appendChild(r); }
+  l.forEach((k, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'glrow' + (gl.slot === i ? ' out' : '');
+    b.innerHTML = glRow(k, '', gl.slot === i ? 'FORGET' : ''); b.setAttribute('aria-pressed', String(gl.slot === i)); b.setAttribute('aria-label', `${MOVES[k].name}, ${MOVES[k].type}. Forget it`);
+    b.addEventListener('click', () => { gl.slot = gl.slot === i ? null : i; sfx.blip(); glRender(); const f = ob.children[i]; if(f) f.focus({preventScroll:true}); });
+    ob.appendChild(b); });
+  lb.disabled = gl.slot == null; lb.textContent = `LEARN ${MOVES[mv].name}`; sb.hidden = false;
+  if(focus) (ob.firstChild || sb).focus({preventScroll:true});
+}
+$('#glLearnBtn').addEventListener('click', () => {
+  if(gl.done){ gl.done = null; sfx.blip(); if(glNext()){ glRender(true); } else glClose(); return; }
+  const n = glNext(); if(!n || gl.slot == null) return;
+  const l = gaMoves(n.m).slice(), old = l[gl.slot]; l[gl.slot] = n.e.mv; n.m.mv = l; gaRun.learn.shift(); if(!gaRun.learn.length) delete gaRun.learn; gaSave();
+  gl.done = {key: gaForm(n.m), mv: n.e.mv, old, l}; gl.slot = null;
+  [523, 659, 784, 1047].forEach((f, i) => tone(f, f, .09, 'square', .035, i*.07));
+  srSay(`${SPECIES[gl.done.key].name} forgot ${MOVES[old].name} and learned ${MOVES[n.e.mv].name}!`); glRender(true);
+});
+$('#glSkipBtn').addEventListener('click', () => {
+  const n = glNext(); if(!n) return glClose();
+  gaRun.learn.shift(); if(!gaRun.learn.length) delete gaRun.learn; gaSave(); sfx.blip();
+  srSay(`${SPECIES[gaForm(n.m)].name} did not learn ${MOVES[n.e.mv].name}.`); gl.slot = null;
+  if(glNext()) glRender(true); else glClose();
+});
 function gaRecRender(){
   const s = gaStats(), fav = Object.entries(s.starts).filter(([id]) => PLAY_IDS.includes(id)).sort((a, b) => b[1] - a[1])[0];
   gcLoad(); gsLoad();
@@ -13661,7 +13787,7 @@ function gaRecRender(){
 // the moves line on a gauntlet card: its moves at a run level, each with its power share when it isn't full yet
 function gaFillMoves(c, id, lv, rec){
   const ul = c.querySelector('ul'); if(!ul) return;
-  ul.innerHTML = gaMoves({id, lv, rec}).map(k => { const pc = gaPct(id, k, lv); return `<li><b style="--tc:${TYPES[MOVES[k].type].c}"></b>${MOVES[k].name}${pc < 100 ? ' ' + pc + '%' : ''}</li>`; }).join('');
+  ul.innerHTML = gaStartMv(id, lv).map(k => `<li><b style="--tc:${TYPES[MOVES[k].type].c}"></b>${MOVES[k].name}</li>`).join('');   // the moves it would start a climb (or join) with
 }
 // a card for a critter at a run level, showing that level and its moves (with their power share)
 function gaCard(id, lv, rec){
@@ -13807,9 +13933,10 @@ function gaUse(k){
   if(it.use === 'brew') m.brew = k;
   if(it.use === 'heal') m.hp = clamp(m.hp + it.amt, 0, 1);
   if(it.use === 'revive') m.hp = it.amt;
-  if(it.use === 'lv') m.lv++;
+  if(it.use === 'lv'){ m.lv++; gaLearnQ(m, m.lv - 1, m.lv); }
   if(!--gaRun.bag[k]) delete gaRun.bag[k];
-  gaSave(); sfx.go(); gaRender(); gaPlay(ufx, 0);   // the bar fills, the LV chip goes up, an evolution flashes in
+  gaSave(); sfx.go(); gaRender(); gaPlay(ufx, 0);
+  if(gaRun.learn) gaLearnOpen(900);   // SEA GLASS can teach a move too   // the bar fills, the LV chip goes up, an evolution flashes in
 }
 function gaStartRun(){
   if(!gaPick || !PLAY_IDS.includes(gaPick)) return;
@@ -13817,6 +13944,7 @@ function gaStartRun(){
   bcpLoad(); const storm = clamp(bcp.stormOn | 0, 0, bcp.storm);
   gaRun = {v:1, seed: Date.now().toString(36) + (Math.random()*1e6|0), floor:1, team:[{id:gaPick, lv:Math.min(LEVEL.max, GA.startLv + (ks === 'journal' ? 3 : 0)), hp:1, rec:0}], coins:0, bag:{}, held:{}, reward:null, shop:null, tb:0, champ:0, ks, lant:0,
     storm, start: gaPick, lamps:0, news:[], charts: bcp.ws.filter(k => BC_WS[k].t === 'chart').map(k => BC_WS[k].ev)};
+  gaRun.team[0].mv = gaStartMv(gaPick, gaRun.team[0].lv);
   if(bcpHas('tonic')) gaRun.bag.potion = 1;   // WORKSHOP perks
   if(bcpHas('purse')) gaRun.coins = 30;
   if(ks === 'tidejar'){ const k = gaWeighted(gaRng(gaRun.seed + ':tj'), gaItemPool(), 1)[0], it = GA_ITEMS[k]; if(it.held) gaGotHeld(k); else gaRun.bag[k] = (gaRun.bag[k] | 0) + 1; }   // TIDE JAR
@@ -14003,7 +14131,7 @@ function gaResult(win){
   gaRun.team.forEach((m, i) => {
     if(m.hp <= 0) return;
     m.hp = clamp(m.hp + heal + (heal > 0 ? gaHeldOf(m).heal : 0), 0, 1);   // SEA MOSS: its holder heals more
-    if(GA.levels === 'run' && m.lv < LEVEL.max){ m.lv++; up++; }
+    if(GA.levels === 'run' && m.lv < LEVEL.max){ m.lv++; up++; gaLearnQ(m, m.lv - 1, m.lv); }
     if(gaForm(m) !== before[i]) evos.push(`${SPECIES[before[i]].name} evolved into ${SPECIES[gaForm(m)].name}!`);
   });
   const flint = gaRun.team.reduce((a, m) => a + (m.hp > 0 ? gaHeldOf(m).coin : 0), 0);   // FLINT STONE: only while its holder is still standing
@@ -14348,7 +14476,7 @@ function grTake(now){
   let t = '';
   if(rw.k === 'recruit'){
     const full = gaRun.team.length >= GA.team; if(full && (grOut === null || !gaRun.team[grOut])) return;
-    const lv = gaRecLv(), m = {id: grPick, lv, hp: 1, rec: 1}, name = SPECIES[gaForm(m)].name;
+    const lv = gaRecLv(), m = {id: grPick, lv, hp: 1, rec: 1, mv: gaStartMv(grPick, lv)}, name = SPECIES[gaForm(m)].name;
     if(full){ const old = gaRun.team[grOut], back = Object.keys(old.held || {});
       for(const k of back) gaRun.held[k] = (gaRun.held[k] | 0) + old.held[k];   // its held items go back in the bag
       t = `${SPECIES[gaForm(old)].name} stays behind at the camp${back.length ? ' and gave back what it held' : ''}. ${name} joined your team!`; gaRun.team[grOut] = m; }
@@ -16686,14 +16814,14 @@ function bcSteps(){
 function gaSteps(){
   return [
     {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'<b>The Beacon</b> is an old lighthouse. Pick one critter and climb it floor by floor, through harder and harder battles. HP carries over between battles, and every win heals some of it. Lose your whole team and the climb is over.'},
-    {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'Critters start a climb at <b>LV 0</b> and grow 1 LV with every win. The Beacon has its own moves for each critter, separate from the rest of the game. A move learned at a higher LV starts weaker and reaches full power at that LV.'},
+    {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'Critters start a climb at <b>LV 0</b> and grow 1 LV with every win. Each critter starts with its first moves and <b>learns new ones</b> as it levels up: keep the new move or the ones it knows.'},
     {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'On the way up you find <b>items</b> (remedies and battle gear, each in its own place: tap one to take it), meet <b>new teammates</b> by the campfire (up to 3, even critters you haven\'t unlocked) and earn <b>sparks</b>. Every 5th floor is a <b>trainer</b>, and <b>the Keeper</b> waits at the top. Beat it to light the lamp.'},
     {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'Some floors are <b>stops</b> with no battle. The <b>supply boat</b> sells a few random items for the climb, for sparks. At an <b>event</b> you choose what to do: it might start a fight, avoid one, or win you something.'},
     ...bcSteps(),
     ...wsSteps().map(x => Object.assign({}, x, {nextLabel: undefined})),
     ...ixSteps().map(x => Object.assign({}, x, {nextLabel: undefined})),
     {screen:'gauntlet', target:()=>$(CARDS_ON ? '#gaCardsBtn' : '#gaRecBtn'), place:'top', ...(CARDS_ON ? {} : {nextLabel:'GOT IT'}), text:'Every win also gives your trainer <b>trainer XP</b>, and your critters <b>XP</b> for their level in MY CRITTERS. ' + (CARDS_ON ? '' : 'Before a climb, open a starter&rsquo;s <b>MOVES</b> to change its Beacon moves. ') + (SHOP_OPEN ? 'When a climb ends, you earn <b>embers</b>. Spend them in the <b>SHOP</b> on the home screen on card packs and the daily cards.' : '')},
-    ...(CARDS_ON ? [{screen:'gauntlet', target:()=>$('#gaCardsBtn'), place:'top', nextLabel:'GOT IT', text:`In <b>CARDS</b>, see the cards you've collected from packs and wins. ${tapW(true)} a card to change its Beacon moves.`}] : []),
+    ...(CARDS_ON ? [{screen:'gauntlet', target:()=>$('#gaCardsBtn'), place:'top', nextLabel:'GOT IT', text:`In <b>CARDS</b>, see the cards you've collected from packs and wins. ${tapW(true)} a card to see the moves it learns in a climb.`}] : []),
   ];
 }
 // MY CRITTERS, the first time it opens: where new critters come from
