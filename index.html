@@ -269,11 +269,20 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* phones never enla
 .pack.bigcos{--pkb:linear-gradient(160deg,#ffe27a 0%,#f4b400 45%,#8a5a10 100%);--pkf:linear-gradient(172deg,#fff0a8,#ffd23f 70%,#f4c430)}
 .pack.bigcos .pklogo,.pack.bigcos .pkname,.pack.bigcos .pkn{color:#3a2210;text-shadow:1px 1px 0 #fff3a8}
 /* a shop drop's card: its picture big, its name and what it does */
-.card.pkdrop{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;padding:12px 10px;cursor:default}
-.card.pkdrop img{width:84px;height:84px;image-rendering:pixelated;flex:none}
-.card.pkdrop b{font-family:var(--display);font-weight:400;font-size:13px;line-height:1.15;letter-spacing:.03em;color:var(--ink)}
-.card.pkdrop small{font-family:var(--label);font-size:9px;letter-spacing:.1em;color:var(--rc,#9a94b8);text-shadow:1px 1px 0 var(--ink)}
-.card.pkdrop p{margin:0;font-size:10px;line-height:1.3;color:#3a2a3a}
+/* a pack's drop as a real card: rarity tag, the picture in a box, a name plate, what kind of thing it is, a text box, rarity pips */
+.card.pkdrop{display:flex;flex-direction:column;align-items:stretch;text-align:center;gap:4px;padding:9px 9px 18px;cursor:default}
+.card.pkdrop .pdart{flex:none;margin:4px 4px 0;padding:6px 0 8px;justify-content:center}
+.card.pkdrop .pdart img{width:62px;height:62px}
+.card.pkdrop .pdrar{position:absolute;left:8px;bottom:4px;font-family:var(--label);font-size:11px;line-height:1;letter-spacing:.06em;background:var(--ink);color:var(--rc);padding:2px 4px 1px}
+.card.pkdrop .cn{align-self:center;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.card.pkdrop .pdkind{align-self:center;font-family:var(--display);font-size:6.5px;letter-spacing:.14em;color:#5a4f70}
+.card.pkdrop .chips{justify-content:center;margin:-2px 0}
+.card.pkdrop .pdtx{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;margin:1px 2px 0;padding:4px 6px;background:#fffaf0;box-shadow:var(--pb2);
+  font-family:var(--body);font-size:10px;line-height:1.25;color:#3a2a3a;overflow:hidden}
+.card.pkdrop .pdpip{position:absolute;right:8px;bottom:6px;display:flex;gap:3px}
+.card.pkdrop .pdpip i{width:5px;height:5px;background:var(--rc);box-shadow:0 0 0 1px var(--ink)}
+.card.pkdrop .pdpip i.off{background:#d8d0c0}
+
 .shown{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .shown .gafloor{margin:0}
 .shown .btn{margin:0}
@@ -15081,11 +15090,19 @@ const SHOP_PK = {unlock:'packs', cos:'cpk', bigcos:'bcpk'};
 const pkRi = c => c.drop ? c.r.i : GC.rar.indexOf(c.r);   // 0 COMMON .. 3 LEGENDARY
 const pkKey = c => c.drop ? (c.drop.kind === 'crit' ? curForm(c.drop.id) : null) : gaBase(c.id);
 const pkWhat = c => c.drop ? dropFace(c.drop).name : SPECIES[gaBase(c.id)].name;
-function pkShopCard(c){   // a shop drop as a card (a new critter is its own critter card)
-  const d = c.drop; if(d.kind === 'crit') return makeCard(curForm(d.id), 'me').cloneNode(true);
-  const f = dropFace(d), el = document.createElement('div'); el.className = 'card pkdrop'; el.style.setProperty('--rc', c.r.c);
-  const desc = d.kind === 'bag' ? BAG[d.k].desc : d.kind === 'coins' ? (d.dupe ? 'You had it already, so it turned into coins.' : 'Added to your coins.') : 'A new cosmetic.';
-  el.innerHTML = `<img alt="" src="${f.img}"><b>${f.name}</b><small>${c.r.k}</small><p>${desc}</p>`; return el;
+const PD_KIND = {s:'XP SNACK', m:'XP SNACK', l:'XP SNACK', sc:'MOVE SCROLL', sr:'MOVE SCROLL', sl:'MOVE SCROLL', ch:'CHARM'};
+function pkShopCard(c){   // a shop drop as a real card: the picture in a box at the top, its name, what kind of thing it is and a short line
+  const d = c.drop, f = dropFace(d), el = document.createElement('div'), ri = Math.max(0, Math.min(3, c.r.i | 0));
+  let suit = c.r.c, kind = 'COSMETIC', desc = 'A new look for your collection.', img = f.img, chips = '';
+  if(d.kind === 'crit'){ const k = curForm(d.id), sp = SPECIES[k]; suit = TYPES[sp.types[0]].c; kind = 'NEW CRITTER'; img = SPR[skinKey(k, 0)].front.img.toDataURL();
+    chips = `<span class="chips">${sp.types.map(t => `<span class="chip" style="--tc:${TYPES[t].c};--tx:${TYPES[t].t}">${t}</span>`).join('')}</span>`;
+    desc = 'It joins your team! Find it in MY CRITTERS.'; }
+  else if(d.kind === 'bag'){ kind = PD_KIND[d.k] || 'ITEM'; desc = BAG[d.k].desc; }
+  else if(d.kind === 'coins'){ kind = 'COINS'; desc = d.dupe ? `You had ${d.name || 'it'} already, so it turned into coins.` : 'Added to your coins.'; }
+  el.className = 'card pkdrop' + (d.kind === 'crit' ? ' crit' : ''); el.style.setProperty('--suit', suit); el.style.setProperty('--rc', c.r.c);
+  el.innerHTML = `<span class="pdrar">${c.r.k}</span><span class="art pdart"><img alt="" src="${img}"></span><span class="cn">${f.name}</span><span class="pdkind">${kind}</span>${chips}`
+    + `<span class="pdtx">${desc}</span><span class="pdpip" aria-hidden="true">${[0, 1, 2, 3].map(i => `<i${i > ri ? ' class="off"' : ''}></i>`).join('')}</span>`;
+  el.setAttribute('aria-label', `${c.r.k} ${kind}: ${f.name}. ${desc}`); return el;
 }
 const pkCoarse = () => matchMedia('(pointer:coarse)').matches;
 function pkRoll(kind){
@@ -17208,6 +17225,7 @@ function practiceResult(win){
 const CODES = {
   '355770c7a09a2b30d2070ea717a88b59e73932949bee250599555ae1d1405a86': 'dev',
   '409dc9a322728b970b3c876fead07fc1d1331ef9bf1919004ec3f308f8c2ac0f': 'player',
+  '2569a7d3cd50484f73773e774aa6293ab9c030a6502163db5321944f13dbbe3b': 'packs20',
 };
 async function codeHash(c){
   const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('critterclash:' + c));
@@ -17224,7 +17242,14 @@ function setDevMode(on){
 const CODE_ACTIONS = {
   dev: () => DEV ? codeMsg('Dev mode is already on.', true) : setDevMode(true),
   player: () => !DEV ? codeMsg('Player mode is already on.', true) : setDevMode(false),
+  packs20: () => giftCode('packs20', 20),
 };
+function giftCode(id, n){   // a one-time gift of unlock packs; the used codes are saved in coins.codes
+  coinLoad(); const used = coins.codes && typeof coins.codes === 'object' ? coins.codes : (coins.codes = {});
+  if(used[id]){ sfx.blip(); codeMsg('You already used this code.'); return; }
+  used[id] = Date.now(); coins.packs = (coins.packs | 0) + n; coinSave();
+  sfx.go(); codeMsg(`+${n} UNLOCK PACKS! Open them in the SHOP.`, true);
+}
 async function tryCode(raw){
   const c = String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   if(!c){ codeMsg('Type a code first.'); return; }
