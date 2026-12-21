@@ -1367,6 +1367,10 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 .mrow.locked .lk{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:15px}
 .mrow.locked .lk i{position:relative;width:10px;height:8px;background:#8f86a3;margin-top:4px}
 .mrow.locked .lk i::before{content:"";position:absolute;left:2px;top:-6px;width:6px;height:6px;box-shadow:inset 0 0 0 2px #8f86a3}
+.mrow.locked.ready{background:#2f5a5c;color:#dff7f0;box-shadow:inset 6px 0 0 #7fd6c4,var(--pb),var(--lip)}
+.mrow.locked.ready .lk{color:#7fd6c4;white-space:nowrap}
+.mrow.locked.ready .lk img{width:20px;height:20px;image-rendering:pixelated}
+.mrow.locked.ready[aria-expanded="true"]{background:#3a6d6f}
 .mrow.locked[aria-expanded="true"]{background:#574e68;translate:0 -2px}
 .mrow.pick{animation:pickPulse .6s ease-in-out infinite;box-shadow:inset 6px 0 0 var(--tc),0 0 0 3px var(--ink),0 0 0 6px var(--volt)}
 @keyframes pickPulse{50%{translate:0 -2px}}
@@ -7618,8 +7622,8 @@ function flipRender(w, focus, dir = 0){
         r.addEventListener('click', () => flipEquip(w, e.move)); list.appendChild(r); if(!first) first = r;
       } else {
         const r = document.createElement('div'); r.className = 'mvrow lock';
-        r.innerHTML = `<b aria-hidden="true"></b><span>${e.move && MOVES[e.move] ? MOVES[e.move].name : '???'}</span><em>LV ${e.lv}</em>`;
-        r.setAttribute('role', 'note'); r.setAttribute('aria-label', `Locked move, learns at level ${e.lv}`); list.appendChild(r);
+        r.innerHTML = `<b aria-hidden="true"></b><span>${e.move && MOVES[e.move] ? MOVES[e.move].name : '???'}</span><em>${!ga && moveReady(key, e) ? 'NEEDS SCROLL' : `LV ${e.lv}`}</em>`;
+        r.setAttribute('role', 'note'); r.setAttribute('aria-label', !ga && moveReady(key, e) ? `${MOVES[e.move].name}, needs a scroll` : `Locked move, opens at level ${e.lv}`); list.appendChild(r);
       }
     });
     if(!list.children.length) list.insertAdjacentHTML('beforeend', '<div class="sub">No other moves yet</div>');
@@ -10694,12 +10698,12 @@ const TITLES = {};
    row without one always does; at least 1 pack in 8 holds an EVOLUTION CHARM.
    COSMETIC PACKS (1500; the BIG one 4000 with 5 drops and a LEGENDARY for sure) roll from COSMETICS; while that list is empty
    they're COMING SOON. A cosmetic you already have turns into coins (COS_DUPE).
-   SNACKS give a critter XP. A SCROLL teaches a critter one of its level-up moves early (COMMON: its first 3, RARE: the next 3,
+   SNACKS give a critter XP. A SCROLL teaches a critter a level-up move whose level it has reached; there's no other way to learn one (COMMON: its first 3, RARE: the next 3,
    LEGENDARY: any of the last 3, and the 7th on). A critter can't level past its next evolution (or armor stage) until it uses an EVOLUTION CHARM.
    Critters that could already evolve when charms came in get one free evolution (coins.free).
    Saved under critterclash.coins: {v:1, c: coins now, earned, packs: unlock packs, cpk / bcpk: cosmetic packs, bought, opened,
    lvPaid: the trainer level packs are paid up to, pity:{crit, charm}, bag:{s,m,l,sc,sr,sl,ch}, taught:{line:[moves]},
-   free:[forms that may evolve once without a charm], evoMig, cos:{id:true}} */
+   free:[forms that may evolve once without a charm], evoMig, mvMig: moves learned before scrolls were needed are kept, cos:{id:true}} */
 const COIN = {pack:750, everyOtherTo:20, dev:1000};
 const PACKS = {
   unlock:{name:'UNLOCK PACK', cost:750, n:3, ic:'packU', desc:'3 drops: XP snacks, move scrolls, evolution charms, maybe a new critter. At least 1 RARE.'},
@@ -10713,9 +10717,9 @@ const BAG = {
   s: {name:'SMALL XP SNACK', xp:60, rar:'C', ic:'snackS', desc:'Gives a critter 60 XP.'},
   m: {name:'MEDIUM XP SNACK', xp:200, rar:'R', ic:'snackM', desc:'Gives a critter 200 XP.'},
   l: {name:'LARGE XP SNACK', xp:600, rar:'E', ic:'snackL', desc:'Gives a critter 600 XP.'},
-  sc:{name:'COMMON SCROLL', rar:'C', ic:'scrollC', from:0, to:3, desc:"Teaches a critter one of its first 3 level-up moves early."},
-  sr:{name:'RARE SCROLL', rar:'R', ic:'scrollR', from:3, to:6, desc:"Teaches a critter one of its 4th to 6th level-up moves early."},
-  sl:{name:'LEGENDARY SCROLL', rar:'L', ic:'scrollL', from:6, to:99, last:3, desc:"Teaches a critter one of its last 3 level-up moves early."},
+  sc:{name:'COMMON SCROLL', rar:'C', ic:'scrollC', from:0, to:3, desc:"Teaches a critter one of its first 3 level-up moves, once it reaches the move's level."},
+  sr:{name:'RARE SCROLL', rar:'R', ic:'scrollR', from:3, to:6, desc:"Teaches a critter its 4th, 5th or 6th level-up move, once it reaches the move's level."},
+  sl:{name:'LEGENDARY SCROLL', rar:'L', ic:'scrollL', from:6, to:99, last:3, desc:"Teaches a critter one of its last 3 level-up moves, once it reaches the move's level."},
   ch:{name:'EVOLUTION CHARM', rar:'E', ic:'charm', desc:'Lets a critter evolve, or grow its armor, once it reaches the level.'},
 };
 const HELD_PRICE = {thorn:3000, oak:3000, wind:3000, bark:3000, root:4000, clover:4000}, SHELF_N = 3;
@@ -10724,7 +10728,7 @@ const COSMETICS = {color:[], frame:[], outfit:[], bg:[]};
 const COS_KIND = {color:'CRITTER COLORS', frame:'CARD FRAMES', outfit:'TRAINER OUTFITS', bg:'CARD BACKGROUNDS'};
 const COS_DUPE = {C:100, R:300, E:800, L:2000};
 const cosAll = () => Object.values(COSMETICS).flat();
-const coin0 = () => ({v:1, c:0, earned:0, packs:0, cpk:0, bcpk:0, bought:0, opened:0, lvPaid:1, pity:{crit:0, charm:0}, bag:{s:0, m:0, l:0, sc:0, sr:0, sl:0, ch:0}, taught:{}, free:[], evoMig:0, cos:{}});
+const coin0 = () => ({v:1, c:0, earned:0, packs:0, cpk:0, bcpk:0, bought:0, opened:0, lvPaid:1, pity:{crit:0, charm:0}, bag:{s:0, m:0, l:0, sc:0, sr:0, sl:0, ch:0}, taught:{}, free:[], evoMig:0, mvMig:0, cos:{}});
 let coins = coin0();
 function coinLoad(){ let o = null; try{ o = JSON.parse(STORE.getItem('critterclash.coins') || 'null'); }catch(e){}
   const z = coin0(); o = o && typeof o === 'object' ? o : {};
@@ -11583,7 +11587,7 @@ function homeSync(){
   try{ const r = JSON.parse(STORE.getItem('critterclash.gauntlet') || 'null'); run = !!(r && r.floor); }catch(e){}
   $('#playNew').hidden = !run;   // something waits in PLAY: a Beacon run to finish
   $('#playBtn').setAttribute('aria-label', run ? 'Play, a Beacon climb to finish' : 'Play');
-  try{ packsFromLevels(); charmMigrate(); coinLoad(); }catch(e){}
+  try{ packsFromLevels(); charmMigrate(); moveMigrate(); coinLoad(); }catch(e){}
   $('#hsShopSub').textContent = coins.c;   // just the number: the coin icon says what it is
   $('#hsShopDot').hidden = coins.c < PACKS.unlock.cost && !(coins.packs + coins.cpk + coins.bcpk);
   $('#hsShop').setAttribute('aria-label', `Shop: ${coins.c} coins${coins.packs ? `, ${coins.packs} packs to open` : ''}`);
@@ -11680,7 +11684,7 @@ syncTrainerBtn();
 
 /* ---------- MY CRITTERS ---------- */
 // Which critters are unlocked. Everyone is for now; a saved list ('critterclash.unlocked') can limit it later.
-/* MOVE LEARNING: each critter has extra moves it learns by leveling (placeholders until the real moves are made),
+/* MOVE LEARNING: each critter has extra moves that open at a level and need a scroll to learn (placeholders until the real moves are made),
    and a saved loadout of three moves used in single-player battles. */
 const LEARN_LEVELS = [3, 8, 14];
 const LEARNSET = {};   // e.g. LEARNSET.voltix = [{lv:3, move:'thunderWave'}, ...]; a missing move = a "???" placeholder
@@ -11717,7 +11721,23 @@ try{ const l = JSON.parse(STORE.getItem('critterclash.loadout') || '{}'); if(l &
 for(const k in loadouts) if(Array.isArray(loadouts[k])) loadouts[k] = loadouts[k].map(m => m === 'fullMoon' ? 'moonfall' : m);   // FULL MOON became MOONFALL: keep the slot
 function saveLoadouts(){ try{ STORE.setItem('critterclash.loadout', JSON.stringify(loadouts)); }catch(e){} }
 const taughtOf = key => coins.taught[lineIdOf(key)] || [];
-function knownMoves(key, solo){ const lv = levelOf(key), t = solo === false ? [] : taughtOf(key); return [...SPECIES[key].moves, ...learnsetOf(key).filter(e => e.move && MOVES[e.move] && (lv >= e.lv || t.includes(e.move))).map(e => e.move)]; }
+// The moves it can equip: its starting moves (LV 0) and every move a scroll taught it. Reaching a move's level only makes it
+// READY (moveReady); evolving doesn't teach the new form's level-up moves either. A move taught before its level (older saves)
+// sits out online (solo === false) until the level is there. Dev mode knows everything its level allows.
+function knownMoves(key, solo){
+  if(!DEV && !coins.mvMig) moveMigrate();
+  const lv = levelOf(key), t = taughtOf(key), own = SPECIES[key].moves;
+  const k = poolOf(key).filter(e => e.move && MOVES[e.move] && (!e.lv || (DEV ? lv >= e.lv : t.includes(e.move) && (solo !== false || lv >= e.lv || own.includes(e.move))))).map(e => e.move);
+  return [...own.filter(m => k.includes(m)), ...k.filter(m => !own.includes(m))];
+}
+const moveReady = (key, e) => !!(e.move && MOVES[e.move]) && levelOf(key) >= e.lv && !knownMoves(key).includes(e.move);   // the level is there: a scroll can teach it
+function moveMigrate(){   // once: moves learned by leveling before scrolls were needed stay learned
+  coinLoad(); if(DEV || coins.mvMig) return; coins.mvMig = 1;
+  for(const id of LINE_IDS){ const k = curForm(id); if(!k || !SPECIES[k]) continue; const lv = levelOf(k), own = SPECIES[k].moves, t = new Set(coins.taught[id] || []);
+    for(const e of poolOf(k)) if(e.lv && e.move && MOVES[e.move] && (lv >= e.lv || own.includes(e.move))) t.add(e.move);
+    if(t.size) coins.taught[id] = [...t]; }
+  coinSave();
+}
 // a line's level-up moves in order (what the scrolls go by)
 function lvMovesOf(key){ const id = lineIdOf(key), ll = LINE_LEARN[id]; return (ll ? ll.slice().sort((a, b) => a.lv - b.lv) : learnsetOf(curForm(id))).filter(x => x.move && MOVES[x.move]); }
 // the scrolls that can teach a move, cheapest first: by its place in the line's level-up moves (a LEGENDARY one also teaches any of the last 3)
@@ -11726,7 +11746,7 @@ function scrollsFor(key, move){ const L = lvMovesOf(key), i = L.findIndex(x => x
 // the one a TEACH would use: the cheapest you have, else the cheapest that works
 function scrollFor(key, move){ const a = scrollsFor(key, move); coinLoad(); return a.find(k => coins.bag[k] > 0) || a[0] || null; }
 function teachMove(key, move){
-  const t = scrollFor(key, move); coinLoad(); if(!t || !(coins.bag[t] > 0) || knownMoves(key).includes(move)) return false;
+  const t = scrollFor(key, move); coinLoad(); if(!t || !(coins.bag[t] > 0) || !moveReady(key, poolOf(key).find(e => e.move === move) || {})) return false;
   coins.bag[t]--; const id = lineIdOf(key); (coins.taught[id] ||= []).push(move); coinSave(); return true;
 }
 // online: the equipped moves each player brings (only for the critters they picked), checked on arrival
@@ -11737,10 +11757,9 @@ function netMoves(key, l, def){
   return l.every(m => typeof m === 'string' && MOVES[m] && ok.includes(m)) ? l.slice() : def;
 }
 function loadoutOf(key, online){
-  const def = SPECIES[key].moves, known = knownMoves(key, !online); let l = loadouts[key];
-  if(online && Array.isArray(l) && l.length === 3){ const ok = l.filter(m => known.includes(m)); for(const m of known) if(ok.length < 3 && !ok.includes(m)) ok.push(m); l = ok; }   // online: a move taught early sits out
-  if(!Array.isArray(l) || l.length !== 3 || new Set(l).size !== 3 || !l.every(m => known.includes(m))) return def.slice();
-  return l.slice();
+  // the saved picks it knows; empty slots fill with its form's own moves, then any other move it knows
+  const known = knownMoves(key, !online), l = Array.isArray(loadouts[key]) ? loadouts[key] : [];
+  return [...new Set([...l, ...SPECIES[key].moves, ...known])].filter(m => known.includes(m)).slice(0, 3);
 }
 /* EVOLUTION: lines of 1, 2 or 3 stages, each step at its own level. null = a form that hasn't been made yet ("???").
    A critter evolves when it reaches the level and the next form exists; the new form keeps its level and XP. */
@@ -12005,9 +12024,10 @@ function renderMoveLists(key){
       else holdToDrag(b, e.move);
       b.addEventListener('click', ev => { if(clickBlocked()) return; showMonInfo(b, eq.includes(e.move) ? 'move' : 'learn', e.move, ev.detail === 0); });
     } else {
-      b = document.createElement('button'); b.type = 'button'; b.className = 'mrow locked';
-      b.innerHTML = `<span>${e.move && MOVES[e.move] ? MOVES[e.move].name : '???'}</span><span class="lk"><i aria-hidden="true"></i>LV ${e.lv}</span>`;
-      b.setAttribute('aria-label', `Locked move, learns at level ${e.lv}`); b.setAttribute('aria-expanded', 'false');
+      b = document.createElement('button'); b.type = 'button'; const ready = isUnlocked(key) && moveReady(key, e), sc = ready ? scrollFor(key, e.move) : null;
+      b.className = 'mrow locked' + (sc ? ' ready' : ''); if(sc) b.dataset.ready = e.move;
+      b.innerHTML = `<span>${e.move && MOVES[e.move] ? MOVES[e.move].name : '???'}</span>` + (sc ? `<span class="lk"><img alt="" src="${gaItemIcon(BAG[sc].ic)}">${coins.bag[sc] > 0 ? 'READY' : 'NEEDS SCROLL'}</span>` : `<span class="lk"><i aria-hidden="true"></i>LV ${e.lv}</span>`);
+      b.setAttribute('aria-label', sc ? `${MOVES[e.move].name}, ready to learn with a ${BAG[sc].name}, you have ${coins.bag[sc] | 0}` : `Locked move, opens at level ${e.lv}`); b.setAttribute('aria-expanded', 'false');
       b.addEventListener('click', () => { if(clickBlocked()) return; showMonInfo(b, 'locked', e); });
     }
     ln.appendChild(b);
@@ -12203,7 +12223,10 @@ function showMonInfo(btn, what, k, keyboard){
   if(what === 'locked'){
     const lv = levelOf(monKey), left = k.lv - lv;
     const st = k.move && MOVES[k.move] ? scrollsFor(monKey, k.move) : [];
-    html = `<p class="mi-t">${k.move && MOVES[k.move] ? MOVES[k.move].name : '??? NEW MOVE'}</p><p class="mi-s">LOCKED · LEARNS AT LEVEL ${k.lv}</p><p>A new move for ${sp.name}. ${left > 0 ? `Keep battling with it: ${left} more level${left > 1 ? 's' : ''} to go${evoStopped(monKey) && evoStop(monKey) < k.lv ? ` (after it ${armorDef(monKey) ? 'grows its armor' : 'evolves'})` : ''}.` : 'Coming soon!'}${st.length && left > 0 ? ` Or teach it now with ${st.map(t => `a <b>${BAG[t].name}</b> (you have ${coins.bag[t] | 0})`).join(' or ')}.` : ''}</p>`;
+    const need = st.map(t => `a <b>${BAG[t].name}</b> (you have ${coins.bag[t] | 0})`).join(' or '), has = st.some(t => coins.bag[t] > 0);
+    html = `<p class="mi-t">${st.length ? MOVES[k.move].name : '??? NEW MOVE'}</p><p class="mi-s">${left > 0 || !st.length ? `LOCKED \u00b7 OPENS AT LEVEL ${k.lv}` : 'READY TO LEARN'}</p><p>${left > 0
+      ? `${left} more level${left > 1 ? 's' : ''} to go${evoStopped(monKey) && evoStop(monKey) < k.lv ? ` (after it ${armorDef(monKey) ? 'grows its armor' : 'evolves'})` : ''}.${st.length ? ` Then teach it with ${need}.` : ''}`
+      : st.length ? `Teach it to ${sp.name} with ${need}.${has ? '' : ' Scrolls come in UNLOCK PACKS from the SHOP.'}` : 'Coming soon!'}</p>`;
   } else if(what === 'passive'){
     const d = sp.passive.desc, pw = sp.passive.power, grows = pw !== undefined && pw < 1;
     html = `<p class="mi-t">${sp.passive.name}</p><p class="mi-s">PASSIVE · ALWAYS ON${pw !== undefined ? ` · ${Math.round(pw*100)}% POWER` : ''}</p><p>${d[0].toUpperCase() + d.slice(1)}.</p>${grows ? `<p style="margin-top:6px">It gets stronger each time ${armorDef(monKey) ? 'its armor grows' : 'it evolves'}.</p>` : ''}`;
@@ -12215,8 +12238,8 @@ function showMonInfo(btn, what, k, keyboard){
     html = `<p class="mi-t">${m.name}</p><p class="mi-s">${[m.type, (KIND_NAME[m.kind]||'Special').toUpperCase(), pow, `COOLDOWN ${cd} S`].map(nb).join(' · ')}</p><p>${MOVE_INFO[k] || ''}</p>${extra}`;
   }
   const box = openMonInfo(btn, html);
-  if(what === 'locked' && k.move && MOVES[k.move] && isUnlocked(monKey)){ const st = scrollFor(monKey, k.move);   // TEACH: a scroll teaches it now
-    if(st && coins.bag[st] > 0 && levelOf(monKey) < k.lv){ const tb = document.createElement('button'); tb.type = 'button'; tb.className = 'btn small mi-btn teach'; tb.textContent = `TEACH \u00b7 1 ${BAG[st].name}`;
+  if(what === 'locked' && k.move && MOVES[k.move] && isUnlocked(monKey)){ const st = scrollFor(monKey, k.move);   // TEACH: the level is there and so is the scroll
+    if(st && coins.bag[st] > 0 && moveReady(monKey, k)){ const tb = document.createElement('button'); tb.type = 'button'; tb.className = 'btn small mi-btn teach'; tb.textContent = `TEACH \u00b7 1 ${BAG[st].name}`;
       tb.addEventListener('click', () => { if(!teachMove(monKey, k.move)) return; sfx.go(); srSay(`${sp.name} learned ${MOVES[k.move].name}!`); closeMonInfo(); renderMoveLists(monKey);
         const row = [...document.querySelectorAll('#monLearn .mrow')].find(b => b.dataset.move === k.move); if(row) row.animate([{scale:1.06, filter:'brightness(1.4)'}, {scale:1, filter:'none'}], {duration:500}); });
       box.appendChild(tb); } }
@@ -12614,8 +12637,8 @@ function showXp(rows){
   let ups = 0;
   rows.forEach(r => {
     const up = r.after.lv > r.before.lv, maxed = r.after.lv >= LEVEL.max;
-    const learned = up ? learnsetOf(r.k).filter(e => e.move && MOVES[e.move] && e.lv > r.before.lv && e.lv <= r.after.lv).map(e => MOVES[e.move].name) : [];
-    const tags = (up ? [{t: 'LEVEL UP!'}] : []).concat(learned.map(n => ({t: `NEW MOVE \u00b7 ${n}`, c: 'xmv'})), evoStopped(r.k) && !canEvolve(r.k) ? [{t: 'NEEDS AN EVOLUTION CHARM', c: 'xmv'}] : []);
+    const opened = up ? poolOf(r.k).filter(e => e.lv > r.before.lv && e.lv <= r.after.lv && moveReady(r.k, e)).map(e => MOVES[e.move].name) : [];
+    const tags = (up ? [{t: 'LEVEL UP!'}] : []).concat(opened.map(n => ({t: `CAN LEARN \u00b7 ${n}`, c: 'xmv'})), evoStopped(r.k) && !canEvolve(r.k) ? [{t: 'NEEDS AN EVOLUTION CHARM', c: 'xmv'}] : []);
     xpEntry({icon: critterIcon(r.k), name: SPECIES[r.k].name, lv0: r.before.lv, lv1: r.after.lv, maxed, up,
       from: up ? (r.before.need ? r.before.into / r.before.need * 100 : 100) : (r.before.need ? r.before.into / r.before.need * 100 : 100), to: maxed ? 100 : r.after.into / r.after.need * 100,
       gain: r.gain, tags});
@@ -16970,7 +16993,7 @@ function spSteps(){
     {screen:'selectMode', target:()=>$('#mode1Btn'), place:'bottom', text:'<b>1V1</b>: one critter each, a classic duel. <b>3V3</b>: a team battle. Pick three and switch between them.'},
     {screen:'selectMode', free:true, wait:'mode-1v1', place:'top', enter:()=>{ $('#mode3Btn').disabled = true; }, text:`<b>Your turn:</b> ${tapW()} <b>1V1</b> to learn the basics.`},
     {screen:'select', target:()=>$('#cards'), place:'bottom', enter:()=>{ $('#mode3Btn').disabled = false; }, text:'<b>Choose your critter.</b> Cards show its types, class, HP and speed. Most critters also have a <b>passive</b>, an always-on bonus.'},
-    {screen:'select', target:()=>$('#cards'), place:'bottom', text:'Critters earn <b>XP</b> by battling, most from wins. Level ups add HP and damage, teach <b>new moves</b>, and some critters <b>evolve</b>. Fighting the <b>same foe</b> again and again earns less.'},
+    {screen:'select', target:()=>$('#cards'), place:'bottom', text:'Critters earn <b>XP</b> by battling, most from wins. Level ups add HP and damage and open <b>new moves</b>, which a <b>scroll</b> teaches in MY CRITTERS. Some critters <b>evolve</b>. Fighting the <b>same foe</b> again and again earns less.'},
     {screen:'select', place:'bottom', text:'Your <b>trainer</b> earns XP too. Trainer level ups give <b>UNLOCK PACKS</b>, and packs can hold <b>new critters</b>.'},
     {screen:'select', target:()=>$('#cards'), place:'bottom', text:`<b>${R.agile.label}</b>: fast but fragile. <b>${R.balanced.label}</b>: in between. <b>${R.bulky.label}</b>: slow, tough, hits hard.`},
     {screen:'select', target:()=>$('#vsLine'), place:'top', text:`This line shows the picked critter's moves. To change them, ${tapW()} <b>&#8644; MOVES</b> on its card. <b>RANDOM</b> picks a critter for you.` + (PLAY_IDS.length < LINE_IDS.length ? ' Grey <b>COMING SOON</b> cards are critters on the way; they can\'t be picked yet.' : '')},
@@ -17083,7 +17106,7 @@ function gaSteps(){
 function colSteps(){
   return [
     {screen:'collection', target:()=>$('#colCount'), place:'bottom', text:'<b>Locked</b> critters come only from <b>UNLOCK PACKS</b> in the SHOP. Keep opening packs and a new critter is sure to show up.'},
-    {screen:'collection', target:()=>$('#colCount'), place:'bottom', nextLabel:'GOT IT', text:'A critter stops leveling at its evolution level until it uses an <b>EVOLUTION CHARM</b>. Open a critter to feed it XP snacks, teach moves with scrolls and give it a held item.'},
+    {screen:'collection', target:()=>$('#colCount'), place:'bottom', nextLabel:'GOT IT', text:'A critter stops leveling at its evolution level until it uses an <b>EVOLUTION CHARM</b>. Level ups open new moves, and each one takes a <b>MOVE SCROLL</b> to learn. Open a critter to teach it, feed it XP snacks and give it a held item.'},
   ];
 }
 function martSteps(){
