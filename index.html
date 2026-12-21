@@ -132,11 +132,11 @@ button{border:0;border-radius:0}
 .mv.flash{animation:ready .35s steps(2) 1}
 @keyframes ready{50%{filter:brightness(1.6)}}
 
-#joy{position:absolute;width:84px;height:84px;margin:-42px 0 0 -42px;pointer-events:none;z-index:5;background:rgba(248,243,227,.07);
-  box-shadow:0 -3px 0 0 rgba(248,243,227,.26),0 3px 0 0 rgba(248,243,227,.26),-3px 0 0 0 rgba(248,243,227,.26),3px 0 0 0 rgba(248,243,227,.26)}
-#joy::before{content:"";position:absolute;inset:15px;border:2px dashed rgba(248,243,227,.13)}
-#knob{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;background:rgba(248,243,227,.3);
-  box-shadow:0 -3px 0 0 rgba(248,243,227,.5),0 3px 0 0 rgba(248,243,227,.5),-3px 0 0 0 rgba(248,243,227,.5),3px 0 0 0 rgba(248,243,227,.5)}
+#joy{position:absolute;width:100px;height:100px;margin:-50px 0 0 -50px;pointer-events:none;z-index:5;border-radius:50%;
+  background:rgba(248,243,227,.08);border:3px solid rgba(248,243,227,.28);box-sizing:border-box}
+#joy::before{content:"";position:absolute;inset:16px;border-radius:50%;border:2px dashed rgba(248,243,227,.14)}
+#knob{position:absolute;left:50%;top:50%;width:42px;height:42px;margin:-21px 0 0 -21px;border-radius:50%;
+  background:rgba(248,243,227,.32);border:3px solid rgba(248,243,227,.55);box-sizing:border-box}
 
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* phones never enlarge text on their own (it would spill out of labels) */
 .screen{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:16px;
@@ -504,6 +504,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* phones never enla
 .gahold{display:flex;flex-wrap:wrap;gap:6px;width:100%}
 #gaRun .gahold .btn{margin:0;padding:5px 8px 5px 5px;display:flex;align-items:center;gap:6px;font-size:13px;min-height:0;flex:0 1 auto;width:auto;max-width:100%}
 #gaRun .gahold .btn span{white-space:nowrap}
+#gaRun .gahold .brew{cursor:default;background:#e6f4ec}
+#gaRun .gahold .brew i{color:#1f6b2c}
 .gahold .btn img{width:24px;height:24px;image-rendering:pixelated;background:repeating-conic-gradient(#efe6d0 0 25%,#e6dcc4 0 50%) 0 0/6px 6px;box-shadow:0 0 0 2px var(--ink)}
 .gahold .btn i{font-style:normal;font-family:var(--display);font-size:7px;color:#a83a30}
 .gaslot{position:relative}
@@ -12786,18 +12788,27 @@ function gaFoeMoves(id, lv){
 /* RUN ITEMS: use = used from the bag on the critter you've picked on the run screen; held = always on for the whole team
    (they stack up to max). Found as a pick after some floors, or bought with coins in the run shop after each trainer. */
 const GA_ITEMS = {
-  potion:  {name:'KELP TONIC',    use:'heal',   amt:.5, cost:30, w:5, desc:'Heals 50% HP.'},
-  superp:  {name:"KEEPER'S STEW", use:'heal',   amt:1,  cost:55, w:3, desc:'Heals all HP.'},
+  // fam: a free pick never offers two of the same family (a KEEPER'S STEW beats a KELP TONIC when both cost nothing)
+  potion:  {name:'KELP TONIC',    use:'heal',   amt:.5, cost:30, w:5, fam:'heal1', desc:'Heals one critter 50% HP.'},
+  superp:  {name:"KEEPER'S STEW", use:'heal',   amt:1,  cost:55, w:3, fam:'heal1', desc:'Heals one critter to full HP.'},
+  broth:   {name:'CHOWDER POT',   use:'team',   amt:.3, cost:50, w:3, desc:'Heals every critter still standing 30% HP.'},
   revive:  {name:'FOGHORN',       use:'revive', amt:.5, cost:70, w:3, desc:'Wakes a fainted critter with 50% HP.'},
   candy:   {name:'SEA GLASS',     use:'lv',             cost:80, w:2, desc:'+1 LV for one critter.'},
+  // brews: drunk by one critter, they last its next battle only (one brew at a time)
+  pepper:  {name:'FIRE PEPPER',   use:'brew', fx:{dmg:.3},  cost:40, w:3, desc:'Next battle only: this critter deals 30% more damage.'},
+  brine:   {name:'BARNACLE BREW', use:'brew', fx:{take:.3}, cost:40, w:3, desc:'Next battle only: this critter takes 30% less damage.'},
+  squall:  {name:'SQUALL SODA',   use:'brew', fx:{cd:.35},  cost:40, w:3, desc:'Next battle only: this critter\'s moves recharge 35% faster.'},
   // held items: GIVE one to a critter on the run screen; only the critter holding it gets its boost (stacks on one critter)
   band:    {name:'ANCHOR CHARM',    held:'dmg',  amt:.15, cost:100, w:2, max:3, desc:'The critter holding it deals 15% more damage.'},
   shell:   {name:'TOUGH SHELL',   held:'hp',   amt:.15, cost:100, w:2, max:3, desc:'The critter holding it gets 15% more max HP.'},
   feather: {name:'GULL FEATHER',  held:'spd',  amt:.1,  cost:100, w:2, max:3, desc:'The critter holding it moves 10% faster.'},
   herb:    {name:'SEA MOSS',      held:'heal', amt:.2,  cost:90,  w:2, max:3, desc:'The critter holding it heals 20% more HP after each win.'},
   lucky:   {name:'FLINT STONE',    held:'coin', amt:.5,  cost:90,  w:2, max:3, desc:'50% more sparks from a win while the critter holding it is still standing.'},
+  plate:   {name:'BARNACLE PLATE', held:'take', amt:.12, cost:100, w:2, max:3, desc:'The critter holding it takes 12% less damage.'},
+  clock:   {name:'TIDE CLOCK',     held:'cd',   amt:.12, cost:100, w:2, max:3, desc:'The critter holding it recharges its moves 12% faster.'},
+  tooth:   {name:'SHARK TOOTH',    held:'fx', fx:{dmg:.3, hp:-.15}, cost:90, w:2, max:3, desc:'The critter holding it deals 30% more damage but has 15% less max HP.'},
 };
-const GA_GRP = {heal:['potion', 'superp', 'revive', 'herb', 'candy'], battle:['band', 'shell', 'feather', 'lucky']};   // ITEM GROUPS (see gaItemReward)
+const GA_GRP = {heal:['potion', 'superp', 'broth', 'revive', 'herb', 'candy', 'pepper', 'brine', 'squall'], battle:['band', 'shell', 'feather', 'lucky', 'plate', 'clock', 'tooth']};   // ITEM GROUPS (see gaItemReward)
 /* ITEM ICONS: 12 × 12 pixel art for each run item (drawn once, shown at 30 px) */
 const GA_ICON_PAL = {K:'#1a1020', c:'#a0703a', w:'#cfe8f0', W:'#ffffff', r:'#e8483c', b:'#5a7bea', y:'#f4c430', Y:'#fff3a8', d:'#a06a1a', p:'#f07cb4', P:'#ffd0e6',
   o:'#ff9a3c', O:'#ffd6a8', s:'#4fc3b8', S:'#bff2ec', D:'#2a8a80', f:'#e3ebf8', F:'#ffffff', q:'#a0703a', g:'#58c04a', G:'#b8f08a'};
@@ -12813,6 +12824,14 @@ const GA_ICON = {
   herb:   ['............','.......KKKK.','.....KKgGGK.','....KgggGgK.','...KggggggK.','..KgggggKK..','..KggggK....','.KgKKKK.....','.KK.........','KK..........','............','............'],
   lucky:  ['............','...KKKKKK...','..KyyyyyyK..','.KyYyyyyyyK.','.KyYyKKyyyK.','.KyyKyyyyyK.','.KyyKyyyyyK.','.KyyyKKyydK.','.KyyyyyyddK.','..KyyyyddK..','...KKKKKK...','............'],
 };
+GA_ICON_PAL.n = '#3a7a3a'; GA_ICON_PAL.N = '#7ac06a'; GA_ICON_PAL.h = '#8a8f9c'; GA_ICON_PAL.H = '#c8ccd8'; GA_ICON_PAL.t = '#c8b48a';
+GA_ICON.broth = ['...W..W.....','....W..W....','...W..W.....','............','KKKKKKKKKKKK','KOOyOOOOyOOK','KKKKKKKKKKKK','.KrrrrrrrrK.','.KrWrrrrrrK.','..KrrrrrrK..','...KKKKKK...','............'];
+GA_ICON.pepper = ['.......KK...','......KgK...','.....KggK...','....KKKK....','...KrrrK....','..KrWrrK....','..KrWrrK....','.KrrrrK.....','.KrrrrK.....','KrrrrK......','KrrK........','KK..........'];
+GA_ICON.brine = GA_BOTTLE.map(r => r.replace(/r/g, 's').replace(/W/g, 'S'));
+GA_ICON.squall = GA_BOTTLE.map(r => r.replace(/r/g, 'y').replace(/W/g, 'Y'));
+GA_ICON.plate = ['............','..KKKKKKKK..','.KhHhhhhhhK.','.KhHtKhthhK.','.KhhKtKhhhK.','.KhhhhhtKhK.','.KhtKhhKthK.','..KhKthhhK..','..KhhhhhhK..','...KhhhhK...','....KKKK....','............'];
+GA_ICON.clock = ['.....KK.....','....KyyK....','...KKKKKK...','..KwwwwwwK..','.KwwwKwwwwK.','.KwwwKwwwwK.','.KwwwKKKwwK.','.KwwwwwwwwK.','.KwwwwwwwwK.','..KwwwwwwK..','...KKKKKK...','............'];
+GA_ICON.tooth = ['............','KKKKKKKKKKKK','KFFFFFFFFFwK','.KFWFFFFFwK.','.KFWFFFFFwK.','..KFWFFFwK..','..KFFFFFwK..','...KFFFwK...','...KFFFwK...','....KFwK....','....KFwK....','.....KK.....'];
 GA_ICON.anvil = ['.......y....','.....y...y..','KKKKKKKKKKK.','KEEEEEEEEeK.','.KKKeeeeeeK.','...KeeeeeK..','....KeeeK...','....KeeeK...','...KeeeeeK..','..KeeeeeeeK.','..KKKKKKKKK.','............'];
 GA_ICON.book = ['............','..KKKKKKKKK.','.KdccccccccK','.KdcYYYYYccK','.KdccccccccK','.KdcYYYYcccK','.KdccccccccK','.KdccccccccK','.KdccccccccK','.KdWWWWWWWWK','..KKKKKKKKK.','............'];
 GA_ICON.glass = ['............','...KKKK.....','..KwwwWK....','.KwWwwwwK...','.KwwwwwwK...','.KwwwwwwK...','..KwwwwK....','...KKKKdK...','.......KdK..','........KdK.','.........KK.','............'];
@@ -13106,7 +13125,8 @@ function gaLoad(){
     if(r && r.v === 1 && Number.isFinite(r.floor) && Array.isArray(r.team) && r.team.length && r.team.length <= GA.team && r.team.every(m => m && PLAY_IDS.includes(m.id))){
       r.team.forEach(m => { m.lv = clamp(m.lv|0, 0, LEVEL.max); m.hp = clamp(+m.hp || 0, 0, 1); m.rec = m.rec ? 1 : 0; });
       { const ok = o => { const out = {}; if(o && typeof o === 'object') for(const k in o) if(GA_ITEMS[k] && GA_ITEMS[k].held && o[k] > 0) out[k] = Math.min(GA_ITEMS[k].max, o[k]|0); return out; };
-        r.team.forEach(m => { m.held = ok(m.held); if(!Object.keys(m.held).length) delete m.held; }); }   // held items attached to each critter
+        r.team.forEach(m => { m.held = ok(m.held); if(!Object.keys(m.held).length) delete m.held; }); }
+      if(Array.isArray(r.team)) r.team.forEach(m => { if(m && m.brew && !(GA_ITEMS[m.brew] && GA_ITEMS[m.brew].use === 'brew')) delete m.brew; });   // a brew waiting for its next battle   // held items attached to each critter
       r.floor = Math.max(1, r.floor|0); r.coins = Math.max(0, r.coins|0); r.tb = Math.max(0, r.tb|0); r.txp = Math.max(0, r.txp|0); r.champ = r.champ ? 1 : 0;
       r.ks = GEAR.ks[r.ks] ? r.ks : ''; r.lant = r.lant ? 1 : 0; r.dawns = Math.max(0, r.dawns|0);   // the run's keepsake, and whether the OLD LANTERN was used
       const items = o => { const out = {}; if(o && typeof o === 'object') for(const k in o) if(GA_ITEMS[k] && o[k] > 0) out[k] = Math.min(GA_ITEMS[k].max || 99, o[k]|0); return out; };
@@ -13160,12 +13180,12 @@ function gaMoveRows(m, lv){
 /* HELD ITEMS: each one is attached to the critter holding it (m.held: {item: count}, no limit) and boosts only that
    critter; the ones not given to anyone wait in the bag (gaRun.held) and do nothing until given. A critter that leaves
    the team puts its items back in the bag. Keepsakes still help the whole team (gaHeld). */
-const GA_NOH = () => ({dmg:0, hp:0, spd:0, heal:0, coin:0});
+const GA_NOH = () => ({dmg:0, hp:0, spd:0, heal:0, coin:0, take:0, cd:0});
 function gaHeld(){ const h = GA_NOH(); if(gaRun && gaRun.ks === 'stick') h.dmg += .08; if(gaRun && gaRun.ks === 'pouch') h.coin += .5; return h; }   // the keepsakes' team bonuses
-function gaHeldOf(m){ const h = GA_NOH(); if(m && m.held) for(const k in m.held){ const it = GA_ITEMS[k]; if(it && it.held) h[it.held] += it.amt * m.held[k]; } return h; }   // one critter's held items
+function gaHeldOf(m){ const h = GA_NOH(); if(m && m.held) for(const k in m.held){ const it = GA_ITEMS[k]; if(!it || !it.held) continue; if(it.fx) for(const s in it.fx) h[s] += it.fx[s] * m.held[k]; else h[it.held] += it.amt * m.held[k]; } return h; }   // one critter's held items (SHARK TOOTH: a trade-off)
 const gaHeldN = k => (gaRun.held[k] | 0) + gaRun.team.reduce((a, m) => a + ((m.held && m.held[k]) | 0), 0);   // copies in the run (bag + held)
 const gaGotHeld = k => { if(gaHeldN(k) < GA_ITEMS[k].max) gaRun.held[k] = (gaRun.held[k] | 0) + 1; };   // a new one goes in the bag
-const gaMaxHp = m => { const sp = SPECIES[gaForm(m)]; return Math.round(Math.round(sp.hp * lvMult(gaLv(m))) * (1 + gaHeld().hp + gaHeldOf(m).hp)); };   // a critter's real level adds nothing in the Beacon: every climb starts even
+const gaMaxHp = m => { const sp = SPECIES[gaForm(m)]; return Math.round(Math.round(sp.hp * lvMult(gaLv(m))) * Math.max(.3, 1 + gaHeld().hp + gaHeldOf(m).hp)); };   // a critter's real level adds nothing in the Beacon: every climb starts even
 // RECORDS: runs started, wild critters and trainers beaten, champion wins, each starter's run count (best floor is its own key)
 function gaStats(){ try{ const s = JSON.parse(STORE.getItem('critterclash.gstats') || 'null'); if(s && typeof s === 'object') return {runs: s.runs|0, beaten: s.beaten|0, trainers: s.trainers|0, champs: s.champs|0, lh: Math.max(1, s.lh|0), nights: s.nights|0, keepers: s.keepers|0, starts: s.starts && typeof s.starts === 'object' ? s.starts : {}}; }catch(e){} return {runs:0, beaten:0, trainers:0, champs:0, lh:1, nights:0, keepers:0, starts:{}}; }
 function gaStatsAdd(f){ const s = gaStats(); f(s); try{ STORE.setItem('critterclash.gstats', JSON.stringify(s)); }catch(e){} }
@@ -13760,7 +13780,9 @@ function gaRender(enter){
     b.addEventListener('click', () => gaGive(k));
     bag.append(b);
   }
-  const hold = $('#gaHold'), mh = Object.entries(m.held || {}); hold.innerHTML = ''; $('#gaHoldBox').hidden = !mh.length;
+  const hold = $('#gaHold'), mh = Object.entries(m.held || {}); hold.innerHTML = ''; $('#gaHoldBox').hidden = !mh.length && !(m.brew && GA_ITEMS[m.brew]);
+  if(m.brew && GA_ITEMS[m.brew]){ const it = GA_ITEMS[m.brew], d = document.createElement('span'); d.className = 'btn alt brew'; d.setAttribute('role', 'note');   // a brew waiting for its next battle
+    d.innerHTML = `<img alt="" src="${gaItemIcon(m.brew)}"><span>${it.name}</span><i>NEXT BATTLE</i>`; d.setAttribute('aria-label', `${sp.name} drank a ${it.name}. ${it.desc}`); hold.append(d); }
   for(const [k, n] of mh){   // what the picked critter holds: tap to take one off (back to the bag)
     const it = GA_ITEMS[k], b = document.createElement('button');
     b.type = 'button'; b.className = 'btn alt'; b.dataset.k = k;
@@ -13812,6 +13834,8 @@ function gaUngive(k){
 function gaUseWhy(k, m){
   const it = GA_ITEMS[k];
   if(it.use === 'heal') return m.hp <= 0 ? 'Fainted: needs a FOGHORN.' : m.hp >= 1 ? 'Already at full HP.' : '';
+  if(it.use === 'team') return gaRun.team.some(x => x.hp > 0 && x.hp < 1) ? '' : 'No one standing needs healing.';
+  if(it.use === 'brew') return m.hp <= 0 ? 'Fainted: needs a FOGHORN.' : m.brew ? `Already has a ${GA_ITEMS[m.brew] ? GA_ITEMS[m.brew].name : 'brew'} for its next battle.` : '';
   if(it.use === 'revive') return m.hp > 0 ? 'Only for a fainted critter.' : '';
   if(it.use === 'lv') return m.hp <= 0 ? 'Fainted: needs a FOGHORN.' : m.lv >= LEVEL.max ? 'Already at the top level.' : '';
   return '';
@@ -13819,6 +13843,8 @@ function gaUseWhy(k, m){
 function gaUse(k){
   const m = gaRun.team[gaSel], it = GA_ITEMS[k]; if(!m || !(gaRun.bag[k] > 0) || gaUseWhy(k, m)) return;
   const before = gaForm(m), ufx = {hp:{[gaSel]: m.hp}, lv:{[gaSel]: m.lv}, form:{[gaSel]: before}};
+  if(it.use === 'team') gaRun.team.forEach((x, i) => { if(x.hp > 0 && x.hp < 1){ ufx.hp[i] = x.hp; x.hp = clamp(x.hp + it.amt, 0, 1); } });   // CHOWDER POT: everyone standing
+  if(it.use === 'brew') m.brew = k;
   if(it.use === 'heal') m.hp = clamp(m.hp + it.amt, 0, 1);
   if(it.use === 'revive') m.hp = it.amt;
   if(it.use === 'lv') m.lv++;
@@ -13841,8 +13867,10 @@ function gaMakeP(m, i){
   ga.plv = gaLv(m); ga.pmoves = gaMoves(m);
   const f = makeFighter(gaForm(m), true), pb = {hp:0, dmg:0, spd:0}, h = gaHeld(), o = gaHeldOf(m);   // no power from the real level (every climb starts even); keepsakes + its own held items
   const crown = gaRun.ks === 'crown' ? (i === 0 ? 1.15 : .95) : 1, anchor = gaRun.ks === 'anchor';   // CORAL CROWN: the lead hits harder; IRON ANCHOR
-  f.maxHp = Math.round(f.maxHp * (1 + pb.hp + h.hp + o.hp)); f.gaDmg = (1 + pb.dmg) * (1 + h.dmg) * (1 + o.dmg) * crown;
-  if(anchor) f.gear = {take:.1};
+  const bw = (m.brew && GA_ITEMS[m.brew] && GA_ITEMS[m.brew].fx) || {};   // a brew: this battle only
+  f.maxHp = Math.round(f.maxHp * Math.max(.3, 1 + pb.hp + h.hp + o.hp)); f.gaDmg = (1 + pb.dmg) * (1 + h.dmg) * (1 + o.dmg) * (1 + (bw.dmg || 0)) * crown;
+  const take = Math.min(.6, (anchor ? .1 : 0) + o.take + (bw.take || 0)), cd = o.cd + (bw.cd || 0);   // BARNACLE PLATE / BREW, TIDE CLOCK / SQUALL SODA
+  if(take || cd) f.gear = {take, cd};
   f.sp = Object.assign({}, f.sp, {speed: f.sp.speed * (1 + pb.spd + h.spd + o.spd) * (ga.tw === 'snow' ? BC_TW.snow : 1) * (anchor ? .95 : 1)});
   f.hp = f.dispHp = Math.max(1, Math.round(f.maxHp * m.hp));
   f.gaPct = {}; f.gaPow = new Map();
@@ -13884,9 +13912,10 @@ function gaEndBattle(){ ga.on = false; ga.pmoves = null; ga.tr = null; ga.boss =
 const gaPickN = (r, arr, n) => { const pool = arr.slice(), out = []; while(out.length < n && pool.length) out.push(pool.splice(r(pool.length), 1)[0]); return out; };
 function gaRecruitOpts(n){ return gaPickN(gaRng(gaRun.seed + ':rc' + n), PLAY_IDS.filter(id => !gaRun.team.some(m => m.id === id)), gaRun.ks === 'whistle' ? 4 : 3); }   // GULL WHISTLE: 4
 function gaItemPool(){ return Object.keys(GA_ITEMS).filter(k => (!GA_ITEMS[k].max || gaHeldN(k) < GA_ITEMS[k].max) && !(GA_ITEMS[k].use === 'lv' && gaRun.team.every(m => m.lv >= LEVEL.max))); }   // SEA GLASS: not for a team all at max level
-function gaWeighted(r, keys, n){   // n different items, more common ones more often
-  const pool = keys.slice(), out = [];
-  while(out.length < n && pool.length){ let x = r(pool.reduce((a, k) => a + GA_ITEMS[k].w, 0)), j = 0; while((x -= GA_ITEMS[pool[j]].w) >= 0) j++; out.push(pool.splice(j, 1)[0]); }
+function gaWeighted(r, keys, n, fam){   // n different items, more common ones more often; fam: no two of a family (free picks)
+  let pool = keys.slice(); const out = [];
+  while(out.length < n && pool.length){ let x = r(pool.reduce((a, k) => a + GA_ITEMS[k].w, 0)), j = 0; while((x -= GA_ITEMS[pool[j]].w) >= 0) j++; const k = pool.splice(j, 1)[0]; out.push(k);
+    const f = fam && GA_ITEMS[k].fam; if(f) pool = pool.filter(q => GA_ITEMS[q].fam !== f); }
   return out;
 }
 /* ITEM GROUPS: an item reward is one group, found in its own place: HEALING in the keeper's pantry, BATTLE gear in the
@@ -13897,9 +13926,9 @@ function gaItemReward(n){
   gearLoad(); const r = gaRng(gaRun.seed + ':it' + n), want = gaRun.ks === 'bottle' ? 4 : 3, all = gaItemPool();   // MESSAGE BOTTLE: 4
   const can = {heal: all.filter(k => GA_GRP.heal.includes(k)), battle: all.filter(k => GA_GRP.battle.includes(k))};
   const gs = Object.keys(GA_GRP_W).filter(g => can[g].length >= 2);
-  if(!gs.length) return all.length ? {k:'item', g:'heal', opts: gaWeighted(r, all, want)} : null;
+  if(!gs.length) return all.length ? {k:'item', g:'heal', opts: gaWeighted(r, all, want, true)} : null;
   let x = r(gs.reduce((a, g) => a + GA_GRP_W[g], 0)), j = 0; while((x -= GA_GRP_W[gs[j]]) >= 0) j++;
-  const g = gs[j]; return {k:'item', g, opts: gaWeighted(r, can[g], want)};
+  const g = gs[j]; return {k:'item', g, opts: gaWeighted(r, can[g], want, true)};
 }
 /* THE SUPPLY BOAT sells from the whole catalogue: run items (for this climb), held items (for your 1V1 and 3V3 critters, to
    keep) and keepsakes you don't have yet (to keep). Only a few are on board each time, picked at random; the commoner run
@@ -13999,6 +14028,7 @@ function gaResult(win){
   const res = list.map(x => ({i: x.gaIdx, left: x.ko ? 0 : clamp(x.hp / x.maxHp, 0, 1)}));   // read before demoScene replaces P and E
   const foe = fl.kind === 'wild' ? `the wild ${E.name}` : fl.kind === 'defend' ? 'the wild critters' : fl.kind === 'boss' ? bcKeeper(fl.w).replace(/^THE/, 'the') : `trainer ${gaTrName(fl)}`;
   gaEndBattle(); countBattle(list.map(x => x.key), curMap);
+  gaRun.team.forEach(m => { delete m.brew; });   // brews last one battle
   scarsReset(); fx=[]; parts=[]; projs=[]; floats=[]; msgQ=[]; msg.t=0; setControls(false);
   gaFromBattle = true; state = 'title'; demoScene(); show('gauntlet'); gaFromBattle = false; musicJingle(win);
   if(!win && gaRun.ks === 'lantern' && !gaRun.lant){   // OLD LANTERN: once per run, the team gets up to try the floor again
@@ -15388,11 +15418,11 @@ document.addEventListener('visibilitychange', () => { if(document.hidden && !net
 
 /* joystick: appears wherever the thumb lands */
 const joyEl = $('#joy'), knob = $('#knob'), touchEl = $('#touch');
-const joy = {id:null, tid:null, ox:0, oy:0, R:38};
+const joy = {id:null, tid:null, ox:0, oy:0, R:44};
 function releaseJoy(){ joy.id = null; joy.tid = null; joyEl.hidden = true; input.jx = 0; input.jy = 0; knob.style.transform = ''; }
 function startJoy(e){   // the stick appears under the finger (e: a pointer event or a Touch)
   const r = app.getBoundingClientRect();
-  joy.ox = clamp(e.clientX-r.left, 48, r.width-48); joy.oy = clamp(e.clientY-r.top, 48, r.height-48);
+  joy.ox = clamp(e.clientX-r.left, 56, r.width-56); joy.oy = clamp(e.clientY-r.top, 56, r.height-56);
   joyEl.style.left = joy.ox+'px'; joyEl.style.top = joy.oy+'px'; joyEl.hidden = false;
   moveJoy(e);
 }
