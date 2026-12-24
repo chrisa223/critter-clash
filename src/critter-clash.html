@@ -17225,13 +17225,15 @@ function setDevMode(on){
 const CODE_ACTIONS = {
   dev: () => DEV ? codeMsg('Dev mode is already on.', true) : setDevMode(true),
   player: () => !DEV ? codeMsg('Player mode is already on.', true) : setDevMode(false),
-  packs20: () => giftCode('packs20', 20),
+  packs20: () => giftCode('packs20', 20, 2),
 };
-function giftCode(id, n){   // a one-time gift of unlock packs; the used codes are saved in coins.codes
+function giftCode(id, n, max){   // a gift of unlock packs that works max times per save; coins.codes counts the uses
   coinLoad(); const used = coins.codes && typeof coins.codes === 'object' ? coins.codes : (coins.codes = {});
-  if(used[id]){ sfx.blip(); codeMsg('You already used this code.'); return; }
-  used[id] = Date.now(); coins.packs = (coins.packs | 0) + n; coinSave();
-  sfx.go(); codeMsg(`+${n} UNLOCK PACKS! Open them in the SHOP.`, true);
+  const was = +used[id] || 0, uses = was > 1000 ? 1 : was;   // older saves stored the time of their one use
+  if(uses >= max){ sfx.blip(); codeMsg('You already used this code.'); return; }
+  used[id] = uses + 1; coins.packs = (coins.packs | 0) + n; coinSave();
+  const left = max - uses - 1;
+  sfx.go(); codeMsg(`+${n} UNLOCK PACKS! Open them in the SHOP.${left ? ` This code works ${left} more time${left > 1 ? 's' : ''}.` : ''}`, true);
 }
 async function tryCode(raw){
   const c = String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
