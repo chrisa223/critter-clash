@@ -157,6 +157,7 @@ One island holds the whole game, and every menu is a place on it. It is on in de
 - **Results (single player):** they open on the battlefield with REMATCH, NEW FOE and MAP (R, N and M on a computer); after a win, sparks fly to MAP. Phones show them as a panel below the winner, computers beside the field.
 - **Computers:** the island stretches wide, signs light up under the mouse, and lobbies show the room on the left and the critters on the right.
 - **Replay:** SETTINGS has STORY & TIPS: REPLAY (not during a battle). It plays the opening again and brings every host's tips back; progress isn't touched.
+- **Battle setup on phones and tablets:** the lamp glass is centered over the field, and its two arrows flank the arena's name just below it (MAP sits in the top left corner). Computers keep the arrows beside the glass.
 - **Saved data:** `critterclash.story` (opening watched, lanterns lit at the last visit).
 
 ## Opponents (the computer's brain)

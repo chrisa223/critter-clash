@@ -915,8 +915,11 @@ button.glrow:active{translate:0 1px}
 #app.isle #title :is(#playBtn,#hsShop),#app.isle #title > .logo{display:none}
 #app.isle #play > :is(.panel-title,.dock){display:none}
 #app.isle.isletop :is(#gaStep,#stStep){display:none}
-#app.isle #setup .suglass{translate:26px 0}
-#app.isle.suwide #setup .suglass{translate:0 0}
+/* phones and tablets: MAP sits beside the glass, so the glass stays centered and its arrows flank the arena's name below it */
+#app.isle:not(.suwide) #setup .suland{top:max(var(--u)*30,72px);height:32px;width:min(196px,100% - 120px);justify-content:center;padding-inline:4px}
+#app.isle:not(.suwide) #setup .suarr{position:absolute;top:calc(max(var(--u)*30,72px) - var(--u)*2);left:calc(50% - min(98px,50% - 60px) - 52px);width:44px;height:32px;filter:none;background:rgba(18,13,34,.94);box-shadow:0 0 0 2px #c89a3a,0 0 0 4px #120d1c}
+#app.isle:not(.suwide) #setup #suNext{left:auto;right:calc(50% - min(98px,50% - 60px) - 52px)}
+#app.isle:not(.suwide) #setup .suarr::after{content:'';position:absolute;inset:-7px -4px}
 .campt{color:var(--volt)}
 #beam{position:absolute;inset:0;z-index:14;overflow:hidden;pointer-events:none}
 #beam i{position:absolute;top:-6%;bottom:-6%;left:0;width:64%;margin-left:-32%;will-change:translate;
