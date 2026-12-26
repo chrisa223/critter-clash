@@ -1,13 +1,14 @@
-"""Build index.html (the GitHub Pages site) from src/critter-clash.html.
+"""Build the GitHub Pages site: index.html (what every player gets) and dev.html (the newest build, for dev mode).
 
-src/critter-clash.html is the game's page content: the same file is published as the Claude artifact.
-This script wraps it in a full HTML document and adds a background loader for the PeerJS library, which online play uses
+src/release.html is the released game -> index.html. src/critter-clash.html is the newest version -> dev.html (the same
+page is the Claude artifact). A browser with dev mode on is sent from index.html to dev.html, and back when it is off;
+both use the same saves. To release the newest version to everyone: copy src/critter-clash.html over src/release.html.
+This script wraps each in a full HTML document and adds a background loader for the PeerJS library, which online play uses
 when the game runs outside Claude. Run:  python3 build.py
 """
 from pathlib import Path
 
 ROOT = Path(__file__).parent
-game = (ROOT / "src" / "critter-clash.html").read_text(encoding="utf-8")
 
 head = """<!doctype html>
 <html lang="en">
@@ -51,5 +52,16 @@ window.loadPeer();
 <body>
 """
 tail = "\n</body>\n</html>\n"
-(ROOT / "index.html").write_text(head + game + tail, encoding="utf-8")
-print("Wrote index.html")
+# dev mode on -> dev.html, off -> back to the released page. <plaintext> keeps the rest of the page from starting while it switches
+SWITCH = """<script>try{if(%s){document.write('<plaintext style="display:none">');location.replace(%s+location.search+location.hash)}}catch(e){}</script>
+"""
+ON = "localStorage.getItem('critterclash.devmode')==='1'"
+PAGES = {
+    "index.html": ("release.html", SWITCH % (ON, "'dev.html'")),
+    "dev.html": ("critter-clash.html", SWITCH % ("/\\/dev\\.html$/.test(location.pathname)&&!(" + ON + ")", "'./'")),
+}
+MARK = '<meta charset="utf-8">\n'
+for page, (src, switch) in PAGES.items():
+    game = (ROOT / "src" / src).read_text(encoding="utf-8")
+    (ROOT / page).write_text(head.replace(MARK, MARK + switch, 1) + game + tail, encoding="utf-8")
+    print("Wrote", page)

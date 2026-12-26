@@ -27,13 +27,16 @@ tap the three move buttons in the bottom-left corner to attack.
 ## Files
 | File | What it is |
 |---|---|
-| `index.html` | The playable page served by GitHub Pages (built from `src/`) |
-| `src/critter-clash.html` | The game itself. Edit this one |
-| `build.py` | Rebuilds `index.html` from `src/`: `python3 build.py` |
+| `index.html` | The released game, served by GitHub Pages (built from `src/release.html`) |
+| `dev.html` | The newest version. Browsers with dev mode on are sent here (built from `src/critter-clash.html`) |
+| `src/critter-clash.html` | The newest version of the game. Edit this one |
+| `src/release.html` | The version every player gets |
+| `build.py` | Rebuilds both pages from `src/`: `python3 build.py` |
 | `docs/roster.md` | Every critter, move, class, move type and status effect |
 
 ## Making changes
-Edit `src/critter-clash.html`, run `python3 build.py`, then commit and push. GitHub Pages updates the
+Edit `src/critter-clash.html`, run `python3 build.py`, then commit and push: it shows up in dev mode. To release it to
+everyone, copy `src/critter-clash.html` over `src/release.html` first. GitHub Pages updates the
 live site within a minute or two.
 
 The live roster spreadsheet is at https://claude.ai/artifact/L7xTSUrGg88dZvozzvBGHY (`docs/roster.md` is a copy).
