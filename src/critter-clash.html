@@ -900,6 +900,9 @@ button.glrow:active{translate:0 1px}
 #app.islewide .wsign small{font-size:clamp(10px,1.25cqw,14px)}
 #app.islewide #play .btn.wsign{padding:7px 13px 6px}
 #app.islewide .signcoin img{width:15px;height:15px}
+#app.isle .wsign small{display:none}   /* the island's signs carry only a name (the Beacon adds its floor during a climb) */
+#app.isle #gaBtn.run small{display:block}
+#app.isle:not(.islewide) .wsign .mt{font-size:clamp(11px,4cqw,18px)}
 #play .wsign.hot{filter:brightness(1.25);box-shadow:inset 0 2px 0 rgba(255,220,160,.5),0 0 0 2px #ffe36a,0 0 0 4px #3a2210,0 0 18px 5px rgba(255,227,106,.5)}
 /* the harbor, the coliseum and the camp behind their menus: one picture under the screen, which turns see-through */
 #placeCv{position:absolute;left:0;top:0;z-index:8;image-rendering:pixelated;pointer-events:none}
@@ -11082,6 +11085,14 @@ const HOME_W = 128, HOME_H = 72, HOME_TOP = 32, HOME_BOT = 40, HOME_CH = HOME_H 
 const HOME_ACT = {voltix:'spark', pyrrak:'ember', tydrak:'splash', patlax:'nap', grimble:'float', kragoth:'dig', melochamp:'box', tuskoloss:'frost', ivyrath:'leaf', eclipshare:'moon'};
 const HOME_SAY = {spark:'Bzzt! I feel all charged up!', ember:"I'm all fired up!", splash:'Splish, splash!', nap:'Zzz... five more minutes...', float:'Boo! Did I scare you?',
   dig:'Dig, dig, dig!', box:'One more round!', frost:'Brr! Nice and chilly!', leaf:'Growing stronger every day!', moon:'The moon looks so bright!'};
+const CAMP_SAY = {
+  morning:['Good morning, sleepyhead!', 'I smell breakfast!', 'You snore, you know.'],
+  day:['Perfect weather for a battle!', 'Race you to the shore!', 'Is it lunchtime yet?'],
+  sunset:['Look at that sky!', 'Five more minutes outside?', 'My favorite time of day.'],
+  night:['One more battle before bed?', 'So many stars tonight!', 'Tell me a story?'],
+  any:['Did you see my new trick?', 'Can we go exploring?', 'I like it here with you.', 'Do I get a snack?', "I've been practicing!", 'Who are we battling next?'],
+  dark:['Who chained that door?', 'I wonder what the Keeper is like.', 'It must have been a very big lamp.'],
+  lit:['The lamp is so bright now!', 'Everyone is finding their way home!', 'We did that, you and me!']};
 const HOME_SKY = {
   morning:{sky:['#8fcaff','#acd8ff','#ffe2bf','#ffcb9e'], far:'#86c27e', near:'#62a75e', ground:'#6cbf5c', dark:'#4f9a4a', tuft:'#8fd879', orb:'#fff1a0'},
   day:    {sky:['#4fa9f5','#6db9fb','#8fcbff','#b6deff'], far:'#76b971', near:'#539f55', ground:'#5fb350', dark:'#468f43', tuft:'#86d06e', orb:'#ffe45c'},
@@ -11090,7 +11101,7 @@ const HOME_SKY = {
 };
 const homeTime = () => { const h = new Date().getHours(); return h >= 5 && h < 10 ? 'morning' : h < 17 && h >= 10 ? 'day' : h >= 17 && h < 20 ? 'sunset' : 'night'; };
 const HOME_STARS = Array.from({length: 26}, (_, i) => ({x: (i * 47 + 13) % HOME_W, y: 2 + (i * 29 + 7) % 34, p: i * 1.7}));
-const HOME = {raf:0, last:0, next:0, parts:[], cheer:0, wave:0, say:0, sayI:0, lines:[], fav:null, pet:null, tod:'day'};
+const HOME = {raf:0, last:0, next:0, parts:[], cheer:0, wave:0, say:0, sayI:0, lines:[], said:[], fav:null, pet:null, tod:'day'};
 const hpx = (c, x, y, w, h, col) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), w, h); };
 function homeOrb(c, x, y, r, col, moon){   // a pixel circle; the moon gets a bite out of it
   for(let dy = -r; dy <= r; dy++) for(let dx = -r; dx <= r; dx++){
@@ -11410,15 +11421,18 @@ function homeLines(){
   try{ const r = JSON.parse(STORE.getItem('critterclash.gauntlet') || 'null'); if(r && r.floor) out.push(`Our Beacon climb is waiting on floor ${r.floor}!`); }catch(e){}
   if(!trainer) out.push('Make your trainer in MY TRAINER!');
   try{ coinLoad(); if(coins.packs) out.push(coins.packs === 1 ? 'We have a pack to open in the SHOP!' : `We have ${coins.packs} packs to open in the SHOP!`); else if(coins.c >= PACKS.unlock.cost) out.push('We have enough coins for a pack in the SHOP!'); }catch(e){}
-  out.push(act === 'moon' && tod !== 'night' ? 'Hop, hop! Ready to go!' : HOME_SAY[act] || 'Ready to battle!');
-  out.push(tod === 'morning' ? 'Good morning! Ready to battle?' : tod === 'night' ? 'One more battle before bed?' : tod === 'sunset' ? 'What a sunset! Battle time?' : "Let's battle!");
+  out.push(act === 'moon' && tod !== 'night' ? 'Hop, hop, hop!' : HOME_SAY[act] || "Hey, it's you!");
+  const pool = CAMP_SAY[tod].concat(CAMP_SAY.any, ISLE ? (gaStats().champs ? CAMP_SAY.lit : CAMP_SAY.dark) : []).filter(x => !HOME.said.includes(x));   // three of these, and not the ones from last time
+  HOME.said = []; for(let i = 0; i < 3 && pool.length; i++) HOME.said.push(pool.splice(Math.floor(Math.random()*pool.length), 1)[0]);
+  out.push(...HOME.said);
   return out;
 }
 function homeSay(t){
   const el = $('#hsSay'); if(!el) return;
   if(!el.classList.contains('off')){ el.classList.add('off'); HOME.say = t + 2.2; return; }   // a pause between lines
   if(!HOME.lines.length) HOME.lines = homeLines();
-  el.textContent = HOME.lines[HOME.sayI++ % HOME.lines.length]; homeSayAim(); el.classList.remove('off'); HOME.say = t + 4.5;
+  if(HOME.sayI >= HOME.lines.length){ HOME.lines = homeLines(); HOME.sayI = 0; }
+  el.textContent = HOME.lines[HOME.sayI++]; homeSayAim(); el.classList.remove('off'); HOME.say = t + 4.5;
 }
 // the bubble sits over the critter, kept inside the scene, and its tail points down at the critter's head
 function homeSayAim(){
@@ -12807,24 +12821,26 @@ let pmFit = null;
 const PM_TREES = [[64, 24, 4], [73, 19, 3], [79, 28, 4], [60, 36, 3], [113, 66, 4], [118, 76, 3], [111, 84, 3], [14, 74, 3], [21, 84, 4], [12, 90, 3], [61, 132, 4], [70, 140, 3], [56, 146, 3], [77, 128, 3]];
 const PM_FLOWERS = [[44, 70], [80, 64], [50, 92], [72, 102], [24, 64], [86, 132], [66, 120], [52, 136], [74, 48], [118, 96], [40, 148]];
 const PM_STONES = [[28, 152], [96, 150], [10, 108], [119, 58], [47, 16]], PM_ZERO = [0, 0];
-const PM_TALL = {W: PM_W, H: PM_H, cx: 64, cy: 82, rx: 57, ry: 72, C: [64, 84], grass: [60, 14, 100, 16, 132], co: PM_ZERO, ga: PM_ZERO, sp: PM_ZERO, mp: PM_ZERO, camp: PM_ZERO, shop: PM_ZERO,
-  trees: ISLE ? PM_TREES.filter(([x, y]) => y < 120).concat([[45, 138, 3], [38, 141, 3], [86, 138, 3], [68, 148, 3]]) : PM_TREES, flowers: ISLE ? PM_FLOWERS.filter(([x, y]) => !(x > 50 && x < 88 && y > 85)) : PM_FLOWERS, stones: PM_STONES};
-const PM_WIDE = {W: 236, H: 126, cx: 118, cy: 65, rx: 108, ry: 57, C: [118, 60], grass: [120, 16, 204, 12, 108], co: [20, 4], ga: [90, 4], sp: [20, -13], mp: [88, -22], camp: [44, -25], shop: [82, -31],
-  trees: [[96, 20, 4], [106, 15, 3], [115, 24, 4], [138, 17, 3], [149, 24, 4], [160, 15, 3], [86, 34, 3], [22, 62, 3], [30, 72, 4], [20, 78, 3], [92, 96, 4], [84, 104, 3], [101, 109, 3], [120, 113, 3], [165, 72, 3], [214, 52, 3], [168, 111, 3]],
-  flowers: [[88, 58], [134, 40], [100, 84], [160, 48], [36, 52], [94, 114], [158, 116], [174, 40], [128, 104], [208, 70], [82, 78]], stones: [[60, 114], [176, 113], [14, 70], [222, 56], [76, 14]]};
+const PM_TALL = ISLE ? {W: PM_W, H: 212, cx: 64, cy: 106, rx: 58, ry: 98, pow: 3, C: [64, 97], grass: [16, 16, 96, 26, 160], co: [2, 8], ga: [0, 10], sp: [6, 46], mp: [-2, 50], camp: [-38, 12], shop: [32, -21],   // two columns of places, you in the middle
+  trees: [[57, 21, 4], [65, 16, 3], [72, 22, 4], [13, 86, 3], [18, 91, 4], [114, 84, 4], [108, 90, 3], [15, 142, 4], [20, 149, 3], [58, 194, 3], [65, 199, 4], [73, 194, 3]], flowers: [[62, 42], [78, 146], [104, 98], [30, 192]], stones: [[96, 192], [10, 118]],
+  ends: {co: [40, 64], ga: [96, 59], camp: [44, 113], shop: [88, 116], sp: [52, 142], mp: [88, 166]}, lamps: {co: [59, 68], ga: [86, 62], camp: [53, 114], shop: [80, 119], sp: [59, 143], mp: [77, 164]},
+  signs: {coBtn: [36, 73], gaBtn: [101, 72], campBtn: [33, 123], shopSignBtn: [98, 123], spBtn: [43, 177], mpBtn: [89, 177]}} : {W: PM_W, H: PM_H, cx: 64, cy: 82, rx: 57, ry: 72, C: [64, 84], grass: [60, 14, 100, 16, 132], co: PM_ZERO, ga: PM_ZERO, sp: PM_ZERO, mp: PM_ZERO, camp: PM_ZERO, shop: PM_ZERO, trees: PM_TREES, flowers: PM_FLOWERS, stones: PM_STONES};
+const PM_WIDE = {W: 236, H: 126, cx: 118, cy: 65, rx: 110, ry: 57, pow: 2.6, C: [117, 79], grass: [26, 20, 204, 14, 104], co: [22, -2], ga: [84, 4], sp: [20, -15], mp: [98, -20], camp: [46, -58], shop: [51, -26],   // three columns, two rows
+  trees: [[90, 20, 4], [97, 15, 3], [142, 17, 4], [150, 21, 3], [22, 62, 4], [28, 68, 3], [212, 68, 4], [206, 74, 3], [87, 108, 4], [94, 113, 3], [148, 112, 4], [141, 117, 3]], flowers: [[92, 44], [150, 46], [34, 84], [154, 96]], stones: [[74, 116], [220, 58]],
+  ends: {co: [68, 58], ga: [174, 53], camp: [128, 47], shop: [117, 96], sp: [66, 80], mp: [188, 97]}, lamps: {co: [84, 55], ga: [164, 53], camp: [137, 48], shop: [101, 100], sp: [74, 75], mp: [174, 98]},
+  signs: {coBtn: [56, 65], gaBtn: [184, 62], campBtn: [117, 53], shopSignBtn: [117, 118], spBtn: [57, 115], mpBtn: [186, 106]}};
 let PL = PM_TALL;
 const PM_PLACE = {coBtn:'co', gaBtn:'ga', spBtn:'sp', mpBtn:'mp', campBtn:'camp', shopSignBtn:'shop'};
-const PM_SIGN_WIDE = {coBtn:[54, 73], gaBtn:[192, 65], spBtn:[57, 113], mpBtn:[196, 115], campBtn:[117, 88], shopSignBtn:[147, 113]};   // where the signs stand on the wide island
 function pmLayout(){   // connected world: wide or tall, and every sign and tap area where its place is
   const st = $('#pmCv').parentElement, wide = ISLE && st.offsetWidth > st.offsetHeight * 1.2, L = wide ? PM_WIDE : PM_TALL;
   if(!ISLE || L === PL && $('#playMap')._l) return; PL = L; $('#playMap')._l = 1; app.classList.toggle('islewide', wide);
   for(const el of document.querySelectorAll('#playMap .wsign, #playMap .whit')){ const id = el.dataset.go || el.id, o = PL[PM_PLACE[id]];
-    const b = el._b || (el._b = ['left', 'top', 'width', 'height'].map(k => parseFloat(el.style[k]) || 0)), sg = wide && el.classList.contains('wsign') && PM_SIGN_WIDE[id];
+    const b = el._b || (el._b = ['left', 'top', 'width', 'height'].map(k => parseFloat(el.style[k]) || 0)), sg = el.classList.contains('wsign') && PL.signs && PL.signs[id];
     el.style.left = (sg ? sg[0] : b[0]*PM_W/100 + o[0]) / PL.W * 100 + '%'; el.style.top = (sg ? sg[1] : b[1]*PM_H/100 + o[1]) / PL.H * 100 + '%';
     if(b[2]){ el.style.width = b[2]*PM_W/PL.W + '%'; el.style.height = b[3]*PM_H/PL.H + '%'; } }
 }
 function pmRefit(){ pmLayout(); const f = worldFit($('#pmCv'), $('#playMap'), PL.W, PL.H, [$('#play > .panel-title')], [$('#playBackBtn')], PM_RES); if(f) pmFit = f; return f; }
-function pmEdge(y){ const d = (y - PL.cy) / PL.ry; if(Math.abs(d) >= 1) return null; const hw = PL.rx * Math.sqrt(1 - d*d);
+function pmEdge(y){ const d = (y - PL.cy) / PL.ry; if(Math.abs(d) >= 1) return null; const p = PL.pow || 2, hw = PL.rx * Math.pow(1 - Math.pow(Math.abs(d), p), 1/p);
   return [Math.round(PL.cx - hw + 3*Math.sin(y*.21) + 2*Math.sin(y*.07 + 1)), Math.round(PL.cx + hw - 3*Math.sin(y*.17 + 2) - 2*Math.sin(y*.09))]; }
 function mcSet(){
   try{ bcHeroSet(); }catch(e){}
@@ -12839,14 +12855,15 @@ function mcSet(){
 const PM_SPOT = {coBtn:[34, 42, 27, 19], gaBtn:[100, 28, 17, 27], spBtn:[37, 108, 22, 16], mpBtn:[104, 115, 23, 18], campBtn:[70, 97, 15, 11], shopSignBtn:[65, 130, 14, 12]};
 const PM_GO = {coBtn:[37, 60], gaBtn:[94, 50], spBtn:[46, 96], mpBtn:[90, 112], campBtn:[72, 104], shopSignBtn:[58, 139]};
 const pmOff = id => PL[PM_PLACE[id]];
-const PM_PATHS = [['co', 36, 56], ['ga', 98, 46], ['sp', 46, 95], ['mp', 94, 114], ...(ISLE ? [['camp', 73, 103], ['shop', 62, 138]] : [])];
+const PM_PATHS = [['co', 36, 56], ['ga', 98, 46], ['sp', 46, 95], ['mp', 94, 114]];
+const pmEnds = () => PL.ends ? Object.values(PL.ends) : PM_PATHS.map(([k, x, y]) => [x + PL[k][0], y + PL[k][1]]);   // where the paths lead
 function mcDraw(t){
   const cv = $('#pmCv'); if(!cv) return; const g = cv.getContext('2d'), r = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); };
   if(!pmFit || performance.now() - pmFit.at > 400) pmRefit();
   { const k = cv.width / ((pmFit && pmFit.W) || PL.W); g.setTransform(k, 0, 0, k, 0, 0); g.imageSmoothingEnabled = false; } const F = pmFit || {W: PL.W, H: PL.H, ox: 0, oy: 0}, at = k => { g.save(); g.translate(PL[k][0], PL[k][1]); };   // at(place) ... g.restore(): draw a place where this island has it
   // the sea, out to every edge of the screen
   for(let y = 0; y < F.H; y++){ const by = y - F.oy; r(0, y, F.W, 1, by < 40 ? '#2a72b8' : by < 100 ? '#2468ac' : '#1f5e9e'); }
-  const nw = Math.round(30 * F.W * F.H / (PM_W * PM_H));
+  const nw = Math.round((ISLE ? 16 : 30) * F.W * F.H / (PM_W * PM_H));
   for(let i = 0; i < nw; i++){ const y = (i*29 + 3) % F.H, x = ((i*41 + t*(3 + i % 4)) % (F.W + 10)) - 5; r(x, y, 3 + i % 3, 1, i % 3 ? '#3f86cc' : '#7ab4ea'); }
   g.save(); g.translate(F.ox, F.oy);
   // the island: foam, sand, grass
@@ -12858,7 +12875,7 @@ function mcDraw(t){
   // the paths, all meeting in the middle
   const C = PL.C, path = (x1, y1) => { const n = Math.hypot(x1 - C[0], y1 - C[1]) | 0;
     for(let k = 0; k <= n; k++){ const u = k / n, x = C[0] + (x1 - C[0])*u + Math.sin(u*Math.PI*2)*2, y = C[1] + (y1 - C[1])*u; r(x - 2, y - 1, 4, 3, '#d8bc7c'); r(x - 2, y + 2, 4, 1, '#b89a5c'); } };
-  for(const [k, x, y] of PM_PATHS) path(x + PL[k][0], y + PL[k][1]);
+  for(const [x, y] of pmEnds()) path(x, y);
   r(C[0] - 7, C[1] - 6, 14, 10, '#d8bc7c'); r(C[0] - 8, C[1] - 4, 16, 6, '#d8bc7c');
   if(ISLE) isleLamps(g, r, t, false);
   // COLISEUM: an oval arena, its wall, arches, banners and the crowd
@@ -12868,7 +12885,7 @@ function mcDraw(t){
   for(let dx = -rx; dx <= rx; dx++){ const yb = Math.round(ay + ry*Math.sqrt(Math.max(0, 1 - dx*dx/(rx*rx)))); if(dx % 5 === 0 && Math.abs(dx) < rx - 2) r(ax + dx, yb + 1, 2, 3, '#5a3820'); }
   for(let dy = -ry; dy <= ry; dy++) for(let dx = -rx; dx <= rx; dx++){ if(!ell(dx, dy, 1)) continue; const inner = ell(dx, dy, .5);
     r(ax + dx, ay + dy, 1, 1, inner ? ((dx + dy) % 7 ? '#ecd09a' : '#dcbc84') : dy < 0 ? '#dcae74' : '#c8945a'); }
-  for(let i = 0; i < 40; i++){ const an = i / 40 * Math.PI*2, k = .86, x = ax + Math.cos(an)*rx*k, y = ay + Math.sin(an)*ry*k;   // the crowd
+  for(let i = 0, N = ISLE ? 24 : 40; i < N; i++){ const an = i / N * Math.PI*2, k = .86, x = ax + Math.cos(an)*rx*k, y = ay + Math.sin(an)*ry*k;   // the crowd
     if((i*7 + Math.floor(t*5)) % 9) r(x, y - ((i + Math.floor(t*6)) % 4 === 0 ? 1 : 0), 1, 1, ['#e8483c', '#5a7bea', '#f4c430', '#58c04a', '#f07cb4'][(i*3) % 5]); }
   for(const fx of [ax - 14, ax, ax + 14]){ const fy = ay - ry + (fx === ax ? -3 : 0); r(fx, fy - 7, 1, 8, '#5a3820');
     for(let k = 0; k < 5; k++) r(fx + 1 + k, fy - 7 + Math.round(Math.sin(t*5 - k*.8)*.6), 1, 3 - (k > 3 ? 1 : 0), '#c8323a'); }
@@ -12903,7 +12920,7 @@ function mcDraw(t){
   r(84, 108, 12, 9, '#e8dcc4'); r(83, 106, 14, 2, '#3a6ac8'); r(85, 105, 10, 1, '#3a6ac8'); r(89, 112, 3, 5, '#5a3a22'); r(86, 110, 2, 2, '#8fd0ff'); r(93, 110, 2, 2, '#8fd0ff');
   for(let y = 92; y < 117; y++){ const w = 1 + Math.floor((y - 92)/8); r(100 - w, y, 1, 1, '#4a4a5a'); r(100 + w, y, 1, 1, '#4a4a5a'); if(y % 4 === 0) r(100 - w, y, w*2 + 1, 1, '#4a4a5a'); }
   r(99, 89, 3, 3, Math.sin(t*4) > 0 ? '#ff4a3a' : '#8a2a24');
-  g.strokeStyle = '#ffffff'; g.lineWidth = 1; for(let k = 0; k < 3; k++){ const a = (t*.7 + k/3) % 1; g.globalAlpha = (1 - a)*.8; g.beginPath(); g.arc(100.5, 90.5, 3 + a*12, Math.PI*1.2, Math.PI*1.8); g.stroke(); } g.globalAlpha = 1;
+  g.strokeStyle = '#ffffff'; g.lineWidth = 1; for(let k = 0; k < 3; k++){ const a = (t*.7 + k/3) % 1; g.globalAlpha = (1 - a)*.8; g.beginPath(); g.arc(100.5, 90.5, 3 + a*(ISLE ? 6 : 12), Math.PI*1.2, Math.PI*1.8); g.stroke(); } g.globalAlpha = 1;
   for(let x = 104; x < 128; x++){ r(x, 120, 1, 3, x % 4 ? '#a0703a' : '#7a4a24'); if(x % 6 === 1) r(x, 123, 1, 4, '#5a3a22'); }
   const bx = 112 + Math.round(Math.sin(t*.5)*2), by = 128 + Math.round(Math.sin(t*1.6));
   r(bx - 9, by, 19, 3, '#f0ece0'); r(bx - 8, by + 3, 17, 2, '#3a6ac8'); r(bx - 3, by - 4, 8, 4, '#e8dcc4'); r(bx - 2, by - 3, 2, 2, '#8fd0ff'); r(bx + 2, by - 3, 2, 2, '#8fd0ff'); r(bx + 3, by - 7, 2, 3, '#c8323a');
@@ -12923,7 +12940,7 @@ function mcDraw(t){
   // the harbor: players stepping off the ferry and walking up to the office, data flying in to the mast from across the sea
   for(let i = 0; i < 3; i++){ const u = (t/7 + i/3) % 1; if(u > .72) continue; const k = u / .72, x = 112 - k*21, y = 121 - (k > .7 ? (k - .7)/.3*4 : 0), step = Math.floor(t*6 + i) % 2;
     r(x, y - 5, 2, 2, '#f0c8a0'); r(x, y - 3, 2, 2, ['#e8483c', '#58c04a', '#f4c430'][i]); r(x + step, y - 1, 1, 1, '#2a2440'); r(x + 1 - step, y - 1, 1, 1, '#2a2440'); }
-  for(let i = 0; i < 3; i++){ const a = (t*.45 + i/3) % 1, x = 127 - a*26, y = 74 + i*7 + (90 - 74 - i*7)*a; r(x, y, 1, 1, a < .85 ? '#8ff0ff' : '#ffffff'); if(a < .8) { g.globalAlpha = .4; r(x + 1, y - (90 - 74 - i*7)/26, 1, 1, '#8ff0ff'); g.globalAlpha = 1; } }
+  if(!ISLE) for(let i = 0; i < 3; i++){ const a = (t*.45 + i/3) % 1, x = 127 - a*26, y = 74 + i*7 + (90 - 74 - i*7)*a; r(x, y, 1, 1, a < .85 ? '#8ff0ff' : '#ffffff'); if(a < .8) { g.globalAlpha = .4; r(x + 1, y - (90 - 74 - i*7)/26, 1, 1, '#8ff0ff'); g.globalAlpha = 1; } }
   g.restore(); if(ISLE){ at('camp'); isleCamp(g, r, t); g.restore(); at('shop'); isleStall(g, r, t); g.restore(); }
   // trees, bushes, flowers and stones in the open grass
   const tree = (x, y, s) => { g.globalAlpha = .25; r(x - s + 1, y + 2, s*2, 2, '#1a3a1a'); g.globalAlpha = 1; r(x - 1, y - 1, 2, 4, '#6a4020');
@@ -12933,15 +12950,15 @@ function mcDraw(t){
     r(x, y, 1, 1, '#f4f0e0'); r(x + 2, y + 1, 1, 1, '#f07cb4'); r(x + 1, y + 3, 1, 1, '#f4c430'); r(x + 1, y + 1, 1, 1, '#58a04a'); }
   for(const [x, y] of PL.stones){ r(x, y, 3, 2, '#9aa0b0'); r(x, y, 2, 1, '#c4c8d4'); }
   // out at sea: a far sail, and now and then a fish jumps
-  { const sx = ((t*1.5) % 60) + 2; r(sx, 7, 3, 1, '#5a3a22'); r(sx + 1, 3, 1, 4, '#f4efe2'); r(sx + 2, 4, 1, 3, '#f4efe2'); }
-  { const fp = t % 5.5; if(fp < .9){ const a = fp / .9; r(6 + a*6, 132 - Math.sin(a*Math.PI)*6, 2, 1, '#ff9a3c'); } else if(fp < 1.3) r(12, 132, 3, 1, '#cfe8ff'); }
+  if(!ISLE){ const sx = ((t*1.5) % 60) + 2; r(sx, 7, 3, 1, '#5a3a22'); r(sx + 1, 3, 1, 4, '#f4efe2'); r(sx + 2, 4, 1, 3, '#f4efe2'); }
+  if(!ISLE){ const fp = t % 5.5; if(fp < .9){ const a = fp / .9; r(6 + a*6, 132 - Math.sin(a*Math.PI)*6, 2, 1, '#ff9a3c'); } else if(fp < 1.3) r(12, 132, 3, 1, '#cfe8ff'); }
   // the place you are pointing at sparkles
   if(pmHot && PM_SPOT[pmHot]){ const [sx, sy, hrx, hry] = PM_SPOT[pmHot], [ox, oy] = pmOff(pmHot), hx = sx + ox, hy = sy + oy;
     for(let i = 0; i < 12; i++){ const an = i / 12 * Math.PI*2 + t*.9, x = hx + Math.cos(an)*hrx, y = hy + Math.sin(an)*hry, on = (i + Math.floor(t*8)) % 3;
       r(x, y, 1, 1, on ? '#fff6c0' : '#ffffff'); if(!on){ r(x - 1, y, 1, 1, '#ffe36a'); r(x + 1, y, 1, 1, '#ffe36a'); r(x, y - 1, 1, 1, '#ffe36a'); r(x, y + 1, 1, 1, '#ffe36a'); } } }
   // a cloud's shadow drifting over, gulls, and you at the crossroads
-  const cx = ((t*4) % (PL.W + 60)) - 40; g.globalAlpha = .12; r(cx, 60, 30, 8, '#0a1a3a'); r(cx + 6, 57, 18, 3, '#0a1a3a'); g.globalAlpha = 1;
-  for(let i = 0; i < 2; i++){ const x = ((t*(9 + i*4) + i*70) % (PL.W + 40)) - 20, y = PL.H*.44 + i*PL.H*.31 + Math.sin(t*2 + i)*2, up = Math.sin(t*8 + i) > 0 ? 1 : 0;
+  const cx = ((t*4) % (PL.W + 60)) - 40; g.globalAlpha = ISLE ? 0 : .12; r(cx, 60, 30, 8, '#0a1a3a'); r(cx + 6, 57, 18, 3, '#0a1a3a'); g.globalAlpha = 1;
+  for(let i = 0; i < (ISLE ? 1 : 2); i++){ const x = ((t*(9 + i*4) + i*70) % (PL.W + 40)) - 20, y = PL.H*.44 + i*PL.H*.31 + Math.sin(t*2 + i)*2, up = Math.sin(t*8 + i) > 0 ? 1 : 0;
     r(x - 2, y - up, 2, 1, '#ffffff'); r(x, y, 1, 1, '#ffffff'); r(x + 1, y - up, 2, 1, '#ffffff'); }
   const mx = PL.C[0], my = PL.C[1] + 1; let fx = mx, fy = my, bob = REDUCED ? 0 : Math.floor(t/.8) % 2;
   if(pmWalk){ const u = Math.min(1, (t - pmWalk.t0) / (ISLE ? .3 : .42)); fx = mx + (pmWalk.to[0] - mx)*u; fy = my + (pmWalk.to[1] - my)*u; bob = Math.floor(t*14) % 2;
@@ -12960,7 +12977,7 @@ for(const h of document.querySelectorAll('.whit[data-go]')) h.addEventListener('
 $('#playMap').addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('.wsign'); if(!b || !PM_GO[b.id] || pmGoing || REDUCED || screens.play.hidden) return;
   e.stopImmediatePropagation(); e.preventDefault(); if(pmWalk) return;
-  ac(); pmHot = b.id; { const o = pmOff(b.id), q = PM_GO[b.id]; pmWalk = {to: [q[0] + o[0], q[1] + o[1]], t0: performance.now()/1000}; }
+  ac(); pmHot = b.id; { const o = pmOff(b.id), q = PM_GO[b.id]; pmWalk = {to: PL.ends ? PL.ends[PM_PLACE[b.id]] : [q[0] + o[0], q[1] + o[1]], t0: performance.now()/1000}; }
   setTimeout(() => { const go = !screens.play.hidden; pmGoing = true; try{ if(go){ if(ISLE) beamNow(1); b.click(); } } finally { pmGoing = false; pmWalk = null; pmHot = null; } }, ISLE ? 320 : 460);
 }, true);
 for(const el of document.querySelectorAll('#playMap .wsign, #playMap .whit')){ const id = el.dataset.go || el.id;
@@ -12978,17 +12995,16 @@ $('#playBackBtn').addEventListener('click', () => { sfx.blip(); state = 'title';
    great lamp shines again once the Keeper is beaten. Nothing is locked behind the story.
    critterclash.story: {v, seen (the opening was watched), lit (lanterns lit at the last visit)}. */
 let story = {v:1, seen:false, lit:0};
-try{ const o = JSON.parse(STORE.getItem('critterclash.story') || 'null'); if(o && typeof o === 'object') story = {v:1, seen:!!o.seen, lit:clamp(o.lit | 0, 0, 12)}; else if(o) story.seen = true; }catch(e){}
+try{ const o = JSON.parse(STORE.getItem('critterclash.story') || 'null'); if(o && typeof o === 'object') story = {v:1, seen:!!o.seen, lit:clamp(o.lit | 0, 0, 6)}; else if(o) story.seen = true; }catch(e){}
 function storySave(){ try{ STORE.setItem('critterclash.story', JSON.stringify(story)); }catch(e){} }
-const LAMPS = 12, lampsLit = () => { const L = trLevel(trainerXp).lv; return clamp(Math.floor(Math.sqrt((L - 1) / 24) * LAMPS + 1e-6), 0, LAMPS); };   // the first ones come quickly, all of them by trainer level 25
+const LAMPS = 6, LAMP_AT = ['camp', 'sp', 'shop', 'mp', 'co', 'ga'], lampsLit = () => { const L = trLevel(trainerXp).lv; return clamp(Math.floor(Math.sqrt((L - 1) / 24) * LAMPS + 1e-6), 0, LAMPS); };   // the first ones come quickly, all of them by trainer level 25
 let isle = {lit:0, fresh:0, t0:0, calm:0};
-function isleLampAt(i){ const [k, x0, y0] = PM_PATHS[i % 6], x = x0 + PL[k][0], y = y0 + PL[k][1], C = PL.C, u = i < 6 ? .8 : .45, d = Math.hypot(x - C[0], y - C[1]) || 1, sd = i < 6 ? 5 : -5;
-  return [Math.round(C[0] + (x - C[0])*u - (y - C[1])/d*sd), Math.round(C[1] + (y - C[1])*u + (x - C[0])/d*sd)]; }
+const isleLampAt = i => PL.lamps[LAMP_AT[i]];   // one lantern beside every place
 function isleLamps(g, r, t, glow){   // the lanterns along the paths: posts under everything, their light over the weather
-  for(let i = 0; i < LAMPS; i++){ const [x, y] = isleLampAt(i), on = i < isle.lit && !(i >= isle.lit - isle.fresh && t < isle.t0 + .5 + (i - isle.lit + isle.fresh)*.35);
+  if(PL.lamps) for(let i = 0; i < LAMPS; i++){ const [x, y] = isleLampAt(i), on = i < isle.lit && !(i >= isle.lit - isle.fresh && t < isle.t0 + .5 + (i - isle.lit + isle.fresh)*.35);
     if(!glow){ r(x, y - 4, 1, 5, '#3a2a20'); r(x - 1, y - 7, 3, 3, '#2a1c18'); r(x, y - 6, 1, 1, on ? '#fff3b0' : '#5a6078'); continue; }
     if(!on) continue; const fl = REDUCED ? 1 : .85 + .15*Math.sin(t*7 + i*2), new_ = i >= isle.lit - isle.fresh ? Math.max(0, 1 - (t - isle.t0 - .5 - (i - isle.lit + isle.fresh)*.35)/1.2) : 0;
-    g.save(); g.globalCompositeOperation = 'lighter'; for(const [R, a] of [[9, .1], [6, .14], [3, .22]]){ g.globalAlpha = a*fl*(1 + new_*2); g.fillStyle = '#ffb84a'; g.beginPath(); g.arc(x + .5, y - 5.5, R + new_*8, 0, 7); g.fill(); } g.restore();
+    g.save(); for(const [R, a] of [[7, .1], [4, .24]]){ g.globalAlpha = Math.min(1, a*fl*(1 + new_*2)); g.fillStyle = '#ffd98a'; g.beginPath(); g.arc(x + .5, y - 5.5, R + new_*8, 0, 7); g.fill(); } g.restore();
     r(x - 1, y - 7, 3, 3, '#ffd45a'); r(x, y - 6, 1, 1, '#fffbe0'); } }
 function isleCamp(g, r, t){   // a tent, a log and a campfire
   g.globalAlpha = .25; r(57, 101, 17, 2, '#1a3a1a'); r(75, 102, 9, 2, '#1a3a1a'); g.globalAlpha = 1;
@@ -13006,16 +13022,16 @@ function isleWeather(g, r, t, F){   // the storm over the island: thick at first
   const want = isle.lit / LAMPS; if(!REDUCED && isle.calm < want) isle.calm = Math.min(want, isle.calm + .004); else isle.calm = want;
   const k = 1 - isle.calm;
   if(k > .02){ g.globalAlpha = .4*k; r(0, 0, F.W, F.H, '#10143c'); g.globalAlpha = 1;
-    const n = Math.round(k * F.W * F.H / 190); if(!REDUCED){ g.globalAlpha = .4; for(let i = 0; i < n; i++){ const y = (i*37 + (i*i*11) % 97 + t*(95 + i % 5*9)) % (F.H + 8) - 6, x = (i*53 + (i*i*3) % 71 + 400 - y*.3) % F.W; r(x, y, 1, 3, '#a8c4f0'); } g.globalAlpha = 1; }
-    const cl = Math.round(k*5); for(let i = 0; i < cl; i++){ const w = 34 + i*9, x = ((t*(3 + i) + i*71) % (F.W + 90)) - 70, y = 3 + (i*23) % Math.max(14, Math.round(F.H*.16)); g.globalAlpha = .5; r(x + 4, y - 3, w - 14, 3, '#3a4068'); r(x, y, w, 5, '#3a4068'); r(x + 5, y + 5, w - 12, 2, '#2c3158'); g.globalAlpha = 1; } }
-  g.save(); g.translate(F.ox, F.oy); isleLamps(g, r, t, true); if(k > .05){ g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .16; g.fillStyle = '#ff9a3c'; g.beginPath(); g.arc(79 + PL.camp[0], 97 + PL.camp[1], 11, 0, 7); g.fill(); g.restore(); } g.restore();
+    const n = Math.round(k * F.W * F.H / 420); if(!REDUCED){ g.globalAlpha = .4; for(let i = 0; i < n; i++){ const y = (i*37 + (i*i*11) % 97 + t*(95 + i % 5*9)) % (F.H + 8) - 6, x = (i*53 + (i*i*3) % 71 + 400 - y*.3) % F.W; r(x, y, 1, 3, '#a8c4f0'); } g.globalAlpha = 1; }
+    const cl = F.oy > 18 ? Math.round(k*3) : 0; for(let i = 0; i < cl; i++){ const w = 34 + i*9, x = ((t*(3 + i) + i*71) % (F.W + 90)) - 70, y = 4 + (i*23) % Math.max(6, F.oy - 14); g.globalAlpha = .5; r(x + 4, y - 3, w - 14, 3, '#3a4068'); r(x, y, w, 5, '#3a4068'); r(x + 5, y + 5, w - 12, 2, '#2c3158'); g.globalAlpha = 1; } }
+  g.save(); g.translate(F.ox, F.oy); isleLamps(g, r, t, true); if(k > .05){ g.save(); g.globalAlpha = .2; g.fillStyle = '#ffb45a'; g.beginPath(); g.arc(79.5 + PL.camp[0], 97.5 + PL.camp[1], 7, 0, 7); g.fill(); g.restore(); } g.restore();
 }
 // ---- the island's signs, opening and MAP button ----
 function isleSet(){   // what the signs say, read from your progress
   coinLoad(); $('#isleCoins').textContent = coins.c; const packs = coins.packs + coins.cpk + coins.bcpk;
   $('#isleShopDot').hidden = coins.c < PACKS.unlock.cost && !packs; $('#shopSignBtn').setAttribute('aria-label', `SHOP: ${coins.c} coins${packs ? ', packs to open' : ''}`);
   $('#campDot').hidden = $('#frNew').hidden && !!trainer;
-  let run = null; try{ run = JSON.parse(STORE.getItem('critterclash.gauntlet') || 'null'); }catch(e){} $('#gaBtn small').textContent = run && run.floor ? `ON FLOOR ${run.floor}` : 'CLIMB';
+  let run = null; try{ run = JSON.parse(STORE.getItem('critterclash.gauntlet') || 'null'); }catch(e){} $('#gaBtn small').textContent = run && run.floor ? `FLOOR ${run.floor}` : 'CLIMB'; $('#gaBtn').classList.toggle('run', !!(run && run.floor));
   const lit = lampsLit(); isle.fresh = Math.max(0, lit - story.lit); isle.lit = lit; isle.t0 = performance.now()/1000; if(isle.fresh || !isle.calm) isle.calm = Math.min(lit, story.lit) / LAMPS;
   if(lit !== story.lit){ story.lit = lit; storySave(); }
 }
@@ -13132,45 +13148,202 @@ function sparkFly(f){
   for(let i = 0; i < 14; i++){ const p = document.createElement('i'), an = i/14*Math.PI*2, R = 40 + (i*37) % 50, mx = x0 + Math.cos(an)*R, my = y0 + Math.sin(an)*R*.8 - 20; box.appendChild(p);
     p.animate([{translate:`${x0}px ${y0}px`, opacity:0, scale:.4}, {translate:`${mx}px ${my}px`, opacity:1, scale:1.2, offset:.4, easing:'cubic-bezier(.5,0,.8,.6)'}, {translate:`${x1}px ${y1}px`, opacity:.9, scale:.5}], {duration:1100 + i*35, easing:'cubic-bezier(.1,.7,.4,1)', fill:'both'}).onfinish = () => p.remove(); }
 }
-// ---- the opening: four pictures, one line each; SKIP ends it at once ----
-const STORY = ['For a hundred years, the great lamp on this island kept the storms away and led every critter home.',
-  'Then one night it went dark. The storm scattered the critters, and the Keeper locked the tower.',
-  'But when critters clash, they throw off <b>sparks</b>, and sparks can light a lamp.',
-  'You step off the ferry with one critter at your side. Time to bring back the light!'];
+// ---- the opening: five pictures, one line each; SKIP ends it at once ----
+const STORY = ['No one here used to mind the dark. One great lamp burned above the sea, and every critter knew it meant home.',
+  'Then came the night it went out. The storm blew in right behind it and carried them off, every which way.',
+  'The Keeper pulled the great door shut, chained it, and hasn\u2019t answered a knock since.',
+  'So the island sat in the rain. Until two critters got into a scuffle, a <b>spark</b> jumped loose, and an old lantern caught.',
+  'Now the ferry runs again. This morning it carries just two: you, and a friend who can\u2019t wait to get off the boat.'];
 let sy = {i:0, t0:0, raf:0, fit:null};
 function storyOpen(){ sy.i = 0; sy.t0 = performance.now()/1000; show('story'); mcSet(); storyLine(); if(!sy.raf) sy.raf = requestAnimationFrame(storyTick); try{ $('#syNext').focus({preventScroll:true}); }catch(e){} }
 function storyLine(){ $('#syText').innerHTML = `<span>${STORY[sy.i]}</span>`; $('#syDots').innerHTML = STORY.map((_, i) => `<i class="${i === sy.i ? 'on' : ''}"></i>`).join(''); $('#syNext').textContent = sy.i === STORY.length - 1 ? 'STEP ASHORE' : 'NEXT'; $('#sySkip').style.visibility = sy.i === STORY.length - 1 ? 'hidden' : ''; if(REDUCED) storyDraw(performance.now()/1000); }
-function storyEnd(){ story.seen = true; storySave(); beamNow(1); if(!trainer){ afterTrainer = () => {}; openTrainerEdit(true); $('#teWhy').textContent = 'The ferry is here! Who is stepping off?'; $('#teWhy').hidden = false; return; } openPlay(); }
-function storyNext(){ sfx.blip(); if(++sy.i >= STORY.length){ storyEnd(); return; } sy.t0 = performance.now()/1000; storyLine(); if(sy.i === 1 && SND.on) tone(90, 40, .7, 'sawtooth', .05); if(sy.i === 2 && SND.on) tone(700, 1500, .16, 'square', .03); }
+function storyEnd(){ story.seen = true; storySave(); beamNow(1); if(!trainer){ afterTrainer = () => {}; openTrainerEdit(true); $('#teWhy').textContent = 'June opens the ferry log. \u201cName? And hold still, I draw everyone who comes across.\u201d'; $('#teWhy').hidden = false; return; } openPlay(); }
+function storyNext(){ sfx.blip(); if(++sy.i >= STORY.length){ storyEnd(); return; } sy.t0 = performance.now()/1000; storyLine(); const i = sy.i, at = sy.t0, cue = (ms, f) => setTimeout(() => { if(!screens.story.hidden && sy.t0 === at) f(); }, ms); if(i === 1) cue(1100, sfx.thunder); if(i === 2) cue(2250, sfx.clang); if(i === 3){ cue(650, () => sfx.hit()); cue(2400, sfx.chime); } }
 function storyTick(now){ sy.raf = 0; if(screens.story.hidden) return; storyDraw(now/1000); if(!REDUCED) sy.raf = requestAnimationFrame(storyTick); }
+/* ---- the opening's pictures: each scene is a still painting (built once for the screen's size) with its moving parts drawn
+   on top every frame. One scene pixel is one critter pixel, so everybody in them is drawn as they are in the game. The
+   box is SY_W × SY_H; the painting goes on past it to every edge of the screen (L, R, T, B). ---- */
+const SY_W = 176, SY_H = 214;
+const SYART = (() => {
+  const hs = n => { const v = Math.sin(n*12.9898 + 4.1)*43758.5453; return v - Math.floor(v); };   // scattered, but the same every time
+  const B4 = [0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5], rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
+  const pen = g => { const r = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); }; return r; };
+  const disc = (r, cx, cy, rx, ry, c, y0 = -999, y1 = 999) => { for(let y = Math.ceil(-ry); y <= ry; y++){ const Y = Math.round(cy + y); if(Y < y0 || Y > y1) continue; const w = Math.round(rx*Math.sqrt(Math.max(0, 1 - y*y/(ry*ry + .01)))); if(w > 0) r(Math.round(cx) - w, Y, w*2, 1, c); } };
+  function grad(g, W, y0, y1, cols){   // a sky or a sea: bands that melt into each other pixel by pixel
+    y0 = Math.max(0, Math.round(y0)); y1 = Math.round(y1); const H = y1 - y0; if(H < 1) return; const id = g.createImageData(W, H), P = cols.map(rgb);
+    for(let y = 0; y < H; y++){ const f = y/H*(P.length - 1), i = Math.floor(f), fr = Math.max(0, Math.min(1, (f - i)*1.6 - .3)); for(let x = 0; x < W; x++){ const p = P[Math.min(P.length - 1, fr > (B4[(y & 3)*4 + (x & 3)] + .5)/16 ? i + 1 : i)], o = (y*W + x)*4; id.data[o] = p[0]; id.data[o+1] = p[1]; id.data[o+2] = p[2]; id.data[o+3] = 255; } }
+    g.putImageData(id, 0, y0); }
+  function cloud(r, x, y, w, c, seed){   // puffs with a lit top and a flat, darker belly
+    const n = Math.max(3, Math.round(w/8)), p = []; for(let i = 0; i < n; i++){ const u = (i + .5)/n, k = Math.sin(u*Math.PI); p.push([x + u*w, y - k*w*.07 - hs(seed + i)*2, 3 + k*w*.11 + hs(seed + i*3)*3]); }
+    for(const [a, b, q] of p) disc(r, a, b, q + 1, q, c[0], -999, y + 2); for(const [a, b, q] of p) disc(r, a - 1, b - 2, q, q - 1, c[1], -999, y - 1); for(const [a, b, q] of p) if(q > 4) disc(r, a - 2, b - q*.45, q*.6, q*.4, c[2], -999, y - 2); }
+  const RED = ['#ee6a55','#d0483c','#a8342c','#7c2428'], WHT = ['#ffffff','#f2ecdf','#cfc6b8','#a097a0'], DR = ['#7a3844','#64283a','#4c1f32','#361828'], DW = ['#a4a6c2','#8486a6','#666888','#4c4e6c'], K0 = '#120d1c';
+  function tower(r, x, base, h, dark){   // the lighthouse: striped, rounded, with a railed gallery and a glass lamp room; returns the lamp's height
+    const w0 = h*.15, w1 = h*.25, A = dark ? DR : RED, W = dark ? DW : WHT, st = Math.max(5, Math.round(h/6)), top = base - h;
+    for(let y = 0; y < h; y++){ const w = Math.round(w0 + (w1 - w0)*Math.pow(y/h, 1.25)); r(x - w - 1, top + y, w*2 + 2, 1, K0);
+      for(let d = -w; d < w; d++){ const u = (d + w + .5)/(w*2), sag = Math.round((1 - Math.pow(u*2 - 1, 2))*h*.025), P = Math.floor((y - sag + st*6)/st) % 2 ? A : W; r(x + d, top + y, 1, 1, P[u < .14 ? 1 : u < .46 ? 0 : u < .7 ? 1 : u < .88 ? 2 : 3]); } }
+    const G = Math.round(w0) + 3, gl = Math.round(w0) - 1, gh = Math.round(h*.13); 
+    r(x - G, top - 1, G*2, 2, K0); r(x - G, top - 2, G*2, 1, dark ? '#5a5c78' : '#b8b0b8'); for(let i = -G; i <= G; i += 3) r(x + i - (i === G ? 1 : 0), top - 6, 1, 4, dark ? '#3a3c56' : '#5a5468'); r(x - G, top - 6, G*2, 1, dark ? '#4a4c68' : '#7a7488');   // gallery
+    r(x - gl - 1, top - 2 - gh, gl*2 + 2, gh, K0); r(x - gl, top - 1 - gh, gl*2, gh - 1, dark ? '#262c44' : '#5a6a8a'); r(x - gl + 1, top - gh, 1, gh - 3, dark ? '#3c4462' : '#9ab0cc');
+    for(let i = 0; i < 5; i++){ const w = Math.round((gl + 2)*(1 - i*i/26)); r(x - w, top - 3 - gh - i, w*2, 1, i ? A[i < 3 ? 1 : 0] : K0); r(x + Math.round(w*.4), top - 3 - gh - i, Math.round(w*.6), 1, i ? A[2] : K0); } r(x - 1, top - 11 - gh, 2, 4, A[2]); r(x - 1, top - 12 - gh, 2, 1, dark ? '#8a8ca8' : '#ffe8a0');
+    for(let i = 0; i < 3; i++){ const y = top + Math.round(h*(.2 + i*.24)); r(x - 2, y - 1, 4, 6, K0); r(x - 1, y, 2, 4, dark ? '#1c2238' : i === 1 ? '#ffd45a' : '#3a4a6a'); r(x - 2, y + 5, 4, 1, W[2]); }
+    const dw = Math.max(3, Math.round(h*.05)), dh = Math.round(h*.13); r(x - dw - 1, base - dh - 1, dw*2 + 2, dh + 1, K0); r(x - dw, base - dh, dw*2, dh, dark ? '#3a2630' : '#7a4a2a'); r(x - 1, base - dh, 1, dh, dark ? '#2a1a26' : '#5a3420'); r(x + dw - 2, base - Math.round(dh/2), 1, 1, '#ffd45a');
+    return top - 2 - gh/2; }
+  function house(r, x, y, w, wall, roof, dark){   // a cottage: shaded wall, tiled roof, chimney, a window and a door
+    const h = Math.round(w*.6), rh = Math.round(w*.45), S = c => dark ? trMix(c, '#141a38', .62) : c; r(x - 1, y - h, w + 2, h, K0); r(x, y - h, w, h, S(wall)); r(x + w - 3, y - h, 3, h, S(trSh(wall, .2))); r(x, y - 2, w, 2, S('#8a8494'));
+    r(x + w - 6, y - h - rh - 3, 3, 6, K0); r(x + w - 5, y - h - rh - 3, 1, 6, S('#a05a44'));
+    for(let i = 0; i < rh; i++){ const e = Math.round((rh - i)*.55) - 1; r(x - 3 + (rh - i > 0 ? Math.round(i*.6) : 0), y - h - i - 1, w + 6 - Math.round(i*.6)*2, 1, i === 0 || i === rh - 1 ? K0 : S(i % 3 ? roof : trSh(roof, .25))); }
+    r(x + 2, y - h + 2, 4, 4, K0); r(x + 2, y - h + 2, 4, 4, dark ? '#1c2440' : '#ffd45a'); r(x + 4, y - h + 2, 1, 4, K0); r(x + 2, y - h + 4, 4, 1, K0); r(x + w - 7, y - h + 2, 4, h - 2, S('#6a4028')); r(x + w - 4, y - Math.round(h/2) + 1, 1, 1, '#ffd45a'); }
+  function pine(r, x, y, h, c){ r(x - 1, y - 2, 2, 3, c[3]); for(let i = 0; i < h; i++){ const u = i/h, w = Math.max(1, Math.round((u*3 % 1*.55 + .45)*u*h*.36)); r(x - w, y - h + i - 1, w*2, 1, c[1]); r(x - w, y - h + i - 1, Math.ceil(w*.7), 1, c[0]); if((i*3 % h) < 3 && w > 1) r(x - w, y - h + i - 1, w*2, 1, c[2]); } }
+  function tufts(r, x0, x1, yf, n, c, seed){ for(let i = 0; i < n; i++){ const x = Math.round(x0 + hs(seed + i)*(x1 - x0)), y = Math.round(yf(x, hs(seed + i*7 + 3))); r(x, y - 3, 1, 3, c[0]); r(x + 2, y - 4, 1, 4, c[1]); r(x + 4, y - 2, 1, 2, c[0]); r(x + 1, y - 1, 3, 1, c[1]); } }
+  function rock(r, x, y, w, h, c, seed){ for(let i = 0; i < h; i++){ const u = i/h, k = Math.sqrt(1 - Math.pow(1 - u, 2)*.95), a = Math.round(w/2*k + hs(seed + (i >> 1))*1.5); r(x - a, y - h + i, a*2, 1, c[1]); r(x - a, y - h + i, Math.round(a*.7), 1, u < .45 ? c[0] : c[1]); r(x + Math.round(a*.35), y - h + i, a - Math.round(a*.35), 1, c[2]); } r(x - 1, y - Math.round(h*.6), 1, Math.round(h*.35), c[2]); }
+  const mon = (g, k, view, x, y, fr, flip) => { const s = SPR[skinKey(k, 0)] || SPR[k], v = s && (s[view] || s.front); if(!v) return; const f = v.frames && fr && v.frames[fr], im = (f || v).img; g.save(); g.translate(Math.round(x), Math.round(y)); if(flip) g.scale(-1, 1); g.drawImage(im, -16, -30); g.restore(); };
+  const shade = (g, x, y, w) => { g.save(); g.globalAlpha = .3; g.fillStyle = '#0a1020'; g.fillRect(Math.round(x - w/2), Math.round(y - 1), w, 2); g.fillRect(Math.round(x - w/2) + 2, Math.round(y - 2), w - 4, 4); g.restore(); };
+  const glow = (g, x, y, R, a, c = '#ffd98a') => { g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = c; for(const k of [1, .66, .36]){ g.globalAlpha = a; g.beginPath(); g.arc(x, y, R*k, 0, 7); g.fill(); } g.restore(); };
+  const sea = (g, r, t, V, y0, cols, n, sp) => { for(let i = 0; i < n; i++){ const d = hs(i*3 + 1), y = y0 + 2 + d*d*(V.B - y0), w = 3 + Math.round(d*9), x = V.L + ((hs(i*5 + 2)*(V.R - V.L + 20) + t*(3 + d*9)*sp) % (V.R - V.L + 20)) - 10; if(Math.sin(t*1.3 + i) > -.5) r(x, y, w, 1, cols[i % cols.length]); } };
+  const sparkle = (r, x, y, c) => { r(x, y, 1, 1, '#ffffff'); r(x - 1, y, 1, 1, c); r(x + 1, y, 1, 1, c); r(x, y - 1, 1, 1, c); r(x, y + 1, 1, 1, c); };
+  const rain = (g, r, t, V, n, a) => { g.globalAlpha = a; for(let k = 0; k < n; k++){ const y = V.T + (hs(k)*(V.B - V.T) + t*(190 + k % 5*20)) % (V.B - V.T + 8) - 6, x = V.L + (hs(k + .5)*(V.R - V.L) + (V.B - y)*.35) % (V.R - V.L); r(x, y, 1, 3, '#9ab4ec'); r(x - 1, y + 3, 1, 3, '#9ab4ec'); } g.globalAlpha = 1; };
+
+  // ---- the headland: the tower, the harbor village on its slope, and a bluff in front (scenes 1 and 2) ----
+  const LT = [[18,147],[30,143],[52,136],[70,128],[86,119],[100,113],[128,113],[144,117],[154,126],[160,138],[163,148]], land = x => { for(let i = 1; i < LT.length; i++) if(x <= LT[i][0]){ const [a, b] = LT[i-1], [c, d] = LT[i]; return b + (d - b)*(x - a)/(c - a); } return 148; };
+  const bluff = x => 188 + Math.sin(x*.035 + .6)*7 + Math.sin(x*.13)*1.5;
+  function headland(g, r, V, dark){
+    const D = c => dark ? trMix(c, '#10163a', .6) : c; g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
+    grad(g, V.W, 0, V.oy + 130, dark ? ['#06071a','#0b0e26','#141a3a','#1e2650','#2e3862'] : ['#141a48','#232c6c','#43428e','#7f5698','#cf7488','#f8a878','#ffd49a']); grad(g, V.W, V.oy + 130, V.H, dark ? ['#1c2850','#121c40','#0b1230','#080c24'] : ['#c87c8c','#6a5a96','#364a8a','#223672','#182858']); g.restore();
+    if(!dark){ { const my = 34 + V.T*.2; for(let y = -8; y <= 8; y++) for(let x = -8; x <= 8; x++) if(x*x + y*y < 66 && (x - 4)*(x - 4) + (y + 2)*(y + 2) > 46) r(30 + x, my + y, 1, 1, x + y < -7 ? '#ffffff' : '#fff2cc'); } for(const [x, y, w, s] of [[-30,88,52,3],[128,76,60,9],[60,98,40,5],[230,96,70,12],[-120,72,64,21]]) cloud(r, x, y, w, ['#8a5a94','#d8849a','#ffc0a4'], s); }
+    for(let x = V.L; x < V.R; x++){ const y = 128 - Math.max(0, Math.sin(x*.02 + 2)*7 + Math.sin(x*.07)*2 - 1); r(x, y, 1, 131 - y, D('#6a5490')); }   // land far away
+    for(let i = 0; i < 26; i++) r(V.L + hs(i + 90)*(V.R - V.L), 132 + i*.5, 5 + hs(i)*14, 1, dark ? '#2c3a68' : '#f0a08c');
+    // the rock and the grass on it
+    for(let x = 18; x < 164; x++){ const y0 = Math.round(land(x) + hs(x >> 1)*1.2);
+      for(let y = y0; y < 150; y++){ const d = y - y0; let c; if(d < (x < 70 ? 99 : Math.max(3, (104 - x)*.9) + hs(x >> 1)*4) && y < 146) c = d < 1 ? '#a8dc78' : d < 3 ? '#7cc05c' : hs((x >> 2)*13 + (y >> 2)*7) > .55 ? '#5aa04c' : '#4e9046'; else { const q = hs(((x + (y >> 3)*3) >> 2)*17 + (y >> 2)*5); c = y > 146 ? '#5a5a78' : q > .7 ? '#a49cac' : q > .35 ? '#867e98' : '#6a6484'; } r(x, y, 1, 1, D(c)); } }
+    for(let x = 14; x < 168; x++) r(x, 149 + (hs(x) > .5 ? 1 : 0), 1, 2, dark ? '#8a9cd0' : '#ffe8d8');   // foam
+    for(let i = 0; i < 60; i++){ const u = i/60, x = 32 + u*72, y = land(x) + 5 + Math.sin(u*9)*3; r(x, y, 3, 1, D('#e8cc94')); r(x, y + 1, 3, 1, D('#c8a470')); }   // the path up
+    for(const [x, h] of [[142,17],[149,13],[135,12],[92,13]]) pine(r, x, Math.round(land(x)) + 2, h, ['#4f9a58','#357a4a','#275f40','#5a3a28'].map(D));
+    for(const [x, w, a, b] of [[30,15,'#f4e6cc','#c8584a'],[50,17,'#e4ecf0','#4a78c0'],[71,14,'#f8dcb8','#5a9a6a']]) house(r, x, Math.round(land(x + w/2)) + 2, w, a, b, dark);
+    r(6, 147, 20, 2, D('#a87448')); for(const x of [8, 14, 20]) r(x, 149, 1, 4, D('#6a4428'));
+    V.lamp = tower(r, 114, 114, 62, dark);
+    // the bluff you watch from
+    for(let x = V.L; x < V.R; x++){ const y0 = Math.round(bluff(x)); for(let y = y0; y < V.B; y++){ const d = y - y0, q = hs((x >> 2)*19 + (y >> 2)*11); r(x, y, 1, 1, D(d < 1 ? '#8ecc74' : d < 4 ? '#5aa05a' : d < 16 ? (q > .6 ? '#46885a' : '#3c7a52') : q > .65 ? '#33684c' : '#2c5c46')); } }
+    tufts(r, V.L, V.R, (x, k) => bluff(x) + 1 + k*26, Math.round((V.R - V.L)/5), ['#6ab866','#4a9058'].map(D), 40);
+    for(let i = 0; i < (V.R - V.L)/9; i++){ const x = V.L + hs(i*11 + 5)*(V.R - V.L), y = bluff(x) + 5 + hs(i*3)*22; r(x, y, 3, 1, D(['#ffffff','#ffc0d8','#ffe07a'][i % 3])); r(x + 1, y - 1, 1, 3, D(['#ffffff','#ffc0d8','#ffe07a'][i % 3])); r(x + 1, y, 1, 1, D('#f0a030')); }
+    if(!dark){ r(140, 158, 2, 34, '#3a2a30'); r(134, 158, 8, 2, '#3a2a30'); r(133, 161, 5, 7, K0); r(134, 162, 3, 5, '#ffd45a'); } else { for(let i = 0; i < 30; i++) r(140 + Math.round(i*.35), 188 - i, 2, 1, '#1a1424'); r(146, 163, 7, 2, '#1a1424'); r(145, 167, 5, 7, K0); r(146, 168, 3, 5, '#2c3454'); }
+  }
+  // ---- at the foot of the tower: stone blocks, the great door and its steps ----
+  function gate(g, r, V){
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); grad(g, V.W, 0, V.H, ['#070820','#0e1230','#182044','#222c56','#2a3460']); g.restore();
+    for(const [x, y, w, s] of [[-150,40,110,3],[-70,86,80,8],[170,58,110,5],[250,100,90,14]]) cloud(r, x, y, w, ['#161c3c','#222a52','#2e386a'], s);
+    for(let x = V.L; x < V.R; x++){ const y = 160 - Math.sin(x*.05 + 1)*5 - hs(x >> 2)*3; r(x, y, 1, V.B - y, '#1c2a40'); }
+    const X = 88, half = y => 74 + Math.max(0, y - 40)*.09; 
+    for(let y = V.T; y < 176; y++){ const w = Math.round(half(y)), row = Math.floor((y + 400)/10), my = (y + 400) % 10; for(let d = -w; d < w; d++){ const u = (d + w)/(w*2), as = Math.asin(Math.max(-1, Math.min(1, u*2 - 1)))*52, bx = Math.floor((as + 400 + (row % 2)*9)/18), mx = (as + 400 + (row % 2)*9) % 18, n = hs(bx*7 + row*13);
+      const red = Math.floor((y + 300)/44) % 2; let k = (u < .1 ? 2 : u < .22 ? 1 : u < .5 ? 0 : u < .72 ? 1 : u < .88 ? 2 : 3); if(n > .78) k = Math.min(3, k + 1); let c = (red ? ['#84404c','#6c3042','#542638','#3c1c2e'] : ['#a2a6c0','#8488a6','#666a8a','#4a4e6e'])[k]; if(my === 9 || mx < 1) c = red ? '#34182a' : '#3e4260'; else if(my === 0 && n < .5) c = red ? '#96505a' : '#b8bcd2'; r(X + d, y, 1, 1, c); } r(X - w - 1, y, 1, 1, K0); r(X + w, y, 1, 1, K0); }
+    for(let i = 0; i < 90; i++){ const u = i/90, x = 142 + Math.sin(u*14)*5 + u*6, y = 176 - u*112; r(x, y, 1, 2, '#24482e'); if(i % 2){ const s = i % 4 > 1 ? 1 : -3; r(x + s, y, 3, 2, hs(i) > .5 ? '#3c7a48' : '#2e6240'); r(x + s, y, 2, 1, '#58985a'); } }   // ivy
+    // the round window over the door
+    disc(r, X, 62, 15, 15, K0); disc(r, X, 62, 14, 14, '#5a5e7e'); disc(r, X, 62, 11, 11, K0);
+    // the doorway: arch stones, then the dark inside
+    for(let a = 0; a <= 12; a++){ const an = Math.PI*(1 + a/12), x = X + Math.cos(an)*29, y = 118 + Math.sin(an)*29; disc(r, x, y, 5, 5, K0); disc(r, x, y, 4, 4, a % 2 ? '#8c90ae' : '#767a9a'); r(x - 2, y - 3, 3, 1, '#a8acc6'); }
+    for(let y = 118; y < 172; y += 9) for(const s of [-1, 1]){ r(X + (s < 0 ? -34 : 25), y, 9, 8, (y/9|0) % 2 ? '#8c90ae' : '#767a9a'); r(X + (s < 0 ? -34 : 25), y, 9, 1, '#a8acc6'); }
+    for(let i = 0; i < 4; i++){ const w = 40 + i*8, y = 172 + i*6; r(X - w - 1, y, w*2 + 2, 7, K0); r(X - w, y, w*2, 2, '#9296b2'); r(X - w, y + 2, w*2, 4, '#5e6284'); for(let k = 0; k < 7; k++) r(X - w + 6 + ((k*23 + i*9) % (w*2 - 8)), y + 3, 1, 3, '#484c6c'); }
+    for(let y = 196; y < V.B; y++) for(let x = Math.round(V.L); x < V.R; x++){ const n = hs((x >> 3)*3 + (y >> 2)*29 + ((y >> 2) & 1)*4); if(n > .5) r(x, y, 1, 1, n > .8 ? '#2c3c54' : '#24344c'); }
+    for(const [x, y, w] of [[36,206,24],[126,210,30],[70,232,34],[150,246,26],[-50,214,40],[220,216,44]]){ disc(r, x, y, w/2, 3, '#3a4c78'); disc(r, x - 2, y - 1, w/2 - 4, 1.5, '#5a72a4'); }
+    for(const [x, y, w, h, s] of [[2,196,26,18,3],[172,198,30,22,8],[-60,194,40,26,5],[236,196,48,30,12]]) rock(r, x, y, w, h, ['#5c6484','#444c6c','#303852'], s);
+    r(38, 104, 2, 12, '#1a1424'); r(38, 104, 9, 2, '#1a1424'); r(43, 106, 7, 11, K0); r(44, 107, 5, 9, '#2c3454'); r(45, 108, 1, 6, '#4a547c');   // its lantern is out
+    tufts(r, V.L, 10, () => 200, 12, ['#3c6a52','#2c5444'], 70); tufts(r, 168, V.R, () => 202, 12, ['#3c6a52','#2c5444'], 90);
+  }
+  function door(r, k){   // k: 0 open .. 1 shut
+    const X = 88, w = 24; for(let y = -24; y < 54; y++){ const a = y < 0 ? Math.round(Math.sqrt(Math.max(0, 576 - y*y))) : w; if(a > 0) r(X - a, 118 + y, a*2, 1, '#ffc45a'); }
+    r(X - 12, 118, 24, 54, '#ffe09a');
+    if(k < 1){ const c = '#241628'; disc(r, X, 124, 6, 7, c); r(X - 9, 131, 18, 41, c); r(X - 11, 136, 22, 36, c); r(X - 8, 120, 16, 2, c); r(X - 5, 115, 10, 5, c); r(X + 11, 142, 5, 7, c); r(X + 12, 143, 3, 5, '#fffbe0'); }   // the Keeper, lantern in hand
+    const pw = Math.round(w*k); for(const s of [-1, 1]) for(let i = 0; i < pw; i++){ const d = w - i - 1, a = Math.round(Math.sqrt(Math.max(0, 576 - d*d))), x = s < 0 ? X - d - 1 : X + d, pl = Math.floor(d/6), e = d % 6 === 0; r(x, 118 - a, 1, a + 54, e ? '#2c1820' : ['#7a4c34','#6a4030','#74482e','#5e382a'][(pl + (s > 0 ? 1 : 0)) % 4]); if(!e && d % 3 === 1) for(let y = 0; y < 5; y++) r(x, 106 + y*13 + (d*5 % 9), 1, 4, '#523024'); }
+    if(k > .3) for(const y of [112, 134, 158]){ r(X - w + 1, y, pw - 1, 4, '#2a2c40'); r(X + w - pw, y, pw - 1, 4, '#2a2c40'); r(X - w + 1, y, pw - 1, 1, '#5c607e'); r(X + w - pw, y, pw - 1, 1, '#5c607e'); for(let i = 3; i < pw - 1; i += 6){ r(X - w + i, y + 1, 2, 2, '#8a8eac'); r(X + w - i - 1, y + 1, 2, 2, '#8a8eac'); } }
+    if(k >= 1){ r(X - 1, 95, 1, 77, K0); for(const s of [-7, 5]){ disc(r, X + s + 1, 148, 3, 3, '#c8a04a'); disc(r, X + s + 1, 148, 1.5, 1.5, '#4a2c24'); } } }
+  // ---- the meadow under the dark tower, and a lantern on its post ----
+  const mead = x => 132 + Math.sin(x*.03 + 1)*5 + Math.sin(x*.09)*1.5;
+  function meadow(g, r, V){
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); grad(g, V.W, 0, V.oy + 134, ['#090a22','#10143a','#1c2350','#303266','#4c4478','#6a5484']); g.restore();
+    for(const [x, y, w, s] of [[-40,22,90,2],[70,8,110,6],[190,34,100,9],[20,64,60,13],[120,78,70,17],[-150,50,90,23],[290,80,90,27]]) cloud(r, x, y, w, ['#171c42','#262d5c','#38406e'], s);
+    for(let x = V.L; x < V.R; x++){ const y = 116 - Math.sin(x*.025 + .4)*9 - hs(x >> 2); r(x, y, 1, 30, '#222c50'); const y2 = 126 - Math.sin(x*.04 + 3)*5; r(x, y2, 1, 30, '#263a52'); }
+    tower(r, 36, 110, 44, true); for(const [x, h] of [[56,15],[63,20],[12,16],[5,21],[104,16],[160,22],[168,16],[150,13],[-22,20],[-40,15],[196,20],[214,16],[240,22]]) pine(r, x, Math.round(130 - Math.sin(x*.04 + 3)*5), h, ['#2f5a5c','#22464e','#1a363f','#241c28']);
+    for(let x = V.L; x < V.R; x++){ const y0 = Math.round(mead(x)); for(let y = y0; y < V.B; y++){ const d = y - y0, q = hs((x >> 2)*23 + (y >> 1)*7); r(x, y, 1, 1, d < 1 ? '#5c9466' : d < 20 ? (q > .6 ? '#34684e' : '#2e5e4a') : d < 60 ? (q > .62 ? '#3a7250' : '#32684a') : q > .6 ? '#2a5642' : '#244c3c'); } }
+    for(let i = 0; i < 70; i++){ const u = i/70, y = 136 + u*u*90, x = 116 - u*70 + Math.sin(u*5)*10, w = 4 + u*22; r(x - w/2, y, w, 3, '#5f6450'); r(x - w/2 + 1, y, w*.6, 2, '#6d7058'); if(hs(i) > .5) r(x - w/2 + hs(i + 9)*w*.8, y, 2, 1, '#868468'); if(hs(i*3) > .6) r(x + (i % 2 ? w/2 - 2 : -w/2 - 1), y, 3, 2, '#3a7250'); }
+    disc(r, 84, 188, 58, 11, '#3f7a52'); for(let i = 0; i < 26; i++) r(34 + hs(i)*98, 180 + hs(i + 40)*16, 3, 1, '#4c8a5a');   // the trampled ring
+    for(let x = V.L - 6; x < V.R; x += 22) if(x < 66 || x > 126){ const y = mead(x) + 12; r(x, y - 11, 3, 13, '#2a1c24'); r(x, y - 11, 2, 12, '#6a5044'); r(x + 3, y - 8, 19, 2, '#5a4238'); r(x + 3, y - 3, 19, 2, '#4c382f'); }
+    tufts(r, V.L, V.R, (x, k) => mead(x) + 10 + k*40, Math.round((V.R - V.L)/5), ['#4f8c5c','#3c7450'], 11); for(const [x, y, w, h, s] of [[18,200,18,11,3],[160,186,22,14,6]]) rock(r, x, y, w, h, ['#7c86a0','#5c6682','#424a66'], s);
+    for(let i = 0; i < (V.R - V.L)/8; i++){ const x = V.L + hs(i*11)*(V.R - V.L), y = 158 + hs(i*3)*(V.B - 158); if(Math.abs(x - 84) < 54 && Math.abs(y - 188) < 14) continue; const c = ['#c8d0f0','#c89ac8','#d8c88a'][i % 3]; r(x, y, 3, 1, c); r(x + 1, y - 1, 1, 3, c); }
+    r(142, 104, 3, 74, K0); r(142, 104, 2, 73, '#4a4660'); r(138, 176, 11, 4, K0); r(139, 176, 9, 2, '#5a5672'); r(124, 104, 20, 3, K0); r(125, 104, 18, 1, '#5a5672'); for(let i = 0; i < 9; i++) r(133 + i, 115 - i, 1, 2, '#4a4660'); r(126, 107, 1, 4, '#8a86a0'); }
+  // ---- morning at the ferry pier ----
+  function pier(g, r, V){
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); grad(g, V.W, 0, V.oy + 126, ['#2c3a78','#4a5396','#8a6aa0','#d07f90','#f7a57c','#ffd08a','#ffe9b4']); grad(g, V.W, V.oy + 126, V.H, ['#f0a886','#a8809c','#5a6ca0','#3a568e','#2a447a','#20386a']); g.restore();
+    for(const R of [34, 26, 19]){ g.globalAlpha = .16; disc(r, 34, 126, R, R, '#fff2c0', -999, 125); } g.globalAlpha = 1; disc(r, 34, 126, 13, 13, '#fff6d0', -999, 125);
+    for(const [x, y, w, s] of [[96,14,120,4],[150,36,90,8],[232,20,120,13],[-60,58,56,17],[60,70,48,20],[-160,40,80,24]]) cloud(r, x, y, w, x > 80 ? ['#3c3f74','#5c5a92','#8a78a8'] : ['#c87e94','#f0a890','#ffd8b0'], s);
+    // the island, close now
+    for(let x = 78; x < 206; x++){ const u = (x - 78)/128, y0 = Math.round(126 - Math.pow(Math.sin(u*Math.PI), .6)*(12 + Math.sin(u*9)*3) - hs(x >> 1)); for(let y = y0; y < 129; y++) r(x, y, 1, 1, y > 126 ? '#e8cc94' : y - y0 < 2 ? '#8cc476' : hs((x >> 1)*3 + (y >> 1)*9) > .5 ? '#5c9a68' : '#4c8860'); } tower(r, 140, 114, 38, true);
+    for(const [x, h] of [[96,10],[102,13],[170,12],[178,9],[186,11]]) pine(r, x, 119, h, ['#4f9068','#3a7458','#2c5c4a','#4a3630']); house(r, 112, 118, 9, '#f4e6cc', '#c8584a', false); house(r, 156, 118, 9, '#e4ecf0', '#4a78c0', false);
+    for(let i = 0; i < 26; i++){ const y = 128 + i*3, w = 26 - i*.5 - hs(i)*12; r(34 - w/2 + Math.sin(i)*3, y, w, 1, i < 12 ? '#ffe6b0' : '#f0b48c'); }
+    // the deck
+    const E = 112; for(let x = V.L; x < E; x++){ const pl = Math.floor((x + 600)/9), e = (x + 600) % 9 === 0; r(x, 168, 1, 14, e ? '#5a3a2c' : ['#c89464','#b88456','#c08c5c'][pl % 3]); r(x, 168, 1, 1, '#e8bc88'); if(!e && hs(x) > .7) r(x, 171 + hs(x + 9)*8, 1, 3, '#a07048'); r(x, 182, 1, 5, e ? '#4a2e26' : '#8a5c3e'); r(x, 182, 1, 1, '#6a442e'); }
+    r(E, 167, 2, 21, K0); for(let x = E - 10; x > V.L - 10; x -= 34){ r(x, 187, 7, V.B - 187, '#4a3028'); r(x, 187, 2, V.B - 187, '#6a4836'); for(let y = 196; y < V.B; y += 7) r(x, y, 7, 1, '#3a2420'); r(x - 2, 208, 11, 1, '#ffe0b8'); r(x, 209, 7, 3, '#3a5a4a'); }
+    for(let x = E - 26; x > V.L; x -= 60){ r(x, 150, 4, 20, K0); r(x + 1, 150, 2, 19, '#7a523a'); r(x - 1, 149, 6, 2, '#e8dcc4'); }   // mooring posts
+    const barrel = (x, y) => { r(x, y - 15, 12, 15, K0); r(x + 1, y - 15, 10, 14, '#a8683c'); r(x + 1, y - 15, 3, 14, '#c88850'); r(x + 9, y - 15, 2, 14, '#7a4628'); for(const k of [-13, -5]) r(x, y + k, 12, 2, '#5a5e78'); }; barrel(6, 175); barrel(-12, 176); r(18, 163, 14, 13, K0); r(19, 164, 12, 11, '#c89a62'); r(19, 164, 12, 2, '#e0b880'); r(19, 169, 12, 1, '#8a6238'); r(24, 164, 2, 11, '#a87c4a');
+    r(-22, 128, 3, 46, K0); r(-22, 128, 2, 46, '#5a4a4a'); }
+  function ferry(){ const c = document.createElement('canvas'); c.width = 130; c.height = 110; const r = pen(c.getContext('2d'));   // the ferry: hull, rail, cabin, wheelhouse and funnel
+    for(let y = 0; y < 26; y++){ const a = 4 + Math.round(y*y*.012 + y*.25); r(a - 1, 62 + y, 126 - a, 1, K0); r(a, 62 + y, 124 - a, 1, y < 3 ? '#8a5c3e' : y < 14 ? (y < 5 ? '#ffffff' : '#ece4d8') : y < 17 ? '#d0483c' : y < 24 ? '#2f5aa8' : '#24468a'); } for(let x = 20; x < 120; x += 16){ disc(r, x, 72, 3, 3, K0); disc(r, x, 72, 2, 2, '#8fd0ff'); }
+    r(40, 34, 84, 29, K0); r(41, 35, 82, 27, '#f6ecd8'); r(41, 58, 82, 4, '#d8c8ac'); for(let x = 48; x < 118; x += 15){ r(x, 41, 10, 10, K0); r(x + 1, 42, 8, 8, '#ffd98a'); r(x + 1, 42, 3, 3, '#fff6d8'); } r(36, 31, 92, 4, K0); r(37, 31, 90, 2, '#4a78c0');
+    r(56, 12, 34, 20, K0); r(57, 13, 32, 18, '#fff6e4'); r(60, 16, 26, 8, K0); r(61, 17, 24, 6, '#9ad4f4'); r(72, 17, 1, 6, K0); r(52, 9, 42, 4, K0); r(53, 9, 40, 2, '#4a78c0'); r(102, 8, 13, 24, K0); r(103, 9, 11, 22, '#d0483c'); r(103, 9, 3, 22, '#ee6a55'); r(103, 14, 11, 4, '#fff6e4'); r(101, 6, 15, 3, K0);
+    for(let x = 6; x < 40; x += 6) r(x, 53, 1, 10, '#5a4a5a'); r(5, 53, 36, 2, '#8a7a8a'); disc(r, 33, 71, 6, 6, K0); disc(r, 33, 71, 5, 5, '#ffffff'); disc(r, 33, 71, 2, 2, '#ece4d8'); for(const [x, y] of [[32,66],[32,75],[28,70],[37,70]]) r(x, y, 2, 2, '#e8483c'); return c; }
+  let boat = null;
+  function build(i, V){ const c = document.createElement('canvas'); c.width = V.W; c.height = V.H; const g = c.getContext('2d'); g.translate(V.ox, V.oy); const r = pen(g); if(i < 2) headland(g, r, V, i === 1); else if(i === 2) gate(g, r, V); else if(i === 3) meadow(g, r, V); else pier(g, r, V); return c; }
+  const beat = (t, n) => REDUCED ? 0 : Math.floor(t/.5 + n) % 2, idle = (t, n) => beat(t, n) ? 'idle1' : 'idle0';
+  function live(i, g, t, q, V){
+    const r = pen(g), n = Math.round((V.R - V.L)*(V.B - V.T)/900);
+    if(i === 0){
+      for(let k = 0; k < 60; k++) if(Math.sin(t*1.4 + k*2) > -.2) r(V.L + hs(k*3)*(V.R - V.L), V.T + hs(k*7)*Math.max(20, 84 - V.T), 1, 1, k % 5 ? '#fff6d8' : '#ffffff'); sea(g, r, t, {...V, B: 188}, 150, ['#8a86c0','#f0a890','#5a6cae'], n, 1);
+      const a = REDUCED ? .2 : Math.sin(t*.55), y = V.lamp; g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = '#ffe6a0'; for(const [w, al] of [[17, .1], [9, .16]]) for(const d of [1, -1]){ g.globalAlpha = al; g.beginPath(); g.moveTo(114, y); g.lineTo(114 + d*420, y + a*110*d - w*3); g.lineTo(114 + d*420, y + a*110*d + w*3); g.closePath(); g.fill(); } g.restore(); r(108, y - 3, 12, 6, '#fff6c8'); glow(g, 114, y, 20, .16);
+      for(let k = 0; k < 5; k++){ const u = (t*.25 + k/5) % 1; g.globalAlpha = .5*(1 - u); disc(r, 41 + Math.sin(t + k)*2 + u*6, 118 - u*22, 1.5 + u*2, 1.5 + u*2, '#e8d8e8'); } g.globalAlpha = 1;
+      // everyone on the way home
+      const f = REDUCED ? .1 : (q*.06) % 1, fx = V.R - 20 - f*(V.R - V.L - 40), fy = Math.max(V.T + 40, 40 + f*30 + Math.sin(t*2)*3); g.globalAlpha = Math.min(1, REDUCED ? 1 : f*12, (1 - f)*8); mon(g, 'pyrkin', 'side', fx, fy, Math.floor(t*6) % 2 ? 'flapUp' : 'flapDown', true); g.globalAlpha = 1; mon(g, 'grimwisp', 'front', 62 + Math.sin(t*.5)*8, 96 + Math.sin(t*1.7)*3, idle(t, 0)); const sx = 22 + Math.sin(t*.35)*7; g.save(); g.beginPath(); g.rect(0, 130, 176, 42); g.clip(); mon(g, 'tydfry', 'front', sx, 182 + Math.sin(t*2), idle(t, 1)); g.restore(); r(sx - 16, 172, 32, 1, '#ffe0d0'); r(sx - 20, 174, 9, 1, '#c8a8c8'); r(sx + 11, 174, 10, 1, '#c8a8c8');
+      glow(g, 135.5, 164, 15, .1); shade(g, 72, bluff(72) + 7, 22); mon(g, 'patbud', 'back', 72, bluff(72) + 7, idle(t, 0)); shade(g, 100, bluff(100) + 9, 20); mon(g, 'voltlet', 'back', 100, bluff(100) + 9, idle(t, 1)); }
+    if(i === 1){
+      sea(g, r, t, {...V, B: 188}, 146, ['#33457c','#5a70ac','#26366a'], n*2, 4);
+      const out = q < 1.1, lit = !REDUCED && out && Math.floor(q*q*13) % 2 === 0, y = V.lamp; if(lit){ r(108, y - 3, 12, 6, '#fff6c8'); glow(g, 114, y, 26, .2); } else if(!REDUCED && q < 3) { g.globalAlpha = .6*(1 - q/3); for(let k = 0; k < 4; k++) disc(r, 114 + k*2 + q*4, y - 8 - k*4 - q*5, 2 + k*.6, 2 + k*.6, '#6a7098'); g.globalAlpha = 1; }
+      for(let k = 0; k < 9; k++){ const w = 70 + hs(k)*60, x = V.L + ((t*(7 + k*2) + k*77) % (V.R - V.L + 160)) - 130, yy = V.T + 8 + hs(k + 20)*Math.max(26, 46 - V.T*.6); cloud(r, x, yy, w, ['#10142e','#1a2042','#28305a'], k*9); }
+      const M = [['voltlet', -1, 26], ['tydfry', -1, 74], ['pyrkin', 1, 12], ['ivlet', 1, 58], ['melokid', -1, 48], ['lunibun', 1, 92]]; M.forEach(([k, d, y0], j) => { const u = REDUCED ? .25 + j*.09 : (q*.13 + j/6) % 1, x = 100 + d*u*(d > 0 ? V.R - 120 : 80 - V.L), yy = Math.max(V.T + 38, 118 + (y0 - 118)*Math.min(1, u*2) + Math.sin(q*3 + j*2)*4); if(u > .04){ g.globalAlpha = REDUCED ? 1 : Math.min(1, (1 - u)*6); mon(g, k, 'front', x, yy, 'hurt', Math.floor(q*3 + j) % 2 === 1); } }); g.globalAlpha = 1;   // they fade into the storm before the edge of the screen
+      for(let k = 0; k < 16; k++){ const u = REDUCED ? .4 : (t*.9 + hs(k)) % 1, x = 150 + hs(k*3)*18; g.globalAlpha = 1 - u; r(x + u*8, 148 - Math.sin(u*Math.PI)*(10 + hs(k)*16), 2, 2, '#c8d8ff'); } g.globalAlpha = 1;
+      g.globalAlpha = .35; for(let k = 0; k < 12; k++){ const x = V.R - ((t*(150 + k*17) + k*61) % (V.R - V.L + 80)), yy = 30 + hs(k)*150; r(x, yy, 26, 1, '#b8c8f0'); r(x + 20, yy + 1, 12, 1, '#b8c8f0'); } g.globalAlpha = 1;
+      const s = beat(t*3, 0); shade(g, 72, bluff(72) + 7, 22); mon(g, 'patbud', 'back', 72 + s, bluff(72) + 7, 'idle1'); shade(g, 92, bluff(92) + 9, 20); mon(g, 'kragling', 'back', 93 + s, bluff(92) + 9, 'idle1');
+      rain(g, r, t, V, REDUCED ? 60 : n*2, .5); if(!REDUCED){ const f = (q + 2) % 3.1; if(f < .2){ g.globalAlpha = f < .07 || f > .12 ? .28 : .08; r(V.L, V.T, V.W, V.H, '#cfd8ff'); g.globalAlpha = 1; let bx = 24 + (Math.floor((q + 2)/3.1)*67) % 130; for(let yy = 30; yy < 132; yy += 5){ r(bx, yy, 3, 5, '#ffffff'); r(bx + 3, yy, 1, 5, '#a8b8ff'); if(hs(yy + bx) > .8) for(let m = 0; m < 9; m++) r(bx + m, yy + m, 1, 1, '#d8e0ff'); bx += Math.round(hs(yy*3 + Math.floor((q + 2)/3.1))*8 - 4); } } } }
+    if(i === 2){
+      const k = REDUCED ? 1 : clamp((q - .7)/1.1, 0, 1), sh = Math.min(1, k*k); door(r, sh); if(sh < 1){ g.save(); g.globalAlpha = .22*(1 - sh); g.fillStyle = '#ffd98a'; g.beginPath(); g.moveTo(88 - 22*(1 - sh), 172); g.lineTo(88 + 22*(1 - sh), 172); g.lineTo(88 + 70*(1 - sh), V.B); g.lineTo(88 - 70*(1 - sh), V.B); g.closePath(); g.fill(); g.restore(); }
+      const cd = REDUCED ? 1 : clamp((q - 2)/.35, 0, 1); if(cd > 0){ const dy = (1 - cd)*-26; g.globalAlpha = cd; for(let j = 0; j <= 14; j++){ const u = j/14, sag = Math.sin(u*Math.PI)*5; for(const s of [1, -1]){ const x = 88 + s*(-25 + u*50), y = 122 + u*26 + sag + dy; r(x - 2, y - 1, 5, 3, K0); r(x - 1, y - 1, 3, 1, '#b8bcd4'); r(x - 1, y + 1, 3, 1, '#7a7e9c'); } } r(81, 137 + dy, 14, 13, K0); r(82, 138 + dy, 12, 11, '#d8a83a'); r(82, 138 + dy, 12, 2, '#ffe08a'); r(92, 140 + dy, 2, 9, '#a87820'); r(87, 142 + dy, 2, 4, K0); r(84, 131 + dy, 8, 2, '#8a8eac'); r(83, 132 + dy, 2, 6, '#8a8eac'); r(91, 132 + dy, 2, 6, '#8a8eac'); g.globalAlpha = 1; if(!REDUCED && q > 2.35 && q < 2.6) sparkle(r, 93, 138, '#ffe36a'); }
+      const w = REDUCED || q > 3.1; disc(r, 88, 62, 10, 10, w ? '#f0a84a' : '#1a2038'); if(w){ const x = 88 + (REDUCED ? 0 : Math.sin(t*.6)*6); disc(r, 88, 60, 7, 7, '#ffcf72'); g.save(); g.beginPath(); g.arc(88, 62, 10, 0, 7); g.clip(); disc(r, x, 62, 4, 4, '#2a1828'); r(x - 6, 66, 12, 9, '#2a1828'); r(x - 3, 56, 6, 3, '#2a1828'); g.restore(); glow(g, 88, 62, 24, .06); } r(87, 52, 2, 20, '#2a2c40'); r(78, 61, 20, 2, '#2a2c40');
+      const hop = !REDUCED && q > 2.4 && q < 2.7 ? 3 : 0; shade(g, 70, 206, 22); mon(g, 'patbud', 'back', 70, 206 - hop, idle(t, 0)); shade(g, 104, 209, 20); mon(g, 'lunibun', 'back', 104, 209 - hop, idle(t, 1));
+      for(let j = 0; j < 10; j++){ const u = REDUCED ? .5 : (t*.8 + hs(j)) % 1, [x, y, R] = [[36,206,11],[126,210,14],[70,232,16]][j % 3]; g.globalAlpha = .7*(1 - u); r(x + (hs(j*5) - .5)*R - u*3, y, 2 + u*6, 1, '#b8ccf4'); } g.globalAlpha = 1; rain(g, r, t, V, REDUCED ? 40 : Math.round(n*1.3), .38); }
+    if(i === 3){
+      const lit = REDUCED ? 1 : clamp((q - 1.7)/1.2, 0, 1), fl = REDUCED ? 1 : .9 + .1*Math.sin(t*9), lx = 126.5, ly = 117;
+      if(lit > 0){ g.save(); g.fillStyle = '#ffc868'; for(const [R, a] of [[62, .07], [46, .08], [30, .09]]){ g.globalAlpha = a*lit*fl; g.beginPath(); g.ellipse(112, 184, R*1.25, R*.36, 0, 0, 7); g.fill(); g.beginPath(); g.arc(lx, ly, R*.8, 0, 7); g.fill(); } g.restore(); }
+      r(121, 111, 12, 14, K0); r(122, 110, 10, 1, '#5a5672'); r(123, 113, 8, 10, lit ? trMix('#2c3454', '#ffd45a', lit) : '#2c3454'); if(lit){ r(125, 116, 4, 5, trMix('#2c3454', '#fff8d8', lit)); } r(126, 113, 1, 10, '#3a3650'); r(120, 125, 14, 2, '#4a4660');
+      rain(g, r, t, V, REDUCED ? 20 : Math.round(n*(1 - lit*.6)), .3);
+      shade(g, 20, 178, 20); mon(g, 'grimwisp', 'front', 20, 176 + (REDUCED ? 0 : Math.sin(t*2)*2), idle(t, 0)); shade(g, 158, 212, 20); mon(g, 'ivlet', 'front', 158, 212, lit > .9 && !REDUCED && Math.floor(t*3) % 2 ? 'cheer' : idle(t, 1), true);
+      const p = REDUCED ? .42 : (q % 1.7)/1.7, k = p < .38 ? Math.pow(p/.38, 2) : p < .5 ? 1 : 1 - (p - .5)/.5, hit = k > .75, me = lineIdOf(petForm()), foe = me === 'tydrak' ? 'melokid' : 'tydfry', y = 193; shade(g, 52 + k*20, y, 22); shade(g, 116 - k*20, y, 22); mon(g, petForm(), 'front', 52 + k*20, y - (hit ? 2 : 0), hit ? 'tackle' : idle(t, 0)); mon(g, foe, 'front', 116 - k*20, y - (hit ? 2 : 0), hit ? 'tackle' : idle(t, 1), true);
+      if(hit){ const z = 4 + (k - .75)*24; for(let j = 0; j < 8; j++){ const an = j/8*6.283 + .4; r(84 + Math.cos(an)*z, 176 + Math.sin(an)*z*.8, 2, 2, j % 2 ? '#ffffff' : '#ffe36a'); r(84 + Math.cos(an)*z*.6, 176 + Math.sin(an)*z*.5, 1, 1, '#fff6c8'); } glow(g, 84, 176, 13, .2); }
+      for(let j = 0; j < 22; j++){ const u = REDUCED ? hs(j) : (t*.42 + j/22) % 1; if(!REDUCED && q < .7) break; const e = u*u*(3 - 2*u), x = 84 + (lx - 84)*e + Math.sin(u*8 + j*1.7)*12*(1 - u), yy = 176 + (ly - 176)*e - Math.sin(u*Math.PI)*22 + Math.cos(j*2.4)*7*(1 - u); g.globalAlpha = .35; r(x - 1, yy - 1, 4, 4, '#ff9a3c'); g.globalAlpha = 1; r(x, yy, 2, 2, j % 3 ? '#ffe36a' : '#ffffff'); } }
+    if(i === 4){
+      sea(g, r, t, {...V, B: V.B}, 130, ['#ffe0b0','#7a90c4','#c89ab0','#4a68a4'], n*2, 1); boat = boat || ferry(); const by = REDUCED ? 0 : Math.round(Math.sin(t*1.2)), bx = 116;
+      // (the pier stands in front of the water: its deck is part of the painting, so the glints are kept off it)
+      g.drawImage(V.base, V.ox - 0 + V.L, V.oy + 146, 114 - V.L, V.B - 146, V.L, 146, 114 - V.L, V.B - 146);
+      for(let k = 0; k < 6; k++){ const u = REDUCED ? k/6 : (t*.22 + k/6) % 1; g.globalAlpha = .75*(1 - u); disc(r, bx + 108 - u*16, 108 - u*40 + by, 3 + u*5, 2 + u*4, k % 2 ? '#e8d0d0' : '#ffe8d8'); } g.globalAlpha = 1;
+      const jl = trainerCanvas(HOSTS.june.L, !REDUCED && Math.floor(t*2.2) % 2 ? 'cheer' : 'stand'); g.drawImage(boat, bx, 114 + by); g.save(); g.beginPath(); g.rect(bx, 60, 60, 114 + by); g.clip(); g.drawImage(jl, bx + 7, 136 + by); g.restore(); r(bx + 5, 167 + by, 36, 2, '#8a7a8a'); for(let x = 6; x < 40; x += 6) r(bx + x, 167 + by, 1, 10, '#5a4a5a');
+      for(let x = V.L; x < V.R; x += 7) if(x > 116) r(x + Math.sin(t*2 + x)*2, 201 + (x % 3), 5, 1, '#ffe8c8'); g.save(); g.fillStyle = '#7a523a'; g.beginPath(); g.moveTo(98, 171); g.lineTo(124, 176 + by); g.lineTo(124, 179 + by); g.lineTo(98, 174); g.closePath(); g.fill(); g.restore();
+      for(let k = 0; k < 4; k++){ const x = V.L + ((t*(9 + k*3) + k*83) % (V.R - V.L + 40)) - 20, y = 44 + k*13 + Math.sin(t*1.5 + k)*4, u = Math.sin(t*7 + k) > 0 ? 1 : -1; r(x - 4, y - u, 3, 1, '#ffffff'); r(x - 1, y, 3, 1, '#fff6ea'); r(x + 2, y - u, 3, 1, '#ffffff'); r(x - 5, y - u*2, 1, 1, '#d8c8d0'); r(x + 5, y - u*2, 1, 1, '#d8c8d0'); }
+      glow(g, -20.5, 134, 12, .1); r(-24, 128, 7, 10, K0); r(-23, 129, 5, 8, '#ffd45a');
+      const k = REDUCED ? 1 : clamp((q - .3)/2, 0, 1), x = 108 - k*44, st = k > 0 && k < 1 ? Math.abs(Math.round(Math.sin(t*13))) : 0, up = k >= 1 && !REDUCED && Math.floor(t/1.4) % 3 === 0; shade(g, x, 177, 20); if(pmTr) g.drawImage(pmTr, Math.round(x) - 16, 177 - 38 - st); const px = x - 30; shade(g, px, 178, 20); mon(g, petForm(), 'front', px, 178 - (k < 1 ? st*2 : up ? Math.abs(Math.round(Math.sin(t*9)*3)) : 0), up ? 'cheer' : idle(t, 0)); }
+  }
+  return {build, live};
+})();
+let syBase = null;   // the still painting for this scene at this size
 function storyDraw(t){
-  const cv = $('#syCv'); if(!sy.fit || performance.now() - sy.fit.at > 400) sy.fit = worldFit(cv, $('#syBox'), 128, 122, [], [$('.sycard')], 2) || sy.fit; const F = sy.fit; if(!F) return;
-  const g = cv.getContext('2d'); g.setTransform(2, 0, 0, 2, 0, 0); g.imageSmoothingEnabled = false; const r = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); }, q = t - sy.t0, i = sy.i, dark = i === 1 || i === 2, H0 = F.oy + 76, hs = (n, m) => { const v = Math.sin(n*12.9898 + 4.1)*43758.5453; return Math.floor((v - Math.floor(v))*m); };   // hs: scattered, but the same every frame
-  const sky = [['#1c2458', '#2c3a7c', '#46529a', '#7a6aa8'], ['#0c0e24', '#141834', '#1c2244', '#262c52'], ['#0c0e24', '#161a3a', '#222650', '#343062'], ['#2a3468', '#5a5a96', '#c07a88', '#f4b078']][i];
-  for(let y = 0; y < H0; y++) r(0, y, F.W, 1, sky[Math.min(3, Math.floor(y / H0 * 4))]);
-  if(!dark) for(let k = 0; k < 46; k++){ const x = (k*47) % F.W, y = (k*31) % Math.max(10, H0 - 24); if(Math.sin(t*1.5 + k) > (i ? .5 : -.3)) r(x, y, 1, 1, '#fff6d8'); }
-  for(let y = H0; y < F.H; y++) r(0, y, F.W, 1, dark ? (y - H0 < 14 ? '#16264e' : '#101c3e') : i ? (y - H0 < 14 ? '#4a5a9a' : '#34467e') : (y - H0 < 14 ? '#24427e' : '#1a3268'));
-  for(let k = 0; k < F.W*F.H/420; k++){ const y = H0 + 2 + hs(k, Math.max(1, F.H - H0)), x = (hs(k + .5, F.W) + t*(4 + k % 3)*(dark ? 4 : 1)) % (F.W + 8) - 6; r(x, y, 4 + k % 3, 1, dark ? '#2c4478' : i ? '#f0b890' : '#5a86c8'); }
-  g.save(); g.translate(F.ox, F.oy + 10);
-  // the lighthouse on its cliff
-  const lx = i === 2 ? 108 : i === 3 ? 100 : 64, ly = i === 2 || i === 3 ? 62 : 68, z = i === 2 || i === 3 ? .62 : 1; g.save(); g.translate(lx, ly); g.scale(z, z);
-  for(let y = 0; y < 13; y++){ const w = 19 + y*1.5 + 2*Math.sin(y*1.9); r(-w, y - 7, w*2, 1, y < 3 ? (dark ? '#2c4a3a' : '#4f8f4a') : y % 3 ? '#4a5068' : '#3c4258'); }
-  for(let y = 0; y < 40; y++){ const w = y < 12 ? 7 : y < 26 ? 9 : 11, red = (y >> 2) % 2; r(-w/2 - 1, y - 47, w + 2, 1, '#120d1c'); r(-w/2, y - 47, w, 1, dark ? (red ? '#6a2a34' : '#8a8ca8') : red ? '#d0483c' : '#f4efe2'); r(w/2 - 2, y - 47, 2, 1, dark ? '#4a4a68' : red ? '#a8342c' : '#cfc8b8'); }
-  r(-6, -50, 12, 3, '#120d1c'); r(-4, -57, 8, 7, '#120d1c'); r(-5, -60, 10, 3, dark ? '#5a2430' : '#a83a30'); r(-1, -62, 2, 2, '#a83a30'); r(-2, -12, 4, 5, i === 1 ? '#2a1c18' : '#5a3a22'); if(i === 1){ r(-3, -10, 6, 1, '#9a9ab0'); r(-1, -10, 2, 2, '#ffd45a'); }
-  const out = i === 1 && q < .9, lit = i === 0 || (out && Math.floor(q*11) % 2 === 0); r(-3, -56, 6, 5, lit ? '#ffe36a' : '#30364e');
-  if(lit){ g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = '#ffe9a0'; const a = REDUCED ? .6 : Math.sin(t*.7); for(const d of [1, -1]){ g.globalAlpha = .26; g.beginPath(); g.moveTo(0, -53.5); g.lineTo(d*170, -53.5 + a*46 - 15); g.lineTo(d*170, -53.5 + a*46 + 15); g.closePath(); g.fill(); } for(const R of [14, 8]){ g.globalAlpha = .16; g.beginPath(); g.arc(0, -53.5, R, 0, 7); g.fill(); } g.restore(); }
-  g.restore();
-  const mon = (x, y, k = 1, flip = false, im = pmMon && pmMon[k === 2 ? 'hit' : 'idle']) => { if(!im) return; g.save(); g.translate(x, y); if(flip) g.scale(-1, 1); g.drawImage(im, 0, 0, 32, 32, -12, -24, 24, 24); g.restore(); };
-  if(i === 0){ r(20, 87, 20, 4, '#e8dcc4'); r(18, 91, 24, 3, '#3a6ac8'); r(26, 80, 10, 7, '#e8dcc4'); r(28, 82, 2, 2, '#ffd45a'); r(32, 82, 2, 2, '#ffd45a'); for(let k = 0; k < 4; k++){ const u = (t*.06 + k/4) % 1, x = -20 + u*84, y = 80 + Math.sin(t*2 + k)*2 - Math.max(0, u - .7)*30; r(x, y, 4, 3, ['#ff8a4a', '#6ac8ff', '#8ad86a', '#d8a8ff'][k]); r(x + 3, y + 1, 1, 1, '#120d1c'); } }
-  if(i === 1){ for(let k = 0; k < 6; k++){ const u = clamp(q*.32 - k*.05, 0, 1), an = k*1.13 + 2.7, x = 64 + Math.cos(an)*u*92, y = 60 + Math.sin(an)*u*34 - Math.sin(u*Math.PI)*26; r(x, y, 4, 3, ['#ff8a4a', '#6ac8ff', '#8ad86a', '#d8a8ff', '#ffd45a', '#f07cb4'][k]); r(x + 3, y + 1, 1, 1, '#120d1c'); } }
-  if(i === 2){ for(let y = 80; y < 112; y++) r(4 - (y - 80)*.6, y, 96 + (y - 80)*1.2, 1, y < 82 ? '#4a7a4a' : (y >> 2) % 2 ? '#34603c' : '#3a6842'); const p = REDUCED ? .5 : (q % 1.6)/1.6, k = p < .35 ? p/.35 : p < .5 ? 1 : 1 - (p - .5)/.5; mon(30 + k*14, 102, k > .7 ? 2 : 1); { const o = SPR[lineIdOf(petForm()) === 'tydfry' ? 'ivlet' : 'tydfry'] || {}; mon(76 - k*14, 102, 1, true, o.front && ((k > .7 && o.front.frames && o.front.frames.tackle) || o.front).img); }
-    for(let n = 0; n < 16; n++){ const u = REDUCED ? (n*.07) % 1 : (t*.45 + n/16) % 1, x = 53 + (108 - 53)*u + Math.sin(u*9 + n)*8*(1 - u), y = 90 - (90 - 30)*Math.pow(u, .8) + Math.cos(n*2.4)*8*(1 - u); g.globalAlpha = 1 - u*.4; r(x, y, 2, 2, n % 3 ? '#ffe36a' : '#ffffff'); g.globalAlpha = .3; r(x - 1, y - 1, 4, 4, '#ff9a3c'); g.globalAlpha = 1; } }
-  if(i === 3){ for(let x = -Math.ceil(F.ox) - 2; x < 74; x++){ r(x, 96, 1, 4, x % 7 ? '#a0703a' : '#7a4a24'); if((x + 400) % 14 === 1) r(x, 100, 2, 16, '#5a3a22'); } const by = REDUCED ? 0 : Math.round(Math.sin(t*1.4)); r(82, 92 + by, 40, 8, '#f0ece0'); r(84, 100 + by, 36, 4, '#3a6ac8'); r(90, 82 + by, 22, 10, '#e8dcc4'); for(const x of [93, 99, 105]) r(x, 85 + by, 3, 3, '#ffd45a'); r(106, 75 + by, 4, 7, '#c8323a'); r(74, 95, 9, 1, '#7a4a24');
-    const k = REDUCED ? 1 : clamp(q/1.6, 0, 1), x = 78 - k*42, st = k < 1 ? Math.abs(Math.round(Math.sin(t*12))) : 0; if(pmTr) g.drawImage(pmTr, x - 16, 59 - st, 32, 42); mon(x + 26, 98 - (k < 1 ? 1 - st : 0), 1); }
-  g.restore();
-  if(i === 1 || i === 2){ g.globalAlpha = i === 1 ? .55 : .25; if(!REDUCED) for(let k = 0; k < F.W*F.H/170; k++){ const y = (hs(k, F.H) + t*(130 + k % 5*12)) % (F.H + 8) - 6, x = (hs(k + .5, F.W) + F.W - y*.4) % F.W; r(x, y, 1, 4, '#8aa4dc'); } g.globalAlpha = 1;
-    for(let k = 0; k < 7; k++){ const w = 46 + k*7, x = ((t*(4 + k) + k*59) % (F.W + 120)) - 90, y = (k*13) % 14; r(x + 6, y - 4, w - 18, 4, '#2a3058'); r(x, y, w, 7, '#2a3058'); r(x + 6, y + 7, w - 16, 2, '#1e2346'); }
-    if(i === 1 && !REDUCED){ const f = (q + 2.2) % 3.4; if(f < .16){ g.globalAlpha = .16; r(0, 0, F.W, F.H, '#cfd8ff'); g.globalAlpha = 1; let bx = F.ox + 22 + (Math.floor((q + 2.2)/3.4)*47) % 84; for(let y = 18; y < H0; y += 4){ r(bx, y, 2, 4, '#f4f0ff'); bx += ((y*7) % 5) - 2; } } } }
+  const cv = $('#syCv'); if(!sy.fit || performance.now() - sy.fit.at > 400) sy.fit = worldFit(cv, $('#syBox'), SY_W, SY_H, [], [$('.sycard')], 1) || sy.fit; const F = sy.fit; if(!F) return;
+  const g = cv.getContext('2d'), key = [sy.i, F.W, F.H, F.ox, F.oy].join();
+  if(!syBase || syBase.key !== key){ const V = {key, W: F.W, H: F.H, ox: F.ox, oy: F.oy, L: -F.ox, R: F.W - F.ox, T: -F.oy, B: F.H - F.oy}; V.base = SYART.build(sy.i, V); syBase = V; }
+  g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; g.globalAlpha = 1; g.drawImage(syBase.base, 0, 0); g.translate(F.ox, F.oy); SYART.live(sy.i, g, t, t - sy.t0, syBase); g.setTransform(1, 0, 0, 1, 0, 0);
 }
 // ---- the island's people: whoever runs a place explains it ----
 const HOSTS = {
@@ -13188,10 +13361,10 @@ function hostSync(){   // the tutorial box shows who is talking
   tutEl.step.innerHTML = `<b>${h.n}</b><span>${h.role} \u00b7 ${tut.i + 1}/${tut.steps.length}</span>`;
 }
 const isleSteps = () => [
-  {screen:'play', place:'top', text:'Welcome ashore! It has been stormy here since the great lamp went out. Every battle throws off <b>sparks</b>, and sparks bring our lanterns back.'},
-  {screen:'play', target:()=>$('#campBtn'), place:'top', text:'This is your <b>camp</b>: your critters, your trainer and your friends.'},
-  {screen:'play', target:()=>$('#spBtn'), place:'top', text:`Every sign is a place to go. New here? The <b>training ground</b> is the best start: battle the computer, at your own pace.`},
-  {screen:'play', place:'top', nextLabel:'GOT IT', text:`Wherever you are, <b>MAP</b> in the top corner${matchMedia('(hover:hover) and (pointer:fine)').matches ? ' (or the <b>M</b> key)' : ''} brings you back here.`},
+  {screen:'play', place:'top', text:`Watch your step! I'm June, the ferry's mine. Here's the good news: every battle throws off <b>sparks</b>, and enough of them will light this whole island again.`},
+  {screen:'play', target:()=>$('#campBtn'), place:'top', text:`That tent is your <b>camp</b>. Your critters are settling in already, and it's where you change your look or find your friends.`},
+  {screen:'play', target:()=>$('#spBtn'), place:'top', text:`The signs tell you what's where. I'd start with Bram at <b>VS COMPUTER</b>: he'll teach you to battle, and nobody's watching.`},
+  {screen:'play', place:'top', nextLabel:'GOT IT', text:`If you ever get turned around, <b>MAP</b> in the top corner${matchMedia('(hover:hover) and (pointer:fine)').matches ? ' (or the <b>M</b> key)' : ''} brings you back here. Off you go!`},
 ];
 if(ISLE){
   app.classList.add('isle'); for(const el of document.querySelectorAll('.isleonly')) el.hidden = false; $('#campT').hidden = false;
@@ -13924,7 +14097,7 @@ function gaFloor(n){   // what waits on floor n of this run
 const gaTrName = f => f.kind === 'boss' ? 'KEEPER' : npcLook(f.tr).n;
 function openBeacon(){
   gaLoad(); gaFromBattle = false; demoScene(); setControls(false); state = 'title'; show('gauntlet'); gaMsg(''); gaView('hub');
-  if(!tutSeen.ga) tutStart('ga'); else if(!tutSeen.bc) tutStart('bc'); else if(!tutSeen.ws) tutStart('ws'); else if(!tutSeen.ix) tutStart('ix');
+  if(!tutSeen.ga) tutStart('ga'); else if(!tutSeen.ws) tutStart('ws'); else if(!tutSeen.ix) tutStart('ix'); else if(!tutSeen.bc) tutStart('bc');   // Wick has more to say on each of the next visits
 }
 function gaMsg(t){ $('#gaMsg').textContent = t || ''; }
 /* RUN SCREEN MOTION: instead of a message, what changed moves. Coming back from a win the rows ease in one by one, then
@@ -17410,8 +17583,8 @@ function worldRect(x,y,w,h){ return {world:true, left:(OX + x*S)/DPR, top:(OY + 
 function tutMatchups(){
   const foe = E.sp, list = P.sp.moves.filter(k => MOVES[k].power > 0).map(k => ({k, r: multOf(MOVES[k], P.sp, foe)}));
   const best = list.slice().sort((a,b) => b.r.mult - a.r.mult)[0];
-  return `<b>Matchups</b> show on each button: <b>×1.3</b> or <b>×1.5</b> is effective, <b>×0.77</b> or less is resisted. Moves that match your type get <b>×1.1</b>.` +
-    `<br>Best vs ${foe.name}: <b>${MOVES[best.k].name}</b> (×${+best.r.mult.toFixed(2)}).`;
+  return `The number on each button is the <b>matchup</b>. <b>×1.3</b> or <b>×1.5</b> hits hard, <b>×0.77</b> or less gets shrugged off. A move of your critter's own type adds <b>×1.1</b>.` +
+    `<br>Your best against ${foe.name}: <b>${MOVES[best.k].name}</b> (×${+best.r.mult.toFixed(2)}).`;
 }
 // Tutorial wording follows the device: touch screens get tap/drag, computers get keys and clicks.
 const TOUCH = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
@@ -17422,12 +17595,12 @@ function spSteps(){
   return [
     // each screen: read the tips with NEXT (screen locked), then a "your turn" step unlocks it to choose and move on
     ...(SU ? [
-    {screen:'setup', target:()=>suS.wide ? $('#suL') : suMark('#suMe'), place:'top', enter:()=>{ $('#su3Btn').disabled = true; }, text:()=>`This is the battlefield, and you set it up right here. <b>Your critter</b> stands at the bottom: ${suS.wide ? 'pick another one in this panel, or change its moves with <b>&#8644; MOVES</b>.' : `${tapW()} it to pick another one or change its moves.`}`},
-    {screen:'setup', target:()=>suS.wide ? $('#suR') : suMark('#suFoe'), place:'bottom', text:()=>`<b>Your opponent</b> stands at the top: ${suS.wide ? 'pick who you fight and the <b>difficulty</b> in this panel' : `${tapW()} it to pick who you fight and the <b>difficulty</b>`}. Beat an opponent to unlock the next difficulty against it.`},
-    {screen:'setup', target:()=>$('#suGlass'), place:'bottom', text:'<b>The lamp glass</b> has a pane for every land. ' + (TOUCH ? '<b>Swipe the ground</b>' : '<b>Drag the ground</b>, scroll or use the <b>arrow keys</b>') + ' to turn it, and its light changes the arena. Arenas are just for looks.'},
-    {screen:'setup', target:()=>document.querySelector('.suseg'), place:'bottom', text:'<b>1V1</b> is a classic duel. <b>3V3</b> is a team battle: pick three and switch between them.'},
-    {screen:'setup', place:'bottom', text:'Battles give <b>XP</b>, most from wins. Critter level ups add HP and damage and open <b>new moves</b>, which a <b>scroll</b> teaches in MY CRITTERS. Trainer level ups give <b>UNLOCK PACKS</b>, and packs can hold <b>new critters</b>.'},
-    {screen:'setup', free:true, wait:'fight', place:'top', text:`<b>Your turn:</b> set it up how you like, then ${tapW()} <b>FIGHT!</b> for a <b>practice battle</b>. It won't count.`},
+    {screen:'setup', target:()=>suS.wide ? $('#suL') : suMark('#suMe'), place:'top', enter:()=>{ $('#su3Btn').disabled = true; }, text:()=>`A new face, good! I'm Bram, and this is where we train. <b>Your critter</b> stands at the bottom. ${suS.wide ? 'This panel is where you pick another one or change its moves with <b>&#8644; MOVES</b>.' : `${tapW(true)} it to pick another one or change its moves.`}`},
+    {screen:'setup', target:()=>suS.wide ? $('#suR') : suMark('#suFoe'), place:'bottom', text:()=>`Facing it is <b>your opponent</b>. ${suS.wide ? 'Over here you choose' : `${tapW(true)} it to choose`} who that is and how tough they are. Every win opens the next <b>difficulty</b> against that critter.`},
+    {screen:'setup', target:()=>$('#suGlass'), place:'bottom', text:`Now the fun part, the <b>lamp glass</b>. ${TOUCH ? '<b>Swipe the ground</b>' : '<b>Drag the ground</b>, scroll or use the <b>arrow keys</b>'} to turn it, and its light paints a different arena. Go with the one you like: it won't change the fight.`},
+    {screen:'setup', target:()=>document.querySelector('.suseg'), place:'bottom', text:'<b>1V1</b> is a duel, one critter each. <b>3V3</b> is a team battle, and I\'ll walk you through that one when you get there.'},
+    {screen:'setup', place:'bottom', text:'Why train at all? <b>XP</b>. Every battle earns some for your critter and for you, and winning earns the most. Each level makes your critter hit harder and last longer.'},
+    {screen:'setup', free:true, wait:'fight', place:'top', text:`Enough talk! Set it up how you like and ${tapW()} <b>FIGHT!</b> This one is a <b>practice battle</b>, so it won't count.`},
     ] : [
     {screen:'selectMode', target:()=>$('#mode1Btn'), place:'bottom', text:'<b>1V1</b>: one critter each, a classic duel. <b>3V3</b>: a team battle. Pick three and switch between them.'},
     {screen:'selectMode', free:true, wait:'mode-1v1', place:'top', enter:()=>{ $('#mode3Btn').disabled = true; }, text:`<b>Your turn:</b> ${tapW()} <b>1V1</b> to learn the basics.`},
@@ -17445,117 +17618,113 @@ function spSteps(){
     {screen:'selectMap', target:()=>$('#mapGrid'), place:'bottom', text:'<b>Choose the arena.</b> Arenas are just for looks. <b>RANDOM</b> changes every fight.'},
     {screen:'selectMap', free:true, wait:'fight', place:'top', text:`<b>Your turn:</b> pick an arena, then ${tapW()} <b>FIGHT!</b> for a <b>practice battle</b>. It won't count.`},
     ]),
-    {battle:true, until:()=>state==='fight', noNext:true, place:'top', text:'The trainers send out their critters. Get ready...'},
-    {battle:true, target:()=>worldRect(A.x, A.y, A.w, A.h), place:'top', text:'<b>You</b> start at the bottom, your <b>opponent</b> at the top.'},
-    {battle:true, target:()=>worldRect(...hudRects().me), place:'top', text:'<b>Your HP</b> is down here, theirs is at the top. Get theirs to 0 to win.'},
-    {battle:true, until:()=>tut.data.moved > 45, noNext:true, place:'top', text: TOUCH ? '<b>To move,</b> drag anywhere. Drag farther to go faster. <b>Try it!</b>' : '<b>To move,</b> use <b>WASD</b> or the <b>arrow keys</b>. <b>Try it!</b>'},
-    {battle:true, target:()=>$('#moves'), wait:'move', place:'top', text: TOUCH ? '<b>To attack,</b> tap a move. It aims itself. <b>Try it!</b>' : '<b>To attack,</b> press <b>J</b>, <b>K</b> or <b>L</b> for your three moves. They aim themselves. <b>Try it!</b>'},
-    {battle:true, target:()=>$('#moves'), place:'top', text:'Used moves go dark and refill. That\'s the <b>cooldown</b>. To see what each move does, tap a critter in <b>MY CRITTERS</b>.'},
-    {battle:true, wait:'hit', place:'top', text:'<b>Land a hit!</b> Get close, or line up a shot.'},
-    {battle:true, target:()=>$('#moves'), place:'top', text:'<b>Types:</b> every move has one. It\'s shown on its button.'},
+    {battle:true, until:()=>state==='fight', noNext:true, place:'top', text:'Here they come. Get ready...'},
+    {battle:true, target:()=>worldRect(A.x, A.y, A.w, A.h), place:'top', text:'That\'s <b>you</b> at the bottom and your <b>opponent</b> at the top. It won\'t attack until I say so.'},
+    {battle:true, target:()=>worldRect(...hudRects().me), place:'top', text:'Each of you has an <b>HP</b> bar, and this one is yours. Empty the other one and you win.'},
+    {battle:true, until:()=>tut.data.moved > 45, noNext:true, place:'top', text: TOUCH ? 'Footwork first. <b>Drag anywhere</b> to move, and drag farther to go faster. <b>Try it!</b>' : 'Footwork first. Move with <b>WASD</b> or the <b>arrow keys</b>. <b>Try it!</b>'},
+    {battle:true, target:()=>$('#moves'), wait:'move', place:'top', text: TOUCH ? 'Nice. Now attack: <b>tap a move</b>, and it aims itself.' : 'Nice. Now attack: <b>J</b>, <b>K</b> and <b>L</b> are your three moves, and they aim themselves.'},
+    {battle:true, target:()=>$('#moves'), place:'top', text:'See the button go dark? That move is on <b>cooldown</b>. Once it fills back up, you can use it again.'},
+    {battle:true, wait:'hit', place:'top', text:'Swinging is easy. Now <b>land a hit</b>: get in close, or line up your shot.'},
+    {battle:true, target:()=>$('#moves'), place:'top', text:'There it is! Every move also has a <b>type</b>, written on its button, and some types do better against others.'},
     {battle:true, target:()=>$('#moves'), place:'top', text:()=>tutMatchups()},
-    {battle:true, place:'top', text:'Some moves don\'t hurt: they change <b>stats</b>, cause a <b>status</b>, <b>protect</b> or <b>heal</b>. Some leave <b>hazards</b> on the ground: step around them.'},
-    {battle:true, target:()=>pauseBtn, place:'bottom', text: TOUCH ? '<b>II</b> pauses the game.' : '<b>P</b> or <b>Esc</b> pauses the game.'},
-    // the foe fights back and can faint from here on, so a player who just keeps fighting can finish the practice
-    {battle:true, enter:()=>{ tut.data.foeActive = true; tut.data.allowKO = true; E.ai.atk = 1.2; }, nextLabel:'DONE', place:'top', text:`Now it <b>fights back!</b> Keep moving and step sideways to dodge shots. <b>Win this fight</b>, or ${tapW()} <b>DONE</b> to play for real.`},
+    {battle:true, place:'top', text:'Not every move is made to hurt. Some change <b>stats</b>, cause a <b>status</b>, <b>protect</b> or <b>heal</b>, and some leave <b>hazards</b> on the ground. Walk around those.'},
+    {battle:true, target:()=>pauseBtn, place:'bottom', text: TOUCH ? 'Need a breather? <b>II</b> pauses the fight.' : 'Need a breather? <b>P</b> or <b>Esc</b> pauses the fight.'},
+    {battle:true, enter:()=>{ tut.data.foeActive = true; tut.data.allowKO = true; E.ai.atk = 1.2; }, nextLabel:'DONE', place:'top', text:`That's all I've got, so now it <b>fights back!</b> Keep moving and step sideways to dodge shots. <b>Win this</b>, or ${tapW()} <b>DONE</b> to play for real.`},
   ];
 }
-function frSteps(){
+function frSteps(){   // June
   return [
-    {screen:'friends', target:()=>$('.frcodebox'), place:'bottom', text:'This is <b>your friend code</b>. Send it to your friends so they can add you.'},
-    {screen:'friends', target:()=>$('#frAddForm'), place:'bottom', text:'Type a friend\'s code here and ' + tapW() + ' <b>ADD</b>. You\'ll show up on their list too.'},
-    {screen:'friends', target:()=>$('#frList'), place:'top', nextLabel:'GOT IT', text:'Your friends show here while they have the game open. When one is <b>hosting</b> a match, ' + tapW() + ' <b>JOIN</b> to jump in.'},
+    {screen:'friends', target:()=>$('.frcodebox'), place:'bottom', text:'Know someone who should be here? This is <b>your friend code</b>. Send it to them.'},
+    {screen:'friends', target:()=>$('#frAddForm'), place:'bottom', text:'If they sent you theirs, type it here and ' + tapW() + ' <b>ADD</b>. One of you is enough: you\'ll be on both lists.'},
+    {screen:'friends', target:()=>$('#frList'), place:'top', nextLabel:'GOT IT', text:'Whoever has the game open shows up here. When one of them is <b>hosting</b> a match, ' + tapW() + ' <b>JOIN</b> to jump in.'},
   ];
 }
-function brSteps(){
+function brSteps(){   // Pip
   return [
-    {screen:'royale', place:'bottom', text:'<b>Coliseum:</b> 2 to 6 players, <b>one critter each</b>, in an arena bigger than the screen. The last critter standing wins.'},
-    {screen:'royale', target:()=>$('#brChoice'), place:'bottom', text:'One player <b>hosts</b> a lobby, <b>PUBLIC</b> (anyone can find it with QUICK JOIN) or <b>PRIVATE</b> (only players with the code). In <b>JOIN</b>, <b>QUICK JOIN</b> drops you into any public coliseum, and a <b>code</b> gets you into a private one.'},
-    {screen:'royale', place:'bottom', text:`In the lobby, pick your critter (<b>&#8644; MOVES</b> on its card changes its moves) and ${tapW()} <b>READY</b>. Everyone's pick stays <b>secret</b> until the match starts. When everyone is ready, the trainers throw their critters into the ring.`},
-    {screen:'royale', place:'bottom', text:'The camera follows your critter. Names and HP bars show over the others, arrows at the edge point to foes off screen, and your moves aim at the <b>nearest foe</b>. Attacks that hit an area hit every foe in it.'},
-    {screen:'royale', place:'bottom', nextLabel:'GOT IT', text:'<b>Ranking:</b> critters place in the order they faint, and the last one standing is 1st. <b>The higher you place, the more XP your critter and trainer get.</b>'},
+    {screen:'royale', place:'bottom', text:'Welcome to the <b>COLISEUM</b>! I\'m Pip, and I only have one rule: 2 to 6 players walk in with <b>one critter each</b>, and the last one standing wins!'},
+    {screen:'royale', target:()=>$('#brChoice'), place:'bottom', text:'<b>HOST</b> a match and the ring is yours, open to all or by <b>code</b> only. <b>JOIN</b> someone else\'s with their code, or let <b>QUICK JOIN</b> find you an open one.'},
+    {screen:'royale', place:'bottom', text:`Pick your critter, ${tapW()} <b>READY</b>, and not a word to the others! Picks stay <b>secret</b> until everybody throws theirs into the ring. <b>&#8644; MOVES</b> on its card changes its moves.`},
+    {screen:'royale', place:'bottom', text:'It\'s a big ring, so the camera stays on you, and <b>arrows</b> at the edge point to foes out of sight. Your moves aim at the <b>nearest foe</b>. If one hits an area, it hits everybody in it!'},
+    {screen:'royale', place:'bottom', nextLabel:'GOT IT', text:'First to faint takes last place, and so on up to the winner. The longer you last, <b>the more XP</b> you and your critter take home. Crowd\'s waiting!'},
   ];
 }
-function mpSteps(){
+function mpSteps(){   // Della
   const standalone = !(window.claude && window.claude.use);
   return [
-    {screen:'online', target:()=>$('#onChoice'), place:'bottom', text:'<b>Online play:</b> battle other players, 1V1 or 3V3.'},
-    {screen:'online', target:()=>$('#joinPickBtn'), place:'bottom', text:'<b>PLAY</b> gets you into a match. <b>QUICK JOIN</b> drops you into any <b>public</b> match, and a <b>code</b> gets you into a private one.'},
-    {screen:'online', target:()=>$('#hostBtn'), place:'bottom', text:'<b>HOST</b> opens a lobby with a code. Choose <b>1V1 or 3V3</b>, and <b>PUBLIC</b> (anyone can find it with QUICK JOIN) or <b>PRIVATE</b> (only players with the code).'},
-    {screen:'online', place:'bottom', text:'<b>In the lobby</b> everyone picks critters (three each in 3V3) and ' + tapW() + ' <b>READY</b>. When everyone is ready, the fight starts! <b>PLAY AGAIN</b> on the results starts a rematch.'},
-    {screen:'online', place:'bottom', text: ISLE ? 'Want a bigger crowd? The <b>COLISEUM</b> on the island is for 2 to 6 players.' : '<b>COLISEUM</b>, for 2 to 6 players, is right next to MULTIPLAYER in <b>PLAY</b>.'},
+    {screen:'online', target:()=>$('#onChoice'), place:'bottom', text:'Della, harbormaster. My radio reaches <b>real players</b> everywhere, and they all want a battle, 1V1 or 3V3.'},
+    {screen:'online', target:()=>$('#joinPickBtn'), place:'bottom', text:'In a hurry? <b>PLAY</b>, then <b>QUICK JOIN</b>, and I\'ll put you in the first open match. If a friend gave you a <b>code</b>, that\'s where it goes too.'},
+    {screen:'online', target:()=>$('#hostBtn'), place:'bottom', text:'Prefer to be found? <b>HOST</b> your own. Leave it <b>PUBLIC</b> and anyone can sail in. Make it <b>PRIVATE</b> and only players with your code can.'},
+    {screen:'online', place:'bottom', text:'Once you\'re both in, pick your critters and ' + tapW() + ' <b>READY</b>. The fight starts when everyone has. Want another go afterwards? <b>PLAY AGAIN</b> asks for a rematch.'},
+    {screen:'online', place:'bottom', text: ISLE ? 'If two is too quiet for you, Pip\'s <b>COLISEUM</b> takes up to 6 at once.' : '<b>COLISEUM</b>, for 2 to 6 players, is right next to MULTIPLAYER in <b>PLAY</b>.'},
     {screen:'online', place:'bottom', nextLabel:'GOT IT', text: standalone
-      ? '<b>Tip:</b> keep the game open on both phones. Won\'t connect? Try mobile data.'
-      : '<b>Tip:</b> share the game with your friend, and keep it open on both phones.'},
+      ? 'One last thing: keep the game open on both phones, or the line drops. If you can\'t get through at all, try mobile data.'
+      : 'One last thing: your friend needs the game too, so share it with them, and both of you keep it open.'},
   ];
 }
-function teamSteps(){
+function teamSteps(){   // Bram
   const scr = net.on || !SU ? 'select' : 'setup';   // single player: on the battlefield
   return [
-    {screen:scr, place:'bottom', text:'<b>3V3 team battle:</b> each side brings three critters. Every difficulty is open from the start.'},
-    {screen:scr, target:()=>scr === 'select' ? $('#cards') : suS.wide ? $('#suL') : suMark('#suMe'), place:'bottom', text:()=>`${scr === 'select' || suS.wide ? '' : `${tapW(true)} your team to change it. `}Pick <b>3 critters in order</b>. The first one leads. ${tapW(true)} a picked one again to remove it. <b>RANDOM</b> picks a whole team.`},
-    {screen:scr, place:'bottom', text: TOUCH ? 'In battle, your teammates\' icons sit on the <b>left</b>. <b>Tap one</b> to switch it in. Then both icons cool down for <b>6 seconds</b>. HP carries over; status effects wear off.' : 'In battle, press <b>Q</b> to switch in the top teammate shown on the left, or <b>E</b> for the bottom one. Then both cool down for <b>6 seconds</b>. HP carries over; status effects wear off.'},
-    {screen:scr, place:'bottom', nextLabel:'GOT IT', text: TOUCH ? 'When a critter faints, the icons light up: <b>tap who comes in next</b> (5 seconds). Faint all three foes to win.' : 'When a critter faints, the icons light up: press <b>Q</b> (top) or <b>E</b> (bottom) for who comes in next (5 seconds). Faint all three foes to win.'},
+    {screen:scr, place:'bottom', text:'So you\'re ready for a <b>team battle</b>! Three critters a side, one from each on the field at a time.' + (net.on ? '' : ' Every difficulty is open here, so pick your own trouble.')},
+    {screen:scr, target:()=>scr === 'select' ? $('#cards') : suS.wide ? $('#suL') : suMark('#suMe'), place:'bottom', text:()=>`${scr === 'select' || suS.wide ? '' : `${tapW(true)} your team to change it. `}Pick <b>3 critters in order</b>: the first one leads. ${tapW(true)} a picked one again to take it out, or let <b>RANDOM</b> choose all three.`},
+    {screen:scr, place:'bottom', text:(TOUCH ? 'The two who wait sit on the <b>left</b> of the screen. <b>Tap one</b> to switch it in.' : 'The two who wait are shown on the left. Press <b>Q</b> to switch in the top one, or <b>E</b> for the bottom one.') + ' After that you can\'t switch for <b>6 seconds</b>. HP stays as it was, but status effects wear off.'},
+    {screen:scr, place:'bottom', nextLabel:'GOT IT', text:'If one of yours faints, you have 5 seconds to send in the next: ' + (TOUCH ? '<b>tap its icon</b>' : 'press <b>Q</b> or <b>E</b>') + ' when they light up. Get all three of theirs first and it\'s yours.'},
   ];
 }
-function homeSteps(){
+function homeSteps(){   // June
   return [
-    {screen:'title', target:()=>$('#home'), place:'bottom', text:`Your trainer and your <b>favorite critter</b> hang out here. ${tapW(true)} either one to say hi!`},
+    {screen:'title', target:()=>$('#home'), place:'bottom', text:`Make yourself at home! You and your <b>favorite critter</b> spend your time off here. ${tapW(true)} either one to say hi.`},
     ...(ISLE ? [] : [{screen:'title', target:()=>$('#hsShop'), place:'top', text:'The <b>SHOP</b> stall sells packs. Battles pay the coins to buy them.'}]),
-    {screen:'title', target:()=>$('#home'), place:'bottom', nextLabel:'GOT IT', text:'Pick your favorite critter in <b>MY TRAINER</b>. Any form you have reached works, even an earlier one. The place here changes to match its type, and it shows on your trainer card too.'},
+    {screen:'title', target:()=>$('#home'), place:'bottom', nextLabel:'GOT IT', text:'You choose who that is in <b>MY TRAINER</b>, in any form you\'ve reached. The land around the tent changes to suit it, and it goes on your trainer card too.'},
   ];
 }
-// after the first lamp: the nights (shown on their own to players who saw the Beacon's tutorial before the nights came)
-// the WORKSHOP and what carries over between climbs (its own tutorial for players who had seen the Beacon's before)
-function wsSteps(){
+function wsSteps(){   // Wick, like everything in the Beacon
   return [
-    {screen:'gauntlet', target:()=>$('#gaWsBtn'), place:'top', text:'Every climb pays <b>lamp oil</b> when it ends, more the higher you get. Spend it in the <b>WORKSHOP</b> on perks, new events and keepsakes that stay with you.'},
-    {screen:'gauntlet', target:()=>$('#gaRecBtn'), place:'top', nextLabel:'GOT IT', text:'Reaching new heights unlocks <b>milestones</b> with titles and keepsakes, and each starter earns its own <b>mastery stars</b>. Beat the Keeper to open <b>STORM</b> climbs: harder, but they pay more.'},
+    {screen:'gauntlet', target:()=>$('#gaWsBtn'), place:'top', text:'However a climb ends, you\'ll come down with some <b>lamp oil</b>, and more of it the higher you got. My <b>WORKSHOP</b> turns it into perks, new events and keepsakes, and those are yours for good.'},
+    {screen:'gauntlet', target:()=>$('#gaRecBtn'), place:'top', nextLabel:'GOT IT', text:'I write down how far everyone gets. New heights reach <b>milestones</b>, with titles and keepsakes, and each starter has its own <b>mastery stars</b>. Beat the Keeper and you can climb in a <b>STORM</b>: harder, but it pays more.'},
   ];
 }
-// the INDEX (its own tutorial for players who had seen the Beacon's before)
 function holdSteps(){
   return [
-    {screen:'gauntlet', target:()=>$('#gaBag .give'), place:'top', nextLabel:'GOT IT', text:`Held items wait in your <b>BAG</b>. ${tapW(true)} <b>GIVE</b> to hand one to the critter you picked. Only the critter holding it gets its boost, and one critter can hold as many as you like. ${tapW(true)} an item under <b>HOLDING</b> to take it back.`},
+    {screen:'gauntlet', target:()=>$('#gaBag .give'), place:'top', nextLabel:'GOT IT', text:`That's one to <b>hold</b>, so it's no use in your BAG. ${tapW(true)} <b>GIVE</b> to hand it to the critter you picked. Only the holder gets the boost, and it can carry as many as you like. ${tapW(true)} an item under <b>HOLDING</b> to take it back.`},
   ];
 }
 function ixSteps(){
   return [
-    {screen:'gauntlet', target:()=>$('#gaIdxBtn'), place:'top', nextLabel:'GOT IT', text:`Everything the Beacon can unlock is listed in the <b>INDEX</b>. What you haven't found yet stays gray. ${tapW(true)} one you have found to read about it.`},
+    {screen:'gauntlet', target:()=>$('#gaIdxBtn'), place:'top', nextLabel:'GOT IT', text:`Curious what's in there? It's all in the <b>INDEX</b>, gray until you find it. ${tapW(true)} anything you've found to read about it.`},
   ];
 }
 function bcSteps(){
   return [
-    {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'Once the lamp is lit, another lighthouse shines across the sea. Each one is a <b>night</b> with its own weather, like fog, snow or lightning, and its own keeper at the top.'},
-    {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'After each keeper comes the <b>Lamp Defense</b>: battles in a row with no healing between them. Survive until <b>dawn</b>, then sail on to the next light.'},
+    {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'Ours isn\'t the only light that went out. Get it burning and you\'ll see the next lighthouse across the sea. Each one is a <b>night</b> with its own weather, fog or snow or lightning, and its own keeper.'},
+    {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'A lamp that\'s just been lit needs guarding. We call it the <b>Lamp Defense</b>: battle after battle, no healing in between, until <b>dawn</b>. Then you sail on.'},
   ];
 }
 function gaSteps(){
   return [
-    {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'<b>The Beacon</b> is an old lighthouse. Pick one critter and climb it floor by floor, through harder and harder battles. HP carries over between battles, and every win heals some of it. Lose your whole team and the climb is over.'},
-    {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'Critters start a climb at <b>LV 0</b> and grow 1 LV with every win. Each critter starts with its first moves and <b>learns new ones</b> as it levels up: keep the new move or the ones it knows.'},
-    {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'On the way up you find <b>items</b> (remedies and battle gear, each in its own place: tap one to take it), meet <b>new teammates</b> by the campfire (up to 3, even critters you haven\'t unlocked) and earn <b>sparks</b>. Every 5th floor is a <b>trainer</b>, and <b>the Keeper</b> waits at the top. Beat it to light the lamp.'},
-    {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'Some floors are <b>stops</b> with no battle. The <b>supply boat</b> sells a few random items for the climb, for sparks. In the <b>study</b> your critters can learn moves beyond their level. At an <b>event</b> you choose what to do: it might start a fight, avoid one, or win you something.'},
-    ...bcSteps(),
-    ...wsSteps().map(x => Object.assign({}, x, {nextLabel: undefined})),
-    ...ixSteps().map(x => Object.assign({}, x, {nextLabel: undefined})),
-    {screen:'gauntlet', target:()=>$(CARDS_ON ? '#gaCardsBtn' : '#gaRecBtn'), place:'top', ...(CARDS_ON ? {} : {nextLabel:'GOT IT'}), text:'Every win also gives your trainer <b>trainer XP</b>, and your critters <b>XP</b> for their level in MY CRITTERS. ' + (CARDS_ON ? '' : 'Before a climb, open a starter&rsquo;s <b>MOVES</b> to change its Beacon moves. ') + (SHOP_OPEN ? 'When a climb ends, you earn <b>embers</b>. Spend them in the <b>SHOP</b> on the home screen on card packs and the daily cards.' : '')},
+    {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'Oh! Nobody comes to <b>the Beacon</b> anymore. I\'m Wick, I looked after the lamp. The front door is chained, but I know another way in. Choose one critter and climb, floor by floor.'},
+    {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'Pace yourself. <b>HP carries over</b> from one battle to the next, and a win only heals some of it. If your whole team faints, the climb is over.'},
+    {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'It\'s a strange place, too. Everyone starts at <b>LV 0</b> in there and grows 1 LV with every win. When a critter could <b>learn a new move</b>, you decide which ones it keeps.'},
+    {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'You won\'t be alone for long. Critters by the <b>campfire</b> may join you, even ones you haven\'t unlocked, until you\'re a team of 3. Keep an eye out for <b>items</b> as well, and tap one to take it.'},
+    {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'Some floors have no battle. The <b>supply boat</b> sells things for the <b>sparks</b> you win, and in the <b>study</b> critters learn moves beyond their level. An <b>event</b> can go either way, so choose carefully.'},
+    {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'Every 5th floor there\'s a <b>trainer</b> on the stairs. And at the top, <b>the Keeper</b>. Win up there and the great lamp burns again.'},
+    ...(tutSeen.ga ? [...bcSteps(), ...wsSteps(), ...ixSteps()].map(x => Object.assign({}, x, {nextLabel: undefined})) : []),   // the first time these wait for the next visits; a replay has them all
+    {screen:'gauntlet', target:()=>$(CARDS_ON ? '#gaCardsBtn' : '#gaRecBtn'), place:'top', ...(CARDS_ON ? {} : {nextLabel:'GOT IT'}), text:'What you learn in there follows you out: every win gives <b>XP</b> to you and to your critters back at camp. ' + (CARDS_ON ? '' : 'You can change a starter&rsquo;s <b>MOVES</b> before you set off. ') + (SHOP_OPEN ? 'When a climb ends, you earn <b>embers</b>. Spend them in the <b>SHOP</b> on the home screen on card packs and the daily cards. ' : '') + (CARDS_ON ? '' : 'Mind the third step!')},
     ...(CARDS_ON ? [{screen:'gauntlet', target:()=>$('#gaCardsBtn'), place:'top', nextLabel:'GOT IT', text:`In <b>CARDS</b>, see the cards you've collected from packs and wins. ${tapW(true)} a card to see the moves it learns in a climb.`}] : []),
   ];
 }
-// MY CRITTERS, the first time it opens: where new critters come from
-function colSteps(){
+function colSteps(){   // June
   return [
-    {screen:'collection', target:()=>$('#colCount'), place:'bottom', text:'<b>Locked</b> critters come only from <b>UNLOCK PACKS</b> in the SHOP. Keep opening packs and a new critter is sure to show up.'},
-    {screen:'collection', target:()=>$('#colCount'), place:'bottom', nextLabel:'GOT IT', text:'A critter stops leveling at its evolution level until it uses an <b>EVOLUTION CHARM</b>. Level ups open new moves, and each one takes a <b>MOVE SCROLL</b> to learn. Open a critter to teach it, feed it XP snacks and give it a held item.'},
+    {screen:'collection', target:()=>$('#colCount'), place:'bottom', text:`Here's everyone, including the ones you haven't met. ${tapW(true)} a critter to see what its moves do, feed it XP snacks or give it an item to hold.`},
+    {screen:'collection', target:()=>$('#colCount'), place:'bottom', text:'As they level up, new moves open, and each one takes a <b>MOVE SCROLL</b> to learn. If one stops leveling, it\'s ready to <b>evolve</b> and only needs an <b>EVOLUTION CHARM</b>.'},
+    {screen:'collection', target:()=>$('#colCount'), place:'bottom', nextLabel:'GOT IT', text:'The <b>locked</b> ones? They come in <b>UNLOCK PACKS</b>. Marlow at the SHOP swears that if you keep opening them, a new critter is sure to show up.'},
   ];
 }
-function martSteps(){
+function martSteps(){   // Marlow
   return [
-    {screen:'store', target:()=>$('#stRail'), place:'bottom', text:'<b>Packs</b> hang up top. Tap one to see what it holds and what it costs. Battles in every mode pay coins, and your trainer earns <b>UNLOCK PACKS</b> by leveling up.'},
-    {screen:'store', target:()=>$('#stCase'), place:'top', text:'The <b>glass case</b> sells held items. Only a few show at a time, and they change every day.'},
-    {screen:'store', target:()=>$('#stOpenBtn'), place:'top', text:'<b>Open</b> your packs here. UNLOCK PACKS hold XP snacks, move scrolls, evolution charms and sometimes a new critter.'},
-    {screen:'store', target:()=>$('#stBagBtn'), place:'top', nextLabel:'GOT IT', text:'What you get waits in your <b>bag</b>. Use it on a critter\'s page in <b>MY CRITTERS</b>: feed snacks, teach moves early, and evolve with a charm.'},
+    {screen:'store', target:()=>$('#stRail'), place:'bottom', text:`Come in, come in! Marlow's the name, <b>packs</b> are the trade. ${tapW(true)} one to see what's in it and what it costs. Any battle, anywhere, pays you <b>coins</b>.`},
+    {screen:'store', target:()=>$('#stCase'), place:'top', text:'Down in the <b>glass case</b> are items for a critter to hold. It\'s a small case, so I change them every day.'},
+    {screen:'store', target:()=>$('#stOpenBtn'), place:'top', text:'When you have a pack, <b>open</b> it right here. I love this bit. You get an <b>UNLOCK PACK</b> every time you level up as a trainer: snacks, scrolls, charms, and with some luck, somebody new.'},
+    {screen:'store', target:()=>$('#stBagBtn'), place:'top', nextLabel:'GOT IT', text:'Whatever comes out goes in your <b>bag</b>, ready to use on a critter\'s page in <b>MY CRITTERS</b>. No refunds, but nobody\'s ever asked!'},
   ];
 }
 function shopSteps(){
@@ -17619,7 +17788,7 @@ function tutEvent(name){ if(!tut.on) return; const s = tut.steps[tut.i]; if(s &&
 function tutEnd(toMenus){
   if(!tut.on) return;
   const wasPractice = tut.practice, kind = tut.kind, finished = tut.i >= tut.steps.length;
-  tut.on = false; tut.practice = false; tutEl.root.hidden = true; tutMarkSeen(kind); if(kind==='ga'){ tutMarkSeen('bc'); tutMarkSeen('ws'); tutMarkSeen('ix'); } if(kind==='team' && (finished || toMenus===true)) tutMarkSeen('teamDone'); app.classList.remove('tutpad'); $('#mode3Btn').disabled = $('#su3Btn').disabled = false;   // finished or skipped: don't show it again
+  tut.on = false; tut.practice = false; tutEl.root.hidden = true; tutMarkSeen(kind); if(kind==='ga' && !finished){ tutMarkSeen('bc'); tutMarkSeen('ws'); tutMarkSeen('ix'); } if(kind==='team' && (finished || toMenus===true)) tutMarkSeen('teamDone'); app.classList.remove('tutpad'); $('#mode3Btn').disabled = $('#su3Btn').disabled = false;   // finished or skipped: don't show it again
   if(wasPractice && toMenus){ setControls(false); fx=[]; parts=[]; projs=[]; toSelect(); }
   else if(wasPractice && E && E.ai && E.ai.atk > 99) E.ai.atk = 1.2;   // never leave the practice foe frozen
 }
