@@ -2359,83 +2359,83 @@ const multOf = (m, attSp, defSp) => {
 };
 const effTag = x => x===1 ? '' : '\u00d7'+(+x.toFixed(2));
 const MOVES = {
-  tackle:      {name:'TACKLE',      type:'NORMAL',  cd:1.6, power:11,  kind:'dash',   wind:0.07, dist:64, spd:290, aiRange:66},
-  thunderbolt: {name:'THUNDERBOLT', type:'ELECTRIC',cd:3.0, power:18, kind:'bolt',   wind:0.30, spd:185, aiRange:210},
-  ironTail:    {name:'IRON TAIL',   type:'STEEL',   cd:4.5, power:21, kind:'swing',  wind:0.16, dur:0.2, reach:38, aiRange:44},
-  flamethrower:{name:'FLAMETHROWER',type:'FIRE',    cd:4.2, power:3.2,  kind:'stream', wind:0.14, dur:0.95, aiRange:86},
-  dragonClaw:  {name:'DRAGON CLAW', type:'DRAGON',  cd:2.4, power:15, kind:'claw',   wind:0.10, dist:44, spd:250, aiRange:56},
-  wingAttack:  {name:'WING ATTACK', type:'FLYING',  cd:2.0, power:14, kind:'claw',   wind:0.1, dist:56, spd:270, aiRange:60, feather:true, tint:{soft:true, c1:'#d8ecff', c2:'#ffffff', spark:'#ffffff', spark2:'#bfe4ff'}},
-  bite:        {name:'BITE',        type:'DARK',    cd:1.5, power:10, kind:'bite',   wind:0.12, reach:30, aiRange:36},
-  hydroPump:   {name:'HYDRO PUMP',  type:'WATER',   cd:5.2, power:4.0, kind:'beam',  wind:0.42, dur:1.1, range:90, tick:0.1375, aiRange:90, halfW:5, sfx:'pump', spray:'drop', shake:1.4, kb:30, torrent:true, look:{outer:'#1f6fb8', mid:'#5ab8f0', core:'#ffffff', glow:'#9be3ff', w:9}, poseWind:'inhale', poseAct:['pump','pump2']},
-  waterGun:    {name:'WATER GUN',   type:'WATER',   cd:2.2, power:12, kind:'shot',   proj:'water', wind:0.16, spd:200, r:5, aiRange:180, poseWind:'inhale', poseAct:['pump']},
-  dragonRush:  {name:'DRAGON RUSH', type:'DRAGON',  cd:5.5, power:23, kind:'dash',   rush:true, wind:0.28, dist:96, spd:310, aiRange:100},
-  bodySlam:    {name:'BODY SLAM',   type:'NORMAL',  cd:2.6, power:18, kind:'dash',   slam:true, wind:0.14, dist:50, spd:260, aiRange:52, status:{k:'par'}},
-  hyperBeam:   {name:'HYPER BEAM',  type:'NORMAL',  cd:7.5, power:5.0, kind:'beam',  wind:0.5, dur:1.1, range:90, tick:0.1375, aiRange:95, halfW:6, sfx:'hyper', spray:'spark', shake:1.2,
+  tackle:      {name:'BONK',      type:'NORMAL',  cd:1.6, power:11,  kind:'dash',   wind:0.07, dist:64, spd:290, aiRange:66},
+  thunderbolt: {name:'SPARK LANCE', type:'ELECTRIC',cd:3.0, power:18, kind:'bolt',   wind:0.30, spd:185, aiRange:210},
+  ironTail:    {name:'ANVIL TAIL',   type:'STEEL',   cd:4.5, power:21, kind:'swing',  wind:0.16, dur:0.2, reach:38, aiRange:44},
+  flamethrower:{name:'FURNACE BREATH',type:'FIRE',    cd:4.2, power:3.2,  kind:'stream', wind:0.14, dur:0.95, aiRange:86},
+  dragonClaw:  {name:'WYRM RAKE', type:'DRAGON',  cd:2.4, power:15, kind:'claw',   wind:0.10, dist:44, spd:250, aiRange:56},
+  wingAttack:  {name:'WINGBEAT', type:'FLYING',  cd:2.0, power:14, kind:'claw',   wind:0.1, dist:56, spd:270, aiRange:60, feather:true, tint:{soft:true, c1:'#d8ecff', c2:'#ffffff', spark:'#ffffff', spark2:'#bfe4ff'}},
+  bite:        {name:'CHOMP',        type:'DARK',    cd:1.5, power:10, kind:'bite',   wind:0.12, reach:30, aiRange:36},
+  hydroPump:   {name:'TIDE CANNON',  type:'WATER',   cd:5.2, power:4.0, kind:'beam',  wind:0.42, dur:1.1, range:90, tick:0.1375, aiRange:90, halfW:5, sfx:'pump', spray:'drop', shake:1.4, kb:30, torrent:true, look:{outer:'#1f6fb8', mid:'#5ab8f0', core:'#ffffff', glow:'#9be3ff', w:9}, poseWind:'inhale', poseAct:['pump','pump2']},
+  waterGun:    {name:'SPOUT SHOT',   type:'WATER',   cd:2.2, power:12, kind:'shot',   proj:'water', wind:0.16, spd:200, r:5, aiRange:180, poseWind:'inhale', poseAct:['pump']},
+  dragonRush:  {name:'WYRM CHARGE', type:'DRAGON',  cd:5.5, power:23, kind:'dash',   rush:true, wind:0.28, dist:96, spd:310, aiRange:100},
+  bodySlam:    {name:'BELLY FLOP',   type:'NORMAL',  cd:2.6, power:18, kind:'dash',   slam:true, wind:0.14, dist:50, spd:260, aiRange:52, status:{k:'par'}},
+  hyperBeam:   {name:'GLUTTON BEAM',  type:'NORMAL',  cd:7.5, power:5.0, kind:'beam',  wind:0.5, dur:1.1, range:90, tick:0.1375, aiRange:95, halfW:6, sfx:'hyper', spray:'spark', shake:1.2,
                 look:{outer:'#c2410c', mid:'#ffb347', core:'#fff6d0', glow:'#ffe0a0', w:9}, poseWind:'charge', poseAct:['beam','beam2']},
-  shadowBall:  {name:'SHADOW BALL', type:'GHOST',   cd:2.5, power:17, kind:'orb',    wind:0.22, spd:195, aiRange:200, poseWind:'charge', poseAct:['cast','cast2']},
-  hypnosis:    {name:'HYPNOSIS',    type:'PSYCHIC', cd:6.0, power:0,  kind:'hypno',  wind:0.3, spd:120, range:150, aiRange:150, status:{k:'sleep', dur:3}, poseWind:'hypno1', poseAct:['hypno2','hypno1']},
-  lick:        {name:'LICK',        type:'GHOST',   cd:1.5, power:10, kind:'lick',   wind:0.10, reach:32, aiRange:38, status:{k:'par'}, poseWind:'lickWind', poseAct:['lick']},
-  steelWing:   {name:'STEEL WING',  type:'STEEL',   cd:2.4, power:16, kind:'claw',   wind:0.12, dist:60, spd:280, aiRange:64, tint:{c1:'#3b4660', c2:'#ffffff', spark:'#c8d3e2', spark2:'#ffffff'}, poseWind:'wingBack', poseAct:['wingSlash']},
-  airCutter:   {name:'AIR CUTTER',  type:'FLYING',  cd:2.6, power:5.5,  kind:'gust',   wind:0.18, spd:200, aiRange:180, inv:0.04, shots:3, spread:.22, poseWind:'flapUp', poseAct:['flapDown']},
-  spikes:      {name:'STEALTH ROCK', type:'ROCK',     cd:4.0, power:10, kind:'spikes', wind:0.25, range:110, life:8, maxTraps:2, aiRange:120, poseWind:'toss1', poseAct:['toss2']},
-  earthquake:  {name:'EARTHQUAKE',  type:'GROUND',  cd:5.5, power:26, kind:'quake',  wind:0.6, radius:62, edge:.5, far:.3, shatter:1.5, aiRange:52, poseWind:'stomp1', poseAct:['stomp2']},
-  rockSlide:   {name:'ROCK SLIDE',  type:'ROCK',    cd:3.2, power:4,  kind:'rockfall', shots:5, wind:0.22, track:0.3, follow:65, delay:0.75, radius:18, rockR:8, aiRange:170, inv:0.04, poseWind:'rockWind', poseAct:['rockThrow']},
-  machPunch:   {name:'MACH PUNCH',  type:'FIGHTING', cd:2.6, power:12, kind:'dash', fist:true, wind:0.06, dist:80, spd:380, aiRange:92, poseWind:'punchWind', poseAct:['punchAct']},
-  closeCombat: {name:'CLOSE COMBAT',type:'FIGHTING', cd:4.2, power:2.2, kind:'barrage', selfDrop:{per:.12, max:3, dur:5}, wind:0.12, dur:0.9, reach:16, tick:0.08, aiRange:34, poseWind:'flurryWind', poseAct:['flurry1','flurry2','flurry3','flurry2']},
-  rockBlast:   {name:'ROCK BLAST',  type:'ROCK',     cd:4.4, power:16, kind:'gust', proj:'slab', shots:1, spread:0, wind:0.38, spd:190, aiRange:170, inv:0.04, poseWind:'slabWind', poseAct:['slabThrow']},
-  rest:        {name:'REST',        type:'PSYCHIC', cd:16,  power:0,  kind:'rest',   wind:0.3, sleep:3, heal:0.25, alt:'snore', aiRange:999, poseWind:'yawn', poseAct:['yawn']},
-  snore:       {name:'SNORE',       type:'NORMAL',  cd:1.2, power:7,  kind:'snore',  wind:0.1, spd:150, range:110, aiRange:110},
-  tailWhip:    {name:'TAIL WHIP',   type:'NORMAL',  cd:3.5, power:0,  kind:'whip',   wind:0.12, dur:0.45, reach:46, aiRange:50, debuff:{per:.12, max:3, dur:6}, poseWind:'wag1', poseAct:['wag2','wag1']},
-  quickAttack: {name:'QUICK ATTACK',type:'NORMAL',  cd:1.8, power:10, kind:'dash',   quick:true, wind:0.02, dist:92, spd:440, aiRange:96},
-  thunder:     {name:'THUNDER',     type:'ELECTRIC',cd:5.5, power:24, kind:'thunder', wind:0.3, track:0.45, follow:60, delay:0.8, radius:15, aiRange:200, status:{k:'par'}, poseWind:'cast', poseAct:['cast2']},
-  voltTackle:  {name:'VOLT TACKLE', type:'ELECTRIC',cd:4.5, power:24, kind:'dash',   volt:true, recoil:1/3, wind:0.16, dist:96, spd:400, aiRange:100, status:{k:'par', chance:.1}},
-  nuzzle:      {name:'NUZZLE',      type:'ELECTRIC',cd:5.5, power:6,  kind:'dash',   volt:true, wind:0.06, dist:44, spd:280, aiRange:50, status:{k:'par', chance:1}},
-  electroBall: {name:'ELECTRO BALL',type:'ELECTRIC',cd:2.6, power:10, kind:'eball',  wind:0.22, spd:180, aiRange:190, poseWind:'cast', poseAct:['cast2']},
+  shadowBall:  {name:'GLOOM ORB', type:'GHOST',   cd:2.5, power:17, kind:'orb',    wind:0.22, spd:195, aiRange:200, poseWind:'charge', poseAct:['cast','cast2']},
+  hypnosis:    {name:'DROWSY SPIRAL',    type:'PSYCHIC', cd:6.0, power:0,  kind:'hypno',  wind:0.3, spd:120, range:150, aiRange:150, status:{k:'sleep', dur:3}, poseWind:'hypno1', poseAct:['hypno2','hypno1']},
+  lick:        {name:'SLOBBER',        type:'GHOST',   cd:1.5, power:10, kind:'lick',   wind:0.10, reach:32, aiRange:38, status:{k:'par'}, poseWind:'lickWind', poseAct:['lick']},
+  steelWing:   {name:'IRON PLUME',  type:'STEEL',   cd:2.4, power:16, kind:'claw',   wind:0.12, dist:60, spd:280, aiRange:64, tint:{c1:'#3b4660', c2:'#ffffff', spark:'#c8d3e2', spark2:'#ffffff'}, poseWind:'wingBack', poseAct:['wingSlash']},
+  airCutter:   {name:'GUST BLADES',  type:'FLYING',  cd:2.6, power:5.5,  kind:'gust',   wind:0.18, spd:200, aiRange:180, inv:0.04, shots:3, spread:.22, poseWind:'flapUp', poseAct:['flapDown']},
+  spikes:      {name:'STONE SNARE', type:'ROCK',     cd:4.0, power:10, kind:'spikes', wind:0.25, range:110, life:8, maxTraps:2, aiRange:120, poseWind:'toss1', poseAct:['toss2']},
+  earthquake:  {name:'GROUNDBREAKER',  type:'GROUND',  cd:5.5, power:26, kind:'quake',  wind:0.6, radius:62, edge:.5, far:.3, shatter:1.5, aiRange:52, poseWind:'stomp1', poseAct:['stomp2']},
+  rockSlide:   {name:'BOULDER RAIN',  type:'ROCK',    cd:3.2, power:4,  kind:'rockfall', shots:5, wind:0.22, track:0.3, follow:65, delay:0.75, radius:18, rockR:8, aiRange:170, inv:0.04, poseWind:'rockWind', poseAct:['rockThrow']},
+  machPunch:   {name:'ROCKET JAB',  type:'FIGHTING', cd:2.6, power:12, kind:'dash', fist:true, wind:0.06, dist:80, spd:380, aiRange:92, poseWind:'punchWind', poseAct:['punchAct']},
+  closeCombat: {name:'FIST FLURRY',type:'FIGHTING', cd:4.2, power:2.2, kind:'barrage', selfDrop:{per:.12, max:3, dur:5}, wind:0.12, dur:0.9, reach:16, tick:0.08, aiRange:34, poseWind:'flurryWind', poseAct:['flurry1','flurry2','flurry3','flurry2']},
+  rockBlast:   {name:'SLAB HURL',  type:'ROCK',     cd:4.4, power:16, kind:'gust', proj:'slab', shots:1, spread:0, wind:0.38, spd:190, aiRange:170, inv:0.04, poseWind:'slabWind', poseAct:['slabThrow']},
+  rest:        {name:'NAP TIME',        type:'PSYCHIC', cd:16,  power:0,  kind:'rest',   wind:0.3, sleep:3, heal:0.25, alt:'snore', aiRange:999, poseWind:'yawn', poseAct:['yawn']},
+  snore:       {name:'LOUD SNORE',       type:'NORMAL',  cd:1.2, power:7,  kind:'snore',  wind:0.1, spd:150, range:110, aiRange:110},
+  tailWhip:    {name:'TAIL TEASE',   type:'NORMAL',  cd:3.5, power:0,  kind:'whip',   wind:0.12, dur:0.45, reach:46, aiRange:50, debuff:{per:.12, max:3, dur:6}, poseWind:'wag1', poseAct:['wag2','wag1']},
+  quickAttack: {name:'BLITZ DASH',type:'NORMAL',  cd:1.8, power:10, kind:'dash',   quick:true, wind:0.02, dist:92, spd:440, aiRange:96},
+  thunder:     {name:'STORMCALL',     type:'ELECTRIC',cd:5.5, power:24, kind:'thunder', wind:0.3, track:0.45, follow:60, delay:0.8, radius:15, aiRange:200, status:{k:'par'}, poseWind:'cast', poseAct:['cast2']},
+  voltTackle:  {name:'LIVE WIRE', type:'ELECTRIC',cd:4.5, power:24, kind:'dash',   volt:true, recoil:1/3, wind:0.16, dist:96, spd:400, aiRange:100, status:{k:'par', chance:.1}},
+  nuzzle:      {name:'STATIC HUG',      type:'ELECTRIC',cd:5.5, power:6,  kind:'dash',   volt:true, wind:0.06, dist:44, spd:280, aiRange:50, status:{k:'par', chance:1}},
+  electroBall: {name:'DYNAMO ORB',type:'ELECTRIC',cd:2.6, power:10, kind:'eball',  wind:0.22, spd:180, aiRange:190, poseWind:'cast', poseAct:['cast2']},
   // PYRKIN line
-  scratch:     {name:'SCRATCH',     type:'NORMAL',  cd:1.3, power:10,  kind:'claw',   wind:0.07, dist:34, spd:240, aiRange:44, tint:{c1:'#5c5566', c2:'#ffffff', spark:'#ffffff', spark2:'#d9d2e6', soft:true}, poseWind:'clawUp', poseAct:['clawSwipe']},
-  ember:       {name:'EMBER',       type:'FIRE',    cd:2.0, power:14, kind:'shot',   proj:'ember', wind:0.16, spd:190, r:4, aiRange:180, poseWind:'breath', poseAct:['flame']},
-  growl:       {name:'GROWL',       type:'NORMAL',  cd:4.0, power:0,  kind:'whip',   fx:'roar', wind:0.14, dur:0.45, reach:64, aiRange:66, weak:{dur:6, spd:1, pow:.8}, poseWind:'wind', poseAct:['breath']},
-  fireFang:    {name:'FIRE FANG',   type:'FIRE',    cd:2.0, power:14, kind:'bite',   jaws:'fire', wind:0.12, reach:30, aiRange:36, poseWind:'breath', poseAct:['tackle']},
-  slash:       {name:'SLASH',       type:'NORMAL',  cd:2.2, power:13, kind:'claw',   crit:.25, wind:0.10, dist:44, spd:260, aiRange:54, tint:{c1:'#6a6a78', c2:'#ffffff', spark:'#ffffff', spark2:'#ffe9a8', soft:true}, poseWind:'clawUp', poseAct:['clawSwipe']},
+  scratch:     {name:'CLAW SWIPE',     type:'NORMAL',  cd:1.3, power:10,  kind:'claw',   wind:0.07, dist:34, spd:240, aiRange:44, tint:{c1:'#5c5566', c2:'#ffffff', spark:'#ffffff', spark2:'#d9d2e6', soft:true}, poseWind:'clawUp', poseAct:['clawSwipe']},
+  ember:       {name:'CINDER SPIT',       type:'FIRE',    cd:2.0, power:14, kind:'shot',   proj:'ember', wind:0.16, spd:190, r:4, aiRange:180, poseWind:'breath', poseAct:['flame']},
+  growl:       {name:'GRUMBLE',       type:'NORMAL',  cd:4.0, power:0,  kind:'whip',   fx:'roar', wind:0.14, dur:0.45, reach:64, aiRange:66, weak:{dur:6, spd:1, pow:.8}, poseWind:'wind', poseAct:['breath']},
+  fireFang:    {name:'SCORCH CHOMP',   type:'FIRE',    cd:2.0, power:14, kind:'bite',   jaws:'fire', wind:0.12, reach:30, aiRange:36, poseWind:'breath', poseAct:['tackle']},
+  slash:       {name:'KEEN CLAW',       type:'NORMAL',  cd:2.2, power:13, kind:'claw',   crit:.25, wind:0.10, dist:44, spd:260, aiRange:54, tint:{c1:'#6a6a78', c2:'#ffffff', spark:'#ffffff', spark2:'#ffe9a8', soft:true}, poseWind:'clawUp', poseAct:['clawSwipe']},
   // GRIMWISP line
-  nightShade:  {name:'NIGHT SHADE', type:'GHOST',   cd:2.4, power:10, fixed:true, kind:'shot', proj:'shade', wind:0.2, spd:175, r:5, aiRange:190, poseWind:'charge', poseAct:['cast','cast2']},
-  confuseRay:  {name:'CONFUSE RAY', type:'GHOST',   cd:6.0, power:0,  kind:'shot',   proj:'cray', wind:0.25, spd:110, range:170, r:3, aiRange:160, status:{k:'conf', dur:4}, poseWind:'hypno1', poseAct:['hypno2']},
-  shadowPunch: {name:'SHADOW PUNCH',type:'GHOST',   cd:2.2, power:10, kind:'shot',   proj:'spunch', homing:{turn:5, for:1.6}, wind:0.12, spd:165, r:5, aiRange:190, poseWind:'charge', poseAct:['cast2']},
-  hex:         {name:'HEX',         type:'GHOST',   cd:2.6, power:10, kind:'shot',   proj:'hex', hex:2, wind:0.2, spd:170, r:5, aiRange:190, poseWind:'charge', poseAct:['cast','cast2']},
-  dreamEater:  {name:'DREAM EATER', type:'PSYCHIC', cd:4.5, power:24, kind:'shot',   proj:'dream', dream:.5, wind:0.25, spd:170, r:5, aiRange:190, poseWind:'hypno1', poseAct:['hypno2','hypno1']},
+  nightShade:  {name:'DREAD BOLT', type:'GHOST',   cd:2.4, power:10, fixed:true, kind:'shot', proj:'shade', wind:0.2, spd:175, r:5, aiRange:190, poseWind:'charge', poseAct:['cast','cast2']},
+  confuseRay:  {name:'DIZZY LIGHTS', type:'GHOST',   cd:6.0, power:0,  kind:'shot',   proj:'cray', wind:0.25, spd:110, range:170, r:3, aiRange:160, status:{k:'conf', dur:4}, poseWind:'hypno1', poseAct:['hypno2']},
+  shadowPunch: {name:'PHANTOM FIST',type:'GHOST',   cd:2.2, power:10, kind:'shot',   proj:'spunch', homing:{turn:5, for:1.6}, wind:0.12, spd:165, r:5, aiRange:190, poseWind:'charge', poseAct:['cast2']},
+  hex:         {name:'BAD OMEN',         type:'GHOST',   cd:2.6, power:10, kind:'shot',   proj:'hex', hex:2, wind:0.2, spd:170, r:5, aiRange:190, poseWind:'charge', poseAct:['cast','cast2']},
+  dreamEater:  {name:'DREAM FEAST', type:'PSYCHIC', cd:4.5, power:24, kind:'shot',   proj:'dream', dream:.5, wind:0.25, spd:170, r:5, aiRange:190, poseWind:'hypno1', poseAct:['hypno2','hypno1']},
   // KRAGLING line
-  rockThrow:   {name:'ROCK THROW',  type:'ROCK',    cd:2.4, power:12, kind:'gust',   proj:'rock', shots:1, spread:0, wind:0.2, spd:175, aiRange:170, poseWind:'rockWind', poseAct:['rockThrow']},
-  screech:     {name:'SCREECH',     type:'NORMAL',  cd:4.5, power:0,  kind:'whip',   fx:'screech', wind:0.14, dur:0.5, reach:72, aiRange:74, debuff:{per:.2, max:2, dur:6}, poseWind:'jawOpen', poseAct:['jawOpen','chomp']},
-  sandstorm:   {name:'SANDSTORM',   type:'ROCK',    cd:9.0, power:2.0, kind:'sand',  wind:0.3, dur:5, radius:44, tick:0.35, aiRange:60, poseWind:'stomp1', poseAct:['stomp2']},
-  ironDefense: {name:'IRON DEFENSE',type:'STEEL',   cd:8.0, power:0,  kind:'harden', wind:0.2, aiRange:999, poseWind:'stomp1', poseAct:['stomp2']},
-  crunch:      {name:'CRUNCH',      type:'DARK',    cd:2.6, power:15, kind:'bite',   jaws:'dark', wind:0.16, reach:32, aiRange:38, defChance:.25, debuff:{per:.12, max:3, dur:6}},
+  rockThrow:   {name:'PEBBLE PITCH',  type:'ROCK',    cd:2.4, power:12, kind:'gust',   proj:'rock', shots:1, spread:0, wind:0.2, spd:175, aiRange:170, poseWind:'rockWind', poseAct:['rockThrow']},
+  screech:     {name:'EAR SPLITTER',     type:'NORMAL',  cd:4.5, power:0,  kind:'whip',   fx:'screech', wind:0.14, dur:0.5, reach:72, aiRange:74, debuff:{per:.2, max:2, dur:6}, poseWind:'jawOpen', poseAct:['jawOpen','chomp']},
+  sandstorm:   {name:'DUST DEVIL',   type:'ROCK',    cd:9.0, power:2.0, kind:'sand',  wind:0.3, dur:5, radius:44, tick:0.35, aiRange:60, poseWind:'stomp1', poseAct:['stomp2']},
+  ironDefense: {name:'HARD SHELL',type:'STEEL',   cd:8.0, power:0,  kind:'harden', wind:0.2, aiRange:999, poseWind:'stomp1', poseAct:['stomp2']},
+  crunch:      {name:'JAW CRUSHER',      type:'DARK',    cd:2.6, power:15, kind:'bite',   jaws:'dark', wind:0.16, reach:32, aiRange:38, defChance:.25, debuff:{per:.12, max:3, dur:6}},
   // MELOKID line
-  karateChop:  {name:'KARATE CHOP', type:'FIGHTING', cd:1.8, power:11, kind:'swing', crit:.25, wind:0.08, dur:0.16, reach:28, aiRange:34, poseWind:'flurryWind', poseAct:['flurry3']},
-  lowKick:     {name:'LOW KICK',    type:'FIGHTING', cd:2.2, power:10, kind:'swing', lowKick:true, arc:['#ffffff','#e8c9a0','#a0643a'], wind:0.08, dur:0.18, reach:30, aiRange:36, poseWind:'punchWind', poseAct:['punchAct']},
-  bulletPunch: {name:'BULLET PUNCH',type:'STEEL',    cd:2.0, power:12, kind:'dash', fist:true, wind:0.03, dist:84, spd:460, aiRange:90, poseWind:'punchWind', poseAct:['punchAct']},
-  leer:        {name:'LEER',        type:'NORMAL',   cd:3.5, power:0,  kind:'whip',  fx:'glare', wind:0.12, dur:0.4, reach:60, aiRange:62, debuff:{per:.12, max:3, dur:6}, poseWind:'punchWind', poseAct:['punchWind']},
-  revenge:     {name:'REVENGE',     type:'FIGHTING', cd:2.6, power:9, kind:'dash',  fist:true, revenge:2, wind:0.1, dist:58, spd:320, aiRange:66, poseWind:'punchWind', poseAct:['punchAct']},
-  seismicToss: {name:'SEISMIC TOSS',type:'FIGHTING', cd:4.0, power:15, fixed:true, kind:'dash', toss:true, wind:0.14, dist:40, spd:280, aiRange:48, poseWind:'slabWind', poseAct:['slabThrow']},
+  karateChop:  {name:'AXE HAND', type:'FIGHTING', cd:1.8, power:11, kind:'swing', crit:.25, wind:0.08, dur:0.16, reach:28, aiRange:34, poseWind:'flurryWind', poseAct:['flurry3']},
+  lowKick:     {name:'LEG SWEEP',    type:'FIGHTING', cd:2.2, power:10, kind:'swing', lowKick:true, arc:['#ffffff','#e8c9a0','#a0643a'], wind:0.08, dur:0.18, reach:30, aiRange:36, poseWind:'punchWind', poseAct:['punchAct']},
+  bulletPunch: {name:'SNAP JAB',type:'STEEL',    cd:2.0, power:12, kind:'dash', fist:true, wind:0.03, dist:84, spd:460, aiRange:90, poseWind:'punchWind', poseAct:['punchAct']},
+  leer:        {name:'STARE DOWN',        type:'NORMAL',   cd:3.5, power:0,  kind:'whip',  fx:'glare', wind:0.12, dur:0.4, reach:60, aiRange:62, debuff:{per:.12, max:3, dur:6}, poseWind:'punchWind', poseAct:['punchWind']},
+  revenge:     {name:'GET EVEN',     type:'FIGHTING', cd:2.6, power:9, kind:'dash',  fist:true, revenge:2, wind:0.1, dist:58, spd:320, aiRange:66, poseWind:'punchWind', poseAct:['punchAct']},
+  seismicToss: {name:'BIG HEAVE',type:'FIGHTING', cd:4.0, power:15, fixed:true, kind:'dash', toss:true, wind:0.14, dist:40, spd:280, aiRange:48, poseWind:'slabWind', poseAct:['slabThrow']},
   // PATBUD line
-  defenseCurl: {name:'DEFENSE CURL',type:'NORMAL',   cd:7.0, power:0,  kind:'harden', curl:true, wind:0.15, aiRange:999, poseWind:'wind', poseAct:['curl']},
-  rollout:     {name:'ROLLOUT',     type:'ROCK',     cd:1.8, power:8,  kind:'dash',  roll:{per:.25, max:4, keep:4, curl:1.5}, wind:0.12, dist:76, spd:270, aiRange:80, poseWind:'curl', poseAct:['curl']},
-  heavySlam:   {name:'HEAVY SLAM',  type:'STEEL',    cd:3.8, power:15, kind:'dash',  slam:true, heavy:true, wind:0.22, dist:52, spd:250, aiRange:56},
+  defenseCurl: {name:'TUCK IN',type:'NORMAL',   cd:7.0, power:0,  kind:'harden', curl:true, wind:0.15, aiRange:999, poseWind:'wind', poseAct:['curl']},
+  rollout:     {name:'BOWL OVER',     type:'ROCK',     cd:1.8, power:8,  kind:'dash',  roll:{per:.25, max:4, keep:4, curl:1.5}, wind:0.12, dist:76, spd:270, aiRange:80, poseWind:'curl', poseAct:['curl']},
+  heavySlam:   {name:'TON OF BRICKS',  type:'STEEL',    cd:3.8, power:15, kind:'dash',  slam:true, heavy:true, wind:0.22, dist:52, spd:250, aiRange:56},
   // TYDFRY line
-  splash:      {name:'SPLASH',      type:'NORMAL',   cd:4.5, power:0,  kind:'splash', hop:0.55, wind:0.06, aiRange:999, poseWind:'wind', poseAct:['hop']},
-  flail:       {name:'FLAIL',       type:'NORMAL',   cd:1.8, power:8,  kind:'dash',  flail:1.2, wind:0.08, dist:52, spd:280, aiRange:58},
-  aquaTail:    {name:'AQUA TAIL',   type:'WATER',    cd:3.4, power:17, kind:'swing', arc:['#ffffff','#9be3ff','#2f8fd8'], wind:0.18, dur:0.2, reach:36, aiRange:42, poseWind:'wind', poseAct:['tackle']},
+  splash:      {name:'FISH LEAP',      type:'NORMAL',   cd:4.5, power:0,  kind:'splash', hop:0.55, wind:0.06, aiRange:999, poseWind:'wind', poseAct:['hop']},
+  flail:       {name:'FLOPPY FURY',       type:'NORMAL',   cd:1.8, power:8,  kind:'dash',  flail:1.2, wind:0.08, dist:52, spd:280, aiRange:58},
+  aquaTail:    {name:'BREAKER TAIL',   type:'WATER',    cd:3.4, power:17, kind:'swing', arc:['#ffffff','#9be3ff','#2f8fd8'], wind:0.18, dur:0.2, reach:36, aiRange:42, poseWind:'wind', poseAct:['tackle']},
   // ARMAVEN (no evolution: it learns these by leveling)
-  nightSlash:  {name:'NIGHT SLASH', type:'DARK',     cd:2.2, power:13, kind:'claw',  crit:.25, wind:0.10, dist:50, spd:270, aiRange:58, tint:{c1:'#2a1748', c2:'#c07bff', spark:'#c07bff', spark2:'#ffffff', soft:true}, poseWind:'wingBack', poseAct:['wingSlash']},
-  agility:     {name:'AGILITY',     type:'PSYCHIC',  cd:9.0, power:0,  kind:'haste', haste:{dur:6, spd:1.35}, wind:0.1, aiRange:999, poseWind:'flapUp', poseAct:['flapDown']},
-  airSlash:    {name:'AIR SLASH',   type:'FLYING',   cd:2.4, power:14, kind:'shot',  proj:'aslash', wind:0.18, spd:215, r:5, aiRange:190, poseWind:'flapUp', poseAct:['flapDown']},
-  drillPeck:   {name:'DRILL PECK',  type:'FLYING',   cd:3.0, power:16, kind:'dash',  drill:true, wind:0.14, dist:74, spd:330, aiRange:78, poseWind:'wingBack', poseAct:['wingSlash']},
-  braveBird:   {name:'BRAVE BIRD',  type:'FLYING',   cd:5.5, power:29, kind:'dash',  brave:true, recoil:1/3, wind:0.30, dist:100, spd:340, aiRange:104, poseWind:'wingBack', poseAct:['wingSlash']},
+  nightSlash:  {name:'DUSK TALON', type:'DARK',     cd:2.2, power:13, kind:'claw',  crit:.25, wind:0.10, dist:50, spd:270, aiRange:58, tint:{c1:'#2a1748', c2:'#c07bff', spark:'#c07bff', spark2:'#ffffff', soft:true}, poseWind:'wingBack', poseAct:['wingSlash']},
+  agility:     {name:'SLIPSTREAM',     type:'PSYCHIC',  cd:9.0, power:0,  kind:'haste', haste:{dur:6, spd:1.35}, wind:0.1, aiRange:999, poseWind:'flapUp', poseAct:['flapDown']},
+  airSlash:    {name:'SKY SICKLE',   type:'FLYING',   cd:2.4, power:14, kind:'shot',  proj:'aslash', wind:0.18, spd:215, r:5, aiRange:190, poseWind:'flapUp', poseAct:['flapDown']},
+  drillPeck:   {name:'CORKSCREW BEAK',  type:'FLYING',   cd:3.0, power:16, kind:'dash',  drill:true, wind:0.14, dist:74, spd:330, aiRange:78, poseWind:'wingBack', poseAct:['wingSlash']},
+  braveBird:   {name:'RECKLESS DIVE',  type:'FLYING',   cd:5.5, power:29, kind:'dash',  brave:true, recoil:1/3, wind:0.30, dist:100, spd:340, aiRange:104, poseWind:'wingBack', poseAct:['wingSlash']},
   // TUSKLET line (Ice moves feed its PERMAFROST passive)
-  powderSnow:  {name:'POWDER SNOW', type:'ICE',     cd:2.0, power:5,  kind:'gust',  proj:'snow', shots:3, spread:.3, range:80, wind:0.14, spd:150, aiRange:72, inv:0.04, status:{k:'frz', chance:.035}, poseWind:'inhale', poseAct:['blow']},
-  mudSlap:     {name:'MUD-SLAP',    type:'GROUND',  cd:2.2, power:8,  kind:'shot',  proj:'mud', acc:{per:.1, max:3, dur:5}, wind:0.12, spd:185, r:4, aiRange:170, poseWind:'stomp1', poseAct:['stomp2']},
-  iceShard:    {name:'ICE SHARD',   type:'ICE',     cd:1.8, power:10, kind:'shot',  proj:'ishard', wind:0.03, spd:270, r:4, aiRange:180, poseWind:'cast', poseAct:['cast2']},
-  iceFang:     {name:'ICE FANG',    type:'ICE',     cd:2.0, power:14, kind:'bite',  jaws:'ice', flinch:.1, wind:0.12, reach:30, aiRange:36, status:{k:'frz', chance:.1}},
-  bulldoze:    {name:'BULLDOZE',    type:'GROUND',  cd:4.0, power:13, kind:'quake', radius:44, edge:.5, slow:{dur:4, spd:.75}, wind:0.35, aiRange:42, poseWind:'stomp1', poseAct:['stomp2']},
+  powderSnow:  {name:'SNOW SNEEZE', type:'ICE',     cd:2.0, power:5,  kind:'gust',  proj:'snow', shots:3, spread:.3, range:80, wind:0.14, spd:150, aiRange:72, inv:0.04, status:{k:'frz', chance:.035}, poseWind:'inhale', poseAct:['blow']},
+  mudSlap:     {name:'MUD PIE',    type:'GROUND',  cd:2.2, power:8,  kind:'shot',  proj:'mud', acc:{per:.1, max:3, dur:5}, wind:0.12, spd:185, r:4, aiRange:170, poseWind:'stomp1', poseAct:['stomp2']},
+  iceShard:    {name:'FROST DART',   type:'ICE',     cd:1.8, power:10, kind:'shot',  proj:'ishard', wind:0.03, spd:270, r:4, aiRange:180, poseWind:'cast', poseAct:['cast2']},
+  iceFang:     {name:'CHILL CHOMP',    type:'ICE',     cd:2.0, power:14, kind:'bite',  jaws:'ice', flinch:.1, wind:0.12, reach:30, aiRange:36, status:{k:'frz', chance:.1}},
+  bulldoze:    {name:'STOMP WAVE',    type:'GROUND',  cd:4.0, power:13, kind:'quake', radius:44, edge:.5, slow:{dur:4, spd:.75}, wind:0.35, aiRange:42, poseWind:'stomp1', poseAct:['stomp2']},
   rootSwat:    {name:'ROOT SWAT',   type:'GRASS',   cd:1.4, power:10, kind:'lash',   wind:0.16, reach:54, aiRange:58, poseWind:'swatWind', poseAct:['swatAct']},
   graspingRoot:{name:'GRASPING ROOT',type:'GRASS',  cd:2.4, power:14,  kind:'groot',  wind:0.22, track:0.4, follow:60, delay:0.7, radius:13, hold:0.7, aiRange:170, poseWind:'rootWind', poseAct:['rootAct']},
   leavesOfThree:{name:'LEAVES OF THREE',type:'POISON',cd:3.0, power:0, chip:2, kind:'gust',   proj:'ivy', shots:3, spread:.32, range:130, spd:160, r:7, wind:0.2, aiRange:120, status:{k:'psn'}, poseWind:'leafWind', poseAct:['leafAct']},
@@ -2449,7 +2449,7 @@ const MOVES = {
   crescentBoomerang:{name:'CRESCENT BOOMERANG', type:'FAIRY', cd:2.0, power:10, lvGrow:.4, kind:'boom', wind:0.16, spd:210, range:110, r:6, inv:.1, aiRange:115, poseWind:'lwind', poseAct:['lcast']},
   moonstep:    {name:'MOONSTEP',    type:'PSYCHIC', cd:4,   power:0, kind:'blink', wind:0.06, dist:72, safe:.3, burst:8, path:8, pathW:8, amp:1.3, ampFor:2, ampLast:1.8, aiRange:999, poseWind:'lwind', poseAct:['lcast']},
   dreamDust:   {name:'DREAM DUST',  type:'FAIRY',   cd:7,   power:0, kind:'ddust', proj:'ddust', wind:0.3, spd:55, r:15, range:150, aiRange:140, settle:3, settleNear:0, status:{k:'sleep', dur:2.5, rude:1.4}, poseWind:'lwind', poseAct:['lcast']},
-  lunarBlessing:{name:'LUNAR BLESSING', type:'FAIRY', cd:9, power:0, kind:'blessing', heal:.22, range:90, wind:0.3, aiRange:999, poseWind:'lwind', poseAct:['lcast']},
+  lunarBlessing:{name:'MOON MEDICINE', type:'FAIRY', cd:9, power:0, kind:'blessing', heal:.22, range:90, wind:0.3, aiRange:999, poseWind:'lwind', poseAct:['lcast']},
   lunarPulse:  {name:'LUNAR PULSE', type:'PSYCHIC', cd:3.6, power:14, kind:'pulse', radius:46, tp:56, wind:0.22, aiRange:48, poseWind:'lwind', poseAct:['lcast']},
   moonbeam:    {name:'MOONBEAM',    type:'FAIRY',   cd:3.2, power:5, kind:'beam', wind:0.25, dur:0.7, range:110, tick:0.14, aiRange:110, halfW:4, allyHeal:.03, spray:'spark', shake:.5, kb:10,
                 look:{outer:'#3b48a6', mid:'#9fb8ff', core:'#ffffff', glow:'#e6f0ff', w:7}, poseWind:'lwind', poseAct:['lcast']},
@@ -2457,12 +2457,12 @@ const MOVES = {
   newMoon:     {name:'NEW MOON',    type:'PSYCHIC', cd:7,   power:18, kind:'vanish', dur:1.1, radius:56, wind:0.15, aiRange:999, poseWind:'lwind', poseAct:['lcast']},
   moonfall:    {name:'MOONFALL',    type:'FAIRY',   cd:6,   power:26, kind:'moonfall', wind:0.4, track:0.45, follow:60, delay:0.85, radius:20, aiRange:200, poseWind:'lwind', poseAct:['lcast']},
   eclipse:     {name:'ECLIPSE',     type:'PSYCHIC', cd:10,  power:0, kind:'eclipse', sleep:2, rude:1.4, brR:150, wind:0.6, aiRange:999, poseWind:'lwind', poseAct:['lcast']},
-  icicleCrash: {name:'ICICLE CRASH',type:'ICE',     cd:3.6, power:19, kind:'icicle', flinch:.3, wind:0.2, track:0.35, follow:70, delay:0.7, quick:0.1, shatter:1.5, radius:14, aiRange:190, poseWind:'cast', poseAct:['cast2']},
-  icyWind:     {name:'ICY WIND',    type:'ICE',     cd:3.0, power:9,  kind:'icywind', range:100, cone:.55, slow:{dur:3, spd:.8}, wind:0.2, aiRange:95, poseWind:'inhale', poseAct:['blow']},
-  hail:        {name:'HAIL',        type:'ICE',     cd:12,  power:0,  kind:'hail', dur:6, tick:1, chip:.025, iceEvery:.45, wind:0.3, aiRange:400, brR:80, poseWind:'cast', poseAct:['cast2']},
-  auroraVeil:  {name:'AURORA VEIL', type:'ICE',     cd:14,  power:0,  kind:'veil', dur:6, def:.7, eva:[.1,.2], wind:0.25, aiRange:999, poseWind:'cast', poseAct:['cast2']},
-  blizzard:    {name:'BLIZZARD',    type:'ICE',     cd:9.0, power:2.6, kind:'storm', dur:3, hailDur:4.5, tick:.3, frost:.2, hailFrost:.3, iceEvery:.35, wind:0.45, aiRange:400, brR:80, poseWind:'inhale', poseAct:['blow']},
-  hurricane:   {name:'HURRICANE',   type:'FLYING',   cd:5.5, power:22, kind:'shot',  proj:'gale', wind:0.35, spd:135, r:8, aiRange:180, status:{k:'conf', dur:3, chance:.3}, poseWind:'inhale', poseAct:['tackle']},
+  icicleCrash: {name:'ICICLE DROP',type:'ICE',     cd:3.6, power:19, kind:'icicle', flinch:.3, wind:0.2, track:0.35, follow:70, delay:0.7, quick:0.1, shatter:1.5, radius:14, aiRange:190, poseWind:'cast', poseAct:['cast2']},
+  icyWind:     {name:'COLD SNAP',    type:'ICE',     cd:3.0, power:9,  kind:'icywind', range:100, cone:.55, slow:{dur:3, spd:.8}, wind:0.2, aiRange:95, poseWind:'inhale', poseAct:['blow']},
+  hail:        {name:'HAILSTORM',        type:'ICE',     cd:12,  power:0,  kind:'hail', dur:6, tick:1, chip:.025, iceEvery:.45, wind:0.3, aiRange:400, brR:80, poseWind:'cast', poseAct:['cast2']},
+  auroraVeil:  {name:'NORTHERN LIGHTS', type:'ICE',     cd:14,  power:0,  kind:'veil', dur:6, def:.7, eva:[.1,.2], wind:0.25, aiRange:999, poseWind:'cast', poseAct:['cast2']},
+  blizzard:    {name:'WHITEOUT',    type:'ICE',     cd:9.0, power:2.6, kind:'storm', dur:3, hailDur:4.5, tick:.3, frost:.2, hailFrost:.3, iceEvery:.35, wind:0.45, aiRange:400, brR:80, poseWind:'inhale', poseAct:['blow']},
+  hurricane:   {name:'CYCLONE',   type:'FLYING',   cd:5.5, power:22, kind:'shot',  proj:'gale', wind:0.35, spd:135, r:8, aiRange:180, status:{k:'conf', dur:3, chance:.3}, poseWind:'inhale', poseAct:['tackle']},
 };
 for(const k in MOVES) MOVES[k].key = k;   // each move knows its own name (the showcase effects look it up)
 /* ROSTER: the master table of every critter, move and class lives at https://claude.ai/artifact/L7xTSUrGg88dZvozzvBGHY
@@ -2567,7 +2567,7 @@ function passiveDesc(q){
     case 'wrath': return `below half HP it flies into a rage and roars, leaving the foe ${pct(1-q.roar.spd)}% slower and ${pct(1-q.roar.pow)}% weaker for ${+q.roar.dur.toFixed(1)} seconds. When the rage starts, its heavy moves (${q.heavyAt} seconds+ cooldown) ${q.refill ? 'recharge instantly' : 'keep charging'}. While raging, heavy moves recharge ${pct(q.heavyRate-1)}% faster${q.lightRate > 1 ? `, its other moves ${pct(q.lightRate-1)}% faster` : ''}${q.steady ? ', and it can\'t be knocked back' : ''}`;
     case 'hangry': { const half = q.base + q.bonus/2, full = q.base, top = q.base + q.bonus;
       return `the more HP it has lost, the harder it hits: ${pct(1-full)}% weaker at full HP, ${Math.abs(half-1) < .07 ? 'about even' : half < 1 ? `${pct(1-half)}% weaker` : `${pct(half-1)}% stronger`} at half, up to ${pct(top-1)}% stronger when nearly fainted. Resting calms it down`; }
-    case 'feather': return `every hit it lands sheds a razor feather onto the ground near the foe (up to ${q.max} at a time, each lasts ${q.life} seconds). A foe that steps on one, or on its STEALTH ROCK, is snared: ${pct(1-q.slow)}% slower for ${q.slowT} seconds and marked for ${q.markT} seconds. Any attack it starts on a marked foe steers toward them`;
+    case 'feather': return `every hit it lands sheds a razor feather onto the ground near the foe (up to ${q.max} at a time, each lasts ${q.life} seconds). A foe that steps on one, or on its STONE SNARE, is snared: ${pct(1-q.slow)}% slower for ${q.slowT} seconds and marked for ${q.markT} seconds. Any attack it starts on a marked foe steers toward them`;
     case 'permafrost': return `its Ice moves leave a trail of ice on the ground, and its Ice moves up close also burst ice all around it. The ice melts after ${+q.life.toFixed(1)} seconds. A foe on the ice slides around and can't stop or turn quickly. If it stays on the ice for ${+q.freezeT.toFixed(1)} seconds in all, it is frozen solid for ${+q.frzDur.toFixed(1)} seconds (it can't move or attack) and takes a little damage (${pct(q.chip)}% of its HP). Fire and Ice types can't be frozen. On its own ice, it moves ${pct(q.grip-1)}% faster`;
     case 'waxing': return `every ${q.need}th move it uses is a full-moon move: it hits and heals ${pct(q.boost-1)}% more, and gets a bonus (each move's bonus is in its description). The moon over its head shows how close it is`;
     case 'vines': return `after it stands still for ${q.still} seconds, vines creep out across the ground around it in a growing ring. A foe inside the vines is caught by the ankles and moves ${pct(1-q.slow)}% slower. Moving pulls the vines back in`;
@@ -2602,9 +2602,10 @@ const MAX_SPD = Math.max(...Object.values(SPECIES).map(sp => sp.speed));   // sp
 const roleOf = f => ROLES[f.sp.role];
 const cdOf = (f, i) => MOVES[f.sp.moves[i]].cd * roleOf(f).cd * gaCdMult(f, f.sp.moves[i]);
 const DIFFS = {
-  easy:  {label:'EASY',   dodge:.12, atkMin:1.0,  atkMax:2.0,  spd:.85, dmg:.8,   lead:0},
-  medium:{label:'MEDIUM', dodge:.45, atkMin:.55,  atkMax:1.3,  spd:1,   dmg:1,    lead:0},
-  hard:  {label:'HARD',   dodge:.75, atkMin:.35,  atkMax:.85,  spd:1.1, dmg:1,    lead:.8},
+  // read: how often it notices a close attack being wound up; react: how long that takes it (seconds); punish: how fast it jumps on an opening
+  easy:  {label:'EASY',   dodge:.12, atkMin:1.0,  atkMax:2.0,  spd:.85, dmg:.8,   lead:0,  read:0,   react:.5,  punish:1},
+  medium:{label:'MEDIUM', dodge:.45, atkMin:.55,  atkMax:1.3,  spd:1,   dmg:1,    lead:0,  read:.4,  react:.28, punish:.35},
+  hard:  {label:'HARD',   dodge:.75, atkMin:.35,  atkMax:.85,  spd:1.04, dmg:1,   lead:.8, read:.9,  react:.13, punish:.05},
 };
 const DIFF_KEYS = ['easy','medium','hard'];
 let DIFF = DIFFS.medium;
@@ -5911,7 +5912,7 @@ function isWrath(f){ const pa = f && f.sp.passive; return !!(pa && pa.key==='wra
 function weaken(t, w){ t.weak = {t:w.dur, spd:w.spd, pow:w.pow}; if(!net.flip) for(let n=0;n<5;n++) parts.push({k:'spark', x:t.x+rand(-6,6), y:t.y-rand(10,24)*szOf(t), vx:rand(-10,10), vy:rand(10,30), t:0, life:.4, s:1, col:'#7fb2ff', drag:1}); }
 function isAsleep(f){ return !!(f && f.status && f.status.k==='sleep'); }
 // Paralysis: after moving for PAR.moveFor seconds the critter locks up for PAR.freeze seconds (no moving, no moves). Lasts PAR.dur seconds. Electric types can't be paralyzed; a sleeping critter can't be either.
-// Shared by every move that can paralyze (Body Slam, Lick): same chance, length, lock-ups and immunity.
+// Shared by every move that can paralyze (Belly Flop, Slobber): same chance, length, lock-ups and immunity.
 const PAR = {chance:.2, dur:4, moveFor:.5, freeze:.9, immune:['ELECTRIC']};
 function isPar(f){ return !!(f && f.status && f.status.k==='par'); }
 function isSeized(f){ return isPar(f) && f.status.seize > 0; }
@@ -5926,7 +5927,7 @@ function parStep(f, dt){
   st.mv += dt;
   if(st.mv >= PAR.moveFor){ st.mv = 0; st.seize = PAR.freeze; parBurst(f); netEvent({k:'pz', x:r1(f.x), y:r1(f.y)}); if(f===P) srSay(`${P.name} locked up!`); }
 }
-// A status move's projectile landed (Hypnosis): no damage, just the status, unless it can't take hold.
+// A status move's projectile landed (Drowsy Spiral): no damage, just the status, unless it can't take hold.
 function statusHit(att, tgt, m){
   if(tgt.ko || !inFight() || net.flip || isVanished(tgt)) return;
   if(m.status.k==='psn'){   // a volley of leaves: each one that lands stings a little; the first poisons, or restarts a poison that's wearing off
@@ -6136,13 +6137,13 @@ function onActive(f, a){
     shake = Math.max(shake, 1.5); }
   if(m.kind==='icicle'){ const t = opp(f);   // on a frozen foe, or one on the user's ice, the icicles drop almost at once
     if(t && !t.ko){ const quick = m.quick && (isFrozen(t) || (permaOf(f) && !!iceAt(t, false))); projs.push({k:'icl', o:f, m, x:t.x, y:t.y-12, vx:0, vy:0, r:m.radius, t: quick ? Math.max(m.track, m.delay - m.quick) : 0}); } }
-  if(m.kind==='icywind'){   // ICY WIND: a wide freezing gust in front of the user
+  if(m.kind==='icywind'){   // COLD SNAP: a wide freezing gust in front of the user
     ult(m, f.x, f.y, {a:ang}); icyWindFx(cx, cy, ang, m.range, m.cone); netEvent({k:'iw', x:r1(cx), y:r1(cy), dx:+a.dir.x.toFixed(2), dy:+a.dir.y.toFixed(2), r:m.range, c:m.cone});
     for(const t of foesOf(f)){ const dx = t.x - f.x, dy = t.y - f.y, d = hyp(dx, dy) || 1, da = Math.abs(Math.atan2(Math.sin(Math.atan2(dy, dx) - ang), Math.cos(Math.atan2(dy, dx) - ang)));
       if(d <= m.range + t.r && (da <= m.cone || d < t.r + 14)) hitF(f, t, m, dx/d*90, dy/d*90); }
     for(let i=1;i<=4;i++){ const dd = m.range*i/4.4; addIce(f, f.x + Math.cos(ang)*dd + rand(-6,6), f.y + Math.sin(ang)*dd*.8 + rand(-4,4), 9); }
   }
-  if(m.kind==='veil'){ const again = f.veilT > 0; f.veilT = m.dur; f.veilEva = veilEvaOf(f, m); sayF(again ? "%'s AURORA VEIL was renewed!" : "% is protected by AURORA VEIL!", f); veilFx(f.x, f.y, szOf(f)); netEvent({k:'av', x:r1(f.x), y:r1(f.y), z:szOf(f)}); }
+  if(m.kind==='veil'){ const again = f.veilT > 0; f.veilT = m.dur; f.veilEva = veilEvaOf(f, m); sayF(again ? "%'s NORTHERN LIGHTS shine again!" : "% is wrapped in NORTHERN LIGHTS!", f); veilFx(f.x, f.y, szOf(f)); netEvent({k:'av', x:r1(f.x), y:r1(f.y), z:szOf(f)}); }
   if(m.kind==='hail'){ f.hailT = m.dur; f.hailTk = m.tick; f.hailIce = 0; say('It started to hail!'); }
   if(m.kind==='hail' || m.kind==='storm') ult(m, f.x, f.y);   // the arena frosts over
   if(m.kind==='storm'){ const strong = f.hailT > 0; f.blizT = strong ? m.hailDur : m.dur; f.blizTk = 0; f.blizIce = 0; f.blizStrong = strong; }
@@ -6164,7 +6165,7 @@ function onActive(f, a){
     if(m.far) shake = Math.max(shake, 5);
     for(const t of foesOf(f)){ const dx = t.x-f.x, dy = t.y-f.y, d = hyp(dx,dy) || 1;
       if(d <= m.radius + t.r) hitF(f, t, m, dx/d*170, dy/d*170, {scale: 1 - (1 - m.edge) * clamp(d / (m.radius + t.r), 0, 1)});   // full damage at the stomp, half at the edge
-      else if(m.far) hitF(f, t, m, dx/d*50, dy/d*50, {scale: m.far}); }   // EARTHQUAKE shakes the whole arena: a weaker hit anywhere else
+      else if(m.far) hitF(f, t, m, dx/d*50, dy/d*50, {scale: m.far}); }   // GROUNDBREAKER shakes the whole arena: a weaker hit anywhere else
   }
   if(m.kind==='spikes'){
     const t = opp(f), lx = t.x + (t.vx||0)*.5, ly = t.y + (t.vy||0)*.5, dx = lx - f.x, dy = ly - f.y, d = hyp(dx,dy) || 1, go = Math.min(d, m.range);
@@ -6190,14 +6191,14 @@ function onActive(f, a){
   if(m.roll){ const n = rollStack(f, m), k = (1 + m.roll.per*n) * (f.shell && f.curl ? m.roll.curl : 1);
     if(k >= 1.2){ const tx = 'x'+k.toFixed(1), ty = f.y-30*szOf(f)-8; floats.push({x:f.x, y:ty, t:0, txt:tx, col:'#ffd28a', size:6}); netEvent({k:'ft', x:r1(f.x), y:r1(ty), txt:tx}); } }
   if(m.kind==='thunder'){ const t = opp(f); if(t && !t.ko) projs.push({k:'cloud', o:f, m, x:t.x, y:t.y-12, vx:0, vy:0, r:m.radius, t:0}); }
-  if(m.kind==='rockfall'){ const t = opp(f); if(t && !t.ko) projs.push({k:'rfall', o:f, m, x:t.x, y:t.y-12, vx:0, vy:0, r:m.radius, t:0}); }   // ROCK SLIDE: boulders rain down on the marked spot
+  if(m.kind==='rockfall'){ const t = opp(f); if(t && !t.ko) projs.push({k:'rfall', o:f, m, x:t.x, y:t.y-12, vx:0, vy:0, r:m.radius, t:0}); }   // BOULDER RAIN: boulders rain down on the marked spot
   if(m.kind==='eball'){
     const t = opp(f), k = eballMult(f, t, a.rushed);
     projs.push({k:'eball', o:f, m, x:cx+a.dir.x*10, y:cy+a.dir.y*10, vx:a.dir.x*m.spd, vy:a.dir.y*m.spd, r:Math.round(4 + (k - .8)*4), t:0, pw:k});
     if(k >= 1.15){ floats.push({x:f.x, y:f.y-30*szOf(f)-8, t:0, txt:'x'+k.toFixed(1), col:'#ffe95c', size:6}); netEvent({k:'ft', x:r1(f.x), y:r1(f.y-30*szOf(f)-8), txt:'x'+k.toFixed(1)}); }
   }
 }
-/* TAIL WHIP: lowers the foe's Defense (it takes more damage from every hit) for a while; stacks up to the move's max. */
+/* TAIL TEASE: lowers the foe's Defense (it takes more damage from every hit) for a while; stacks up to the move's max. */
 function lowerDef(att, t, m){
   const db = m.debuff, cur = t.defDown && t.defDown.t > 0 ? t.defDown.n : 0;
   if(cur >= db.max){ t.defDown.t = db.dur; sayF("%'s Defense won't go any lower!", t); return; }
@@ -6205,7 +6206,7 @@ function lowerDef(att, t, m){
   sayF(cur ? "%'s Defense fell again!" : "%'s Defense fell!", t);
   defDownFx(t.x, t.y, szOf(t)); netEvent({k:'dd', x:r1(t.x), y:r1(t.y), z:szOf(t)}); sfx.statDown();
 }
-/* MUD-SLAP: mud in the eyes lowers the foe's accuracy: for a while each of its attacks has a chance to miss.
+/* MUD PIE: mud in the eyes lowers the foe's accuracy: for a while each of its attacks has a chance to miss.
    Using it again lowers it further, up to the move's max. */
 function lowerAcc(att, t, m){
   const db = m.acc, cur = t.accDown && t.accDown.t > 0 ? t.accDown.n : 0;
@@ -6215,14 +6216,14 @@ function lowerAcc(att, t, m){
   defDownFx(t.x, t.y, szOf(t)); netEvent({k:'dd', x:r1(t.x), y:r1(t.y), z:szOf(t)}); sfx.statDown();
 }
 function missFx(x, y){ floats.push({x, y:y-34, t:0, txt:'MISS', col:'#c9c3d6', size:7}); for(let n=0;n<5;n++) parts.push({k:'dust', x:x+rand(-5,5), y:y-12+rand(-5,5), vx:rand(-20,20), vy:rand(-20,5), t:0, life:.3, s:1, drag:3}); }
-/* GROWL: lowers the foe's Attack (its hits do less damage) for a while. Using it again just restarts the timer. */
+/* GRUMBLE: lowers the foe's Attack (its hits do less damage) for a while. Using it again just restarts the timer. */
 function lowerAtk(att, t, m){
   const again = t.weak && t.weak.t > 0;
   weaken(t, m.weak);
   sayF(again ? "%'s Attack won't go any lower!" : "%'s Attack fell!", t);
   defDownFx(t.x, t.y, szOf(t)); netEvent({k:'dd', x:r1(t.x), y:r1(t.y), z:szOf(t)}); sfx.statDown();
 }
-/* SANDSTORM: a swirl of sand around the user for a while; a foe inside it keeps taking small hits (host decides). */
+/* DUST DEVIL: a swirl of sand around the user for a while; a foe inside it keeps taking small hits (host decides). */
 function sandTick(f, dt){
   if(!(f.sandT > 0)) return;
   if(f.ko){ f.sandT = 0; return; }
@@ -6233,8 +6234,8 @@ function sandTick(f, dt){
   f.sandTk = (f.sandTk||0) - dt;
   if(f.sandTk <= 0){ const ts = foesOf(f).filter(t => hyp(t.x-f.x, t.y-f.y) <= m.radius + t.r); if(ts.length){ f.sandTk = m.tick; for(const t of ts) hitF(f, t, m, 0, 0, {tick:true}); } }
 }
-/* HAIL: arena-wide weather while the user is out. Every tick it chips every critter that isn't Ice type, the user's ice
-   doesn't melt, and more ice forms around the arena (Permafrost). BLIZZARD: an arena-wide storm; the foe takes small
+/* HAILSTORM: arena-wide weather while the user is out. Every tick it chips every critter that isn't Ice type, the user's ice
+   doesn't melt, and more ice forms around the arena (Permafrost). WHITEOUT: an arena-wide storm; the foe takes small
    hits wherever it is and the cold builds until it freezes; in hail it lasts longer and freezes faster. The host
    decides the damage; both screens draw the weather from the user's timers.
    COLISEUM: the colosseum is too big for arena-wide weather, so hail and blizzards fall in a large circle (brR) that
@@ -6281,7 +6282,7 @@ function weatherTick(f, dt){
     f.blizIce -= dt; if(f.blizIce <= 0){ f.blizIce = m.iceEvery; const [x, y] = wxSpot(f, t, m); addIce(f, x, y, rand(9, 13)); }
   }
 }
-/* AURORA VEIL: for a while the user takes less damage. While hail or a blizzard is falling it is also harder to hit:
+/* NORTHERN LIGHTS: for a while the user takes less damage. While hail or a blizzard is falling it is also harder to hit:
    its dodge chance grows with its level (from when it learns the move up to LV max). Online ignores levels: the lowest value. */
 const weatherOn = g => fighters().some(f => f && !f.ko && ((f.hailT > 0 && (!g || wxIn(f, g, MOVES.hail))) || (f.blizT > 0 && (!g || wxIn(f, g, MOVES.blizzard)))));   // g: at g's spot (the coliseum's storms are circles)
 function veilEvaOf(f, m){
@@ -6292,7 +6293,7 @@ function veilTick(f, dt){
   if(!(f.veilT > 0)) return;
   if(f.ko){ f.veilT = 0; return; }
   f.veilT = Math.max(0, f.veilT - dt);
-  if(f.veilT <= 0 && !net.flip && inFight()) sayF("%'s AURORA VEIL wore off.", f);
+  if(f.veilT <= 0 && !net.flip && inFight()) sayF("%'s NORTHERN LIGHTS faded.", f);
 }
 const VEIL_COLS = ['#7cf0c4', '#8fd8ff', '#c9a6ff', '#ff9fd6'];
 function veilFx(x, y, z){
@@ -6370,11 +6371,11 @@ function speedNow(f, rushed){
   const pa = f.sp.passive;
   return f.sp.speed * (rushed && pa && pa.key==='lstep' ? pa.speed : 1) * (inDread(f) ? dreadOf(f).sp.passive.slow : 1) * vineSlow(f) * (f.weak && f.weak.t > 0 ? f.weak.spd : 1) * (f.after ? pa.speed : 1) * (f.snareT > 0 ? (f.snareK || SPECIES.armaven.passive.slow) : 1) * (f.rootT > 0 || f.gripping ? 0 : 1);
 }
-// ELECTRO BALL: the faster it is than its foe, the harder it hits
+// DYNAMO ORB: the faster it is than its foe, the harder it hits
 function eballMult(f, t, rushed){ const r = speedNow(f, rushed) / Math.max(1, speedNow(t, t && t.rush)); return clamp(.5 + .5*r, .8, 1.6); }
 // how high the storm cloud hangs over the shaded spot: just above the head of the critter under it
 function cloudH(p){ let best = null, bd = 1e9; for(const f of fighters()){ if(!f) continue; const d = hyp(f.x - p.x, f.y - 12 - p.y); if(d < bd){ bd = d; best = f; } } return 8 + 20*szOf(best); }
-// THUNDER: the storm cloud drifts after the foe, stops, then the bolt comes down on the shaded spot
+// STORMCALL: the storm cloud drifts after the foe, stops, then the bolt comes down on the shaded spot
 function cloudTick(p, dt){
   p.t += dt;
   const m = p.m || MOVES.thunder, t = p.o ? opp(p.o) : null;
@@ -6556,9 +6557,9 @@ function updateAct(f, dt){
     }
   }
 }
-/* ROLLOUT: every hit in a row makes the next one stronger (up to a max); a miss or a long gap starts it over. */
+/* BOWL OVER: every hit in a row makes the next one stronger (up to a max); a miss or a long gap starts it over. */
 function rollStack(f, m){ return f.rollN > 0 && time - (f.rollAt ?? -99) <= m.roll.keep ? f.rollN : 0; }
-/* SPLASH: a big hop; nothing can hit it while it's in the air. Lands with a splash. */
+/* FISH LEAP: a big hop; nothing can hit it while it's in the air. Lands with a splash. */
 function hopTick(f, dt){
   if(!(f.hop > 0)) return;
   f.hop = Math.max(0, f.hop - dt);
@@ -6567,7 +6568,7 @@ function hopTick(f, dt){
   if(!net.flip && inFight() && !f.hopDodged && !f.ko) say('But nothing happened!');
   f.hopDodged = false;
 }
-/* AGILITY: moves faster for a while; white speed lines trail it. */
+/* SLIPSTREAM: moves faster for a while; white speed lines trail it. */
 function hasteTick(f, dt){
   if(!(f.hasteT > 0)) return;
   f.hasteT = Math.max(0, f.hasteT - dt);
@@ -6577,11 +6578,11 @@ function hasteTick(f, dt){
 function hitF(att, tgt, m, kx, ky, o={}){
   if(tgt.ko || !inFight() || net.flip) return false;
   if(isVanished(tgt)) return false;   // NEW MOON: gone into the dark
-  if(tgt.hop > 0){ if(!tgt.hopDodged){ tgt.hopDodged = true; dodgeFx(tgt.x, tgt.y - 12); netEvent({k:'dg', x:r1(tgt.x), y:r1(tgt.y - 12)}); } return false; }   // SPLASH: in the air, nothing hits
+  if(tgt.hop > 0){ if(!tgt.hopDodged){ tgt.hopDodged = true; dodgeFx(tgt.x, tgt.y - 12); netEvent({k:'dg', x:r1(tgt.x), y:r1(tgt.y - 12)}); } return false; }   // FISH LEAP: in the air, nothing hits
   if(!o.tick && tgt.inv > 0) return false;
   if(!o.tick && time - (att.missAt ?? -99) < .3) return false;   // the rest of a volley that just missed
   if(!o.tick && att.accDown && att.accDown.t > 0 && Math.random() < att.accDown.n*att.accDown.per){ att.missAt = time; missFx(tgt.x, tgt.y); netEvent({k:'ms', x:r1(tgt.x), y:r1(tgt.y)}); sayF("%'s attack missed!", att); return false; }
-  if(!o.tick && tgt.veilT > 0 && !isFrozen(tgt) && weatherOn(tgt) && Math.random() < (tgt.veilEva || 0)){ tgt.inv = .3; dodgeFx(tgt.x, tgt.y); netEvent({k:'dg', x:r1(tgt.x), y:r1(tgt.y)}); return false; }   // AURORA VEIL: harder to hit in hail or a blizzard
+  if(!o.tick && tgt.veilT > 0 && !isFrozen(tgt) && weatherOn(tgt) && Math.random() < (tgt.veilEva || 0)){ tgt.inv = .3; dodgeFx(tgt.x, tgt.y); netEvent({k:'dg', x:r1(tgt.x), y:r1(tgt.y)}); return false; }   // NORTHERN LIGHTS: harder to hit in hail or a blizzard
   if(!o.tick && tgt.rush && !isFrozen(tgt) && Math.random() < tgt.sp.passive.dodge){ tgt.inv = .3; dodgeFx(tgt.x, tgt.y); netEvent({k:'dg', x:r1(tgt.x), y:r1(tgt.y)}); return false; }
   const {e:eff0, mult} = multOf(m, att.sp, tgt.sp), eff = m.fixed ? (eff0 === 0 ? 0 : 1) : eff0;
   let dmg, crit = false, shat = false;
@@ -6592,13 +6593,13 @@ function hitF(att, tgt, m, kx, ky, o={}){
     if(!o.tick && Math.random() < (m.crit || .0625)){ dmg *= 1.5; crit = true; }
     if(o.scale) dmg *= o.scale;
     dmg *= gaMovePow(att, m);   // BEACON: a move grows to full power at the level it's normally learned
-    if(m.shatter && !o.tick && isFrozen(tgt)){ dmg *= m.shatter; shat = true; }   // Earthquake, Icicle Crash: shatter a frozen foe
+    if(m.shatter && !o.tick && isFrozen(tgt)){ dmg *= m.shatter; shat = true; }   // Groundbreaker, Icicle Drop: shatter a frozen foe
     if(att.weak && att.weak.t > 0) dmg *= att.weak.pow;
     if(att.after) dmg *= att.sp.passive.pow;
     if(att.combo > 0) dmg *= 1 + att.combo*att.sp.passive.per;
     dmg *= hangryMult(att);
     dmg *= m.lvGrow !== undefined && att.lv !== undefined ? lvPow(m, att.lv) : (att.lvMult || 1);   // level power (single player)
-    if(tgt.defDown && tgt.defDown.t > 0) dmg *= 1 + tgt.defDown.n*tgt.defDown.per;   // Tail Whip, Leer, Screech
+    if(tgt.defDown && tgt.defDown.t > 0) dmg *= 1 + tgt.defDown.n*tgt.defDown.per;   // Tail Tease, Stare Down, Ear Splitter
     if(tgt.veilT > 0) dmg *= MOVES.auroraVeil.def;                                    // Aurora Veil: takes less damage
     if(m.hex && tgt.status) dmg *= m.hex;                                              // Hex: the foe has a status
     if(m.revenge && time - (att.hurtAt ?? -99) < REVENGE_T) dmg *= m.revenge;          // Revenge: it was just hit
@@ -6815,11 +6816,11 @@ function quakeFx(x, y, R, seed){
   const n = 8; for(let i=0;i<n;i++) branch(x, y, i/n*Math.PI*2 + rnd()*.6, R*(1 + rnd()*.6), 0);
   fx.push({k:'quake', x, y, R, cracks, t:0, d:1.1});
   paintScar('cracks', x, y, {r:R*.9, al:.42}, seed + 1);
-  if(R >= 55){   // EARTHQUAKE: the ground caves in at the stomp, chunks of floor fly, and the shockwave rolls across the arena
+  if(R >= 55){   // GROUNDBREAKER: the ground caves in at the stomp, chunks of floor fly, and the shockwave rolls across the arena
     paintScar('crater', x, y, {r:8, peb:10, al:.8}, seed + 2); chunksFx(x, y, 16, ['#8d8577','#a0764a','#7a5232','#c9a66b'], 110);
     shockFx(x, y, R*1.4, ['#c9a66b','#ffe0a0','#8a6a3a'], .7, 0, 3); shockFx(x, y, R*.9, ['#ffe0a0','#ffffff'], .55, .15); raysFx(x, y - 6, 30, 12, ['#ffe0a0','#c9a66b','#ffffff'], .4);
     flashFx(.18, '#ffe0a0'); shakeFx(11);
-  } else {   // BULLDOZE: a rolling ripple of dirt
+  } else {   // STOMP WAVE: a rolling ripple of dirt
     shockFx(x, y, R*1.15, ['#c9a66b','#e8cf98','#a0764a'], .55, 0, 2); chunksFx(x, y, 6, ['#a0764a','#7a5232','#c9a66b'], 70); shakeFx(5);
   }
   fx.push({k:'ring', x, y:y-2, t:0, d:.45, col:'#c9a66b'});
@@ -7263,7 +7264,7 @@ function ultStart(f, a){
   if(key === 'lunarBlessing'){ raysFx(cx0, cy0 - 4, 18, 8, ['#f6e8b5','#7be07b','#ffffff'], .4); }
   if(key === 'dreamEater' || key === 'shadowBall'){ fx.push({k:'tint', col: key === 'dreamEater' ? '#24081c' : '#0c0418', a:.22, t:0, d:.7}); }
 }
-// while a showcase move is going (both players): a yellow afterimage for Volt Tackle, hotter flames, and so on
+// while a showcase move is going (both players): a yellow afterimage for Live Wire, hotter flames, and so on
 function ultTick(f, a, dt){
   const key = a.key;
   if(key === 'voltTackle'){ f.ultT = (f.ultT || 0) - dt; if(f.ultT <= 0){ f.ultT = .035; fx.push({k:'trail', s:sprOf(f), face:flipOf(f), z:szOf(f), x:f.x, y:f.y, t:0, d:.28}); }
@@ -7809,18 +7810,78 @@ function drawDummyTally(f){
   ctx.restore();
 }
 /* ================= AI ================= */
+/* FIGHTING STYLES: how each line carries itself when the computer plays it. Every difficulty uses them, so a critter feels like
+   itself on EASY too; what the difficulty changes is how well it reads you (DIFFS: read, react, punish).
+   gap: how far away it likes to stand (null = its own pref); beat: how long it sticks with a decision; circle / still: how often it
+   circles or stands its ground at that distance; weave: how much it zigzags on the way in; out: how long it backs off after an attack;
+   wait: it lets a fresh foe come to it; pack: it goes in hard while the foe is asleep, rooted, frozen or otherwise in trouble. */
+const STYLES = {
+  darter:   {gap:88,  beat:[.3,.6],  circle:.95, still:0,   weave:.5,  out:.3},              // in, zap, out
+  duelist:  {gap:60,  beat:[.35,.8], circle:.8,  still:.1,  weave:.3,  out:.2},               // circles at arm's length, feints
+  bruiser:  {gap:66,  beat:[.6,1.2], circle:.6,  still:.3,  weave:0,   out:0,  wait:.5},      // patient, until it's hurt
+  steamroll:{gap:38,  beat:[.8,1.5], circle:.25, still:.25, weave:0,   out:0},                // walks you down
+  trickster:{gap:92,  beat:[.3,.7],  circle:.85, still:0,   weave:.6,  out:.35, pack:true},   // status first, then in
+  anchor:   {gap:48,  beat:[.5,1],   circle:.35, still:.4,  weave:0,   out:0,  wait:.25},      // holds its ground
+  brawler:  {gap:26,  beat:[.25,.5], circle:.4,  still:0,   weave:.2,  out:0},                // always in your face
+  herder:   {gap:64,  beat:[.5,1],   circle:.7,  still:.15, weave:0,   out:0,  herd:true, pack:true},   // keeps the middle, pushes you to the wall
+  trapper:  {gap:72,  beat:[.6,1.2], circle:.5,  still:.45, weave:0,   out:.2, wait:.5, pack:true},     // lets you come to it
+  sniper:   {gap:104, beat:[.35,.8], circle:.9,  still:.05, weave:.3,  out:.45},              // far away, always moving
+};
+const LINE_STYLE = {voltix:'darter', pyrrak:'duelist', tydrak:'bruiser', patlax:'steamroll', grimble:'trickster', kragoth:'anchor', melochamp:'brawler', tuskoloss:'herder', ivyrath:'trapper', eclipshare:'sniper', armaven:'darter'};
+const styleOf = f => f.ai.style || (f.ai.style = STYLES[LINE_STYLE[lineIdOf(f.key)] || 'duelist']);
+// can a foe's attack still catch f from here? 0 = no, 1 = step sideways out of its line, 2 = back away from it
+function aiThreat(a, f, d){
+  const m = a.m, k = m.kind;
+  if(k==='quake' || k==='pulse') return d < m.radius + f.r + 14 ? 2 : 0;
+  if(k==='dash' || k==='claw') return d < m.dist - (a.trav||0) + f.r + 20 ? 1 : 0;
+  if(k==='swing' || k==='bite' || k==='lick' || k==='lash' || k==='grab' || k==='barrage' || k==='whip') return d < (m.reach||36) + f.r + 14 ? 2 : 0;
+  if(k==='icywind' || k==='sap') return d < m.range + 16 ? 2 : 0;
+  if(k==='beam' || k==='fig' || k==='taproot') return d < m.range + 16 ? 1 : 0;
+  if(k==='stream') return d < 104 ? 1 : 0;
+  return 0;
+}
+// roughly what a whole move does if it all lands (moves that hit many times list the damage of one hit)
+function aiPay(m){
+  const k = m.kind, n = k==='beam' ? m.dur/m.tick*.8 : k==='barrage' ? m.dur/m.tick*.7 : k==='stream' ? 7 : k==='gust' ? (m.shots||1)*.6 + .4 : k==='rockfall' || k==='taproot' ? m.shots*.5 : k==='grab' ? (m.ticks||1)*.9 : k==='boom' ? 1.6 : 1;
+  return (m.power || m.chip || 1)*n;
+}
+// how far away it wants to stand: its style's distance, pulled in if its moves don't reach that far. With shots to throw, a smart critter
+// also stays just past the reach of your close moves (on HARD, only the ones that are ready)
+function aiGap(f, t, ST){
+  const rs = f.sp.moves.map(k => MOVES[k]).filter(m => m.power && m.aiRange < 900).map(m => m.aiRange), far = rs.filter(r => r > 130).length;
+  let g = Math.min(ST.gap, Math.max(30, Math.max(0, ...rs)*.85)), reach = 0;
+  if(diff !== 'easy' && far && far*2 >= rs.length){
+    t.sp.moves.forEach((k, i) => { const m = MOVES[k]; if(m.power && m.aiRange < 110 && !(diff==='hard' && t.cd && t.cd[i] > 1)) reach = Math.max(reach, m.aiRange); });
+    if(reach) g = Math.max(g, Math.min(128, reach + 22));
+  }
+  return g;
+}
+// a smart critter saves its slow, heavy moves for an opening and doesn't throw slow shots from across the field
+function aiTiming(f, t, mv, d, opening, smart){
+  if(!smart) return 1;
+  let w = aiPay(mv)/14; const slow = mv.wind >= .28 || mv.kind==='beam';
+  if(slow) w *= opening ? 2.5 : d < 44 && !t.act && !(isAsleep(t) || isStuck(t)) ? .5 : 1;
+  if(diff==='hard' && mv.spd && !mv.dist && !opening && d/mv.spd > .75) w *= .6;
+  return w;
+}
+// the foe can't answer for a moment: asleep, frozen, locked up, held, or standing still behind a long move
+function aiOpening(t, d){
+  if(isAsleep(t) || isStuck(t) || t.rootT > 0) return true;
+  const a = t.act; if(!a) return false;
+  return (a.phase==='wind' ? a.m.wind - a.t > .25 : a.m.kind==='beam' || a.m.kind==='stream' || a.m.kind==='barrage') && !aiThreat(a, {r:0}, d);
+}
 function aiUpdate(f, dt){
   if(f.sp.dummy){ dummyTick(f, dt); return; }
   const t = opp(f), ai = f.ai;
-  const dx = t.x-f.x, dy = t.y-f.y, d = hyp(dx,dy)||1, nx = dx/d, ny = dy/d;
+  const dx = t.x-f.x, dy = t.y-f.y, d = hyp(dx,dy)||1, nx = dx/d, ny = dy/d, ST = styleOf(f), DF = DIFF;
   ai.t -= dt;
   if(ai.t <= 0){
-    ai.t = rand(.35,.9); ai.dir = Math.random()<.5 ? 1 : -1;
-    const pref = f.sp.pref;
+    ai.t = rand(ST.beat[0], ST.beat[1]); if(Math.random() < .45) ai.dir = -ai.dir;
+    const pref = aiGap(f, t, ST), roll = Math.random();
     if(ai.melee) ai.mode = 'approach';
-    else if(d > pref+18) ai.mode = 'approach';
+    else if(d > pref+18) ai.mode = ST.wait && d < pref+70 && f.hp > f.maxHp*.5 && roll < ST.wait ? (Math.random() < .5 ? 'idle' : 'strafe') : 'approach';
     else if(d < pref-22) ai.mode = 'retreat';
-    else ai.mode = Math.random()<.75 ? 'strafe' : 'idle';
+    else ai.mode = roll < ST.circle ? 'strafe' : roll < ST.circle + ST.still ? 'idle' : 'approach';
   }
   // Medium and Hard play to the critter's passive (Easy keeps it simple)
   const pa = f.sp.passive, smart = diff !== 'easy' && !tut.practice;
@@ -7831,10 +7892,37 @@ function aiUpdate(f, dt){
     const press = pa.key==='relentless' || (pa.key==='wrath' && isWrath(f)) || (pa.key==='aftershock' && f.after) || (pa.key==='permafrost' && (isFrozen(t) || !!iceAt(t, false)));
     if(press && d > 38 && ai.mode !== 'plant') ai.mode = 'approach';                                  // stay on top of the foe
   }
+  if(ai.back > 0){ ai.back -= dt; if(ai.mode !== 'plant' && d < ST.gap + 20) ai.mode = 'retreat'; }     // hit and run
+  const opening = smart && !t.ko && aiOpening(t, d);
+  if(smart && !t.ko){
+    // READING YOU: it sees an attack start, needs a moment to react, then gets out of the way (or doesn't, if it missed it)
+    if(t.act !== ai.seen){ ai.seen = t.act; ai.evT = t.act && Math.random() < (DF.read||0) ? DF.react*rand(.8, 1.35) : 0; }
+    if(ai.evT > 0 && (ai.evT -= dt) <= 0 && t.act && !f.act){
+      const th = aiThreat(t.act, f, d);
+      if(th){
+        const side = (nx*(t.act.dir ? t.act.dir.y : ny) - ny*(t.act.dir ? t.act.dir.x : nx)) > 0 ? -1 : 1;   // the side it's already leaning to
+        ai.dodge = th === 1 ? .34 : .3; ai.dx = th === 1 ? -ny*side - nx*.35 : -nx - ny*ai.dir*.35; ai.dy = th === 1 ? nx*side - ny*.35 : -ny + nx*ai.dir*.35;
+        const l = hyp(ai.dx, ai.dy)||1; ai.dx /= l; ai.dy /= l;
+        if(f.sp.moves.some((k,i) => f.cd[i] <= 0 && (MOVES[k].kind==='splash' || MOVES[k].kind==='harden' || MOVES[k].kind==='blink' || MOVES[k].kind==='vanish'))) ai.atk = 0;   // it has a move for exactly this
+      }
+    }
+    // OPENINGS: the foe can't answer right now, so go and hit it (once per opening it notices)
+    if(opening && !ai.saw){ ai.saw = true; if(Math.random() < (DF.read||0)){ ai.atk = Math.min(ai.atk, DF.punish); ai.go = .9; } }
+    else if(!opening) ai.saw = false;
+    if(ai.go > 0){ ai.go -= dt; if(d > 34 && ai.mode !== 'plant' && !(ai.dodge > 0)) ai.mode = 'approach'; }
+    else if(ST.pack && (t.status || t.rootT > 0) && d > 40 && ai.mode !== 'plant' && !(ai.back > 0)) ai.mode = 'approach';
+    // HARD counts cooldowns: with nothing ready it stays just outside your reach until something is
+    if(diff==='hard' && !(ai.go > 0) && ai.mode !== 'plant' && !(pa && pa.key==='relentless')){
+      const spent = f.sp.moves.every((k,i) => f.cd[i] > .5); let reach = 0;
+      if(spent) t.sp.moves.forEach((k,i) => { const mv = MOVES[k]; if(!((t.cd||[])[i] > .4) && mv.power && mv.aiRange < 105) reach = Math.max(reach, mv.aiRange); });
+      if(spent && reach && d < reach + 8) ai.mode = 'retreat';
+    }
+  }
   let mx = 0, my = 0;
-  if(ai.mode==='approach'){ mx=nx; my=ny; }
+  if(ai.mode==='approach'){ mx=nx; my=ny; if(ST.weave && d > 50){ const w = Math.sin(time*5 + (f.isPlayer ? 0 : 2))*ST.weave; mx -= ny*w; my += nx*w; } }
   else if(ai.mode==='retreat'){ mx=-nx; my=-ny; }
   else if(ai.mode==='strafe'){ mx=-ny*ai.dir; my=nx*ai.dir; }
+  if(ST.herd && smart && !br && ai.mode==='strafe'){ mx += (A.x + A.w/2 - f.x)/A.w*1.2; my += (A.y + A.h/2 - f.y)/A.h*1.2; }   // keeps the middle of the field
   if(ai.dodge > 0){ ai.dodge -= dt; mx = ai.dx; my = ai.dy; }
   else {
     for(const p of projs){
@@ -7842,7 +7930,7 @@ function aiUpdate(f, dt){
       const rx = f.x-p.x, ry = (f.y-12)-p.y;
       if(hyp(rx,ry) < 90){
         p.aiSeen = true;
-        if((rx*p.vx+ry*p.vy) > 0 && Math.random() < DIFF.dodge){
+        if((rx*p.vx+ry*p.vy) > 0 && Math.random() < DF.dodge){
           const pv = hyp(p.vx,p.vy)||1; let qx = -p.vy/pv, qy = p.vx/pv;
           if(qx*rx+qy*ry < 0){ qx=-qx; qy=-qy; }
           ai.dodge = .32; ai.dx = qx; ai.dy = qy;
@@ -7853,7 +7941,7 @@ function aiUpdate(f, dt){
   // a storm cloud overhead: once it stops following, step out from under it (as often as this difficulty dodges)
   for(const p of projs){ if((p.k!=='cloud' && p.k!=='icl' && p.k!=='rfall' && p.k!=='root' && p.k!=='mfall') || p.o===f || p.aiCloud || p.t < (p.k==='icl' ? MOVES.icicleCrash.track : p.k==='rfall' ? MOVES.rockSlide.track : p.k==='mfall' ? MOVES.moonfall.track : p.k==='root' ? MOVES.graspingRoot.track : MOVES.thunder.track) - .05) continue;
     const rx = f.x-p.x, ry = (f.y-12)-p.y, rd = hyp(rx,ry); p.aiCloud = true;
-    if(rd < (p.r||15) + f.r + 6 && Math.random() < DIFF.dodge){ const s = rd > .5 ? rd : 1; ai.dodge = .4; ai.dx = rd > .5 ? rx/s : 1; ai.dy = rd > .5 ? ry/s : 0; } }
+    if(rd < (p.r||15) + f.r + 6 && Math.random() < DF.dodge){ const s = rd > .5 ? rd : 1; ai.dodge = .4; ai.dx = rd > .5 ? rx/s : 1; ai.dy = rd > .5 ? ry/s : 0; } }
   const avR = diff==='easy' ? 0 : diff==='medium' ? 18 : 30;   // Easy ignores traps, Medium only notices them up close
   if(avR) for(const q of traps){ if(q.o === f || q.t < q.land) continue; const rx = f.x-q.x, ry = f.y-q.y, rd = hyp(rx,ry); if(rd < avR && rd > .01){ mx += rx/rd*1.4*(1-rd/avR); my += ry/rd*1.4*(1-rd/avR); } }
   if(avR) for(const q of blights){ if(q.o === f) continue; const c = Math.cos(q.ang), sn = Math.sin(q.ang), dx = f.x - q.x, dy = f.y - q.y, u = dx*c + dy*sn, v = -dx*sn + dy*c;
@@ -7880,7 +7968,7 @@ function aiUpdate(f, dt){
       const mv = MOVES[mk]; if(cdv > 0) return;
       if(isStuck(f) || f.enterT > 0) return;
       if(mv.kind==='whip' && mv.weak){ if(d <= mv.aiRange && !(t.weak && t.weak.t > 1.5)){ opts.push(i); wts.push(1.4); } return; }
-      if(mv.kind==='harden'){ if(!f.shell && d < 120){ opts.push(i); wts.push(mv.curl && f.sp.moves.some(q => MOVES[q].roll) ? 2 : 1.3); } return; }
+      if(mv.kind==='harden'){ if(!f.shell && d < 120){ opts.push(i); wts.push((smart && t.act && aiThreat(t.act, f, d) ? 5 : 1)*(mv.curl && f.sp.moves.some(q => MOVES[q].roll) ? 2 : 1.3)); } return; }
       if(mv.kind==='haste'){ if(!(f.hasteT > 0)){ opts.push(i); wts.push(1.2); } return; }
       if(mv.kind==='splash'){ const danger = (t.act && t.act.phase==='wind' && d < 140) || projs.some(q => q.o===t && hyp(q.x-f.x, q.y-(f.y-12)) < 50); if(danger){ opts.push(i); wts.push(smart ? 6 : 2); } else if(d < 70){ opts.push(i); wts.push(.3); } return; }
       if(mv.kind==='veil'){ if(!(f.veilT > 0) && d < 200){ opts.push(i); wts.push(weatherOn(f) ? (smart ? 4 : 2) : 1.2); } return; }
@@ -7898,11 +7986,12 @@ function aiUpdate(f, dt){
       if(mv.dream){ if(isAsleep(t) && d <= mv.aiRange){ opts.push(i); wts.push(6); } return; }
       if(LUNA_KINDS.includes(mv.kind) && mv.kind !== 'boom'){ const w = lunaAiWeight(f, t, mv, d, smart); if(w > 0){ opts.push(i); wts.push(w); } return; }
       if(mv.kind==='whip'){ const n = t.defDown && t.defDown.t > 1.5 ? t.defDown.n : 0; if(d <= mv.aiRange && n < mv.debuff.max){ opts.push(i); wts.push(n ? .8 : 1.6); } return; }
-      if(mv.kind==='rest'){ if(f.hp/f.maxHp < .5){ opts.push(i); wts.push(4); } return; }
+      if(mv.kind==='rest'){ const hp = f.hp/f.maxHp; if(hp < .5 && (!smart || d > 80 || opening || hp < .25)){ opts.push(i); wts.push(4); } return; }   // a smart critter naps when it's safe to
       if(mv.kind==='spikes'){ if(d <= mv.aiRange && new Set(traps.filter(q => q.o===f && !q.fe).map(q => q.set)).size < mv.maxTraps){ opts.push(i); wts.push(1.5 * multOf(mv, f.sp, t.sp).mult ** 3); } return; }
       if(!mv.power && mv.status){ if((mv.status.k==='conf' ? !t.status : mv.status.k==='psn' ? (!t.status || (isPsn(t) && t.status.t > 1.5)) && !t.sp.types.some(y => PSN.immune.includes(y)) && effOf(mv.type, t.sp.types) !== 0 : !isAsleep(t) && !(t.sleepCool > 0) && effOf(mv.type, t.sp.types) !== 0) && d <= mv.aiRange){ opts.push(i); wts.push(smart && pa && pa.key==='nightmare' ? 3.5 : 2); } return; }
-      if(d <= mv.aiRange){ opts.push(i); wts.push((mv.fixed ? 1 : multOf(mv, f.sp, t.sp).mult ** 3) * (mv.hex && t.status ? 3 : 1) * (mv.shatter && isFrozen(t) ? 5 : 1) * (mv.kind==='fig' && t.rootT > 0 ? 3 : 1) * (mv.kind==='taproot' && d < 70 ? 2 : 1) * (mv.revenge && time - (f.hurtAt ?? -99) < REVENGE_T ? 3 : 1) * (mv.roll ? 1 + rollStack(f, mv)*.5 : 1) * (mv.recoil && f.hp/f.maxHp < .25 ? .3 : 1) * (mv.flail ? 1 + mv.flail*(1 - f.hp/f.maxHp) : 1) * (mv.power > 0 && t.markT > 0 && pa && pa.key==='feather' ? 2 : 1) * (smart && pa && pa.key==='nightmare' && isAsleep(t) ? 1 + mv.power/6 : 1)); }
+      if(d <= mv.aiRange){ opts.push(i); wts.push(aiTiming(f, t, mv, d, opening, smart) * (mv.fixed ? 1 : multOf(mv, f.sp, t.sp).mult ** 3) * (mv.hex && t.status ? 3 : 1) * (mv.shatter && isFrozen(t) ? 5 : 1) * (mv.kind==='fig' && t.rootT > 0 ? 3 : 1) * (mv.kind==='taproot' && d < 70 ? 2 : 1) * (mv.revenge && time - (f.hurtAt ?? -99) < REVENGE_T ? 3 : 1) * (mv.roll ? 1 + rollStack(f, mv)*.5 : 1) * (mv.recoil && f.hp/f.maxHp < .25 ? .3 : 1) * (mv.flail ? 1 + mv.flail*(1 - f.hp/f.maxHp) : 1) * (mv.power > 0 && t.markT > 0 && pa && pa.key==='feather' ? 2 : 1) * (smart && pa && pa.key==='nightmare' && isAsleep(t) ? 1 + mv.power/6 : 1)); }
     });
+    if(smart && diff==='hard') for(let n=0;n<wts.length;n++) wts[n] **= 1.8;   // HARD picks its best move far more often
     const tot = wts.reduce((a,b)=>a+b,0);
     if(opts.length && tot > 0){
       let r = Math.random()*tot, pickI = opts[0];
@@ -7911,7 +8000,7 @@ function aiUpdate(f, dt){
       if(pm.kind==='blink'){   // MOONSTEP: through a close foe (lands behind it), otherwise step away
         if(pm.path && t && hyp(t.x - f.x, t.y - f.y) < pm.dist - 14 && (smart || Math.random() < .5)) f.blinkThru = t;
         else { ai.mode = 'retreat'; ai.t = .3; } }
-      startMove(f, pickI); ai.atk = rand(DIFF.atkMin, DIFF.atkMax); ai.melee = false;
+      startMove(f, pickI); ai.atk = rand(DF.atkMin, DF.atkMax); ai.melee = false; if(ST.out && MOVES[f.sp.moves[pickI]].aiRange < 110) ai.back = ST.out + MOVES[f.sp.moves[pickI]].wind + .2;
     }
     else { ai.atk = .2; const meleeReady = f.sp.moves.some((k,i)=>f.cd[i]<=0 && MOVES[k].aiRange<80); if(meleeReady && Math.random()<.35){ ai.melee = true; ai.t = 0; } }
   }
@@ -8042,7 +8131,7 @@ function shellTick(f, dt){
     const still = inFight() && !f.moving && !f.ko && !(f.enterT > 0);
     if(!f.shell && f.shellCd <= 0 && inFight()){ f.stillT = still ? (f.stillT||0) + dt : 0; if(f.stillT >= pa.still){ f.shell = true; f.after = false; f.stillT = 0; } }
   }
-  if(f.shell && !f._sh && f.curl){   // DEFENSE CURL: curls up with a soft white glow instead of stone
+  if(f.shell && !f._sh && f.curl){   // TUCK IN: curls up with a soft white glow instead of stone
     f.shellGrowT = 0; fx.push({k:'ring', x:f.x, y:f.y-12, t:0, d:.3, col:'#ffffff'});
   }
   else if(f.shell && !f._sh){   // shell grows: plates rise with a rumble
@@ -8065,7 +8154,7 @@ function nightmareFx(x, y){
   flashA = REDUCED ? .08 : .22; flashCol = '#3b1a5a'; sfx.nightmare();
 }
 /* RAZOR FEATHERS (Armaven): every hit it lands sheds a steel feather near the foe (one per attack, up to 3, they fade).
-   Stepping on a feather or its Stealth Rock snares the foe (slowed for a moment) and marks it. Any attack Armaven starts
+   Stepping on a feather or its Stone Snare snares the foe (slowed for a moment) and marks it. Any attack Armaven starts
    on a marked foe steers toward it: blades curve (for their first 0.8 s) and dashes/claws bend, turning at a limited rate. */
 function dropFeather(o, t){
   const pa = o.sp.passive; if(time - (o.featherAt ?? -99) < pa.drop) return;   // one feather per attack (Air Cutter's blades drop one)
@@ -8589,7 +8678,7 @@ function iceBurst(f){
   iceBurstFx(f.x, f.y, R); netEvent({k:'ix', x:r1(f.x), y:r1(f.y), r:R});
 }
 function updateIce(dt){
-  for(const q of ices){ q.t += dt; if(q.t > .2 && q.o && q.o.hailT > 0 && !q.o.ko) q.t = .2; }   // HAIL: the user's ice (fully grown) doesn't melt
+  for(const q of ices){ q.t += dt; if(q.t > .2 && q.o && q.o.hailT > 0 && !q.o.ko) q.t = .2; }   // HAILSTORM: the user's ice (fully grown) doesn't melt
   ices = ices.filter(q => q.t < q.life);
   for(const f of fighters()){ if(!f || f.ko) continue;
     if(f.frost > 0 && Math.random() < dt*18*f.frost) parts.push({k:'spark', x:f.x+rand(-8,8), y:f.y-rand(0,10)*szOf(f), vx:rand(-6,6), vy:rand(-14,-4), t:0, life:.35, s:1, col:Math.random()<.5 ? '#e0ffff' : '#ffffff', drag:2});
@@ -8628,7 +8717,7 @@ function icicleCrashFx(x, y){
   for(let n=0;n<12;n++){ const an = rand(3.4,6.0); parts.push({k:'spark', x:x+rand(-6,6), y:y-2, vx:Math.cos(an)*rand(30,80), vy:Math.sin(an)*rand(30,80), t:0, life:.35, s:n%3?1:2, col:n%2 ? '#e0ffff' : '#7cc4de', drag:3, g:160}); }
   sfx.shatter();
 }
-// ICICLE CRASH: a marked spot follows the foe for a moment, then icicles drop on it
+// ICICLE DROP: a marked spot follows the foe for a moment, then icicles drop on it
 function icicleTick(p, dt){
   p.t += dt;
   const m = MOVES.icicleCrash, t = p.o ? opp(p.o) : null;
@@ -8655,7 +8744,7 @@ function graspTick(p, dt){
   }
   if(p.struck && p.t > m.delay + .3) p.dead = true;
 }
-// ROCK SLIDE: the marked spot follows the foe for a moment, then five boulders crash down on it, one after another
+// BOULDER RAIN: the marked spot follows the foe for a moment, then five boulders crash down on it, one after another
 const ROCKFALL = [[0,0],[-11,3],[10,-3],[-5,-6],[7,6]], ROCK_GAP = .09;
 const rockOff = i => { const [dx, dy] = ROCKFALL[i % ROCKFALL.length]; return net.flip && !br ? [-dx, -dy] : [dx, dy]; };
 function rockfallTick(p, dt){
@@ -9070,7 +9159,7 @@ function drawFighter(f){
     else if(a.m.kind==='bolt'){ jx = Math.random()<.5 ? -.5 : .5; }
   }
   if(isSeized(f) && !f.ko && !REDUCED) jx = Math.floor(time*30)%2 ? -1 : 1;
-  if(f.hop > 0 && !f.ko){ const q = 1 - f.hop/(f.hopDur || .55); bob -= Math.round(Math.sin(q*Math.PI)*16); }   // SPLASH hop
+  if(f.hop > 0 && !f.ko){ const q = 1 - f.hop/(f.hopDur || .55); bob -= Math.round(Math.sin(q*Math.PI)*16); }   // FISH LEAP hop
   if(f.liftT > 0 && !f.ko) bob -= Math.round(liftH(f));   // STRANGLER FIG: hoisted into the air
   const blink = f.flash>0 && Math.floor(f.flash*18)%2===0;
   let img = blink ? spr.red : spr.img;
@@ -9082,7 +9171,7 @@ function drawFighter(f){
   ctx.translate(Math.round(f.x+jx), Math.round(f.y+bob+(f.ko?Math.min(34,f.koT*40):0) - (f.dropT||0)*100));
   ctx.scale(sx*flipOf(f)*z, sy*z);
   if(f.sp.dummy){ const k = time - (f.hurtAt ?? -99); if(k < .7) ctx.rotate(Math.sin(k*28)*.2*(1 - k/.7)); }   // TARGET DUMMY: wobbles on its post when hit
-  if(a && a.m.roll && a.phase==='active' && !f.ko){ ctx.translate(0, -14); ctx.rotate(a.t*20*(a.dir.x < 0 ? -1 : 1)); ctx.translate(0, 14); }   // ROLLOUT: spins as it rolls
+  if(a && a.m.roll && a.phase==='active' && !f.ko){ ctx.translate(0, -14); ctx.rotate(a.t*20*(a.dir.x < 0 ? -1 : 1)); ctx.translate(0, 14); }   // BOWL OVER: spins as it rolls
   if((f.combo||0) >= ((f.sp.passive||{}).max||99) && !f.ko){ ctx.globalAlpha = .55 + .35*Math.sin(time*14); for(const [ox,oy] of [[-1,0],[1,0],[0,-1],[0,1]]) ctx.drawImage(spr.red, -16+ox, -30+oy); ctx.globalAlpha = 1; }
   if(f.shell && f.curl && !f.ko){ ctx.globalAlpha = .55 + .3*Math.sin(time*8); for(const [ox,oy] of [[-1,0],[1,0],[0,-1],[0,1]]) ctx.drawImage(spr.white, -16+ox, -30+oy); ctx.globalAlpha = 1; }
   else if(f.shell && !f.ko){ const rim = armorOf(spr).rim; for(const [ox,oy] of [[-1,0],[1,0],[0,-1],[0,1]]) ctx.drawImage(rim, -16+ox, -30+oy); }
@@ -9124,7 +9213,7 @@ function armorOf(spr){
   const shine = mk(), sg = shine.getContext('2d'); sg.drawImage(plate, 0, 0); sg.globalCompositeOperation = 'source-in'; sg.fillStyle = '#ffffff'; sg.fillRect(0, 0, 32, 32);
   return spr.armor = {plate, rim: tint(spr.img, '#3a362f', 1), shine};
 }
-// Hydro Pump beam: from the mouth along the aim, stopping where it meets the target.
+// Tide Cannon beam: from the mouth along the aim, stopping where it meets the target.
 function beamGeom(f, a){
   const ox = f.x + a.dir.x*10, oy = f.y - 14 + a.dir.y*10, L = a.m.range;
   let ex = ox + a.dir.x*L, ey = oy + a.dir.y*L, hit = false, tg = null, best = L;
@@ -9278,7 +9367,7 @@ function drawProj(p){
     }
     return;
   }
-  if(p.k==='icl'){   // ICICLE CRASH: a shadow on the floor that firms up, then icicles drop on it
+  if(p.k==='icl'){   // ICICLE DROP: a shadow on the floor that firms up, then icicles drop on it
     const m = MOVES.icicleCrash, x = Math.round(p.x), gy = Math.round(p.y + 12), lock = p.t >= m.track, R = m.radius;
     for(let i=0;i<24;i++){ if(!lock && (i + Math.floor(time*12)) % 3 === 0) continue; const an = i/24*6.283; px(x + Math.cos(an)*R, gy + Math.sin(an)*R*.55, 1, 1, lock ? (Math.floor(time*16)%2 ? '#7cc4de' : '#ffffff') : '#2a3f50'); }
     const fall = clamp((p.t - (m.delay - .25))/.25, 0, 1);
@@ -9304,7 +9393,7 @@ function drawProj(p){
     }
   }
 }
-// HURRICANE: a tornado funnel of spinning wind (gy is the ground under it; h tall, w wide at the top)
+// CYCLONE: a tornado funnel of spinning wind (gy is the ground under it; h tall, w wide at the top)
 function drawTwister(x, gy, h, w, t, al = 1){
   ctx.globalAlpha = al; const n = Math.max(4, Math.round(h/2.2));
   for(let k = 0; k < 14; k++){ const an = t*7 + k*.45, r = w*.9 + (k % 3)*2; px(x + Math.cos(an)*r, gy + Math.sin(an)*r*.3, 1, 1, k % 2 ? '#b9e6c4' : '#e9f6ff'); }   // the swirl on the ground
@@ -9429,10 +9518,10 @@ function drawFx(e, layer){
         for(let u = -1; u <= -1 + 2*g + 1e-6; u += .125){ const bend = (1 - u*u)*L0*.25; pts.push([e.x + vx*u*L + ux*(s*gap + bend), e.y + vy*u*L + uy*(s*gap + bend)]); }
         for(const [col, w] of [[e.cols[0], 4], [e.cols[1], 2], [e.cols[2], 1]]) for(let i = 1; i < pts.length; i++) pline(pts[i-1][0], pts[i-1][1], pts[i][0], pts[i][1], col, w); }
       ctx.globalAlpha = 1; break; }
-    case 'twister': {   // HURRICANE: a tornado touches down where it hits, then spins out
+    case 'twister': {   // CYCLONE: a tornado touches down where it hits, then spins out
       const grow = Math.min(1, p/.25), fade = p > .7 ? (1 - p)/.3 : 1;
       drawTwister(e.x, e.y, 16 + 30*grow, 6 + 10*grow, e.t, fade); break; }
-    case 'bigfist': {   // CLOSE COMBAT: a huge fist punches in from the side
+    case 'bigfist': {   // FIST FLURRY: a huge fist punches in from the side
       const k = Math.min(1, p/.45), ease = 1 - (1 - k)*(1 - k), x = e.x0 + (e.x1 - e.x0)*ease, y = e.y0 + (e.y1 - e.y0)*ease, an = Math.atan2(e.y1 - e.y0, e.x1 - e.x0), s = e.s || 1.6;
       ctx.globalAlpha = p > .7 ? (1 - p)/.3 : 1;
       if(k < 1) for(let i = -1; i <= 1; i++){ const ox = -Math.sin(an)*i*4, oy = Math.cos(an)*i*4, L = 10 + 8*(1 - k);
@@ -9444,29 +9533,29 @@ function drawFx(e, layer){
       px(-6,-4,4,1,'#ffffff'); px(2,-3,1,1,'#ffffff');
       px(-9,-3,3,6,K); px(-8,-2,2,4,e.cols[3]);                               // the wrist wrap
       ctx.restore(); ctx.globalAlpha = 1; break; }
-    case 'spiral': {   // HYPNOSIS: a spinning spiral over the target
+    case 'spiral': {   // DROWSY SPIRAL: a spinning spiral over the target
       ctx.globalAlpha = p < .15 ? p/.15 : p > .7 ? (1 - p)/.3 : 1; const R = e.R || 14, sp = e.t*9;
       for(let arm = 0; arm < 2; arm++) for(let i = 0; i < 26; i++){ const u = i/26, an = sp + arm*Math.PI + u*7, r = R*u;
         px(e.x + Math.cos(an)*r, e.y + Math.sin(an)*r*.8, 1, 1, e.cols[(i + arm) % e.cols.length]); }
       ctx.globalAlpha = 1; break; }
-    case 'aurora': {   // AURORA VEIL: a shimmering curtain of light over the user
+    case 'aurora': {   // NORTHERN LIGHTS: a shimmering curtain of light over the user
       if(e.f){ e.x = e.f.x; e.y = e.f.y; }
       ctx.globalAlpha = (p < .2 ? p/.2 : p > .6 ? (1 - p)/.4 : 1)*.8;
       for(let i = -14; i <= 14; i++){ const wave = Math.sin(i*.45 + e.t*5)*3, h = 10 + Math.sin(i*.7 + e.t*3)*4, top = e.y - 44 + wave;
         for(let j = 0; j < h; j++) px(e.x + i, top + j, 1, 1, e.cols[Math.floor((j/h)*e.cols.length + i*.2 + e.t*4) % e.cols.length]); }
       ctx.globalAlpha = 1; break; }
-    case 'orbit': {   // CONFUSE RAY: little lights circling the target's head
+    case 'orbit': {   // DIZZY LIGHTS: little lights circling the target's head
       if(e.f){ e.x = e.f.x; e.y = e.f.y - 26*szOf(e.f); }
       ctx.globalAlpha = p > .7 ? (1 - p)/.3 : 1;
       for(let i = 0; i < 3; i++){ const an = e.t*8 + i*2.094, ox = Math.cos(an)*8, oy = Math.sin(an)*3; px(e.x + ox - 1, e.y + oy - 1, 3, 3, e.cols[0]); px(e.x + ox, e.y + oy, 1, 1, '#ffffff'); }
       ctx.globalAlpha = 1; break; }
-    case 'runes': {   // HEX: a ring of curse marks that tightens on the target
+    case 'runes': {   // BAD OMEN: a ring of curse marks that tightens on the target
       if(e.f){ e.x = e.f.x; e.y = e.f.y - 12; }
       const r = 18 - 8*p; ctx.globalAlpha = p > .6 ? (1 - p)/.4 : 1;
       for(let i = 0; i < 6; i++){ const an = i/6*6.283 + p*3, x = Math.round(e.x + Math.cos(an)*r), y = Math.round(e.y + Math.sin(an)*r*.7), c = e.cols[i % 2];
         px(x - 1, y - 2, 3, 1, c); px(x, y - 1, 1, 3, c); px(x - 1, y + 2, 3, 1, c); }
       ctx.globalAlpha = 1; break; }
-    case 'shield': {   // IRON DEFENSE (hexagon plates) and DEFENSE CURL (a ring): a guard flashes around the user
+    case 'shield': {   // HARD SHELL (hexagon plates) and TUCK IN (a ring): a guard flashes around the user
       if(e.f){ e.x = e.f.x; e.y = e.f.y - 13*szOf(e.f); }
       const R = (e.R || 16)*(p < .15 ? .6 + p/.15*.4 : 1), n = e.hex ? 6 : 28; ctx.globalAlpha = p > .55 ? (1 - p)/.45 : 1;
       for(let i = 0; i < n; i++){ const a0 = i/n*6.283 + (e.hex ? .52 : 0), a1 = (i + 1)/n*6.283 + (e.hex ? .52 : 0);
@@ -9474,12 +9563,12 @@ function drawFx(e, layer){
       if(e.hex) for(let i = 0; i < 6; i++){ const an = i/6*6.283 + .52; pline(e.x, e.y, e.x + Math.cos(an)*R*.55, e.y + Math.sin(an)*R*.55, e.cols[1], 1); }
       if(Math.floor(e.t*20) % 3 === 0) star4(e.x + Math.cos(e.t*6)*R, e.y - Math.abs(Math.sin(e.t*6))*R, 2, '#ffffff');
       ctx.globalAlpha = 1; break; }
-    case 'sndarc': {   // GROWL, SCREECH, SNORE: sound rings rolling out
+    case 'sndarc': {   // GRUMBLE, EAR SPLITTER, LOUD SNORE: sound rings rolling out
       if(e.f){ e.x = e.f.x + Math.cos(e.ang)*8; e.y = e.f.y - 14 + Math.sin(e.ang)*8; }
       for(let w = 0; w < (e.n || 3); w++){ const q = p*1.6 - w*.25; if(q <= 0 || q >= 1) continue; const r = 4 + q*(e.R || 30); ctx.globalAlpha = 1 - q;
         for(let i = -6; i <= 6; i++){ const an = e.ang + i*.13; px(e.x + Math.cos(an)*r, e.y + Math.sin(an)*r, 1 + (w === 0 ? 1 : 0), 1, e.cols[(i + w + 12) % e.cols.length]); } }
       ctx.globalAlpha = 1; break; }
-    case 'eyes': {   // LEER: a glare flashes over the user
+    case 'eyes': {   // STARE DOWN: a glare flashes over the user
       if(e.f){ e.x = e.f.x; e.y = e.f.y - 34*szOf(e.f); }
       ctx.globalAlpha = p < .15 ? p/.15 : p > .6 ? (1 - p)/.4 : 1; const x = Math.round(e.x), y = Math.round(e.y);
       for(const sx of [-6, 3]){ px(x + sx - 1, y - 1, 5, 4, K); px(x + sx, y, 3, 2, '#ff4040'); px(x + sx + 1, y, 1, 1, '#ffffff'); }
@@ -9708,7 +9797,7 @@ function drawFx(e, layer){
       px(tx-3, ty-3, 6, 6, '#7a1d4f'); px(tx-2, ty-2, 4, 4, '#ff6ab0'); px(tx-1, ty-2, 2, 1, '#ffd1ea');
       if(e.hit && T > .07 && T < .2) star4(tx, ty, 3, '#ffe3f2');
       break; }
-    case 'wing': {   // WING ATTACK: a wing of big feathers sweeps open across the target, then the feathers drift apart
+    case 'wing': {   // WINGBEAT: a wing of big feathers sweeps open across the target, then the feathers drift apart
       const q = Math.min(1, e.t/.12), open = 1 - (1-q)*(1-q), fade = e.t > .16 ? Math.max(0, 1 - (e.t-.16)/(e.d-.16)) : 1, ca = Math.cos(e.ang), sa = Math.sin(e.ang);
       const rx = e.x - ca*12, ry = e.y - sa*12; ctx.globalAlpha = fade;
       for(let i = 0; i < 5; i++){ const s = (i - 2)/2, an = e.ang - 1.2 + (s + 1)*1.2*open, drift = Math.max(0, e.t - .12)*50;
@@ -9745,7 +9834,7 @@ function drawFx(e, layer){
         for(let a = -.55; a <= .55; a += .06) px(cx + Math.cos(e.ang + a)*r, cy + Math.sin(e.ang + a)*r*.8, 2, 2, i===1 ? '#ffffff' : '#ff7ac0'); }
       ctx.globalAlpha = 1; break; }
     case 'wave': {
-      // Growl (orange sound rings), Screech (jagged purple waves) or Leer (a red glint from the eyes, then a beam of light)
+      // Grumble (orange sound rings), Ear Splitter (jagged purple waves) or Stare Down (a red glint from the eyes, then a beam of light)
       const f = e.f, cx = f.x, cy = f.y - 10, q = e.t/e.d;
       ctx.globalAlpha = Math.max(0, 1 - q*.8);
       if(e.v === 'glare'){
@@ -11922,7 +12011,7 @@ const MOVE_INFO = {
   quickAttack: 'A lightning-fast dash that covers a long way almost instantly.',
   thunder:     'Summons a storm cloud over the foe. It drifts after them for a moment, then a huge bolt strikes the shaded spot, so keep moving to escape it. 20% chance to paralyze.',
   voltTackle:  'Electrifies itself and charges hard at the foe. Very strong, but the user is hurt by part of the damage it does. 10% chance to paralyze.',
-  nuzzle:      'Rubs its electrified cheeks against the foe up close. Always paralyzes it.',
+  nuzzle:      'Runs in for a hug with a body full of static. Always paralyzes the foe.',
   electroBall: 'Throws a ball of electricity that hits harder the faster it is than the foe, from ×0.8 up to ×1.6 damage. LIGHTNING STEP speed counts, so charge it up first.',
   flamethrower:'Sprays fire for about a second. The flames bend toward the foe and hit many times.',
   dragonClaw:  'A short lunge that ends in a slash.',
@@ -11944,7 +12033,7 @@ const MOVE_INFO = {
   machPunch:   'An almost instant lunge that closes the gap with a punch.',
   closeCombat: 'An all-out flurry of punches up close for about a second. It keeps chasing and hitting while the foe stays in reach. If it lands, the user drops its guard: its own Defense falls for 5 seconds.',
   rockBlast:   'Tears a slab out of the ground and throws it at the foe.',
-  rest:        'Falls asleep for 3 seconds and heals 25% of its HP. While it sleeps, this button becomes SNORE.',
+  rest:        'Falls asleep for 3 seconds and heals 25% of its HP. While it sleeps, this button becomes LOUD SNORE.',
   snore:       'Only while asleep: a weak shout that flies at the foe.',
   scratch:     'A short lunge that rakes the foe with sharp claws. Very quick to use again.',
   ember:       'Spits a small fireball that flies across the arena.',
@@ -11960,8 +12049,8 @@ const MOVE_INFO = {
   screech:     'A piercing screech that sharply lowers a nearby foe\'s Defense: for 6 seconds it takes 20% more damage from every hit. Use it again to lower it further, up to 2 times. Does no damage.',
   sandstorm:   'Whips up a sandstorm around the user for 5 seconds. A foe caught inside keeps taking small hits.',
   ironDefense: 'Hardens its body like iron at once, sharply raising its Defense. The shell halves the next hit, then breaks.',
-  defenseCurl: 'Curls up tight at once. The next hit does half damage, then it uncurls. ROLLOUT hits harder while it is curled up.',
-  rollout:     'Curls into a ball and rolls at the foe. Every hit in a row makes the next ROLLOUT stronger, up to twice as strong. A miss, or waiting too long, starts it over.',
+  defenseCurl: 'Curls up tight at once. The next hit does half damage, then it uncurls. BOWL OVER hits harder while it is curled up.',
+  rollout:     'Curls into a ball and rolls at the foe. Every hit in a row makes the next BOWL OVER stronger, up to twice as strong. A miss, or waiting too long, starts it over.',
   heavySlam:   'Slams its whole weight down on the foe. The lighter the foe is than the user, the more it hurts.',
   splash:      'Hops high in the air with a big splash. Nothing can hit it while it is up there.',
   flail:       'Flails wildly at the foe. The less HP the user has left, the more it hurts.',
@@ -11995,7 +12084,7 @@ const MOVE_INFO = {
   icicleCrash: 'Marks the spot under the foe; it follows them for a moment, then icicles crash down on it, so keep moving to escape. If the foe is frozen or standing on the user\'s ice, the icicles drop almost at once. Hitting a frozen foe shatters the ice for 50% more damage. 30% chance to make the foe flinch (a move it is winding up is cancelled).',
   icyWind:     'A wide, freezing gust in front of the user that is hard to sidestep. Lowers the foe\'s Speed for 3 seconds.',
   auroraVeil:  'A shimmering veil of light that makes the user take less damage for 6 seconds. While hail or a blizzard is falling, it also makes the user harder to hit, more so the higher its level.',
-  hail:        'Hail falls on the whole arena for 6 seconds (in the coliseum, in a large circle around the user). Every second it chips 2.5% of the HP of every critter that isn\'t Ice type. While it hails, the user\'s ice doesn\'t melt and more ice forms around the arena, and Blizzard lasts longer and freezes faster.',
+  hail:        'Hail falls on the whole arena for 6 seconds (in the coliseum, in a large circle around the user). Every second it chips 2.5% of the HP of every critter that isn\'t Ice type. While it hails, the user\'s ice doesn\'t melt and more ice forms around the arena, and WHITEOUT lasts longer and freezes faster.',
   blizzard:    'Summons a blizzard over the whole arena for 3 seconds (4.5 in hail; in the coliseum, in a large circle around the user). The foe keeps taking small hits wherever it is, and the cold builds up until it freezes solid (it can\'t move or attack for a moment). Fire and Ice types can\'t be frozen.',
   crescentBoomerang:'Throws a crescent blade that flies out, slows down and curves back to the user. It can hit a foe on the way out and again on the way back. Full moon: throws a second one right after the first.',
   moonstep:    'Teleports a short way in the direction the user is moving (or straight away from the foe when standing still), and can\'t be hit for a moment as it lands. Any foe it passes through on the way gets slashed. The next move it uses within 2 seconds does ×1.3 damage. Full moon: the spot it leaves bursts and hits any foe there.',
@@ -17294,7 +17383,7 @@ function spSteps(){
     {screen:'selectFoe', target:()=>$('#foeCards'), place:'bottom', text:'<b>Choose your opponent.</b> <b>RANDOM</b> picks a surprise.'},
     {screen:'selectFoe', target:()=>document.querySelector('#foeCards .card[aria-pressed="true"] .pips'), place:'bottom', text:()=>`These three boxes fill in when <b>${SPECIES[pick].name}</b> beats this opponent on <b>Easy</b>, <b>Medium</b> and <b>Hard</b>. Every critter you play has its own set of boxes.`},
     {screen:'selectFoe', target:()=>$('#foeInfo'), place:'top', text:'This line shows how hard your moves hit it. Over ×1 is strong, under ×1 is weak.'},
-    {screen:'selectFoe', target:()=>$('#diffRow'), place:'top', text:'Difficulty: win to unlock the next one. Harder foes are higher level and further evolved, and <b>HARD</b> foes bring their strongest moves.'},
+    {screen:'selectFoe', target:()=>$('#diffRow'), place:'top', text:'Difficulty: win to unlock the next one. Harder foes are higher level and further evolved, and <b>HARD</b> foes bring their strongest moves and read yours. Each critter also has its own fighting style.'},
     {screen:'selectFoe', free:true, wait:'foeNext', place:'top', text:`<b>Your turn:</b> pick an opponent and a difficulty, then ${tapW()} <b>NEXT</b>.`},
     {screen:'selectMap', target:()=>$('#mapGrid'), place:'bottom', text:'<b>Choose the arena.</b> Arenas are just for looks. <b>RANDOM</b> changes every fight.'},
     {screen:'selectMap', free:true, wait:'fight', place:'top', text:`<b>Your turn:</b> pick an arena, then ${tapW()} <b>FIGHT!</b> for a <b>practice battle</b>. It won't count.`},
