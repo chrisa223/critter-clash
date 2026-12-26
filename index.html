@@ -764,6 +764,60 @@ button.glrow:active{translate:0 1px}
   box-shadow:var(--pb2),0 -5px 0 0 var(--volt),0 5px 0 0 var(--volt),-5px 0 0 0 var(--volt),5px 0 0 0 var(--volt),0 10px 0 0 rgba(8,4,16,.55)}
 .mtile:focus-visible{outline:3px solid #8fb4f0;outline-offset:6px}
 .menu.wide{min-width:250px;align-items:stretch}
+/* BATTLE SETUP: the arena itself is the menu. The critters stand on the field (drawn on the game canvas) with name tags
+   over them, the lamp glass on top picks the arena, and the pickers slide up from the bottom as trays. Everything sits
+   in .suworld, which lies exactly over the arena's frame; 1 x --u = 1 arena pixel. */
+#setup{background:none;padding:0;overflow:hidden;touch-action:none}
+.srh{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.suworld{position:absolute;container-type:inline-size;--u:2px}
+.suworld button{-webkit-tap-highlight-color:transparent}
+.suspot{translate:-50% -100%;left:50%;width:calc(var(--u)*46);height:calc(var(--u)*40);touch-action:none}
+.suspot.wide{width:calc(var(--u)*140)}
+.suspot .wtag{padding:clamp(5px,1.7cqw,8px) clamp(7px,2.4cqw,11px) clamp(4px,1.5cqw,7px);gap:clamp(6px,2.2cqw,10px)}
+.suspot .wtag b{font-size:clamp(13px,4.4cqw,19px)}
+.suspot .wtag small{font-size:clamp(11px,3.3cqw,14px)}
+.suchg{width:clamp(14px,4.6cqw,20px);flex:none;color:#ffd23f}
+.supips{display:flex;gap:4px}
+.supips i{width:8px;height:8px;background:#4a5486;box-shadow:0 0 0 2px #120d1c}
+.supips i.on{background:#58d26b}
+.supips:empty{display:none}
+.suglass{position:absolute;left:0;right:0;top:calc(var(--u)*2);display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*3)}
+.sulens{padding:0;border:0;background:none;cursor:pointer;display:block;touch-action:none}
+.sulens canvas{display:block;width:calc(var(--u)*112);height:calc(var(--u)*28);image-rendering:pixelated}
+.suarr{width:calc(var(--u)*22);min-width:44px;height:44px;padding:0;border:0;background:none;color:#ffd23f;cursor:pointer;display:grid;place-items:center;filter:drop-shadow(0 2px 0 #120d1c)}
+.suarr svg{width:12px}
+.suarr:active{translate:0 2px}
+.suland{position:absolute;left:50%;top:calc(var(--u)*30);translate:-50% 0;display:flex;align-items:center;gap:7px;padding:6px 10px 5px;border:0;cursor:pointer;white-space:nowrap;touch-action:none;
+  font-family:var(--label);font-size:clamp(14px,4.4cqw,18px);line-height:1;letter-spacing:.05em;color:#fff3d6;background:rgba(18,13,34,.94);box-shadow:0 0 0 2px #c89a3a,0 0 0 4px #120d1c}
+.suland i{width:10px;height:10px;background:var(--tc);box-shadow:0 0 0 2px #120d1c}
+.suseg{position:absolute;left:50%;top:50%;translate:-50% -50%;display:flex;box-shadow:var(--pb),var(--lip);background:var(--ink)}
+.suseg button{border:0;margin:0;cursor:pointer;min-width:62px;min-height:40px;padding:4px 10px 0;font-family:var(--display);font-size:12px;color:#d8d0ea;background:#3a2f58;touch-action:none}
+.suseg button + button{margin-left:3px}
+.suseg button[aria-pressed="true"]{background:var(--volt);color:var(--ink);box-shadow:var(--bevel)}
+.suseg button:disabled{opacity:.5;cursor:default}
+.sudock{position:absolute;left:0;right:0;bottom:calc(var(--u)*5);display:flex;gap:16px;justify-content:center}
+.sudock .btn{margin:0;touch-action:none}
+.sudock #fightBtn{min-width:150px}
+.suland:focus-visible,.sulens:focus-visible,.suarr:focus-visible,.suseg button:focus-visible{outline:3px solid #8fb4f0;outline-offset:4px}
+/* the pickers as trays over the field (single player; online they stay full screens) */
+#suShade{position:absolute;inset:0;z-index:9;border:0;padding:0;background:none;cursor:pointer}
+.screen.sheet,#app.tutpad .screen.sheet{inset:auto 0 0 0;max-height:86%;gap:8px;justify-content:flex-start;padding-top:14px;padding-bottom:0;--scrpb:0px;
+  background:linear-gradient(#2a2144,#1b1530);box-shadow:0 -3px 0 0 var(--ink),0 -6px 0 0 #c89a3a,0 -9px 0 0 var(--ink)}
+.screen.sheet > *{animation:none}
+.sheet .panel-title{font-size:clamp(12px,3.9vw,15px)}
+.sheet .step,.sheet .rec,.sheet #modeRow,.sheet .dock .alt,.sheet #diffHint{display:none}
+.sheet .dock,#app.tutpad .sheet .dock{bottom:0;margin-top:0;padding-top:8px;padding-bottom:max(12px,env(safe-area-inset-bottom,0px));background:#1b1530}
+#app.large #setup > *{zoom:1}
+#app.large .suspot .wtag,#app.large .suland{zoom:1.1}
+@media (max-height:600px){.sheet .dbtn{padding-block:7px 5px}.sheet .dock .btn{padding-block:11px}.sheet .maps{gap:9px 10px}}
+.sheet .hint{max-width:52ch;font-size:14px;line-height:1.25}
+.sheet > .cards{flex-wrap:nowrap;justify-content:safe center;gap:14px;align-self:stretch;width:auto !important;margin:-70px calc(-1 * max(16px,env(safe-area-inset-right,0px))) -70px calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding:80px 18px 84px;overflow:auto hidden;overscroll-behavior-x:contain;scrollbar-width:none;flex:none}
+.sheet > .hint,.sheet > .diff,.sheet > .panel-title{position:relative;z-index:1}   /* the card row reaches under its neighbors, so a flipped card (MOVES) has room to grow */
+.sheet > .cards::-webkit-scrollbar{display:none}
+.sheet > .cards > *{flex:none}
+.sheet > .cards,.sheet > .cards *{touch-action:pan-x}
+.sheet > .cards .mvback .list,.sheet > .cards .mvback .list *{touch-action:pan-y}
+.sheet .maps{gap:12px 10px;padding-bottom:4px}
 /* WORLD SCREENS (home, PLAY, the Beacon hub): a pixel scene fills the middle of the screen and its buttons live in it:
    signs on the places they lead to, the main button on the ground at the bottom, small icons in a corner. The scene keeps
    its shape and grows to whatever room the screen has. */
@@ -1925,7 +1979,7 @@ html.reduced .drag-ghost{rotate:none}
     <div class="row dock">
       <button class="btn alt" id="backBtn">BACK</button>
       <button class="btn alt" id="arenaBtn" hidden>CHANGE ARENA</button>
-      <button class="btn" id="meNextBtn">NEXT</button>
+      <button class="btn" id="meNextBtn">DONE</button>
     </div>
   </section>
 
@@ -2118,16 +2172,24 @@ html.reduced .drag-ghost{rotate:none}
     <button class="btn alt" id="shBackBtn" type="button">BACK</button>
   </section>
 
-  <section id="selectMode" class="screen" hidden>
-    <p class="step">SINGLE PLAYER</p>
-    <h2 class="panel-title">CHOOSE A MODE</h2>
-    <div class="menu wide modepick">
-      <button class="btn modebig" id="mode1Btn" type="button" data-mode="1v1"><span class="mt">1V1</span><small>One critter each. A classic duel.</small></button>
-      <button class="btn alt modebig" id="mode3Btn" type="button" data-mode="team"><span class="mt">3V3</span><small>Team battle. Pick three and switch between them.</small></button>
+  <section id="setup" class="screen" hidden>
+    <h2 class="srh">BATTLE SETUP</h2>
+    <div class="suworld" id="suWorld">
+      <button class="wspot suspot" id="suFoe" type="button"><span class="wtag"><span><b id="suFoeName"></b><small id="suFoeLine"></small></span><i class="supips" id="suPips" aria-hidden="true"></i><svg class="suchg" viewBox="0 0 11 10" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M0 2h7v-2h1v1h1v1h1v1h-1v1h-1v1h-1v-2h-7zM11 7h-7v-2h-1v1h-1v1h-1v1h1v1h1v1h1v-2h7z"/></svg></span></button>
+      <button class="wspot suspot" id="suMe" type="button"><span class="wtag below"><span><b id="suMeName"></b><small id="suMeLine"></small></span><svg class="suchg" viewBox="0 0 11 10" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M0 2h7v-2h1v1h1v1h1v1h-1v1h-1v1h-1v-2h-7zM11 7h-7v-2h-1v1h-1v1h-1v1h1v1h1v1h1v-2h7z"/></svg></span></button>
+      <div class="suglass" id="suGlass">
+        <button class="suarr" id="suPrev" type="button" aria-label="Previous arena"><svg viewBox="0 0 5 9" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M4 0h1v9h-1v-1h-1v-1h-1v-1h-1v-1h-1v-1h1v-1h1v-1h1v-1h1z"/></svg></button>
+        <button class="sulens" id="suLens" type="button" aria-label="See every arena"><canvas id="suLensCv" width="112" height="28"></canvas></button>
+        <button class="suarr" id="suNext" type="button" aria-label="Next arena"><svg viewBox="0 0 5 9" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M1 0h-1v9h1v-1h1v-1h1v-1h1v-1h1v-1h-1v-1h-1v-1h-1v-1h-1z"/></svg></button>
+      </div>
+      <button class="suland" id="suLand" type="button"><i aria-hidden="true"></i><span></span></button>
+      <div class="suseg" role="group" aria-label="Battle mode">
+        <button id="mode1Btn" type="button" data-mode="1v1">1V1</button><button id="mode3Btn" type="button" data-mode="team">3V3</button>
+      </div>
+      <div class="sudock"><button class="btn alt" id="suBackBtn" type="button">BACK</button><button class="btn" id="fightBtn" type="button">FIGHT!</button></div>
     </div>
-    <button class="btn alt" id="modeBackBtn" type="button">BACK</button>
-    <div class="rec" id="recMode"></div>
   </section>
+  <button id="suShade" type="button" aria-label="Close" tabindex="-1" hidden></button>
 
   <section id="selectFoe" class="screen" hidden>
     <p class="step">STEP 2 OF 3</p>
@@ -2139,7 +2201,7 @@ html.reduced .drag-ghost{rotate:none}
     <div class="rec" id="recFoe"></div>
     <div class="row dock">
       <button class="btn alt" id="foeBackBtn">BACK</button>
-      <button class="btn" id="foeNextBtn">NEXT</button>
+      <button class="btn" id="foeNextBtn">DONE</button>
     </div>
   </section>
 
@@ -2150,7 +2212,7 @@ html.reduced .drag-ghost{rotate:none}
     <p class="hint" id="mapLine"></p>
     <div class="dock">
       <button class="btn alt" id="mapBackBtn">BACK</button>
-      <button class="btn" id="fightBtn">FIGHT!</button>
+      <button class="btn" id="mapOkBtn">DONE</button>
     </div>
   </section>
 
@@ -2229,7 +2291,7 @@ const SHOP_OPEN = false;
 const CARDS_ON = false;
 try{ DEV = localStorage.getItem('critterclash.devmode') === '1'; }catch(e){}
 const DEV_KEYS = new Set(['critterclash.stars', 'critterclash.emfresh', 'critterclash.pwrefund', 'critterclash.xp', 'critterclash.forms', 'critterclash.loadout', 'critterclash.armor', 'critterclash.progress2',
-  'critterclash.teamprog', 'critterclash.record', 'critterclash.foerun', 'critterclash.unlocked', 'critterclash.trainerxp', 'critterclash.streak', 'critterclash.usage', 'critterclash.cosmetics', 'critterclash.gauntlet', 'critterclash.gbest', 'critterclash.gstats', 'critterclash.gcards', 'critterclash.gshop', 'critterclash.gmoves', 'critterclash.fav', 'critterclash.pet', 'critterclash.focus', 'critterclash.gear', 'critterclash.beacon', 'critterclash.coins']);
+  'critterclash.teamprog', 'critterclash.record', 'critterclash.foerun', 'critterclash.unlocked', 'critterclash.trainerxp', 'critterclash.streak', 'critterclash.usage', 'critterclash.cosmetics', 'critterclash.gauntlet', 'critterclash.gbest', 'critterclash.gstats', 'critterclash.gcards', 'critterclash.gshop', 'critterclash.gmoves', 'critterclash.fav', 'critterclash.pet', 'critterclash.focus', 'critterclash.gear', 'critterclash.beacon', 'critterclash.coins', 'critterclash.setup']);
 const STORE = {   // every save read and write below goes through here
   key: k => DEV && DEV_KEYS.has(k) ? 'critterclash.dev.' + k.slice('critterclash.'.length) : k,
   getItem(k){ return localStorage.getItem(STORE.key(k)); },
@@ -5450,7 +5512,7 @@ function musicJingle(win){ musicDuck(1); musicPlay(win ? 'win' : 'lose', 'menu')
 // which music goes with each screen (battles pick their arena's track when they start)
 function musicForScreen(name){
   if(name==='title' || name==='play' || (name==='gauntlet' && state==='title' && !gaFromBattle)) musicPlay('title');
-  else if(['select','selectFoe','selectMap','selectMode','online','collection','monster','evolve','trainer','trainerEdit','codes','friends'].includes(name) || (name==='settings' && !['count','fight','paused','ko'].includes(state))) musicPlay('menu');
+  else if(['setup','select','selectFoe','selectMap','online','collection','monster','evolve','trainer','trainerEdit','codes','friends'].includes(name) || (name==='settings' && !['count','fight','paused','ko'].includes(state))) musicPlay('menu');
   if(name==='pause') musicDuck(.35); else if(name===null || name==='result') musicDuck(1);
 }
 document.addEventListener('visibilitychange', () => { if(!SND.ac) return; if(document.hidden) SND.ac.suspend(); else audioRevive(); });
@@ -8432,7 +8494,8 @@ function update1(dt){
     koT += dt;
     for(const f of fighters()){ if(f.ko) f.koT += dt; moveFighter(f,0,0,dt); }
     if(koT > 1.9) showResult();
-  } else if(demo.on) demoTick(dt);
+  } else if(suOn()) suTick(dt);
+  else if(demo.on) demoTick(dt);
   if(br){ brCamTick(dt); brSpecSync(); } else if(!$('#spec').hidden) $('#spec').hidden = true;
   goT = Math.max(0, goT-dt);
   const amb = (ga.on && ga.tw && BC_AMB[ga.tw]) || MAPS[curMap].amb;
@@ -8452,7 +8515,7 @@ function update1(dt){
   flashA = Math.max(0, flashA - rawDt*2.4);   // real time, so a flash never hangs over the slow-motion finale
 }
 function ambient(f, dt){
-  if(f.ko) return;
+  if(f.ko || suOn()) return;   // (they pose at another size there)
   f.ambT -= dt; if(f.ambT > 0) return;
   if(f.key==='tydrak'){
     f.ambT = rand(.25,.6);
@@ -8994,7 +9057,7 @@ function drawFighter(f){
   if(f.enterT > 0) return;
   const spr = sprOf(f);
   ctx.fillStyle = 'rgba(16,40,14,.38)';
-  const z = szOf(f)*brBoost(), sw = Math.round(8*z), sw2 = Math.round(10*z), gone = isVanished(f) && !f.ko;
+  const z = szOf(f)*brBoost()*(suOn() ? suK(f) : 1), sw = Math.round(8*z), sw2 = Math.round(10*z), gone = isVanished(f) && !f.ko;
   if(!gone){ ctx.fillRect(Math.round(f.x-sw),Math.round(f.y-2),sw*2,1); ctx.fillRect(Math.round(f.x-sw2),Math.round(f.y-1),sw2*2,2); ctx.fillRect(Math.round(f.x-sw),Math.round(f.y+1),sw*2,1); }
   let bob = 0, sx = 1, sy = 1, jx = 0;
   if(!f.ko){ bob = f.moving ? -Math.round(Math.abs(Math.sin(f.walk))*2) : Math.round(Math.sin(time*3.2+(f.isPlayer?0:1.7))*.6); 
@@ -10137,7 +10200,7 @@ function render0(){
   ctx.imageSmoothingEnabled = false;
   const sk = REDUCED ? 0 : shake, sx = sk ? rand(-sk,sk) : 0, sy = sk ? rand(-sk,sk) : 0;
   ctx.setTransform(S,0,0,S,OX+sx*S,OY+sy*S);
-  ctx.drawImage(arenaCv,0,0);
+  ctx.drawImage(arenaCv,0,0); suWipeDraw();
   if(net.flip && !br){ ctx.save(); ctx.translate(2*A.x+A.w, 2*A.y+A.h); ctx.rotate(Math.PI); ctx.drawImage(arenaCv, A.x, A.y, A.w, A.h, A.x, A.y, A.w, A.h); ctx.restore(); }
   const CR = br ? VIEW : A;
   ctx.save(); ctx.beginPath(); ctx.rect(CR.x-4,CR.y-4,CR.w+8,CR.h+8); ctx.clip();
@@ -10159,9 +10222,10 @@ function render0(){
   drawPuddles(); drawBlights(); for(const p of projs) if(p.k==='dpatch') drawDustPatch(p);
   drawTraps();
   for(const e of fx) drawFx(e,'under');
-  for(const f of fighters()) if(f){ drawDread(f); drawVines(f); drawSand(f); drawVeil(f); }
+  if(!suOn()) for(const f of fighters()) if(f){ drawDread(f); drawVines(f); drawSand(f); drawVeil(f); }
   drawWeather(); drawNight('under');
-  const fs = fighters().filter(Boolean).sort((a,b)=>a.y-b.y);
+  if(suOn()) suBeam();
+  const fs = (suOn() ? suCast() : fighters().filter(Boolean)).sort((a,b)=>a.y-b.y);
   for(const f of fs){ drawFighter(f); drawIceBlock(f); }
   for(const f of fs){ drawHuntMarks(f); drawRooted(f); drawThorns(f); drawComboPips(f); drawVineCoil(f); drawWax(f); drawAnger(f); drawDefDown(f); drawAccDown(f); drawConf(f);
     const a = f.act; if(a && a.m.proj==='slab' && a.phase==='wind' && !f.ko){ const k = Math.min(1, a.t/a.m.wind); drawSlab(f.x, f.y - 30*szOf(f) - 5 - k*4, 0); } }
@@ -10205,7 +10269,7 @@ function render0(){
 }
 
 /* ================= DOM / UI ================= */
-const screens = {settings:$('#settings'), title:$('#title'), play:$('#play'), gauntlet:$('#gauntlet'), pack:$('#pack'), online:$('#online'), royale:$('#royale'), selectFoe:$('#selectFoe'), selectMode:$('#selectMode'), select:$('#select'), selectMap:$('#selectMap'), result:$('#result'), pause:$('#pausemenu'), collection:$('#collection'), monster:$('#monster'), evolve:$('#evolve'), trainer:$('#trainer'), trainerEdit:$('#trainerEdit'), codes:$('#codes'), friends:$('#friends'), shop:$('#shop'), store:$('#store')};
+const screens = {settings:$('#settings'), title:$('#title'), play:$('#play'), gauntlet:$('#gauntlet'), pack:$('#pack'), online:$('#online'), royale:$('#royale'), selectFoe:$('#selectFoe'), setup:$('#setup'), select:$('#select'), selectMap:$('#selectMap'), result:$('#result'), pause:$('#pausemenu'), collection:$('#collection'), monster:$('#monster'), evolve:$('#evolve'), trainer:$('#trainer'), trainerEdit:$('#trainerEdit'), codes:$('#codes'), friends:$('#friends'), shop:$('#shop'), store:$('#store')};
 let scrStack = ['title'], mDir = 1;   // the way through the menus: going deeper slides in from the right, going back from the left
 function show(name){
   if(name && screens[name]){
@@ -10215,12 +10279,15 @@ function show(name){
   if(Object.keys(screens).find(k => !screens[k].hidden) !== name) flipReset();
   if(name !== 'gauntlet') glClose();   // a NEW MOVE pop-up waits for the next visit to the climb   // a card left flipped open closes when the screen changes (its moves are already saved)
   else flipHeal();
+  for(const k of SU_TRAYS) screens[k].classList.toggle('sheet', suOn());   // single player: the pickers are trays over the battlefield
   for(const k in screens) screens[k].hidden = (k !== name);
+  $('#suShade').hidden = !suTray(name);
   if(name !== 'title'){ try{ armBack(); }catch(e){} }   // the phone's back gesture presses BACK (see goBack)
   if(name) closeSwapTray();
   musicForScreen(name);
   if((name==='selectFoe' || name==='select') && cardsBuilt) buildCardGrids();
   if(name==='selectFoe' || name==='select' || name==='collection'){ refreshLevelBadges(); layoutCards(); }
+  if(name === 'setup' || suTray(name)) suShow(name);
   if(name !== 'monster') monAnimStop();
   if(name === 'title') setTimeout(homeStart, 0);   // the home scene (it stops by itself when the screen changes)
   if(name && screens[name]){ const h = screens[name].querySelector('h1,h2'); if(h){ h.tabIndex = -1; try{ h.focus({preventScroll:true}); }catch(e){} } }
@@ -10263,7 +10330,8 @@ function mHidden(recs){
   for(const r of recs) if(!was.has(r.target)) was.set(r.target, r.oldValue !== null);
   const ch = [...was].filter(([el, h]) => h !== el.hidden && mScope(el)).map(([el]) => el);
   const sIn = ch.filter(el => el.classList.contains('screen') && !el.hidden), sOut = ch.filter(el => el.classList.contains('screen') && el.hidden);
-  if(sIn.length === 1 && sOut.length === 1 && !REDUCED){ mSwap(sOut[0], sIn[0]); ch.splice(ch.indexOf(sIn[0]), 1); ch.splice(ch.indexOf(sOut[0]), 1); }
+  if(sIn.length === 1 && sOut.length === 1 && !REDUCED && (sIn[0].classList.contains('sheet') || sOut[0].classList.contains('sheet'))){ suSlide(sOut[0], sIn[0]); ch.splice(ch.indexOf(sIn[0]), 1); ch.splice(ch.indexOf(sOut[0]), 1); }
+  else if(sIn.length === 1 && sOut.length === 1 && !REDUCED){ mSwap(sOut[0], sIn[0]); ch.splice(ch.indexOf(sIn[0]), 1); ch.splice(ch.indexOf(sOut[0]), 1); }
   for(const el of ch){ if(el.hidden) motionOut(el); else motionIn(el); }
 }
 // one menu page to the next: the old page stays underneath (its backdrop shows through the new page, which has none
@@ -10306,7 +10374,7 @@ function tickNum(el, v){   // counts from the shown number to the new one, then 
    the phone's back gesture (standalone page only: inside Claude the page is framed) press it; in a battle they pause. */
 const BACK_BTN = {friends:'#frBackBtn', codes:'#codesBackBtn', store:'#stBackBtn', collection:'#colBackBtn', monster:'#monBackBtn', trainer:'#tcBackBtn', trainerEdit:'#teCancel',
   online:'#netBackBtn', royale:'#brBackBtn', settings:'#setDone', select:'#backBtn', play:'#playBackBtn', gauntlet:'#gaBackBtn', pack:'#pkBackBtn', shop:'#shBackBtn',
-  selectMode:'#modeBackBtn', selectFoe:'#foeBackBtn', selectMap:'#mapBackBtn', pause:'#resumeBtn', result:'#menuBtn', evolve:'#evoStop'};
+  setup:'#suBackBtn', selectFoe:'#foeBackBtn', selectMap:'#mapBackBtn', pause:'#resumeBtn', result:'#menuBtn', evolve:'#evoStop'};
 function goBack(){
   if(gcu){ gcUpTap(); return; }   // the card upgrade pop-up: skip its animation, or close it
   if(!$('#stPop').hidden){ stPopClose(); return; }   // a shop item's pop-up
@@ -10317,6 +10385,7 @@ function goBack(){
   if(k === 'pack' && pk.phase === 'sum'){ sfx.blip(); pkLeave(); return; }   // no BACK once a pack is open: back leaves YOU GOT, or skips to it
   if(k === 'pack' && pk.phase === 'reveal'){ sfx.blip(); pkSummary(); return; }
   if(k === 'gauntlet' && gaV === 'run'){ $('#gaBackBtn').click(); return; }   // the run screen has no BACK button: back goes to the hub
+  if(suTray(k)){ suClose(); return; }
   const b = BACK_BTN[k] && $(BACK_BTN[k]);
   if(b && !b.hidden && !b.disabled) b.click();
 }
@@ -12386,11 +12455,12 @@ function buildCardGrids(){
   pickFix();
   pick = curForm(pick); for(let i=0;i<pickTeam.length;i++) pickTeam[i] = curForm(pickTeam[i]);
   foePick = lineIdOf(foePick); for(let i=0;i<foeTeam.length;i++) foeTeam[i] = lineIdOf(foeTeam[i]);
-  flipReset(); const me = $('#cards'), foe = $('#foeCards'), flv = foeLv(); me.innerHTML = ''; foe.innerHTML = '';
-  for(const id of LINE_IDS){ me.appendChild(flipWrap(makeCard(id, 'me', curForm(id)))); foe.appendChild(makeCard(id, 'foe', foeForm(id, flv))); }
+  flipReset(); const me = $('#cards'), foe = $('#foeCards'), flv = foeLv(), sl = [me.scrollLeft, foe.scrollLeft]; me.innerHTML = ''; foe.innerHTML = '';
+  for(const id of [...LINE_IDS].sort((a, b) => isUnlocked(b) - isUnlocked(a))) me.appendChild(flipWrap(makeCard(id, 'me', curForm(id))));   // the ones you have come first
+  for(const id of LINE_IDS) foe.appendChild(makeCard(id, 'foe', foeForm(id, flv)));
   if(DEV) foe.appendChild(makeCard('dummy', 'foe'));   // dev mode: a target dummy to test moves on
   foe.appendChild(makeRandomCard('foe')); me.appendChild(makeRandomCard('me'));
-  if(cardsBuilt){ syncCards(); refreshLevelBadges(); layoutCards(); }
+  if(cardsBuilt){ syncCards(); refreshLevelBadges(); layoutCards(); [me.scrollLeft, foe.scrollLeft] = sl; }
 }
 function buildCards(){
   if(cardsBuilt) return;
@@ -12409,6 +12479,9 @@ function layoutCards(){
   for(const el of [$('#foeCards'), $('#cards'), $('#colCards'), $('#brCards'), $('#onCards'), $('#gaCards'), $('#gcCards'), $('#gsCards'), $('#grCards'), $('#pkSum')]){
     const scr = el.closest('.screen'), n = el.children.length;
     if(!n || !scr || scr.hidden) continue;
+    if(scr.classList.contains('sheet')){   // a tray: one row to swipe through; on a computer it shrinks (a little) to show every card
+      const fit = (scr.clientWidth - 36 - (n - 1)*14) / (n*160); el.style.width = '';
+      el.style.setProperty('--k', clamp(fit, .62, app.clientHeight < 600 ? .62 : app.clientHeight < 760 ? .74 : .86).toFixed(3)); continue; }
     const wide = scr.clientWidth >= 1000 && n > 6;   // computers: big grids spread out in 2-3 wide rows instead of a small column
     const BW = 160, BH = 224, GX = 14, avW = Math.min(scr.clientWidth - 32, wide ? 1040 : 620) - 16;
     const fitW = c => Math.min(1.25, (avW - (c-1)*GX) / (c*BW));
@@ -12453,6 +12526,7 @@ function syncCards(){
   $('#foeCards').classList.toggle('team-mode', tm);
   flipSync();
   $('#modeRow').hidden = !net.on;
+  document.querySelectorAll('.suseg button').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.mode==='team') === tm)));
   document.querySelectorAll('#modeRow .mbtn').forEach(b => { b.setAttribute('aria-pressed', String((b.dataset.mode==='team') === tm)); b.disabled = net.on && (net.role!=='host' || !!net.me.ready); });
   document.querySelectorAll('#diffRow .dbtn').forEach(b => {
     const d = b.dataset.d, ok = diffOpen(d);
@@ -12474,8 +12548,12 @@ function syncCards(){
     $('#vsLine').textContent = `Your team: ${teamTxt(pickTeam, 'critters')}. The first one leads; tap a picked critter again to remove it.`;
     $('#foeInfo').textContent = `Foe team: ${teamTxt(foeTeam, 'opponents', k => foeForm(k, foeLv()))}.` + (foeTeam.length ? ` Leads with ${foe.name}: ${foeMoves(foe).map(k => MOVES[k].name).join(', ')}.` : '');
   }
-  if(!net.on){ $('#meNextBtn').disabled = tm && pickTeam.length < 3; }
-  $('#foeNextBtn').disabled = tm && foeTeam.length < 3;
+  if(!net.on){   // the trays: short lines, the field already shows who's picked
+    $('#meNextBtn').disabled = false;
+    if(!tm){ $('#vsLine').textContent = `${loadoutOf(pick).map(k => MOVES[k].name).join(', ')}.${passiveLine(me)}`;
+      if(!foe.dummy) $('#foeInfo').textContent = `It uses ${foeMoves(foe).map(k => MOVES[k].name).join(', ')}.${list ? ` Your moves: ${list}.` : ''}`; }
+  }
+  if(suOn()) suSync();
   if(net.on){
     const o = net.other || {}, foeK = SPECIES[o.team] ? o.team : null, mapK = net.role==='host' ? net.map : o.map;
     let line = foeK ? `Friend's critter: ${SPECIES[foeK].name} (${SPECIES[foeK].types.join('/')}).` : 'Your friend is still choosing a critter.';
@@ -12489,6 +12567,7 @@ function syncCards(){
 }
 function demoScene(){
   endBr(); projs = []; traps = []; ices = []; puddles = []; blights = [];   // a fresh menu battle: nothing left on the floor from the last fight
+  if(suOn()){ suStage(); return; }   // BATTLE SETUP: your picks stand on the field
   P = makeFighter(pick, true); E = makeFighter(foePick, false);
   P.y = A.y + A.h*.72; E.y = A.y + A.h*.3;
   demo.t = 0; demo.wait = .8; demo.endT = 0;
@@ -12648,6 +12727,164 @@ function showXp(rows){
   if(ready){ eb.dataset.k = ready; eb.textContent = `${SPECIES[ready].name} CAN ${armorDef(ready) ? 'ARMOR UP' : 'EVOLVE'}!${DEV || coins.free.includes(ready) ? '' : ' (1 CHARM)'}`; }
   if(ups){ setTimeout(() => { if(state !== 'result') return; if(SND.on){ [523,659,784,1047].forEach((f,i) => tone(f, f, .12, 'square', .04, i*.09)); } srSay('Level up!'); }, motionOK() ? XP_ROW_AT + 300 + XP_FILL : 300); }
 }
+/* ================= BATTLE SETUP =================
+   Single player is set up on the battlefield itself: your critter stands at the bottom, the foe at the top, and what you
+   change shows on the field at once. Tapping a critter slides its cards up as a tray (the #select and #selectFoe screens
+   with the class "sheet"); the camera light then goes to that critter. Online play uses the same two screens full size.
+   THE LAMP GLASS: the arenas are the panes of the lighthouse lamp's glass. Swiping the ground (or the arrows, or the arrow
+   keys) turns it; the light of the pane in front sweeps over the field and changes it. Tapping it lists every arena. */
+const SU_TRAYS = ['select', 'selectFoe', 'selectMap'];
+const suOn = () => state === 'select' && !net.on && !net.room && !br;
+const suTray = k => SU_TRAYS.includes(k) && screens[k].classList.contains('sheet');
+const SU_PANES = [...MAP_ORDER, 'RANDOM'], suIdx = k => Math.max(0, SU_PANES.indexOf(k)), suMod = i => ((Math.round(i) % SU_PANES.length) + SU_PANES.length) % SU_PANES.length;
+const suG = {pos:0, to:0, drag:null, apply:0, rnd:0};   // the glass: which pane faces the field (pos follows to)
+const suS = {bench:{P:[], E:[]}, key:'', tray:null, wipe:null, box:'', saved:''};
+try{ const v = JSON.parse(STORE.getItem('critterclash.setup') || 'null');   // your last setup
+  if(v && typeof v === 'object'){ const ok = k => typeof k === 'string' && !!SPECIES[k], arr = a => Array.isArray(a) ? a.filter(ok).slice(0, 3) : [];
+    if(ok(v.me)) pick = v.me; if(ok(v.foe)) foePick = v.foe; pickTeam = arr(v.team); foeTeam = arr(v.foes); if(DIFFS[v.diff]) diff = v.diff; } }catch(e){}
+function suSave(){ const j = JSON.stringify({me:pick, foe:foePick, team:pickTeam, foes:foeTeam, diff}); if(j === suS.saved) return; suS.saved = j; try{ STORE.setItem('critterclash.setup', j); }catch(e){} }
+function suEnter(){ suG.to = suG.pos = suIdx(mapPick); suG.drag = null; suG.apply = 0; suS.key = ''; suS.wipe = null; if(mapPick !== 'RANDOM') setMap(mapPick); }
+// 3V3 is ready to fight at once: empty spots fill up with critters you have (and random foes)
+function suFill(m){
+  if(m !== 'team') return;
+  const mine = PLAY_IDS.filter(isUnlocked).map(curForm), foes = PLAY_IDS.slice().sort(() => Math.random() - .5);
+  if(!pickTeam.length) pickTeam = [pick]; if(!foeTeam.length) foeTeam = [foePick];
+  for(const k of mine) if(pickTeam.length < 3 && !pickTeam.includes(k)) pickTeam.push(k);
+  for(const k of foes) if(foeTeam.length < 3 && !foeTeam.includes(k)) foeTeam.push(k);
+}
+function suOpen(tray){ sfx.blip(); if(tray === 'selectMap') buildMapTiles(); syncCards(); if(tray === 'selectMap') syncMaps(); show(tray); }
+function suClose(){ sfx.blip(); clampDiff(); syncCards(); show('setup'); }
+function suShow(name){
+  suS.tray = name === 'setup' ? null : name; suBox(); suSync();
+  const row = name === 'select' ? $('#cards') : name === 'selectFoe' ? $('#foeCards') : null, on = row && row.querySelector('.card[aria-pressed="true"]');
+  if(on){ const a = on.getBoundingClientRect(), b = row.getBoundingClientRect(); row.scrollLeft += a.left + a.width/2 - b.left - b.width/2; }
+}
+// a tray slides up over the field and back down; the field's own buttons only fade
+function suSlide(o, n){
+  if(o._mOut) o._mOut.cancel(); if(n._mOut) n._mOut.cancel(); n._mIn = performance.now();
+  const up = n.classList.contains('sheet');
+  n.animate(up ? [{translate:'0 100%'}, {translate:'0 0'}] : [{opacity:0}, {opacity:1}], {duration: up ? 280 : 220, easing:MOTION.ease});
+  o.style.setProperty('display', 'flex', 'important'); o.style.pointerEvents = 'none';
+  const a = o.animate(o.classList.contains('sheet') ? [{translate:'0 0'}, {translate:'0 100%'}] : [{opacity:1}, {opacity:0}], {duration: o.classList.contains('sheet') ? 220 : 120, easing:'cubic-bezier(.5,0,.8,.4)', fill:'forwards'});
+  const done = () => { if(o._mOut !== a) return; o._mOut = null; a.cancel(); o.style.removeProperty('display'); o.style.pointerEvents = ''; };
+  o._mOut = a; a.onfinish = done; a.oncancel = done;
+}
+// who stands on the field: P and E lead, the rest of a 3V3 team beside them
+const suCast = () => [suS.tray === 'selectFoe' ? null : P, ...(suS.tray === 'selectFoe' ? [] : suS.bench.P), suS.tray === 'select' ? null : E, ...(suS.tray === 'select' ? [] : suS.bench.E)].filter(Boolean);
+const suHome = () => ({E: A.y + A.h*.35, P: A.y + A.h*.79});
+const suK = f => clamp(48/(31*szOf(f)), 1, 1.45) * (f === P || f === E ? 1 : .86);   // they stand a little closer to the camera here than in battle
+// in a tray, that side's critter stands in the open part of the field above it
+function suSpot(side){
+  const h = suHome()[side], t = suS.tray; if(!t || t === 'selectMap') return h;
+  const el = screens[t], top = (app.clientHeight - el.offsetHeight) * DPR;
+  const lo = Math.max(A.y - 14, 0), hi = (top - OY)/S; return Math.min(h, Math.max(lo + 40, Math.min(hi - 8, (lo + hi)/2 + 26)));
+}
+function suStage(){   // puts the picks on the field; the ones that changed pop in
+  const tm = isTeam(), flv = fighterLevel(foePick, false), me = tm && pickTeam.length ? pickTeam.map(curForm) : [curForm(pick)], foe = (tm && foeTeam.length ? foeTeam : [foePick]).map(k => foeForm(k, flv));
+  const key = [me.join(), foe.join(), diff, flv].join('|'), was = suS.cast || {P:[], E:[]}, first = !suS.key; suS.key = key;
+  const put = (side, keys) => { const mine = side === 'P', y0 = suSpot(side); return keys.map((k, i) => {
+    const f = makeFighter(k, mine), old = !first && was[side][i]; f.x = A.x + A.w/2 + [0, -47, 47][i]; f.slotDy = i ? (mine ? -5 : -9) : 0; f.y = (old ? old.y - old.slotDy : y0) + f.slotDy;
+    if(!first && (!old || old.key !== k)){ f.popT = .22; for(let n = 0; n < 9; n++){ const an = n/9*6.28; parts.push({k:'spark', x:f.x, y:f.y - 13, vx:Math.cos(an)*60, vy:Math.sin(an)*60, t:0, life:.3, s:n % 2 ? 1 : 2, col:n % 3 ? '#ffffff' : '#ffe04a', drag:5}); } }
+    return f; }); };
+  const ps = put('P', me), es = put('E', foe); suS.cast = {P:ps, E:es};
+  P = ps[0]; E = es[0]; suS.bench.P = ps.slice(1); suS.bench.E = es.slice(1);
+}
+function suSync(){   // the name tags, and the field if a pick changed
+  const tm = isTeam(), flv = fighterLevel(foePick, false), key = [(tm && pickTeam.length ? pickTeam.map(curForm) : [curForm(pick)]).join(), (tm && foeTeam.length ? foeTeam : [foePick]).map(k => foeForm(k, flv)).join(), diff, flv].join('|');
+  if(key !== suS.key) suStage();
+  suSave();
+  const need = n => `PICK ${3 - n} MORE`, me = SPECIES[curForm(pick)], foe = SPECIES[foeForm(foePick, flv)];
+  $('#suMeName').textContent = tm ? 'YOUR TEAM' : me.name;
+  $('#suMeLine').textContent = tm ? (pickTeam.length < 3 ? need(pickTeam.length) : `${me.name} LEADS`) : `LV ${levelOf(curForm(pick))} \u00b7 ${me.types.join(' / ')}`;
+  $('#suFoeName').textContent = tm ? 'FOE TEAM' : foe.name;
+  $('#suFoeLine').textContent = tm && foeTeam.length < 3 ? need(foeTeam.length) : foe.dummy ? 'TRAINING' : `LV ${foeLv()} \u00b7 ${DIFFS[diff].label}`;
+  $('#suPips').innerHTML = tm || foe.dummy ? '' : DIFF_KEYS.map(d => `<i class="${beaten(foePick, d) ? 'on' : ''}"></i>`).join('');
+  $('#suMe').setAttribute('aria-label', tm ? 'Change your team' : `Your critter: ${me.name}. Change it`); $('#suFoe').setAttribute('aria-label', tm ? 'Change the foe team and difficulty' : `Your opponent: ${foe.name}, ${DIFFS[diff].label}. Change it`);
+  $('#suMe').classList.toggle('wide', tm); $('#suFoe').classList.toggle('wide', tm);
+  suLand(); suBox();
+}
+function suLand(){ const k = mapPick, l = $('#suLand'); l.querySelector('span').textContent = k === 'RANDOM' ? 'RANDOM ARENA' : MAPS[k].name.toUpperCase(); l.style.setProperty('--tc', k === 'RANDOM' ? '#ffffff' : TYPES[k].c); l.setAttribute('aria-label', `Arena: ${k === 'RANDOM' ? 'random' : MAPS[k].name}. See every arena`); }
+// keeps the buttons exactly over the arena and the tags on the critters
+function suBox(){
+  const u = S/DPR, h = suHome(), zE = E ? szOf(E)*suK(E) : 1, j = [OX/DPR, OY/DPR, u, H, h.E, h.P, zE, suS.key.length].map(n => Math.round(n*100)).join(); if(j === suS.box) return; suS.box = j;
+  const w = $('#suWorld').style; w.left = OX/DPR + 'px'; w.top = OY/DPR + 'px'; w.width = W*u + 'px'; w.height = H*u + 'px'; $('#suWorld').style.setProperty('--u', u + 'px');
+  $('#suFoe').style.top = (h.E + 2)*u + 'px'; $('#suFoe').style.height = (31*zE + 3)*u + 'px'; $('#suMe').style.top = (h.P + 2)*u + 'px';
+}
+function suTick(dt){
+  const lift = Math.min(1, dt*9);
+  for(const side of ['P', 'E']) for(const f of (suS.cast || {})[side] || []){
+    const y = suSpot(side) + f.slotDy, front = side === 'E' || suS.tray === 'select'; f.y += (y - f.y)*(REDUCED ? 1 : lift); f.moving = false; f.view = front ? 'front' : 'back'; f.lastFB = f.view;
+    if(f !== P && f !== E && f.popT > 0) f.popT = Math.max(0, f.popT - dt);
+  }
+  // the glass turns to where it's headed, then its light changes the field
+  suG.pos += (suG.to - suG.pos)*(suG.drag ? 1 : REDUCED ? 1 : Math.min(1, dt*12));
+  if(suG.apply > 0 && !suG.drag){ suG.apply -= dt; if(suG.apply <= 0){ const k = SU_PANES[suMod(suG.to)]; if(k !== mapPick) suMapPick(k); } }
+  if(mapPick === 'RANDOM' && !REDUCED){ suG.rnd += dt; if(suG.rnd > 1.7){ suG.rnd = 0; const o = MAP_ORDER.filter(k => k !== curMap); suArena(o[Math.random()*o.length|0]); } }
+  if(suS.wipe){ suS.wipe.t += dt; if(suS.wipe.t >= suS.wipe.d) suS.wipe = null; }
+  if(!screens.setup.hidden){ suBox(); suLensDraw(); }
+}
+function suMapPick(k){ mapPick = k; try{ STORE.setItem('critterclash.map', k); }catch(e){} suG.rnd = 0; if(suOn()){ if(k !== 'RANDOM') suArena(k); } else if(k !== 'RANDOM') setMap(k); syncMaps(); suLand(); srSay(k === 'RANDOM' ? 'Random arena' : MAPS[k].name); }
+function suTurn(n){ if(suG.drag) return; suG.to = Math.round(suG.to) + n; suG.apply = .16; sfx.count(); }
+// the new arena shows inside the light sweeping out from the lamp; the old one stays where it hasn't reached yet
+function suArena(k){
+  if(k === curMap) return;
+  if(!REDUCED){ const c = document.createElement('canvas'); c.width = arenaCv.width; c.height = arenaCv.height; c.getContext('2d').drawImage(arenaCv, 0, 0); suS.wipe = {cv:c, t:0, d:.5, col:TYPES[k].c}; }
+  setMap(k);
+}
+function suCone(half){ const x = W/2, y = A.y - 14, L = 900; ctx.moveTo(x, y); for(let i = 0; i <= 12; i++){ const a = Math.PI/2 - half + half*2*i/12; ctx.lineTo(x + Math.cos(a)*L, y + Math.sin(a)*L); } ctx.closePath(); }
+function suWipeDraw(){
+  const w = suS.wipe; if(!w || !suOn() || w.cv.height !== arenaCv.height) return;
+  const q = w.t / w.d, half = (1 - (1 - q)**2) * Math.PI*.62;
+  ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H); suCone(half); ctx.clip('evenodd'); ctx.drawImage(w.cv, 0, 0); ctx.restore();
+  ctx.save(); ctx.beginPath(); ctx.rect(A.x, A.y, A.w, A.h); ctx.clip(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = w.col;
+  ctx.globalAlpha = .5*(1 - q); ctx.beginPath(); suCone(half); ctx.fill();
+  ctx.restore();
+}
+function suBeam(){   // the pane's light on the field
+  const k = SU_PANES[suMod(suG.pos)], x = W/2, sw = REDUCED ? 0 : Math.sin(time*.7)*5; if(screens.setup.hidden) return;
+  ctx.save(); ctx.beginPath(); ctx.rect(A.x, A.y, A.w, A.h); ctx.clip(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = k === 'RANDOM' ? '#fff2c0' : TYPES[k].c;
+  for(const [w0, w1, a] of [[10, 66, .09], [6, 44, .09]]){ ctx.globalAlpha = a; ctx.beginPath(); ctx.moveTo(x - w0, A.y); ctx.lineTo(x + w0, A.y); ctx.lineTo(x + w1 + sw, A.y + A.h); ctx.lineTo(x - w1 + sw, A.y + A.h); ctx.closePath(); ctx.fill(); }
+  ctx.restore();
+}
+// the lamp's glass from the side: ribbed panes around a turning drum, in a brass frame
+const suRGB = {}; function suCol(c){ if(!suRGB[c]){ const n = parseInt(c.slice(1), 16); suRGB[c] = [n >> 16, n >> 8 & 255, n & 255]; } return suRGB[c]; }
+function suLensDraw(){
+  const g = $('#suLensCv').getContext('2d'), CX = 56, R = 47, D = .52, r = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+  g.clearRect(0, 0, 112, 28);
+  for(let x = -R; x < R; x++){
+    const th = Math.asin((x + .5)/R), u = suG.pos + th/D, i = Math.round(u), fr = u - i, k = SU_PANES[suMod(i)], cs = Math.cos(th), lead = Math.abs(fr) > .5 - .07/Math.max(.25, cs);
+    const near = clamp(1 - Math.abs(u - suG.pos)*1.6, 0, 1), top = Math.round(5 + (1 - cs)*2), h = 18 - Math.round((1 - cs)*4);
+    if(lead){ r(CX + x, top, 1, h, '#1a1226'); continue; }
+    let c = suCol(k === 'RANDOM' ? TYPES[MAP_ORDER[suMod(Math.floor((fr + .5)*6) + Math.floor(time*3)) % 18]].c : TYPES[k].c);
+    const sh = .34 + .5*cs + near*.24;
+    for(let y = 0; y < h; y++){ const rib = y % 4 === 0 ? 26 : y % 4 === 3 ? -20 : 0, gl = near*Math.max(0, 1 - Math.abs(y - h/2)/6)*70*(REDUCED ? 1 : .85 + .15*Math.sin(time*7));
+      g.fillStyle = `rgb(${c.map(v => clamp(Math.round(v*sh + rib + gl), 0, 255)).join()})`; g.fillRect(CX + x, top + y, 1, 1); }
+  }
+  // brass: the roof ring and base, a pointer over the pane in front
+  r(CX - 44, 2, 88, 4, '#1a1226'); r(CX - 43, 3, 86, 2, '#c89a3a'); r(CX - 43, 3, 86, 1, '#f0cc6a');
+  r(CX - 46, 22, 92, 5, '#1a1226'); r(CX - 45, 23, 90, 3, '#c89a3a'); r(CX - 45, 23, 90, 1, '#f0cc6a'); r(CX - 45, 25, 90, 1, '#8a6424');
+  for(let x = -40; x <= 40; x += 10) r(CX + x, 24, 1, 1, '#5a3a14');
+  r(CX - 4, 0, 8, 4, '#1a1226'); r(CX - 3, 1, 6, 1, '#ffe9a0'); r(CX - 2, 2, 4, 1, '#ffd23f'); r(CX - 1, 3, 2, 1, '#ffd23f');
+  r(CX - 14, 4, 1, 19, '#f0cc6a'); r(CX + 13, 4, 1, 19, '#f0cc6a'); r(CX - 15, 4, 1, 19, '#1a1226'); r(CX + 14, 4, 1, 19, '#1a1226');
+}
+// what a tutorial step lights up: the critter and its name tag together
+function suMark(id){ const a = $(id).getBoundingClientRect(), b = $(id + ' .wtag').getBoundingClientRect(), left = Math.min(a.left, b.left), top = Math.min(a.top, b.top), r = {left, top, width: Math.max(a.right, b.right) - left, height: Math.max(a.bottom, b.bottom) - top}; return {getBoundingClientRect: () => r}; }
+$('#suMe').addEventListener('click', () => suOpen('select'));
+$('#suFoe').addEventListener('click', () => suOpen('selectFoe'));
+for(const id of ['#suLens', '#suLand']) $(id).addEventListener('click', () => suOpen('selectMap'));
+$('#suPrev').addEventListener('click', () => suTurn(-1)); $('#suNext').addEventListener('click', () => suTurn(1));
+{ // swiping anywhere on the field turns the glass (a swipe that starts on a button doesn't press it)
+  const el = $('#setup'); let d = null, ate = 0;
+  el.addEventListener('pointerdown', e => { if(e.button || d) return; d = {id:e.pointerId, x:e.clientX, y:e.clientY, from:suG.to, on:false, i:Math.round(suG.to)}; });
+  addEventListener('pointermove', e => { if(!d || e.pointerId !== d.id) return; const dx = e.clientX - d.x;
+    if(!d.on){ if(Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(e.clientY - d.y)) return; d.on = true; suG.drag = d; d.x = e.clientX; return; }
+    suG.to = d.from - dx/(app.clientWidth < 600 ? 74 : 110); const i = Math.round(suG.to); if(i !== d.i){ d.i = i; sfx.count(); } });
+  const end = e => { if(!d || e.pointerId !== d.id) return; if(d.on){ ate = performance.now(); let to = Math.round(suG.to); if(to === Math.round(d.from) && Math.abs(suG.to - d.from) > .22) to += suG.to > d.from ? 1 : -1; suG.drag = null; suG.to = to; suG.apply = .05; } d = null; };
+  addEventListener('pointerup', end); addEventListener('pointercancel', end);
+  el.addEventListener('click', e => { if(performance.now() - ate < 350){ e.preventDefault(); e.stopPropagation(); } }, true);
+  addEventListener('keydown', e => { if(screens.setup.hidden || tut.on && !tut.steps[tut.i]?.free) return; if(e.key === 'ArrowLeft' || e.key === 'ArrowRight'){ e.preventDefault(); suTurn(e.key === 'ArrowLeft' ? -1 : 1); } });
+  for(const id of ['#cards', '#foeCards']) $(id).addEventListener('wheel', e => { const c = e.currentTarget; if(!c.closest('.sheet') || Math.abs(e.deltaY) <= Math.abs(e.deltaX) || c.scrollWidth <= c.clientWidth || e.target.closest('.mvback')) return; c.scrollLeft += e.deltaY; e.preventDefault(); }, {passive:false});
+}
 let mapTilesBuilt = false;
 function drawRandomTile(cv2){
   const c = cv2.getContext('2d'); c.imageSmoothingEnabled = false;
@@ -12669,9 +12906,7 @@ function buildMapTiles(){
     b.append(tc, chip);
     b.setAttribute('aria-label', k === 'RANDOM' ? 'Random arena' : `${MAPS[k].name}, ${k} arena`);
     b.addEventListener('click', () => {
-      mapPick = k; try{ STORE.setItem('critterclash.map', k); }catch(e){}
-      if(k !== 'RANDOM') setMap(k);
-      sfx.blip(); syncMaps();
+      sfx.blip(); suMapPick(k); suG.to = suG.pos = suIdx(k);
     });
     grid.appendChild(b);
   }
@@ -12692,14 +12927,13 @@ function resumeGame(){
   if(net.on && net.pauseOpen){ net.pauseOpen = false; show(null); if(['count','fight'].includes(state)) setControls(true); return; }
   if(state!=='paused') return; state = prevState; show(null); setControls(true);
 }
-function toSelect(scr = 'select'){ state = 'select'; scarsReset(); fx=[]; parts=[]; projs=[]; floats=[]; msgQ=[]; msg.t=0; clampDiff(); syncCards(); demoScene(); show(scr); }
+function toSelect(scr = 'setup'){ state = 'select'; scarsReset(); fx=[]; parts=[]; projs=[]; floats=[]; msgQ=[]; msg.t=0; clampDiff(); suEnter(); syncCards(); demoScene(); show(scr); }
 // single player results: REMATCH (the same fight again), NEW FOE (keep your critters, pick another opponent) and MAIN MENU (home)
 function spResultBtns(){ const r = $('#rematchBtn'), c = $('#changeBtn'); r.textContent = 'REMATCH'; r.hidden = false; c.textContent = 'NEW FOE'; c.dataset.to = 'foe'; c.hidden = false; }
 
-function toModeSelect(){ state = 'select'; scarsReset(); fx=[]; parts=[]; projs=[]; floats=[]; msgQ=[]; msg.t=0; demoScene(); $('#recMode').textContent = recText(); show('selectMode'); }
-$('#spBtn').addEventListener('click', () => { ac(); sfx.blip(); if(needTrainer(() => $('#spBtn').click())) return; buildCards(); toModeSelect(); if(!tutSeen.sp) tutStart('sp'); });
-for(const id of ['#mode1Btn','#mode3Btn']) $(id).addEventListener('click', e => { const m = e.currentTarget.dataset.mode; setMode(m); toSelect(); tutEvent('mode-' + m); });
-$('#modeBackBtn').addEventListener('click', () => { if(tut.on) tutEnd(); openPlay(); });
+$('#spBtn').addEventListener('click', () => { ac(); sfx.blip(); if(needTrainer(() => $('#spBtn').click())) return; buildCards(); if(!tutSeen.sp) setMode('1v1'); toSelect(); if(!tutSeen.sp) tutStart('sp'); });
+for(const id of ['#mode1Btn','#mode3Btn']) $(id).addEventListener('click', e => { const m = e.currentTarget.dataset.mode; if(m === battleMode) return; sfx.blip(); suFill(m); setMode(m); demoScene(); });
+$('#suBackBtn').addEventListener('click', () => { sfx.blip(); if(tut.on) tutEnd(); openPlay(); });
 // PLAY on the home screen: pick SINGLE PLAYER, MULTIPLAYER or COLISEUM (BACK from each mode's first menu comes back here)
 function openPlay(){ demoScene(); setControls(false); state = 'title'; show('play'); mcSet(); mcStart(); }
 /* PLAY's island: every mode is a place on it, and its sign is the button. The COLISEUM (top left), the Beacon's
@@ -15729,20 +15963,19 @@ $('#brCopyBtn').addEventListener('click', e => {
   const fallback = () => { const r = document.createRange(); r.selectNodeContents($('#brCode')); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); b.textContent = 'SELECTED'; };
   try{ navigator.clipboard.writeText(code).then(done, fallback); }catch(_){ fallback(); }
 });
-$('#meNextBtn').addEventListener('click', () => { if(net.on){ toggleReady(); return; } sfx.blip(); clampDiff(); syncCards(); show('selectFoe'); tutEvent('meNext'); });
-$('#backBtn').addEventListener('click', () => { sfx.blip(); if(tut.on) tutEnd(); toModeSelect(); });
-$('#foeBackBtn').addEventListener('click', () => { sfx.blip(); show('select'); });
-$('#foeNextBtn').addEventListener('click', () => { sfx.blip(); buildMapTiles(); syncMaps(); show('selectMap'); tutEvent('foeNext'); });
-$('#mapBackBtn').addEventListener('click', () => { sfx.blip(); if(net.setup){ backToLobby(); return; } show('selectFoe'); });
+$('#meNextBtn').addEventListener('click', () => { if(net.on){ toggleReady(); return; } suClose(); });
+for(const id of ['#backBtn', '#foeBackBtn', '#foeNextBtn', '#suShade']) $(id).addEventListener('click', () => suClose());
+$('#mapBackBtn').addEventListener('click', () => { sfx.blip(); if(net.setup){ backToLobby(); return; } suClose(); });
 $('#arenaBtn').addEventListener('click', () => { if(!(net.on && net.role==='host')) return; sfx.blip(); pres({st:'map', ready:false}); syncReadyBtn(); syncMaps(); show('selectMap'); });
+$('#mapOkBtn').addEventListener('click', () => { ac(); if(net.setup){ backToLobby(); return; } if(net.on){ sfx.blip(); confirmArena(); return; } suClose(); });
 $('#fightBtn').addEventListener('click', () => {
-  ac(); if(net.setup){ backToLobby(); return; } if(net.on){ sfx.blip(); confirmArena(); return; }
+  ac(); if(isTeam()){ if(pickTeam.length < 3){ suOpen('select'); return; } if(foeTeam.length < 3){ suOpen('selectFoe'); return; } }
   startBattle();
   if(tut.on && tut.kind==='sp'){ tut.practice = true; DIFF = DIFFS.easy; E.ai.atk = 1e9; say('Practice battle!'); tutEvent('fight'); }
 });
 $('#rematchBtn').addEventListener('click', () => { if(net.on && net.br){ brPlayAgain(); return; } if(net.on){ playAgainOnline(); return; } startBattle(); });
 $('#nextBtn').addEventListener('click', e => { diff = e.currentTarget.dataset.d; startBattle(); });
-$('#changeBtn').addEventListener('click', () => { sfx.blip(); if(net.on || net.room){ leaveOnline(); return; } toSelect($('#changeBtn').dataset.to === 'foe' ? 'selectFoe' : 'select'); });
+$('#changeBtn').addEventListener('click', () => { sfx.blip(); if(net.on || net.room){ leaveOnline(); return; } toSelect($('#changeBtn').dataset.to === 'foe' ? 'selectFoe' : 'setup'); });
 $('#menuBtn').addEventListener('click', () => {
   sfx.blip();
   if(net.on || net.room){ leaveOnline(); return; }
@@ -15861,7 +16094,7 @@ function unzoom(){
 // menus only scroll up and down: if anything (a phone's own scrolling, a focused box) ever slides sideways, put it straight back
 document.addEventListener('scroll', e => { const t = e.target;
   if(t === document || t === document.documentElement){ if(window.scrollX) window.scrollTo(0, window.scrollY); }
-  else if(t && t.scrollLeft && t.closest && t.closest('#app')) t.scrollLeft = 0; }, {capture:true, passive:true});
+  else if(t && t.scrollLeft && t.closest && t.closest('#app') && !t.matches('.sheet > .cards')) t.scrollLeft = 0; }, {capture:true, passive:true});
 if(window.visualViewport){ let zt = 0; visualViewport.addEventListener('resize', () => { clearTimeout(zt); zt = setTimeout(unzoom, 300); }); }
 document.addEventListener('visibilitychange', () => { if(document.hidden) dropInput(); });
 app.addEventListener('contextmenu', e => e.preventDefault());
@@ -16425,7 +16658,7 @@ function lobbyMode(m){ if(net.role !== 'host' || !net.room || battleMode === m |
 function lobbyArena(){
   if(net.role !== 'host' || !net.room || net.me.ready) return;
   sfx.blip(); net.setup = true; buildMapTiles(); syncMaps();
-  $('#stepMap').textContent = 'MATCH SETUP'; $('#fightBtn').textContent = 'CONFIRM ARENA'; $('#mapBackBtn').hidden = false;
+  $('#stepMap').textContent = 'MATCH SETUP'; $('#mapOkBtn').textContent = 'CONFIRM ARENA'; $('#mapBackBtn').hidden = false;
   state = 'select'; show('selectMap');
 }
 function backToLobby(){
@@ -16518,7 +16751,7 @@ function paired(){
   if(net.role==='host') pres({st: net.me.ready ? 'ready' : 'lobby', team:pick, team3:pickTeam.slice(), mode:battleMode, lmap:mapPick, tr, card});   // the host may already be ready
   else { net.lob = true; $('#onCards').innerHTML = ''; pres({st:'lobby', ready:false, team:pick, team3:pickTeam.slice(), tr, card}); }
   $('#myCode').textContent = net.code; $('#copyBtn').disabled = false;
-  if(net.setup){ setScreenMode(); $('#stepMap').textContent = 'MATCH SETUP'; $('#fightBtn').textContent = 'CONFIRM ARENA'; $('#mapBackBtn').hidden = false; }   // the host is choosing the arena: the lobby shows them when they're back
+  if(net.setup){ setScreenMode(); $('#stepMap').textContent = 'MATCH SETUP'; $('#mapOkBtn').textContent = 'CONFIRM ARENA'; $('#mapBackBtn').hidden = false; }   // the host is choosing the arena: the lobby shows them when they're back
   else { state = 'online'; show('online'); setOnView('lobby'); }
   netMsg(net.role==='host' ? 'Your friend joined! Tap START when you\'re both ready.' : 'You joined! Waiting for the host to tap START...');
   sfx.go();
@@ -16566,13 +16799,13 @@ function setScreenMode(){
   $('#backBtn').hidden = on; $('#mapBackBtn').hidden = on; $('#arenaBtn').hidden = !(on && net.role==='host');
   $('#stepMe').textContent = !on ? 'STEP 1 OF 3' : 'VS ONLINE';   // online: the lobby has no numbered steps
   $('#stepMap').textContent = !on ? 'STEP 3 OF 3' : 'STEP 1 OF 3 · VS ONLINE';
-  $('#fightBtn').textContent = on ? 'CONFIRM ARENA' : 'FIGHT!';
+  $('#mapOkBtn').textContent = on ? 'CONFIRM ARENA' : 'DONE';
   syncReadyBtn();
   if(!on){ $('#cards').classList.remove('locked'); $('#app').classList.remove('net-on'); $('#netbar').hidden = true; $('#quitBtn').textContent = 'QUIT TO MENU'; $('#resumeBtn').textContent = 'RESUME'; }
 }
 function syncReadyBtn(){
   const b = $('#meNextBtn');
-  if(!net.on){ b.textContent = 'NEXT'; b.classList.remove('alt'); return; }
+  if(!net.on){ b.textContent = 'DONE'; b.classList.remove('alt'); return; }
   b.textContent = net.me.ready ? 'CANCEL READY' : 'READY';
   b.classList.toggle('alt', !!net.me.ready);
   $('#cards').classList.toggle('locked', !!net.me.ready);
@@ -16667,7 +16900,7 @@ function friendLeft(){
   if(net.lobby && net.role === 'host'){   // left the lobby: keep the code open for them (or someone else) to join again
     Object.assign(net, {on:false, lobby:false, peer:null, other:null, otherRaw:null}); setScreenMode();
     pres({st: net.me.ready ? 'ready' : 'wait'});
-    if(net.setup){ $('#stepMap').textContent = 'MATCH SETUP'; $('#fightBtn').textContent = 'CONFIRM ARENA'; $('#mapBackBtn').hidden = false; }
+    if(net.setup){ $('#stepMap').textContent = 'MATCH SETUP'; $('#mapOkBtn').textContent = 'CONFIRM ARENA'; $('#mapBackBtn').hidden = false; }
     else { state = 'online'; show('online'); setOnView('lobby'); }
     net.lobNote = 'Your friend left the lobby. Waiting for someone to join with this code...'; netMsg(net.lobNote); return;
   }
@@ -16987,24 +17220,14 @@ const TOUCH = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
 if(!TOUCH) benchBtns.forEach((b, j) => b.insertAdjacentHTML('beforeend', `<span class="kb" aria-hidden="true">${'QE'[j]}</span>`));   // computers: Q / E switch in the top / bottom teammate
 const tapW = cap => TOUCH ? (cap ? 'Tap' : 'tap') : (cap ? 'Click' : 'click');
 function spSteps(){
-  const R = ROLES;
   return [
     // each screen: read the tips with NEXT (screen locked), then a "your turn" step unlocks it to choose and move on
-    {screen:'selectMode', target:()=>$('#mode1Btn'), place:'bottom', text:'<b>1V1</b>: one critter each, a classic duel. <b>3V3</b>: a team battle. Pick three and switch between them.'},
-    {screen:'selectMode', free:true, wait:'mode-1v1', place:'top', enter:()=>{ $('#mode3Btn').disabled = true; }, text:`<b>Your turn:</b> ${tapW()} <b>1V1</b> to learn the basics.`},
-    {screen:'select', target:()=>$('#cards'), place:'bottom', enter:()=>{ $('#mode3Btn').disabled = false; }, text:'<b>Choose your critter.</b> Cards show its types, class, HP and speed. Most critters also have a <b>passive</b>, an always-on bonus.'},
-    {screen:'select', target:()=>$('#cards'), place:'bottom', text:'Critters earn <b>XP</b> by battling, most from wins. Level ups add HP and damage and open <b>new moves</b>, which a <b>scroll</b> teaches in MY CRITTERS. Some critters <b>evolve</b>. Fighting the <b>same foe</b> again and again earns less.'},
-    {screen:'select', place:'bottom', text:'Your <b>trainer</b> earns XP too. Trainer level ups give <b>UNLOCK PACKS</b>, and packs can hold <b>new critters</b>.'},
-    {screen:'select', target:()=>$('#cards'), place:'bottom', text:`<b>${R.agile.label}</b>: fast but fragile. <b>${R.balanced.label}</b>: in between. <b>${R.bulky.label}</b>: slow, tough, hits hard.`},
-    {screen:'select', target:()=>$('#vsLine'), place:'top', text:`This line shows the picked critter's moves. To change them, ${tapW()} <b>&#8644; MOVES</b> on its card. <b>RANDOM</b> picks a critter for you.` + (PLAY_IDS.length < LINE_IDS.length ? ' Grey <b>COMING SOON</b> cards are critters on the way; they can\'t be picked yet.' : '')},
-    {screen:'select', free:true, wait:'meNext', place:'top', text:`<b>Your turn:</b> pick a critter, then ${tapW()} <b>NEXT</b>.`},
-    {screen:'selectFoe', target:()=>$('#foeCards'), place:'bottom', text:'<b>Choose your opponent.</b> <b>RANDOM</b> picks a surprise.'},
-    {screen:'selectFoe', target:()=>document.querySelector('#foeCards .card[aria-pressed="true"] .pips'), place:'bottom', text:()=>`These three boxes fill in when <b>${SPECIES[pick].name}</b> beats this opponent on <b>Easy</b>, <b>Medium</b> and <b>Hard</b>. Every critter you play has its own set of boxes.`},
-    {screen:'selectFoe', target:()=>$('#foeInfo'), place:'top', text:'This line shows how hard your moves hit it. Over ×1 is strong, under ×1 is weak.'},
-    {screen:'selectFoe', target:()=>$('#diffRow'), place:'top', text:'Difficulty: win to unlock the next one. Harder foes are higher level and further evolved, and <b>HARD</b> foes bring their strongest moves.'},
-    {screen:'selectFoe', free:true, wait:'foeNext', place:'top', text:`<b>Your turn:</b> pick an opponent and a difficulty, then ${tapW()} <b>NEXT</b>.`},
-    {screen:'selectMap', target:()=>$('#mapGrid'), place:'bottom', text:'<b>Choose the arena.</b> Arenas are just for looks. <b>RANDOM</b> changes every fight.'},
-    {screen:'selectMap', free:true, wait:'fight', place:'top', text:`<b>Your turn:</b> pick an arena, then ${tapW()} <b>FIGHT!</b> for a <b>practice battle</b>. It won't count.`},
+    {screen:'setup', target:()=>suMark('#suMe'), place:'top', enter:()=>{ $('#mode3Btn').disabled = true; }, text:`This is the battlefield, and you set it up right here. <b>Your critter</b> stands at the bottom: ${tapW()} it to pick another one or change its moves.`},
+    {screen:'setup', target:()=>suMark('#suFoe'), place:'bottom', text:`<b>Your opponent</b> stands at the top: ${tapW()} it to pick who you fight and the <b>difficulty</b>. Beat an opponent to unlock the next difficulty against it.`},
+    {screen:'setup', target:()=>$('#suGlass'), place:'bottom', text:'<b>The lamp glass</b> has a pane for every land. ' + (TOUCH ? '<b>Swipe the ground</b>' : '<b>Drag the ground</b>') + ' to turn it, and its light changes the arena. Arenas are just for looks.'},
+    {screen:'setup', target:()=>document.querySelector('.suseg'), place:'bottom', text:'<b>1V1</b> is a classic duel. <b>3V3</b> is a team battle: pick three and switch between them.'},
+    {screen:'setup', place:'bottom', text:'Battles give <b>XP</b>, most from wins. Critter level ups add HP and damage and open <b>new moves</b>, which a <b>scroll</b> teaches in MY CRITTERS. Trainer level ups give <b>UNLOCK PACKS</b>, and packs can hold <b>new critters</b>.'},
+    {screen:'setup', free:true, wait:'fight', place:'top', text:`<b>Your turn:</b> set it up how you like, then ${tapW()} <b>FIGHT!</b> for a <b>practice battle</b>. It won't count.`},
     {battle:true, until:()=>state==='fight', noNext:true, place:'top', text:'The trainers send out their critters. Get ready...'},
     {battle:true, target:()=>worldRect(A.x, A.y, A.w, A.h), place:'top', text:'<b>You</b> start at the bottom, your <b>opponent</b> at the top.'},
     {battle:true, target:()=>worldRect(...hudRects().me), place:'top', text:'<b>Your HP</b> is down here, theirs is at the top. Get theirs to 0 to win.'},
@@ -17050,11 +17273,12 @@ function mpSteps(){
   ];
 }
 function teamSteps(){
+  const scr = net.on ? 'select' : 'setup';   // single player: on the battlefield
   return [
-    {screen:'select', place:'bottom', text:'<b>3V3 team battle:</b> each side brings three critters. Every difficulty is open from the start.'},
-    {screen:'select', target:()=>$('#cards'), place:'bottom', text:`Pick <b>3 critters in order</b>. The first one leads. ${tapW(true)} a picked one again to remove it. <b>RANDOM</b> picks a whole team.`},
-    {screen:'select', place:'bottom', text: TOUCH ? 'In battle, your teammates\' icons sit on the <b>left</b>. <b>Tap one</b> to switch it in. Then both icons cool down for <b>6 seconds</b>. HP carries over; status effects wear off.' : 'In battle, press <b>Q</b> to switch in the top teammate shown on the left, or <b>E</b> for the bottom one. Then both cool down for <b>6 seconds</b>. HP carries over; status effects wear off.'},
-    {screen:'select', place:'bottom', nextLabel:'GOT IT', text: TOUCH ? 'When a critter faints, the icons light up: <b>tap who comes in next</b> (5 seconds). Faint all three foes to win.' : 'When a critter faints, the icons light up: press <b>Q</b> (top) or <b>E</b> (bottom) for who comes in next (5 seconds). Faint all three foes to win.'},
+    {screen:scr, place:'bottom', text:'<b>3V3 team battle:</b> each side brings three critters. Every difficulty is open from the start.'},
+    {screen:scr, target:()=>net.on ? $('#cards') : suMark('#suMe'), place:'bottom', text:`${net.on ? '' : `${tapW(true)} your team to change it. `}Pick <b>3 critters in order</b>. The first one leads. ${tapW(true)} a picked one again to remove it. <b>RANDOM</b> picks a whole team.`},
+    {screen:scr, place:'bottom', text: TOUCH ? 'In battle, your teammates\' icons sit on the <b>left</b>. <b>Tap one</b> to switch it in. Then both icons cool down for <b>6 seconds</b>. HP carries over; status effects wear off.' : 'In battle, press <b>Q</b> to switch in the top teammate shown on the left, or <b>E</b> for the bottom one. Then both cool down for <b>6 seconds</b>. HP carries over; status effects wear off.'},
+    {screen:scr, place:'bottom', nextLabel:'GOT IT', text: TOUCH ? 'When a critter faints, the icons light up: <b>tap who comes in next</b> (5 seconds). Faint all three foes to win.' : 'When a critter faints, the icons light up: press <b>Q</b> (top) or <b>E</b> (bottom) for who comes in next (5 seconds). Faint all three foes to win.'},
   ];
 }
 function homeSteps(){
@@ -17159,6 +17383,7 @@ function tutScrollTo(s){
   const ch = tutEl.card.getBoundingClientRect().height + 14, H_ = sc.clientHeight, place = s.place || 'bottom';
   const r = t.getBoundingClientRect(), top = r.top - sc.getBoundingClientRect().top;
   // the pinned BACK / NEXT bar sits just above the tutorial box's bottom spot: keep the target above it, not behind it
+  if(s.screen === 'setup') return;
   const dk = sc.querySelector(':scope > .dock'), dkH = dk && !dk.contains(t) && dk.offsetHeight ? dk.offsetHeight : 0;
   const regTop = place==='top' ? ch : 0, regH = H_ - ch - (dkH ? dkH + (place==='top' ? ch : 0) : 0);
   const want = r.height <= regH ? regTop + (regH - r.height)/2 : regTop + 8;
