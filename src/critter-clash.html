@@ -1939,7 +1939,7 @@ html.reduced .drag-ghost{rotate:none}
     <div class="row dock">
       <button class="btn alt" id="backBtn">BACK</button>
       <button class="btn alt" id="arenaBtn" hidden>CHANGE ARENA</button>
-      <button class="btn" id="meNextBtn">DONE</button>
+      <button class="btn" id="meNextBtn">NEXT</button>
     </div>
   </section>
 
@@ -2132,6 +2132,16 @@ html.reduced .drag-ghost{rotate:none}
     <button class="btn alt" id="shBackBtn" type="button">BACK</button>
   </section>
 
+  <section id="selectMode" class="screen" hidden>
+    <p class="step">SINGLE PLAYER</p>
+    <h2 class="panel-title">CHOOSE A MODE</h2>
+    <div class="menu wide modepick">
+      <button class="btn modebig" id="mode1Btn" type="button" data-mode="1v1"><span class="mt">1V1</span><small>One critter each. A classic duel.</small></button>
+      <button class="btn alt modebig" id="mode3Btn" type="button" data-mode="team"><span class="mt">3V3</span><small>Team battle. Pick three and switch between them.</small></button>
+    </div>
+    <button class="btn alt" id="modeBackBtn" type="button">BACK</button>
+    <div class="rec" id="recMode"></div>
+  </section>
   <section id="setup" class="screen" hidden>
     <h2 class="srh">BATTLE SETUP</h2>
     <div class="suworld" id="suWorld">
@@ -2144,7 +2154,7 @@ html.reduced .drag-ghost{rotate:none}
       </div>
       <button class="suland" id="suLand" type="button"><i aria-hidden="true"></i><span></span></button>
       <div class="suseg" role="group" aria-label="Battle mode">
-        <button id="mode1Btn" type="button" data-mode="1v1">1V1</button><button id="mode3Btn" type="button" data-mode="team">3V3</button>
+        <button id="su1Btn" type="button" data-mode="1v1">1V1</button><button id="su3Btn" type="button" data-mode="team">3V3</button>
       </div>
       <div class="sudock"><button class="btn alt" id="suBackBtn" type="button">BACK</button><button class="btn" id="fightBtn" type="button">FIGHT!</button></div>
     </div>
@@ -2161,7 +2171,7 @@ html.reduced .drag-ghost{rotate:none}
     <div class="rec" id="recFoe"></div>
     <div class="row dock">
       <button class="btn alt" id="foeBackBtn">BACK</button>
-      <button class="btn" id="foeNextBtn">DONE</button>
+      <button class="btn" id="foeNextBtn">NEXT</button>
     </div>
   </section>
 
@@ -2172,7 +2182,7 @@ html.reduced .drag-ghost{rotate:none}
     <p class="hint" id="mapLine"></p>
     <div class="dock">
       <button class="btn alt" id="mapBackBtn">BACK</button>
-      <button class="btn" id="mapOkBtn">DONE</button>
+      <button class="btn" id="mapOkBtn">FIGHT!</button>
     </div>
   </section>
 
@@ -2250,6 +2260,7 @@ const SHOP_OPEN = false;
 // cards, and nothing mentions critter cards. Cards and packs already owned stay in the save; true brings it all back.
 const CARDS_ON = false;
 try{ DEV = localStorage.getItem('critterclash.devmode') === '1'; }catch(e){}
+const SU = DEV;   // BATTLE SETUP on the battlefield: dev mode only for now. Player mode keeps CHOOSE A MODE and the three pick screens. Release it to everyone: const SU = true;
 const DEV_KEYS = new Set(['critterclash.stars', 'critterclash.emfresh', 'critterclash.pwrefund', 'critterclash.xp', 'critterclash.forms', 'critterclash.loadout', 'critterclash.armor', 'critterclash.progress2',
   'critterclash.teamprog', 'critterclash.record', 'critterclash.foerun', 'critterclash.unlocked', 'critterclash.trainerxp', 'critterclash.streak', 'critterclash.usage', 'critterclash.cosmetics', 'critterclash.gauntlet', 'critterclash.gbest', 'critterclash.gstats', 'critterclash.gcards', 'critterclash.gshop', 'critterclash.gmoves', 'critterclash.fav', 'critterclash.pet', 'critterclash.focus', 'critterclash.gear', 'critterclash.beacon', 'critterclash.coins', 'critterclash.setup']);
 const STORE = {   // every save read and write below goes through here
@@ -5472,7 +5483,7 @@ function musicJingle(win){ musicDuck(1); musicPlay(win ? 'win' : 'lose', 'menu')
 // which music goes with each screen (battles pick their arena's track when they start)
 function musicForScreen(name){
   if(name==='title' || name==='play' || (name==='gauntlet' && state==='title' && !gaFromBattle)) musicPlay('title');
-  else if(['setup','select','selectFoe','selectMap','online','collection','monster','evolve','trainer','trainerEdit','codes','friends'].includes(name) || (name==='settings' && !['count','fight','paused','ko'].includes(state))) musicPlay('menu');
+  else if(['setup','select','selectFoe','selectMap','selectMode','online','collection','monster','evolve','trainer','trainerEdit','codes','friends'].includes(name) || (name==='settings' && !['count','fight','paused','ko'].includes(state))) musicPlay('menu');
   if(name==='pause') musicDuck(.35); else if(name===null || name==='result') musicDuck(1);
 }
 document.addEventListener('visibilitychange', () => { if(!SND.ac) return; if(document.hidden) SND.ac.suspend(); else audioRevive(); });
@@ -10229,7 +10240,7 @@ function render0(){
 }
 
 /* ================= DOM / UI ================= */
-const screens = {settings:$('#settings'), title:$('#title'), play:$('#play'), gauntlet:$('#gauntlet'), pack:$('#pack'), online:$('#online'), royale:$('#royale'), selectFoe:$('#selectFoe'), setup:$('#setup'), select:$('#select'), selectMap:$('#selectMap'), result:$('#result'), pause:$('#pausemenu'), collection:$('#collection'), monster:$('#monster'), evolve:$('#evolve'), trainer:$('#trainer'), trainerEdit:$('#trainerEdit'), codes:$('#codes'), friends:$('#friends'), shop:$('#shop'), store:$('#store')};
+const screens = {settings:$('#settings'), title:$('#title'), play:$('#play'), gauntlet:$('#gauntlet'), pack:$('#pack'), online:$('#online'), royale:$('#royale'), selectFoe:$('#selectFoe'), setup:$('#setup'), selectMode:$('#selectMode'), select:$('#select'), selectMap:$('#selectMap'), result:$('#result'), pause:$('#pausemenu'), collection:$('#collection'), monster:$('#monster'), evolve:$('#evolve'), trainer:$('#trainer'), trainerEdit:$('#trainerEdit'), codes:$('#codes'), friends:$('#friends'), shop:$('#shop'), store:$('#store')};
 let scrStack = ['title'], mDir = 1;   // the way through the menus: going deeper slides in from the right, going back from the left
 function show(name){
   if(name && screens[name]){
@@ -10334,7 +10345,7 @@ function tickNum(el, v){   // counts from the shown number to the new one, then 
    the phone's back gesture (standalone page only: inside Claude the page is framed) press it; in a battle they pause. */
 const BACK_BTN = {friends:'#frBackBtn', codes:'#codesBackBtn', store:'#stBackBtn', collection:'#colBackBtn', monster:'#monBackBtn', trainer:'#tcBackBtn', trainerEdit:'#teCancel',
   online:'#netBackBtn', royale:'#brBackBtn', settings:'#setDone', select:'#backBtn', play:'#playBackBtn', gauntlet:'#gaBackBtn', pack:'#pkBackBtn', shop:'#shBackBtn',
-  setup:'#suBackBtn', selectFoe:'#foeBackBtn', selectMap:'#mapBackBtn', pause:'#resumeBtn', result:'#menuBtn', evolve:'#evoStop'};
+  setup:'#suBackBtn', selectMode:'#modeBackBtn', selectFoe:'#foeBackBtn', selectMap:'#mapBackBtn', pause:'#resumeBtn', result:'#menuBtn', evolve:'#evoStop'};
 function goBack(){
   if(gcu){ gcUpTap(); return; }   // the card upgrade pop-up: skip its animation, or close it
   if(!$('#stPop').hidden){ stPopClose(); return; }   // a shop item's pop-up
@@ -12416,7 +12427,7 @@ function buildCardGrids(){
   pick = curForm(pick); for(let i=0;i<pickTeam.length;i++) pickTeam[i] = curForm(pickTeam[i]);
   foePick = lineIdOf(foePick); for(let i=0;i<foeTeam.length;i++) foeTeam[i] = lineIdOf(foeTeam[i]);
   flipReset(); const me = $('#cards'), foe = $('#foeCards'), flv = foeLv(), sl = [me.scrollLeft, foe.scrollLeft]; me.innerHTML = ''; foe.innerHTML = '';
-  for(const id of [...LINE_IDS].sort((a, b) => isUnlocked(b) - isUnlocked(a))) me.appendChild(flipWrap(makeCard(id, 'me', curForm(id))));   // the ones you have come first
+  for(const id of SU ? [...LINE_IDS].sort((a, b) => isUnlocked(b) - isUnlocked(a)) : LINE_IDS) me.appendChild(flipWrap(makeCard(id, 'me', curForm(id))));   // the ones you have come first
   for(const id of LINE_IDS) foe.appendChild(makeCard(id, 'foe', foeForm(id, flv)));
   if(DEV) foe.appendChild(makeCard('dummy', 'foe'));   // dev mode: a target dummy to test moves on
   foe.appendChild(makeRandomCard('foe')); me.appendChild(makeRandomCard('me'));
@@ -12508,7 +12519,8 @@ function syncCards(){
     $('#vsLine').textContent = `Your team: ${teamTxt(pickTeam, 'critters')}. The first one leads; tap a picked critter again to remove it.`;
     $('#foeInfo').textContent = `Foe team: ${teamTxt(foeTeam, 'opponents', k => foeForm(k, foeLv()))}.` + (foeTeam.length ? ` Leads with ${foe.name}: ${foeMoves(foe).map(k => MOVES[k].name).join(', ')}.` : '');
   }
-  if(!net.on){   // the trays: short lines, the field already shows who's picked
+  if(!SU){ if(!net.on) $('#meNextBtn').disabled = tm && pickTeam.length < 3; $('#foeNextBtn').disabled = tm && foeTeam.length < 3; }
+  else if(!net.on){   // the trays: short lines, the field already shows who's picked
     $('#meNextBtn').disabled = false;
     if(!tm){ $('#vsLine').textContent = `${loadoutOf(pick).map(k => MOVES[k].name).join(', ')}.${passiveLine(me)}`;
       if(!foe.dummy) $('#foeInfo').textContent = `It uses ${foeMoves(foe).map(k => MOVES[k].name).join(', ')}.${list ? ` Your moves: ${list}.` : ''}`; }
@@ -12693,13 +12705,14 @@ function showXp(rows){
    with the class "sheet"); the camera light then goes to that critter. Online play uses the same two screens full size.
    THE LAMP GLASS: the arenas are the panes of the lighthouse lamp's glass. Swiping the ground (or the arrows, or the arrow
    keys) turns it; the light of the pane in front sweeps over the field and changes it. Tapping it lists every arena. */
+if(SU) for(const id of ['#meNextBtn', '#foeNextBtn', '#mapOkBtn']) $(id).textContent = 'DONE';
 const SU_TRAYS = ['select', 'selectFoe', 'selectMap'];
-const suOn = () => state === 'select' && !net.on && !net.room && !br;
+const suOn = () => SU && state === 'select' && !net.on && !net.room && !br;
 const suTray = k => SU_TRAYS.includes(k) && screens[k].classList.contains('sheet');
 const SU_PANES = [...MAP_ORDER, 'RANDOM'], suIdx = k => Math.max(0, SU_PANES.indexOf(k)), suMod = i => ((Math.round(i) % SU_PANES.length) + SU_PANES.length) % SU_PANES.length;
 const suG = {pos:0, to:0, drag:null, apply:0, rnd:0};   // the glass: which pane faces the field (pos follows to)
 const suS = {bench:{P:[], E:[]}, key:'', tray:null, wipe:null, box:'', saved:''};
-try{ const v = JSON.parse(STORE.getItem('critterclash.setup') || 'null');   // your last setup
+try{ const v = SU && JSON.parse(STORE.getItem('critterclash.setup') || 'null');   // your last setup
   if(v && typeof v === 'object'){ const ok = k => typeof k === 'string' && !!SPECIES[k], arr = a => Array.isArray(a) ? a.filter(ok).slice(0, 3) : [];
     if(ok(v.me)) pick = v.me; if(ok(v.foe)) foePick = v.foe; pickTeam = arr(v.team); foeTeam = arr(v.foes); if(DIFFS[v.diff]) diff = v.diff; } }catch(e){}
 function suSave(){ const j = JSON.stringify({me:pick, foe:foePick, team:pickTeam, foes:foeTeam, diff}); if(j === suS.saved) return; suS.saved = j; try{ STORE.setItem('critterclash.setup', j); }catch(e){} }
@@ -12887,12 +12900,15 @@ function resumeGame(){
   if(net.on && net.pauseOpen){ net.pauseOpen = false; show(null); if(['count','fight'].includes(state)) setControls(true); return; }
   if(state!=='paused') return; state = prevState; show(null); setControls(true);
 }
-function toSelect(scr = 'setup'){ state = 'select'; scarsReset(); fx=[]; parts=[]; projs=[]; floats=[]; msgQ=[]; msg.t=0; clampDiff(); suEnter(); syncCards(); demoScene(); show(scr); }
+function toSelect(scr = SU ? 'setup' : 'select'){ state = 'select'; scarsReset(); fx=[]; parts=[]; projs=[]; floats=[]; msgQ=[]; msg.t=0; clampDiff(); if(SU) suEnter(); syncCards(); demoScene(); show(scr); }
 // single player results: REMATCH (the same fight again), NEW FOE (keep your critters, pick another opponent) and MAIN MENU (home)
 function spResultBtns(){ const r = $('#rematchBtn'), c = $('#changeBtn'); r.textContent = 'REMATCH'; r.hidden = false; c.textContent = 'NEW FOE'; c.dataset.to = 'foe'; c.hidden = false; }
 
-$('#spBtn').addEventListener('click', () => { ac(); sfx.blip(); if(needTrainer(() => $('#spBtn').click())) return; buildCards(); if(!tutSeen.sp) setMode('1v1'); toSelect(); if(!tutSeen.sp) tutStart('sp'); });
-for(const id of ['#mode1Btn','#mode3Btn']) $(id).addEventListener('click', e => { const m = e.currentTarget.dataset.mode; if(m === battleMode) return; sfx.blip(); suFill(m); setMode(m); demoScene(); });
+function toModeSelect(){ state = 'select'; scarsReset(); fx=[]; parts=[]; projs=[]; floats=[]; msgQ=[]; msg.t=0; demoScene(); $('#recMode').textContent = recText(); show('selectMode'); }
+$('#spBtn').addEventListener('click', () => { ac(); sfx.blip(); if(needTrainer(() => $('#spBtn').click())) return; buildCards(); if(!SU) toModeSelect(); else { if(!tutSeen.sp) setMode('1v1'); toSelect(); } if(!tutSeen.sp) tutStart('sp'); });
+for(const id of ['#mode1Btn','#mode3Btn']) $(id).addEventListener('click', e => { const m = e.currentTarget.dataset.mode; setMode(m); toSelect(); tutEvent('mode-' + m); });
+$('#modeBackBtn').addEventListener('click', () => { if(tut.on) tutEnd(); openPlay(); });
+for(const id of ['#su1Btn','#su3Btn']) $(id).addEventListener('click', e => { const m = e.currentTarget.dataset.mode; if(m === battleMode) return; sfx.blip(); suFill(m); setMode(m); demoScene(); });
 $('#suBackBtn').addEventListener('click', () => { sfx.blip(); if(tut.on) tutEnd(); openPlay(); });
 // PLAY on the home screen: pick SINGLE PLAYER, MULTIPLAYER or COLISEUM (BACK from each mode's first menu comes back here)
 function openPlay(){ demoScene(); setControls(false); state = 'title'; show('play'); mcSet(); mcStart(); }
@@ -15923,11 +15939,14 @@ $('#brCopyBtn').addEventListener('click', e => {
   const fallback = () => { const r = document.createRange(); r.selectNodeContents($('#brCode')); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); b.textContent = 'SELECTED'; };
   try{ navigator.clipboard.writeText(code).then(done, fallback); }catch(_){ fallback(); }
 });
-$('#meNextBtn').addEventListener('click', () => { if(net.on){ toggleReady(); return; } suClose(); });
-for(const id of ['#backBtn', '#foeBackBtn', '#foeNextBtn', '#suShade']) $(id).addEventListener('click', () => suClose());
-$('#mapBackBtn').addEventListener('click', () => { sfx.blip(); if(net.setup){ backToLobby(); return; } suClose(); });
+$('#meNextBtn').addEventListener('click', () => { if(net.on){ toggleReady(); return; } if(SU){ suClose(); return; } sfx.blip(); clampDiff(); syncCards(); show('selectFoe'); tutEvent('meNext'); });
+$('#backBtn').addEventListener('click', () => { if(SU){ suClose(); return; } sfx.blip(); if(tut.on) tutEnd(); toModeSelect(); });
+$('#foeBackBtn').addEventListener('click', () => { if(SU){ suClose(); return; } sfx.blip(); show('select'); });
+$('#foeNextBtn').addEventListener('click', () => { if(SU){ suClose(); return; } sfx.blip(); buildMapTiles(); syncMaps(); show('selectMap'); tutEvent('foeNext'); });
+$('#suShade').addEventListener('click', () => suClose());
+$('#mapBackBtn').addEventListener('click', () => { sfx.blip(); if(net.setup){ backToLobby(); return; } if(SU) suClose(); else show('selectFoe'); });
 $('#arenaBtn').addEventListener('click', () => { if(!(net.on && net.role==='host')) return; sfx.blip(); pres({st:'map', ready:false}); syncReadyBtn(); syncMaps(); show('selectMap'); });
-$('#mapOkBtn').addEventListener('click', () => { ac(); if(net.setup){ backToLobby(); return; } if(net.on){ sfx.blip(); confirmArena(); return; } suClose(); });
+$('#mapOkBtn').addEventListener('click', () => { ac(); if(net.setup){ backToLobby(); return; } if(net.on){ sfx.blip(); confirmArena(); return; } if(SU) suClose(); else startBattle(); });
 $('#fightBtn').addEventListener('click', () => {
   ac(); if(isTeam()){ if(pickTeam.length < 3){ suOpen('select'); return; } if(foeTeam.length < 3){ suOpen('selectFoe'); return; } }
   startBattle();
@@ -15935,7 +15954,7 @@ $('#fightBtn').addEventListener('click', () => {
 });
 $('#rematchBtn').addEventListener('click', () => { if(net.on && net.br){ brPlayAgain(); return; } if(net.on){ playAgainOnline(); return; } startBattle(); });
 $('#nextBtn').addEventListener('click', e => { diff = e.currentTarget.dataset.d; startBattle(); });
-$('#changeBtn').addEventListener('click', () => { sfx.blip(); if(net.on || net.room){ leaveOnline(); return; } toSelect($('#changeBtn').dataset.to === 'foe' ? 'selectFoe' : 'setup'); });
+$('#changeBtn').addEventListener('click', () => { sfx.blip(); if(net.on || net.room){ leaveOnline(); return; } toSelect($('#changeBtn').dataset.to === 'foe' ? 'selectFoe' : SU ? 'setup' : 'select'); });
 $('#menuBtn').addEventListener('click', () => {
   sfx.blip();
   if(net.on || net.room){ leaveOnline(); return; }
@@ -16759,13 +16778,13 @@ function setScreenMode(){
   $('#backBtn').hidden = on; $('#mapBackBtn').hidden = on; $('#arenaBtn').hidden = !(on && net.role==='host');
   $('#stepMe').textContent = !on ? 'STEP 1 OF 3' : 'VS ONLINE';   // online: the lobby has no numbered steps
   $('#stepMap').textContent = !on ? 'STEP 3 OF 3' : 'STEP 1 OF 3 · VS ONLINE';
-  $('#mapOkBtn').textContent = on ? 'CONFIRM ARENA' : 'DONE';
+  $('#mapOkBtn').textContent = on ? 'CONFIRM ARENA' : SU ? 'DONE' : 'FIGHT!';
   syncReadyBtn();
   if(!on){ $('#cards').classList.remove('locked'); $('#app').classList.remove('net-on'); $('#netbar').hidden = true; $('#quitBtn').textContent = 'QUIT TO MENU'; $('#resumeBtn').textContent = 'RESUME'; }
 }
 function syncReadyBtn(){
   const b = $('#meNextBtn');
-  if(!net.on){ b.textContent = 'DONE'; b.classList.remove('alt'); return; }
+  if(!net.on){ b.textContent = SU ? 'DONE' : 'NEXT'; b.classList.remove('alt'); return; }
   b.textContent = net.me.ready ? 'CANCEL READY' : 'READY';
   b.classList.toggle('alt', !!net.me.ready);
   $('#cards').classList.toggle('locked', !!net.me.ready);
@@ -17180,14 +17199,33 @@ const TOUCH = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
 if(!TOUCH) benchBtns.forEach((b, j) => b.insertAdjacentHTML('beforeend', `<span class="kb" aria-hidden="true">${'QE'[j]}</span>`));   // computers: Q / E switch in the top / bottom teammate
 const tapW = cap => TOUCH ? (cap ? 'Tap' : 'tap') : (cap ? 'Click' : 'click');
 function spSteps(){
+  const R = ROLES;
   return [
     // each screen: read the tips with NEXT (screen locked), then a "your turn" step unlocks it to choose and move on
-    {screen:'setup', target:()=>suMark('#suMe'), place:'top', enter:()=>{ $('#mode3Btn').disabled = true; }, text:`This is the battlefield, and you set it up right here. <b>Your critter</b> stands at the bottom: ${tapW()} it to pick another one or change its moves.`},
+    ...(SU ? [
+    {screen:'setup', target:()=>suMark('#suMe'), place:'top', enter:()=>{ $('#su3Btn').disabled = true; }, text:`This is the battlefield, and you set it up right here. <b>Your critter</b> stands at the bottom: ${tapW()} it to pick another one or change its moves.`},
     {screen:'setup', target:()=>suMark('#suFoe'), place:'bottom', text:`<b>Your opponent</b> stands at the top: ${tapW()} it to pick who you fight and the <b>difficulty</b>. Beat an opponent to unlock the next difficulty against it.`},
     {screen:'setup', target:()=>$('#suGlass'), place:'bottom', text:'<b>The lamp glass</b> has a pane for every land. ' + (TOUCH ? '<b>Swipe the ground</b>' : '<b>Drag the ground</b>') + ' to turn it, and its light changes the arena. Arenas are just for looks.'},
     {screen:'setup', target:()=>document.querySelector('.suseg'), place:'bottom', text:'<b>1V1</b> is a classic duel. <b>3V3</b> is a team battle: pick three and switch between them.'},
     {screen:'setup', place:'bottom', text:'Battles give <b>XP</b>, most from wins. Critter level ups add HP and damage and open <b>new moves</b>, which a <b>scroll</b> teaches in MY CRITTERS. Trainer level ups give <b>UNLOCK PACKS</b>, and packs can hold <b>new critters</b>.'},
     {screen:'setup', free:true, wait:'fight', place:'top', text:`<b>Your turn:</b> set it up how you like, then ${tapW()} <b>FIGHT!</b> for a <b>practice battle</b>. It won't count.`},
+    ] : [
+    {screen:'selectMode', target:()=>$('#mode1Btn'), place:'bottom', text:'<b>1V1</b>: one critter each, a classic duel. <b>3V3</b>: a team battle. Pick three and switch between them.'},
+    {screen:'selectMode', free:true, wait:'mode-1v1', place:'top', enter:()=>{ $('#mode3Btn').disabled = true; }, text:`<b>Your turn:</b> ${tapW()} <b>1V1</b> to learn the basics.`},
+    {screen:'select', target:()=>$('#cards'), place:'bottom', enter:()=>{ $('#mode3Btn').disabled = false; }, text:'<b>Choose your critter.</b> Cards show its types, class, HP and speed. Most critters also have a <b>passive</b>, an always-on bonus.'},
+    {screen:'select', target:()=>$('#cards'), place:'bottom', text:'Critters earn <b>XP</b> by battling, most from wins. Level ups add HP and damage and open <b>new moves</b>, which a <b>scroll</b> teaches in MY CRITTERS. Some critters <b>evolve</b>. Fighting the <b>same foe</b> again and again earns less.'},
+    {screen:'select', place:'bottom', text:'Your <b>trainer</b> earns XP too. Trainer level ups give <b>UNLOCK PACKS</b>, and packs can hold <b>new critters</b>.'},
+    {screen:'select', target:()=>$('#cards'), place:'bottom', text:`<b>${R.agile.label}</b>: fast but fragile. <b>${R.balanced.label}</b>: in between. <b>${R.bulky.label}</b>: slow, tough, hits hard.`},
+    {screen:'select', target:()=>$('#vsLine'), place:'top', text:`This line shows the picked critter's moves. To change them, ${tapW()} <b>&#8644; MOVES</b> on its card. <b>RANDOM</b> picks a critter for you.` + (PLAY_IDS.length < LINE_IDS.length ? ' Grey <b>COMING SOON</b> cards are critters on the way; they can\'t be picked yet.' : '')},
+    {screen:'select', free:true, wait:'meNext', place:'top', text:`<b>Your turn:</b> pick a critter, then ${tapW()} <b>NEXT</b>.`},
+    {screen:'selectFoe', target:()=>$('#foeCards'), place:'bottom', text:'<b>Choose your opponent.</b> <b>RANDOM</b> picks a surprise.'},
+    {screen:'selectFoe', target:()=>document.querySelector('#foeCards .card[aria-pressed="true"] .pips'), place:'bottom', text:()=>`These three boxes fill in when <b>${SPECIES[pick].name}</b> beats this opponent on <b>Easy</b>, <b>Medium</b> and <b>Hard</b>. Every critter you play has its own set of boxes.`},
+    {screen:'selectFoe', target:()=>$('#foeInfo'), place:'top', text:'This line shows how hard your moves hit it. Over ×1 is strong, under ×1 is weak.'},
+    {screen:'selectFoe', target:()=>$('#diffRow'), place:'top', text:'Difficulty: win to unlock the next one. Harder foes are higher level and further evolved, and <b>HARD</b> foes bring their strongest moves.'},
+    {screen:'selectFoe', free:true, wait:'foeNext', place:'top', text:`<b>Your turn:</b> pick an opponent and a difficulty, then ${tapW()} <b>NEXT</b>.`},
+    {screen:'selectMap', target:()=>$('#mapGrid'), place:'bottom', text:'<b>Choose the arena.</b> Arenas are just for looks. <b>RANDOM</b> changes every fight.'},
+    {screen:'selectMap', free:true, wait:'fight', place:'top', text:`<b>Your turn:</b> pick an arena, then ${tapW()} <b>FIGHT!</b> for a <b>practice battle</b>. It won't count.`},
+    ]),
     {battle:true, until:()=>state==='fight', noNext:true, place:'top', text:'The trainers send out their critters. Get ready...'},
     {battle:true, target:()=>worldRect(A.x, A.y, A.w, A.h), place:'top', text:'<b>You</b> start at the bottom, your <b>opponent</b> at the top.'},
     {battle:true, target:()=>worldRect(...hudRects().me), place:'top', text:'<b>Your HP</b> is down here, theirs is at the top. Get theirs to 0 to win.'},
@@ -17233,10 +17271,10 @@ function mpSteps(){
   ];
 }
 function teamSteps(){
-  const scr = net.on ? 'select' : 'setup';   // single player: on the battlefield
+  const scr = net.on || !SU ? 'select' : 'setup';   // single player: on the battlefield
   return [
     {screen:scr, place:'bottom', text:'<b>3V3 team battle:</b> each side brings three critters. Every difficulty is open from the start.'},
-    {screen:scr, target:()=>net.on ? $('#cards') : suMark('#suMe'), place:'bottom', text:`${net.on ? '' : `${tapW(true)} your team to change it. `}Pick <b>3 critters in order</b>. The first one leads. ${tapW(true)} a picked one again to remove it. <b>RANDOM</b> picks a whole team.`},
+    {screen:scr, target:()=>scr === 'select' ? $('#cards') : suMark('#suMe'), place:'bottom', text:`${scr === 'select' ? '' : `${tapW(true)} your team to change it. `}Pick <b>3 critters in order</b>. The first one leads. ${tapW(true)} a picked one again to remove it. <b>RANDOM</b> picks a whole team.`},
     {screen:scr, place:'bottom', text: TOUCH ? 'In battle, your teammates\' icons sit on the <b>left</b>. <b>Tap one</b> to switch it in. Then both icons cool down for <b>6 seconds</b>. HP carries over; status effects wear off.' : 'In battle, press <b>Q</b> to switch in the top teammate shown on the left, or <b>E</b> for the bottom one. Then both cool down for <b>6 seconds</b>. HP carries over; status effects wear off.'},
     {screen:scr, place:'bottom', nextLabel:'GOT IT', text: TOUCH ? 'When a critter faints, the icons light up: <b>tap who comes in next</b> (5 seconds). Faint all three foes to win.' : 'When a critter faints, the icons light up: press <b>Q</b> (top) or <b>E</b> (bottom) for who comes in next (5 seconds). Faint all three foes to win.'},
   ];
@@ -17361,7 +17399,7 @@ function tutEvent(name){ if(!tut.on) return; const s = tut.steps[tut.i]; if(s &&
 function tutEnd(toMenus){
   if(!tut.on) return;
   const wasPractice = tut.practice, kind = tut.kind, finished = tut.i >= tut.steps.length;
-  tut.on = false; tut.practice = false; tutEl.root.hidden = true; tutMarkSeen(kind); if(kind==='ga'){ tutMarkSeen('bc'); tutMarkSeen('ws'); tutMarkSeen('ix'); } if(kind==='team' && (finished || toMenus===true)) tutMarkSeen('teamDone'); app.classList.remove('tutpad'); $('#mode3Btn').disabled = false;   // finished or skipped: don't show it again
+  tut.on = false; tut.practice = false; tutEl.root.hidden = true; tutMarkSeen(kind); if(kind==='ga'){ tutMarkSeen('bc'); tutMarkSeen('ws'); tutMarkSeen('ix'); } if(kind==='team' && (finished || toMenus===true)) tutMarkSeen('teamDone'); app.classList.remove('tutpad'); $('#mode3Btn').disabled = $('#su3Btn').disabled = false;   // finished or skipped: don't show it again
   if(wasPractice && toMenus){ setControls(false); fx=[]; parts=[]; projs=[]; toSelect(); }
   else if(wasPractice && E && E.ai && E.ai.atk > 99) E.ai.atk = 1.2;   // never leave the practice foe frozen
 }
