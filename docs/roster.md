@@ -512,6 +512,10 @@ Damage per hit = power × 1.1 if the move matches a user type × class damage (N
 - THE LAMP GLASS at the top has one colored pane per arena, plus RANDOM. Swipe the ground, tap the arrows or press the left / right arrow keys to turn it: the light sweeps the new arena in. Tap the glass for the list of all arenas. RANDOM keeps changing the field and picks one when the battle starts.
 - 1V1 / 3V3 is a switch on the center line. Switching to 3V3 fills both teams; YOUR TEAM says PICK n MORE when someone is missing, and FIGHT! then opens your tray.
 - The last setup is remembered (critterclash.setup: me, foe, team, foes, diff; the arena stays in critterclash.map). Locked or unknown critters in it are skipped.
+- ON A COMPUTER (at least 330 px free on each side of the field and 560 px tall) there are no trays: YOUR CRITTER stands open in a panel on the left (cards, MOVES, info line) and OPPONENT on the right (cards, matchup line, difficulty), with the field always in view between them. The columns are picked so every card fits without scrolling; small cards get bigger names and types and drop the class line. In 3V3 the titles count the team (YOUR TEAM 2/3).
+  - ENTER starts the fight (shown on FIGHT!), the left / right arrows, the scroll wheel over the field or dragging the ground turn the glass, Escape goes back. ENTER presses a button instead if you reached it with TAB.
+  - The mouse over a critter makes it hop and lights its name tag; clicking it points at its panel. A newly picked critter faces you for a second.
+  - Clicking the glass opens the arena list (two rows) over the bottom; the panels stay behind it, dimmed and not clickable. NEW FOE after a battle points at the opponent panel. Narrow windows and tablets use the trays, and it switches when the window is resized.
 - Online keeps full-screen critter and arena screens. With reduced motion nothing sweeps or slides.
 
 ## Arena screen

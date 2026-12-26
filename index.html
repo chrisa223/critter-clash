@@ -799,6 +799,34 @@ button.glrow:active{translate:0 1px}
 .sudock .btn{margin:0;touch-action:none}
 .sudock #fightBtn{min-width:150px}
 .suland:focus-visible,.sulens:focus-visible,.suarr:focus-visible,.suseg button:focus-visible{outline:3px solid #8fb4f0;outline-offset:4px}
+/* WIDE SCREENS (computers): no trays. The same card lists stand open in a panel on each side of the field (see suDock) */
+.supanel{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:10px;box-sizing:border-box;padding:16px 14px 14px;text-align:center;
+  background:linear-gradient(#2a2144,#1b1530);box-shadow:0 0 0 3px var(--ink),0 0 0 6px #c89a3a,0 0 0 9px var(--ink)}
+.supanel[hidden]{display:none}
+.supanel .panel-title{font-size:14px}
+.supanel .cards{gap:12px;padding:4px 0;margin:auto 0;flex:none}
+#setup .cards.tiny .card .cn{font-size:12.5px;letter-spacing:0;padding:5px 5px 3px;white-space:nowrap}   /* small cards: bigger names and types, no class line */
+.supanel .cards.tiny .chip{font-size:14px;letter-spacing:0;padding:1px 4px 0}
+.supanel .cards.tiny .stat{font-size:13px;grid-template-columns:30px 1fr}
+.supanel .cards.tiny .bar{height:7px}
+.supanel .cards.tiny .role{display:none}
+.supanel .cards.tiny .lvb{font-size:13px}
+.supanel .hint{max-width:46ch;min-height:2.5em;font-size:14px;line-height:1.25;display:grid;place-items:center}
+.supanel .diff{max-width:420px;padding:0 4px;box-sizing:border-box;margin-bottom:4px}
+.supanel.nudge{animation:sunudge .5s ease}
+@keyframes sunudge{0%,100%{translate:0 0;filter:none}25%{translate:-6px 0;filter:brightness(1.35)}60%{translate:5px 0;filter:brightness(1.2)}}
+.sukey{display:none;margin-left:10px;padding:3px 6px 1px;font-family:var(--label);font-size:13px;letter-spacing:.05em;color:#5a4410;background:rgba(255,255,255,.4);box-shadow:0 0 0 2px rgba(90,68,16,.55)}
+#app.suwide .sukey{display:inline-block}
+#app.suwide .suspot .suchg{display:none}
+#app.suwide .sudock #fightBtn{min-width:190px}
+#app.suwide.sumap #setup{display:flex !important;pointer-events:none}
+#app.suwide.sumap #setup *{pointer-events:none}
+#app.suwide.sumap .supanel{filter:brightness(.6)}
+   /* the arena list opens over the field, and the panels stay */
+#app.suwide .screen.sheet{background:linear-gradient(#2a2144f5,#1b1530)}
+#app.suwide .sheet .maps{grid-template-columns:repeat(10,minmax(0,1fr));max-width:920px;gap:12px}
+@media (hover:hover){.suspot:hover .wtag{background:#2c3568;box-shadow:0 0 0 2px #ffe36a,0 0 0 4px #120d1c,0 0 14px 2px rgba(255,227,106,.45)}.suarr:hover{color:#fff3b0}.suland:hover{background:#2c2450}.suseg button:not([aria-pressed="true"]):not(:disabled):hover{background:#51427a}.supanel .card:not(.locked):not([aria-pressed="true"]):hover{translate:0 -3px}}
+@media (prefers-reduced-motion:reduce){.supanel.nudge{animation:none;outline:3px solid #ffe36a}}
 /* the pickers as trays over the field (single player; online they stay full screens) */
 #suShade{position:absolute;inset:0;z-index:9;border:0;padding:0;background:none;cursor:pointer}
 .screen.sheet,#app.tutpad .screen.sheet{inset:auto 0 0 0;max-height:86%;gap:8px;justify-content:flex-start;padding-top:14px;padding-bottom:0;--scrpb:0px;
@@ -2184,6 +2212,8 @@ html.reduced .drag-ghost{rotate:none}
   </section>
   <section id="setup" class="screen" hidden>
     <h2 class="srh">BATTLE SETUP</h2>
+    <div class="supanel" id="suL" hidden><h3 class="panel-title" id="suLT"></h3></div>
+    <div class="supanel" id="suR" hidden><h3 class="panel-title" id="suRT"></h3></div>
     <div class="suworld" id="suWorld">
       <button class="wspot suspot" id="suFoe" type="button"><span class="wtag"><span><b id="suFoeName"></b><small id="suFoeLine"></small></span><i class="supips" id="suPips" aria-hidden="true"></i><svg class="suchg" viewBox="0 0 11 10" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M0 2h7v-2h1v1h1v1h1v1h-1v1h-1v1h-1v-2h-7zM11 7h-7v-2h-1v1h-1v1h-1v1h1v1h1v1h1v-2h7z"/></svg></span></button>
       <button class="wspot suspot" id="suMe" type="button"><span class="wtag below"><span><b id="suMeName"></b><small id="suMeLine"></small></span><svg class="suchg" viewBox="0 0 11 10" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M0 2h7v-2h1v1h1v1h1v1h-1v1h-1v1h-1v-2h-7zM11 7h-7v-2h-1v1h-1v1h-1v1h1v1h1v1h1v-2h7z"/></svg></span></button>
@@ -2196,7 +2226,7 @@ html.reduced .drag-ghost{rotate:none}
       <div class="suseg" role="group" aria-label="Battle mode">
         <button id="su1Btn" type="button" data-mode="1v1">1V1</button><button id="su3Btn" type="button" data-mode="team">3V3</button>
       </div>
-      <div class="sudock"><button class="btn alt" id="suBackBtn" type="button">BACK</button><button class="btn" id="fightBtn" type="button">FIGHT!</button></div>
+      <div class="sudock"><button class="btn alt" id="suBackBtn" type="button">BACK</button><button class="btn" id="fightBtn" type="button">FIGHT!<kbd class="sukey" aria-hidden="true">ENTER</kbd></button></div>
     </div>
   </section>
   <button id="suShade" type="button" aria-label="Close" tabindex="-1" hidden></button>
@@ -7734,7 +7764,7 @@ function flipEquip(w, move){
 function flipGrow(w){
   const back = w.querySelector('.mvback'); back.style.transform = 'none';
   const r = back.getBoundingClientRect(), M = 12, W = innerWidth, H = innerHeight;
-  const s = Math.max(1, Math.min(1.6, (W - 2*M) / r.width, (H - 2*M) / r.height));
+  const s = Math.max(1, Math.min(w.closest('.supanel') ? 2.3 : 1.6, (W - 2*M) / r.width, (H - 2*M) / r.height));
   const cx = r.left + r.width/2, cy = r.top + r.height/2, hw = r.width*s/2, hh = r.height*s/2;
   const tx = Math.min(Math.max(cx, M + hw), W - M - hw) - cx, ty = Math.min(Math.max(cy, M + hh), H - M - hh) - cy;
   back.style.transform = 'translate(100px, 100px)'; const q = back.getBoundingClientRect(), fx = (q.left - r.left)/100 || 1, fy = (q.top - r.top)/100 || 1;   // page zoom scales translate
@@ -10290,14 +10320,15 @@ function show(name){
   if(Object.keys(screens).find(k => !screens[k].hidden) !== name) flipReset();
   if(name !== 'gauntlet') glClose();   // a NEW MOVE pop-up waits for the next visit to the climb   // a card left flipped open closes when the screen changes (its moves are already saved)
   else flipHeal();
+  suDock(name);
   for(const k of SU_TRAYS) screens[k].classList.toggle('sheet', suOn());   // single player: the pickers are trays over the battlefield
   for(const k in screens) screens[k].hidden = (k !== name);
   $('#suShade').hidden = !suTray(name);
   if(name !== 'title'){ try{ armBack(); }catch(e){} }   // the phone's back gesture presses BACK (see goBack)
   if(name) closeSwapTray();
   musicForScreen(name);
-  if((name==='selectFoe' || name==='select') && cardsBuilt) buildCardGrids();
-  if(name==='selectFoe' || name==='select' || name==='collection'){ refreshLevelBadges(); layoutCards(); }
+  if((name==='selectFoe' || name==='select' || (name==='setup' && suS.wide)) && cardsBuilt) buildCardGrids();
+  if(name==='selectFoe' || name==='select' || name==='collection' || (name==='setup' && suS.wide)){ refreshLevelBadges(); layoutCards(); }
   if(name === 'setup' || suTray(name)) suShow(name);
   if(name !== 'monster') monAnimStop();
   if(name === 'title') setTimeout(homeStart, 0);   // the home scene (it stops by itself when the screen changes)
@@ -12490,6 +12521,12 @@ function layoutCards(){
   for(const el of [$('#foeCards'), $('#cards'), $('#colCards'), $('#brCards'), $('#onCards'), $('#gaCards'), $('#gcCards'), $('#gsCards'), $('#grCards'), $('#pkSum')]){
     const scr = el.closest('.screen'), n = el.children.length;
     if(!n || !scr || scr.hidden) continue;
+    const pn = el.closest('.supanel');
+    if(pn){   // a side panel: the number of columns that makes the cards biggest without scrolling
+      const aw = pn.clientWidth - 30, ah = suS.ph - (pn.id === 'suR' ? 212 : 122); let bk = 0, bc = 3;
+      for(let c = 2; c <= 6; c++){ const rw = Math.ceil(n/c), k = Math.min(1, (aw - (c - 1)*12 - 2)/(c*160), (ah - (rw - 1)*12 - 8)/(rw*224)); if(k > bk + .005){ bk = k; bc = c; } }
+      el.style.setProperty('--k', bk.toFixed(3)); el.style.width = Math.ceil(bc*160*bk + (bc - 1)*12 + 2) + 'px'; el.classList.toggle('tiny', bk < .72); continue; }
+    el.classList.remove('tiny');
     if(scr.classList.contains('sheet')){   // a tray: one row to swipe through; on a computer it shrinks (a little) to show every card
       const fit = (scr.clientWidth - 36 - (n - 1)*14) / (n*160); el.style.width = '';
       el.style.setProperty('--k', clamp(fit, .62, app.clientHeight < 600 ? .62 : app.clientHeight < 760 ? .74 : .86).toFixed(3)); continue; }
@@ -12564,6 +12601,10 @@ function syncCards(){
     $('#meNextBtn').disabled = false;
     if(!tm){ $('#vsLine').textContent = `${loadoutOf(pick).map(k => MOVES[k].name).join(', ')}.${passiveLine(me)}`;
       if(!foe.dummy) $('#foeInfo').textContent = `It uses ${foeMoves(foe).map(k => MOVES[k].name).join(', ')}.${list ? ` Your moves: ${list}.` : ''}`; }
+  }
+  if(suS.wide && tm && !net.on){   // the numbers on the cards show the order
+    $('#vsLine').textContent = pickTeam.length < 3 ? `Pick ${3 - pickTeam.length} more. Number 1 leads.` : 'Number 1 leads. Click a picked critter again to remove it.';
+    $('#foeInfo').textContent = foeTeam.length < 3 ? `Pick ${3 - foeTeam.length} more. Number 1 leads.` : `${foe.name} leads with ${foeMoves(foe).map(k => MOVES[k].name).join(', ')}.`;
   }
   if(suOn()) suSync();
   if(net.on){
@@ -12751,7 +12792,7 @@ const suOn = () => SU && state === 'select' && !net.on && !net.room && !br;
 const suTray = k => SU_TRAYS.includes(k) && screens[k].classList.contains('sheet');
 const SU_PANES = [...MAP_ORDER, 'RANDOM'], suIdx = k => Math.max(0, SU_PANES.indexOf(k)), suMod = i => ((Math.round(i) % SU_PANES.length) + SU_PANES.length) % SU_PANES.length;
 const suG = {pos:0, to:0, drag:null, apply:0, rnd:0};   // the glass: which pane faces the field (pos follows to)
-const suS = {bench:{P:[], E:[]}, key:'', tray:null, wipe:null, box:'', saved:''};
+const suS = {bench:{P:[], E:[]}, key:'', tray:null, wipe:null, box:'', saved:'', wide:false, ph:0};
 try{ const v = SU && JSON.parse(STORE.getItem('critterclash.setup') || 'null');   // your last setup
   if(v && typeof v === 'object'){ const ok = k => typeof k === 'string' && !!SPECIES[k], arr = a => Array.isArray(a) ? a.filter(ok).slice(0, 3) : [];
     if(ok(v.me)) pick = v.me; if(ok(v.foe)) foePick = v.foe; pickTeam = arr(v.team); foeTeam = arr(v.foes); if(DIFFS[v.diff]) diff = v.diff; } }catch(e){}
@@ -12765,18 +12806,43 @@ function suFill(m){
   for(const k of mine) if(pickTeam.length < 3 && !pickTeam.includes(k)) pickTeam.push(k);
   for(const k of foes) if(foeTeam.length < 3 && !foeTeam.includes(k)) foeTeam.push(k);
 }
-function suOpen(tray){ sfx.blip(); if(tray === 'selectMap') buildMapTiles(); syncCards(); if(tray === 'selectMap') syncMaps(); show(tray); }
+// WIDE SCREENS: room for a panel on both sides of the field? Then your cards (left) and the opponents (right) stand open
+// there the whole time. They are the very same lists the trays and the online screens use, moved in and out of the panels.
+const SU_SIDES = {suL:['#cards', '#vsLine'], suR:['#foeCards', '#foeInfo', '#diffRow']}, SU_HOME = [];
+const suRoom = () => (app.clientWidth - W*S/DPR)/2, suWide = () => suOn() && suRoom() >= 330 && app.clientHeight >= 560;
+function suDock(name){   // called by show() and when the window changes size
+  if(!SU) return;
+  const on = suWide() && (name === 'setup' || name === 'selectMap');
+  app.classList.toggle('suwide', on); app.classList.toggle('sumap', on && name === 'selectMap');
+  if(on === suS.wide) return;
+  if(!on && name !== 'select' && name !== 'selectFoe' && name !== 'setup') return;   // leaving for another screen: the panels fade out with their cards still in them
+  suS.wide = on; suS.box = '';
+  if(on) for(const id in SU_SIDES) for(const q of SU_SIDES[id]){ const el = $(q), m = document.createComment(q); el.before(m); SU_HOME.push([m, el]); $('#' + id).appendChild(el); }
+  else for(const [m, el] of SU_HOME.splice(0)) m.replaceWith(el);
+  $('#suL').hidden = $('#suR').hidden = !on;
+}
+function suPanels(){   // beside the field, as tall as it is
+  const room = suRoom(), w = Math.min(room - 34, 640), top = Math.max(16, OY/DPR + 16), h = app.clientHeight - top*2; suS.ph = h;
+  for(const id of ['suL', 'suR']){ const st = $('#' + id).style; st.width = w + 'px'; st.top = top + 'px'; st.height = h + 'px'; st.left = (id === 'suL' ? OX/DPR - 14 - w : OX/DPR + W*S/DPR + 14) + 'px'; }
+}
+function suNudge(tray){ const el = $(tray === 'select' ? '#suL' : '#suR'); el.classList.remove('nudge'); void el.offsetWidth; el.classList.add('nudge'); clearTimeout(el._nt); el._nt = setTimeout(() => el.classList.remove('nudge'), 600); }
+addEventListener('resize', () => { if(!SU || !suOn()) return; const k = SU_TRAYS.concat('setup').find(n => !screens[n].hidden); if(!k) return;
+  const w = suWide(); if(w && (k === 'select' || k === 'selectFoe')){ show('setup'); return; } if(w !== suS.wide) show(k); else if(w){ suPanels(); layoutCards(); } });
+function suOpen(tray){ sfx.blip(); if(suS.wide && tray !== 'selectMap'){ suNudge(tray); return; } if(tray === 'selectMap') buildMapTiles(); syncCards(); if(tray === 'selectMap') syncMaps(); show(tray); }
 function suClose(){ sfx.blip(); clampDiff(); syncCards(); show('setup'); }
 function suShow(name){
-  suS.tray = name === 'setup' ? null : name; suBox(); suSync();
+  suS.tray = name === 'setup' ? null : name; if(suS.wide){ suPanels(); layoutCards(); } suBox(); suSync();
+  if(suS.wide) return;
   const row = name === 'select' ? $('#cards') : name === 'selectFoe' ? $('#foeCards') : null, on = row && row.querySelector('.card[aria-pressed="true"]');
   if(on){ const a = on.getBoundingClientRect(), b = row.getBoundingClientRect(); row.scrollLeft += a.left + a.width/2 - b.left - b.width/2; }
 }
 // a tray slides up over the field and back down; the field's own buttons only fade
 function suSlide(o, n){
+  const pop = suS.wide && (o.id === 'setup' || n.id === 'setup');   // panels: only the arena list moves, the field stays as it is
   if(o._mOut) o._mOut.cancel(); if(n._mOut) n._mOut.cancel(); n._mIn = performance.now();
   const up = n.classList.contains('sheet');
-  n.animate(up ? [{translate:'0 100%'}, {translate:'0 0'}] : [{opacity:0}, {opacity:1}], {duration: up ? 280 : 220, easing:MOTION.ease});
+  if(!(pop && !up)) n.animate(up ? [{translate:'0 100%'}, {translate:'0 0'}] : [{opacity:0}, {opacity:1}], {duration: up ? 280 : 220, easing:MOTION.ease});
+  if(pop && o.id === 'setup') return;
   o.style.setProperty('display', 'flex', 'important'); o.style.pointerEvents = 'none';
   const a = o.animate(o.classList.contains('sheet') ? [{translate:'0 0'}, {translate:'0 100%'}] : [{opacity:1}, {opacity:0}], {duration: o.classList.contains('sheet') ? 220 : 120, easing:'cubic-bezier(.5,0,.8,.4)', fill:'forwards'});
   const done = () => { if(o._mOut !== a) return; o._mOut = null; a.cancel(); o.style.removeProperty('display'); o.style.pointerEvents = ''; };
@@ -12797,7 +12863,7 @@ function suStage(){   // puts the picks on the field; the ones that changed pop 
   const key = [me.join(), foe.join(), diff, flv].join('|'), was = suS.cast || {P:[], E:[]}, first = !suS.key; suS.key = key;
   const put = (side, keys) => { const mine = side === 'P', y0 = suSpot(side); return keys.map((k, i) => {
     const f = makeFighter(k, mine), old = !first && was[side][i]; f.x = A.x + A.w/2 + [0, -47, 47][i]; f.slotDy = i ? (mine ? -5 : -9) : 0; f.y = (old ? old.y - old.slotDy : y0) + f.slotDy;
-    if(!first && (!old || old.key !== k)){ f.popT = .22; for(let n = 0; n < 9; n++){ const an = n/9*6.28; parts.push({k:'spark', x:f.x, y:f.y - 13, vx:Math.cos(an)*60, vy:Math.sin(an)*60, t:0, life:.3, s:n % 2 ? 1 : 2, col:n % 3 ? '#ffffff' : '#ffe04a', drag:5}); } }
+    if(!first && (!old || old.key !== k)){ f.popT = .22; if(suS.wide) f.lookT = 1.1; for(let n = 0; n < 9; n++){ const an = n/9*6.28; parts.push({k:'spark', x:f.x, y:f.y - 13, vx:Math.cos(an)*60, vy:Math.sin(an)*60, t:0, life:.3, s:n % 2 ? 1 : 2, col:n % 3 ? '#ffffff' : '#ffe04a', drag:5}); } }
     return f; }); };
   const ps = put('P', me), es = put('E', foe); suS.cast = {P:ps, E:es};
   P = ps[0]; E = es[0]; suS.bench.P = ps.slice(1); suS.bench.E = es.slice(1);
@@ -12814,6 +12880,7 @@ function suSync(){   // the name tags, and the field if a pick changed
   $('#suPips').innerHTML = tm || foe.dummy ? '' : DIFF_KEYS.map(d => `<i class="${beaten(foePick, d) ? 'on' : ''}"></i>`).join('');
   $('#suMe').setAttribute('aria-label', tm ? 'Change your team' : `Your critter: ${me.name}. Change it`); $('#suFoe').setAttribute('aria-label', tm ? 'Change the foe team and difficulty' : `Your opponent: ${foe.name}, ${DIFFS[diff].label}. Change it`);
   $('#suMe').classList.toggle('wide', tm); $('#suFoe').classList.toggle('wide', tm);
+  if(suS.wide){ $('#suLT').textContent = tm ? `YOUR TEAM ${pickTeam.length}/3` : 'YOUR CRITTER'; $('#suRT').textContent = tm ? `FOE TEAM ${foeTeam.length}/3` : 'OPPONENT'; }
   suLand(); suBox();
 }
 function suLand(){ const k = mapPick, l = $('#suLand'); l.querySelector('span').textContent = k === 'RANDOM' ? 'RANDOM ARENA' : MAPS[k].name.toUpperCase(); l.style.setProperty('--tc', k === 'RANDOM' ? '#ffffff' : TYPES[k].c); l.setAttribute('aria-label', `Arena: ${k === 'RANDOM' ? 'random' : MAPS[k].name}. See every arena`); }
@@ -12826,7 +12893,9 @@ function suBox(){
 function suTick(dt){
   const lift = Math.min(1, dt*9);
   for(const side of ['P', 'E']) for(const f of (suS.cast || {})[side] || []){
-    const y = suSpot(side) + f.slotDy, front = side === 'E' || suS.tray === 'select'; f.y += (y - f.y)*(REDUCED ? 1 : lift); f.moving = false; f.view = front ? 'front' : 'back'; f.lastFB = f.view;
+    if(f.suY){ f.y += f.suY; f.suY = 0; }
+    const y = suSpot(side) + f.slotDy, front = side === 'E' || suS.tray === 'select' || f.lookT > 0; if(f.lookT > 0) f.lookT -= dt;
+    if(f.suHop > 0){ f.suHop -= dt; f.suY = f.suHop > 0 ? Math.sin(f.suHop/.38*Math.PI)*7 : 0; f.y -= f.suY; } f.y += (y - f.y)*(REDUCED ? 1 : lift); f.moving = false; f.view = front ? 'front' : 'back'; f.lastFB = f.view;
     if(f !== P && f !== E && f.popT > 0) f.popT = Math.max(0, f.popT - dt);
   }
   // the glass turns to where it's headed, then its light changes the field
@@ -12834,7 +12903,7 @@ function suTick(dt){
   if(suG.apply > 0 && !suG.drag){ suG.apply -= dt; if(suG.apply <= 0){ const k = SU_PANES[suMod(suG.to)]; if(k !== mapPick) suMapPick(k); } }
   if(mapPick === 'RANDOM' && !REDUCED){ suG.rnd += dt; if(suG.rnd > 1.7){ suG.rnd = 0; const o = MAP_ORDER.filter(k => k !== curMap); suArena(o[Math.random()*o.length|0]); } }
   if(suS.wipe){ suS.wipe.t += dt; if(suS.wipe.t >= suS.wipe.d) suS.wipe = null; }
-  if(!screens.setup.hidden){ suBox(); suLensDraw(); }
+  if(!screens.setup.hidden || (suS.wide && suS.tray)){ suBox(); suLensDraw(); }
 }
 function suMapPick(k){ mapPick = k; try{ STORE.setItem('critterclash.map', k); }catch(e){} suG.rnd = 0; if(suOn()){ if(k !== 'RANDOM') suArena(k); } else if(k !== 'RANDOM') setMap(k); syncMaps(); suLand(); srSay(k === 'RANDOM' ? 'Random arena' : MAPS[k].name); }
 function suTurn(n){ if(suG.drag) return; suG.to = Math.round(suG.to) + n; suG.apply = .16; sfx.count(); }
@@ -12854,7 +12923,7 @@ function suWipeDraw(){
   ctx.restore();
 }
 function suBeam(){   // the pane's light on the field
-  const k = SU_PANES[suMod(suG.pos)], x = W/2, sw = REDUCED ? 0 : Math.sin(time*.7)*5; if(screens.setup.hidden) return;
+  const k = SU_PANES[suMod(suG.pos)], x = W/2, sw = REDUCED ? 0 : Math.sin(time*.7)*5; if(screens.setup.hidden && !suS.wide) return;
   ctx.save(); ctx.beginPath(); ctx.rect(A.x, A.y, A.w, A.h); ctx.clip(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = k === 'RANDOM' ? '#fff2c0' : TYPES[k].c;
   for(const [w0, w1, a] of [[10, 66, .09], [6, 44, .09]]){ ctx.globalAlpha = a; ctx.beginPath(); ctx.moveTo(x - w0, A.y); ctx.lineTo(x + w0, A.y); ctx.lineTo(x + w1 + sw, A.y + A.h); ctx.lineTo(x - w1 + sw, A.y + A.h); ctx.closePath(); ctx.fill(); }
   ctx.restore();
@@ -12882,20 +12951,24 @@ function suLensDraw(){
 }
 // what a tutorial step lights up: the critter and its name tag together
 function suMark(id){ const a = $(id).getBoundingClientRect(), b = $(id + ' .wtag').getBoundingClientRect(), left = Math.min(a.left, b.left), top = Math.min(a.top, b.top), r = {left, top, width: Math.max(a.right, b.right) - left, height: Math.max(a.bottom, b.bottom) - top}; return {getBoundingClientRect: () => r}; }
+for(const [id, k] of [['#suMe', 'P'], ['#suFoe', 'E']]) $(id).addEventListener('pointerenter', e => { const f = k === 'P' ? P : E; if(e.pointerType === 'mouse' && f && !REDUCED && !(f.suHop > 0)) f.suHop = .38; });   // the mouse makes a critter hop
 $('#suMe').addEventListener('click', () => suOpen('select'));
 $('#suFoe').addEventListener('click', () => suOpen('selectFoe'));
 for(const id of ['#suLens', '#suLand']) $(id).addEventListener('click', () => suOpen('selectMap'));
 $('#suPrev').addEventListener('click', () => suTurn(-1)); $('#suNext').addEventListener('click', () => suTurn(1));
 { // swiping anywhere on the field turns the glass (a swipe that starts on a button doesn't press it)
   const el = $('#setup'); let d = null, ate = 0;
-  el.addEventListener('pointerdown', e => { if(e.button || d) return; d = {id:e.pointerId, x:e.clientX, y:e.clientY, from:suG.to, on:false, i:Math.round(suG.to)}; });
+  el.addEventListener('pointerdown', e => { if(e.button || d || e.target.closest('.supanel')) return; d = {id:e.pointerId, x:e.clientX, y:e.clientY, from:suG.to, on:false, i:Math.round(suG.to)}; });
   addEventListener('pointermove', e => { if(!d || e.pointerId !== d.id) return; const dx = e.clientX - d.x;
     if(!d.on){ if(Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(e.clientY - d.y)) return; d.on = true; suG.drag = d; d.x = e.clientX; return; }
     suG.to = d.from - dx/(app.clientWidth < 600 ? 74 : 110); const i = Math.round(suG.to); if(i !== d.i){ d.i = i; sfx.count(); } });
   const end = e => { if(!d || e.pointerId !== d.id) return; if(d.on){ ate = performance.now(); let to = Math.round(suG.to); if(to === Math.round(d.from) && Math.abs(suG.to - d.from) > .22) to += suG.to > d.from ? 1 : -1; suG.drag = null; suG.to = to; suG.apply = .05; } d = null; };
   addEventListener('pointerup', end); addEventListener('pointercancel', end);
   el.addEventListener('click', e => { if(performance.now() - ate < 350){ e.preventDefault(); e.stopPropagation(); } }, true);
-  addEventListener('keydown', e => { if(screens.setup.hidden || tut.on && !tut.steps[tut.i]?.free) return; if(e.key === 'ArrowLeft' || e.key === 'ArrowRight'){ e.preventDefault(); suTurn(e.key === 'ArrowLeft' ? -1 : 1); } });
+  addEventListener('keydown', e => { if(screens.setup.hidden || tut.on && !tut.steps[tut.i]?.free) return; if(e.key === 'ArrowLeft' || e.key === 'ArrowRight'){ e.preventDefault(); suTurn(e.key === 'ArrowLeft' ? -1 : 1); }
+    if(e.key === 'Enter' && !e.repeat && !(tabbed && e.target.closest && e.target.closest('button'))){ e.preventDefault(); $('#fightBtn').click(); } });
+  let tabbed = false, wt = 0; addEventListener('keydown', e => { if(e.key === 'Tab') tabbed = true; }, true); addEventListener('pointerdown', () => { tabbed = false; }, true);   // ENTER presses a button only if you got to it with TAB; else it starts the fight
+  el.addEventListener('wheel', e => { if(e.ctrlKey || e.target.closest('.supanel') || (tut.on && !tut.steps[tut.i]?.free)) return; e.preventDefault(); const v = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY; if(Math.abs(v) < 4 || performance.now() - wt < 170) return; wt = performance.now(); suTurn(v > 0 ? 1 : -1); }, {passive:false});
   for(const id of ['#cards', '#foeCards']) $(id).addEventListener('wheel', e => { const c = e.currentTarget; if(!c.closest('.sheet') || Math.abs(e.deltaY) <= Math.abs(e.deltaX) || c.scrollWidth <= c.clientWidth || e.target.closest('.mvback')) return; c.scrollLeft += e.deltaY; e.preventDefault(); }, {passive:false});
 }
 let mapTilesBuilt = false;
@@ -12940,7 +13013,7 @@ function resumeGame(){
   if(net.on && net.pauseOpen){ net.pauseOpen = false; show(null); if(['count','fight'].includes(state)) setControls(true); return; }
   if(state!=='paused') return; state = prevState; show(null); setControls(true);
 }
-function toSelect(scr = SU ? 'setup' : 'select'){ state = 'select'; scarsReset(); fx=[]; parts=[]; projs=[]; floats=[]; msgQ=[]; msg.t=0; clampDiff(); if(SU) suEnter(); syncCards(); demoScene(); show(scr); }
+function toSelect(scr = SU ? 'setup' : 'select'){ state = 'select'; const nf = scr === 'selectFoe' && suWide(); if(nf) scr = 'setup'; scarsReset(); fx=[]; parts=[]; projs=[]; floats=[]; msgQ=[]; msg.t=0; clampDiff(); if(SU) suEnter(); syncCards(); demoScene(); show(scr); if(nf) suNudge('selectFoe'); }
 // single player results: REMATCH (the same fight again), NEW FOE (keep your critters, pick another opponent) and MAIN MENU (home)
 function spResultBtns(){ const r = $('#rematchBtn'), c = $('#changeBtn'); r.textContent = 'REMATCH'; r.hidden = false; c.textContent = 'NEW FOE'; c.dataset.to = 'foe'; c.hidden = false; }
 
@@ -17243,9 +17316,9 @@ function spSteps(){
   return [
     // each screen: read the tips with NEXT (screen locked), then a "your turn" step unlocks it to choose and move on
     ...(SU ? [
-    {screen:'setup', target:()=>suMark('#suMe'), place:'top', enter:()=>{ $('#su3Btn').disabled = true; }, text:`This is the battlefield, and you set it up right here. <b>Your critter</b> stands at the bottom: ${tapW()} it to pick another one or change its moves.`},
-    {screen:'setup', target:()=>suMark('#suFoe'), place:'bottom', text:`<b>Your opponent</b> stands at the top: ${tapW()} it to pick who you fight and the <b>difficulty</b>. Beat an opponent to unlock the next difficulty against it.`},
-    {screen:'setup', target:()=>$('#suGlass'), place:'bottom', text:'<b>The lamp glass</b> has a pane for every land. ' + (TOUCH ? '<b>Swipe the ground</b>' : '<b>Drag the ground</b>') + ' to turn it, and its light changes the arena. Arenas are just for looks.'},
+    {screen:'setup', target:()=>suS.wide ? $('#suL') : suMark('#suMe'), place:'top', enter:()=>{ $('#su3Btn').disabled = true; }, text:()=>`This is the battlefield, and you set it up right here. <b>Your critter</b> stands at the bottom: ${suS.wide ? 'pick another one in this panel, or change its moves with <b>&#8644; MOVES</b>.' : `${tapW()} it to pick another one or change its moves.`}`},
+    {screen:'setup', target:()=>suS.wide ? $('#suR') : suMark('#suFoe'), place:'bottom', text:()=>`<b>Your opponent</b> stands at the top: ${suS.wide ? 'pick who you fight and the <b>difficulty</b> in this panel' : `${tapW()} it to pick who you fight and the <b>difficulty</b>`}. Beat an opponent to unlock the next difficulty against it.`},
+    {screen:'setup', target:()=>$('#suGlass'), place:'bottom', text:'<b>The lamp glass</b> has a pane for every land. ' + (TOUCH ? '<b>Swipe the ground</b>' : '<b>Drag the ground</b>, scroll or use the <b>arrow keys</b>') + ' to turn it, and its light changes the arena. Arenas are just for looks.'},
     {screen:'setup', target:()=>document.querySelector('.suseg'), place:'bottom', text:'<b>1V1</b> is a classic duel. <b>3V3</b> is a team battle: pick three and switch between them.'},
     {screen:'setup', place:'bottom', text:'Battles give <b>XP</b>, most from wins. Critter level ups add HP and damage and open <b>new moves</b>, which a <b>scroll</b> teaches in MY CRITTERS. Trainer level ups give <b>UNLOCK PACKS</b>, and packs can hold <b>new critters</b>.'},
     {screen:'setup', free:true, wait:'fight', place:'top', text:`<b>Your turn:</b> set it up how you like, then ${tapW()} <b>FIGHT!</b> for a <b>practice battle</b>. It won't count.`},
@@ -17314,7 +17387,7 @@ function teamSteps(){
   const scr = net.on || !SU ? 'select' : 'setup';   // single player: on the battlefield
   return [
     {screen:scr, place:'bottom', text:'<b>3V3 team battle:</b> each side brings three critters. Every difficulty is open from the start.'},
-    {screen:scr, target:()=>scr === 'select' ? $('#cards') : suMark('#suMe'), place:'bottom', text:`${scr === 'select' ? '' : `${tapW(true)} your team to change it. `}Pick <b>3 critters in order</b>. The first one leads. ${tapW(true)} a picked one again to remove it. <b>RANDOM</b> picks a whole team.`},
+    {screen:scr, target:()=>scr === 'select' ? $('#cards') : suS.wide ? $('#suL') : suMark('#suMe'), place:'bottom', text:()=>`${scr === 'select' || suS.wide ? '' : `${tapW(true)} your team to change it. `}Pick <b>3 critters in order</b>. The first one leads. ${tapW(true)} a picked one again to remove it. <b>RANDOM</b> picks a whole team.`},
     {screen:scr, place:'bottom', text: TOUCH ? 'In battle, your teammates\' icons sit on the <b>left</b>. <b>Tap one</b> to switch it in. Then both icons cool down for <b>6 seconds</b>. HP carries over; status effects wear off.' : 'In battle, press <b>Q</b> to switch in the top teammate shown on the left, or <b>E</b> for the bottom one. Then both cool down for <b>6 seconds</b>. HP carries over; status effects wear off.'},
     {screen:scr, place:'bottom', nextLabel:'GOT IT', text: TOUCH ? 'When a critter faints, the icons light up: <b>tap who comes in next</b> (5 seconds). Faint all three foes to win.' : 'When a critter faints, the icons light up: press <b>Q</b> (top) or <b>E</b> (bottom) for who comes in next (5 seconds). Faint all three foes to win.'},
   ];
