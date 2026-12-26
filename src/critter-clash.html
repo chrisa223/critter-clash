@@ -2586,14 +2586,14 @@ const ROLES = {
 };
 const SPECIES = {
   voltlet:{name:'VOLTLET', size:0.62, types:['ELECTRIC'], role:'agile', tune:{hp:-10, speed:10}, pref:78, moves:['nuzzle','thunderbolt','tailWhip'],
-    blurb:'A tiny spark of a critter. Its zaps fizzle as often as they hit.'},
+    blurb:'A storm newt no bigger than a shoe. Its zaps fizzle as often as they hit.'},
   voltix:{name:'VOLTIX', size:0.8, types:['ELECTRIC'], role:'agile', tune:{speed:6}, pref:78, moves:['quickAttack','thunderbolt','ironTail'],
-    blurb:'Fast and fragile. Zaps from range, then darts away.'},
+    blurb:'Fast and fragile. Its gill frills stand up right before it zaps.'},
   voltraze:{name:'VOLTRAZE', size:0.95, types:['ELECTRIC'], role:'agile', pref:78, moves:['thunder','voltTackle','electroBall'], hardMoves:['voltTackle','thunderbolt','thunder'],
     passive:{key:'lstep', name:'LIGHTNING STEP', desc:'', after:1, speed:1.25, dodge:.25},
-    blurb:'Fully charged. Bigger, tougher and crackling with power.'},
+    blurb:'Fully charged. Storms follow the crown of frills on its head.'},
   pyrkin:{name:'PYRKIN', size:0.7, types:['FIRE','FLYING'], role:'balanced', tune:{hp:0, speed:10}, pref:58, moves:['scratch','ember','growl'],
-    blurb:'A little fire lizard. The flame on its tail shows how it feels.'},
+    blurb:'A little cinder drake. The fire on its head shows how it feels.'},
   pyrazor:{name:'PYRAZOR', size:0.92, types:['FIRE','FLYING'], role:'balanced', tune:{hp:5, speed:3}, pref:58, moves:['fireFang','slash','ember'],
     blurb:'Hot-headed and sharp-clawed. Its wings are still too small to fly.'},
   pyrrak:{name:'PYRRAK', size:1.1, types:['FIRE','FLYING'], role:'balanced', tune:{hp:5, speed:2}, pref:58, moves:['flamethrower','dragonClaw','wingAttack'], hardMoves:['flamethrower','wingAttack','ember'],
@@ -2752,8 +2752,7 @@ const M = x => 32 - x;      // mirror a shape coordinate
 const MP = x => 31 - x;     // mirror a pixel index
 const mir = pts => pts.map(([x,y])=>[M(x),y]);
 
-// Voltix palette: flat bright yellow, warm orange shade, bold black outline
-const Y='#fcd535', YS='#f08a1c', YH='#fff48a', BL='#2f7df6', BD='#1d4fb0', CR='#fff1c0', TN='#f0453a';
+const BL='#2f7df6', BD='#1d4fb0', CR='#fff1c0', TN='#f0453a';
 const ST='#cdd6e2', STS='#7c89a0', STH='#ffffff';
 // Every animation frame is a pose: a few numbers and named parts the drawer reads.
 const VPOSE = {
@@ -2775,80 +2774,9 @@ const VPOSE = {
   wag2:  {hd:1, eyes:'happy', mouth:'open', tail:'swung', tdx:1},
 };
 const VPOSE_ORDER = Object.keys(VPOSE);
-function voltixEars(g, mode, hd){
-  const shapes = {up:[[9.5,11],[5,0.5],[14,7]], back:[[9.5,11.5],[2,4],[13.5,8]], droop:[[10,10.5],[1,10],[12.5,8]]};
-  const base = shapes[mode].map(([x,y])=>[x,y+hd]), tip = base[1];
-  for(const side of [0,1]){
-    const pts = side ? mir(base) : base, tx = side ? M(tip[0]) : tip[0], ty = tip[1];
-    g.poly(pts,Y,YS); g.poly(pts,BL,null,(x,y)=>hyp(x+.5-tx,y+.5-ty)<4);
-  }
-}
-function voltixDraw(g, view, o){
-  const front = view==='front', hd = o.hd||0, ft = o.feet||[0,0], ad = o.armDy||[0,0];
-  const bry = o.bodyRy||6.8, bdy = o.bodyDy||0, tdx = o.tdx||0, tdy = o.tdy||0, tmode = o.tail||'idle';
-  const tc = o.steel ? [ST,STS,STH] : [Y,YS,YH], tip = o.steel ? [STH,ST] : [BL,BD], stripe = o.steel ? STS : BL;
-  const L = (x,y,c=K)=>{ g.set(x,y,c); g.set(MP(x),y,c); };
-  const tail = () => {
-    if(tmode==='idle'){
-      if(front){
-        g.ell(25.5+tdx,14+tdy,3.2,6.5,...tc); g.ell(27+tdx,7+tdy,2.6,3.2,...tc); g.ell(27.5+tdx,3.8+tdy,1.7,1.9,...tip);
-        for(const[x,y]of[[25,11],[26,12],[25,13],[24,14],[25,15],[26,16]]) g.set(x+tdx,y+tdy,stripe);
-      } else {
-        g.ell(19,24,2.6,3,...tc,K); g.ell(22+tdx,17+tdy,3.4,6,...tc,K); g.ell(23.6+tdx,10+tdy,2.4,3,...tc,K); g.ell(24+tdx,7+tdy,1.7,1.9,...tip);
-        for(const[x,y]of[[22,13],[23,14],[22,15],[21,16],[22,17],[23,18]]) g.set(x+tdx,y+tdy,stripe);
-      }
-    } else if(tmode==='raised'){
-      if(front){ g.ell(24.5,15,3,5.5,...tc); g.ell(23,7,3.2,3.6,...tc); g.ell(19.8,2.8,2.4,2,...tc); g.set(22,5,STH); g.set(23,6,STH); }
-      else { g.ell(19,22,2.6,3.5,...tc,K); g.ell(20,12.5,3.2,6,...tc,K); g.ell(20.5,4.5,2.4,2.8,...tc,K); g.set(19,10,STH); g.set(19,11,STH); }
-    } else {
-      if(front){ g.ell(8,21,6.5,2.8,...tc,K); g.ell(1.8,20,1.8,2.2,...tc); for(let x=3;x<12;x+=3) g.set(x,18,STH); }
-      else { g.ell(10,25,6.5,2.8,...tc,K); g.ell(3.6,24,1.8,2.2,...tc); for(let x=5;x<14;x+=3) g.set(x,22,STH); }
-    }
-  };
-  if(front && tmode!=='swung') tail();
-  voltixEars(g, o.ears||'up', hd);
-  const arms = o.arms||'down';
-  if(!front && arms!=='up'){ g.ell(9.8,21.5+ad[0]+bdy,1.8,2.4,Y,YS,null,K); g.ell(22.2,21.5+ad[1]+bdy,1.8,2.4,Y,YS,null,K); }
-  g.ell(11.5,29+ft[0],3,2,YS,null,null,K); g.ell(20.5,29+ft[1],3,2,YS,null,null,K);
-  g.ell(16,22.5+bdy,8,bry,Y,YS,YH,K);
-  if(front){
-    g.ell(16,24.2+bdy,5,4.2*bry/6.8,CR);
-    if(arms==='down'){ g.ell(10.2,21.5+ad[0]+bdy,1.8,2.6,Y,YS,null,K); g.ell(21.8,21.5+ad[1]+bdy,1.8,2.6,Y,YS,null,K); }
-    if(arms==='tuck'){ g.ell(11.8,20.5+bdy,1.6,2.2,Y,YS,null,K); g.ell(20.2,20.5+bdy,1.6,2.2,Y,YS,null,K); }
-  } else {
-    for(let x=11;x<=20;x++){ g.set(x,19+bdy+(x%2),BL); g.set(x,23+bdy+(x%2),BL); }
-  }
-  g.ell(16,12.5+hd,8.5,6.4,Y,YS,YH,K);
-  if(front){
-    const Ey = 10+hd, e = o.eyes||'open';
-    if(e==='open'){ g.rect(11,Ey,2,3,K); g.rect(19,Ey,2,3,K); g.set(11,Ey,WH); g.set(19,Ey,WH); }
-    else if(e==='fierce'){ g.rect(11,Ey+1,2,2,K); g.rect(19,Ey+1,2,2,K); g.set(11,Ey+1,WH); g.set(19,Ey+1,WH); L(10,Ey-1); L(11,Ey-1); L(12,Ey); L(13,Ey); }
-    else if(e==='closed'||e==='happy'){ L(10,Ey+2); L(11,Ey+1); L(12,Ey+1); L(13,Ey+2); }
-    else if(e==='squeeze'){ L(11,Ey); L(12,Ey+1); L(11,Ey+2); }
-    else if(e==='sleep'){ L(11,Ey+2); L(12,Ey+2); }
-    else if(e==='x'){ L(10,Ey); L(12,Ey); L(11,Ey+1); L(10,Ey+2); L(12,Ey+2); }
-    const ck = o.cheeks==='glow' ? ['#9fdcff',WH] : o.cheeks==='glow2' ? [WH,'#ffe95c'] : [BL,BL];
-    for(const[x,y]of[[8,14],[9,15],[10,14]]) L(x,y+hd,ck[0]);
-    L(9,14+hd,ck[1]);
-    if(o.cheeks){ L(7,13+hd,ck[1]); L(9,16+hd,ck[0]); }
-    g.set(15,14+hd,K); g.set(16,14+hd,K);
-    const m = o.mouth||'smile';
-    if(m==='smile'){ L(14,15+hd); L(15,16+hd); }
-    else if(m==='open'){ L(14,15+hd); g.rect(15,15+hd,2,1,K); g.rect(15,16+hd,2,1,TN); }
-    else if(m==='grit'){ g.rect(14,16+hd,4,1,K); }
-  } else {
-    g.set(15,8+hd,BL); g.set(16,8+hd,BL); g.set(15,9+hd,BL); g.set(16,10+hd,BL);
-    if(o.cheeks){ const c = o.cheeks==='glow' ? '#9fdcff' : WH; L(6,13+hd,c); L(5,14+hd,WH); L(6,15+hd,c); }
-  }
-  if(arms==='up'){ g.ell(7.4,15+hd,1.8,2.8,Y,YS,null,K); g.ell(24.6,15+hd,1.8,2.8,Y,YS,null,K); }
-  if(!front || tmode==='swung') tail();
-}
-// Pyrrak palette
 const R='#d8343c', RS='#97202e', RH='#ff6b5c', BE='#f2d29b', BES='#cf9f63', WG='#7a5a9a', WGS='#523a70', WB='#2e1f40',
       HN='#efe6d0', HNS='#b9a984', F1='#e63b10', F2='#ff8a1a', F3='#ffe14d', EY='#ffe14d';
-function pyrrakFlame(g,x,y){ g.ell(x,y,2.8,3.8,F1); g.ell(x,y+1,2,2.8,F2); g.ell(x,y+2,1.2,1.6,F3); }
 const VI = '#8a6bff', VIH = '#e0d6ff';
-function pyrrakHorns(g, hd=0){ const h = [[11,7+hd],[7.5,0+hd],[13.2,5+hd]]; g.poly(h,HN,HNS); g.poly(mir(h),HN,HNS); }
 // Every animation frame is a pose: the drawer reads these few numbers and named parts.
 const PPOSE = {
   idle0:     {},
@@ -2869,93 +2797,6 @@ const PPOSE = {
   cheer:     {hd:-1, eyes:'happy', mouth:'grin', arms:'up', wings:'up', flame:'big', feet:[-1,-1]},
   sleep:     {hd:2, eyes:'closed', mouth:'closed', wings:'fold', flame:'small', arms:'tuck'},
 };
-const PWING = {
-  front:{ rest:[[11,14],[4,2],[2,6],[0,13],[1,19],[5,17],[9,20]], up:[[11,13],[5,-1],[2,1],[0,7],[1,13],[5,12],[9,17]],
-          down:[[11,15],[3,9],[1,14],[0,21],[2,27],[6,24],[10,22]], fold:[[11,15],[7,9],[5,14],[6,20],[10,21]] },
-  back: { rest:[[12,15],[3,1],[0,8],[0,16],[2,22],[6,19],[11,21]], up:[[12,14],[4,-1],[1,2],[0,9],[1,15],[6,14],[11,19]],
-          down:[[12,16],[3,10],[0,15],[0,23],[3,28],[7,25],[11,23]], fold:[[12,16],[8,9],[6,15],[7,21],[11,22]] },
-};
-function pyrrakDraw(g, view, o){
-  const front = view==='front', hd = o.hd||0, ft = o.feet||[0,0], bdy = o.bodyDy||0, tdx = o.tdx||0, wdy = o.wdy||0;
-  const arms = o.arms||'down', bry = o.bodyRy||7.5, puff = o.chest==='puff';
-  const L = (x,y,c=K)=>{ g.set(x,y,c); g.set(MP(x),y,c); };
-  const after = g.after = [];
-  const wings = () => {
-    const base = PWING[view][o.wings||'rest'].map(([x,y])=>[x,y+wdy]);
-    for(const side of [0,1]){
-      const pts = side ? mir(base) : base, off = side ? 1 : 0, sh = pts[0];
-      g.poly(pts,WG,WGS);
-      for(const t of [pts[1], pts[3], pts[pts.length>5?4:3]]) g.line(Math.round(sh[0]-off), Math.round(sh[1]), Math.round(t[0]-off), Math.round(t[1]), WB);
-    }
-  };
-  const flame = (x,y) => {
-    const sz = o.flame||'normal';
-    if(sz==='small'){ g.ell(x,y+2,1.4,1.8,F1); g.ell(x,y+2.5,.8,1,F3); }
-    else if(sz==='big'){ g.ell(x,y-1,3.4,4.6,F1); g.ell(x,y,2.4,3.4,F2); g.ell(x,y+1.4,1.4,2,F3); }
-    else pyrrakFlame(g,x,y);
-  };
-  const tail = () => {
-    if(front){ g.ell(23,27,3,2,R,RS,null,K); g.ell(26+tdx*.5,24.5,2.2,2,R,RS,null,K); g.ell(27.5+tdx,21.5,1.6,1.8,R,RS); flame(28+tdx,17); }
-    else { g.ell(19,28.5,2.6,2,R,RS,null,K); g.ell(22.5+tdx*.5,29,2.4,1.8,R,RS,null,K); g.ell(25.6+tdx,27.8,1.8,1.6,R,RS); flame(27.8+tdx,24); }
-  };
-  const legs = () => {
-    g.ell(11,28+ft[0],3.4,2.6,R,RS,null,K); g.ell(21,28+ft[1],3.4,2.6,R,RS,null,K);
-    if(front) for(const x of [9,11]){ g.set(x,31+ft[0],HN); g.set(MP(x),31+ft[1],HN); }
-  };
-  const streak = (x0,y0,x1,y1) => { const n = Math.max(Math.abs(x1-x0),Math.abs(y1-y0)); for(let i=0;i<=n;i+=2) after.push([Math.round(x0+(x1-x0)*i/n), Math.round(y0+(y1-y0)*i/n), i%4 ? VIH : VI]); };
-  if(front){
-    wings(); tail(); legs();
-    g.ell(16,20.5+bdy, puff ? 7.8 : 7, bry, R,RS,RH,K);
-    g.ell(16,22+bdy, puff ? 5 : 4.3, 5.8, BE,BES);
-    for(const y of [18,21,24,26]) for(let x=11;x<=20;x++){ const c = g.get(x,y+bdy); if(c===BE||c===BES) g.set(x,y+bdy,BES); }
-    if(puff){ for(const [x,y] of [[15,16],[16,16],[15,17],[16,17],[14,18],[17,18],[15,19],[16,19]]) g.set(x,y+bdy,F2); g.set(15,17+bdy,F3); g.set(16,17+bdy,F3); }
-    const armL = arms==='down' || arms==='tuck', armR = arms!=='up';
-    if(arms==='tuck'){ g.ell(11,19+bdy,1.6,2.2,R,RS,null,K); g.ell(21,19+bdy,1.6,2.2,R,RS,null,K); }
-    else {
-      if(armL && arms==='down'){ g.ell(9.4,19+bdy,1.8,2.6,R,RS,null,K); g.set(8,21+bdy,HN); }
-      if(armR){ g.ell(22.6,19+bdy,1.8,2.6,R,RS,null,K); g.set(MP(8),21+bdy,HN); }
-    }
-    g.ell(16,9.8+hd,6.4,5,R,RS,RH,K);
-    g.ell(16,12.6+hd,4,2.6,R,RS);
-    pyrrakHorns(g,hd);
-    const Ey = 8+hd, e = o.eyes||'open';
-    if(e==='open'){ L(12,Ey,EY); L(13,Ey,EY); L(12,Ey+1,EY); L(13,Ey+1,K); L(11,Ey-1); L(12,Ey-1); }
-    else if(e==='fierce'){ L(12,Ey+1,EY); L(13,Ey+1,K); L(11,Ey-1); L(12,Ey); L(13,Ey); }
-    else if(e==='closed'){ L(12,Ey+1); L(13,Ey+1); L(11,Ey); }
-    else if(e==='happy'){ L(11,Ey+1); L(12,Ey); L(13,Ey); L(14,Ey+1); }
-    else if(e==='squeeze'){ L(12,Ey); L(13,Ey+1); L(12,Ey+2); }
-    else if(e==='x'){ L(11,Ey); L(13,Ey); L(12,Ey+1); L(11,Ey+2); L(13,Ey+2); }
-    L(14,12+hd);
-    const m = o.mouth||'closed';
-    if(m==='closed'){ for(let x=13;x<=18;x++) g.set(x,14+hd,RS); L(14,15+hd,WH); }
-    else if(m==='open' || m==='grin'){ g.rect(14,14+hd,4,2,K); L(14,14+hd,WH); g.rect(15,15+hd,2,1,TN); if(m==='grin'){ L(13,13+hd,K); } }
-    else if(m==='wide'){ g.rect(13,13+hd,6,3,K); L(13,13+hd,WH); g.rect(15,14+hd,2,2,F2); g.set(15,14+hd,F3); g.set(16,14+hd,F3); }
-    if(o.fire){
-      const f2 = o.fire===2;
-      for(const [x,y,c] of [[15,16,F3],[16,16,F3],[14,17,F2],[15,17,F3],[16,17,F3],[17,17,F2],[14,18,F1],[15,18,F2],[16,18,F2],[17,18,F1]]) after.push([f2 && c!==F3 ? (x<16 ? x-1 : x+1) : x, y+hd, c]);
-      if(f2){ after.push([15,19+hd,F1],[16,19+hd,F2],[13,18+hd,F1],[18,18+hd,F1]); }
-    }
-    if(arms==='up'){ g.ell(7.6,13+hd,1.8,2.8,R,RS,null,K); g.ell(24.4,13+hd,1.8,2.8,R,RS,null,K); L(7,10+hd,HN); L(8,10+hd,HN); }
-    if(arms==='clawUp'){ g.ell(6.6,12,2,3,R,RS,null,K); for(const [x,y] of [[5,8],[6,7],[7,8]]) g.set(x,y,VI); g.set(6,8,VIH); after.push([4,7,VIH],[8,6,VIH]); }
-    if(arms==='swipe'){ g.ell(19.5,18+bdy,3.6,1.8,R,RS,null,K); for(const [x,y] of [[23,16],[24,17],[23,18],[24,19]]) g.set(x,y+bdy,VI); streak(4,12,14,18); streak(5,15,14,20); }
-  } else {
-    tail(); legs();
-    g.ell(16,20.5+bdy, puff ? 7.8 : 7, bry, R,RS,RH,K);
-    g.ell(16,9.8+hd,6.4,5,R,RS,RH,K);
-    pyrrakHorns(g,hd);
-    for(const y of [14,17,20,23]){ g.set(15,y+bdy,HN); g.set(16,y+bdy,HN); g.set(15,y+1+bdy,HNS); g.set(16,y+1+bdy,HNS); }
-    if(puff){ after.push([7,14,F2],[MP(7),14,F2],[6,15,F3],[MP(6),15,F3]); }
-    wings();
-    if(arms==='up'){ g.ell(7,11+hd,1.8,2.8,R,RS,null,K); g.ell(25,11+hd,1.8,2.8,R,RS,null,K); L(6,8+hd,HN); L(7,8+hd,HN); }
-    if(arms==='clawUp'){ g.ell(6.6,11,2,3,R,RS,null,K); for(const [x,y] of [[5,7],[6,6],[7,7]]) g.set(x,y,VI); g.set(6,7,VIH); after.push([4,6,VIH],[8,5,VIH]); }
-    if(arms==='swipe'){ g.ell(24.6,15+bdy,3.4,1.7,R,RS,null,K); for(const [x,y] of [[28,14],[29,15],[28,16]]) g.set(x,y+bdy,VI); streak(6,10,20,13); streak(8,13,21,16); }
-    if(o.fire){
-      const f2 = o.fire===2;
-      for(const [x,y,c] of [[15,4,F3],[16,4,F3],[15,3,F3],[16,3,F2],[14,2,F2],[17,2,F2],[15,1,F1],[16,1,F2],[13,1,F1],[18,1,F1]]) after.push([x, y+hd-(f2?1:0), c]);
-      if(f2) after.push([14,0+hd,F1],[17,0+hd,F1]);
-    }
-  }
-}
 /* ---- side views (drawn facing right; flipped in code to face left) ---- */
 const SIDEPOSE = {
   idle0: {},
@@ -2964,51 +2805,6 @@ const SIDEPOSE = {
   walk1: {step:-1, tdx:1, wdy:1},
   hurt:  {hd:1, eyes:'squeeze', mouth:'open', ears:'back'},
 };
-function voltixSide(g, view, o){
-  const hd = o.hd||0, st = o.step||0, tdx = o.tdx||0;
-  g.ell(7-tdx,16,3.2,6.5,Y,YS,YH); g.ell(5.5-tdx,9,2.6,3,Y,YS,YH); g.ell(5-tdx,5.8,1.7,1.9,BL,BD);
-  for(const [x,y] of [[7,13],[6,14],[7,15],[8,16],[7,17],[6,18]]) g.set(x-tdx,y,BL);
-  const far = [[15,9+hd],[12.5,1+hd],[18,6+hd]];
-  g.poly(far,YS); g.poly(far,BD,null,(x,y)=>hyp(x+.5-12.5,y+.5-(1+hd))<3.5);
-  g.ell(15,22.5,7.5,6.4,Y,YS,YH,K);
-  g.ell(18.5,24,4,4,CR);
-  g.ell(11-st*1.5, 29-(st>0?1:0), 2.8,1.9, YS,null,null,K);
-  g.ell(19.5+st*1.5, 29-(st<0?1:0), 2.8,1.9, YS,null,null,K);
-  g.ell(20.5,21.5,1.6,2.4,Y,YS,null,K);
-  g.ell(19,12.5+hd,7.5,6,Y,YS,YH,K);
-  g.ell(25,14.5+hd,2.6,2,Y,YS);
-  const ear = o.ears==='back' ? [[16.5,9+hd],[9,4+hd],[20,8+hd]] : [[17,9+hd],[17.5,0.5+hd],[22,7+hd]], tip = ear[1];
-  g.poly(ear,Y,YS); g.poly(ear,BL,null,(x,y)=>hyp(x+.5-tip[0],y+.5-tip[1])<4);
-  if(o.eyes==='squeeze'){ g.set(21,11+hd,K); g.set(22,12+hd,K); g.set(21,13+hd,K); }
-  else { g.rect(21,10+hd,2,3,K); g.set(21,10+hd,WH); }
-  g.set(22,15+hd,BL); g.set(23,16+hd,BL); g.set(24,15+hd,BL);
-  g.set(27,13+hd,K);
-  if(o.mouth==='open'){ g.set(25,16+hd,K); g.set(26,16+hd,TN); } else { g.set(25,16+hd,K); g.set(26,16+hd,K); }
-}
-function pyrrakSide(g, view, o){
-  const hd = o.hd||0, st = o.step||0, wdy = o.wdy||0, tdx = o.tdx||0;
-  g.poly([[15,14],[10,1+wdy],[7,4+wdy],[5,11+wdy],[8,15],[12,17]],WGS);
-  g.ell(7,25,3,2.2,R,RS,null,K); g.ell(4-tdx*.5,22.5,2.2,2,R,RS,null,K); g.ell(2.8-tdx,19.5,1.6,1.8,R,RS);
-  pyrrakFlame(g,3-tdx,15);
-  g.ell(17.5+st*1.2, 28.5-(st<0?1:0), 3,2.2, RS,null,null,K);
-  g.ell(15,20.5,7,7.5,R,RS,RH,K);
-  g.ell(18.5,22,3.4,5.5,BE,BES);
-  for(const y of [18,21,24,26]) for(let x=15;x<=22;x++){ const c = g.get(x,y); if(c===BE||c===BES) g.set(x,y,BES); }
-  const nw = [[13,15],[11,3+wdy],[8,5+wdy],[6,12+wdy],[9,17],[12,18]];
-  g.poly(nw,WG,WGS); g.line(13,15,11,4+wdy,WB); g.line(13,15,6,12+wdy,WB); g.line(13,16,8,16,WB);
-  g.ell(12-st*1.2, 28-(st>0?1:0), 3.3,2.5, R,RS,null,K);
-  g.set(14-st, 30-(st>0?1:0), HN); g.set(15-st, 30-(st>0?1:0), HN);
-  g.ell(21,19,1.8,2.6,R,RS,null,K); g.set(22,21,HN);
-  g.ell(20,10+hd,6,4.6,R,RS,RH,K);
-  g.ell(25.5,11.6+hd,3.6,2.4,R,RS);
-  g.poly([[18.5,6+hd],[16.5,0+hd],[21,5+hd]],HNS);
-  g.poly([[16,7+hd],[12,1+hd],[18.5,5+hd]],HN,HNS);
-  if(o.eyes==='squeeze'){ g.set(22,8+hd,K); g.set(23,9+hd,K); g.set(22,10+hd,K); }
-  else { g.set(22,8+hd,EY); g.set(23,8+hd,EY); g.set(22,9+hd,EY); g.set(23,9+hd,K); g.set(21,7+hd,K); g.set(22,7+hd,K); }
-  g.set(28,10+hd,K);
-  if(o.mouth==='open'){ g.rect(24,13+hd,4,2,K); g.set(24,13+hd,WH); g.set(25,14+hd,TN); g.set(26,14+hd,TN); }
-  else { for(let x=23;x<=28;x++) g.set(x,13+hd,RS); g.set(26,14+hd,WH); }
-}
 /* ---- TYDRAK: an original sea serpent (teal scales, coral fins, single crest sail) ---- */
 const T1='#2fa7b8', T1S='#1d7486', T1H='#86e3e8', FN='#ff8a5c', FNS='#c9512f', SBE='#f3e7c6', SBES='#cdbb8e', SEY='#ffd84a', WA='#9be3ff';
 const TPOSE = {
@@ -3684,145 +3480,108 @@ function melochampSide(g, view, o){
   // near arms: guard up front
   for(const [jx,jy,fx,fy] of [[17,11,24,8+hd],[16,16,25,16]]){ const n = 8; for(let i=0;i<=n;i++){ const k=i/n; g.ell(jx+(fx-jx)*k, jy+(fy-jy)*k, 1.9, 1.9, MS); } g.ell(fx,fy,2.4,2.4,MWRAP,MWRAPS,null,K); }
 }
-/* ---- VOLTIX's family. VOLTLET: the baby (pale lemon, oversized head and ears, tiny body, tail stub).
-   VOLTRAZE: the evolved form (deep amber, cream belly, tall ears with curled blue tips, long dark tail with a bolt tip).
-   Both use VOLTIX's pose table (VPOSE), so they have every frame its moves need. ---- */
-const PY='#ffec85', PYS='#f0b03c', PYH='#fffbd6';
-function voltletDraw(g, view, o){
-  const front = view==='front', hd = o.hd||0, ft = o.feet||[0,0], ad = o.armDy||[0,0], bdy = o.bodyDy||0, tmode = o.tail||'idle';
-  const tc = o.steel ? [ST,STS,STH] : [PY,PYS,PYH];
-  const L = (x,y,c=K)=>{ g.set(x,y,c); g.set(MP(x),y,c); };
-  const tail = () => {
-    if(tmode==='idle'){ if(front){ g.ell(25,23,2.4,3,...tc,K); g.ell(26.6,19.6,1.8,2,...tc); g.set(27,18,BL); g.set(26,19,BL); }
-      else { g.ell(21.5,25,2.6,3,...tc,K); g.ell(23,21.4,1.8,2,...tc,K); g.set(23,20,BL); } }
-    else if(tmode==='raised'){ if(front){ g.ell(24,21,2.4,4,...tc,K); g.ell(23,15,2.4,2.6,...tc,K); g.set(22,14,STH); } else { g.ell(19,22,2.4,4,...tc,K); g.ell(19.5,15.5,2.4,2.6,...tc,K); g.set(19,15,STH); } }
-    else { if(front){ g.ell(9,26,5,2.2,...tc,K); g.ell(3.5,25.5,1.6,1.8,...tc); g.set(6,25,STH); g.set(9,24,STH); } else { g.ell(11,27,5,2.2,...tc,K); g.ell(5.5,26.5,1.6,1.8,...tc); } }
-  };
-  if(front && tmode!=='swung') tail();
-  // big ears with blue tips
-  const em = o.ears||'up', shapes = {up:[[9,11],[2,0],[12.5,7]], back:[[9,11.5],[0.5,5],[12,8]], droop:[[9.5,11],[0.5,12],[11.5,8.5]]};
-  const base = shapes[em].map(([x,y]) => [x, y+hd]), tip = base[1];
-  for(const side of [0,1]){ const pts = side ? mir(base) : base, tx = side ? M(tip[0]) : tip[0];
-    g.poly(pts, PY, PYS); g.poly(pts, BL, null, (x,y) => hyp(x+.5-tx, y+.5-tip[1]) < 4.5); }
-  // tiny body, feet and arms
-  g.ell(12.5,29.6+ft[0],2.4,1.5,PYS,null,null,K); g.ell(19.5,29.6+ft[1],2.4,1.5,PYS,null,null,K);
-  g.ell(16,25.2+bdy,6.2,4.6,PY,PYS,PYH,K);
-  if(front) g.ell(16,26.2+bdy,3.6,2.8,CR);
-  const arms = o.arms||'down';
-  if(arms==='down'){ g.ell(10.8,24.5+ad[0]+bdy,1.4,1.9,PY,PYS,null,K); g.ell(21.2,24.5+ad[1]+bdy,1.4,1.9,PY,PYS,null,K); }
-  if(arms==='tuck'){ g.ell(12.4,23.8+bdy,1.3,1.7,PY,PYS,null,K); g.ell(19.6,23.8+bdy,1.3,1.7,PY,PYS,null,K); }
-  // oversized head
-  g.ell(16,14.5+hd,9.4,7.4,PY,PYS,PYH,K);
-  if(front){
-    const Ey = 13+hd, e = o.eyes||'open';
-    if(e==='open'){ g.rect(10,Ey,3,3,K); g.rect(19,Ey,3,3,K); g.set(10,Ey,WH); g.set(19,Ey,WH); g.set(11,Ey+2,'#3a3a5a'); g.set(20,Ey+2,'#3a3a5a'); }
-    else if(e==='fierce'){ g.rect(10,Ey+1,3,2,K); g.rect(19,Ey+1,3,2,K); g.set(10,Ey+1,WH); g.set(19,Ey+1,WH); L(10,Ey); L(12,Ey); }
-    else if(e==='closed'||e==='happy'){ L(10,Ey+2); L(11,Ey+1); L(12,Ey+2); }
-    else if(e==='squeeze'){ L(10,Ey); L(11,Ey+1); L(10,Ey+2); }
-    else if(e==='sleep'){ L(10,Ey+2); L(11,Ey+2); L(12,Ey+2); }
-    else if(e==='x'){ L(10,Ey); L(12,Ey); L(11,Ey+1); L(10,Ey+2); L(12,Ey+2); }
-    const ck = o.cheeks==='glow' ? '#9fdcff' : o.cheeks==='glow2' ? WH : BL;
-    L(8,17+hd,ck); L(9,17+hd,ck); L(8,18+hd,ck);
-    g.set(15,17+hd,K); g.set(16,17+hd,K);
-    const m = o.mouth||'smile';
-    if(m==='smile'){ L(14,18+hd); }
-    else if(m==='open'){ g.rect(15,18+hd,2,1,K); g.rect(15,19+hd,2,1,TN); }
-    else if(m==='grit'){ g.rect(14,18+hd,4,1,K); }
-  } else {
-    g.set(15,10+hd,BL); g.set(16,10+hd,BL);
+/* ---- VOLTLET's family: storm newts. Gill frills hold their charge: they stand up when alert, fold back at speed,
+   droop when it's hurt or asleep, and glow white before a lightning move. One drawer, three sets of numbers.
+   All three use VPOSE. A move done with the tail turns the whole tail to steel. ---- */
+const critEyes = (g, e, x, y, w, h, iris) => {   // a pair of eyes: x = left edge of the left eye
+  const L = lineL(g);
+  if(e==='open' || e==='fierce'){
+    const f = e==='fierce', y0 = f ? y+1 : y, hh = f ? h-1 : h;
+    for(let i=0;i<w;i++) for(let j=0;j<hh;j++) L(x+i, y0+j, iris && j>=hh-1 && i>0 ? iris : K);
+    for(const ex of [x, 32-x-w]) g.set(ex, y0, WH);
+    if(f){ L(x-1,y-1); L(x,y-1); L(x+1,y); L(x+w-1,y); }
   }
-  if(arms==='up'){ g.ell(7.2,19+hd,1.4,2.2,PY,PYS,null,K); g.ell(24.8,19+hd,1.4,2.2,PY,PYS,null,K); }
-  if(!front || tmode==='swung') tail();
-}
-function voltletSide(g, view, o){
-  const hd = o.hd||0, st = o.step||0;
-  g.ell(6.5,24,2.4,2.8,PY,PYS,PYH); g.ell(5,21,1.6,1.8,PY,PYS); g.set(5,20,BL);
-  const far = [[15,10+hd],[11,1+hd],[17,7+hd]]; g.poly(far,PYS); g.poly(far,BD,null,(x,y)=>hyp(x+.5-11,y+.5-(1+hd))<3.5);
-  g.ell(14,25.5,6,4.5,PY,PYS,PYH,K); g.ell(17,26.5,3,2.6,CR);
-  g.ell(11-st,29.6,2.2,1.4,PYS,null,null,K); g.ell(18+st,29.6,2.2,1.4,PYS,null,null,K);
-  g.ell(18.5,14.5+hd,8,7,PY,PYS,PYH,K);
-  const ear = o.ears==='back' ? [[16,10+hd],[8,4+hd],[19,8+hd]] : [[17,10+hd],[17.5,0+hd],[22,8+hd]], tip = ear[1];
-  g.poly(ear,PY,PYS); g.poly(ear,BL,null,(x,y)=>hyp(x+.5-tip[0],y+.5-tip[1])<4.5);
-  if(o.eyes==='squeeze'){ g.set(21,13+hd,K); g.set(22,14+hd,K); g.set(21,15+hd,K); } else { g.rect(21,12+hd,3,3,K); g.set(21,12+hd,WH); }
-  g.set(22,17+hd,BL); g.set(23,17+hd,BL); g.set(26,15+hd,K);
-  if(o.mouth==='open'){ g.set(24,18+hd,K); g.set(25,18+hd,TN); } else g.set(24,18+hd,K);
-}
-
-const RO='#f39a2e', ROS='#c4621a', ROH='#ffc766', RCR='#fff0cc', RT='#2b2a44', RTS='#1a1a2e', RBOLT='#ffe04a';
-function voltrazeDraw(g, view, o){
-  const front = view==='front', hd = o.hd||0, ft = o.feet||[0,0], ad = o.armDy||[0,0], bdy = o.bodyDy||0, bry = (o.bodyRy||6.8)*1.05, tdx = o.tdx||0, tmode = o.tail||'idle';
-  const L = (x,y,c=K)=>{ g.set(x,y,c); g.set(MP(x),y,c); };
-  const bolt = (x,y) => g.poly([[x-2,y-6],[x+3,y-5],[x+1,y-2],[x+4,y-1],[x-1,y+3],[x+0.5,y],[x-2.5,y-1]], RBOLT, '#e0a020');
+  else if(e==='closed' || e==='happy'){ L(x,y+2); L(x+1,y+1); L(x+2,y+2); }
+  else if(e==='squeeze'){ L(x,y); L(x+1,y+1); L(x,y+2); }
+  else if(e==='sleep'){ L(x,y+2); L(x+1,y+2); L(x+2,y+2); }
+  else if(e==='x'){ L(x,y); L(x+2,y); L(x+1,y+1); L(x,y+2); L(x+2,y+2); }
+};
+// turn and scale the points of a shape around its root (the first point stays)
+const swing = (pts, a, s=1) => { const [px,py] = pts[0], c = Math.cos(a)*s, n = Math.sin(a)*s; return pts.map(([x,y]) => [px+(x-px)*c-(y-py)*n, py+(x-px)*n+(y-py)*c]); };
+const NEWT = {
+  voltlet:{T:'#3cc4b6', TS:'#1f8790', TH:'#97f5df', G:'#ffd93f', GS:'#ee9420', B:'#eafbe4', BS:'#bfe6d2',
+    head:[14.6,9.4,7], muz:[17.7,6,2.8], body:[25.4,6,4.6], belly:[26.6,3.6,3], foot:[12,29.5,2.3,1.6], arm:[10.4,25,1.5,2], eye:[9,13,3,4], my:17, mark:8,
+    frills:[[[9,13],[8,10],[0,5],[6.4,15]], [[8,16],[7,13.6],[-.5,13.6],[7,18]], [[9,18],[7,17],[1,21],[10,20.4]]],
+    tail:[[25,26.4,4,2.2]], fin:[[26,25],[28.4,22.4],[31.6,19.6],[29.6,26.4]]},
+  voltix:{T:'#2aa8ae', TS:'#176a80', TH:'#76e8da', G:'#ffd23f', GS:'#f08a1c', B:'#e4f9e6', BS:'#b0ddcc',
+    head:[12.8,8.8,6.5], muz:[15.8,5.8,2.6], body:[23.6,6.8,6], belly:[25,4.1,4.3], foot:[11.6,29.3,2.8,1.8], arm:[9.4,23,1.7,2.6], eye:[9.6,11,3,4], my:15, mark:7,
+    frills:[[[9,11],[8.6,8],[3,-1],[4.6,4.6],[-.5,2.6],[6.4,13]], [[8,14],[7,11.6],[1.8,9.6],[3.6,12.4],[-1,13.6],[7,16]], [[9,16.4],[7,15],[3,17],[4.8,17.8],[.6,21.6],[10.4,18.6]]],
+    tail:[[25,26,4,2.6],[28.4,22.6,1.8,3]], fin:[[29,12.5],[32,18],[30.2,22],[26.8,20.4],[28.4,17.4],[27,16.4]]},
+  voltraze:{T:'#1f8f9e', TS:'#14566e', TH:'#5fd8d0', G:'#ffd23f', GS:'#f08a1c', B:'#dff7e6', BS:'#a8dcc8',
+    head:[11.2,8.2,6], muz:[13.8,5.4,2.5], body:[22.4,7.6,7.2], belly:[24,4.5,5], foot:[11,29.2,3.4,2], arm:[8.2,21,2,3.4], eye:[10,9.4,3,3], my:13, mark:6, stern:true,
+    frills:[[[9,9],[9.6,7],[4,-2],[6,3.6],[-1,-1],[6.4,12]], [[8,12],[7,9],[2,7],[4,10.6],[-1.4,11.6],[7,15]], [[9,14.6],[7,13],[2,16],[5,17],[.6,21.6],[11,17]]],
+    tail:[[25,25.4,4.2,3],[28.6,20.4,2,4.4]], fin:[[29,8.5],[32.4,15.5],[30.6,20.4],[26.4,18],[28.6,14.8],[26.6,13.8]]},
+};
+function newtDraw(who){ const C = NEWT[who]; return (g, view, o) => {
+  const front = view==='front', hd = o.hd||0, ft = o.feet||[0,0], ad = o.armDy||[0,0], bdy = o.bodyDy||0, sq = (o.bodyRy||6.8)/6.8, tdx = o.tdx||0, tmode = o.tail||'idle', L = lineL(g), arms = o.arms||'down';
+  const {T,TS,TH,B,BS} = C, hot = o.cheeks, G = hot==='glow2' ? WH : hot ? '#fff6a8' : C.G, GS = hot==='glow2' ? '#fff08a' : hot ? C.G : C.GS;
+  const tc = o.steel ? [ST,STS,STH] : [T,TS,TH], fc = o.steel ? [STH,ST] : [C.G,C.GS], big = who==='voltlet' ? 0 : 1;
+  const pr = (x,y,rx,ry,c,s,h) => { g.ell(x,y,rx,ry,c,s,h,K); g.ell(M(x),y,rx,ry,c,s,h,K); };
   const tail = () => {
     if(tmode==='idle'){
-      if(front){ g.ell(25,25,1.5,2.8,RT,RTS,null,K); g.ell(27.2+tdx*.5,20.5,1.4,3,RT,RTS,null,K); bolt(27.4+tdx*.5,14.5); }
-      else { g.ell(18.5,25,1.6,3.4,RT,RTS,null,K); g.ell(21+tdx,18.5,1.5,4,RT,RTS,null,K); g.ell(22.5+tdx,11.5,1.4,3.4,RT,RTS,null,K); bolt(23+tdx,6.5); }
+      if(front){ for(const [x,y,a,b] of C.tail) g.ell(x+tdx*.5,y,a,b,...tc,K); g.poly(C.fin.map(([x,y]) => [x+tdx*.5,y]), ...fc); }
+      else { const y0 = big ? 19 : 21; g.ell(18.5,26.5,2.6,3,...tc,K); g.ell(21.4+tdx,y0+2,1.9,4.2,...tc,K); g.poly([[20.4+tdx,y0],[18.6+tdx,y0-4.4],[21.6+tdx,y0-3.4],[24.6+tdx,y0-8.6],[26.4+tdx,y0-1.6],[23.6+tdx,y0+2]], ...fc); }
     } else if(tmode==='raised'){
-      const sc = [ST,STS,STH];
-      if(front){ g.ell(24,18,1.6,5,...sc,K); g.ell(22.5,9.5,1.6,4,...sc,K); g.poly([[18,2],[24,3],[22,6],[25,7],[20,10],[21.5,7],[18.5,6]], STH, ST); }
-      else { g.ell(19,20,1.6,5,...sc,K); g.ell(19.5,11,1.6,4,...sc,K); g.poly([[16,2],[22,3],[20,6],[23,7],[18,10],[19.5,7],[16.5,6]], STH, ST); }
+      if(front){ g.ell(25,25,3.4,2.4,...tc,K); g.ell(28,18.6,2,5.4,...tc,K); g.poly([[25.6,15],[24.6,8],[27,9.6],[29.6,1.4],[32,9],[30.6,15]], ...fc); }
+      else { g.ell(18.6,24,2.6,4.6,...tc,K); g.ell(19.4,16,2.2,5.4,...tc,K); g.poly([[17,12],[15.4,5.4],[18,7],[20.4,-1],[24,6.4],[21.8,12]], ...fc); }
     } else {
-      const sc = [ST,STS,STH];
-      if(front){ g.ell(9,22,7,1.8,...sc,K); g.poly([[0,19],[3,18],[2,21],[4,22],[0,25],[1,22],[0,21]], STH, ST); }
-      else { g.ell(11,26,7,1.8,...sc,K); g.poly([[2,23],[5,22],[4,25],[6,26],[2,29],[3,26],[2,25]], STH, ST); }
+      if(front){ g.ell(11,25.4,6,2.4,...tc,K); g.poly([[7,22.8],[2.6,19],[3.4,22.2],[-1,24.8],[3,27],[3,30],[7.4,28]], ...fc); }
+      else { g.ell(12,26,6,2.4,...tc,K); g.poly([[8,23.4],[3.6,19.6],[4.4,22.8],[0,25.4],[4,27.6],[4,30.6],[8.4,28.6]], ...fc); }
     }
   };
   if(front && tmode!=='swung') tail();
-  // tall ears that curl at the tips (blue)
-  const em = o.ears||'up', shapes = {up:[[10,9],[5,0],[13.5,6]], back:[[10,9.5],[2,3],[13.5,7]], droop:[[10.5,9],[1.5,9],[12.5,7]]};
-  const base = shapes[em].map(([x,y]) => [x, y+hd]), tip = base[1];
-  for(const side of [0,1]){ const pts = side ? mir(base) : base, tx = side ? M(tip[0]) : tip[0], cx = side ? M(tip[0]-1.5) : tip[0]-1.5;
-    g.poly(pts, RO, ROS); g.poly(pts, BL, null, (x,y) => hyp(x+.5-tx, y+.5-tip[1]) < 3.5); g.ell(cx, tip[1]+1.5, 1.5, 1.5, BL, BD); }
-  const arms = o.arms||'down';
-  if(!front && arms!=='up'){ g.ell(8.5,21+ad[0]+bdy,2.1,2.8,RO,ROS,null,K); g.ell(23.5,21+ad[1]+bdy,2.1,2.8,RO,ROS,null,K); }
-  g.ell(11,29.5+ft[0],3.4,2,ROS,null,null,K); g.ell(21,29.5+ft[1],3.4,2,ROS,null,null,K);
-  g.ell(16,22+bdy,9,bry,RO,ROS,ROH,K);
+  const [fa,fs] = {up:[0,1], back:[.32,.84], droop:[-.62,.86]}[o.ears||'up'];
+  for(const f of C.frills){ const p = swing(f, fa, fs*(hot==='glow2' ? 1.06 : 1)).map(([x,y]) => [x,y+hd]); g.poly(p,G,GS); g.poly(mir(p),G,GS); }
+  const [ax,ay,arx,ary] = C.arm;
+  if(!front && arms!=='up'){ g.ell(ax,ay+ad[0]+bdy,arx,ary,T,TS,null,K); g.ell(M(ax),ay+ad[1]+bdy,arx,ary,T,TS,null,K); }
+  const [fx,fy,frx,fry] = C.foot; g.ell(fx,fy+ft[0],frx,fry,TS,null,null,K); g.ell(M(fx),fy+ft[1],frx,fry,TS,null,null,K);
+  const [by,brx,bry] = C.body; g.ell(16,by+bdy,brx,bry*sq,T,TS,TH,K);
   if(front){
-    g.ell(16,24+bdy,5.6,4.6,RCR);
-    if(arms==='down'){ g.ell(8.8,21+ad[0]+bdy,2,3,RO,ROS,null,K); g.ell(23.2,21+ad[1]+bdy,2,3,RO,ROS,null,K); }
-    if(arms==='tuck'){ g.ell(11,20+bdy,1.8,2.4,RO,ROS,null,K); g.ell(21,20+bdy,1.8,2.4,RO,ROS,null,K); }
-  } else {
-    for(let x=11;x<=20;x++){ g.set(x,18+bdy+(x%2),ROS); g.set(x,22+bdy+(x%2),ROS); }
-  }
-  g.ell(16,11.5+hd,8.8,6.6,RO,ROS,ROH,K);
+    const [ly,lrx,lry] = C.belly; g.ell(16,ly+bdy,lrx,lry*sq,B,BS);
+    if(big) for(const y of who==='voltraze' ? [22,25] : [24,27]) for(let x=12;x<20;x++) if(g.get(x,y+bdy)===B) g.set(x,y+bdy,BS);
+    if(arms==='down'){ g.ell(ax,ay+ad[0]+bdy,arx,ary,T,TS,null,K); g.ell(M(ax),ay+ad[1]+bdy,arx,ary,T,TS,null,K); }
+    if(arms==='tuck') pr(ax+2.2,ay-.8+bdy,arx,ary*.85,T,TS);
+  } else for(let y=Math.ceil(by-bry*.5);y<=28;y+=3){ g.set(15,y+bdy,C.G); g.set(16,y+bdy,C.G); g.set(15,y+1+bdy,C.GS); g.set(16,y+1+bdy,C.GS); }
+  const [hy,hrx,hry] = C.head; g.ell(16,hy+hd,hrx,hry,T,TS,TH,K);
+  const mk = C.mark+hd, mc = hot ? WH : C.G; L(15,mk,mc); L(14,mk+1,mc); L(15,mk+2,mc);
   if(front){
-    const Ey = 9+hd, e = o.eyes||'open';
-    if(e==='open'){ g.rect(11,Ey,2,3,K); g.rect(19,Ey,2,3,K); g.set(11,Ey,WH); g.set(19,Ey,WH); L(10,Ey-1); }
-    else if(e==='fierce'){ g.rect(11,Ey+1,2,2,K); g.rect(19,Ey+1,2,2,K); g.set(11,Ey+1,WH); g.set(19,Ey+1,WH); L(10,Ey-1); L(11,Ey-1); L(12,Ey); L(13,Ey); }
-    else if(e==='closed'||e==='happy'){ L(10,Ey+2); L(11,Ey+1); L(12,Ey+1); L(13,Ey+2); }
-    else if(e==='squeeze'){ L(11,Ey); L(12,Ey+1); L(11,Ey+2); }
-    else if(e==='sleep'){ L(11,Ey+2); L(12,Ey+2); }
-    else if(e==='x'){ L(10,Ey); L(12,Ey); L(11,Ey+1); L(10,Ey+2); L(12,Ey+2); }
-    const ck = o.cheeks==='glow' ? ['#9fdcff',WH] : o.cheeks==='glow2' ? [WH,'#ffe95c'] : [BL,BD];
-    for(const[x,y]of[[7,13],[8,14],[9,13],[8,12]]) L(x,y+hd,ck[0]); L(8,13+hd,ck[1]);
-    g.set(15,13+hd,K); g.set(16,13+hd,K);
-    const m = o.mouth||'smile';
-    if(m==='smile'){ L(14,14+hd); L(15,15+hd); g.set(17,15+hd,WH); }
-    else if(m==='open'){ L(14,14+hd); g.rect(15,14+hd,2,2,K); g.rect(15,15+hd,2,1,TN); g.set(15,14+hd,WH); }
-    else if(m==='grit'){ g.rect(14,15+hd,4,1,K); g.set(15,15+hd,WH); }
-  } else {
-    g.set(15,7+hd,ROS); g.set(16,7+hd,ROS); g.set(15,8+hd,ROS);
+    const [mzy,mrx,mry] = C.muz; g.ell(16,mzy+hd,mrx,mry,B,BS);
+    const [ex,ey,ew,eh] = C.eye; critEyes(g, o.eyes||'open', ex, Math.floor(ey)+hd, ew, eh, eh>3 ? '#1f4a5a' : null);
+    if(C.stern && (o.eyes||'open')==='open'){ L(9,8+hd); L(10,8+hd); L(11,9+hd); }
+    const my = C.my+hd, m = o.mouth||'smile'; g.set(15,my-1,K); g.set(16,my-1,K);
+    if(m==='smile'){ L(12,my); L(13,my+1); L(14,my+1); L(15,my+1); }
+    else if(m==='open'){ L(13,my); g.rect(13,my+1,6,1,K); g.rect(14,my+2,4,1,TN); g.set(13,my+2,K); g.set(18,my+2,K); g.rect(14,my+3,4,1,K); }
+    else if(m==='grit'){ g.rect(12,my+1,8,1,K); for(const x of [13,15,16,18]) g.set(x,my+1,WH); }
+    if(hot){ const c = hot==='glow' ? C.G : WH; L(8,my-1,c); L(7,my,c); L(8,my+1,c); }
+    else if(who==='voltlet'){ L(8,my,'#ffb84a'); L(9,my,'#ffb84a'); }
   }
-  if(arms==='up'){ g.ell(6.6,14+hd,2,3,RO,ROS,null,K); g.ell(25.4,14+hd,2,3,RO,ROS,null,K); }
+  if(arms==='up') pr(ax-3, hy+hry*.6+hd, arx, ary*1.05, T,TS);
   if(!front || tmode==='swung') tail();
-}
-function voltrazeSide(g, view, o){
-  const hd = o.hd||0, st = o.step||0, tdx = o.tdx||0;
-  g.ell(6-tdx,21,1.5,4,RT,RTS,null,K); g.ell(4.5-tdx,13,1.4,4,RT,RTS,null,K);
-  g.poly([[2-tdx,1],[7-tdx,2],[5-tdx,5],[8-tdx,6],[3-tdx,10],[4.5-tdx,7],[1.5-tdx,6]], RBOLT, '#e0a020');
-  const far = [[15,8+hd],[11,0+hd],[18,5+hd]]; g.poly(far,ROS); g.poly(far,BD,null,(x,y)=>hyp(x+.5-11,y+.5-hd)<3);
-  g.ell(15,22,8.2,7,RO,ROS,ROH,K); g.ell(19,24,4.4,4.4,RCR);
-  g.ell(10.5-st*1.5,29.5-(st>0?1:0),3,2,ROS,null,null,K); g.ell(20+st*1.5,29.5-(st<0?1:0),3,2,ROS,null,null,K);
-  g.ell(21,20.5,1.9,2.8,RO,ROS,null,K);
-  g.ell(19.5,11.5+hd,7.8,6.2,RO,ROS,ROH,K); g.ell(25.5,13.5+hd,2.6,2,RO,ROS);
-  const ear = o.ears==='back' ? [[17,8+hd],[9,2+hd],[20,7+hd]] : [[17,8+hd],[18,-1+hd],[22,6+hd]], tip = ear[1];
-  g.poly(ear,RO,ROS); g.poly(ear,BL,null,(x,y)=>hyp(x+.5-tip[0],y+.5-tip[1])<3.5); g.ell(tip[0]-1, tip[1]+1.5, 1.5, 1.5, BL, BD);
-  if(o.eyes==='squeeze'){ g.set(22,10+hd,K); g.set(23,11+hd,K); g.set(22,12+hd,K); } else { g.rect(22,9+hd,2,3,K); g.set(22,9+hd,WH); }
-  g.set(22,14+hd,BL); g.set(23,15+hd,BL); g.set(24,14+hd,BL); g.set(27,12+hd,K);
-  if(o.mouth==='open'){ g.set(25,15+hd,K); g.set(26,15+hd,TN); } else { g.set(25,15+hd,K); g.set(26,15+hd,WH); }
-}
-/* ---- Earlier forms of the PYRRAK, KRAGOTH, MELOCHAMP and GRIMBLE lines (original designs). Each reads its line's
-   pose table (PPOSE / KPOSE / MPOSE / GPOSE) so every move has a frame; poses it doesn't use fall back to idle. ---- */
+}; }
+function newtSide(who){ const C = NEWT[who]; return (g, view, o) => {
+  const hd = o.hd||0, st = o.step||0, tdx = o.tdx||0, {T,TS,TH,B,BS} = C, big = who!=='voltlet';
+  const [by,brx,bry] = C.body, [hy,hrx,hry] = C.head, [,fy,frx,fry] = C.foot, [,ay,arx,ary] = C.arm;
+  const back = big ? 8-(who==='voltraze' ? 1 : 0) : 9;
+  g.ell(back-1,26,4,2.6,T,TS,null,K); g.ell(3.6-tdx,22.4,1.9,big ? 4 : 2.8,T,TS,null,K);
+  { const y = big ? 19.5 : 21; g.poly([[1.4-tdx,y+1],[-.5-tdx,y-3],[1.8-tdx,y-2.4],[2.6-tdx,y-(big?10:6)],[6.4-tdx,y-2],[5.6-tdx,y+2]], C.G, C.GS); }
+  const [a,s] = o.ears==='back' ? [-.5,.86] : [.12,1];
+  for(const f of C.frills){ const p = swing(f, a, s).map(([x,y]) => [x+4.4,y+hd]); g.poly(p, C.G, C.GS); }
+  g.ell(18.6+st*1.4, fy-(st<0?1:0), frx,fry, TS,null,null,K);
+  g.ell(14.6,by,brx,bry,T,TS,TH,K); g.ell(18,by+1.4,brx*.5,bry*.72,B,BS);
+  g.ell(11.4-st*1.4, fy-(st>0?1:0), frx,fry, TS,null,null,K);
+  g.ell(19.6,ay,arx,ary,T,TS,null,K);
+  g.ell(18.6,hy+hd,hrx*.88,hry,T,TS,TH,K);
+  const my = C.my+hd; g.ell(24.4,C.muz[0]-.6+hd,3.4,C.muz[2]+.1,B,BS);
+  const nf = swing(C.frills[1], a, s*.8).map(([x,y]) => [x+8.6,y+hd]); g.poly(nf, C.G, C.GS);
+  const ey = Math.floor(C.eye[1])+hd;
+  if(o.eyes==='squeeze'){ g.set(21,ey,K); g.set(22,ey+1,K); g.set(21,ey+2,K); }
+  else { g.rect(21,ey,2,C.eye[3],K); g.set(21,ey,WH); if(C.stern){ g.set(20,ey-1,K); g.set(21,ey-1,K); g.set(22,ey-1,K); } }
+  g.set(27,my-2,K);
+  if(o.mouth==='open'){ g.rect(24,my,3,2,K); g.set(25,my+1,TN); } else { g.set(23,my,K); g.set(24,my+1,K); g.set(25,my+1,K); g.set(26,my+1,K); }
+  g.set(18,C.mark+hd,C.G); g.set(19,C.mark+1+hd,C.G); g.set(18,C.mark+2+hd,C.G);
+}; }
+/* ---- Earlier forms of the KRAGOTH, MELOCHAMP and GRIMBLE lines (original designs). Each reads its line's
+   pose table (KPOSE / MPOSE / GPOSE) so every move has a frame; poses it doesn't use fall back to idle. ---- */
 const lineL = g => (x,y,c=K) => { g.set(x,y,c); g.set(MP(x),y,c); };
 function smallFlame(g,x,y,s=1){ g.ell(x,y,2*s,2.8*s,F1); g.ell(x,y+.8*s,1.4*s,2*s,F2); g.ell(x,y+1.6*s,.8*s,1.2*s,F3); }
 function lizardFace(g, o, hd, Ey, cx=16, big=true){
@@ -3837,55 +3596,122 @@ function lizardFace(g, o, hd, Ey, cx=16, big=true){
   else if(m==='open'||m==='grin'){ g.rect(14,My,4,2,K); g.rect(15,My+1,2,1,'#b8323a'); }
   else if(m==='wide'){ g.rect(13,My,6,3,K); g.rect(14,My+1,4,2,'#ff8a1a'); }
 }
-// PYRKIN: a small crimson lizard with a big head and a flame-tipped tail
-function pyrkinDraw(g, view, o){
-  const front = view==='front', hd = o.hd||0, ft = o.feet||[0,0], bdy = o.bodyDy||0, arms = o.arms||'down', fl = o.flame==='big' ? 1.3 : o.flame==='small' ? .7 : 1;
-  const X = x => front ? x : 32 - x;
-  g.ell(X(23),26,3,1.8,R,RS,null,K); g.ell(X(26),23,1.6,2.2,R,RS,null,K); smallFlame(g,X(26.5),18.5,fl);
-  g.ell(12,28.5+ft[0],2.6,1.8,RS,null,null,K); g.ell(20,28.5+ft[1],2.6,1.8,RS,null,null,K);
-  g.ell(16,23+bdy,6.4,5.8,R,RS,RH,K);
-  if(front) g.ell(16,24.5+bdy,4,3.8,BE,BES);
-  const A = {down:[[10,22],[22,22]], tuck:[[11.5,21],[20.5,21]], clawUp:[[9,16],[23,16]], swipe:[[7.5,20],[24.5,18]], up:[[9,13],[23,13]]}[arms] || [[10,22],[22,22]];
-  for(const [x,y] of A){ g.ell(x,y+bdy,1.7,2.3,R,RS,null,K); }
-  if(arms==='clawUp'||arms==='swipe') for(const [x,y] of A) g.set(Math.round(x), Math.round(y-2), WH);
-  g.ell(16,12.5+hd,7.6,6.6,R,RS,RH,K);
-  if(front){ lizardFace(g, o, hd, 10+hd); if(o.chest==='puff') { g.ell(9,15+hd,2,1.6,RH); g.ell(23,15+hd,2,1.6,RH); } }
-  else { g.set(15,8+hd,RS); g.set(16,8+hd,RS); }
+/* ---- PYRKIN's family: cinder drakes. Charcoal hide with a fire burning inside: it glows through the chest, the jaw and
+   the mane, and curled ram horns grow with every form. The mane shows the mood (o.flame): it roars up before a breath,
+   shrinks when it sleeps. One drawer, three sets of numbers; all three use PPOSE. ---- */
+const EM='#ff8a2a', EMS='#e0451a', EMH='#ffd84a', EMW='#fff6c0';
+const DRAKE = {
+  pyrkin:{C:'#544e60', CS:'#302b3c', CH:'#8a849a', H:'#d9bd8c', HS:'#94714a',
+    head:[14,9,7], body:[24.4,7,5.6], glow:[25.4,3.8,3.6], foot:[11.6,29.5,2.6,1.7], arm:[9.4,23.6,1.6,2.2], eye:[10,13,3,3], my:18, horn:[[11,8.4],[8.2,7],[5.8,8.4],[5,11.4],[6.4,13.6]], hs:[[16,8.4],[13,7],[10.6,8.6],[10,11.6],[11.8,13.6]], hw:1.8, mane:8, tail:[[25,26.6,4,2]], tip:[28.4,24.4,.8]},
+  pyrazor:{C:'#494354', CS:'#28232f', CH:'#7b748c', H:'#d2b482', HS:'#8a6842',
+    head:[12,8,6.2], body:[22.6,7.2,6.8], glow:[23.8,3.7,4.4], foot:[11.2,29.3,3,1.9], arm:[8.8,22,1.8,2.8], eye:[10,11,3,3], my:15, horn:[[11.4,7],[8.8,5],[6,6],[4.8,8.8],[6,11.6],[7.6,12]], hs:[[16.4,7.4],[13.6,5.4],[10.8,6.6],[9.8,9.6],[11.2,12.2],[13,12.4]], hw:1.9, mane:6.4, tail:[[25,26.6,4.2,2.2],[28.4,24,1.6,2.2]], tip:[28.8,20,1],
+    wing:[[10,18],[3.6,9.6],[1.4,9],[.6,14],[3,15.4],[.6,19],[4.4,19],[4,22.6],[9.6,21.6]], bones:[[1.4,9],[.8,18.6],[4,22]], sw:[[13,18],[7.6,11],[5,10.6],[3.6,15],[6,16],[4.6,19.4],[10,20.6]], sb:[[5,11],[5,19]], ember:true},
+  pyrrak:{C:'#403a4b', CS:'#221e2b', CH:'#6f687f', H:'#ccab78', HS:'#7e5d3a',
+    head:[10,7,5.4], body:[21.4,8,7.8], glow:[22,3.4,5], foot:[10.8,29,3.4,2.2], arm:[7.8,20.4,2,3.4], eye:[11,9,3,2], my:12, horn:[[11.8,6.4],[9.4,4],[6.4,4.2],[4.8,6.8],[5.2,9.8],[7.4,11]], hs:[[16.6,7],[14,4.6],[11,5],[9.4,7.8],[10,10.8],[12.6,11.6]], hw:1.9, mane:5, tail:[[25,27,4.6,2.2],[28.6,25,1.8,2.4]], tip:[29,20.6,1.25],
+    wing:[[10,15],[3.6,1],[.4,3],[-1,8],[1.4,10],[-1,14.4],[2.4,15.4],[0,20.6],[9,21.4]], bones:[[.6,3],[0,14],[0,20]], sw:[[13,17.4],[7,3],[3.6,2],[.6,8.4],[3,10],[.8,15],[4.4,15.6],[4,19.4],[11,20.6]], sb:[[4,3],[1,14.6],[4.4,19]], ember:true, big:true},
+};
+function emberFlame(g, x, y, s){ g.poly([[x-2.6*s,y+2.4*s],[x-2.2*s,y-1.6*s],[x-.8*s,y-.4*s],[x+.4*s,y-4.4*s],[x+2*s,y-.8*s],[x+3*s,y-1.6*s],[x+2.4*s,y+2.4*s]], EM, EMS); g.poly([[x-1.2*s,y+2.2*s],[x,y-1.6*s],[x+1.4*s,y+2.2*s]], EMH); }
+// a ridged horn: a line of shrinking discs along a curve, dark rim first, a ridge every few steps, a sharp tip
+function curlHorn(g, pts, w, C, dy){
+  const n = pts.length-1, at = t => { const q = Math.min(n-.001, t*n), i = q|0, f = q-i, a = pts[i], b = pts[i+1]; return [a[0]+(b[0]-a[0])*f, a[1]+(b[1]-a[1])*f+dy, w*(1-t*.72)]; }, N = n*5;
+  for(let i=0;i<=N;i++){ const [x,y,r] = at(i/N); g.ell(x,y,r+.9,r+.9,K); }
+  for(let i=0;i<=N;i++){ const [x,y,r] = at(i/N); g.ell(x,y,r,r, i%5===3 ? C.HS : C.H, C.HS); }
 }
-function pyrkinSide(g, view, o){
-  const hd = o.hd||0, st = o.step||0;
-  g.ell(6,25,3,1.8,R,RS,null,K); g.ell(3.5,22,1.6,2,R,RS,null,K); smallFlame(g,3.5,17.5);
-  g.ell(12-st,28.5,2.6,1.8,RS,null,null,K); g.ell(19+st,28.5,2.6,1.8,RS,null,null,K);
-  g.ell(15,23,6,5.6,R,RS,RH,K); g.ell(18,24.5,3,3.4,BE,BES); g.ell(20,21,1.6,2.2,R,RS,null,K);
-  g.ell(18.5,12.5+hd,7,6.2,R,RS,RH,K); g.ell(24.5,14+hd,2.6,2,R,RS);
-  if(o.eyes==='squeeze'){ g.set(21,11+hd,K); g.set(22,12+hd,K); } else { g.rect(21,10+hd,2,3,K); g.set(21,10+hd,WH); }
-  g.set(26,13+hd,K); g.rect(23,16+hd,3,1,K);
+function drakeMane(g, x, y, C, sz, lean=0){   // the fire on its head: uneven tongues, swept back from the side
+  const s = {small:.5, normal:1, big:1.3}[sz||'normal'], w = C.big ? 1.1 : 1, p = pts => pts.map(([a,b]) => [x+(a*w)*(sz==='small'?.8:1)+lean*b*s, y+b*s]);
+  g.poly(p([[-4.6,2.4],[-5.2,-1.6],[-3.4,-.6],[-2.8,-5.2],[-1,-2.6],[.8,-7.8],[2,-3],[3.8,-4.6],[3.6,-1],[5.2,-2],[4.6,2.4]]), EM, EMS);
+  g.poly(p([[-3,2],[-2.4,-2.6],[-.8,-.8],[.7,-5],[1.7,-.8],[3,-2],[2.8,2]]), EMH);
+  if(sz==='big') g.poly(p([[-1.6,1.6],[-.4,-1],[.6,-3],[1.4,1.6]]), EMW);
 }
-// PYRAZOR: taller, darker, a swept-back ivory horn, white claws, tiny wing buds and a bigger tail flame
-const RD = '#b02a34', RDS = '#7a1a26';
-function pyrazorDraw(g, view, o){
-  const front = view==='front', hd = o.hd||0, ft = o.feet||[0,0], bdy = o.bodyDy||0, arms = o.arms||'down', fl = o.flame==='big' ? 1.5 : o.flame==='small' ? .8 : 1.2, wdy = o.wdy||0;
-  const X = x => front ? x : 32 - x;
-  g.ell(X(23),26,3.6,2,RD,RDS,null,K); g.ell(X(26.5),21.5,1.8,3,RD,RDS,null,K); smallFlame(g,X(27),15.5,fl);
-  g.ell(11.5,28.6+ft[0],3,2,RDS,null,null,K); g.ell(20.5,28.6+ft[1],3,2,RDS,null,null,K);
-  g.ell(16,21.5+bdy,7,7.2,RD,RDS,R,K);
-  if(front) g.ell(16,23.5+bdy,4.6,4.8,BE,BES);
-  const A = {down:[[9,21],[23,21]], tuck:[[11,20],[21,20]], clawUp:[[8,14],[24,14]], swipe:[[6.5,19],[25.5,16]], up:[[8,11],[24,11]]}[arms] || [[9,21],[23,21]];
-  for(const [x,y] of A){ g.ell(x,y+bdy,1.9,2.6,RD,RDS,null,K); g.set(Math.round(x)-1, Math.round(y+bdy+2), WH); g.set(Math.round(x)+1, Math.round(y+bdy+2), WH); }
-  g.ell(16,10.5+hd,7,6,RD,RDS,R,K);
-  g.poly([[13.5,6+hd],[16,0+hd],[18.5,6+hd]], HN, HNS); g.set(16,1+hd,'#fff6e0');   // a horn on the crown
-  if(front) lizardFace(g, o, hd, 8+hd); else { g.set(15,6+hd,RDS); g.set(16,6+hd,RDS); }
-}
-function pyrazorSide(g, view, o){
-  const hd = o.hd||0, st = o.step||0;
-  g.ell(6,25,3.4,2,RD,RDS,null,K); g.ell(3,20.5,1.8,2.6,RD,RDS,null,K); smallFlame(g,3,15,1.2);
-  g.ell(12-st,28.6,2.8,2,RDS,null,null,K); g.ell(19+st,28.6,2.8,2,RDS,null,null,K);
-  g.ell(15,21.5,6.6,7,RD,RDS,R,K); g.ell(18.5,23.5,3,4.2,BE,BES); g.ell(20.5,19.5,1.8,2.4,RD,RDS,null,K); g.set(22,21,WH);
-  g.ell(18.5,10.5+hd,6.4,5.4,RD,RDS,R,K); g.ell(24.5,12+hd,3,2.2,RD,RDS);
-  g.poly([[15,6+hd],[10,0+hd],[17.5,5+hd]], HN, HNS);
-  if(o.eyes==='squeeze'){ g.set(21,9+hd,K); g.set(22,10+hd,K); } else { g.rect(21,8+hd,2,3,K); g.set(21,8+hd,EY); }
-  g.set(27,11+hd,K); g.rect(23,14+hd,4,1,K); g.set(24,14+hd,WH);
-}
+function drakeDraw(who){ const C = DRAKE[who]; return (g, view, o) => {
+  const front = view==='front', hd = o.hd||0, ft = o.feet||[0,0], bdy = o.bodyDy||0, tdx = o.tdx||0, wdy = o.wdy||0, arms = o.arms||'down', puff = o.chest==='puff', L = lineL(g), {CS,CH} = C, hide = C.C;
+  const after = g.after = [], claw = who==='pyrrak' ? VI : WH, clawH = who==='pyrrak' ? VIH : EMW;
+  const streak = (x0,y0,x1,y1) => { const n = Math.max(Math.abs(x1-x0),Math.abs(y1-y0)); for(let i=0;i<=n;i+=2) after.push([Math.round(x0+(x1-x0)*i/n), Math.round(y0+(y1-y0)*i/n), i%4 ? clawH : claw]); };
+  const wings = () => { if(!C.wing) return;
+    const [a,s] = {rest:[0,1], up:[.3,1], down:[-.6,1], fold:[-.5,.62]}[o.wings||'rest'], tr = pts => swing([C.wing[0]].concat(pts), a, s).slice(1).map(([x,y]) => [x + (front ? 0 : 1), y+wdy]);
+    const w = tr(C.wing), b = tr(C.bones), root = tr([C.wing[0]])[0];
+    g.poly(w,'#6e2f34',EMS); g.poly(mir(w),'#6e2f34',EMS);
+    for(const t of b){ const x0 = Math.round(root[0]), y0 = Math.round(root[1]), x1 = Math.max(0,Math.round(t[0])), y1 = Math.max(0,Math.min(31,Math.round(t[1]))); g.line(x0,y0,x1,y1,CS); g.line(MP(x0),y0,MP(x1),y1,CS); }
+  };
+  const tail = () => {
+    const f = {small:.7, big:1.25}[o.flame] || 1;
+    if(front){ for(const [x,y,a,b] of C.tail) g.ell(x+tdx*.5,y,a,b,hide,CS,null,K); emberFlame(g, C.tip[0]+tdx*.5, C.tip[1], C.tip[2]*f); }
+    else { g.ell(19,28.4,2.8,2,hide,CS,CH,K); g.ell(22.8+tdx*.5,28.6,2.6,1.8,hide,CS,null,K); emberFlame(g, 26.8+tdx, 25.4, C.tip[2]*1.1*f); }
+  };
+  const legs = () => { const [x,y,a,b] = C.foot; g.ell(x,y+ft[0],a,b,CS,null,null,K); g.ell(M(x),y+ft[1],a,b,CS,null,null,K); if(front && C.ember) for(const q of [Math.round(x)-2,Math.round(x)]){ g.set(q,31+ft[0],C.H); g.set(MP(q),31+ft[1],C.H); } };
+  const horns = () => { curlHorn(g, C.horn, C.hw, C, hd); curlHorn(g, mir(C.horn), C.hw, C, hd); };
+  const [by,brx,bry] = C.body, [ax,ay,arx,ary] = C.arm, [hy,hrx,hry] = C.head;
+  if(front) wings();
+  if(front) tail();
+  legs();
+  g.ell(16,by+bdy,brx+(puff?.8:0),bry,hide,CS,CH,K);
+  if(front){
+    const [ly,lrx,lry] = C.glow, k = puff ? 1.25 : 1;
+    if(C.ember){   // glowing cracks around the core
+      for(const [x,y] of who==='pyrrak' ? [[13,16],[12,17],[13,18],[12,20],[11,22],[12,24],[13,26],[14,27]] : [[13,19],[12,20],[13,21],[12,23],[12,25],[13,27]]) L(x,y+bdy, puff ? EMH : EM);
+      g.ell(16,ly+bdy,lrx*.72*k,lry*k,EM,EMS); g.ell(16,ly+.4+bdy,lrx*.45*k,lry*.72*k,puff?EMW:EMH);
+    } else { g.ell(16,ly+bdy,lrx*k,lry*k,EM,EMS); g.ell(16,ly+.6+bdy,lrx*.63*k,lry*.66*k,puff?EMW:EMH); }
+  } else for(let y=Math.ceil(by-bry*.62);y<=27;y+=3){ L(15,y+bdy,puff?EMH:EM); L(14,y+1+bdy,puff?EMH:EMS); }
+  const paw = (x,y) => { g.ell(x,y,arx,ary,hide,CS,null,K); };
+  if(front){
+    if(arms==='tuck'){ paw(ax+2.4,ay-1+bdy); paw(M(ax+2.4),ay-1+bdy); }
+    else if(arms!=='up'){ if(arms==='down'){ paw(ax,ay+bdy); if(C.ember) g.set(Math.round(ax)-1,Math.round(ay+ary)-1+bdy,C.H); } paw(M(ax),ay+bdy); if(C.ember) g.set(MP(Math.round(ax)-1),Math.round(ay+ary)-1+bdy,C.H); }
+  } else if(arms==='down'){ paw(ax,ay+bdy); paw(M(ax),ay+bdy); }
+  drakeMane(g, 16, C.mane+hd, C, o.flame);
+  g.ell(16,hy+hd,hrx,hry,hide,CS,CH,K);
+  horns();
+  if(front){
+    const [ex,ey,ew,eh] = C.eye, e = o.eyes||'open', Ey = ey+hd;
+    if(who==='pyrkin'){ critEyes(g, e, ex, Ey, ew, eh, null); if(e==='open'){ L(ex+2,Ey+2,EM); L(ex+1,Ey+2,EM); } }
+    else if(e==='open' || e==='fierce'){ const f = e==='fierce' || who==='pyrrak' ? 1 : 0;
+      L(ex,Ey,EMH); L(ex+1,Ey,EMH); L(ex+2,Ey,K); L(ex,Ey+1,EMH); L(ex+1,Ey+1,EMH); L(ex+2,Ey+1,EMH); g.set(ex,Ey,WH); g.set(29-ex,Ey,WH);
+      if(f){ L(ex-1,Ey-1); L(ex,Ey-1); L(ex+1,Ey-1); L(ex+1,Ey); L(ex+2,Ey); } if(e==='fierce'){ L(ex,Ey+1,WH); L(ex+2,Ey+1,EM); } }
+    else critEyes(g, e, ex, Ey-(eh<3?1:0), ew, 3, null);
+    const my = C.my+hd, m = o.mouth||'closed';
+    if(m==='closed' || m==='smile'){ if(C.ember){ g.rect(12,my,8,1,EM); L(13,my+1,WH); } else { L(14,my,EM); L(15,my,EM); L(13,my-1,EM); L(9,my,EM); L(8,my-1,EM); } }
+    else if(m==='open' || m==='grin'){ g.rect(13,my,6,3,K); g.rect(14,my+1,4,2,EM); g.rect(15,my+1,2,1,EMH); L(13,my,WH); if(m==='grin') L(12,my-1); }
+    else if(m==='wide'){ g.rect(12,my-1,8,4,K); g.rect(13,my,6,3,EM); g.rect(14,my,4,3,EMH); g.rect(15,my+1,2,1,EMW); L(12,my-1,WH); L(13,my-1,WH); }
+    if(o.fire){ const f2 = o.fire===2, y = my+3;
+      for(const [x,j,c] of [[15,0,F3],[14,0,F2],[15,1,F3],[14,1,F2],[14,2,F1],[15,2,F2]]) for(const q of [x, MP(x)]) after.push([f2 && c!==F3 ? (q<16 ? q-1 : q+1) : q, y+j, c]);
+      if(f2) after.push([15,y+3,F1],[16,y+3,F2],[13,y+2,F1],[18,y+2,F1]); }
+    if(arms==='up'){ const y = hy+hry*.55+hd; paw(ax-2.4,y); paw(M(ax-2.4),y); if(C.ember){ L(Math.round(ax-3.4),Math.round(y-ary),C.H); L(Math.round(ax-2.4),Math.round(y-ary),C.H); } }
+    if(arms==='clawUp'){ const x = ax-2.2, y = hy+3; paw(x,y); const X = Math.round(x), Y0 = Math.round(y-ary); for(const [i,j] of [[-2,0],[-1,-1],[0,0]]) g.set(X+i,Y0+j,claw); after.push([X-3,Y0-1,clawH],[X+1,Y0-2,clawH]); }
+    if(arms==='swipe'){ const y = ay-1.4+bdy; g.ell(19.5,y,3.6,1.8,hide,CS,null,K); const Y0 = Math.round(y); for(const [i,j] of [[23,-2],[24,-1],[23,0],[24,1]]) g.set(i,Y0+j,claw); streak(4,Y0-6,14,Y0); streak(5,Y0-3,14,Y0+2); }
+  } else {
+    L(15,Math.round(hy-1)+hd,EM); g.set(15,Math.round(hy+1)+hd,EMS); g.set(16,Math.round(hy+1)+hd,EMS);
+    if(puff) for(const [x,y,c] of [[7,hy+4,F2],[6,hy+5,F3]]) after.push([x,Math.round(y),c],[MP(x),Math.round(y),c]);
+    wings(); tail();
+    if(arms==='up'){ const y = hy+2+hd; paw(ax-2,y); paw(M(ax-2),y); }
+    if(arms==='clawUp'){ const x = ax-2, y = hy+2; paw(x,y); const X = Math.round(x), Y0 = Math.round(y-ary); for(const [i,j] of [[-2,0],[-1,-1],[0,0]]) g.set(X+i,Y0+j,claw); after.push([X-3,Y0-1,clawH],[X+1,Y0-2,clawH]); }
+    if(arms==='swipe'){ const y = ay-5+bdy; g.ell(24.6,y,3.4,1.7,hide,CS,null,K); const Y0 = Math.round(y); for(const [i,j] of [[28,-1],[29,0],[28,1]]) g.set(i,Y0+j,claw); streak(6,Y0-5,20,Y0-2); streak(8,Y0-2,21,Y0+1); }
+    if(o.fire){ const f2 = o.fire===2, y = Math.max(3, C.mane-1+hd-(f2?1:0));
+      for(const [x,j,c] of [[15,0,F3],[15,-1,F3],[14,-1,F2],[15,-2,F2],[13,-3,F1],[14,-2,F1]]) after.push([x,y+j,c],[MP(x),y+j,c]); }
+  }
+}; }
+function drakeSide(who){ const C = DRAKE[who]; return (g, view, o) => {
+  const hd = o.hd||0, st = o.step||0, wdy = o.wdy||0, tdx = o.tdx||0, {CS,CH} = C, hide = C.C;
+  const [by,brx,bry] = C.body, [hy,hrx,hry] = C.head, [,fy,frx,fry] = C.foot, [,ay,arx,ary] = C.arm;
+  const W = C.sw && C.sw.map(([x,y]) => [x, y+wdy]);
+  if(W) g.poly(W.map(([x,y]) => [x+3.4,y-1.4]), '#4a2028', '#a8341a');
+  g.ell(7,26,3.6,2.2,hide,CS,null,K); g.ell(4-tdx*.5,24,1.9,2.2,hide,CS,null,K); emberFlame(g, 3.4-tdx, 20.4, C.tip[2]*1.05);
+  g.ell(18+st*1.4, fy-(st<0?1:0), frx,fry, CS,null,null,K);
+  g.ell(14.8,by,brx*.94,bry,hide,CS,CH,K);
+  g.ell(18.6,C.glow[0],C.glow[1]*.62,C.glow[2]*.9,EM,EMS); g.ell(19,C.glow[0]+.4,C.glow[1]*.36,C.glow[2]*.6,EMH);
+  if(W){ g.poly(W, '#6e2f34', EMS); const r = W[0]; for(const [x,y] of C.sb) g.line(Math.round(r[0]),Math.round(r[1]),Math.max(0,Math.round(x)),Math.max(0,Math.round(y+wdy)),CS); }
+  g.ell(11.6-st*1.4, fy-(st>0?1:0), frx,fry, CS,null,null,K);
+  g.ell(20.2,ay,arx,ary,hide,CS,null,K); if(C.ember) g.set(21,Math.round(ay+ary)-1,C.H);
+  drakeMane(g, 19.4, C.mane+.8+hd, C, 'normal', .3);
+  g.ell(19,hy+hd,hrx*.86,hry,hide,CS,CH,K);
+  g.ell(24.6,hy+1.8+hd,3.4,hry*.46,hide,CS);
+  curlHorn(g, C.hs, C.hw, C, hd);
+  const ey = C.eye[1]+hd;
+  if(o.eyes==='squeeze'){ g.set(21,ey,K); g.set(22,ey+1,K); g.set(21,ey+2,K); }
+  else if(who==='pyrkin'){ g.rect(21,ey,2,3,K); g.set(21,ey,WH); g.set(22,ey+2,EM); }
+  else { g.rect(21,ey,2,2,EMH); g.set(22,ey,K); g.set(20,ey-1,K); g.set(21,ey-1,K); g.set(22,ey-1,K); }
+  const my = C.my+hd; g.set(27,Math.round(hy+1)+hd,K);
+  if(o.mouth==='open'){ g.rect(23,my,4,2,K); g.set(23,my,WH); g.set(24,my+1,EM); g.set(25,my+1,EMH); }
+  else { for(let x=22;x<=27;x++) if(g.get(x,my)) g.set(x,my,EM); if(C.ember && g.get(25,my+1)) g.set(25,my+1,WH); }
+}; }
 
 // KRAGLING: a stubby mossy rock larva with an amber horn and a dark diamond on its belly plate
 const KLG='#7d8f6e', KLGS='#586a4c', KLGH='#a3b592';
@@ -4935,8 +4761,8 @@ function framesOf(drawFn, view, poses){
   return lazyTints(Object.assign({frames}, frames.idle0));
 }
 const SPR = {
-  voltix:views(() => framesOf(voltixDraw,'front',VPOSE), () => framesOf(voltixDraw,'back',VPOSE), () => framesOf(voltixSide,'side',SIDEPOSE)),
-  pyrrak:views(() => framesOf(pyrrakDraw,'front',PPOSE), () => framesOf(pyrrakDraw,'back',PPOSE), () => framesOf(pyrrakSide,'side',SIDEPOSE)),
+  voltix:views(() => framesOf(newtDraw('voltix'),'front',VPOSE), () => framesOf(newtDraw('voltix'),'back',VPOSE), () => framesOf(newtSide('voltix'),'side',SIDEPOSE)),
+  pyrrak:views(() => framesOf(drakeDraw('pyrrak'),'front',PPOSE), () => framesOf(drakeDraw('pyrrak'),'back',PPOSE), () => framesOf(drakeSide('pyrrak'),'side',SIDEPOSE)),
   tydrak:views(() => framesOf(serpDraw,'front',TPOSE), () => framesOf(serpDraw,'back',TPOSE), () => framesOf(serpSide,'side',SIDEPOSE)),
   patlax:views(() => framesOf(patlaxDraw,'front',XPOSE), () => framesOf(patlaxDraw,'back',XPOSE), () => framesOf(patlaxSide,'side',SIDEPOSE)),
   kragoth:views(() => framesOf(kragothDraw,'front',KPOSE), () => framesOf(kragothDraw,'back',KPOSE), () => framesOf(kragothSide,'side',SIDEPOSE)),
@@ -4949,10 +4775,10 @@ function placeholderSpr(src){
   const conv = set => { const frames = {}; for(const k in set.frames){ const img = tint(set.frames[k].img, '#a39bb5', .82); frames[k] = lazyTints({img}); } return lazyTints(Object.assign({frames}, frames.idle0)); };
   return {front:conv(SPR[src].front), back:conv(SPR[src].back), side:conv(SPR[src].side)};
 }
-SPR.voltlet = views(() => framesOf(voltletDraw,'front',VPOSE), () => framesOf(voltletDraw,'back',VPOSE), () => framesOf(voltletSide,'side',SIDEPOSE));
-SPR.voltraze = views(() => framesOf(voltrazeDraw,'front',VPOSE), () => framesOf(voltrazeDraw,'back',VPOSE), () => framesOf(voltrazeSide,'side',SIDEPOSE));
-SPR.pyrkin = views(() => framesOf(pyrkinDraw,'front',PPOSE), () => framesOf(pyrkinDraw,'back',PPOSE), () => framesOf(pyrkinSide,'side',SIDEPOSE));
-SPR.pyrazor = views(() => framesOf(pyrazorDraw,'front',PPOSE), () => framesOf(pyrazorDraw,'back',PPOSE), () => framesOf(pyrazorSide,'side',SIDEPOSE));
+SPR.voltlet = views(() => framesOf(newtDraw('voltlet'),'front',VPOSE), () => framesOf(newtDraw('voltlet'),'back',VPOSE), () => framesOf(newtSide('voltlet'),'side',SIDEPOSE));
+SPR.voltraze = views(() => framesOf(newtDraw('voltraze'),'front',VPOSE), () => framesOf(newtDraw('voltraze'),'back',VPOSE), () => framesOf(newtSide('voltraze'),'side',SIDEPOSE));
+SPR.pyrkin = views(() => framesOf(drakeDraw('pyrkin'),'front',PPOSE), () => framesOf(drakeDraw('pyrkin'),'back',PPOSE), () => framesOf(drakeSide('pyrkin'),'side',SIDEPOSE));
+SPR.pyrazor = views(() => framesOf(drakeDraw('pyrazor'),'front',PPOSE), () => framesOf(drakeDraw('pyrazor'),'back',PPOSE), () => framesOf(drakeSide('pyrazor'),'side',SIDEPOSE));
 SPR.kragling = views(() => framesOf(kraglingDraw,'front',KPOSE), () => framesOf(kraglingDraw,'back',KPOSE), () => framesOf(kraglingSide,'side',SIDEPOSE));
 SPR.kragpod = views(() => framesOf(kragpodDraw,'front',KPOSE), () => framesOf(kragpodDraw,'back',KPOSE), () => framesOf(kragpodSide,'side',SIDEPOSE));
 SPR.melokid = views(() => framesOf(melokidDraw,'front',MPOSE), () => framesOf(melokidDraw,'back',MPOSE), () => framesOf(melokidSide,'side',SIDEPOSE));
@@ -8719,11 +8545,11 @@ function ambient(f, dt){
     parts.push({k:'drop',x:f.x+rand(-8,8),y:f.y-rand(14,24),vx:rand(-6,6),vy:rand(-10,0),t:0,life:rand(.4,.7),s:1,g:70});
   } else if(lineIdOf(f.key)==='pyrrak'){
     f.ambT = .05;
-    const v = viewOf(f), z = szOf(f)/1.1, tx = v==='side' ? f.x-13*f.face*z : f.x+12*z, ty = v==='back' ? f.y-7*z : f.y-16*z;
+    const v = viewOf(f), z = szOf(f)/1.1, tx = f.x + (v==='side' ? 3*f.face*z : 0) + rand(-3,3)*z, ty = f.y-28*z;   // embers off the burning mane
     parts.push({k:'ember',x:tx+rand(-1,1),y:ty,vx:rand(-6,6),vy:rand(-28,-14),t:0,life:rand(.22,.36),s:1});
   } else {
     f.ambT = rand(.35,.8);
-    const v = viewOf(f), pts = v==='back' ? [[8,-24]] : v==='side' ? [[7*f.face,-15]] : [[-7,-16],[6,-16]];
+    const v = viewOf(f), n1 = lineIdOf(f.key)==='voltix', z = szOf(f), pts = n1 ? (v==='side' ? [[-6*f.face*z,-26*z],[-8*f.face*z,-18*z]] : [[-13*z,-25*z],[12*z,-25*z],[-13*z,-15*z],[12*z,-15*z]]) : v==='back' ? [[8,-24]] : v==='side' ? [[7*f.face,-15]] : [[-7,-16],[6,-16]];
     const [ox,oy] = pts[Math.random()*pts.length|0];
     for(let n=0;n<3;n++) parts.push({k:'spark',x:f.x+ox,y:f.y+oy,vx:rand(-30,30),vy:rand(-30,10),t:0,life:.15,s:1,col:Math.random()<.5?'#ffe95c':'#9fd0ff'});
   }
