@@ -222,6 +222,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* phones never enla
 .gafloor b{display:block;margin-top:6px;font-size:34px;color:var(--volt);letter-spacing:.04em;text-align:center}
 /* the gauntlet is its own little game: its own ember theme (primary buttons, numbers and the title) */
 #pack,#shop{--volt:#ff9a3c}
+#pack{background:#1c1730}   /* one plain colour behind the packs and cards */
 /* BEACON's own look: night at sea. Lamp-yellow light (buttons, numbers, title), sea-blue panels and boxes */
 #gauntlet{--volt:#ffd45a;--panel:#162246;--muted:#a9b8d8;background:linear-gradient(rgba(8,14,36,.86),rgba(6,12,30,.96))}
 #gauntlet .panel-title{color:var(--volt);text-shadow:2px 2px 0 var(--ink),0 0 12px rgba(255,212,90,.35)}
@@ -271,18 +272,42 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* phones never enla
 .pack.bigcos .pklogo,.pack.bigcos .pkname,.pack.bigcos .pkn{color:#3a2210;text-shadow:1px 1px 0 #fff3a8}
 /* a shop drop's card: its picture big, its name and what it does */
 /* a pack's drop as a real card: rarity tag, the picture in a box, a name plate, what kind of thing it is, a text box, rarity pips */
-.card.pkdrop{display:flex;flex-direction:column;align-items:stretch;text-align:center;gap:4px;padding:9px 9px 18px;cursor:default}
-.card.pkdrop .pdart{flex:none;margin:4px 4px 0;padding:6px 0 8px;justify-content:center}
-.card.pkdrop .pdart img{width:62px;height:62px}
-.card.pkdrop .pdrar{position:absolute;left:8px;bottom:4px;font-family:var(--label);font-size:11px;line-height:1;letter-spacing:.06em;background:var(--ink);color:var(--rc);padding:2px 4px 1px}
-.card.pkdrop .cn{align-self:center;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
-.card.pkdrop .pdkind{align-self:center;font-family:var(--display);font-size:6.5px;letter-spacing:.14em;color:#5a4f70}
-.card.pkdrop .chips{justify-content:center;margin:-2px 0}
-.card.pkdrop .pdtx{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;margin:1px 2px 0;padding:4px 6px;background:#fffaf0;box-shadow:var(--pb2);
-  font-family:var(--body);font-size:10px;line-height:1.25;color:#3a2a3a;overflow:hidden}
-.card.pkdrop .pdpip{position:absolute;right:8px;bottom:6px;display:flex;gap:3px}
-.card.pkdrop .pdpip i{width:5px;height:5px;background:var(--rc);box-shadow:0 0 0 1px var(--ink)}
-.card.pkdrop .pdpip i.off{background:#d8d0c0}
+.card.pkdrop{display:flex;flex-direction:column;align-items:stretch;text-align:left;gap:4px;padding:8px 8px 7px;cursor:default;background:#fdfaf1;box-shadow:none}
+.pdtop{position:relative;display:flex;align-items:center;justify-content:space-between;gap:4px;height:17px;flex:none}
+.pdnm{font-family:var(--label);font-size:16px;line-height:1;letter-spacing:.03em;white-space:nowrap}
+.pdtop .chips{flex:none;flex-wrap:nowrap;gap:4px;justify-content:flex-end}
+.pdtop .chip{font-size:10px}
+.pdtop .chips:has(.chip + .chip){gap:3px;zoom:.86}
+.pdart{position:relative;flex:none;display:flex;align-items:center;justify-content:center;height:82px;box-shadow:0 0 0 2px var(--ink);background:color-mix(in srgb,var(--suit) 24%,#fff);overflow:hidden}
+.pdart img{position:relative;z-index:1;display:block;image-rendering:pixelated}
+.pdinfo{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;gap:4px;padding-top:3px}
+.pdkind{font-family:var(--label);font-size:11px;line-height:1;letter-spacing:.08em;color:#6a5f80;white-space:nowrap}
+.pdfacts{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:6px;flex:none;padding:3px 0;border-top:1px solid #d9d0bd;border-bottom:1px solid #d9d0bd}
+.pdfacts small{display:block;font-family:var(--label);font-size:9.5px;line-height:1;letter-spacing:.07em;color:#6a5f80}
+.pdf b{display:block;font-family:var(--label);font-weight:400;font-size:15px;line-height:1;letter-spacing:.02em;margin-top:2px;white-space:nowrap}
+.pdb > span{display:block;height:6px;margin:4px 1px 2px;background:#e6dfce;box-shadow:0 0 0 1px var(--ink)}
+.pdb i{display:block;height:100%}
+.pdtx{flex:1;min-height:0;font-family:var(--label);font-size:12px;line-height:.98;color:#3a3048;text-wrap:pretty}
+.pdft{position:relative;flex:none;display:flex;align-items:center;gap:6px;height:10px;font-family:var(--label);font-size:11px;line-height:1;letter-spacing:.06em;color:#6a5f80}
+.pdft b{font-weight:400;color:color-mix(in srgb,var(--rc) 62%,#1a1020)}
+.pdpip{margin-left:auto;display:flex;gap:3px}
+.pdpip i{width:6px;height:6px;rotate:45deg;scale:.8;background:var(--rc);box-shadow:0 0 0 1px var(--ink)}
+.pdpip i.off{background:#e6dfce}
+/* the shine stays in the picture window (RARE: a white gleam; EPIC and LEGENDARY: rainbow), so the words stay clean */
+.card.pkdrop.foil::after{display:none}
+.card.pkdrop.foil .pdart::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 34%,rgba(255,255,255,.75) 48%,transparent 62%);background-size:300% 300%;animation:pkholo 2.6s ease-in-out infinite alternate}
+.card.pkdrop.foil:is(.r2,.r3) .pdart::after{opacity:.42;background:linear-gradient(115deg,transparent 22%,#ff8ec0 34%,#ffe27a 42%,#9dffd0 50%,#8ed8ff 58%,#cda0ff 66%,transparent 78%);background-size:300% 300%;mix-blend-mode:multiply}
+/* a FULL ART card: the picture covers the whole card (CARD_ART), the words sit on plates over it */
+.card.pkdrop.full{justify-content:space-between}
+.pkdrop.full .pdart{position:absolute;inset:0;height:auto;box-shadow:none}
+.pkdrop.full .pdfull{width:100%;height:100%;object-fit:cover;image-rendering:auto}
+.pkdrop.full .pdfull.px{image-rendering:pixelated}
+.pkdrop.full .pdtop,.pkdrop.full .pdinfo,.pkdrop.full .pdft{z-index:1;background:rgba(253,250,241,.93);margin:0 -3px;padding-inline:5px}
+.pkdrop.full .pdtop{height:20px;box-shadow:0 0 0 2px var(--ink)}
+.pkdrop.full .pdfull{z-index:0}
+.pkdrop.full .pdtx{flex:none;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.pkdrop.full .pdinfo{flex:none;margin-top:auto;padding-top:5px;padding-bottom:3px;box-shadow:0 0 0 2px var(--ink)}
+.pkdrop.full .pdft{height:15px;margin-top:-4px;box-shadow:0 2px 0 0 var(--ink),2px 0 0 0 var(--ink),-2px 0 0 0 var(--ink)}
 
 .shown{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .shown .gafloor{margin:0}
@@ -387,7 +412,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* phones never enla
 @keyframes pkglow{to{box-shadow:var(--pb),0 0 44px 16px var(--rc);filter:brightness(1.4)}}
 .pkrays{position:absolute;left:50%;top:50%;width:380px;height:380px;margin:-190px 0 0 -190px;pointer-events:none;z-index:0;border-radius:50%;opacity:0;transition:opacity .4s ease;
   background:repeating-conic-gradient(from 0deg,var(--rc,#ffd23f) 0 9deg,transparent 9deg 24deg);-webkit-mask:radial-gradient(closest-side,#000 20%,transparent);mask:radial-gradient(closest-side,#000 20%,transparent)}
-.pkstack.shine .pkrays{opacity:.75;animation:gcuspin 10s linear infinite}
+.pkstack.shine .pkrays{animation:gcuspin 10s linear infinite,pkraysout 2.2s ease-out forwards}   /* light behind a special card, then the background is plain again */
+@keyframes pkraysout{0%{opacity:0}15%,50%{opacity:.7}100%{opacity:0}}
 #pkUnder{position:absolute;inset:0;z-index:1}
 /* foil: a white sheen on RARE, a rainbow shimmer on EPIC and LEGENDARY */
 .pkholo{position:absolute;left:0;top:0;width:200px;height:280px;pointer-events:none;mix-blend-mode:overlay;opacity:.6;
@@ -397,6 +423,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* phones never enla
 .pknew{position:absolute;top:-11px;left:50%;translate:-50% 0;z-index:3;font-family:var(--display);font-size:11px;letter-spacing:.06em;line-height:1;padding:5px 8px 4px;background:var(--volt);color:var(--ink);box-shadow:var(--pb2),0 3px 0 0 rgba(8,4,16,.5);white-space:nowrap;pointer-events:none}
 .gcw{position:relative}
 .gcw .pknew{zoom:var(--k,1);top:-9px}
+.pkdrop ~ .pknew,.gcw .pkdrop ~ .pknew{top:-20px}   /* clear of the card's name */
 #pkUnder .pknew{display:none}   /* the next card's tag stays hidden until it's on top (it would peek out above this one) */
 #pkSum .gcw.pkpop{animation:pkpop .45s cubic-bezier(.2,.9,.3,1.25) backwards}
 @keyframes pkpop{from{opacity:0;transform:translateY(16px) scale(.85)}}
@@ -12300,13 +12327,13 @@ function layoutCards(){
     const BW = 160, BH = 224, GX = 14, avW = Math.min(scr.clientWidth - 32, wide ? 1040 : 620) - 16;
     const fitW = c => Math.min(1.25, (avW - (c-1)*GX) / (c*BW));
     let rows = wide ? Math.ceil(n/6) : n === 4 && fitW(4) >= .74 ? 1 : Math.ceil(n/3), cols = Math.ceil(n/rows);   // 4 cards (a Beacon recruit pick) fit one row on wide screens
-    if(cols > 2 && fitW(cols) < (el.id === 'gaCards' && n === 3 ? .55 : .62)){ cols = 2; rows = Math.ceil(n/2); }   // very narrow screens: 2 per row so text stays readable (the Beacon's 3 starters stay in one row a bit longer)
+    if(cols > 2 && fitW(cols) < (el.id === 'pkSum' ? .5 : el.id === 'gaCards' && n === 3 ? .55 : .62)){ cols = 2; rows = Math.ceil(n/2); }   // very narrow screens: 2 per row so text stays readable (the Beacon's 3 starters stay in one row a bit longer)
     el.style.setProperty('--cols', cols);
     const kw = fitW(cols); let k = kw;
     el.style.setProperty('--k', k.toFixed(3));
     el.style.width = Math.ceil(cols*BW*k + (cols-1)*GX + 17) + 'px';
     const over = scr.scrollHeight - scr.clientHeight;
-    if(over > 0){ const ch = rows*BH*k; k = Math.max(Math.min(.74, kw), k * Math.max(0, ch - over) / ch); el.style.setProperty('--k', k.toFixed(3)); el.style.width = Math.ceil(cols*BW*k + (cols-1)*GX + 17) + 'px'; }
+    if(over > 0){ const ch = rows*BH*k; k = Math.max(Math.min(el.id === 'pkSum' ? .5 : .74, kw), k * Math.max(0, ch - over) / ch); el.style.setProperty('--k', k.toFixed(3)); el.style.width = Math.ceil(cols*BW*k + (cols-1)*GX + 17) + 'px'; }
   }
 }
 function clampDiff(){ if(!diffOpen(diff)) diff = [...DIFF_KEYS].reverse().find(d => diffOpen(d)); }
@@ -15477,18 +15504,94 @@ const pkRi = c => c.drop ? c.r.i : GC.rar.indexOf(c.r);   // 0 COMMON .. 3 LEGEN
 const pkKey = c => c.drop ? (c.drop.kind === 'crit' ? curForm(c.drop.id) : null) : gaBase(c.id);
 const pkWhat = c => c.drop ? dropFace(c.drop).name : SPECIES[gaBase(c.id)].name;
 const PD_KIND = {s:'XP SNACK', m:'XP SNACK', l:'XP SNACK', sc:'MOVE SCROLL', sr:'MOVE SCROLL', sl:'MOVE SCROLL', ch:'CHARM'};
-function pkShopCard(c){   // a shop drop as a real card: the picture in a box at the top, its name, what kind of thing it is and a short line
-  const d = c.drop, f = dropFace(d), el = document.createElement('div'), ri = Math.max(0, Math.min(3, c.r.i | 0));
-  let suit = c.r.c, kind = 'COSMETIC', desc = 'A new look for your collection.', img = f.img, chips = '';
-  if(d.kind === 'crit'){ const k = curForm(d.id), sp = SPECIES[k]; suit = TYPES[sp.types[0]].c; kind = 'NEW CRITTER'; img = SPR[skinKey(k, 0)].front.img.toDataURL();
-    chips = `<span class="chips">${sp.types.map(t => `<span class="chip" style="--tc:${TYPES[t].c};--tx:${TYPES[t].t}">${t}</span>`).join('')}</span>`;
-    desc = 'It joins your team! Find it in MY CRITTERS.'; }
-  else if(d.kind === 'bag'){ kind = PD_KIND[d.k] || 'ITEM'; desc = BAG[d.k].desc; }
-  else if(d.kind === 'coins'){ kind = 'COINS'; desc = d.dupe ? `You had ${d.name || 'it'} already, so it turned into coins.` : 'Added to your coins.'; }
-  el.className = 'card pkdrop' + (d.kind === 'crit' ? ' crit' : ''); el.style.setProperty('--suit', suit); el.style.setProperty('--rc', c.r.c);
-  el.innerHTML = `<span class="pdrar">${c.r.k}</span><span class="art pdart"><img alt="" src="${img}"></span><span class="cn">${f.name}</span><span class="pdkind">${kind}</span>${chips}`
-    + `<span class="pdtx">${desc}</span><span class="pdpip" aria-hidden="true">${[0, 1, 2, 3].map(i => `<i${i > ri ? ' class="off"' : ''}></i>`).join('')}</span>`;
-  el.setAttribute('aria-label', `${c.r.k} ${kind}: ${f.name}. ${desc}`); return el;
+/* FULL ARTS: put a critter's picture here and its pack card shows it edge to edge, with the name and facts on plates over
+   it. Key: the form ('voltlet'); value: an image address (a data: URL keeps the game one file). Best size: 5 × 7, such as
+   750 × 1050 (pixel art: 160 × 224). Keep the subject in the middle: the top 14% and the bottom 42% sit behind the plates. */
+const CARD_ART = {};
+// the pictures on the item cards, drawn at the critters' pixel size (32 × 32): lit from the top left, dark outline
+const PK_PIC = {};
+function pkPic(id){
+  if(PK_PIC[id]) return PK_PIC[id];
+  const g = new Grid(32, 32), W = '#ffffff';
+  const ball = (cx, cy, r, c) => { for(let y = 0; y < 32; y++) for(let x = 0; x < 32; x++){ const dx = (x + .5 - cx)/r, dy = (y + .5 - cy)/r; if(dx*dx + dy*dy > 1) continue;
+    const l = Math.hypot(dx + .38, dy + .42); g.set(x, y, l < .3 ? c[0] : l < .72 ? c[1] : l < 1.12 ? c[2] : c[3]); } };
+  const berry = (cx, cy, r, c) => { g.ell(cx, cy, r + 1, r + 1, K); ball(cx, cy, r, c); g.rect(cx - r*.52, cy - r*.6, 2, 2, W); g.set(cx - r*.52 - 1, cy - r*.1, W); };
+  const leaf = (x, y, d) => { for(const [i, j, c] of [[1,-1,'#3d8a3c'],[2,-2,'#5fb84a'],[3,-2,'#a6e07a'],[4,-2,'#5fb84a'],[2,-1,'#3d8a3c'],[3,-1,'#5fb84a'],[4,-1,'#3d8a3c'],[5,-1,'#5fb84a'],[3,0,'#3d8a3c'],[4,0,'#245a2c']]) g.set(x + i*d, y + j, c); };
+  const spark = (x, y, c) => { g.set(x, y, W); for(const [i, j] of [[1,0],[-1,0],[0,1],[0,-1]]) g.set(x + i, y + j, c); };
+  if(id === 's'){   // one small berry on its stem
+    const c = ['#ffd58a','#ffae45','#f58a24','#c9611a'];
+    g.rect(15, 5, 2, 5, '#7a5230'); g.set(17, 4, '#7a5230'); leaf(16, 8, 1); leaf(15, 7, -1); berry(16, 19, 8, c);
+    for(const [x, y] of [[13,23],[18,21],[20,17],[16,25],[21,21],[17,16]]) g.set(x, y, '#c9611a');
+  } else if(id === 'm'){   // a big red one with a little one beside it
+    const c = ['#ffb09a','#f7644f','#dd3a35','#9c2230'];
+    g.rect(13, 4, 2, 5, '#7a5230'); g.set(12, 3, '#7a5230'); leaf(14, 7, 1); leaf(13, 6, -1); berry(13.5, 17, 9, c);
+    g.rect(24, 15, 1, 4, '#7a5230'); leaf(24, 17, 1); berry(23.5, 23, 5, c);
+    for(const [x, y] of [[10,21],[16,22],[18,17],[14,13],[13,25],[19,21],[24,25]]) g.set(x, y, '#9c2230');
+  } else if(id === 'l'){   // a woven basket piled with pink ones
+    const c = ['#ffd9ec','#ff9fce','#ee6fb0','#b03f86'];
+    leaf(16, 6, 1); leaf(15, 6, -1); berry(16, 11.5, 6, c); berry(8.5, 15, 5.5, c); berry(23.5, 15, 5.5, c);
+    g.poly([[3,18],[29,18],[26,30],[6,30]], '#c98d4e'); 
+    for(let y = 20; y < 30; y++) for(let x = 4; x < 28; x++) if(g.get(x, y) === '#c98d4e'){ const k = (x + (y >> 1)*2) & 3; g.set(x, y, (y & 1) ? '#9a6330' : k < 2 ? '#e0ab68' : '#c98d4e'); }
+    g.rect(2, 17, 28, 3, '#e0ab68'); g.rect(2, 19, 28, 1, '#9a6330'); for(let x = 3; x < 30; x += 3) g.set(x, 18, '#9a6330');
+    spark(27, 5, '#ffd9ec'); spark(4, 7, '#ffd9ec');
+  } else if(id === 'sc' || id === 'sr' || id === 'sl'){   // an open scroll: two rods, a sheet with writing, a wax seal
+    const p = {sc:['#d0a06a','#9a6a3a','#6b4524','#d2482e'], sr:['#9cc0ff','#4f7ff0','#2c4fb0','#4f7ff0'], sl:['#fff0a8','#f4c22e','#b07d14','#7a4fd0']}[id];
+    g.rect(7, 6, 18, 20, '#f8e3b8'); g.rect(7, 6, 2, 20, '#fff4d8'); g.rect(22, 6, 3, 20, '#dcb982'); g.rect(7, 7, 18, 2, '#dcb982'); g.rect(7, 23, 18, 1, '#dcb982');
+    for(const y of [3, 25]){ g.rect(5, y, 22, 4, p[1]); g.rect(5, y, 22, 1, p[0]); g.rect(5, y + 3, 22, 1, p[2]); g.rect(2, y, 3, 4, p[0]); g.rect(27, y, 3, 4, p[2]); g.rect(1, y + 1, 1, 2, p[1]); g.rect(30, y + 1, 1, 2, p[2]); }
+    const ink = '#8a6238'; for(const [x, y, w] of [[10,11,4],[15,11,6],[10,13,7],[18,13,3],[10,15,3],[14,15,6]]) g.rect(x, y, w, 1, ink);
+    g.rect(10, 17, 6, 1, ink); g.rect(10, 19, 4, 1, ink); g.rect(10, 21, 5, 1, ink);
+    const w0 = trSh(p[3], .55); g.ell(20.5, 20.5, 4.4, 4.4, w0); g.ell(20.5, 20.5, 3.4, 3.4, p[3], trSh(p[3], .3), trHi(p[3], .45)); for(const [x, y] of [[20,19],[19,20],[20,20],[21,20],[20,21],[20,22]]) g.set(x, y, w0);   // the seal
+    if(id === 'sl') spark(28, 13, '#fff0a8');
+  } else if(id === 'ch'){   // a cut crystal in a gold cap, on a cord
+    for(const [x, y] of [[12,2],[13,1],[14,0],[15,0],[16,0],[17,0],[18,1],[19,2],[19,3],[18,4],[17,5],[12,3],[13,4],[14,5]]) g.set(x, y + 1, '#7a4fd0');
+    g.poly([[16,10],[25,17],[16,30],[7,17]], '#ff8ec6'); g.poly([[16,10],[16,17],[7,17]], '#ffd3ea'); g.poly([[16,10],[25,17],[16,17]], '#ffaed6'); g.poly([[7,17],[13,17],[16,30]], '#f56fb2'); g.poly([[13,17],[19,17],[16,30]], '#ffc2e0'); g.poly([[19,17],[25,17],[16,30]], '#c84a92');
+    g.rect(12, 7, 8, 4, '#f4c22e'); g.rect(12, 7, 8, 1, '#fff0a8'); g.rect(12, 10, 8, 1, '#b07d14'); g.rect(15, 8, 2, 2, '#ff8ec6'); g.rect(11, 14, 2, 1, W); g.set(10, 15, W); g.set(15, 21, W); g.set(15, 22, W);
+    spark(27, 9, '#ffd3ea'); spark(5, 25, '#ffd3ea'); 
+  } else if(id === 'coins'){   // two stacks and a coin standing in front
+    const coin = (x, y) => { g.rect(x, y, 12, 3, '#f4c22e'); g.rect(x, y, 12, 1, '#fff0a8'); g.rect(x, y + 2, 12, 1, '#b07d14'); g.rect(x + 9, y + 1, 3, 1, '#d99a1c'); for(let i = 1; i < 12; i += 3) g.set(x + i, y + 1, '#b07d14'); g.rect(x, y + 3, 12, 1, K); };
+    for(let i = 0; i < 6; i++) coin(17 + (i % 2), 25 - i*4); for(let i = 0; i < 3; i++) coin(3 + (i % 2), 25 - i*4);
+    g.ell(12, 20, 9, 9, K); g.ell(12, 20, 8, 8, '#f4c22e', '#d99a1c', '#ffe27a'); g.ell(12, 20, 5.8, 5.8, '#b07d14'); g.ell(12.3, 20.3, 5.4, 5.4, '#ffd34a');
+    g.ell(12, 21.8, 2.6, 2.2, '#b07d14'); for(const [x, y] of [[9,18],[11,16],[13,16],[15,18]]) g.rect(x - .5, y, 2, 2, '#b07d14');   // a paw print
+    spark(6, 8, '#fff0a8');
+  } else {   // cosmetics: a gold frame around a little sunset
+    g.rect(3, 4, 26, 24, '#f4c22e'); g.rect(3, 4, 26, 1, '#fff0a8'); g.rect(3, 4, 1, 24, '#fff0a8'); g.rect(3, 27, 26, 1, '#b07d14'); g.rect(28, 4, 1, 24, '#b07d14'); g.rect(6, 7, 20, 18, K);
+    ['#5a4aa8','#8a5ab8','#c86aa8','#f0887a','#ffb45e'].forEach((c, i) => g.rect(7, 8 + i*2, 18, 2, c)); g.ell(16, 17, 3, 3, '#fff0a8'); g.rect(7, 18, 18, 6, '#3d6fb0'); g.rect(12, 19, 8, 1, '#ffd58a'); g.rect(14, 21, 5, 1, '#ffd58a'); g.poly([[7,18],[11,14],[15,18]], '#4a3a78'); g.poly([[18,18],[22,13],[25,16],[25,18]], '#4a3a78');
+    for(const [x, y] of [[3,4],[26,4],[3,25],[26,25]]){ g.rect(x - 1, y - 1, 5, 5, '#f4c22e'); g.rect(x, y, 3, 3, '#d99a1c'); g.rect(x, y, 2, 2, '#fff0a8'); }
+  }
+  g.outline(K); return PK_PIC[id] = g.toCanvas();
+}
+// a picture with the empty space around it cut away, so every subject fills its card's window the same way
+function pkTrim(cv){
+  const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; let x0 = cv.width, y0 = cv.height, x1 = -1, y1 = -1;
+  for(let y = 0; y < cv.height; y++) for(let x = 0; x < cv.width; x++) if(d[(y*cv.width + x)*4 + 3]){ x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  if(x1 < 0) return cv; const o = document.createElement('canvas'); o.width = x1 - x0 + 1; o.height = y1 - y0 + 1; o.getContext('2d').drawImage(cv, -x0, -y0); return o;
+}
+const PK_SCROLL = {sc:'MOVES 1-3', sr:'MOVES 4-6', sl:'LAST 3'};
+const PK_TEXT = {s:'One sweet berry. A quick bite for any critter.', m:'Two ripe berries. A good meal for any critter.', l:'A full basket. A feast for one lucky critter.',
+  sc:'Teaches an early move, at the right level.', sr:'Teaches a middle move, at the right level.', sl:'Teaches a final move, at the right level.', ch:'Evolves a critter, or grows its armor.'};
+function pkBlurb(t, max){ let o = ''; for(const p of t.match(/[^.!?]+[.!?]+\s*/g) || [t]){ if(o && (o + p).trim().length > max) break; o += p; } return o.trim(); }   // as many whole sentences as the card has room for
+// a card out of a pack: name and types, the picture in a window, a line on what it is, its facts, a short text, and its rarity and number
+function pkShopCard(c){
+  const d = c.drop, f = dropFace(d), el = document.createElement('div'), ri = clamp(c.r.i | 0, 0, 3), crit = d.kind === 'crit';
+  let suit = c.r.c, kind = 'COSMETIC', desc = 'A new look for your collection.', cv, facts = '', side = '', no = '', art = '';
+  const fact = (l, v) => `<span class="pdf"><small>${l}</small><b>${v}</b></span>`, bar = (l, k, col) => `<span class="pdb"><small>${l}</small><span><i style="width:${Math.round(clamp(k, 0, 1)*100)}%;background:${col}"></i></span></span>`;
+  const have = n => fact('YOU HAVE', (c.have == null ? n : c.have).toLocaleString('en-US'));
+  if(crit){ const k = curForm(d.id), sp = SPECIES[k], e = evoLineOf(k), n = LINE_IDS.indexOf(lineIdOf(k)) + 1; suit = TYPES[sp.types[0]].c; art = CARD_ART[k] || ''; cv = SPR[skinKey(k, 0)].front.img;
+    kind = `${ROLES[sp.role].label} · ` + (e && e.L.stages.length > 1 ? `STAGE ${e.i + 1} OF ${e.L.stages.length}` : 'ONE FORM');
+    side = `<span class="chips">${sp.types.map(t => `<span class="chip" style="--tc:${TYPES[t].c};--tx:${TYPES[t].t}">${t}</span>`).join('')}</span>`;
+    facts = bar('HP', sp.hp/150, '#58d26b') + bar('SPEED', sp.speed/MAX_SPD, '#4fa3f7'); desc = pkBlurb(sp.blurb, art ? 54 : 84); no = `${String(n).padStart(2, '0')}/${String(LINE_IDS.length).padStart(2, '0')}`; }
+  else if(d.kind === 'bag'){ const B = BAG[d.k]; kind = PD_KIND[d.k] || 'ITEM'; desc = PK_TEXT[d.k] || B.desc; cv = pkPic(d.k);
+    facts = (B.xp ? fact('GIVES', `${B.xp} XP`) : PK_SCROLL[d.k] ? fact('TEACHES', PK_SCROLL[d.k]) : fact('USED TO', 'EVOLVE')) + have(coins.bag[d.k] | 0); }
+  else if(d.kind === 'coins'){ kind = d.dupe ? 'TRADED IN' : 'COINS'; desc = d.dupe ? `You had ${d.name || 'it'} already, so it became coins.` : 'Spend them on packs and items in the SHOP.'; cv = pkPic('coins'); facts = fact('ADDED', `+${d.n.toLocaleString('en-US')}`) + have(coins.c); }
+  else { cv = pkPic('cos'); facts = fact('FIND IT IN', 'WARDROBE') + fact('KIND', 'LOOK'); }
+  const t = pkTrim(cv), z = Math.max(1, Math.min(Math.floor(97/t.height), Math.floor(158/t.width)))/1.25;   // whole pixels at the size a card is revealed
+  el.className = `card pkdrop r${ri}` + (crit ? ' crit' : '') + (art ? ' full' : ''); el.style.setProperty('--suit', suit); el.style.setProperty('--rc', c.r.c);
+  el.innerHTML = `<span class="pdtop"><span class="pdnm">${f.name}</span>${side}</span>`
+    + `<span class="pdart">${art ? `<img class="pdfull" alt="" src="${art}">` : `<img alt="" src="${t.toDataURL()}" style="width:${t.width*z}px;height:${t.height*z}px">`}</span>`
+    + `<span class="pdinfo"><span class="pdkind">${kind}</span><span class="pdfacts">${facts}</span><span class="pdtx">${desc}</span></span>`
+    + `<span class="pdft"><b>${c.r.k}</b>${no ? `<span>${no}</span>` : ''}<span class="pdpip" aria-hidden="true">${[0, 1, 2, 3].map(i => `<i${i > ri ? ' class="off"' : ''}></i>`).join('')}</span></span>`;
+  const im = el.querySelector('.pdfull'); if(im) im.onload = () => im.classList.toggle('px', im.naturalWidth <= 200);   // small pictures are pixel art: keep them sharp
+  el.setAttribute('aria-label', `${c.r.k} ${crit ? 'NEW CRITTER' : kind}: ${f.name}. ${desc}`); return el;
 }
 const pkCoarse = () => matchMedia('(pointer:coarse)').matches;
 function pkRoll(kind){
@@ -15545,6 +15648,8 @@ function pkOpen(dir){
     // the best drop of the pack comes last: by rarity, then (same rarity) a critter beats a scroll or charm, which beats a snack, which beats coins
     const worth = d => d.kind === 'crit' ? 3 : d.kind === 'coins' ? 0 : d.kind === 'cos' || d.k === 'ch' || /^s[crl]$/.test(d.k) ? 2 : 1;
     pk.cards = res.drops.map(d => ({drop: d, r: {k: RARITY[d.rar].name, c: RARITY[d.rar].col, n: 1, i: 'CREL'.indexOf(d.rar)}})).sort((a, b) => a.r.i - b.r.i || worth(a.drop) - worth(b.drop));
+    { let cn = coins.c; const bg = Object.assign({}, coins.bag);   // YOU HAVE on each card: the count once that card is yours
+      for(const c of pk.cards.slice().reverse()){ const d = c.drop; if(d.kind === 'bag') c.have = bg[d.k]--; else if(d.kind === 'coins'){ c.have = cn; cn -= d.n; } } }
     pk.isNew = pk.cards.map(c => c.drop.kind === 'crit');
   } else {
     gcLoad();
@@ -15614,7 +15719,7 @@ function pkFace(c, i){   // a card's face, its foil shimmer and its NEW tag
   if(ri > 0) card.classList.add('foil');
   card.style.boxShadow = `0 0 0 4px ${c.r.c}, 0 0 ${8 + ri*8}px ${2 + ri*2}px ${c.r.c}`;
   w.append(card);
-  if(ri > 0){ const h = document.createElement('span'); h.className = 'pkholo' + (ri === 1 ? ' r1' : ''); w.append(h); }
+  if(ri > 0 && !c.drop){ const h = document.createElement('span'); h.className = 'pkholo' + (ri === 1 ? ' r1' : ''); w.append(h); }
   if(pk.isNew[i]){ const n = document.createElement('span'); n.className = 'pknew'; n.textContent = c.drop ? 'NEW CRITTER!' : 'NEW!'; w.append(n); }
   return w;
 }
@@ -15691,7 +15796,7 @@ function pkSummary(){
       const card = pkShopCard(c); if(c.r.i > 0) card.classList.add('foil'); card.style.boxShadow = `0 0 0 4px ${c.r.c}`; card.tabIndex = -1; w.append(card);
       if(pk.isNew[j]){ const n = document.createElement('span'); n.className = 'pknew'; n.textContent = 'NEW CRITTER!'; w.append(n); }
       box.append(w); });
-    $('#pkHint').textContent = `${tapW(true)} anywhere to continue.${pk.cards.some(c => c.drop.kind === 'bag') ? ' Snacks, scrolls and charms wait in your BAG.' : ''}`;
+    $('#pkHint').textContent = `${tapW(true)} anywhere to continue.${pk.cards.some(c => c.drop.kind === 'bag') ? ' Snacks, scrolls and charms wait in your BAG.' : ''}${pk.isNew.some(Boolean) ? ' Meet your new critter in MY CRITTERS.' : ''}`;
     coinLoad(); const n = coins[SHOP_PK[pk.kind]] | 0; $('#pkAgainBtn').hidden = !n; $('#pkAgainBtn').textContent = `OPEN ANOTHER (${n})`;
     layoutCards(); return;
   }
