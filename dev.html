@@ -4619,11 +4619,153 @@ function noiseCells(T, size, cols){ for(let y=A.y;y<A.y+A.h;y+=size) for(let x=A
 function speckle(T, n, cols, big=.3){ for(let i=0;i<n;i++){ const x=A.x+T.rnd()*A.w|0, y=A.y+T.rnd()*A.h|0, c=pick1(T,cols); T.r(x,y,1,1,c); if(T.rnd()<big) T.r(x+1,y-1,1,1,c); } }
 function spike(T, x, y, hi, mid, edge){ for(let k=0;k<8;k++){ const w = 1+(k>>1)*2; T.r(x-(w>>1), y-8+k, w, 1, k<2 ? hi : mid); T.r(x+(w>>1), y-8+k, 1, 1, edge); } }
 function mushroom(T, x, y, cap, capS){ T.r(x-2,y-2,5,5,'#3a1a2a'); T.r(x-1,y-1,3,4,'#f8eedd'); T.blob(x,y-2,3.5,2.2,cap,capS,'#3a1a2a'); T.r(x-1,y-3,1,1,'#ffffff'); }
+/* THE LANDS: battlefields painted as places the great lamp used to reach (instead of a floor with field lines). Each has a `paint` that fills
+   the whole field: scenery along the edges, a clear middle with its own kind of ring, and an old lantern at the top that lights when you win.
+   Critters stand between 11 px from the sides and 30 px from the top, so tall things only go in the top strip and the sides stay low. */
+function landBuf(T){
+  const w = A.w, h = A.h, d = new Uint32Array(w*h), memo = {}, sd = T.rnd()*1e6|0;
+  const C = c => memo[c] === undefined ? memo[c] = (255<<24 | parseInt(c.slice(5,7),16)<<16 | parseInt(c.slice(3,5),16)<<8 | parseInt(c.slice(1,3),16))>>>0 : memo[c];
+  const hash = (x, y) => { let n = Math.imul(x, 374761393) + Math.imul(y, 668265263) + sd | 0; n = Math.imul(n ^ n>>>13, 1274126177); return ((n ^ n>>>16)>>>0)/4294967296; };
+  const n1 = (x, y, s) => { x /= s; y /= s; const i = Math.floor(x), j = Math.floor(y), u = x-i, v = y-j, a = u*u*(3-2*u), b = v*v*(3-2*v);
+    return (hash(i,j)*(1-a) + hash(i+1,j)*a)*(1-b) + (hash(i,j+1)*(1-a) + hash(i+1,j+1)*a)*b; };
+  const B = {w, h, cx:w/2, cy:Math.floor(h/2), hash, n:n1, rnd:T.rnd,
+    set(x, y, c){ x = Math.round(x); y = Math.round(y); if(x>=0 && y>=0 && x<w && y<h) d[y*w+x] = C(c); },
+    rect(x, y, ww, hh, c){ for(let j=0;j<hh;j++) for(let i=0;i<ww;i++) B.set(x+i, y+j, c); },
+    fill(fn){ for(let y=0;y<h;y++) for(let x=0;x<w;x++){ const c = fn(x, y); if(c) d[y*w+x] = C(c); } },
+    // a value 0..1 picked from a row of colors, with a checkered step between neighbors
+    tone(v, x, y, cols){ const k = clamp(v, 0, .999)*cols.length + ((x+y)&1 ? .16 : -.16); return cols[clamp(Math.floor(k), 0, cols.length-1)]; },
+    ell(x, y, rx, ry, c, hi, sh, ol){ for(let j=Math.floor(y-ry-1);j<=y+ry+1;j++) for(let i=Math.floor(x-rx-1);i<=x+rx+1;i++){
+      const a=(i+.5-x)/rx, b=(j+.5-y)/ry, q=a*a+b*b, l=a*.5+b*.85;
+      if(q<=1) B.set(i, j, hi && l<-.42 ? hi : sh && l>.42 ? sh : c); else if(ol){ const a2=(i+.5-x)/(rx+1), b2=(j+.5-y)/(ry+1); if(a2*a2+b2*b2<=1) B.set(i, j, ol); } } },
+    line(x0, y0, x1, y1, c, t=1){ const n = Math.max(1, Math.ceil(Math.max(Math.abs(x1-x0), Math.abs(y1-y0)))); for(let i=0;i<=n;i++) B.rect(Math.round(x0+(x1-x0)*i/n), Math.round(y0+(y1-y0)*i/n), t, t, c); },
+    ring(n, rx, ry, fn, off=0){ const o = []; for(let i=0;i<n;i++){ const a = (i+off)/n*Math.PI*2; o.push([B.cx+Math.cos(a)*rx, B.cy+Math.sin(a)*ry, a, i]); } o.sort((p, q) => p[1]-q[1]).forEach(p => fn(...p)); },
+    sprite(x, y, rows, pal){ rows.forEach((r, j) => { for(let i=0;i<r.length;i++) if(pal[r[i]]) B.set(x+i, y+j, pal[r[i]]); }); },
+    // the old lantern, unlit: x is its middle, y its top
+    lantern(x, y){ B.sprite(x-5, y, LANTERN, {k:'#120d1c', b:'#a87f34', B:'#dcb45a', d:'#6e5020', g:'#2c3850', G:'#465878', w:'#8ea4c8'}); },
+    put(){ const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), im = g.createImageData(w, h); new Uint32Array(im.data.buffer).set(d); g.putImageData(im, 0, 0); T.g.drawImage(c, A.x, A.y); }};
+  return B;
+}
+const LANTERN = ['....kkk....','...k...k...','..kkkkkkk..','.kBBbbbbdk.','kkkkkkkkkkk','.kgGgkgggk.','.kgwGkgggk.','.kgwGkgggk.','.kgGgkgggk.','.kgggkgggk.','kkkkkkkkkkk','.kBBbbbbdk.','..kkkkkkk..'];
+const LANDS = {
+  meadow(T){ const b = landBuf(T), {w, h, cx, cy} = b, G = ['#478f45','#519c4b','#5ba951','#68b659'];
+    const path = (x, y) => { const s = y < cy ? cx + Math.sin(y*.045)*5*Math.min(1, (cy-y)/60) : cx + Math.sin((y-cy)*.035)*13, q = Math.abs(x-s) + (b.n(x, y, 7)-.5)*7; return q; };
+    b.fill((x, y) => { const e = Math.hypot((x-cx)/34, (y-cy)/25) + (b.n(x, y, 10)-.5)*.5, p = path(x, y), out = Math.hypot((x-cx)/46, (y-cy)/35) > 1;
+      if(e < .82 || (out && p < 4.2)) return b.tone(b.n(x, y, 8)*.75 + b.hash(x, y)*.25, x, y, ['#a98a58','#b69863','#c2a56f']);
+      if(e < .95 || (out && p < 5.6)) return (x+y)&1 ? '#8f9a52' : '#7fa04f';
+      return b.tone(b.n(x, y, 30)*.6 + b.n(x, y, 9)*.4 + .02 - .22*Math.max(0, Math.abs(x-cx)/84 - .72)/.28, x, y, G); });
+    // grass tufts and small flowers: more of them toward the edges
+    for(let i=0;i<260;i++){ const x = b.rnd()*w|0, y = 30 + b.rnd()*(h-34)|0, m = Math.max(Math.abs(x-cx)/84, Math.abs(y-cy)/(h/2)); if(b.rnd() > m*m*1.1 + .1 || path(x, y) < 8 || Math.hypot((x-cx)/52, (y-cy)/41) < 1) continue;
+      if(i%5){ b.rect(x, y-2, 1, 3, '#3a7f3c'); b.set(x-1, y-1, '#3a7f3c'); b.set(x+1, y-1, '#3a7f3c'); b.set(x, y-3, '#8bd06c'); b.set(x+2, y-2, '#7cc562'); }
+      else { const c = ['#fff3b8','#f4f1ff','#ff9ab4','#b7a4f2'][b.rnd()*4|0]; b.set(x, y-1, c); b.set(x-1, y, c); b.set(x+1, y, c); b.set(x, y+1, c); b.set(x, y, '#ffcf4a'); b.set(x+1, y+2, '#3a7f3c'); } }
+    // the ring: old flat stones, a few of them cut with a lamp mark
+    b.ring(18, 47, 36, (x, y, a, i) => { const rx = 4.6 + b.hash(i, 3)*1.6, ry = 3 + b.hash(i, 9)*.9; b.ell(x+.8, y+1.8, rx+.6, ry+.4, '#3c7a3c'); b.ell(x, y, rx, ry, '#b3b0b8', '#d7d4d6', '#8a8796', '#4d4a5e');
+      if(i%6 === 0){ b.rect(x-.6, y-1, 2, 2, '#ffd23f'); } else if(b.hash(i, 5) < .5){ b.set(x-2, y+1, '#5f9a50'); b.set(x-1, y+1, '#76b45e'); b.set(x-3, y, '#5f9a50'); } });
+    // beyond the top wall: the sea, and the lighthouse far out on its rock
+    b.rect(0, 0, w, 5, '#a9d8ee'); b.rect(0, 3, w, 2, '#c9e8f2'); b.rect(0, 5, w, 9, '#3f8bc4'); b.rect(0, 5, w, 1, '#2f74ac');
+    for(let i=0;i<34;i++){ const x = b.rnd()*w|0, y = 7 + b.rnd()*6|0; b.rect(x, y, 3 + b.rnd()*4|0, 1, y > 10 ? '#8cc7e6' : '#5fa6d6'); }
+    b.ell(134, 11, 11, 2.6, '#5c5a70', '#7d7b92', '#454259'); b.rect(131, 4, 5, 7, '#f2ead8'); b.rect(135, 4, 1, 7, '#b9ad9f'); b.rect(131, 6, 5, 1, '#d8574a'); b.rect(131, 9, 5, 1, '#d8574a'); b.rect(130, 3, 7, 1, '#4a3f58'); b.rect(132, 2, 3, 1, '#6d7f9c'); b.rect(131, 1, 5, 1, '#c24a40');
+    b.fill((x, y) => y < 13 + b.n(x, 0, 9)*2.4 || y > 17 ? null : y < 14 + b.n(x, 0, 9)*2.4 ? '#a6dd7c' : '#5ba951');
+    // dry stone wall with a gap for the gate
+    const wall = (x0, x1) => { b.rect(x0, 15, x1-x0, 11, '#4d4a5e'); for(let r=0;r<3;r++) for(let x=x0-(r%2)*4;x<x1;){ const s = 6 + b.rnd()*5|0, a = Math.max(x0, x), z = Math.min(x1, x+s)-1; if(z-a > 1){ const c = ['#9c98a6','#a9a5b0','#8d899a'][b.rnd()*3|0]; b.rect(a, 16+r*3, z-a, 2, c); b.rect(a, 16+r*3, z-a, 1, '#c9c6ce'); } x += s; }
+      b.rect(x0, 26, x1-x0, 2, '#3c7a3c'); for(let x=x0;x<x1;x+=1) if(b.hash(x, 77) < .16){ b.rect(x, 15, 2, 1, '#6fb85a'); b.set(x, 16, '#5ba951'); } };
+    wall(0, 68); wall(101, w);
+    for(const x of [66, 98]){ b.rect(x-1, 10, 6, 18, '#3a2a24'); b.rect(x, 11, 4, 16, '#8a6242'); b.rect(x, 11, 1, 16, '#ae8258'); b.rect(x-1, 28, 7, 1, '#3c7a3c'); }
+    // the lantern on its crook
+    b.rect(cx-1, 4, 4, 24, '#2c1f20'); b.rect(cx, 5, 2, 22, '#7a5638'); b.rect(cx, 5, 1, 22, '#a27a50'); b.ell(cx+1, 27.6, 4.5, 1.8, '#9c98a6', '#c9c6ce', '#7a7688', '#4d4a5e'); b.lantern(cx, 6);
+    // hedge down the left, split rail fence down the right, bushes in the corners
+    const bush = (x, y, r) => { b.ell(x+1, y+2, r+1, r*.7, '#33703a'); b.ell(x, y, r, r*.78, '#3f8a44', '#5aa854', '#2c6a38', '#1d4428'); for(let i=0;i<r;i++) b.set(x-r*.6+b.rnd()*r*1.2, y-r*.4+b.rnd()*r*.8, b.rnd() < .5 ? '#7cc562' : '#2c6a38'); };
+    for(let y=36;y<h+4;y+=8) if(b.hash(y, 1) > .16) bush(-1 + b.hash(y, 2)*3, y, 6 + b.hash(y, 4)*2.4);
+    for(let y=38;y<h;y+=1){ b.set(w-6, y, '#8a6242'); b.set(w-5, y, '#5f4230'); b.set(w-2, y, '#8a6242'); b.set(w-1, y, '#5f4230'); } for(let y=36;y<h;y+=24){ b.rect(w-7, y-3, 5, 8, '#2c1f20'); b.rect(w-6, y-2, 3, 6, '#a27a50'); b.rect(w-6, y-2, 3, 1, '#d0a878'); b.rect(w-8, y+5, 6, 1, '#3f8a44'); }
+    bush(5, 33, 7); bush(w-4, h-4, 9); bush(w-15, h-1, 6); bush(4, h-3, 10); bush(17, h-1, 7);
+    b.put(); },
+  shallows(T){ const b = landBuf(T), {w, h, cx, cy} = b, D = ['#8fdcd6','#6fcadb','#4fb0dc','#3b95d2','#2f7cc0'];
+    const deep = (x, y) => Math.hypot((x-cx)/92, (y-cy)/(h*.6))*.95 + (b.n(x, y, 26)-.5)*.42 + (b.n(x, y, 9)-.5)*.1;
+    const shore = (x, y) => Math.min(Math.hypot((x+6)/52, (y-h-4)/44), Math.hypot((x-w-5)/30, (y-58)/34)) + (b.n(x, y, 12)-.5)*.24;
+    b.fill((x, y) => { const s = shore(x, y); if(s < .8) return b.tone(b.n(x, y, 11)*.7 + b.hash(x, y)*.3, x, y, ['#dcc388','#e8d39c','#f0dfae']);
+      if(s < .9) return '#c3a872'; if(s < .95) return '#f4fbff'; if(s < 1.06) return (x+y)&1 ? '#a8e6e0' : '#8fdcd6';
+      if(s > 1.12 && s < 1.16 && b.n(x, y, 6) > .42) return '#d9f4f6';
+      const v = deep(x, y), r = Math.abs(b.n(x, y, 15) - .5) + Math.abs(b.n(x+90, y+40, 15)-.5)*.35;   // sunlight wobbling on the sand below
+      if(r < .055 && v < .7) return v < .34 ? '#c4f1e6' : v < .52 ? '#94dee2' : '#6cc2e2'; return b.tone(v, x, y, D); });
+    for(let i=0;i<70;i++){ const x = b.rnd()*w|0, y = 30 + b.rnd()*(h-34)|0; if(shore(x, y) < 1.3 || deep(x, y) < .55) continue; b.rect(x, y, 4, 1, '#7cc6ea'); b.rect(x+4, y-1, 3, 1, '#7cc6ea'); }
+    // the ring: scallop shells and smooth pebbles laid on the sandbar
+    const SH = ['..kkkkk..','.kaAaAak.','kaAaAaAak','kaAaAaAak','.kaAaAak.','..kaAak..','...kkk...'];
+    b.ring(20, 48, 37, (x, y, a, i) => { b.ell(x+.5, y+2, 5, 2.6, '#4fa9bd'); if(i%2 === 0){ const p = i%4 ? {a:'#ffe9d2', A:'#f0b8a2'} : {a:'#fff6ea', A:'#e2c8b6'}; b.sprite(Math.round(x)-4, Math.round(y)-3, SH, {k:'#4a3f5c', ...p}); }
+      else { b.ell(x, y, 3 + b.hash(i, 2), 2.3, '#8fa3b4', '#c3d2da', '#6c7f94', '#3a4a64'); } });
+    const star = (x, y, c, s) => { b.sprite(x-4, y-4, ['....k....','...kck...','...kck...','kkkccckkk','kcccccssk','.kkcccsk.','..kcsck..','.kcsksck.','.kk...kk.'], {k:'#5a2f3a', c, s}); };
+    star(17, h-15, '#ff9a5c', '#d86a44'); star(w-9, 52, '#f28aa0', '#c45a7c');
+    // rocks with foam along both sides
+    const rock = (x, y, r) => { b.ell(x, y+1.5, r+3, r*.62+2.4, '#eafaff'); b.ell(x, y+2.4, r+2, r*.6+1.4, '#63bfdc'); b.ell(x, y, r, r*.68, '#6f7f96', '#a3b3c2', '#4f5d78', '#27324c'); b.ell(x-r*.2, y+r*.36, r*.42, r*.2, '#4c8f6a'); };
+    for(const [x, y, r] of [[1,40,8],[4,62,5],[0,.36*h,7],[w-1,.44*h,8],[w-5,.49*h,4.4],[1,.6*h,8],[6,.655*h,4],[w-1,.72*h,7],[w-3,h-10,9],[w-16,h-3,5]]) rock(x, y, r);
+    // a rowing boat that never made it home, half under
+    { const x = w-13, y = Math.round(h*.6); b.ell(x+4, y+2, 14, 7.5, '#d9f4f6'); b.ell(x+4, y+1, 12.4, 6.2, '#8a5a3c', '#b57f54', '#5f3c2c', '#2c1c22'); b.ell(x+4, y, 9.6, 3.8, '#2f6f9c', null, '#3b95d2'); b.rect(x-1, y-4, 2, 8, '#a8744c'); b.rect(x+7, y-4, 2, 8, '#a8744c'); b.line(x-14, y+9, x-3, y-3, '#d0a878'); b.rect(x-16, y+8, 3, 3, '#a8744c'); }
+    // open sea and the broken pier the lantern stands on
+    b.fill((x, y) => y < 9 + b.n(x, 3, 14)*7 ? b.tone(.4 + b.n(x, y*2, 9)*.55, x, y, ['#2f7cc0','#2a6cae','#235a98']) : null);
+    for(let i=0;i<26;i++){ const x = b.rnd()*w|0, y = 1 + b.rnd()*11|0; b.rect(x, y, 4 + b.rnd()*5|0, 1, '#5fa6d6'); }
+    b.fill((x, y) => { const q = y - 9 - b.n(x, 3, 14)*7; return q >= 0 && q < 1.4 ? '#eafaff' : q >= 1.4 && q < 3 && (x+y)&1 ? '#bfeaf2' : null; });
+    for(const [x, y, t] of [[60,20,8],[68,23,6],[100,23,6],[108,18,9]]){ b.ell(x+1.5, y+5, 4.4, 2, '#d9f4f6'); b.rect(x-1, y-t, 5, t+5, '#2c1f20'); b.rect(x, y-t+1, 3, t+3, '#7a5a44'); b.rect(x, y-t+1, 1, t+3, '#a27a58'); b.rect(x, y+2, 3, 2, '#4c7a62'); }
+    b.rect(63, 0, 43, 21, '#2c1f20'); for(let i=0;i<7;i++){ const y = i*3, a = i === 6 ? 9 : i%3 === 1 ? 2 : 0, z = i === 5 ? 5 : i%4 === 2 ? 2 : 0; b.rect(63, y, 43, 3, '#2c1f20'); b.rect(64+a, y, 41-a-z, 2, ['#a07a58','#94704f','#ac8662'][i%3]); b.rect(64+a, y, 41-a-z, 1, '#c49c74'); b.set(67+a, y+1, '#3a2a24'); b.set(101-z, y+1, '#3a2a24'); }
+    b.rect(66, 21, 37, 2, '#2f7ca8'); b.fill((x, y) => { const q = Math.hypot((x-cx)/10, (y-12)/11); return q < 1 && y < 19 && y%3 !== 2 ? (q < .8 || (x+y)&1 ? '#5f4636' : null) : null; });   // shade behind the lantern
+   
+    b.rect(cx-2, 3, 5, 20, '#2c1f20'); b.rect(cx-1, 4, 3, 18, '#7a5a44'); b.rect(cx-1, 4, 1, 18, '#a27a58'); b.lantern(cx, 5); b.ell(cx+8, 20, 3.4, 2, '#d8bd84', '#f0dfae', '#a88a58', '#3a2a24'); b.set(cx+8, 20, '#3a2a24');
+    b.put(); },
+  mast(T){ const b = landBuf(T), {w, h, cx, cy} = b, PL = ['#7b6a60','#73625a','#847267','#6c5c55'];
+    // weathered planks running along the deck
+    b.fill((x, y) => { const c = Math.floor((x+3)/9), u = (x+3)%9, off = b.hash(c, 11)*70|0, s = Math.floor((y+off)/70), v = (y+off)%70, k = b.hash(c, s+40);
+      if(u === 0) return '#443832'; if(v === 0) return '#443832'; if(u === 1) return ['#8d7a6e','#867368','#968276','#7e6d63'][k*4|0];
+      if((v === 3 || v === 67) && (u === 3 || u === 6)) return '#3a302e'; if(b.n(x*3.1, y*.22, 3) > .8) return ['#6a5a52','#64544d','#726159','#5e4f49'][k*4|0]; return PL[k*4|0]; });
+    // rain left standing on the deck, and old lightning scorches
+    for(const [x, y, rx, ry] of [[36,.24*h,13,5],[132,.33*h,10,4],[30,.74*h,11,5],[126,.81*h,15,6]]){ b.fill((i, j) => { const q = Math.hypot((i-x)/rx, (j-y)/ry) + (b.n(i, j, 6)-.5)*.5; return q < .9 ? (j < y-ry*.2 && (i+j)%7 < 3 ? '#a9c4d6' : '#6f8ca6') : q < 1.04 ? '#55474a' : null; }); }
+    for(const [x, y, r] of [[128,.2*h,8],[40,.63*h,9]]){ b.fill((i, j) => { const q = Math.hypot((i-x)/r, (j-y)/(r*.7)) + (b.n(i, j, 4)-.5)*.7; return q < .5 ? '#332a2c' : q < .95 ? ((i+j)&1 ? '#4a3d3b' : '#594a45') : null; }); for(let a=0;a<7;a++){ const t = a*.9+.3; b.line(x+Math.cos(t)*r*.7, y+Math.sin(t)*r*.5, x+Math.cos(t)*r*1.5, y+Math.sin(t)*r, '#4a3d3b'); } }
+    // brass compass set in the deck
+    b.fill((x, y) => { const X = x+.5-cx, Y = (y+.5-cy)*1.28, r = Math.hypot(X, Y); if(r > 31) return null; if(r > 28.6) return Y < 0 ? '#c08e3a' : '#94682a'; if(r > 27.4) return '#4a3626';
+      const ax = Math.abs(X), ay = Math.abs(Y), m = Math.min(ax, ay)*5 + Math.max(ax, ay), dg = Math.min(Math.abs(X+Y), Math.abs(X-Y))*3.1 + Math.max(Math.abs(X+Y), Math.abs(X-Y))*.72;
+      if(m < 24) return (X*Y > 0) === (ax > ay) ? '#8a6128' : '#d8a648'; if(m < 27.5) return '#4a3626'; if(dg < 14) return (X > 0) === (Y > 0) ? '#a87a34' : '#7a5628'; return null; });
+    // the ring: a ship's rope, laid in a circle and spliced
+    b.fill((x, y) => { const X = x+.5-cx, Y = (y+.5-cy)*1.28, r = Math.hypot(X, Y), a = Math.atan2(Y, X); if(r > 51.6 || r < 45.4) return r >= 51.6 && r < 53.4 && Y > 0 ? '#51443f' : null; if(r > 50.6 || r < 46.4) return '#352824';
+      const t = ((a/(Math.PI*2)*66 + (r-48.5)*.24)%1 + 1)%1; return t < .2 ? '#7d5f3c' : r > 49.4 && Y > 0 ? '#b08d58' : t < .62 ? '#d9ba80' : '#c4a268'; });
+    // copper strip from the mast to the ring: where the lightning runs
+    const y1 = Math.round(cy - 53/1.28) + 2; b.rect(cx-2, 24, 5, y1-24, '#3a2a24'); b.rect(cx-1, 24, 3, y1-24, '#b96f3c'); b.rect(cx-1, 24, 1, y1-24, '#e8a468'); for(let y=30;y<y1;y+=9){ b.rect(cx-2, y, 5, 2, '#7a4526'); b.set(cx, y, '#ffe95c'); }
+    b.ell(cx+.5, y1, 4, 2.6, '#d98a4a', '#ffc58a', '#8f5228', '#352824');
+    // cargo hatch
+    { const y = h-42; b.rect(cx-20, y-1, 41, 22, '#2c2224'); b.rect(cx-19, y, 39, 20, '#94806f'); b.rect(cx-19, y, 39, 1, '#b8a28e'); b.rect(cx-16, y+3, 33, 14, '#1c1a2a'); for(let i=0;i<8;i++) b.rect(cx-16+i*4+2, y+3, 2, 14, '#7b6a60'); for(let j=0;j<3;j++) b.rect(cx-16, y+6+j*4, 33, 1, '#8d7a6e'); }
+    // the sea past the rails, and the rails themselves (broken in places)
+    const gap = (s, y) => b.hash(Math.floor(y/21), s ? 61 : 62) < .3;
+    for(const s of [0, 1]) for(let y=24;y<h;y++){ const X = i => s ? w-1-i : i, sea = 3 + (gap(s, y) ? 2 + (b.n(3, y, 4)*3|0) : 0);
+      for(let i=0;i<sea;i++) b.set(X(i), y, b.n(i*2+s*40, y, 5) > .66 ? '#86abc4' : b.n(i, y+s*50, 8) > .5 ? '#2c5275' : '#234263');
+      if(gap(s, y)){ b.set(X(sea), y, '#2c2224'); b.set(X(sea+1), y, '#b8a28e'); } else { b.set(X(3), y, '#2c2224'); b.set(X(4), y, '#6b4a34'); b.set(X(5), y, '#a27a50'); b.set(X(6), y, s ? '#6b4a34' : '#c49c6c'); b.set(X(7), y, '#2c2224'); b.set(X(8), y, '#5a4b45'); if(y%21 === 10 || y%21 === 11 || y%21 === 12) for(let i=3;i<8;i++) b.set(X(i), y, y%21 === 10 ? '#e0bc84' : '#8a6242'); } }
+    // the top strip: storm sea, the broken yard with its torn sail, and the mast
+    b.fill((x, y) => y < 12 ? b.tone(b.n(x, y*2.4, 11), x, y, ['#1d3654','#264765','#315a7c']) : y < 22 ? (y === 12 ? '#2c2224' : y === 13 ? '#c49c6c' : y < 17 ? '#94703f' : y === 17 ? '#2c2224' : (x%12 < 2 ? '#7a5a40' : '#3a3038')) : y === 22 ? '#2c2224' : y === 23 ? '#5a4b45' : null);
+    for(let i=0;i<22;i++){ const x = b.rnd()*w|0, y = b.rnd()*10|0; b.rect(x, y, 3 + b.rnd()*5|0, 1, y > 6 ? '#a9c4d6' : '#5f86a4'); }
+    b.fill((x, y) => { if(x < 104 || x > 164 || y < 4 || y > 27) return null; const k = (x-104)/60, bot = 13 + k*7 + (b.n(x, 0, 5)-.3)*9, top = 5 + k*5; return y > top && y < bot ? (y > bot-1.6 ? '#7d7466' : (x+(y>>1))%13 < 3 ? '#b8ad96' : '#ddd3ba') : y >= bot && y < bot+1.2 ? '#2c2224' : null; });
+    b.line(92, 3, 166, 9, '#2c2224', 5); b.line(93, 4, 165, 10, '#8a6242', 3); b.line(93, 4, 165, 10, '#b88a5c');
+    const barrel = (x, y) => { b.ell(x+1, y+8, 7, 2.6, '#4a3d39'); b.rect(x-6, y-6, 12, 14, '#2c1f20'); b.rect(x-5, y-5, 10, 12, '#94663e'); b.rect(x-5, y-5, 3, 12, '#b98654'); b.rect(x+3, y-5, 2, 12, '#6e4a30'); b.rect(x-6, y-2, 12, 2, '#6c7488'); b.rect(x-6, y+3, 12, 2, '#6c7488'); b.ell(x, y-6, 5.4, 2, '#b98654', '#d0a070', '#94663e', '#2c1f20'); };
+    barrel(20, 17); barrel(34, 15); b.rect(43, 11, 15, 15, '#2c1f20'); b.rect(44, 12, 13, 13, '#a8794c'); b.rect(44, 12, 13, 2, '#d0a070'); b.line(45, 15, 55, 23, '#7a5434'); b.line(55, 15, 45, 23, '#7a5434');
+    b.ell(cx+.5, 24, 11, 4, '#4a3d39'); b.rect(cx-7, 0, 15, 25, '#2c1f20'); b.rect(cx-6, 0, 13, 24, '#8a6242'); b.rect(cx-6, 0, 4, 24, '#b88a5c'); b.rect(cx+4, 0, 3, 24, '#5f4230'); b.rect(cx-7, 19, 15, 3, '#5a6278'); b.rect(cx-7, 19, 15, 1, '#97a1b6'); b.ell(cx+.5, 25, 8, 2.2, '#6b4a34', null, null, '#2c1f20');
+    b.lantern(cx, 4);
+    b.put(); },
+};
+// the lantern lights when you win: a beat after the last hit, its light runs out over the land
+let landAt = 0;
+function landLit(){
+  const Mp = MAPS[curMap]; if(!Mp.paint || br || demo.on || !(state === 'ko' || state === 'result') || !P || !E || P.ko || !E.ko){ landAt = 0; return 0; }
+  if(fin && fin.rt < FIN.hold) return 0; const t = performance.now()/1000; if(!landAt){ landAt = t; if(state === 'ko') sfx.lampOn(); }
+  return REDUCED ? 1 : Math.min(1, (t - landAt)/.9);
+}
+function drawLandLight(){
+  const k = landLit(); if(k <= 0) return; const x = A.x + A.w/2, y = A.y + (MAPS[curMap].lampY || 6), fl = REDUCED ? 0 : Math.sin(time*9)*.04 + Math.sin(time*23)*.02, R = 30 + easeIO(k)*(A.h + 20);
+  ctx.save(); ctx.beginPath(); ctx.rect(A.x, A.y, A.w, A.h); ctx.clip();
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.save(); ctx.translate(x + .5, y + 6); ctx.scale(.8, 1); const gl = ctx.createRadialGradient(0, 0, 2, 0, 0, R);
+  for(const [at, c] of [[0, '255,206,110,.62'], [.08, '255,190,90,.4'], [.25, '255,180,80,.27'], [.6, '255,176,74,.15'], [1, '255,170,70,0']]) gl.addColorStop(at, `rgba(${c})`);
+  ctx.globalAlpha = .94 + fl; ctx.fillStyle = gl; ctx.fillRect(-R, -R, R*2, R*2); ctx.restore();
+  if(k < 1){ ctx.globalAlpha = .5*(1 - k); ctx.strokeStyle = '#fff0b8'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(x + .5, y + 6, R*.8, R, 0, 0, 6.2832); ctx.stroke(); }
+  ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+  px(x-3, y+5, 3, 5, '#ffd23f'); px(x+1, y+5, 3, 5, '#ffb02e'); px(x-2, y+6, 2, 3, '#fffbe0'); px(x+1, y+6, 2, 3, '#ffe98a'); px(x-3, y+3, 3, 1, '#ffe98a');
+  ctx.restore();
+}
 const MAPS = {
-  NORMAL:{name:'GRASS FIELD', desc:'The classic training field.', seed:11,
-    frame:['#4a3f66','#5f5382','#2a2240'], line:'#eef6e4', crest:['#6fbe5d','#56a046'], star:['#ffd23f',K],
-    floor(T){ for(let y=0;y<A.h;y++) T.r(A.x,A.y+y,A.w,1, Math.floor(y/14)%2 ? '#58a548' : '#62b052');
-      for(let i=0;i<170;i++){ const x=A.x+2+T.rnd()*(A.w-4)|0, y=A.y+2+T.rnd()*(A.h-4)|0, c=T.rnd()<.55?'#4a933f':'#7fc868'; T.r(x,y,1,1,c); if(T.rnd()<.45) T.r(x+1,y-1,1,1,c); } }},
+  NORMAL:{name:'GRASS FIELD', desc:'A ring of old stones on the headland, across the water from the lighthouse.', seed:11, paint:LANDS.meadow, lampY:6,
+    frame:['#4a3f66','#5f5382','#2a2240'], amb:{mode:'drift', rate:2, cols:['#fff3b8','#f4f1ff','#cfeeb0'], slow:true}},
   FIRE:{name:'MAGMA CRATER', desc:'Cooled basalt split by glowing lava.', seed:23,
     frame:['#5a2a22','#7a3a26','#2a1614'], line:'#ffb070', crest:['#4a3230','#3e2a2a'], star:['#ff8a1a',K],
     amb:{mode:'rise', rate:14, cols:['#ffcf3a','#ff8a1a','#e63b10']},
@@ -4632,29 +4774,10 @@ const MAPS = {
     props(T){ for(const [x,y,rx,ry] of [[A.x+30,A.y+48,14,8],[A.x+A.w-36,T.cy+50,16,9],[A.x+46,A.y+A.h-58,10,6]]){
         T.blob(x,y,rx,ry,'#ff8a1a','#e63b10','#241614'); T.blob(x-2,y-1,rx*.45,ry*.4,'#ffcf3a'); }
       for(let i=0;i<6;i++){ const [x,y]=T.spot(8); T.blob(x,y,3+T.rnd()*3,2+T.rnd()*2,'#4a3836','#2a1e20','#140c0e'); } }},
-  WATER:{name:'TIDE SHALLOWS', desc:'Knee-deep water over a sandbar.', seed:37,
-    frame:['#1f4f86','#2f6aa8','#14284a'], line:'#e6f6ff', crest:['#3d8fd6','#2c74bd'], star:['#9be3ff',K],
-    amb:{mode:'rise', rate:5, cols:['#bfe8ff','#e6f6ff'], slow:true},
-    floor(T){ T.r(A.x,A.y,A.w,A.h,'#2f7fc9');
-      for(let i=0;i<14;i++){ const [x,y]=T.spot(0,0); T.blob(x,y,10+T.rnd()*18,6+T.rnd()*10,'#2a72bb'); }
-      for(let y=A.y+3;y<A.y+A.h;y+=7) for(let x=A.x+(y*7)%11;x<A.x+A.w;x+=11+(T.rnd()*8|0)){ T.r(x,y,3,1,'#5aa2e6'); T.r(x+3,y-1,2,1,'#5aa2e6'); }
-      T.blob(A.x+4,A.y+A.h-42,42,26,'#e8d39a','#cdb57a','#b89a5c'); T.blob(A.x+A.w-6,A.y+62,24,15,'#e8d39a','#cdb57a','#b89a5c'); },
-    props(T){ for(let i=0;i<4;i++){ const [x,y]=T.spot(10); T.blob(x,y,3+T.rnd()*3,2+T.rnd()*2,'#8a94a0','#6a7480','#2a3440'); }
-      for(let i=0;i<7;i++){ const [x,y]=T.spot(8); T.blob(x,y,4,3,'#4fae4a','#3a8a3a','#1e4a24'); T.r(x,y-3,1,2,'#2f7fc9'); if(T.rnd()<.5) T.plus(x+1,y,'#ff9ad0','#fff59a'); } }},
-  ELECTRIC:{name:'POWER PLANT', desc:'Riveted steel decks humming with current.', seed:41,
-    frame:['#2c2f3a','#c9a51a','#16171e'], line:'#ffd23f', crest:['#565b6b','#4a4e5c'], star:['#ffe95c',K],
-    amb:{mode:'flicker', rate:8, cols:['#ffe95c','#ffffff']},
-    floor(T){ const S=24;
-      for(let y=A.y;y<A.y+A.h;y+=S) for(let x=A.x;x<A.x+A.w;x+=S){ T.r(x,y,S,S,'#4a4e5c'); T.r(x,y,S,1,'#5c6172'); T.r(x,y,1,S,'#5c6172'); T.r(x,y+S-1,S,1,'#2c2f3a'); T.r(x+S-1,y,1,S,'#2c2f3a');
-        for(const [a,b] of [[2,2],[S-3,2],[2,S-3],[S-3,S-3]]) T.r(x+a,y+b,1,1,'#8a90a2'); }
-      for(let y=A.y;y<A.y+A.h;y++) for(let x=A.x;x<A.x+6;x++) T.r(x,y,1,1, ((x+y)>>2)%2 ? '#ffd23f' : '#1a1020');
-      for(let x=A.x+6;x<A.x+96;x++) for(let y=A.y;y<A.y+5;y++) T.r(x,y,1,1, ((x+y)>>2)%2 ? '#ffd23f' : '#1a1020'); },
-    props(T){ for(let i=0;i<3;i++){ let [x,y]=T.spot(14); let dx=1, dy=0;
-        for(let k=0;k<70;k++){ T.r(x,y,2,2, k%10===0 ? '#ffd23f' : '#1c1e26'); x+=dx*2; y+=dy*2;
-          if(T.rnd()<.1){ [dx,dy] = T.rnd()<.5 ? [dy,dx] : [-dy,-dx]; }
-          if(x<A.x+8||x>A.x+A.w-10){ dx=-dx; x+=dx*4; } if(y<A.y+8||y>A.y+A.h-10){ dy=-dy; y+=dy*4; } } }
-      for(let i=0;i<2;i++){ const [x,y]=T.spot(16); T.r(x-8,y-7,16,14,'#1a1020'); T.r(x-7,y-6,14,12,'#6a7080'); T.r(x-7,y-6,14,1,'#8a90a2');
-        for(const [a,b] of [[1,-4],[0,-3],[-1,-2],[0,-2],[1,-2],[0,-1],[-1,0],[-2,1]]) T.r(x+a,y+b,1,1,'#ffd23f'); } }},
+  WATER:{name:'TIDE SHALLOWS', desc:'A sandbar ringed with shells, at the end of a broken pier.', seed:37, paint:LANDS.shallows, lampY:5,
+    frame:['#1f4f86','#2f6aa8','#14284a'], amb:{mode:'rise', rate:5, cols:['#bfe8ff','#e6f6ff'], slow:true}},
+  ELECTRIC:{name:'STORM MAST', desc:'The deck of a wrecked ship. Its mast still catches the lightning.', seed:41, paint:LANDS.mast, lampY:4,
+    frame:['#2c2f3a','#c9a51a','#16171e'], amb:{mode:'flicker', rate:8, cols:['#ffe95c','#ffffff']}},
   GRASS:{name:'FOREST CLEARING', desc:'Thick grass, bushes and wildflowers.', seed:53,
     frame:['#3a5a2a','#5a7a3a','#1c2e14'], line:'#e9f7d8', crest:['#4fa046','#438f3b'], star:['#ffd23f',K],
     amb:{mode:'fall', rate:3, cols:['#6cbf55','#a8d65c','#3f8a3a'], slow:true},
@@ -4886,6 +5009,7 @@ function buildArena(){ if(br && !br.inView) return withView(buildArena);
   const fr = Mp.frame;
   r(A.x-5,A.y-5,A.w+10,A.h+10,'#0c0818'); r(A.x-4,A.y-4,A.w+8,A.h+8,fr[0]); r(A.x-3,A.y-3,A.w+6,A.h+6,fr[1]); r(A.x-1,A.y-1,A.w+2,A.h+2,fr[2]);
   g.save(); g.beginPath(); g.rect(A.x,A.y,A.w,A.h); g.clip();
+  if(Mp.paint){ Mp.paint(T); g.restore(); return; }
   Mp.floor(T);
   const L = Mp.line;
   const box=(x,y,w,h)=>{ r(x,y,w,1,L); r(x,y+h-1,w,1,L); r(x,y,1,h,L); r(x+w-1,y,1,h,L); };
@@ -4975,6 +5099,7 @@ let fireSndT = 0;
 const sfx = {
   rustle:()=>{ noise(.18,.04,2600,1.4); noise(.12,.03,1400,1,.08); },
   blink:()=>{ tone(1200,2400,.07,'sine',.035); tone(2400,1700,.07,'sine',.022,.06); },
+  lampOn:()=>{ noise(.16,.05,1800,.8); tone(330,660,.5,'triangle',.05,.05); tone(988,988,.5,'sine',.03,.22); tone(1318,1318,.7,'sine',.024,.34); },
   chime:()=>{ tone(1046,1046,.18,'sine',.03); tone(1568,1568,.22,'sine',.022,.08); },
   emerge:()=>{ noise(.22,.06,500,.7); tone(160,520,.18,'sine',.05); },
   blip:()=>{},   // every button press gets its own sound from uiSound()
@@ -10015,7 +10140,7 @@ function render0(){
   const sk = REDUCED ? 0 : shake, sx = sk ? rand(-sk,sk) : 0, sy = sk ? rand(-sk,sk) : 0;
   ctx.setTransform(S,0,0,S,OX+sx*S,OY+sy*S);
   ctx.drawImage(arenaCv,0,0); suWipeDraw();
-  if(net.flip && !br){ ctx.save(); ctx.translate(2*A.x+A.w, 2*A.y+A.h); ctx.rotate(Math.PI); ctx.drawImage(arenaCv, A.x, A.y, A.w, A.h, A.x, A.y, A.w, A.h); ctx.restore(); }
+  if(net.flip && !br && !MAPS[curMap].paint){ ctx.save(); ctx.translate(2*A.x+A.w, 2*A.y+A.h); ctx.rotate(Math.PI); ctx.drawImage(arenaCv, A.x, A.y, A.w, A.h, A.x, A.y, A.w, A.h); ctx.restore(); }
   const CR = br ? VIEW : A;
   ctx.save(); ctx.beginPath(); ctx.rect(CR.x-4,CR.y-4,CR.w+8,CR.h+8); ctx.clip();
   const fz = finaleZoom();
@@ -10028,9 +10153,9 @@ function render0(){
   else if(fz > 1.001){ ctx.beginPath(); ctx.rect(A.x, A.y, A.w, A.h); ctx.clip(); }   // the zoomed view stays inside the arena's border
   if(!br && fz > 1.001 && finaleTransform(fz, OX+sx*S, OY+sy*S)){   // final hit: the whole arena is drawn zoomed in, inside its own frame
     ctx.drawImage(arenaCv,0,0);
-    if(net.flip){ ctx.save(); ctx.translate(2*A.x+A.w, 2*A.y+A.h); ctx.rotate(Math.PI); ctx.drawImage(arenaCv, A.x, A.y, A.w, A.h, A.x, A.y, A.w, A.h); ctx.restore(); }
+    if(net.flip && !MAPS[curMap].paint){ ctx.save(); ctx.translate(2*A.x+A.w, 2*A.y+A.h); ctx.rotate(Math.PI); ctx.drawImage(arenaCv, A.x, A.y, A.w, A.h, A.x, A.y, A.w, A.h); ctx.restore(); }
   }
-  drawScars();
+  drawScars(); drawLandLight();
   drawTrails();
   drawIce();
   drawPuddles(); drawBlights(); for(const p of projs) if(p.k==='dpatch') drawDustPatch(p);
@@ -10067,7 +10192,8 @@ function render0(){
     if(msg.t>0 && msg.text){
       const sz = settings.text==='large' ? 7 : 6, lines = wrapText(msg.text, sz, A.w - 12);
       ctx.globalAlpha = Math.min(1, msg.t*4);
-      lines.forEach((ln, i) => msgLine(ln, W/2, A.y+8 + i*(sz+4), sz));
+      const my = A.y + 8 + (landLit() > 0 ? Math.round(20*(1 - finBars())) : 0);   // once the lantern lights, the message sits under it
+      lines.forEach((ln, i) => msgLine(ln, W/2, my + i*(sz+4), sz));
       ctx.globalAlpha = 1;
     }
     const midY = A.y + A.h/2;
