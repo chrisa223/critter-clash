@@ -871,6 +871,77 @@ button.glrow:active{translate:0 1px}
 .wsign .gadot{position:absolute;top:-5px;right:-5px;width:10px;height:10px;background:#ffd23f;box-shadow:0 0 0 2px var(--ink)}
 #play .wbox{--wrim:#3f7f4a}
 #gauntlet .wbox{--wrim:#2c4a7a}
+/* THE CONNECTED WORLD: the MAP button, the lighthouse beam that carries you between places, the island's opening */
+#mapBtn{position:absolute;z-index:15;left:calc(env(safe-area-inset-left,0px) + 8px);top:calc(env(safe-area-inset-top,0px) + 8px);width:48px;height:50px;margin:0;padding:4px 2px 3px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+  color:#fff3d6;background:linear-gradient(rgba(26,32,66,.96),rgba(12,16,38,.96));box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 0 0 2px #c89a3a,0 0 0 4px #120d1c,0 4px 0 3px rgba(4,4,12,.45);font-family:var(--label);font-size:13px;letter-spacing:.06em;line-height:1;white-space:nowrap}
+#mapBtn[hidden]{display:none}
+#mapBtn canvas{width:30px;height:28px;object-fit:contain;image-rendering:pixelated}
+#mapBtn:hover{filter:brightness(1.18)}
+#mapBtn:active{translate:0 2px}
+#mapBtn:focus-visible{outline:2px dashed #ffe36a;outline-offset:5px}
+#mapBtn.ask{width:auto;padding-inline:12px;background:#a8322a;font-size:14px}
+#mapBtn.ask canvas{height:20px}
+#mapBtn.glow{animation:mapglow .8s ease-out}
+@keyframes mapglow{30%{box-shadow:0 0 0 2px #fff3b0,0 0 0 4px #120d1c,0 0 22px 8px rgba(255,214,90,.85)}}
+#app.isletop :is(#gaBackBtn,#netBackBtn,#brBackBtn,#stBackBtn,#suBackBtn,#playBackBtn){display:none!important}   /* MAP stands in for BACK on the first screen of every place */
+#app.isle #title :is(#playBtn,#hsShop),#app.isle #title > .logo{display:none}
+#app.isle #play > :is(.panel-title,.dock){display:none}
+#app.isle.isletop :is(#gaStep,#stStep){display:none}
+#app.isle #setup .suglass{translate:26px 0}
+#app.isle.suwide #setup .suglass{translate:0 0}
+.campt{color:var(--volt)}
+#beam{position:absolute;inset:0;z-index:14;overflow:hidden;pointer-events:none}
+#beam i{position:absolute;top:-6%;bottom:-6%;left:0;width:64%;margin-left:-32%;will-change:translate;
+  background:linear-gradient(90deg,rgba(255,210,90,0) 0 6%,rgba(255,196,80,.16) 6% 16%,rgba(255,206,96,.32) 16% 28%,rgba(255,224,140,.55) 28% 40%,rgba(255,243,196,.85) 40% 60%,rgba(255,224,140,.55) 60% 72%,rgba(255,206,96,.32) 72% 84%,rgba(255,196,80,.16) 84% 94%,rgba(255,210,90,0) 94%);
+  clip-path:polygon(41% 0,59% 0,100% 100%,0 100%)}
+.beamin > *{animation:none!important}
+.isleset{position:absolute!important;z-index:4!important;right:calc(env(safe-area-inset-right,0px) + 10px);top:calc(env(safe-area-inset-top,0px) + 10px)}
+.btn.isleset{width:50px;font-size:8px}
+.isleset img{width:24px;height:24px}
+.signcoin{display:flex;align-items:center;gap:3px}
+.signcoin img{width:clamp(9px,3cqw,13px);height:clamp(9px,3cqw,13px);image-rendering:pixelated}
+#play .wsign,#play .isleset{transition:opacity .35s,scale .35s cubic-bezier(.2,.8,.3,1.4)}
+#play.intro .wsign,#play.intro .isleset{opacity:0;scale:.6;pointer-events:none;visibility:hidden}
+.isleintro{position:absolute!important;inset:0;z-index:6!important;margin:0;padding:max(5vh,20px) 16px max(9vh,40px);border:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;cursor:pointer;color:inherit;-webkit-tap-highlight-color:transparent;
+  background:linear-gradient(rgba(8,12,40,.55),rgba(8,12,40,0) 34% 70%,rgba(8,12,40,.6))}
+.isleintro[hidden]{display:none}
+.isleintro .logo{font-weight:400;font-size:clamp(34px,min(11.5vw,11vh),74px)}
+.tapstart{font-style:normal;font-family:var(--display);font-size:clamp(14px,4.4vw,20px);color:var(--cream);text-shadow:2px 2px 0 var(--ink),0 0 12px rgba(0,0,0,.6);animation:tapblink 1.5s steps(2,jump-none) infinite}
+@keyframes tapblink{0%,60%{opacity:1}100%{opacity:.25}}
+:root.reduced .tapstart{animation:none}
+#app.islewide .wsign .mt{font-size:clamp(13px,1.9cqw,22px)}
+#app.islewide .wsign small{font-size:clamp(10px,1.25cqw,14px)}
+#app.islewide #play .btn.wsign{padding:7px 13px 6px}
+#app.islewide .signcoin img{width:15px;height:15px}
+#play .wsign.hot{filter:brightness(1.25);box-shadow:inset 0 2px 0 rgba(255,220,160,.5),0 0 0 2px #ffe36a,0 0 0 4px #3a2210,0 0 18px 5px rgba(255,227,106,.5)}
+/* the harbor, the coliseum and the camp behind their menus: one picture under the screen, which turns see-through */
+#placeCv{position:absolute;left:0;top:0;z-index:8;image-rendering:pixelated;pointer-events:none}
+#placeCv[hidden]{display:none}
+#app.placed :is(#online,#royale,#friends,#codes,#settings){background:linear-gradient(rgba(12,9,28,.3),rgba(12,9,28,.62) 30%,rgba(12,9,28,.7))}
+#app.placed :is(#online,#royale):has(.menu.wide:not([hidden])){background:linear-gradient(rgba(12,9,28,.05),rgba(12,9,28,.3) 60%,rgba(12,9,28,.62))}
+#app.placed :is(#online,#royale,#friends) > .hint{background:rgba(12,9,28,.8);padding:8px 14px;box-sizing:border-box}
+#app.placed :is(#online,#royale,#friends) > .hint:empty{display:none}
+#app.placed #royale .brhero{display:none}
+#app.placed :is(#online,#royale,#friends) .btn:disabled{opacity:1;filter:grayscale(.55) brightness(.62)}
+#app.placed :is(#online,#royale) > .panel-title{text-shadow:3px 3px 0 var(--ink),0 0 14px rgba(0,0,0,.6)}
+@media (min-aspect-ratio:12/10) and (min-width:900px){   /* lobbies on a computer: who is here on the left, the setup and your critter on the right */
+  #app.isle .brlobby:not([hidden]){max-width:min(1160px,100%);display:grid;grid-template-columns:360px minmax(0,1fr);grid-template-rows:auto auto 1fr;gap:12px 26px;align-items:start;justify-items:center;margin-top:16px}
+  #app.isle .brlobby > *{grid-column:1;margin:0;width:100%;max-width:none;box-sizing:border-box}
+  #app.isle .brlobby > .label{grid-column:2;grid-row:1;padding-top:6px}
+  #app.isle .brlobby > .cards{grid-column:2;grid-row:1/span 3;margin-top:30px;width:auto}
+  #app.isle .brlobby > .brcodebox{padding-block:12px}
+  #app.isle .onsetup .hint{text-wrap:balance}
+  #app.isle .brlobby > .brcodebox{grid-row:1}#app.isle .brlobby > .brlist{grid-row:2}#app.isle .brlobby > .onsetup{grid-row:3}
+}
+/* the opening: a picture and one line at a time */
+#story{padding:0;justify-content:flex-end}
+.sycard{width:min(560px,calc(100% - 24px));margin:0 0 max(16px,env(safe-area-inset-bottom,0px));padding:14px 14px 10px;background:linear-gradient(rgba(26,32,66,.96),rgba(12,16,38,.97));box-shadow:0 0 0 2px #c89a3a,0 0 0 4px #120d1c,0 6px 0 3px rgba(4,4,12,.45);display:flex;flex-direction:column;gap:10px}
+.sycard p{margin:0;min-height:4.2em;display:grid;place-items:center;font-size:18px;line-height:1.4;color:#fff3d6;text-wrap:balance}
+.syrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sydots{display:flex;gap:7px}.sydots i{width:8px;height:8px;background:#4a4470}.sydots i.on{background:var(--volt)}
+/* sparks from a won battle fly to the MAP button: they light the island */
+#sparkfly{position:absolute;inset:0;z-index:16;overflow:hidden;pointer-events:none}
+#sparkfly i{position:absolute;left:0;top:0;width:6px;height:6px;background:#ffe36a;box-shadow:0 0 0 2px rgba(255,170,60,.55),0 0 10px 3px rgba(255,214,90,.6)}
 /* a place in a world scene that is itself the button, with a floating name tag (icon, name, a short line) pointing at it */
 .wspot{position:absolute;padding:0;margin:0;border:0;background:none;-webkit-appearance:none;appearance:none;color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;z-index:2}
 .wspot:focus-visible{outline:2px dashed #ffe36a;outline-offset:2px}
@@ -923,6 +994,10 @@ button.glrow:active{translate:0 1px}
 #coachCard.pop{animation:pop .26s cubic-bezier(.2,.9,.3,1.2) 1}
 @keyframes pop{from{transform:scale(.94);opacity:0}}
 #coachStep{font-family:var(--display);font-size:9px;letter-spacing:.1em;color:#5a4f70;margin:0}
+#coachFace{position:absolute;left:12px;top:10px;width:48px;height:48px;image-rendering:pixelated;background:#8fd0ff;box-shadow:0 0 0 2px var(--ink)}
+#coachFace[hidden]{display:none}
+#coachCard.host #coachStep{min-height:48px;padding-left:60px;display:flex;flex-direction:column;justify-content:center;gap:6px;text-align:left}
+#coachCard.host #coachStep b{font-weight:400;font-size:13px;color:var(--ink)}
 #coachText{margin:0;font-size:16px;line-height:1.4}
 #coachText small{font-size:12px;color:#6a5f80}
 #coachBtns{display:flex;gap:10px;justify-content:space-between;align-items:center}
@@ -1419,6 +1494,17 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 #result > #resEvoBtn{animation-delay:.5s}
 #result > .rec{animation-delay:.32s}
 #result > .row{animation-delay:.4s}
+/* single player results on the field (connected world): the battlefield stays in view; a sheet at the bottom on phones, a panel beside the field on computers */
+#result.field{background:linear-gradient(rgba(18,13,34,.25),rgba(18,13,34,0) 30%,rgba(18,13,34,.55) 62%,rgba(18,13,34,.9));justify-content:flex-end;gap:12px;padding-bottom:max(20px,env(safe-area-inset-bottom,0px))}
+#result.field > .big{margin:0 0 6px}
+#game.lift{transition:transform .7s cubic-bezier(.3,.7,.2,1)}
+.mapi{width:18px;height:18px;image-rendering:pixelated}
+#result.field > .row{flex-wrap:nowrap;width:100%;max-width:400px;gap:6px;justify-content:center}
+#result.field > .row .btn{flex:1 1 0;padding-inline:6px;margin:3px;white-space:nowrap}
+#result.field #menuBtn{background:linear-gradient(#2a3468,#182046);color:#fff3d6;box-shadow:0 0 0 2px #c89a3a,0 0 0 4px #120d1c,0 5px 0 3px rgba(4,4,12,.45)}
+@media (hover:hover) and (pointer:fine){#result.field > .row .btn[data-k]::after{content:attr(data-k);display:inline-block;margin-left:8px;padding:2px 5px;font-family:var(--body);font-size:11px;font-weight:700;line-height:1.1;border:1px solid currentColor;opacity:.7}}
+@media (min-aspect-ratio:12/10) and (min-width:900px){#result.field{left:auto;right:0;width:min(33vw,460px);justify-content:center;padding-inline:20px;background:linear-gradient(90deg,rgba(18,13,34,.72),rgba(18,13,34,.94) 14%);box-shadow:-3px 0 0 #c89a3a,-6px 0 0 #120d1c}
+  #result.field > .row{flex-direction:column}#result.field > .row .btn{flex:none;width:100%;box-sizing:border-box}}
 @keyframes resin{from{opacity:0;translate:0 14px}}
 @keyframes respop{from{opacity:0;scale:.85}}
 @keyframes titledrop{from{opacity:0;translate:0 -18px;scale:1.25}}
@@ -1687,6 +1773,7 @@ html.reduced .drag-ghost{rotate:none}
     <div class="blk"></div><div class="blk"></div><div class="blk"></div><div class="blk"></div>
     <div id="coachSpot" hidden></div>
     <div id="coachCard" role="dialog" aria-live="polite" aria-label="Tutorial">
+      <canvas id="coachFace" width="24" height="24" aria-hidden="true" hidden></canvas>
       <p id="coachStep"></p>
       <p id="coachText"></p>
       <div id="coachBtns">
@@ -1698,7 +1785,19 @@ html.reduced .drag-ghost{rotate:none}
   </div>
   <div id="netbar" hidden role="status"><span id="netbarCode"></span><span id="netbarText"></span></div>
 
+  <button id="mapBtn" type="button" aria-label="Map: back to the island" hidden><canvas id="mapIc" width="16" height="16" aria-hidden="true"></canvas><span id="mapLbl">MAP</span></button>
+  <canvas id="placeCv" aria-hidden="true" hidden></canvas>
+  <div id="beam" aria-hidden="true" hidden></div>
+  <div id="sparkfly" aria-hidden="true"></div>
+
+  <section id="story" class="screen worldscr" hidden>
+    <h2 class="srh">THE STORY SO FAR</h2>
+    <div class="world"><div class="wstage"><canvas id="syCv" width="128" height="160" aria-hidden="true"></canvas><div class="wbox" id="syBox"></div></div></div>
+    <div class="sycard"><p id="syText" aria-live="polite"></p><div class="syrow"><button class="btn alt small" id="sySkip" type="button">SKIP</button><span class="sydots" id="syDots" aria-hidden="true"></span><button class="btn small" id="syNext" type="button">NEXT</button></div></div>
+  </section>
+
   <section id="title" class="screen worldscr">
+    <h2 class="panel-title campt" id="campT" hidden>CAMP</h2>
     <h1 class="logo">CRITTER<span>CLASH</span></h1>
     <p class="devtag" id="devTag" hidden>DEV MODE</p>
     <div class="world" id="homeW">
@@ -2019,6 +2118,10 @@ html.reduced .drag-ghost{rotate:none}
         <button class="whit" type="button" data-go="gaBtn" tabindex="-1" aria-hidden="true" style="left:64%;top:2%;width:30%;height:26%"></button>
         <button class="whit" type="button" data-go="spBtn" tabindex="-1" aria-hidden="true" style="left:15%;top:58%;width:29%;height:18%"></button>
         <button class="whit" type="button" data-go="mpBtn" tabindex="-1" aria-hidden="true" style="left:62%;top:60%;width:36%;height:22%"></button>
+        <button class="whit isleonly" type="button" data-go="campBtn" tabindex="-1" aria-hidden="true" style="left:44%;top:55%;width:24%;height:10%" hidden></button>
+        <button class="whit isleonly" type="button" data-go="shopSignBtn" tabindex="-1" aria-hidden="true" style="left:41%;top:75%;width:20%;height:12%" hidden></button>
+        <button class="btn alt wsign isleonly" id="campBtn" type="button" style="left:57%;top:69%" aria-label="CAMP: my critters, my trainer and friends." hidden><span class="mt">CAMP</span><small>MY CRITTERS</small><i class="gadot" id="campDot" hidden></i></button>
+        <button class="btn alt wsign isleonly" id="shopSignBtn" type="button" style="left:51%;top:91%" aria-label="Shop" hidden><span class="mt">SHOP</span><small class="signcoin"><img alt="" data-ic="coin"><span id="isleCoins">0</span></small><i class="gadot" id="isleShopDot" hidden></i></button>
         <button class="btn alt wsign" id="coBtn" type="button" style="left:28%;top:41%" aria-label="COLISEUM: 2 to 6 players, the last critter standing wins."><span class="mt">COLISEUM</span><small>2-6 PLAYERS</small></button>
         <button class="btn alt wsign" id="gaBtn" type="button" style="left:79%;top:35%" aria-label="BEACON: climb a lighthouse, floor by floor."><span class="mt">BEACON</span><small>CLIMB</small></button>
         <button class="btn alt wsign" id="spBtn" type="button" style="left:29%;top:84%" aria-label="SINGLE PLAYER: battle the computer, 1V1 or 3V3."><span class="mt">SINGLE PLAYER</span><small>VS COMPUTER</small></button>
@@ -2026,6 +2129,8 @@ html.reduced .drag-ghost{rotate:none}
       </div></div>
     </div>
     <div class="dock"><button class="btn alt" id="playBackBtn" type="button">BACK</button></div>
+    <button class="btn alt hsu isleset isleonly" id="isleSetBtn" type="button" aria-label="Settings" title="Settings" hidden><img alt="" data-ic="gear"><span>SETTINGS</span></button>
+    <button id="isleIntro" class="isleintro" type="button" hidden><b class="logo">CRITTER<span>CLASH</span></b><i class="tapstart">TAP TO START</i></button>
   </section>
 
   <section id="gauntlet" class="screen" hidden>
@@ -2331,7 +2436,9 @@ const SHOP_OPEN = false;
 const CARDS_ON = false;
 try{ DEV = localStorage.getItem('critterclash.devmode') === '1'; }catch(e){}
 const SU = DEV;   // BATTLE SETUP on the battlefield: dev mode only for now. Player mode keeps CHOOSE A MODE and the three pick screens. Release it to everyone: const SU = true;
-const DEV_KEYS = new Set(['critterclash.stars', 'critterclash.emfresh', 'critterclash.pwrefund', 'critterclash.xp', 'critterclash.forms', 'critterclash.loadout', 'critterclash.armor', 'critterclash.progress2',
+const ISLE = DEV;   // THE CONNECTED WORLD (the island is the main screen, every menu is a place on it, MAP goes back to it): dev mode only for now. Release it to everyone: const ISLE = true; (with SU = true)
+const ROOT = ISLE ? 'play' : 'title', MENU_WORD = ISLE ? 'LEAVE TO MAP' : 'QUIT TO MENU';   // the screen everything goes back to
+const DEV_KEYS = new Set(['critterclash.story', 'critterclash.stars', 'critterclash.emfresh', 'critterclash.pwrefund', 'critterclash.xp', 'critterclash.forms', 'critterclash.loadout', 'critterclash.armor', 'critterclash.progress2',
   'critterclash.teamprog', 'critterclash.record', 'critterclash.foerun', 'critterclash.unlocked', 'critterclash.trainerxp', 'critterclash.streak', 'critterclash.usage', 'critterclash.cosmetics', 'critterclash.gauntlet', 'critterclash.gbest', 'critterclash.gstats', 'critterclash.gcards', 'critterclash.gshop', 'critterclash.gmoves', 'critterclash.fav', 'critterclash.pet', 'critterclash.focus', 'critterclash.gear', 'critterclash.beacon', 'critterclash.coins', 'critterclash.setup']);
 const STORE = {   // every save read and write below goes through here
   key: k => DEV && DEV_KEYS.has(k) ? 'critterclash.dev.' + k.slice('critterclash.'.length) : k,
@@ -10399,8 +10506,9 @@ function render0(){
 }
 
 /* ================= DOM / UI ================= */
-const screens = {settings:$('#settings'), title:$('#title'), play:$('#play'), gauntlet:$('#gauntlet'), pack:$('#pack'), online:$('#online'), royale:$('#royale'), selectFoe:$('#selectFoe'), setup:$('#setup'), selectMode:$('#selectMode'), select:$('#select'), selectMap:$('#selectMap'), result:$('#result'), pause:$('#pausemenu'), collection:$('#collection'), monster:$('#monster'), evolve:$('#evolve'), trainer:$('#trainer'), trainerEdit:$('#trainerEdit'), codes:$('#codes'), friends:$('#friends'), shop:$('#shop'), store:$('#store')};
-let scrStack = ['title'], mDir = 1;   // the way through the menus: going deeper slides in from the right, going back from the left
+const screens = {settings:$('#settings'), title:$('#title'), play:$('#play'), gauntlet:$('#gauntlet'), pack:$('#pack'), online:$('#online'), royale:$('#royale'), selectFoe:$('#selectFoe'), setup:$('#setup'), selectMode:$('#selectMode'), select:$('#select'), selectMap:$('#selectMap'), result:$('#result'), pause:$('#pausemenu'), collection:$('#collection'), monster:$('#monster'), evolve:$('#evolve'), trainer:$('#trainer'), trainerEdit:$('#trainerEdit'), codes:$('#codes'), friends:$('#friends'), shop:$('#shop'), store:$('#store'), story:$('#story')};
+if(ISLE){ screens.title.hidden = true; screens.play.hidden = false; }   // the game opens on the island
+let scrStack = [ROOT], mDir = 1;   // the way through the menus: going deeper slides in from the right, going back from the left
 function show(name){
   if(name && screens[name]){
     const i = scrStack.indexOf(name);
@@ -10413,13 +10521,14 @@ function show(name){
   for(const k of SU_TRAYS) screens[k].classList.toggle('sheet', suOn());   // single player: the pickers are trays over the battlefield
   for(const k in screens) screens[k].hidden = (k !== name);
   $('#suShade').hidden = !suTray(name);
-  if(name !== 'title'){ try{ armBack(); }catch(e){} }   // the phone's back gesture presses BACK (see goBack)
+  if(name !== ROOT){ try{ armBack(); }catch(e){} }   // the phone's back gesture presses BACK (see goBack)
   if(name) closeSwapTray();
   musicForScreen(name);
   if((name==='selectFoe' || name==='select' || (name==='setup' && suS.wide)) && cardsBuilt) buildCardGrids();
   if(name==='selectFoe' || name==='select' || name==='collection' || (name==='setup' && suS.wide)){ refreshLevelBadges(); layoutCards(); }
   if(name === 'setup' || suTray(name)) suShow(name);
   if(name !== 'monster') monAnimStop();
+  if(ISLE) isleSync(name);
   if(name === 'title') setTimeout(homeStart, 0);   // the home scene (it stops by itself when the screen changes)
   if(name && screens[name]){ const h = screens[name].querySelector('h1,h2'); if(h){ h.tabIndex = -1; try{ h.focus({preventScroll:true}); }catch(e){} } }
 }
@@ -10462,6 +10571,7 @@ function mHidden(recs){
   const ch = [...was].filter(([el, h]) => h !== el.hidden && mScope(el)).map(([el]) => el);
   const sIn = ch.filter(el => el.classList.contains('screen') && !el.hidden), sOut = ch.filter(el => el.classList.contains('screen') && el.hidden);
   if(sIn.length === 1 && sOut.length === 1 && !REDUCED && (sIn[0].classList.contains('sheet') || sOut[0].classList.contains('sheet'))){ suSlide(sOut[0], sIn[0]); ch.splice(ch.indexOf(sIn[0]), 1); ch.splice(ch.indexOf(sOut[0]), 1); }
+  else if(sIn.length === 1 && sOut.length === 1 && !REDUCED && performance.now() - beamAt < 150){ beamAt = -1e9; beamSwap(sOut[0], sIn[0]); ch.splice(ch.indexOf(sIn[0]), 1); ch.splice(ch.indexOf(sOut[0]), 1); }
   else if(sIn.length === 1 && sOut.length === 1 && !REDUCED){ mSwap(sOut[0], sIn[0]); ch.splice(ch.indexOf(sIn[0]), 1); ch.splice(ch.indexOf(sOut[0]), 1); }
   for(const el of ch){ if(el.hidden) motionOut(el); else motionIn(el); }
 }
@@ -10482,6 +10592,25 @@ function mSwap(o, n){
   let t = 0;
   const done = () => { clearTimeout(t); if(o._mOut !== fake) return; o._mOut = null; outs.forEach(a => a.cancel()); o.style.removeProperty('display'); o.style.pointerEvents = ''; o.style.zIndex = ''; n.style.removeProperty('background'); };
   const fake = {cancel: done}; o._mOut = fake; t = setTimeout(done, 120);
+}
+/* THE BEAM: going to a place on the island and back, the lighthouse's beam sweeps over the screen and the new place is
+   what it lights up behind it. Both pages are up at once: the one that covers the screen on top, cut along the beam. */
+let beamAt = -1e9, beamDir = 1;
+const beamNow = dir => { beamAt = performance.now(); beamDir = dir; };   // the next change of screen goes with the beam
+const BEAM_MS = 460;
+function beamSwap(o, n){
+  if(o._mOut) o._mOut.cancel(); if(n._mOut) n._mOut.cancel();
+  n._mIn = performance.now(); const b = $('#beam'), R = beamDir > 0, up = n.classList.contains('worldscr');   // up: the new page covers everything, so it opens on top; else the old one is wiped away above it
+  o.style.setProperty('display', 'flex', 'important'); o.style.pointerEvents = 'none'; o.style.zIndex = up ? '9' : '11'; n.classList.add('beamin');
+  const cut = (k, left) => { const a = -20 + 140*k, z = left ? -60 : 160; return `polygon(${z}% 0, ${a}% 0, ${a}% 100%, ${z}% 100%)`; };   // the part left (or right) of the beam
+  const ease = {duration:BEAM_MS, easing:'cubic-bezier(.45,.1,.45,1)', fill:'both'}, el = up ? n : o, left = up === R;
+  const an = [el.animate([{clipPath: cut(R ? 0 : 1, left)}, {clipPath: cut(R ? 1 : 0, left)}], ease)];
+  b.innerHTML = '<i></i>'; b.hidden = false; const w = app.clientWidth, x = k => `${Math.round((-.2 + 1.4*k) * w)}px 0`;
+  an.push(b.firstChild.animate([{translate: x(R ? 0 : 1)}, {translate: x(R ? 1 : 0)}], ease));
+  let t = 0; const done = () => { clearTimeout(t); if(o._mOut !== fake) return; o._mOut = null; an.forEach(a => a.cancel()); b.hidden = true; b.innerHTML = '';
+    o.style.removeProperty('display'); o.style.pointerEvents = ''; o.style.zIndex = ''; setTimeout(() => n.classList.remove('beamin'), 0); };
+  const fake = {cancel: done}; o._mOut = fake; t = setTimeout(done, BEAM_MS);
+  if(SND.on){ tone(R ? 420 : 640, R ? 700 : 380, .26, 'sine', .035); tone(R ? 840 : 1280, R ? 1400 : 760, .22, 'sine', .012, .04); }
 }
 const mObs = new MutationObserver(mHidden);
 mObs.observe(app, {subtree:true, attributes:true, attributeFilter:['hidden'], attributeOldValue:true});
@@ -10505,7 +10634,7 @@ function tickNum(el, v){   // counts from the shown number to the new one, then 
    the phone's back gesture (standalone page only: inside Claude the page is framed) press it; in a battle they pause. */
 const BACK_BTN = {friends:'#frBackBtn', codes:'#codesBackBtn', store:'#stBackBtn', collection:'#colBackBtn', monster:'#monBackBtn', trainer:'#tcBackBtn', trainerEdit:'#teCancel',
   online:'#netBackBtn', royale:'#brBackBtn', settings:'#setDone', select:'#backBtn', play:'#playBackBtn', gauntlet:'#gaBackBtn', pack:'#pkBackBtn', shop:'#shBackBtn',
-  setup:'#suBackBtn', selectMode:'#modeBackBtn', selectFoe:'#foeBackBtn', selectMap:'#mapBackBtn', pause:'#resumeBtn', result:'#menuBtn', evolve:'#evoStop'};
+  setup:'#suBackBtn', selectMode:'#modeBackBtn', selectFoe:'#foeBackBtn', selectMap:'#mapBackBtn', pause:'#resumeBtn', result:'#menuBtn', evolve:'#evoStop', story:'#sySkip'};
 function goBack(){
   if(gcu){ gcUpTap(); return; }   // the card upgrade pop-up: skip its animation, or close it
   if(!$('#stPop').hidden){ stPopClose(); return; }   // a shop item's pop-up
@@ -10517,6 +10646,8 @@ function goBack(){
   if(k === 'pack' && pk.phase === 'reveal'){ sfx.blip(); pkSummary(); return; }
   if(k === 'gauntlet' && gaV === 'run'){ $('#gaBackBtn').click(); return; }   // the run screen has no BACK button: back goes to the hub
   if(suTray(k)){ suClose(); return; }
+  if(ISLE && k === ROOT) return;
+  if(ISLE && isleTop(k)){ goMap(); return; }
   const b = BACK_BTN[k] && $(BACK_BTN[k]);
   if(b && !b.hidden && !b.disabled) b.click();
 }
@@ -10524,8 +10655,8 @@ const BACK_TRAP = (() => { try{ return window.top === window; }catch(e){ return 
 let backArmed = false;
 function armBack(){ if(!BACK_TRAP || backArmed) return; try{ history.pushState({cc:1}, ''); backArmed = true; }catch(e){} }
 if(BACK_TRAP) window.addEventListener('popstate', () => {   // on the title the gesture leaves the page as usual
-  backArmed = false; if(!screens.title.hidden) return;
-  goBack(); setTimeout(() => { if(screens.title.hidden) armBack(); }, 0);
+  backArmed = false; if(!screens[ROOT].hidden) return;
+  goBack(); setTimeout(() => { if(screens[ROOT].hidden) armBack(); }, 0);
 });
 function srSay(t){ const el = $('#sr'); el.textContent = ''; setTimeout(() => { el.textContent = t; }, 30); }
 const hudK = () => settings.text==='large' ? 1.12 : 1;
@@ -11661,6 +11792,18 @@ function homeStall(c){
   for(let i = 3; i < 25; i += 5) hpx(c, x + i, y + 19, 1, 6, wd);
   hpx(c, x + 1, y + 24, 24, 1, wd);
 }
+// the connected world's camp: a tent and a campfire where the stall is otherwise (the shop is its own place on the island)
+function homeCamp(c, t){
+  const T = homeTc, x = 16, y = 95, a = T('#e8823a'), b = T('#c8642c'), d = T('#3a2030');
+  homeShadow(c, x, y + 24, 34, 'rgba(10,6,20,.28)');
+  for(let i = 0; i < 25; i++){ const w = 1 + Math.round(i*.62); hpx(c, x - w, y + i, w*2 + 1, 1, i % 8 > 5 ? b : a); hpx(c, x + Math.max(0, w - 5), y + i, Math.min(5, w) + 1, 1, b); }
+  for(let i = 8; i < 25; i++){ const w = Math.round((i - 8)*.38); hpx(c, x - w, y + i, w*2 + 1, 1, d); }
+  hpx(c, x, y - 4, 1, 4, T('#5a3820')); hpx(c, x + 1, y - 4, 5, 3, '#ffd45a');
+  const fx = 42, fy = 118, f = REDUCED ? 0 : Math.floor(t*9) % 3;
+  homeShadow(c, fx, fy + 1, 16, 'rgba(10,6,20,.28)'); hpx(c, fx - 7, fy - 1, 14, 3, T('#6a4020')); hpx(c, fx - 5, fy - 3, 10, 2, T('#4a4a5a'));
+  hpx(c, fx - 3, fy - 10 + f % 2, 6, 8, '#ff7a2a'); hpx(c, fx - 4 + f, fy - 7, 6, 5, '#ff9a3c'); hpx(c, fx - 1, fy - 6 + f % 2, 2, 4, '#ffe36a'); hpx(c, fx - 1 + f, fy - 12, 1, 2, '#ff7a2a');
+  for(let i = 0; i < 4; i++){ const k = REDUCED ? .3 : (t*.45 + i/4) % 1; c.globalAlpha = 1 - k; hpx(c, Math.round(fx + Math.sin(t*3 + i*2)*4), Math.round(fy - 11 - k*20), 1, 1, '#ffc24a'); } c.globalAlpha = 1;
+}
 function homeSun(c){   // the sun or moon, clear of the speech bubble
   const P = HOME_SKY[HOME.tod], night = HOME.tod === 'night', ox = {morning:30, day:20, sunset:104, night:22}[HOME.tod], oy = {morning:12, day:9, sunset:40, night:10}[HOME.tod];
   homeOrb(c, ox, oy, night ? 6 : 7, P.orb, night);
@@ -11711,7 +11854,7 @@ function homeFrame(now){
   paint(false); c.drawImage(bg, F.ox, 0); if(F.ox > 0) paint(true);   // the sides get no sun or moon of their own
   for(let k = -Math.ceil(F.ox / HOME_W); F.ox + k*HOME_W < F.W; k++){ if(!k) continue; const x0 = F.ox + k*HOME_W;   // odd tiles mirrored, so every seam matches
     if(k % 2){ c.save(); c.translate(x0 + HOME_W, 0); c.scale(-1, 1); c.drawImage(bg, 0, 0); c.restore(); } else c.drawImage(bg, x0, 0); }
-  c.save(); c.translate(F.ox, F.oy); homeTrail(c); homeStall(c); c.restore();
+  c.save(); c.translate(F.ox, F.oy); homeTrail(c); if(ISLE) homeCamp(c, t); else homeStall(c); c.restore();
   c.save(); c.translate(F.ox, F.oy + HOME_TOP);   // the old 128x72 scene sits in the middle of the taller world
   const P = HOME_SKY[HOME.tod], shade = 'rgba(10,6,20,.28)', f = HOME.pet, sp = SPR[skinKey(f, armorStage(f))] || SPR[f], fr = sp && sp.front;
   const has = k => !!(fr && fr.frames && fr.frames[k]), act = HOME_ACT[HOME.fav] || 'bob';
@@ -11769,7 +11912,7 @@ function homeSayAim(){
   el.style.left = left + 'px'; el.style.setProperty('--tail', Math.max(6, Math.min(bw - 16, cx - left - 5)) + 'px');
 }
 // the scene sizes itself (it fills what the screen has left); only the bubble needs re-aiming
-function homeRefit(){ const was = HOME.fit && HOME.fit.s, f = worldFit($('#hsCv'), $('#home'), HOME_W, HOME_CH, [$('#title > .logo'), $('#devTag')], [$('#title > .hicons')]);
+function homeRefit(){ const was = HOME.fit && HOME.fit.s, f = worldFit($('#hsCv'), $('#home'), HOME_W, HOME_CH, [$('#title > .logo'), $('#campT'), $('#devTag')], [$('#title > .hicons')]);
   if(f){ HOME.fit = f; if(f.s !== was) homeSayAim(); } return f; }   // the scene changed size: the bubble follows
 function homeFit(){ if(!screens.title.hidden){ homeRefit(); homeSayAim(); } }
 addEventListener('resize', () => { if(!screens.title.hidden) homeFit(); });
@@ -11805,7 +11948,7 @@ $('#hsMon').addEventListener('click', () => {
   if(!REDUCED) for(let i = 0; i < 6; i++) homePart({x: HOME_MON.x + 16, y: HOME_MON.y + 8, vx: Math.cos(i / 6 * Math.PI * 2) * 22, vy: Math.sin(i / 6 * Math.PI * 2) * 16 - 10, life: .9, col: i % 2 ? '#ff7aa8' : '#ffe45c', k: i % 2 ? 'heart' : 'plus'});
 });
 $('#hsTr').addEventListener('click', () => { ac(); sfx.blip(); HOME.wave = performance.now() / 1000 + 1.2; });
-setTimeout(homeStart, 0);   // the game opens on the home screen
+setTimeout(() => { if(ISLE) isleBoot(); else homeStart(); }, 0);   // the game opens on the home screen (or on the island)
 const TE_ROWS = [
   {k:'b', label:'BODY', opts:TR_OPT.b},
   {k:'sk', label:'SKIN TONE', cols:TR_SKIN},
@@ -11863,7 +12006,7 @@ $('#tcEditBtn').addEventListener('click', () => { sfx.blip(); openTrainerEdit(fa
 // then carry on where the player was going once the trainer is made.
 let afterTrainer = null;
 function needTrainer(next){ if(trainer) return false; afterTrainer = next; openTrainerEdit(true); return true; }
-$('#teCancel').addEventListener('click', () => { sfx.blip(); afterTrainer = null; if(trainer) openTrainer(); else { demoScene(); state = 'title'; show('title'); } });
+$('#teCancel').addEventListener('click', () => { sfx.blip(); afterTrainer = null; if(trainer) openTrainer(); else { demoScene(); state = 'title'; show(ROOT); } });
 // a trainer needs a name: DONE/SAVE stays off until one is typed
 function syncNameReq(){ const ok = !!cleanName($('#teName').value); $('#teDone').disabled = !ok; $('#teNameHint').hidden = ok; }
 $('#teDone').addEventListener('click', () => {
@@ -11871,7 +12014,7 @@ $('#teDone').addEventListener('click', () => {
   if(!nm){ syncNameReq(); $('#teName').focus(); return; }
   teLook.n = nm;
   const first = !trainer, keepTitle = trainer ? trainer.title : null; trainer = cleanLook(teLook); trainer.title = keepTitle || null; saveTrainer(); syncTrainerBtn();
-  if(afterTrainer){ const go = afterTrainer; afterTrainer = null; sfx.go(); show('title'); go(); srSay(`Trainer ${trainer.n} is ready!`); return; }
+  if(afterTrainer){ const go = afterTrainer; afterTrainer = null; sfx.go(); show(ROOT); go(); srSay(`Trainer ${trainer.n} is ready!`); return; }
   sfx.go(); openTrainer(); trCheer = 3; drawTrainerCv('#tcCv', trainer);
   srSay(first ? `Trainer ${trainer.n} is ready!` : 'Outfit saved.');
 });
@@ -12616,6 +12759,10 @@ function layoutCards(){
       for(let c = 2; c <= 6; c++){ const rw = Math.ceil(n/c), k = Math.min(1, (aw - (c - 1)*12 - 2)/(c*160), (ah - (rw - 1)*12 - 8)/(rw*224)); if(k > bk + .005){ bk = k; bc = c; } }
       el.style.setProperty('--k', bk.toFixed(3)); el.style.width = Math.ceil(bc*160*bk + (bc - 1)*12 + 2) + 'px'; el.classList.toggle('tiny', bk < .72); continue; }
     el.classList.remove('tiny');
+    if(ISLE && (el.id === 'onCards' || el.id === 'brCards') && scr.clientWidth >= 900 && scr.clientWidth > scr.clientHeight * 1.2){   // a lobby on a computer: the right column, as big as fits without scrolling
+      const aw = Math.min(scr.clientWidth - 40, 1160) - 386 - 20, ah = scr.clientHeight - (app.classList.contains('net-on') ? 290 : 236); let bk = 0, bc = 3;
+      for(let c = 2; c <= 6; c++){ const rw = Math.ceil(n/c), k = Math.min(1.1, (aw - (c - 1)*14)/(c*160), (ah - (rw - 1)*22)/(rw*224)); if(k > bk + .005){ bk = k; bc = c; } }
+      bk = Math.max(.55, bk); el.style.setProperty('--k', bk.toFixed(3)); el.style.width = Math.ceil(bc*160*bk + (bc - 1)*14 + 17) + 'px'; el.classList.toggle('tiny', bk < .72); continue; }
     if(scr.classList.contains('sheet')){   // a tray: one row to swipe through; on a computer it shrinks (a little) to show every card
       const fit = (scr.clientWidth - 36 - (n - 1)*14) / (n*160); el.style.width = '';
       el.style.setProperty('--k', clamp(fit, .62, app.clientHeight < 600 ? .62 : app.clientHeight < 760 ? .74 : .86).toFixed(3)); continue; }
@@ -12772,7 +12919,7 @@ function showResult(){
     $('#nextBtn').hidden = true;
     $('#recRes').textContent = ''; closeSwapTray();
     const st = settleStreak(win), rp = settleRepeat();
-    showXp(awardXp(pickTeam.slice(), win, st.mult*rp.mult)); showTrainerXp(awardTrainerXp(TRAINER_LV.win[diff], win, st.mult*rp.mult, TRAINER_LV.win.easy)); showStreak(st); showRepeat(rp); shReward(win, pickTeam.slice(), shWinEmbers(win, true)); showWinner(win ? 'P' : 'E', win ? P : E);
+    showXp(awardXp(pickTeam.slice(), win, st.mult*rp.mult)); showTrainerXp(awardTrainerXp(TRAINER_LV.win[diff], win, st.mult*rp.mult, TRAINER_LV.win.easy)); showStreak(st); showRepeat(rp); shReward(win, pickTeam.slice(), shWinEmbers(win, true)); showWinner(win ? 'P' : 'E', win ? P : E); if(ISLE) isleResult(win);
     state = 'result'; show('result'); setControls(false); musicJingle(win);
     return;
   }
@@ -12790,7 +12937,7 @@ function showResult(){
   $('#nextBtn').hidden = true;
   $('#recRes').textContent = '';   // no win / loss record on the result screen
   const st = settleStreak(win), rp = settleRepeat();
-  showXp(awardXp([P.key], win, st.mult*rp.mult)); showTrainerXp(awardTrainerXp(TRAINER_LV.win[diff], win, st.mult*rp.mult, TRAINER_LV.win.easy)); showStreak(st); showRepeat(rp); shReward(win, [P.key], shWinEmbers(win, false)); showWinner(win ? 'P' : 'E', win ? P : E);
+  showXp(awardXp([P.key], win, st.mult*rp.mult)); showTrainerXp(awardTrainerXp(TRAINER_LV.win[diff], win, st.mult*rp.mult, TRAINER_LV.win.easy)); showStreak(st); showRepeat(rp); shReward(win, [P.key], shWinEmbers(win, false)); showWinner(win ? 'P' : 'E', win ? P : E); if(ISLE) isleResult(win);
   state = 'result'; show('result'); setControls(false);
   musicJingle(win);
 }
@@ -12798,7 +12945,7 @@ function showResult(){
    - A win pays the difficulty's full XP, and single-player wins in a row add a streak bonus.
    - A loss always pays on the EASY scale, whatever the difficulty: a small amount for playing plus more the closer it
      was (the share of the foe side's HP you knocked off). Losing on purpose on Hard or in 3V3 is never worth it.
-   - Level gap (critter XP only, like the scaled XP in the newer Pokémon games): a critter above the foe's level earns
+   - Level gap (critter XP only): a critter above the foe's level earns
      less (-10% per level, down to 25%); one below it earns more on a win (+5% per level, up to +50%). Strong critters
      have to move up a difficulty to keep growing fast.
    - Same foe again and again (to stop farming one easy matchup): the first 3 battles in a row against the same foe
@@ -13113,7 +13260,7 @@ $('#modeBackBtn').addEventListener('click', () => { if(tut.on) tutEnd(); openPla
 for(const id of ['#su1Btn','#su3Btn']) $(id).addEventListener('click', e => { const m = e.currentTarget.dataset.mode; if(m === battleMode) return; sfx.blip(); suFill(m); setMode(m); demoScene(); });
 $('#suBackBtn').addEventListener('click', () => { sfx.blip(); if(tut.on) tutEnd(); openPlay(); });
 // PLAY on the home screen: pick SINGLE PLAYER, MULTIPLAYER or COLISEUM (BACK from each mode's first menu comes back here)
-function openPlay(){ demoScene(); setControls(false); state = 'title'; show('play'); mcSet(); mcStart(); }
+function openPlay(){ if(ISLE) isleIntroOff(); demoScene(); setControls(false); state = 'title'; show('play'); mcSet(); mcStart(); if(ISLE) isleIn(); }
 /* PLAY's island: every mode is a place on it, and its sign is the button. The COLISEUM (top left), the Beacon's
    lighthouse on its rocks (top right; its lamp only shines once you have beaten the Keeper), the training ground for
    SINGLE PLAYER (bottom left) and the harbor for MULTIPLAYER (bottom right: players come in by boat, and the radio mast
@@ -13139,9 +13286,30 @@ function worldFit(cv, box, bw, bh, hdr, foot, res = 1){   // res: canvas pixels 
 let mcRaf = 0, pmTr = null, pmMon = null, pmHot = null, pmWalk = null, pmGoing = false;
 const PM_W = 128, PM_H = 160, PM_RES = 2;   // the island is drawn in 2x2 blocks, so you and your critter keep every pixel of their sprites
 let pmFit = null;
-function pmRefit(){ const f = worldFit($('#pmCv'), $('#playMap'), PM_W, PM_H, [$('#play > .panel-title')], [$('#playBackBtn')], PM_RES); if(f) pmFit = f; return f; }
-function pmEdge(y){ const d = (y - 82) / 72; if(Math.abs(d) >= 1) return null; const hw = 57 * Math.sqrt(1 - d*d);
-  return [Math.round(64 - hw + 3*Math.sin(y*.21) + 2*Math.sin(y*.07 + 1)), Math.round(64 + hw - 3*Math.sin(y*.17 + 2) - 2*Math.sin(y*.09))]; }
+/* THE ISLAND'S SHAPE: tall for phones, wide for computers (connected world only). Each place is drawn once, where it is on
+   the tall island, and moved by its own offset (co, ga, sp, mp, camp, shop) on the wide one; the signs move with it. */
+const PM_TREES = [[64, 24, 4], [73, 19, 3], [79, 28, 4], [60, 36, 3], [113, 66, 4], [118, 76, 3], [111, 84, 3], [14, 74, 3], [21, 84, 4], [12, 90, 3], [61, 132, 4], [70, 140, 3], [56, 146, 3], [77, 128, 3]];
+const PM_FLOWERS = [[44, 70], [80, 64], [50, 92], [72, 102], [24, 64], [86, 132], [66, 120], [52, 136], [74, 48], [118, 96], [40, 148]];
+const PM_STONES = [[28, 152], [96, 150], [10, 108], [119, 58], [47, 16]], PM_ZERO = [0, 0];
+const PM_TALL = {W: PM_W, H: PM_H, cx: 64, cy: 82, rx: 57, ry: 72, C: [64, 84], grass: [60, 14, 100, 16, 132], co: PM_ZERO, ga: PM_ZERO, sp: PM_ZERO, mp: PM_ZERO, camp: PM_ZERO, shop: PM_ZERO,
+  trees: ISLE ? PM_TREES.filter(([x, y]) => y < 120).concat([[45, 138, 3], [38, 141, 3], [86, 138, 3], [68, 148, 3]]) : PM_TREES, flowers: ISLE ? PM_FLOWERS.filter(([x, y]) => !(x > 50 && x < 88 && y > 85)) : PM_FLOWERS, stones: PM_STONES};
+const PM_WIDE = {W: 236, H: 126, cx: 118, cy: 65, rx: 108, ry: 57, C: [118, 60], grass: [120, 16, 204, 12, 108], co: [20, 4], ga: [90, 4], sp: [20, -13], mp: [88, -22], camp: [44, -25], shop: [82, -31],
+  trees: [[96, 20, 4], [106, 15, 3], [115, 24, 4], [138, 17, 3], [149, 24, 4], [160, 15, 3], [86, 34, 3], [22, 62, 3], [30, 72, 4], [20, 78, 3], [92, 96, 4], [84, 104, 3], [101, 109, 3], [120, 113, 3], [165, 72, 3], [214, 52, 3], [168, 111, 3]],
+  flowers: [[88, 58], [134, 40], [100, 84], [160, 48], [36, 52], [94, 114], [158, 116], [174, 40], [128, 104], [208, 70], [82, 78]], stones: [[60, 114], [176, 113], [14, 70], [222, 56], [76, 14]]};
+let PL = PM_TALL;
+const PM_PLACE = {coBtn:'co', gaBtn:'ga', spBtn:'sp', mpBtn:'mp', campBtn:'camp', shopSignBtn:'shop'};
+const PM_SIGN_WIDE = {coBtn:[54, 73], gaBtn:[192, 65], spBtn:[57, 113], mpBtn:[196, 115], campBtn:[117, 88], shopSignBtn:[147, 113]};   // where the signs stand on the wide island
+function pmLayout(){   // connected world: wide or tall, and every sign and tap area where its place is
+  const st = $('#pmCv').parentElement, wide = ISLE && st.offsetWidth > st.offsetHeight * 1.2, L = wide ? PM_WIDE : PM_TALL;
+  if(!ISLE || L === PL && $('#playMap')._l) return; PL = L; $('#playMap')._l = 1; app.classList.toggle('islewide', wide);
+  for(const el of document.querySelectorAll('#playMap .wsign, #playMap .whit')){ const id = el.dataset.go || el.id, o = PL[PM_PLACE[id]];
+    const b = el._b || (el._b = ['left', 'top', 'width', 'height'].map(k => parseFloat(el.style[k]) || 0)), sg = wide && el.classList.contains('wsign') && PM_SIGN_WIDE[id];
+    el.style.left = (sg ? sg[0] : b[0]*PM_W/100 + o[0]) / PL.W * 100 + '%'; el.style.top = (sg ? sg[1] : b[1]*PM_H/100 + o[1]) / PL.H * 100 + '%';
+    if(b[2]){ el.style.width = b[2]*PM_W/PL.W + '%'; el.style.height = b[3]*PM_H/PL.H + '%'; } }
+}
+function pmRefit(){ pmLayout(); const f = worldFit($('#pmCv'), $('#playMap'), PL.W, PL.H, [$('#play > .panel-title')], [$('#playBackBtn')], PM_RES); if(f) pmFit = f; return f; }
+function pmEdge(y){ const d = (y - PL.cy) / PL.ry; if(Math.abs(d) >= 1) return null; const hw = PL.rx * Math.sqrt(1 - d*d);
+  return [Math.round(PL.cx - hw + 3*Math.sin(y*.21) + 2*Math.sin(y*.07 + 1)), Math.round(PL.cx + hw - 3*Math.sin(y*.17 + 2) - 2*Math.sin(y*.09))]; }
 function mcSet(){
   try{ bcHeroSet(); }catch(e){}
   try{ const big = trainerCanvas(myLook(), 'stand'), c = document.createElement('canvas'); c.width = 32; c.height = 42;   // you, at full detail (drawn half size on the map)
@@ -13152,30 +13320,33 @@ function mcSet(){
   pmHot = null; pmWalk = null; pmGoing = false;
 }
 // where each place is (for the sparkle ring when its sign is pointed at) and where you walk to when you pick it
-const PM_SPOT = {coBtn:[34, 42, 27, 19], gaBtn:[100, 28, 17, 27], spBtn:[37, 108, 22, 16], mpBtn:[104, 115, 23, 18]};
-const PM_GO = {coBtn:[37, 60], gaBtn:[94, 50], spBtn:[46, 96], mpBtn:[90, 112]};
+const PM_SPOT = {coBtn:[34, 42, 27, 19], gaBtn:[100, 28, 17, 27], spBtn:[37, 108, 22, 16], mpBtn:[104, 115, 23, 18], campBtn:[70, 97, 15, 11], shopSignBtn:[65, 130, 14, 12]};
+const PM_GO = {coBtn:[37, 60], gaBtn:[94, 50], spBtn:[46, 96], mpBtn:[90, 112], campBtn:[72, 104], shopSignBtn:[58, 139]};
+const pmOff = id => PL[PM_PLACE[id]];
+const PM_PATHS = [['co', 36, 56], ['ga', 98, 46], ['sp', 46, 95], ['mp', 94, 114], ...(ISLE ? [['camp', 73, 103], ['shop', 62, 138]] : [])];
 function mcDraw(t){
   const cv = $('#pmCv'); if(!cv) return; const g = cv.getContext('2d'), r = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); };
   if(!pmFit || performance.now() - pmFit.at > 400) pmRefit();
-  { const k = cv.width / ((pmFit && pmFit.W) || PM_W); g.setTransform(k, 0, 0, k, 0, 0); g.imageSmoothingEnabled = false; } const F = pmFit || {W: PM_W, H: PM_H, ox: 0, oy: 0};
+  { const k = cv.width / ((pmFit && pmFit.W) || PL.W); g.setTransform(k, 0, 0, k, 0, 0); g.imageSmoothingEnabled = false; } const F = pmFit || {W: PL.W, H: PL.H, ox: 0, oy: 0}, at = k => { g.save(); g.translate(PL[k][0], PL[k][1]); };   // at(place) ... g.restore(): draw a place where this island has it
   // the sea, out to every edge of the screen
   for(let y = 0; y < F.H; y++){ const by = y - F.oy; r(0, y, F.W, 1, by < 40 ? '#2a72b8' : by < 100 ? '#2468ac' : '#1f5e9e'); }
   const nw = Math.round(30 * F.W * F.H / (PM_W * PM_H));
   for(let i = 0; i < nw; i++){ const y = (i*29 + 3) % F.H, x = ((i*41 + t*(3 + i % 4)) % (F.W + 10)) - 5; r(x, y, 3 + i % 3, 1, i % 3 ? '#3f86cc' : '#7ab4ea'); }
   g.save(); g.translate(F.ox, F.oy);
   // the island: foam, sand, grass
-  for(let y = 8; y < 157; y++){ const e = pmEdge(y); if(!e) continue; const [L, R] = e;
+  for(let y = PL.cy - PL.ry - 2; y < PL.cy + PL.ry + 3; y++){ const e = pmEdge(y); if(!e) continue; const [L, R] = e;
     if((y + Math.floor(t*3)) % 3) { r(L - 2, y, 1, 1, '#cfe8ff'); r(R + 1, y, 1, 1, '#cfe8ff'); }
     r(L, y, R - L, 1, '#e8d49a'); const e1 = pmEdge(y - 2), e2 = pmEdge(y + 2);
     if(e1 && e2){ const l = Math.max(e1[0], e2[0], L) + 2, rr = Math.min(e1[1], e2[1], R) - 2; if(rr > l) r(l, y, rr - l, 1, (y >> 3) % 2 ? '#6cbf5c' : '#66b656'); } }
-  for(let i = 0; i < 60; i++){ const x = 14 + (i*37) % 100, y = 16 + (i*53) % 132, e = pmEdge(y); if(e && x > e[0] + 3 && x < e[1] - 3) { r(x, y, 1, 2, '#4f9a44'); r(x + 1, y + 1, 1, 1, '#4f9a44'); } }
+  for(let i = 0; i < PL.grass[0]; i++){ const x = PL.grass[1] + (i*37) % PL.grass[2], y = PL.grass[3] + (i*53) % PL.grass[4], e = pmEdge(y); if(e && x > e[0] + 3 && x < e[1] - 3) { r(x, y, 1, 2, '#4f9a44'); r(x + 1, y + 1, 1, 1, '#4f9a44'); } }
   // the paths, all meeting in the middle
-  const C = [64, 84], path = (x1, y1) => { const n = Math.hypot(x1 - C[0], y1 - C[1]) | 0;
+  const C = PL.C, path = (x1, y1) => { const n = Math.hypot(x1 - C[0], y1 - C[1]) | 0;
     for(let k = 0; k <= n; k++){ const u = k / n, x = C[0] + (x1 - C[0])*u + Math.sin(u*Math.PI*2)*2, y = C[1] + (y1 - C[1])*u; r(x - 2, y - 1, 4, 3, '#d8bc7c'); r(x - 2, y + 2, 4, 1, '#b89a5c'); } };
-  path(36, 56); path(98, 46); path(46, 95); path(94, 114);
-  r(57, 78, 14, 10, '#d8bc7c'); r(56, 80, 16, 6, '#d8bc7c');
+  for(const [k, x, y] of PM_PATHS) path(x + PL[k][0], y + PL[k][1]);
+  r(C[0] - 7, C[1] - 6, 14, 10, '#d8bc7c'); r(C[0] - 8, C[1] - 4, 16, 6, '#d8bc7c');
+  if(ISLE) isleLamps(g, r, t, false);
   // COLISEUM: an oval arena, its wall, arches, banners and the crowd
-  const ax = 34, ay = 38, rx = 23, ry = 14, ell = (dx, dy, k) => (dx*dx)/(rx*rx) + (dy*dy)/(ry*ry) <= k;
+  at('co'); const ax = 34, ay = 38, rx = 23, ry = 14, ell = (dx, dy, k) => (dx*dx)/(rx*rx) + (dy*dy)/(ry*ry) <= k;
   g.globalAlpha = .25; for(let dy = -ry; dy <= ry; dy++) for(let dx = -rx; dx <= rx; dx++) if(ell(dx, dy, 1)) r(ax + dx + 2, ay + dy + 8, 1, 1, '#1a3a1a'); g.globalAlpha = 1;
   for(let dy = -ry; dy <= ry; dy++) for(let dx = -rx; dx <= rx; dx++) if(ell(dx, dy, 1)) r(ax + dx, ay + dy + 5, 1, 1, '#a06c3c');   // the outer wall's face
   for(let dx = -rx; dx <= rx; dx++){ const yb = Math.round(ay + ry*Math.sqrt(Math.max(0, 1 - dx*dx/(rx*rx)))); if(dx % 5 === 0 && Math.abs(dx) < rx - 2) r(ax + dx, yb + 1, 2, 3, '#5a3820'); }
@@ -13185,6 +13356,7 @@ function mcDraw(t){
     if((i*7 + Math.floor(t*5)) % 9) r(x, y - ((i + Math.floor(t*6)) % 4 === 0 ? 1 : 0), 1, 1, ['#e8483c', '#5a7bea', '#f4c430', '#58c04a', '#f07cb4'][(i*3) % 5]); }
   for(const fx of [ax - 14, ax, ax + 14]){ const fy = ay - ry + (fx === ax ? -3 : 0); r(fx, fy - 7, 1, 8, '#5a3820');
     for(let k = 0; k < 5; k++) r(fx + 1 + k, fy - 7 + Math.round(Math.sin(t*5 - k*.8)*.6), 1, 3 - (k > 3 ? 1 : 0), '#c8323a'); }
+  g.restore(); at('ga');
   // the BEACON: its rocks, the keeper's cottage and the lighthouse
   for(let dy = -10; dy <= 10; dy++) for(let dx = -13; dx <= 13; dx++) if(dx*dx/169 + dy*dy/100 <= 1) r(100 + dx, 40 + dy, 1, 1, dy < -6 ? '#8a90a2' : (dx + dy) % 5 ? '#6a7084' : '#5a6074');
   r(87, 37, 8, 5, '#e8dcc4'); r(86, 35, 10, 2, '#a83a30'); r(88, 34, 6, 1, '#a83a30'); r(92, 39, 2, 3, '#5a3a22'); r(88, 38, 2, 2, '#ffd45a');
@@ -13197,6 +13369,7 @@ function mcDraw(t){
     g.beginPath(); g.moveTo(lx, 9); g.lineTo(ex, 9 - w); g.lineTo(ex, 9 + w); g.closePath(); g.fill(); g.restore(); }
   else r(lx - 2, 8, 4, 3, '#3a4058');
   r(lx - 3, 5, 6, 2, '#a83a30'); r(lx - 1, 3, 2, 2, '#a83a30');
+  g.restore(); at('sp');
   // SINGLE PLAYER: a fenced training ground with a straw dummy and a target
   g.globalAlpha = .25; r(21, 121, 34, 2, '#1a3a1a'); g.globalAlpha = 1;   // the pen sits in the grass, its fence casting a little shadow
   r(21, 97, 33, 24, '#7ccf64'); for(let y = 97; y < 121; y += 4) r(21, y, 33, 2, '#86d86e'); r(29, 112, 16, 6, '#a8c87a'); r(31, 111, 12, 1, '#a8c87a');
@@ -13209,6 +13382,7 @@ function mcDraw(t){
   r(50, 106, 1, 11, '#7a4a24'); for(const [rad, col] of [[3, '#e8483c'], [2, '#ffffff'], [0, '#e8483c']]) for(let dy = -rad; dy <= rad; dy++) for(let dx = -rad; dx <= rad; dx++) if(dx*dx + dy*dy <= rad*rad + 1) r(50 + dx, 105 + dy, 1, 1, col);
   if(pmMon){ g.globalAlpha = .3; r(35, 117, 12, 2, '#1a3a1a'); g.globalAlpha = 1; g.drawImage(hit ? pmMon.hit : pmMon.idle, 33 - (hit ? 2 : 0), 102 - (!hit && Math.floor(t/.5) % 2 ? 1 : 0), 16, 16); }
   if(hit) for(const [dx, dy] of [[-1, -2], [1, 0], [-1, 2], [0, -1]]) r(32 + dx, 106 + dy, 1, 1, tp < .11 ? '#ffffff' : '#ffe36a');
+  g.restore(); at('mp');
   // MULTIPLAYER: the harbor office, its radio mast and signal, the pier and a ferry coming in
   r(84, 108, 12, 9, '#e8dcc4'); r(83, 106, 14, 2, '#3a6ac8'); r(85, 105, 10, 1, '#3a6ac8'); r(89, 112, 3, 5, '#5a3a22'); r(86, 110, 2, 2, '#8fd0ff'); r(93, 110, 2, 2, '#8fd0ff');
   for(let y = 92; y < 117; y++){ const w = 1 + Math.floor((y - 92)/8); r(100 - w, y, 1, 1, '#4a4a5a'); r(100 + w, y, 1, 1, '#4a4a5a'); if(y % 4 === 0) r(100 - w, y, w*2 + 1, 1, '#4a4a5a'); }
@@ -13217,46 +13391,51 @@ function mcDraw(t){
   for(let x = 104; x < 128; x++){ r(x, 120, 1, 3, x % 4 ? '#a0703a' : '#7a4a24'); if(x % 6 === 1) r(x, 123, 1, 4, '#5a3a22'); }
   const bx = 112 + Math.round(Math.sin(t*.5)*2), by = 128 + Math.round(Math.sin(t*1.6));
   r(bx - 9, by, 19, 3, '#f0ece0'); r(bx - 8, by + 3, 17, 2, '#3a6ac8'); r(bx - 3, by - 4, 8, 4, '#e8dcc4'); r(bx - 2, by - 3, 2, 2, '#8fd0ff'); r(bx + 2, by - 3, 2, 2, '#8fd0ff'); r(bx + 3, by - 7, 2, 3, '#c8323a');
+  g.restore(); at('co');
   // the coliseum's gate, and two critters battling inside while the crowd cheers
   r(ax - 2, 52, 5, 5, '#3a2414'); r(ax - 1, 51, 3, 1, '#3a2414'); r(ax - 1, 53, 3, 4, '#24160c');
   { const cp = t % 1.8, k = cp < .5 ? cp / .5 : cp < .7 ? 1 : Math.max(0, 1 - (cp - .7) / .6), dx = Math.round(k * 4), hop = Math.floor(t*6) % 2;
     for(const [x, col, dk, s2] of [[ax - 8 + dx, '#e8483c', '#8a2a24', 1], [ax + 5 - dx, '#5a7bea', '#2a3a8a', -1]]){
       const y = ay - 2 - (k < 1 ? hop : 0); r(x, y, 4, 3, col); r(x + (s2 > 0 ? 2 : 1), y, 1, 1, '#ffffff'); r(x, y + 3, 4, 1, dk); }
     if(cp > .45 && cp < .75){ const c2 = cp < .6 ? '#ffffff' : '#ffe36a'; r(ax - 1, ay - 5, 1, 1, c2); r(ax + 1, ay - 4, 1, 1, c2); r(ax - 2, ay - 2, 1, 1, c2); r(ax + 1, ay - 1, 1, 1, c2); r(ax, ay - 3, 1, 1, '#ffffff'); } }
+  g.restore(); at('ga');
   // the keeper's chimney smoke and the sea breaking on the lighthouse rocks
   r(93, 32, 2, 3, '#5a3a22');
   for(let i = 0; i < 3; i++){ const a = (t*.35 + i/3) % 1; g.globalAlpha = .55*(1 - a); r(93 + Math.sin(t*1.3 + i)*1.5 + a*4, 30 - a*12, 2 + (a > .5 ? 1 : 0), 2, '#e8e8f0'); } g.globalAlpha = 1;
   for(let i = 0; i < 4; i++){ const a = (t*.9 + i*.27) % 1; if(a < .35) r(106 + i*3, 50 - a*6, 1, 1, '#e8f4ff'); }
+  g.restore(); at('mp');
   // the harbor: players stepping off the ferry and walking up to the office, data flying in to the mast from across the sea
   for(let i = 0; i < 3; i++){ const u = (t/7 + i/3) % 1; if(u > .72) continue; const k = u / .72, x = 112 - k*21, y = 121 - (k > .7 ? (k - .7)/.3*4 : 0), step = Math.floor(t*6 + i) % 2;
     r(x, y - 5, 2, 2, '#f0c8a0'); r(x, y - 3, 2, 2, ['#e8483c', '#58c04a', '#f4c430'][i]); r(x + step, y - 1, 1, 1, '#2a2440'); r(x + 1 - step, y - 1, 1, 1, '#2a2440'); }
   for(let i = 0; i < 3; i++){ const a = (t*.45 + i/3) % 1, x = 127 - a*26, y = 74 + i*7 + (90 - 74 - i*7)*a; r(x, y, 1, 1, a < .85 ? '#8ff0ff' : '#ffffff'); if(a < .8) { g.globalAlpha = .4; r(x + 1, y - (90 - 74 - i*7)/26, 1, 1, '#8ff0ff'); g.globalAlpha = 1; } }
+  g.restore(); if(ISLE){ at('camp'); isleCamp(g, r, t); g.restore(); at('shop'); isleStall(g, r, t); g.restore(); }
   // trees, bushes, flowers and stones in the open grass
   const tree = (x, y, s) => { g.globalAlpha = .25; r(x - s + 1, y + 2, s*2, 2, '#1a3a1a'); g.globalAlpha = 1; r(x - 1, y - 1, 2, 4, '#6a4020');
     for(let dy = -s; dy <= s; dy++) for(let dx = -s; dx <= s; dx++) if(dx*dx + dy*dy <= s*s + 1) r(x + dx, y - s - 1 + dy, 1, 1, dy < 0 && dx < 0 && dx*dx + dy*dy > (s - 2)*(s - 2) ? '#5cb04c' : (dx*3 + dy*5) % 7 ? '#3f8a3c' : '#357a34'); };
-  for(const [x, y, s] of [[64, 24, 4], [73, 19, 3], [79, 28, 4], [60, 36, 3], [113, 66, 4], [118, 76, 3], [111, 84, 3], [14, 74, 3], [21, 84, 4], [12, 90, 3], [61, 132, 4], [70, 140, 3], [56, 146, 3], [77, 128, 3]]) tree(x, y, s);
-  for(const [x, y] of [[44, 70], [80, 64], [50, 92], [72, 102], [24, 64], [86, 132], [66, 120], [52, 136], [74, 48], [118, 96], [40, 148]]){
+  for(const [x, y, s] of PL.trees) tree(x, y, s);
+  for(const [x, y] of PL.flowers){
     r(x, y, 1, 1, '#f4f0e0'); r(x + 2, y + 1, 1, 1, '#f07cb4'); r(x + 1, y + 3, 1, 1, '#f4c430'); r(x + 1, y + 1, 1, 1, '#58a04a'); }
-  for(const [x, y] of [[28, 152], [96, 150], [10, 108], [119, 58], [47, 16]]){ r(x, y, 3, 2, '#9aa0b0'); r(x, y, 2, 1, '#c4c8d4'); }
+  for(const [x, y] of PL.stones){ r(x, y, 3, 2, '#9aa0b0'); r(x, y, 2, 1, '#c4c8d4'); }
   // out at sea: a far sail, and now and then a fish jumps
   { const sx = ((t*1.5) % 60) + 2; r(sx, 7, 3, 1, '#5a3a22'); r(sx + 1, 3, 1, 4, '#f4efe2'); r(sx + 2, 4, 1, 3, '#f4efe2'); }
   { const fp = t % 5.5; if(fp < .9){ const a = fp / .9; r(6 + a*6, 132 - Math.sin(a*Math.PI)*6, 2, 1, '#ff9a3c'); } else if(fp < 1.3) r(12, 132, 3, 1, '#cfe8ff'); }
   // the place you are pointing at sparkles
-  if(pmHot && PM_SPOT[pmHot]){ const [hx, hy, hrx, hry] = PM_SPOT[pmHot];
+  if(pmHot && PM_SPOT[pmHot]){ const [sx, sy, hrx, hry] = PM_SPOT[pmHot], [ox, oy] = pmOff(pmHot), hx = sx + ox, hy = sy + oy;
     for(let i = 0; i < 12; i++){ const an = i / 12 * Math.PI*2 + t*.9, x = hx + Math.cos(an)*hrx, y = hy + Math.sin(an)*hry, on = (i + Math.floor(t*8)) % 3;
       r(x, y, 1, 1, on ? '#fff6c0' : '#ffffff'); if(!on){ r(x - 1, y, 1, 1, '#ffe36a'); r(x + 1, y, 1, 1, '#ffe36a'); r(x, y - 1, 1, 1, '#ffe36a'); r(x, y + 1, 1, 1, '#ffe36a'); } } }
   // a cloud's shadow drifting over, gulls, and you at the crossroads
-  const cx = ((t*4) % (PM_W + 60)) - 40; g.globalAlpha = .12; r(cx, 60, 30, 8, '#0a1a3a'); r(cx + 6, 57, 18, 3, '#0a1a3a'); g.globalAlpha = 1;
-  for(let i = 0; i < 2; i++){ const x = ((t*(9 + i*4) + i*70) % (PM_W + 40)) - 20, y = 70 + i*50 + Math.sin(t*2 + i)*2, up = Math.sin(t*8 + i) > 0 ? 1 : 0;
+  const cx = ((t*4) % (PL.W + 60)) - 40; g.globalAlpha = .12; r(cx, 60, 30, 8, '#0a1a3a'); r(cx + 6, 57, 18, 3, '#0a1a3a'); g.globalAlpha = 1;
+  for(let i = 0; i < 2; i++){ const x = ((t*(9 + i*4) + i*70) % (PL.W + 40)) - 20, y = PL.H*.44 + i*PL.H*.31 + Math.sin(t*2 + i)*2, up = Math.sin(t*8 + i) > 0 ? 1 : 0;
     r(x - 2, y - up, 2, 1, '#ffffff'); r(x, y, 1, 1, '#ffffff'); r(x + 1, y - up, 2, 1, '#ffffff'); }
-  let fx = 64, fy = 85, bob = REDUCED ? 0 : Math.floor(t/.8) % 2;
-  if(pmWalk){ const u = Math.min(1, (t - pmWalk.t0) / .42); fx = 64 + (pmWalk.to[0] - 64)*u; fy = 85 + (pmWalk.to[1] - 85)*u; bob = Math.floor(t*14) % 2;
-    g.globalAlpha = .5; for(let k = 1; k <= 3; k++) r(fx - (pmWalk.to[0] - 64)*.06*k, fy - (pmWalk.to[1] - 85)*.06*k, 2, 1, '#e8d49a'); g.globalAlpha = 1; }
+  const mx = PL.C[0], my = PL.C[1] + 1; let fx = mx, fy = my, bob = REDUCED ? 0 : Math.floor(t/.8) % 2;
+  if(pmWalk){ const u = Math.min(1, (t - pmWalk.t0) / (ISLE ? .3 : .42)); fx = mx + (pmWalk.to[0] - mx)*u; fy = my + (pmWalk.to[1] - my)*u; bob = Math.floor(t*14) % 2;
+    g.globalAlpha = .5; for(let k = 1; k <= 3; k++) r(fx - (pmWalk.to[0] - mx)*.06*k, fy - (pmWalk.to[1] - my)*.06*k, 2, 1, '#e8d49a'); g.globalAlpha = 1; }
   g.globalAlpha = .3; r(fx - 6, fy - 1, 12, 2, '#3a2a10'); g.globalAlpha = 1;
   if(pmTr){ g.imageSmoothingEnabled = false; const x = Math.round(fx - 8), y = Math.round(fy) - 19.5;   // feet (sprite row 37) on the shadow
     if(pmWalk) g.drawImage(pmTr, x, y - bob*.5, 16, 21);   // walking: a little hop each step
     else { g.drawImage(pmTr, 0, 30, 32, 12, x, y + 15, 16, 6); g.drawImage(pmTr, 0, 0, 32, 30, x, y + bob*.5, 16, 15); } }   // standing: the breath moves the upper body only
   g.restore();
+  if(ISLE) isleWeather(g, r, t, F);
 }
 function mcTick(now){ mcRaf = 0; if(screens.play.hidden) return; mcDraw(now/1000); if(!REDUCED) mcRaf = requestAnimationFrame(mcTick); }
 function mcStart(){ pmRefit(); mcDraw(performance.now()/1000); if(!REDUCED && !mcRaf) mcRaf = requestAnimationFrame(mcTick); }
@@ -13265,14 +13444,256 @@ for(const h of document.querySelectorAll('.whit[data-go]')) h.addEventListener('
 $('#playMap').addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('.wsign'); if(!b || !PM_GO[b.id] || pmGoing || REDUCED || screens.play.hidden) return;
   e.stopImmediatePropagation(); e.preventDefault(); if(pmWalk) return;
-  ac(); pmHot = b.id; pmWalk = {to: PM_GO[b.id], t0: performance.now()/1000};
-  setTimeout(() => { const go = !screens.play.hidden; pmGoing = true; try{ if(go) b.click(); } finally { pmGoing = false; pmWalk = null; pmHot = null; } }, 460);
+  ac(); pmHot = b.id; { const o = pmOff(b.id), q = PM_GO[b.id]; pmWalk = {to: [q[0] + o[0], q[1] + o[1]], t0: performance.now()/1000}; }
+  setTimeout(() => { const go = !screens.play.hidden; pmGoing = true; try{ if(go){ if(ISLE) beamNow(1); b.click(); } } finally { pmGoing = false; pmWalk = null; pmHot = null; } }, ISLE ? 320 : 460);
 }, true);
 for(const el of document.querySelectorAll('#playMap .wsign, #playMap .whit')){ const id = el.dataset.go || el.id;
-  const on = () => { if(!pmWalk){ pmHot = id; if(REDUCED) mcDraw(performance.now()/1000); } }, off = () => { if(!pmWalk && pmHot === id){ pmHot = null; if(REDUCED) mcDraw(performance.now()/1000); } };
+  const on = () => { if(!pmWalk){ pmHot = id; if(ISLE) for(const w of document.querySelectorAll('#playMap .wsign')) w.classList.toggle('hot', w.id === id); if(REDUCED) mcDraw(performance.now()/1000); } }, off = () => { if(ISLE) $('#' + id).classList.remove('hot'); if(!pmWalk && pmHot === id){ pmHot = null; if(REDUCED) mcDraw(performance.now()/1000); } };
   el.addEventListener('pointerenter', on); el.addEventListener('pointerleave', off); el.addEventListener('focus', on); el.addEventListener('blur', off); }
 $('#playBtn').addEventListener('click', () => { ac(); sfx.blip(); openPlay(); });
 $('#playBackBtn').addEventListener('click', () => { sfx.blip(); state = 'title'; show('title'); });
+/* ================= THE CONNECTED WORLD =================
+   One island holds the whole game. It is the first screen (logo, TAP TO START) and the one MAP goes back to from
+   anywhere; every other menu is a place on it: the CAMP (your critters, your trainer, friends), the training ground
+   (single player), the harbor (online), the coliseum, the Beacon and the shop. The story behind it: the great lamp kept
+   the storms away and led critters home, until one night it went dark, the storm scattered the critters and the Keeper
+   locked the tower. When critters clash they throw off sparks, and sparks light lamps: the island starts out stormy
+   and dim, and its lanterns come back on as your trainer grows (the level itself still only shows in MY TRAINER). The
+   great lamp shines again once the Keeper is beaten. Nothing is locked behind the story.
+   critterclash.story: {v, seen (the opening was watched), lit (lanterns lit at the last visit)}. */
+let story = {v:1, seen:false, lit:0};
+try{ const o = JSON.parse(STORE.getItem('critterclash.story') || 'null'); if(o && typeof o === 'object') story = {v:1, seen:!!o.seen, lit:clamp(o.lit | 0, 0, 12)}; else if(o) story.seen = true; }catch(e){}
+function storySave(){ try{ STORE.setItem('critterclash.story', JSON.stringify(story)); }catch(e){} }
+const LAMPS = 12, lampsLit = () => { const L = trLevel(trainerXp).lv; return clamp(Math.floor(Math.sqrt((L - 1) / 24) * LAMPS + 1e-6), 0, LAMPS); };   // the first ones come quickly, all of them by trainer level 25
+let isle = {lit:0, fresh:0, t0:0, calm:0};
+function isleLampAt(i){ const [k, x0, y0] = PM_PATHS[i % 6], x = x0 + PL[k][0], y = y0 + PL[k][1], C = PL.C, u = i < 6 ? .8 : .45, d = Math.hypot(x - C[0], y - C[1]) || 1, sd = i < 6 ? 5 : -5;
+  return [Math.round(C[0] + (x - C[0])*u - (y - C[1])/d*sd), Math.round(C[1] + (y - C[1])*u + (x - C[0])/d*sd)]; }
+function isleLamps(g, r, t, glow){   // the lanterns along the paths: posts under everything, their light over the weather
+  for(let i = 0; i < LAMPS; i++){ const [x, y] = isleLampAt(i), on = i < isle.lit && !(i >= isle.lit - isle.fresh && t < isle.t0 + .5 + (i - isle.lit + isle.fresh)*.35);
+    if(!glow){ r(x, y - 4, 1, 5, '#3a2a20'); r(x - 1, y - 7, 3, 3, '#2a1c18'); r(x, y - 6, 1, 1, on ? '#fff3b0' : '#5a6078'); continue; }
+    if(!on) continue; const fl = REDUCED ? 1 : .85 + .15*Math.sin(t*7 + i*2), new_ = i >= isle.lit - isle.fresh ? Math.max(0, 1 - (t - isle.t0 - .5 - (i - isle.lit + isle.fresh)*.35)/1.2) : 0;
+    g.save(); g.globalCompositeOperation = 'lighter'; for(const [R, a] of [[9, .1], [6, .14], [3, .22]]){ g.globalAlpha = a*fl*(1 + new_*2); g.fillStyle = '#ffb84a'; g.beginPath(); g.arc(x + .5, y - 5.5, R + new_*8, 0, 7); g.fill(); } g.restore();
+    r(x - 1, y - 7, 3, 3, '#ffd45a'); r(x, y - 6, 1, 1, '#fffbe0'); } }
+function isleCamp(g, r, t){   // a tent, a log and a campfire
+  g.globalAlpha = .25; r(57, 101, 17, 2, '#1a3a1a'); r(75, 102, 9, 2, '#1a3a1a'); g.globalAlpha = 1;
+  for(let y = 0; y < 13; y++){ const w = 1 + Math.round(y*.62); r(65 - w, 89 + y, w*2 + 1, 1, y % 4 === 3 ? '#c8642c' : '#e8823a'); r(65 + Math.max(0, w - 3), 89 + y, Math.min(3, w) + 1, 1, '#b8562a'); }
+  for(let y = 4; y < 13; y++){ const w = Math.round((y - 4)*.36); r(65 - w, 89 + y, w*2 + 1, 1, '#3a2030'); } r(65, 86, 1, 3, '#5a3820'); r(66, 86, 3, 2, '#ffd45a');
+  r(75, 100, 9, 2, '#6a4020'); r(75, 100, 1, 2, '#c89a6a'); r(77, 99, 5, 1, '#4a4a5a');
+  const f = REDUCED ? 0 : Math.floor(t*9) % 3; r(78, 94 + (f === 1 ? 1 : 0), 3, 5, '#ff7a2a'); r(77 + f, 96, 3, 3, '#ff9a3c'); r(79, 96 + f % 2, 1, 3, '#ffe36a');
+  for(let i = 0; i < 3; i++){ const a = (t*.5 + i/3) % 1; g.globalAlpha = 1 - a; r(79 + Math.sin(t*3 + i*2)*2, 94 - a*9, 1, 1, '#ffc24a'); } g.globalAlpha = 1; }
+function isleStall(g, r, t){   // the shop's stall
+  g.globalAlpha = .25; r(54, 138, 24, 2, '#1a3a1a'); g.globalAlpha = 1; r(56, 125, 1, 13, '#7a4a26'); r(75, 125, 1, 13, '#7a4a26');
+  for(let i = 0; i < 24; i++){ const c = Math.floor(i/3) % 2 ? '#f6ecd2' : '#d8453a'; r(54 + i, 121, 1, 5, c); if(i % 3 !== 2) r(54 + i, 126, 1, 1, c); } r(54, 120, 24, 1, '#2a1a12');
+  for(const [x, c] of [[59, '#8a5ad0'], [64, '#4f8fe0'], [69, '#e05a8a']]){ r(x, 128, 3, 4, c); r(x, 128, 3, 1, '#f4c430'); }
+  r(55, 132, 22, 1, '#c99058'); r(55, 133, 22, 5, '#b07a44'); for(let i = 58; i < 76; i += 5) r(i, 133, 1, 5, '#7a4a26'); r(73, 130 - (REDUCED ? 0 : Math.max(0, Math.round(Math.sin(t*3)))), 2, 2, '#ffd45a'); }
+function isleWeather(g, r, t, F){   // the storm over the island: thick at first, gone when every lantern is lit
+  const want = isle.lit / LAMPS; if(!REDUCED && isle.calm < want) isle.calm = Math.min(want, isle.calm + .004); else isle.calm = want;
+  const k = 1 - isle.calm;
+  if(k > .02){ g.globalAlpha = .4*k; r(0, 0, F.W, F.H, '#10143c'); g.globalAlpha = 1;
+    const n = Math.round(k * F.W * F.H / 190); if(!REDUCED){ g.globalAlpha = .4; for(let i = 0; i < n; i++){ const y = (i*37 + (i*i*11) % 97 + t*(95 + i % 5*9)) % (F.H + 8) - 6, x = (i*53 + (i*i*3) % 71 + 400 - y*.3) % F.W; r(x, y, 1, 3, '#a8c4f0'); } g.globalAlpha = 1; }
+    const cl = Math.round(k*5); for(let i = 0; i < cl; i++){ const w = 34 + i*9, x = ((t*(3 + i) + i*71) % (F.W + 90)) - 70, y = 3 + (i*23) % Math.max(14, Math.round(F.H*.16)); g.globalAlpha = .5; r(x + 4, y - 3, w - 14, 3, '#3a4068'); r(x, y, w, 5, '#3a4068'); r(x + 5, y + 5, w - 12, 2, '#2c3158'); g.globalAlpha = 1; } }
+  g.save(); g.translate(F.ox, F.oy); isleLamps(g, r, t, true); if(k > .05){ g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .16; g.fillStyle = '#ff9a3c'; g.beginPath(); g.arc(79 + PL.camp[0], 97 + PL.camp[1], 11, 0, 7); g.fill(); g.restore(); } g.restore();
+}
+// ---- the island's signs, opening and MAP button ----
+function isleSet(){   // what the signs say, read from your progress
+  coinLoad(); $('#isleCoins').textContent = coins.c; const packs = coins.packs + coins.cpk + coins.bcpk;
+  $('#isleShopDot').hidden = coins.c < PACKS.unlock.cost && !packs; $('#shopSignBtn').setAttribute('aria-label', `SHOP: ${coins.c} coins${packs ? ', packs to open' : ''}`);
+  $('#campDot').hidden = $('#frNew').hidden && !!trainer;
+  let run = null; try{ run = JSON.parse(STORE.getItem('critterclash.gauntlet') || 'null'); }catch(e){} $('#gaBtn small').textContent = run && run.floor ? `ON FLOOR ${run.floor}` : 'CLIMB';
+  const lit = lampsLit(); isle.fresh = Math.max(0, lit - story.lit); isle.lit = lit; isle.t0 = performance.now()/1000; if(isle.fresh || !isle.calm) isle.calm = Math.min(lit, story.lit) / LAMPS;
+  if(lit !== story.lit){ story.lit = lit; storySave(); }
+}
+function isleIn(){   // you are on the island
+  if(screens.play.hidden) return; isleSet(); if(REDUCED) mcDraw(performance.now()/1000);
+  if(!$('#isleIntro').hidden) return; setTimeout(() => { if(!screens.play.hidden && $('#isleIntro').hidden && !tut.on && !tutSeen.isle && !pmWalk) tutStart('isle'); }, 700);
+}
+function isleIntroOff(){ $('#isleIntro').hidden = true; screens.play.classList.remove('intro'); }
+function isleBoot(){ openPlay(); screens.play.classList.add('intro'); const b = $('#isleIntro'); b.hidden = false; try{ b.focus({preventScroll:true}); }catch(e){} }
+function isleStart(){ ac(); sfx.go(); isleIntroOff(); if(!story.seen){ beamNow(1); storyOpen(); return; } isleIn(); }
+const MAP_OFF = new Set(['play', 'story', 'trainerEdit', 'pack', 'evolve', 'result', 'pause']);
+const isleNow = () => Object.keys(screens).find(k => !screens[k].hidden);
+const isleTop = k => k === 'title' || k === 'setup' || k === 'selectMode' || (k === 'online' && onView === 'choice') || (k === 'royale' && brView === 'choice') || (k === 'store' && st.v === 'hub') || (k === 'gauntlet' && gaV === 'hub');   // a place's first screen: MAP is its way back
+function isleSync(name){
+  if(name === undefined) name = isleNow() || null;
+  const b = $('#mapBtn'), on = !!name && !MAP_OFF.has(name) && !(name === 'settings' && settingsFrom === 'pause');
+  b.hidden = !on; mapAsk(false); app.classList.toggle('isletop', on && isleTop(name)); app.classList.toggle('ismap', on);
+  if(name !== 'result'){ screens.result.classList.remove('field'); cv.classList.remove('lift'); cv.style.transform = ''; }
+  placeSync(name);
+  if(name === 'play') setTimeout(() => { if(screens.play.hidden) return; if(!mcRaf){ mcSet(); mcStart(); } isleIn(); }, 0);
+}
+let mapT = 0;
+function mapAsk(on){ clearTimeout(mapT); const b = $('#mapBtn'); b.classList.toggle('ask', on); $('#mapLbl').textContent = on ? 'LEAVE ROOM?' : 'MAP'; if(on) mapT = setTimeout(() => mapAsk(false), 3500); }
+function goMap(){
+  const k = isleNow(), b = $('#mapBtn'), room = !!(net.room || net.on || net.lobby); if(!k || k === 'play') return;
+  if(room && !b.classList.contains('ask')){ sfx.blip(); mapAsk(true); srSay('Leave the room? Press MAP again to leave.'); return; }   // others are in the room with you: ask first
+  sfx.blip(); mapAsk(false); if(tut.on) tutEnd(); if(document.activeElement && document.activeElement.blur) document.activeElement.blur(); flipReset();
+  if(k === 'gauntlet'){ geWin = null; gaMsg(''); } if(k === 'store'){ stMsg(''); st.armed = ''; clearTimeout(st.t); }
+  if(room || k === 'online' || k === 'royale'){ net.setup = false; leaveOnline('play'); return; }
+  beamNow(-1); openPlay();
+}
+function isleKeyM(){
+  if(gcu || !$('#stPop').hidden || !$('#gaLearn').hidden) return false; const k = isleNow();
+  if(k === 'result' && !net.room && !net.on && !$('#menuBtn').hidden){ $('#menuBtn').click(); return true; }
+  if($('#mapBtn').hidden) return false; goMap(); return true;
+}
+// ---- the places behind their menus: the harbor at dusk, inside the coliseum at night, the camp by its fire ----
+const PLACE_OF = {online:'harbor', royale:'ring', friends:'camp', codes:'camp', settings:'camp'};
+let place = {k:'', raf:0, next:0, base:null, w:0, h:0, off:0};
+function placeSync(name){
+  const k = (name === 'settings' && settingsFrom === 'pause' ? '' : PLACE_OF[name]) || '', c = $('#placeCv'); if(k === place.k) return;
+  clearTimeout(place.off); const was = place.k; place.k = k; app.classList.toggle('placed', !!k);
+  if(!k){ if(was) place.off = setTimeout(() => { c.hidden = true; }, name && !REDUCED ? BEAM_MS : 0); return; }   // it stays while the old page is still leaving
+  place.base = null; c.hidden = false; placeDraw(performance.now()/1000); if(!place.raf && !REDUCED) place.raf = requestAnimationFrame(placeTick);
+}
+function placeTick(now){ place.raf = 0; if(!place.k) return; if(now > place.next){ place.next = now + 80; placeDraw(now/1000); } place.raf = requestAnimationFrame(placeTick); }
+addEventListener('resize', () => { if(place.k) placeDraw(performance.now()/1000); });
+function placeDraw(t){
+  const c = $('#placeCv'), aw = app.clientWidth, ah = app.clientHeight, s = Math.max(2, Math.round(Math.min(ah/210, aw/118)*2)/2), W_ = Math.ceil(aw/s), H_ = Math.ceil(ah/s), hz = Math.round(H_*.46), mid = W_ >> 1;
+  if(c.width !== W_ || c.height !== H_ || !place.base){ c.width = W_; c.height = H_; c.style.width = W_*s + 'px'; c.style.height = H_*s + 'px';
+    const b = place.base = document.createElement('canvas'); b.width = W_; b.height = H_; const g = b.getContext('2d'); placeBase(place.k, (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }, W_, H_, hz, mid, g); }
+  const g = c.getContext('2d'), r = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(Math.round(x), Math.round(y), w, h); }; if(REDUCED) t = 1; g.globalAlpha = 1; g.drawImage(place.base, 0, 0);
+  const glow = (x, y, R, a, col = '#ffb84a') => { g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = col; for(const k of [1, .6]){ g.globalAlpha = a; g.beginPath(); g.arc(x, y, R*k, 0, 7); g.fill(); } g.restore(); };
+  if(place.k === 'harbor'){
+    for(let i = 0; i < W_*H_/500; i++){ const y = hz + 3 + (i*19) % Math.max(1, H_ - hz), x = (i*47 + t*(3 + i % 3)) % (W_ + 8) - 6; r(x, y, 4 + i % 4, 1, y < hz + 16 ? '#f0a07a' : '#5a6aa8'); }
+    const mx = mid + 40; r(mx - 1, hz - 58, 3, 3, Math.sin(t*4) > 0 ? '#ff4a3a' : '#7a2a24'); g.strokeStyle = '#fff0c8'; for(let k = 0; k < 3; k++){ const a = (t*.5 + k/3) % 1; g.globalAlpha = (1 - a)*.6; g.beginPath(); g.arc(mx + .5, hz - 56.5, 4 + a*22, Math.PI*1.2, Math.PI*1.8); g.stroke(); } g.globalAlpha = 1;
+    const bx = mid - 34 + Math.sin(t*.3)*3, by = hz + 17 + Math.round(Math.sin(t*1.3)); r(bx - 24, by, 50, 6, '#f0ece0'); r(bx - 22, by + 6, 46, 5, '#3a6ac8'); r(bx - 12, by - 11, 28, 11, '#e8dcc4'); r(bx - 14, by - 13, 32, 2, '#a83a30'); for(let k = 0; k < 4; k++) r(bx - 9 + k*7, by - 7, 3, 3, '#ffd45a'); r(bx + 6, by - 21, 5, 8, '#c8323a'); r(bx + 6, by - 19, 5, 2, '#f0ece0'); glow(bx, by - 5, 16, .06);
+    for(let k = 0; k < 3; k++){ const a = (t*.3 + k/3) % 1; g.globalAlpha = .4*(1 - a); r(bx + 8 + a*10, by - 23 - a*14, 3, 2, '#e8dce8'); } g.globalAlpha = 1;
+    for(const d of [-1, 1]) for(let k = 0; k < 3; k++){ const y = hz + 40 + k*k*16 + k*18, x = mid + d*(20 + k*17); glow(x + .5, y - 13 - k*3, 11 + k*4, .1 + .015*Math.sin(t*6 + k*2 + d)); }
+  } else if(place.k === 'ring'){
+    for(let i = 0; i < W_*1.6; i++) if((i*7 + Math.floor(t*4)) % 11 === 0){ const row = i % 5, x = (i*97 + (i*i*7) % 61) % W_, y = hz - 34 + row*8 - Math.round(14*Math.pow((x - mid)/Math.max(60, mid), 2)); r(x, y - 1, 2, 2, ['#e8483c', '#5a7bea', '#f4c430', '#58c04a', '#f07cb4'][i % 5]); }
+    for(const k of [-1.5, -.5, .5, 1.5]){ const x = mid + k*44, y = hz + 10; const f = Math.floor(t*9 + k*3) % 3; r(x - 2, y - 14 + f % 2, 5, 7, '#ff7a2a'); r(x - 1 + (f === 1 ? 1 : 0), y - 16, 3, 5, '#ff9a3c'); r(x, y - 12, 1, 4, '#ffe36a'); glow(x + .5, y - 11, 20, .09 + .02*Math.sin(t*8 + k)); }
+    for(let i = 0; i < 16; i++){ const a = (t*.12 + i/16) % 1; g.globalAlpha = Math.sin(a*Math.PI)*.7; r((i*37) % W_ + Math.sin(t + i)*4, H_ - a*H_*.8, 1, 1, '#ffc24a'); } g.globalAlpha = 1;
+  } else {
+    for(let i = 0; i < 30; i++) if(Math.sin(t*1.4 + i*2) > .1) r((i*41) % W_, (i*23) % Math.max(1, hz - 30), 1, 1, '#fff6d8');
+    const fx = mid + 12, fy = hz + 24, f = Math.floor(t*9) % 3; r(fx - 3, fy - 9 + f % 2, 7, 9, '#ff7a2a'); r(fx - 4 + f, fy - 6, 7, 6, '#ff9a3c'); r(fx, fy - 5 + f % 2, 2, 5, '#ffe36a'); glow(fx, fy - 4, 34, .08 + .01*Math.sin(t*7)); glow(fx, fy - 4, 14, .1);
+    for(let i = 0; i < 7; i++){ const a = (t*.35 + i/7) % 1; g.globalAlpha = 1 - a; r(fx + Math.sin(t*2 + i*2)*6, fy - 10 - a*34, 1, 1, '#ffc24a'); } g.globalAlpha = 1;
+  }
+}
+function placeBase(k, r, W_, H_, hz, mid, g){   // everything that stands still
+  const bands = (y0, y1, cols) => { const n = cols.length; for(let y = y0; y < y1; y++){ const q = (y - y0)/(y1 - y0)*n, i = Math.min(n - 1, Math.floor(q)); r(0, y, W_, 1, cols[i]); if(i < n - 1 && q - i > .8) for(let x = y % 2; x < W_; x += 2) r(x, y, 1, 1, cols[i + 1]); } };
+  if(k === 'harbor'){
+    bands(0, hz, ['#262a5e', '#3a3876', '#5e4a88', '#92608e', '#d07e84', '#f4aa74']); bands(hz, H_, ['#7a5a88', '#4a4a86', '#34407a', '#283468', '#202a58', '#1a224a']);
+    for(let y = -7; y <= 0; y++){ const w = Math.round(Math.sqrt(64 - y*y)); r(mid - 6 - w, hz + y, w*2, 1, '#ffd98a'); }
+    for(const [x, w, h] of [[mid - 74, 40, 6], [mid + 62, 52, 9]]) for(let y = 0; y < h; y++) r(x + y*2, hz - y, w - y*4, 1, '#5a4478');
+    const x = mid + 18, y = hz + 6; r(mid + 8, y, W_, 9, '#4a4a68'); r(mid + 8, y, W_, 2, '#6a6a88'); for(let q = mid + 12; q < W_; q += 9) r(q, y + 4, 5, 1, '#3a3a56');   // the quay: the office and the mast
+    r(x, y - 16, 20, 16, '#e0cdb8'); r(x + 17, y - 16, 3, 16, '#b8a498'); for(let i = 0; i < 6; i++) r(x - 2 + i, y - 17 - i, 24 - i*2, 1, i % 2 ? '#34559c' : '#3a6ac8'); r(x + 3, y - 11, 4, 5, '#ffd45a'); r(x + 13, y - 11, 4, 5, '#ffd45a'); r(x + 8, y - 9, 4, 9, '#5a3a22');
+    const mx = mid + 40; for(let q = 0; q < 55; q++){ const w = 1 + Math.floor(q/11); r(mx - w, y - 55 + q, 1, 1, '#3a3a56'); r(mx + w + 1, y - 55 + q, 1, 1, '#3a3a56'); if(q % 6 === 0) r(mx - w, y - 55 + q, w*2 + 2, 1, '#3a3a56'); }
+    for(let q = hz + 34; q < H_; q++){ const u = (q - hz - 34)/(H_ - hz - 34), w = 12 + u*u*30 + u*34; r(mid - w, q, w*2, 1, (Math.floor(Math.pow(u, .6)*16) % 2) ? '#8a5e38' : '#7c5230'); r(mid - w, q, 1, 1, '#3a2416'); r(mid + w, q, 1, 1, '#3a2416'); if(Math.floor(Math.pow(u, .6)*48) % 3 === 0) r(mid - w, q, w*2, 1, '#5e3c22'); }   // the pier comes toward you
+    for(const d of [-1, 1]) for(let n = 0; n < 3; n++){ const q = hz + 40 + n*n*16 + n*18, px = mid + d*(20 + n*17), h = 12 + n*3; r(px, q - h, 1 + (n > 1 ? 1 : 0), h + 4, '#2a1c18'); r(px - 1, q - h - 3, 3 + (n > 1 ? 1 : 0), 4, '#ffd45a'); r(px - 1, q - h - 4, 3 + (n > 1 ? 1 : 0), 1, '#2a1c18'); }
+  } else if(k === 'ring'){
+    bands(0, hz - 30, ['#1a1030', '#2a1838', '#421f3c', '#642c3a']); for(let i = 0; i < 26; i++) r((i*41) % W_, (i*17) % Math.max(1, hz - 56), 1, 1, '#e8c8a0');
+    const curve = x => Math.round(14*Math.pow((x - mid)/Math.max(60, mid), 2));
+    for(let x = 0; x < W_; x++){ const c = curve(x), y0 = hz - 44 - c; r(x, y0, 1, hz - y0 + 12, '#8a5030'); r(x, y0, 1, 2, '#c8845a');   // the stands, tier over tier, the crowd in them
+      for(let q = 0; q < 5; q++){ r(x, y0 + 8 + q*8, 1, 2, '#5e3420'); r(x, y0 + 10 + q*8, 1, 1, '#a8663c'); }
+      r(x, hz - 2, 1, 16, '#a8683e'); r(x, hz - 2, 1, 2, '#d89a64'); r(x, hz + 13, 1, 3, '#4a2618'); }
+    for(let i = 0; i < W_*1.6; i++){ const q = i % 5, x = (i*97 + (i*i*7) % 61) % W_, y = hz - 34 + q*8 - curve(x); r(x, y, 2, 2, ['#c83c34', '#4a66c4', '#d4a828', '#489c3e', '#c8648e', '#e0c8a8'][(i*5) % 6]); r(x, y - 1, 2, 1, '#e8bc94'); }
+    for(let x = mid % 14 - 14; x < W_; x += 14){ r(x + 4, hz + 4, 6, 10, '#3a1c14'); r(x + 5, hz + 3, 4, 1, '#3a1c14'); }
+    for(const d of [-3, -2, -1, 1, 2, 3]){ const x = mid + d*36 - 4, y = hz - 46 - curve(x); r(x, y - 13, 1, 14, '#3a1c14'); r(x + 1, y - 13, 9, 6, '#c8323a'); r(x + 1, y - 7, 3, 2, '#c8323a'); r(x + 4, y - 11, 3, 2, '#ffd45a'); }
+    bands(hz + 16, H_, ['#a87446', '#b88250', '#c08a56', '#b07c4c', '#946440']); for(let i = 0; i < W_*H_/260; i++) r((i*53) % W_, hz + 18 + (i*31) % Math.max(1, H_ - hz - 18), 2 + i % 3, 1, i % 2 ? '#8e5e3a' : '#d09c66');
+    for(let a = 0; a < 220; a++){ const an = a/220*Math.PI*2, x = mid + Math.cos(an)*Math.min(mid*.9, 96), y = hz + 62 + Math.sin(an)*28; r(x, y, 2, 1, '#e8c890'); }
+    for(const q of [-1.5, -.5, .5, 1.5]){ const x = mid + q*44; r(x - 3, hz + 3, 7, 2, '#3a3040'); r(x, hz + 5, 1, 9, '#3a3040'); }
+  } else {
+    bands(0, hz, ['#0e1230', '#161c42', '#222a58', '#34386a']); for(let x = 0; x < W_; x++){ const h = Math.round(10 + 5*Math.sin(x*.05) + 3*Math.sin(x*.13)); r(x, hz - h, 1, h, '#1c2a44'); } bands(hz, H_, ['#2e4a3c', '#284236', '#223a30', '#1c3028']);
+    for(let y = -8; y <= 8; y++){ const w = Math.round(Math.sqrt(64 - y*y)); r(mid + 48 - w, 13 + y, w*2, 1, '#f0e8c8'); }
+    const x = mid - 24, y = hz - 14; for(let i = 0; i < 36; i++){ const w = 1 + Math.round(i*.62); r(x - w, y + i, w*2 + 1, 1, i % 9 > 6 ? '#a85028' : '#c86c34'); r(x + Math.max(0, w - 6), y + i, Math.min(6, w) + 1, 1, '#8a3e22'); } for(let i = 12; i < 36; i++){ const w = Math.round((i - 12)*.4); r(x - w, y + i, w*2 + 1, 1, i > 26 ? '#6a3a20' : '#3a2030'); }
+    r(x, y - 6, 1, 6, '#5a3820'); r(x + 1, y - 6, 7, 4, '#ffd45a'); r(mid + 3, hz + 23, 18, 3, '#6a4020'); r(mid + 26, hz + 20, 20, 5, '#5a3820'); r(mid + 26, hz + 20, 3, 5, '#a87a4a');
+    for(const [d, h] of [[-62, 40], [-78, 52], [64, 46], [82, 58], [-104, 48], [110, 50], [-140, 54], [146, 56]]) for(let q = 0; q < h; q++){ const w = Math.round((q % 12)*.7 + q*.16); r(mid + d - w, hz + 12 - h + q, w*2 + 1, 1, '#12241f'); }
+    for(let i = 0; i < W_*H_/300; i++) r((i*43) % W_, hz + 30 + (i*29) % Math.max(1, H_ - hz - 30), 1, 2, '#3c5c46');
+  }
+}
+// ---- results on the field: REMATCH, NEW FOE and MAP, and the battle's sparks fly off to light the island ----
+function isleResult(win){
+  const R = screens.result; R.classList.add('field'); $('#winScene').hidden = true; clearInterval(winTimer); winTimer = 0;
+  for(const [id, k] of [['rematchBtn', 'R'], ['changeBtn', 'N'], ['menuBtn', 'M']]) $('#' + id).dataset.k = k;
+  // phones: the view slides so the winner stands in the open part above the panel
+  const f = win ? P : E, side = app.clientWidth >= 900 && app.clientWidth > app.clientHeight * 1.2; isle.lift = 0;
+  if(!side && f) requestAnimationFrame(() => { if(R.hidden) return; const top = $('#resTitle').offsetTop, y = (OY + f.y*S)/DPR; isle.lift = Math.round(Math.max(0, y - Math.max(90, top - 34))); if(isle.lift){ cv.classList.toggle('lift', !REDUCED); cv.style.transform = `translateY(${-isle.lift}px)`; } });
+  if(win && !REDUCED && E) setTimeout(() => { if(state === 'result' && !R.hidden) sparkFly(E); }, 450);
+}
+function sparkFly(f){
+  const box = $('#sparkfly'), a = app.getBoundingClientRect(), x0 = (OX + f.x*S)/DPR, y0 = Math.max(40, (OY + (f.y - 14)*S)/DPR - (isle.lift || 0)), m = $('#menuBtn').getBoundingClientRect(), x1 = m.left - a.left + m.width/2, y1 = m.top - a.top + m.height/2;
+  box.innerHTML = '';
+  for(let i = 0; i < 14; i++){ const p = document.createElement('i'), an = i/14*Math.PI*2, R = 40 + (i*37) % 50, mx = x0 + Math.cos(an)*R, my = y0 + Math.sin(an)*R*.8 - 20; box.appendChild(p);
+    p.animate([{translate:`${x0}px ${y0}px`, opacity:0, scale:.4}, {translate:`${mx}px ${my}px`, opacity:1, scale:1.2, offset:.4, easing:'cubic-bezier(.5,0,.8,.6)'}, {translate:`${x1}px ${y1}px`, opacity:.9, scale:.5}], {duration:1100 + i*35, easing:'cubic-bezier(.1,.7,.4,1)', fill:'both'}).onfinish = () => p.remove(); }
+}
+// ---- the opening: four pictures, one line each; SKIP ends it at once ----
+const STORY = ['For a hundred years, the great lamp on this island kept the storms away and led every critter home.',
+  'Then one night it went dark. The storm scattered the critters, and the Keeper locked the tower.',
+  'But when critters clash, they throw off <b>sparks</b>, and sparks can light a lamp.',
+  'You step off the ferry with one critter at your side. Time to bring back the light!'];
+let sy = {i:0, t0:0, raf:0, fit:null};
+function storyOpen(){ sy.i = 0; sy.t0 = performance.now()/1000; show('story'); mcSet(); storyLine(); if(!sy.raf) sy.raf = requestAnimationFrame(storyTick); try{ $('#syNext').focus({preventScroll:true}); }catch(e){} }
+function storyLine(){ $('#syText').innerHTML = `<span>${STORY[sy.i]}</span>`; $('#syDots').innerHTML = STORY.map((_, i) => `<i class="${i === sy.i ? 'on' : ''}"></i>`).join(''); $('#syNext').textContent = sy.i === STORY.length - 1 ? 'STEP ASHORE' : 'NEXT'; $('#sySkip').style.visibility = sy.i === STORY.length - 1 ? 'hidden' : ''; if(REDUCED) storyDraw(performance.now()/1000); }
+function storyEnd(){ story.seen = true; storySave(); beamNow(1); if(!trainer){ afterTrainer = () => {}; openTrainerEdit(true); $('#teWhy').textContent = 'The ferry is here! Who is stepping off?'; $('#teWhy').hidden = false; return; } openPlay(); }
+function storyNext(){ sfx.blip(); if(++sy.i >= STORY.length){ storyEnd(); return; } sy.t0 = performance.now()/1000; storyLine(); if(sy.i === 1 && SND.on) tone(90, 40, .7, 'sawtooth', .05); if(sy.i === 2 && SND.on) tone(700, 1500, .16, 'square', .03); }
+function storyTick(now){ sy.raf = 0; if(screens.story.hidden) return; storyDraw(now/1000); if(!REDUCED) sy.raf = requestAnimationFrame(storyTick); }
+function storyDraw(t){
+  const cv = $('#syCv'); if(!sy.fit || performance.now() - sy.fit.at > 400) sy.fit = worldFit(cv, $('#syBox'), 128, 122, [], [$('.sycard')], 2) || sy.fit; const F = sy.fit; if(!F) return;
+  const g = cv.getContext('2d'); g.setTransform(2, 0, 0, 2, 0, 0); g.imageSmoothingEnabled = false; const r = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); }, q = t - sy.t0, i = sy.i, dark = i === 1 || i === 2, H0 = F.oy + 76, hs = (n, m) => { const v = Math.sin(n*12.9898 + 4.1)*43758.5453; return Math.floor((v - Math.floor(v))*m); };   // hs: scattered, but the same every frame
+  const sky = [['#1c2458', '#2c3a7c', '#46529a', '#7a6aa8'], ['#0c0e24', '#141834', '#1c2244', '#262c52'], ['#0c0e24', '#161a3a', '#222650', '#343062'], ['#2a3468', '#5a5a96', '#c07a88', '#f4b078']][i];
+  for(let y = 0; y < H0; y++) r(0, y, F.W, 1, sky[Math.min(3, Math.floor(y / H0 * 4))]);
+  if(!dark) for(let k = 0; k < 46; k++){ const x = (k*47) % F.W, y = (k*31) % Math.max(10, H0 - 24); if(Math.sin(t*1.5 + k) > (i ? .5 : -.3)) r(x, y, 1, 1, '#fff6d8'); }
+  for(let y = H0; y < F.H; y++) r(0, y, F.W, 1, dark ? (y - H0 < 14 ? '#16264e' : '#101c3e') : i ? (y - H0 < 14 ? '#4a5a9a' : '#34467e') : (y - H0 < 14 ? '#24427e' : '#1a3268'));
+  for(let k = 0; k < F.W*F.H/420; k++){ const y = H0 + 2 + hs(k, Math.max(1, F.H - H0)), x = (hs(k + .5, F.W) + t*(4 + k % 3)*(dark ? 4 : 1)) % (F.W + 8) - 6; r(x, y, 4 + k % 3, 1, dark ? '#2c4478' : i ? '#f0b890' : '#5a86c8'); }
+  g.save(); g.translate(F.ox, F.oy + 10);
+  // the lighthouse on its cliff
+  const lx = i === 2 ? 108 : i === 3 ? 100 : 64, ly = i === 2 || i === 3 ? 62 : 68, z = i === 2 || i === 3 ? .62 : 1; g.save(); g.translate(lx, ly); g.scale(z, z);
+  for(let y = 0; y < 13; y++){ const w = 19 + y*1.5 + 2*Math.sin(y*1.9); r(-w, y - 7, w*2, 1, y < 3 ? (dark ? '#2c4a3a' : '#4f8f4a') : y % 3 ? '#4a5068' : '#3c4258'); }
+  for(let y = 0; y < 40; y++){ const w = y < 12 ? 7 : y < 26 ? 9 : 11, red = (y >> 2) % 2; r(-w/2 - 1, y - 47, w + 2, 1, '#120d1c'); r(-w/2, y - 47, w, 1, dark ? (red ? '#6a2a34' : '#8a8ca8') : red ? '#d0483c' : '#f4efe2'); r(w/2 - 2, y - 47, 2, 1, dark ? '#4a4a68' : red ? '#a8342c' : '#cfc8b8'); }
+  r(-6, -50, 12, 3, '#120d1c'); r(-4, -57, 8, 7, '#120d1c'); r(-5, -60, 10, 3, dark ? '#5a2430' : '#a83a30'); r(-1, -62, 2, 2, '#a83a30'); r(-2, -12, 4, 5, i === 1 ? '#2a1c18' : '#5a3a22'); if(i === 1){ r(-3, -10, 6, 1, '#9a9ab0'); r(-1, -10, 2, 2, '#ffd45a'); }
+  const out = i === 1 && q < .9, lit = i === 0 || (out && Math.floor(q*11) % 2 === 0); r(-3, -56, 6, 5, lit ? '#ffe36a' : '#30364e');
+  if(lit){ g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = '#ffe9a0'; const a = REDUCED ? .6 : Math.sin(t*.7); for(const d of [1, -1]){ g.globalAlpha = .26; g.beginPath(); g.moveTo(0, -53.5); g.lineTo(d*170, -53.5 + a*46 - 15); g.lineTo(d*170, -53.5 + a*46 + 15); g.closePath(); g.fill(); } for(const R of [14, 8]){ g.globalAlpha = .16; g.beginPath(); g.arc(0, -53.5, R, 0, 7); g.fill(); } g.restore(); }
+  g.restore();
+  const mon = (x, y, k = 1, flip = false, im = pmMon && pmMon[k === 2 ? 'hit' : 'idle']) => { if(!im) return; g.save(); g.translate(x, y); if(flip) g.scale(-1, 1); g.drawImage(im, 0, 0, 32, 32, -12, -24, 24, 24); g.restore(); };
+  if(i === 0){ r(20, 87, 20, 4, '#e8dcc4'); r(18, 91, 24, 3, '#3a6ac8'); r(26, 80, 10, 7, '#e8dcc4'); r(28, 82, 2, 2, '#ffd45a'); r(32, 82, 2, 2, '#ffd45a'); for(let k = 0; k < 4; k++){ const u = (t*.06 + k/4) % 1, x = -20 + u*84, y = 80 + Math.sin(t*2 + k)*2 - Math.max(0, u - .7)*30; r(x, y, 4, 3, ['#ff8a4a', '#6ac8ff', '#8ad86a', '#d8a8ff'][k]); r(x + 3, y + 1, 1, 1, '#120d1c'); } }
+  if(i === 1){ for(let k = 0; k < 6; k++){ const u = clamp(q*.32 - k*.05, 0, 1), an = k*1.13 + 2.7, x = 64 + Math.cos(an)*u*92, y = 60 + Math.sin(an)*u*34 - Math.sin(u*Math.PI)*26; r(x, y, 4, 3, ['#ff8a4a', '#6ac8ff', '#8ad86a', '#d8a8ff', '#ffd45a', '#f07cb4'][k]); r(x + 3, y + 1, 1, 1, '#120d1c'); } }
+  if(i === 2){ for(let y = 80; y < 112; y++) r(4 - (y - 80)*.6, y, 96 + (y - 80)*1.2, 1, y < 82 ? '#4a7a4a' : (y >> 2) % 2 ? '#34603c' : '#3a6842'); const p = REDUCED ? .5 : (q % 1.6)/1.6, k = p < .35 ? p/.35 : p < .5 ? 1 : 1 - (p - .5)/.5; mon(30 + k*14, 102, k > .7 ? 2 : 1); { const o = SPR[lineIdOf(petForm()) === 'tydfry' ? 'ivlet' : 'tydfry'] || {}; mon(76 - k*14, 102, 1, true, o.front && ((k > .7 && o.front.frames && o.front.frames.tackle) || o.front).img); }
+    for(let n = 0; n < 16; n++){ const u = REDUCED ? (n*.07) % 1 : (t*.45 + n/16) % 1, x = 53 + (108 - 53)*u + Math.sin(u*9 + n)*8*(1 - u), y = 90 - (90 - 30)*Math.pow(u, .8) + Math.cos(n*2.4)*8*(1 - u); g.globalAlpha = 1 - u*.4; r(x, y, 2, 2, n % 3 ? '#ffe36a' : '#ffffff'); g.globalAlpha = .3; r(x - 1, y - 1, 4, 4, '#ff9a3c'); g.globalAlpha = 1; } }
+  if(i === 3){ for(let x = -Math.ceil(F.ox) - 2; x < 74; x++){ r(x, 96, 1, 4, x % 7 ? '#a0703a' : '#7a4a24'); if((x + 400) % 14 === 1) r(x, 100, 2, 16, '#5a3a22'); } const by = REDUCED ? 0 : Math.round(Math.sin(t*1.4)); r(82, 92 + by, 40, 8, '#f0ece0'); r(84, 100 + by, 36, 4, '#3a6ac8'); r(90, 82 + by, 22, 10, '#e8dcc4'); for(const x of [93, 99, 105]) r(x, 85 + by, 3, 3, '#ffd45a'); r(106, 75 + by, 4, 7, '#c8323a'); r(74, 95, 9, 1, '#7a4a24');
+    const k = REDUCED ? 1 : clamp(q/1.6, 0, 1), x = 78 - k*42, st = k < 1 ? Math.abs(Math.round(Math.sin(t*12))) : 0; if(pmTr) g.drawImage(pmTr, x - 16, 59 - st, 32, 42); mon(x + 26, 98 - (k < 1 ? 1 - st : 0), 1); }
+  g.restore();
+  if(i === 1 || i === 2){ g.globalAlpha = i === 1 ? .55 : .25; if(!REDUCED) for(let k = 0; k < F.W*F.H/170; k++){ const y = (hs(k, F.H) + t*(130 + k % 5*12)) % (F.H + 8) - 6, x = (hs(k + .5, F.W) + F.W - y*.4) % F.W; r(x, y, 1, 4, '#8aa4dc'); } g.globalAlpha = 1;
+    for(let k = 0; k < 7; k++){ const w = 46 + k*7, x = ((t*(4 + k) + k*59) % (F.W + 120)) - 90, y = (k*13) % 14; r(x + 6, y - 4, w - 18, 4, '#2a3058'); r(x, y, w, 7, '#2a3058'); r(x + 6, y + 7, w - 16, 2, '#1e2346'); }
+    if(i === 1 && !REDUCED){ const f = (q + 2.2) % 3.4; if(f < .16){ g.globalAlpha = .16; r(0, 0, F.W, F.H, '#cfd8ff'); g.globalAlpha = 1; let bx = F.ox + 22 + (Math.floor((q + 2.2)/3.4)*47) % 84; for(let y = 18; y < H0; y += 4){ r(bx, y, 2, 4, '#f4f0ff'); bx += ((y*7) % 5) - 2; } } } }
+}
+// ---- the island's people: whoever runs a place explains it ----
+const HOSTS = {
+  june:   {n:'JUNE', role:'FERRY PILOT', L:{b:1, sk:2, h:3, h2:4, ht:1, hc:5, t:1, tc:5, bt:0, bc:6, sc:11}},
+  bram:   {n:'BRAM', role:'TRAINING COACH', L:{b:0, sk:4, h:0, h2:0, ht:3, hc:0, t:0, tc:0, bt:1, bc:11, sc:9}},
+  della:  {n:'DELLA', role:'HARBORMASTER', L:{b:1, sk:1, h:5, h2:5, ht:1, hc:6, t:1, tc:6, bt:0, bc:9, sc:11}},
+  pip:    {n:'PIP', role:'RING ANNOUNCER', L:{b:0, sk:3, h:1, h2:3, ht:0, hc:2, t:1, tc:7, bt:0, bc:11, sc:2}},
+  wick:   {n:'WICK', role:'LAMP TENDER', L:{b:0, sk:0, h:2, h2:5, ht:2, hc:1, t:2, tc:10, bt:0, bc:11, sc:11}},
+  marlow: {n:'MARLOW', role:'SHOPKEEPER', L:{b:0, sk:5, h:4, h2:0, ht:0, hc:2, t:2, tc:3, bt:0, bc:6, sc:1}},
+};
+const HOST_OF = {isle:'june', home:'june', col:'june', fr:'june', sp:'bram', team:'bram', mp:'della', br:'pip', ga:'wick', bc:'wick', ws:'wick', ix:'wick', hold:'wick', mart:'marlow', shop:'marlow'};
+function hostSync(){   // the tutorial box shows who is talking
+  const h = HOSTS[HOST_OF[tut.kind]]; if(!h) return; const cv = $('#coachFace'), g = cv.getContext('2d'); cv.hidden = false; $('#coachCard').classList.add('host');
+  g.imageSmoothingEnabled = false; g.clearRect(0, 0, 24, 24); g.drawImage(trainerCanvas(h.L, 'stand'), 4, 2, 24, 24, 0, 0, 24, 24);
+  tutEl.step.innerHTML = `<b>${h.n}</b><span>${h.role} \u00b7 ${tut.i + 1}/${tut.steps.length}</span>`;
+}
+const isleSteps = () => [
+  {screen:'play', place:'top', text:'Welcome ashore! It has been stormy here since the great lamp went out. Every battle throws off <b>sparks</b>, and sparks bring our lanterns back.'},
+  {screen:'play', target:()=>$('#campBtn'), place:'top', text:'This is your <b>camp</b>: your critters, your trainer and your friends.'},
+  {screen:'play', target:()=>$('#spBtn'), place:'top', text:`Every sign is a place to go. New here? The <b>training ground</b> is the best start: battle the computer, at your own pace.`},
+  {screen:'play', place:'top', nextLabel:'GOT IT', text:`Wherever you are, <b>MAP</b> in the top corner${matchMedia('(hover:hover) and (pointer:fine)').matches ? ' (or the <b>M</b> key)' : ''} brings you back here.`},
+];
+if(ISLE){
+  app.classList.add('isle'); for(const el of document.querySelectorAll('.isleonly')) el.hidden = false; $('#campT').hidden = false;
+  { const sg = (id, a, b) => { $(id + ' .mt').textContent = a; $(id + ' small').textContent = b; }; sg('#spBtn', 'VS COMPUTER', 'TRAINING GROUND'); sg('#mpBtn', 'ONLINE', 'HARBOR'); sg('#campBtn', 'CAMP', 'MY CRITTERS'); }
+  $('#quitBtn').textContent = MENU_WORD; $('#menuBtn').lastChild.textContent = 'MAP'; $('#menuBtn .homei').remove();
+  $('#campBtn').addEventListener('click', () => { ac(); sfx.blip(); state = 'title'; show('title'); });
+  $('#shopSignBtn').addEventListener('click', () => { ac(); sfx.blip(); openStore(); });
+  $('#isleSetBtn').addEventListener('click', () => { ac(); sfx.blip(); openSettings('play'); });
+  $('#mapBtn').addEventListener('click', goMap); $('#isleIntro').addEventListener('click', isleStart);
+  $('#syNext').addEventListener('click', () => { ac(); storyNext(); }); $('#sySkip').addEventListener('click', () => { sfx.blip(); storyEnd(); });
+  { const g = $('#mapIc').getContext('2d'), p = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };   // the MAP icon: the island and its lighthouse
+    p(0, 9, 16, 6, '#2a72b8'); p(2, 14, 4, 1, '#7ab4ea'); p(11, 13, 3, 1, '#7ab4ea'); p(2, 9, 12, 3, '#e8d49a'); p(3, 8, 10, 3, '#6cbf5c'); p(4, 7, 5, 1, '#6cbf5c'); p(4, 5, 3, 3, '#3f8a3c'); p(5, 8, 1, 1, '#6a4020');
+    p(9, 3, 4, 7, '#1a1020'); p(10, 3, 2, 7, '#f4efe2'); p(10, 5, 2, 1, '#d0483c'); p(10, 8, 2, 1, '#d0483c'); p(9, 1, 4, 2, '#ffe36a'); p(9, 0, 4, 1, '#a83a30'); p(13, 1, 3, 1, '#fff2b0'); p(6, 1, 3, 1, '#fff2b0');
+    const im = document.createElement('img'); im.className = 'mapi'; im.alt = ''; im.src = $('#mapIc').toDataURL(); $('#menuBtn').prepend(im); }
+  addEventListener('keydown', e => {   // results on a computer: R and N, like M for MAP
+    if(screens.result.hidden || net.on || net.room || e.repeat || e.ctrlKey || e.metaKey || e.altKey || !screens.result.classList.contains('field')) return;
+    const b = {KeyR:'#rematchBtn', KeyN:'#changeBtn'}[e.code]; if(b && !$(b).hidden){ e.preventDefault(); $(b).click(); } });
+}
 /* ---- BEACON: pick a critter and climb floor after floor of harder battles ----
    A run: {v, seed, floor, team:[{id (line), lv (run level), hp (share of max HP; 0 = fainted), rec (a recruit)}],
    coins, bag:{item:count}, held:{item:stacks}, reward (a pick waiting after a win), shop (the run shop after a trainer),
@@ -14238,7 +14659,7 @@ function gaView(v){
   if(v === 'event') geRender();
   if(v === 'study') sdRender();
   if(GL_VIEWS.includes(v) && gaRun && gaRun.learn) gaLearnOpen(gaFx ? 1100 : 250); else glClose();
-  screens.gauntlet.scrollTop = 0;
+  screens.gauntlet.scrollTop = 0; if(ISLE) isleSync();
 }
 /* NEW MOVE: a critter that reaches a move's level in a climb can learn it. gaRun.learn: [{id, mv}] (saved), answered one
    at a time over the climb screens. It knows 3 moves: pick one to forget, or don't learn it. */
@@ -15904,7 +16325,7 @@ function brSetView(v){
   brView = v; if(v === 'lobby'){ setTimeout(brBuildCards, 0); setTimeout(() => { if(!colCv) buildColosseum(); }, 400); }   // draw the coliseum while people pick
   $('#brChoice').hidden = v !== 'choice'; $('#brJoinForm').hidden = $('#brJoinBox').hidden = v !== 'join'; $('#brLobby').hidden = v !== 'lobby';
   if(v === 'join'){ frStart(); pubScanStart(); brQuickRender(); } else pubScanStop();
-  if(v === 'choice') brHeroStart();
+  if(v === 'choice') brHeroStart(); if(ISLE) isleSync();
 }
 // PUBLIC (QUICK JOIN can put anyone in) or PRIVATE (code only); the host can switch it until the match starts, and the choice is remembered
 function brPubSet(v){
@@ -16162,6 +16583,7 @@ $('#menuBtn').addEventListener('click', () => {
   if(net.on || net.room){ leaveOnline(); return; }
   if(ga.on){ gaLeaveBattle(); return; }
   scarsReset(); fx=[]; parts=[]; projs=[]; floats=[]; msgQ=[]; msg.t=0;
+  if(ISLE){ beamNow(-1); openPlay(); return; }
   demoScene(); setControls(false); state = 'title'; show('title');
 });
 pauseBtn.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if(state==='fight' || state==='count') uiSound(pauseBtn); pauseGame(); });
@@ -16173,7 +16595,7 @@ $('#setText').addEventListener('click', () => { settings.text = settings.text===
 $('#setMotion').addEventListener('click', () => { settings.motion = settings.motion==='on' ? 'off' : 'on'; saveSettings(); applySettings(); sfx.blip(); });
 $('#setSound').addEventListener('click', () => { settings.sound = !settings.sound; saveSettings(); applySettings(); if(SND.on) sfx.blip(); });
 $('#setMusic').addEventListener('click', () => { settings.music = !settings.music; saveSettings(); applySettings(); if(settings.music){ ac(); musicPlay(MUS.want || 'menu'); } else musicStop(); });
-$('#setDone').addEventListener('click', () => { sfx.blip(); resetArm(false); show(settingsFrom==='pause' ? 'pause' : 'title'); });
+$('#setDone').addEventListener('click', () => { sfx.blip(); resetArm(false); if(settingsFrom === 'play') openPlay(); else show(settingsFrom==='pause' ? 'pause' : 'title'); });
 /* RESET PROGRESS (SETTINGS, not from the pause menu): tap once and it turns red and says what it erases; tap again
    within 4 s to erase it and restart the game. It erases every saved thing (both the normal and the dev-mode save)
    except the settings, dev mode itself and friends (your friend code and friends list). */
@@ -16293,6 +16715,7 @@ window.addEventListener('keydown', e => {
   if(!$('#spec').hidden && (e.code==='ArrowLeft' || e.code==='KeyA' || e.code==='ArrowRight' || e.code==='KeyD')){ brSpecCycle(e.code==='ArrowLeft' || e.code==='KeyA' ? -1 : 1); return; }
   const idx = {KeyJ:0,KeyK:1,KeyL:2}[e.code];
   if(idx !== undefined && P && ['fight','count','intro'].includes(state)) pressMove(idx);   // early presses are held for GO, like a tap
+  if(ISLE && e.code==='KeyM' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && isleKeyM()) return;   // M: back to the map
   if(e.code==='Escape' && !['fight','count','paused','intro','ko','swap'].includes(state) && !net.pauseOpen){ goBack(); return; }   // menus: Escape = BACK
   if(e.code==='KeyP' || e.code==='Escape'){ state==='paused' || net.pauseOpen ? resumeGame() : pauseGame(); }   // online the match keeps going (no 'paused' state), so the open menu closes again
   if(e.code==='KeyF' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) fullToggle();   // F: fullscreen on / off
@@ -16737,11 +17160,11 @@ function setOnView(v){
   onView = v;
   $('#onChoice').hidden = v!=='choice'; $('#onLobby').hidden = v!=='lobby'; $('#joinForm').hidden = v!=='join'; $('#onJoin').hidden = v!=='join';
   $('#onTitle').hidden = v==='lobby'; $('#online').classList.toggle('lobby', v==='lobby');   // the lobby: the code is at the top (JOIN A MATCH stays centered like the other menus)
-  $('#onTitle').textContent = v==='join' ? 'JOIN A MATCH' : 'MULTIPLAYER';
+  $('#onTitle').textContent = v==='join' ? 'JOIN A MATCH' : ISLE ? 'HARBOR' : 'MULTIPLAYER';
   if(v==='join'){ frStart(); pubScanStart(); joinListRender(); } else pubScanStop();
   // lobby messages (a friend left, a kick) sit right under the player list, where they're seen; elsewhere above BACK
   const nm = $('#netMsg'); if(v==='lobby') $('#onList').after(nm); else $('#online > .dock').before(nm);
-  if(v==='lobby') onLobbyRender();
+  if(v==='lobby') onLobbyRender(); if(ISLE) isleSync();
 }
 /* 1V1 LOBBY: hosting opens a lobby with the code at the top and the two player slots. While waiting for a friend
    to join, the host can already set the mode and arena, pick critters and ready up; the friend picks and readies
@@ -16854,7 +17277,7 @@ async function openOnline(){
   if(state !== 'online') return;
   const standalone = !(window.claude && window.claude.use);
   if(room) netMsg('');
-  if(!room){ netMsg(standalone ? "Online play couldn't load. Check your internet connection, then go back and tap MULTIPLAYER again." : "Online play can't connect here. Open this game while signed in to Claude, from a share that gives you access, then try again."); return; }
+  if(!room){ netMsg(standalone ? "Online play couldn't load. Check your internet connection, then go back and tap " + (ISLE ? 'ONLINE' : 'MULTIPLAYER') + ' again.' : "Online play can't connect here. Open this game while signed in to Claude, from a share that gives you access, then try again."); return; }
   $('#hostBtn').disabled = $('#joinPickBtn').disabled = false;
 }
 async function leaveRoomOnly(){
@@ -16982,7 +17405,7 @@ function setScreenMode(){
   $('#stepMap').textContent = !on ? 'STEP 3 OF 3' : 'STEP 1 OF 3 · VS ONLINE';
   $('#mapOkBtn').textContent = on ? 'CONFIRM ARENA' : SU ? 'DONE' : 'FIGHT!';
   syncReadyBtn();
-  if(!on){ $('#cards').classList.remove('locked'); $('#app').classList.remove('net-on'); $('#netbar').hidden = true; $('#quitBtn').textContent = 'QUIT TO MENU'; $('#resumeBtn').textContent = 'RESUME'; }
+  if(!on){ $('#cards').classList.remove('locked'); $('#app').classList.remove('net-on'); $('#netbar').hidden = true; $('#quitBtn').textContent = MENU_WORD; $('#resumeBtn').textContent = 'RESUME'; }
 }
 function syncReadyBtn(){
   const b = $('#meNextBtn');
@@ -17074,7 +17497,7 @@ async function leaveOnline(to){
   endMatchView(); setScreenMode(); restoreResultButtons();
   DIFF = DIFFS[diff];
   scarsReset(); fx=[]; parts=[]; projs=[]; floats=[]; msgQ=[]; msg.t=0;
-  demoScene(); setControls(false); state = 'title'; if(to === 'play') openPlay(); else show('title');
+  demoScene(); setControls(false); state = 'title'; if(ISLE) beamNow(-1); if(to === 'play' || ISLE) openPlay(); else show('title');
 }
 function friendLeft(){
   const wasMatch = net.inMatch; net.pauseOpen = false;
@@ -17466,7 +17889,7 @@ function mpSteps(){
     {screen:'online', target:()=>$('#joinPickBtn'), place:'bottom', text:'<b>PLAY</b> gets you into a match. <b>QUICK JOIN</b> drops you into any <b>public</b> match, and a <b>code</b> gets you into a private one.'},
     {screen:'online', target:()=>$('#hostBtn'), place:'bottom', text:'<b>HOST</b> opens a lobby with a code. Choose <b>1V1 or 3V3</b>, and <b>PUBLIC</b> (anyone can find it with QUICK JOIN) or <b>PRIVATE</b> (only players with the code).'},
     {screen:'online', place:'bottom', text:'<b>In the lobby</b> everyone picks critters (three each in 3V3) and ' + tapW() + ' <b>READY</b>. When everyone is ready, the fight starts! <b>PLAY AGAIN</b> on the results starts a rematch.'},
-    {screen:'online', place:'bottom', text:'<b>COLISEUM</b>, for 2 to 6 players, is right next to MULTIPLAYER in <b>PLAY</b>.'},
+    {screen:'online', place:'bottom', text: ISLE ? 'Want a bigger crowd? The <b>COLISEUM</b> on the island is for 2 to 6 players.' : '<b>COLISEUM</b>, for 2 to 6 players, is right next to MULTIPLAYER in <b>PLAY</b>.'},
     {screen:'online', place:'bottom', nextLabel:'GOT IT', text: standalone
       ? '<b>Tip:</b> keep the game open on both phones. Won\'t connect? Try mobile data.'
       : '<b>Tip:</b> share the game with your friend, and keep it open on both phones.'},
@@ -17484,7 +17907,7 @@ function teamSteps(){
 function homeSteps(){
   return [
     {screen:'title', target:()=>$('#home'), place:'bottom', text:`Your trainer and your <b>favorite critter</b> hang out here. ${tapW(true)} either one to say hi!`},
-    {screen:'title', target:()=>$('#hsShop'), place:'top', text:'The <b>SHOP</b> stall sells packs. Battles pay the coins to buy them.'},
+    ...(ISLE ? [] : [{screen:'title', target:()=>$('#hsShop'), place:'top', text:'The <b>SHOP</b> stall sells packs. Battles pay the coins to buy them.'}]),
     {screen:'title', target:()=>$('#home'), place:'bottom', nextLabel:'GOT IT', text:'Pick your favorite critter in <b>MY TRAINER</b>. Any form you have reached works, even an earlier one. The place here changes to match its type, and it shows on your trainer card too.'},
   ];
 }
@@ -17550,7 +17973,7 @@ function shopSteps(){
   ];
 }
 function tutStart(kind){
-  Object.assign(tut, {on:true, kind, i:0, steps: kind==='sp' ? spSteps() : kind==='team' ? teamSteps() : kind==='br' ? brSteps() : kind==='fr' ? frSteps() : kind==='ga' ? gaSteps() : kind==='home' ? homeSteps() : kind==='shop' ? shopSteps() : kind==='mart' ? martSteps() : kind==='bc' ? bcSteps() : kind==='ws' ? wsSteps() : kind==='ix' ? ixSteps() : kind==='hold' ? holdSteps() : kind==='col' ? colSteps() : mpSteps(), practice:false, data:{moved:0}});
+  Object.assign(tut, {on:true, kind, i:0, steps: kind==='isle' ? isleSteps() : kind==='sp' ? spSteps() : kind==='team' ? teamSteps() : kind==='br' ? brSteps() : kind==='fr' ? frSteps() : kind==='ga' ? gaSteps() : kind==='home' ? homeSteps() : kind==='shop' ? shopSteps() : kind==='mart' ? martSteps() : kind==='bc' ? bcSteps() : kind==='ws' ? wsSteps() : kind==='ix' ? ixSteps() : kind==='hold' ? holdSteps() : kind==='col' ? colSteps() : mpSteps(), practice:false, data:{moved:0}});
   $('#coachSkip').hidden = false;   // every tutorial can be skipped
   tutEl.root.hidden = false; tutShow();
 }
@@ -17558,6 +17981,7 @@ function tutShow(){
   const s = tut.steps[tut.i]; if(!s){ tutEnd(); return; }
   if(s.enter) s.enter();
   tutEl.step.textContent = `${tut.kind==='sp' ? 'HOW TO PLAY' : tut.kind==='team' ? 'TEAM BATTLES' : tut.kind==='br' ? 'COLISEUM' : tut.kind==='fr' ? 'FRIENDS' : tut.kind==='ga' ? 'BEACON' : tut.kind==='bc' ? 'BEACON NIGHTS' : tut.kind==='ws' ? 'BEACON WORKSHOP' : tut.kind==='ix' ? 'BEACON INDEX' : tut.kind==='hold' ? 'BEACON HELD ITEMS' : tut.kind==='home' ? 'HOME' : tut.kind==='shop' || tut.kind==='mart' ? 'SHOP' : tut.kind==='col' ? 'MY CRITTERS' : 'PLAYING ONLINE'} · ${tut.i+1}/${tut.steps.length}`;
+  if(ISLE) hostSync();
   tutEl.text.innerHTML = typeof s.text === 'function' ? s.text() : s.text;
   const waits = !!(s.wait || s.until);
   tutEl.next.hidden = waits || !!s.noNext;
@@ -17918,7 +18342,7 @@ function stView(v){
   $('#stStep').textContent = v === 'hub' ? 'HOME' : 'SHOP';
   $('#stBar').hidden = v === 'hub' || v === 'ward' || v === 'bag';
   stRender(); screens.store.scrollTop = 0;
-  if(v === 'hub') stStart();
+  if(v === 'hub') stStart(); if(ISLE) isleSync();
 }
 function stRender(){
   coinLoad(); gearLoad(); $('#stCoinN').textContent = coins.c; stHubSync();
@@ -17997,7 +18421,7 @@ for(const [b, v] of [['#stOpenBtn', 'open'], ['#stBagBtn', 'bag'], ['#stWardBtn'
   $(b).addEventListener('click', () => { sfx.blip(); stMsg(''); stView(v); });
 $('#stDevBtn').addEventListener('click', () => { if(!DEV) return; sfx.blip(); coinAdd(COIN.dev); stRender(); stTags(); stPopSync(); });
 $('#stToColBtn').addEventListener('click', () => { sfx.blip(); $('#colBtn').click(); });
-$('#stBackBtn').addEventListener('click', () => { sfx.blip(); stMsg(''); if(st.v !== 'hub'){ stView('hub'); return; } st.armed = ''; clearTimeout(st.t); state = 'title'; show('title'); });
+$('#stBackBtn').addEventListener('click', () => { sfx.blip(); stMsg(''); if(st.v !== 'hub'){ stView('hub'); return; } st.armed = ''; clearTimeout(st.t); if(ISLE){ goMap(); return; } state = 'title'; show('title'); });
 $('#codesBtn').addEventListener('click', () => { ac(); sfx.blip(); codeMsg(''); $('#cheatIn').value = ''; $('#cheatGo').disabled = false; state = 'title'; show('codes'); });
 $('#codesBackBtn').addEventListener('click', () => { sfx.blip(); $('#cheatIn').blur(); demoScene(); state = 'title'; show('title'); });
 $('#cheatForm').addEventListener('submit', e => { e.preventDefault(); ac(); $('#cheatIn').blur(); tryCode($('#cheatIn').value); });

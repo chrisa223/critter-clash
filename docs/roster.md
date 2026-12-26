@@ -129,6 +129,28 @@ Game: https://claude.ai/artifact/VaSFwBDpQsvGoipojGmAuh (source: critter-clash.h
 | Whiteout | Ice | Weather | 2.6 | 10 (15 in hail) | 26 (39 in hail) | 0.45 | 9.0 | lasts 3 s (4.5 s in hail) | whole arena (coliseum: circle of 80 around the user) | — | none | 40% inhaling | a storm over the whole arena: hits the foe every 0.3 s wherever it is, builds frost on it (faster in hail) until it freezes, and drops ice patches. A Fire or Ice foe still takes the damage but can't freeze |
 Nap Time puts the user to sleep (can't be woken early). While asleep the Nap Time button becomes Loud Snore with its own cooldown; the other moves are greyed out.
 
+## The connected world (dev mode for now)
+One island holds the whole game, and every menu is a place on it. It is on in dev mode only (`const ISLE = DEV`); player mode is unchanged until it is released.
+
+**The story.** For a hundred years the island's great lamp kept the storms away and led critters home. One night it went dark, the storm scattered the critters, and the Keeper locked the tower. When critters clash they throw off sparks, and sparks can light a lamp. You step off the ferry with one critter to bring back the light. Nothing is locked behind the story.
+
+| Place | What is there | Who runs it |
+|---|---|---|
+| Camp | MY CRITTERS, MY TRAINER, FRIENDS, settings, codes | June, ferry pilot |
+| Training ground (VS COMPUTER) | The battlefield setup: 1V1 or 3V3 | Bram, training coach |
+| Harbor (ONLINE) | 1V1 and 3V3 against other players | Della, harbormaster |
+| Coliseum | 2 to 6 players | Pip, ring announcer |
+| Beacon | The climb | Wick, lamp tender |
+| Shop | Packs and held items | Marlow, shopkeeper |
+
+- **Start:** the island with the logo and TAP TO START. The first time, a four-picture opening plays (SKIP ends it), then a new player makes a trainer and June shows the island in four short steps.
+- **MAP:** one button in the top left corner of every menu goes back to the island (the M key on a computer). On a place's first screen it replaces BACK. In an online room it asks first (LEAVE ROOM?), and a second press leaves.
+- **The beam:** going to a place or back to the island, the lighthouse beam sweeps over the screen. With MOTION off the screens change at once.
+- **Restoring the island:** it starts dim and stormy. Twelve lanterns light up as the trainer gains levels (all of them by level 25), and the storm clears with them. The level itself still shows only in MY TRAINER. The great lamp shines again once the Keeper is beaten.
+- **Results (single player):** they open on the battlefield with REMATCH, NEW FOE and MAP (R, N and M on a computer); after a win, sparks fly to MAP. Phones show them as a panel below the winner, computers beside the field.
+- **Computers:** the island stretches wide, signs light up under the mouse, and lobbies show the room on the left and the critters on the right.
+- **Saved data:** `critterclash.story` (opening watched, lanterns lit at the last visit).
+
 ## Opponents (the computer's brain)
 - Every line has its own FIGHTING STYLE, used on every difficulty (STYLES / LINE_STYLE in the code): Volt line DARTER (in, zap, out), Pyr line DUELIST (circles at arm's length), Tyd line BRUISER (patient until it's hurt), Pat line STEAMROLL (walks you down), Grim line TRICKSTER (keeps away, status first, then goes in), Krag line ANCHOR (holds its ground and its shell), Melo line BRAWLER (always in your face), Tusk line HERDER (keeps the middle, pushes you to the edge), Ivy line TRAPPER (lets you come to it), Luni line SNIPER (far away, always moving). A new line needs an entry in LINE_STYLE.
 - Medium and Hard also READ you: they see an attack start, need a moment to react (0.28 s / 0.13 s), then step out of its line or back away. How often they notice: 40% / 90%. A quick attack from close up still lands: nobody can walk out of it in time.
