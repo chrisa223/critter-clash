@@ -13042,7 +13042,8 @@ function isleIn(){   // you are on the island
 }
 function isleIntroOff(){ $('#isleIntro').hidden = true; screens.play.classList.remove('intro'); }
 function isleBoot(){ openPlay(); screens.play.classList.add('intro'); const b = $('#isleIntro'); b.hidden = false; try{ b.focus({preventScroll:true}); }catch(e){} }
-function isleStart(){ ac(); sfx.go(); isleIntroOff(); if(!story.seen){ beamNow(1); storyOpen(); return; } isleIn(); }
+// (for now, dev mode plays the opening on every start; players see it once)
+function isleStart(){ ac(); sfx.go(); isleIntroOff(); if(!story.seen || DEV){ beamNow(1); storyOpen(); return; } isleIn(); }
 const MAP_OFF = new Set(['play', 'story', 'trainerEdit', 'pack', 'evolve', 'result', 'pause']);
 const isleNow = () => Object.keys(screens).find(k => !screens[k].hidden);
 const isleTop = k => k === 'title' || k === 'setup' || k === 'selectMode' || (k === 'online' && onView === 'choice') || (k === 'royale' && brView === 'choice') || (k === 'store' && st.v === 'hub') || (k === 'gauntlet' && gaV === 'hub');   // a place's first screen: MAP is its way back
