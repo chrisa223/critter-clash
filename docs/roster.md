@@ -156,6 +156,7 @@ One island holds the whole game, and every menu is a place on it. It is on in de
 - **Restoring the island:** it starts dim and stormy. Six lanterns, one per place, light up as the trainer gains levels (all of them by level 25), and the storm clears with them. The level itself still shows only in MY TRAINER. The great lamp shines again once the Keeper is beaten.
 - **Results (single player):** they open on the battlefield with REMATCH, NEW FOE and MAP (R, N and M on a computer); after a win, sparks fly to MAP. Phones show them as a panel below the winner, computers beside the field.
 - **Computers:** the island stretches wide, signs light up under the mouse, and lobbies show the room on the left and the critters on the right.
+- **Replay:** SETTINGS has STORY & TIPS: REPLAY (not during a battle). It plays the opening again and brings every host's tips back; progress isn't touched.
 - **Saved data:** `critterclash.story` (opening watched, lanterns lit at the last visit).
 
 ## Opponents (the computer's brain)

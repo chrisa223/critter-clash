@@ -2078,6 +2078,7 @@ html.reduced .drag-ghost{rotate:none}
       <button class="btn alt setbtn" id="setSound" type="button"><b class="sl">SOUND<small>Hits, moves and menu sounds.</small></b><span></span></button>
       <button class="btn alt setbtn" id="setMusic" type="button"><b class="sl">MUSIC<small>Menu and battle songs.</small></b><span></span></button>
       <button class="btn alt setbtn" id="setFull" type="button"><b class="sl">FULLSCREEN<small id="setFullHint">Hide the browser bars and fill the screen.</small></b><span></span></button>
+      <button class="btn alt setbtn" id="setStory" type="button" hidden><b class="sl">STORY &amp; TIPS<small>Watch the opening again and hear everyone's tips.</small></b><span>REPLAY</span></button>
       <button class="btn alt setbtn setreset" id="setReset" type="button"><b class="sl">RESET PROGRESS<small id="setResetHint">Erase your progress and start over.</small></b><span>RESET</span></button>
     </div>
     <button class="btn alt" id="setDone" type="button">BACK</button>
@@ -10256,7 +10257,7 @@ if(SIDEWAYS.addEventListener) SIDEWAYS.addEventListener('change', onSideways); e
 if(FS.standalone()) lockPortrait();
 $('#setFull').addEventListener('click', fullToggle);
 let settingsFrom = 'title';
-function openSettings(from){ settingsFrom = from; applySettings(); resetArm(false); $('#setReset').hidden = from === 'pause'; show('settings'); }   // no RESET PROGRESS in the middle of a battle
+function openSettings(from){ settingsFrom = from; applySettings(); resetArm(false); $('#setReset').hidden = from === 'pause'; $('#setStory').hidden = !ISLE || from === 'pause'; show('settings'); }   // no RESET PROGRESS in the middle of a battle
 const movesEl = $('#moves'), pauseBtn = $('#pause');
 let moveBtns = [], swBtn = null;
 function setControls(on){ movesEl.hidden = !on; pauseBtn.hidden = !on; if(!on) releaseJoy(); }
@@ -13373,6 +13374,7 @@ if(ISLE){
   $('#campBtn').addEventListener('click', () => { ac(); sfx.blip(); state = 'title'; show('title'); });
   $('#shopSignBtn').addEventListener('click', () => { ac(); sfx.blip(); openStore(); });
   $('#isleSetBtn').addEventListener('click', () => { ac(); sfx.blip(); openSettings('play'); });
+  $('#setStory').addEventListener('click', () => { ac(); sfx.go(); tutSeen = {}; try{ STORE.setItem('critterclash.tutorial', '{}'); }catch(e){} beamNow(1); storyOpen(); });   // the tips come back as each place is visited; progress isn't touched
   $('#mapBtn').addEventListener('click', goMap); $('#isleIntro').addEventListener('click', isleStart);
   $('#syNext').addEventListener('click', () => { ac(); storyNext(); }); $('#sySkip').addEventListener('click', () => { sfx.blip(); storyEnd(); });
   { const g = $('#mapIc').getContext('2d'), p = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };   // the MAP icon: the island and its lighthouse
