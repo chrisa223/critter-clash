@@ -64,7 +64,8 @@ window.loadPeer();
   --bevel:inset -4px -5px 0 rgba(0,0,0,.18),inset 3px 3px 0 rgba(255,255,255,.32);
   color-scheme:dark;
 }
-html{height:100%;box-sizing:border-box;overflow:hidden;overscroll-behavior:none;background:var(--night)}
+html{height:100%;box-sizing:border-box;overflow:hidden;overscroll-behavior:none;background:var(--night);cursor:var(--cur-arrow,default)}
+html.carry,html.carry *{cursor:var(--cur-shut,grabbing)!important}
 body{height:100%;background:var(--night);color:var(--cream);font-family:var(--body);font-size-adjust:.53;font-synthesis:none;overflow:hidden;overscroll-behavior:none;
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 *{box-sizing:border-box}
@@ -78,7 +79,7 @@ button{border:0;border-radius:0}
 
 #pause{position:absolute;top:calc(var(--u)*6);right:calc(var(--u)*6);width:calc(var(--u)*18);height:calc(var(--u)*18);
   min-width:44px;min-height:44px;background:var(--cream);color:var(--ink);font-family:var(--display);font-size:12px;
-  box-shadow:var(--bevel),var(--pb),var(--lip);touch-action:none;cursor:pointer}
+  box-shadow:var(--bevel),var(--pb),var(--lip);touch-action:none;cursor:var(--cur-hand,pointer)}
 
 #moves{position:absolute;left:calc(var(--u)*3);bottom:max(12px,calc(var(--u)*3));display:flex;flex-direction:column;gap:12px}
 /* wide screens: the buttons sit in the empty space beside the arena; tight ones: they narrow so they never cover your stats */
@@ -103,7 +104,7 @@ button{border:0;border-radius:0}
 #frame.tight .mv .nm{font-size:11px;letter-spacing:0}
 #frame.tight .mv .ty{font-size:10.5px;letter-spacing:.03em}
 .mv{--cd:0;position:relative;width:106px;height:43px;background:var(--tc);color:var(--tx);
-  font-family:var(--display);text-align:left;padding:6px 8px;touch-action:none;cursor:pointer;
+  font-family:var(--display);text-align:left;padding:6px 8px;touch-action:none;cursor:var(--cur-hand,pointer);
   box-shadow:var(--bevel),var(--pb),var(--lip);display:flex;flex-direction:column;justify-content:space-between}
 .mv.pressed{translate:0 4px;box-shadow:inset -4px -3px 0 rgba(0,0,0,.18),var(--pb),0 3px 0 0 rgba(8,4,16,.55)}
 .mv::after{content:"";position:absolute;inset:0;pointer-events:none;
@@ -124,9 +125,6 @@ button{border:0;border-radius:0}
 .mv.lock .nm,.mv.lock .ty,.mv.lock .cdn{opacity:.4}
 .mv.lock .pz,.mv.off .pz{display:block;left:50%;top:50%;translate:-50% -50%;font-size:9px;padding:5px 6px 4px}
 .mv.off .pz{background:#b9a8ff}   /* ASLEEP */
-.mv .kb,.bn .kb{position:absolute;z-index:4;pointer-events:none;font-family:var(--label);font-size:10px;line-height:1;padding:2px 4px 1px;background:var(--ink);color:var(--cream);opacity:.85}
-.mv .kb{right:4px;bottom:4px}
-.bn .kb{left:3px;top:3px}   /* the key for it (computers only) */
 @keyframes parbuzz{50%{translate:1px 0}}
 @media (prefers-reduced-motion:reduce){.mv.lock{animation:none}}
 :root.reduced .mv.lock{animation:none}
@@ -148,7 +146,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* phones never enla
   text-shadow:3px 3px 0 var(--ember),6px 6px 0 var(--ink);text-wrap:balance}
 .logo span{display:block;color:var(--cream);text-shadow:3px 3px 0 #6d5cf0,6px 6px 0 var(--ink)}
 .tag{font-size:16px;color:var(--muted);margin:0;max-width:34ch}
-.btn{font-family:var(--display);font-size:13px;padding:14px 22px;margin:3px;cursor:pointer;
+.btn{font-family:var(--display);font-size:13px;padding:14px 22px;margin:3px;cursor:var(--cur-hand,pointer);
   background:var(--volt);color:var(--ink);box-shadow:var(--bevel),var(--pb),var(--lip);touch-action:pan-y}
 .btn:active{translate:0 4px;box-shadow:inset -4px -3px 0 rgba(0,0,0,.18),var(--pb),0 3px 0 0 rgba(8,4,16,.55)}
 .btn.alt{background:var(--cream)}
@@ -163,7 +161,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* phones never enla
 /* Playing cards: inner suit-colored frame, corner index (letter + type "suits"), checkered art window, name banner. */
 .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 20px;width:100%;max-width:400px;padding:6px 8px 12px}
 .card{--suit:#f7cf2e;position:relative;min-width:0;aspect-ratio:5/7;padding:12px 12px 34px;
-  background:var(--cream);color:var(--ink);text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:7px;
+  background:var(--cream);color:var(--ink);text-align:left;cursor:var(--cur-hand,pointer);display:flex;flex-direction:column;gap:7px;
   font-family:var(--body);touch-action:pan-y;
   box-shadow:inset 0 0 0 4px var(--cream),inset 0 0 0 6px var(--suit),var(--pb),var(--lip)}
 .card[aria-pressed="true"]{translate:0 -5px;
@@ -193,6 +191,12 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* phones never enla
 .card li b{width:8px;height:8px;margin-left:2px;background:var(--tc);box-shadow:0 0 0 2px var(--ink);flex:none}
 .blurb{font-size:12.5px;line-height:1.3;color:#4a4060;margin:0}
 .card.compact .blurb{display:none}
+/* a card wearing card art: in its picture box, or over the whole card */
+.hasart .art,.hasart .mon-art{background:var(--cart) center/cover}
+.hasart .art img,.hasart .mon-art canvas{visibility:hidden}
+.card.fullart,.mcard.fullart{background:var(--cart) center/cover}
+.fullart .art,.fullart .mon-art{background:none;box-shadow:none}
+.fullart :is(.role,.stat){background:rgba(248,243,227,.86)}
 /* Card sizing: one fixed 5:7 design (160x224) scaled as a whole by --k, so cards never get squeezed out of shape.
    layoutCards() picks columns/rows (at most 3 per row) and the scale that fits the screen. */
 .cards{display:flex;flex-wrap:wrap;justify-content:center;gap:22px 14px;max-width:none;width:auto;padding:6px 8px 14px}
@@ -272,7 +276,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* phones never enla
 .pack.bigcos .pklogo,.pack.bigcos .pkname,.pack.bigcos .pkn{color:#3a2210;text-shadow:1px 1px 0 #fff3a8}
 /* a shop drop's card: its picture big, its name and what it does */
 /* a pack's drop as a real card: rarity tag, the picture in a box, a name plate, what kind of thing it is, a text box, rarity pips */
-.card.pkdrop{display:flex;flex-direction:column;align-items:stretch;text-align:left;gap:4px;padding:8px 8px 7px;cursor:default;background:#fdfaf1;box-shadow:none}
+.card.pkdrop{display:flex;flex-direction:column;align-items:stretch;text-align:left;gap:4px;padding:8px 8px 7px;cursor:var(--cur-arrow,default);background:#fdfaf1;box-shadow:none}
 .pdtop{position:relative;display:flex;align-items:center;justify-content:space-between;gap:4px;height:17px;flex:none}
 .pdnm{font-family:var(--label);font-size:16px;line-height:1;letter-spacing:.03em;white-space:nowrap}
 .pdtop .chips{flex:none;flex-wrap:nowrap;gap:4px;justify-content:flex-end}
@@ -339,7 +343,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* phones never enla
 #pkHint{min-height:2.7em;display:flex;align-items:center;justify-content:center}
 #pack > .row{min-height:52px;align-items:center}   /* the pack, the card and the summary share one spot: nothing jumps when one replaces another */
 .pack{position:relative;width:228px;height:330px;   /* a bit bigger than a card (200 × 280 plus its rarity ring), so the card fits inside it as it comes out */
-  touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;outline:none;will-change:transform;transition:transform .3s cubic-bezier(.2,.8,.2,1);
+  touch-action:none;user-select:none;-webkit-user-select:none;cursor:var(--cur-open,grab);outline:none;will-change:transform;transition:transform .3s cubic-bezier(.2,.8,.2,1);
   /* the pixel outline follows the pack's uneven shape */
   filter:drop-shadow(3px 0 0 var(--ink)) drop-shadow(-3px 0 0 var(--ink)) drop-shadow(0 3px 0 var(--ink)) drop-shadow(0 -3px 0 var(--ink)) drop-shadow(0 9px 0 rgba(8,4,16,.5))}
 /* foil: fine grain, crinkles running down the pack, a glossy streak, and pillow shading where the foil curves away at the sides */
@@ -372,7 +376,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* phones never enla
 .pkname{font-family:var(--display);font-size:9px;letter-spacing:.1em;color:var(--cream);text-shadow:1px 1px 0 var(--ink)}
 .pkn{font-family:var(--label);font-size:18px;color:var(--cream);background:rgba(26,16,32,.55);padding:2px 10px}
 .pkreveal{display:flex;flex-direction:column;align-items:center;gap:10px}
-.pkcard{all:unset;cursor:grab;display:block;position:absolute;left:0;top:0;z-index:2;width:200px;height:280px;touch-action:pan-y;will-change:transform}
+.pkcard{all:unset;cursor:var(--cur-open,grab);display:block;position:absolute;left:0;top:0;z-index:2;width:200px;height:280px;touch-action:pan-y;will-change:transform}
 .pkcard:focus-visible{outline:3px solid #8fb4f0;outline-offset:6px}
 .pkcard .card{zoom:1.25;pointer-events:none}
 .pkcard.flip{animation:pkflip .36s cubic-bezier(.45,0,.55,1)}
@@ -491,7 +495,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* phones never enla
 .sdinfo.said{background:#e8f7e0}
 .sdold{width:min(100%,460px);display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .sdold .lbl,.sdask{margin:0;font-family:var(--display);font-size:8px;letter-spacing:.1em;color:var(--muted)}
-.sdchip{display:flex;align-items:center;gap:6px;padding:6px 8px 5px;border:0;background:#2a3d6e;box-shadow:0 0 0 2px var(--ink);font-family:var(--label);font-size:14px;color:var(--cream);cursor:pointer}
+.sdchip{display:flex;align-items:center;gap:6px;padding:6px 8px 5px;border:0;background:#2a3d6e;box-shadow:0 0 0 2px var(--ink);font-family:var(--label);font-size:14px;color:var(--cream);cursor:var(--cur-hand,pointer)}
 .sdchip b{width:8px;height:8px;background:var(--tc);box-shadow:0 0 0 2px var(--ink)}
 .sdchip[aria-pressed="true"]{background:#fff8e6;color:var(--ink);box-shadow:0 0 0 3px var(--ink),0 0 10px rgba(255,212,90,.6)}
 .sdforget{width:min(100%,460px);display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
@@ -501,7 +505,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* phones never enla
 #gaStudy .gabtns{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}
 #gaStudy .gabtns .btn{padding:10px 16px}
 @media (max-height:820px){#gaStudy #sdHint{display:none}}
-.gaslot{all:unset;box-sizing:border-box;position:relative;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 4px 6px;background:#241a38;box-shadow:0 0 0 2px var(--ink);min-width:0}
+.gaslot{all:unset;box-sizing:border-box;position:relative;cursor:var(--cur-hand,pointer);display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 4px 6px;background:#241a38;box-shadow:0 0 0 2px var(--ink);min-width:0}
 .gaslot:focus-visible{outline:3px solid #8fb4f0;outline-offset:2px}
 .gaslot.sel{background:#3a2c55;box-shadow:0 0 0 2px var(--ink),0 0 0 4px var(--volt)}
 .gaslot img{width:44px;height:44px;image-rendering:pixelated}
@@ -520,7 +524,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* phones never enla
 .grscene{position:relative;width:min(100%,460px,calc((100dvh - 410px)*1.5));min-width:min(100%,200px);aspect-ratio:3/2;box-shadow:0 0 0 3px var(--ink),0 6px 0 3px rgba(0,0,0,.3);border-radius:4px;overflow:hidden;background:#1a1020}
 .grscene canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
 .grhits{position:absolute;inset:0}
-.grhit{position:absolute;margin:0;padding:0;background:none;border:0;border-radius:8px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.grhit{position:absolute;margin:0;padding:0;background:none;border:0;border-radius:8px;cursor:var(--cur-hand,pointer);-webkit-tap-highlight-color:transparent}
 .grhit:focus-visible{outline:3px solid var(--volt);outline-offset:-2px}
 .grinfo{width:min(100%,460px);background:#fff8e6;box-shadow:0 0 0 3px var(--ink);min-height:58px}
 .grinfo .mt{color:var(--ink)}
@@ -537,7 +541,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* phones never enla
 #gaReward.camp.full .grscene{width:min(100%,460px,calc((100dvh - 500px)*1.5));min-width:min(100%,165px)}
 #gaReward.camp #grSwap{padding:6px 8px 8px}
 .rcteam{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.rcmate{margin:0;padding:4px 5px;display:flex;align-items:center;gap:4px;min-width:0;text-align:left;background:#f4e6c8;color:var(--ink);border:0;box-shadow:0 0 0 2px var(--ink),0 3px 0 2px rgba(0,0,0,.35);border-radius:3px;cursor:pointer;font:inherit}
+.rcmate{margin:0;padding:4px 5px;display:flex;align-items:center;gap:4px;min-width:0;text-align:left;background:#f4e6c8;color:var(--ink);border:0;box-shadow:0 0 0 2px var(--ink),0 3px 0 2px rgba(0,0,0,.35);border-radius:3px;cursor:var(--cur-hand,pointer);font:inherit}
 .rcmate img{flex:none;width:30px;height:30px;image-rendering:pixelated}
 .rcmate span{display:flex;flex-direction:column;min-width:0}
 .rcmate b{font-family:var(--display);font-size:8px;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -571,7 +575,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* phones never enla
 .gahold{display:flex;flex-wrap:wrap;gap:6px;width:100%}
 #gaRun .gahold .btn{margin:0;padding:5px 8px 5px 5px;display:flex;align-items:center;gap:6px;font-size:13px;min-height:0;flex:0 1 auto;width:auto;max-width:100%}
 #gaRun .gahold .btn span{white-space:nowrap}
-#gaRun .gahold .brew{cursor:default;background:#e6f4ec}
+#gaRun .gahold .brew{cursor:var(--cur-arrow,default);background:#e6f4ec}
 #gaRun .gahold .brew i{color:#1f6b2c}
 .gahold .btn img{width:24px;height:24px;image-rendering:pixelated;background:repeating-conic-gradient(#efe6d0 0 25%,#e6dcc4 0 50%) 0 0/6px 6px;box-shadow:0 0 0 2px var(--ink)}
 .gahold .btn i{font-style:normal;font-family:var(--display);font-size:7px;color:#a83a30}
@@ -593,7 +597,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* phones never enla
 @media (max-height:760px){ #gaRec .garows dt,#gaRec .garows dd{padding:6px 0 5px} #gaRec .garows dd{font-size:17px} #gaRec{gap:8px} }
 @media (max-height:600px){ #gaRec .garows dt,#gaRec .garows dd{padding:4px 0 3px} #gaRec .garows dd{font-size:15px} .gamast img{width:26px;height:26px} }
 .gaws .galbl{width:100%;max-width:340px;margin:4px 0 -2px}
-.gaitem[aria-disabled="true"]{cursor:default}
+.gaitem[aria-disabled="true"]{cursor:var(--cur-arrow,default)}
 /* the Beacon INDEX: a grid of everything that unlocks; gray until found, then tap one to read about it below its grid */
 .ixsecs{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
 .gaidx .galbl{display:flex;justify-content:space-between;gap:8px}
@@ -602,7 +606,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* phones never enla
 .ixt .gi{flex:none;display:grid;place-items:center;width:36px;height:36px;background:repeating-conic-gradient(#efe6d0 0 25%,#e6dcc4 0 50%) 0 0/8px 8px;box-shadow:0 0 0 2px var(--ink)}
 .ixt .gi img{width:28px;height:28px;object-fit:contain;image-rendering:pixelated}
 .ixt .ixn{font-family:var(--body);font-weight:700;font-size:10px;letter-spacing:0;text-transform:none;line-height:1.15;text-align:center;width:100%;min-height:2.3em;overflow:hidden;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.btn.ixt:disabled{opacity:1;background:#d9d2c0;cursor:default}
+.btn.ixt:disabled{opacity:1;background:#d9d2c0;cursor:var(--cur-arrow,default)}
 .btn.ixt:disabled .gi{position:relative}
 .btn.ixt:disabled .gi img{filter:brightness(0);opacity:.1}   /* not found yet: a faint shadow under a big ? */
 .btn.ixt:disabled .gi::after{content:"?";position:absolute;inset:0;display:grid;place-items:center;font-family:var(--label);font-size:20px;color:#7d7462}
@@ -647,7 +651,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* phones never enla
 .mvback .gapw span{display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--ink);color:var(--volt);font-family:var(--label);font-size:11px;line-height:1;padding:3px 0 2px}
 .mvback .gapw small{font-size:9px;letter-spacing:.06em;color:#c9c3d6}
 #gcCards.flipping .gcw:not(:has(.cwrap.open)){opacity:.45;filter:saturate(.5);transition:opacity .22s ease,filter .22s ease}
-#gcCards .cwrap > .card{cursor:pointer}
+#gcCards .cwrap > .card{cursor:var(--cur-hand,pointer)}
 .gcbar .gcup{margin:4px 0 0;padding:8px 4px;font-size:10px}
 /* CARDS pop-up (YOU GOT): the card lands, its count fills and it bursts; tap to close */
 #gaLearn{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(4,8,22,.82);opacity:0;transition:opacity .2s ease;
@@ -668,7 +672,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* phones never enla
 .glrow b{width:11px;height:11px;flex:none;background:var(--tc);box-shadow:0 0 0 2px var(--ink)}
 .glrow span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .glrow em{flex:none;font-style:normal;font-family:var(--display);font-size:8px;letter-spacing:.08em}
-button.glrow{cursor:pointer}
+button.glrow{cursor:var(--cur-hand,pointer)}
 button.glrow:hover{background:#2f2448}
 button.glrow:active{translate:0 1px}
 .glrow.new{background:#fff8e6;color:var(--ink);box-shadow:0 0 0 3px var(--ink),0 0 14px rgba(255,212,90,.5)}
@@ -679,7 +683,7 @@ button.glrow:active{translate:0 1px}
 .glask{margin:2px 0 0;font-family:var(--display);font-size:9px;letter-spacing:.1em;color:var(--muted);text-align:center}
 #gaLearn .gabtns{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;width:100%}
 :root.reduced #gaLearn *,:root.reduced #gaLearn{animation:none !important;transition:none !important}
-#gcUp{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(10,6,20,.9);opacity:0;transition:opacity .25s ease;cursor:pointer;--volt:#ff9a3c;--ch:0;overflow:hidden}
+#gcUp{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(10,6,20,.9);opacity:0;transition:opacity .25s ease;cursor:var(--cur-hand,pointer);--volt:#ff9a3c;--ch:0;overflow:hidden}
 #gcUp.on{opacity:1}
 #gcUp[hidden]{display:none}
 #gcUp:focus{outline:none}
@@ -736,10 +740,10 @@ button.glrow:active{translate:0 1px}
 .swHead{display:flex;align-items:center;gap:8px;font-family:var(--display);font-size:9px;color:var(--cream)}
 .swHead #swTitle{flex:1}
 #swTimer{font-family:var(--display);font-size:12px;color:#ffb46b}
-#swClose{font-family:var(--display);font-size:11px;background:var(--cream);color:var(--ink);padding:6px 8px 5px;min-width:32px;min-height:32px;box-shadow:var(--pb2);cursor:pointer}
+#swClose{font-family:var(--display);font-size:11px;background:var(--cream);color:var(--ink);padding:6px 8px 5px;min-width:32px;min-height:32px;box-shadow:var(--pb2);cursor:var(--cur-hand,pointer)}
 #swCards{display:flex;gap:10px;justify-content:center}
 .swc{flex:1;max-width:170px;display:grid;grid-template-columns:44px 1fr;grid-template-rows:auto auto auto auto;column-gap:7px;row-gap:3px;align-items:center;text-align:left;
-  background:var(--cream);color:var(--ink);padding:7px;box-shadow:inset 0 0 0 3px var(--cream),inset 0 0 0 5px var(--volt),var(--pb);cursor:pointer;font-family:var(--body);touch-action:pan-y;min-height:44px}
+  background:var(--cream);color:var(--ink);padding:7px;box-shadow:inset 0 0 0 3px var(--cream),inset 0 0 0 5px var(--volt),var(--pb);cursor:var(--cur-hand,pointer);font-family:var(--body);touch-action:pan-y;min-height:44px}
 .swc img{grid-row:1 / span 4;width:44px;height:44px;image-rendering:pixelated}
 .swc .swn{font-family:var(--display);font-size:9px}
 .swc .chips{justify-content:flex-start;gap:2px}
@@ -747,7 +751,7 @@ button.glrow:active{translate:0 1px}
 .swc .swhp{height:5px;background:#d8cfb6;box-shadow:var(--pb2)}
 .swc .swhp i{display:block;height:100%;background:#58d26b}
 .swc .swinfo{font-size:11.5px;font-weight:700}
-.swc:disabled{filter:grayscale(1);opacity:.55;cursor:not-allowed}
+.swc:disabled{filter:grayscale(1);opacity:.55;cursor:var(--cur-no,not-allowed)}
 .swc:focus-visible{outline:3px solid #8fb4f0;outline-offset:4px}
 .card.rnd .art{height:84px;align-items:center}
 .card.rnd .q{font-family:var(--display);font-size:44px;line-height:1;color:var(--cream);text-shadow:3px 3px 0 var(--ink),-2px -2px 0 var(--ink),2px -2px 0 var(--ink),-2px 2px 0 var(--ink)}
@@ -758,14 +762,14 @@ button.glrow:active{translate:0 1px}
 
 .diff{display:flex;gap:14px;width:100%;max-width:400px;padding:0 6px}
 .dbtn,.mbtn{flex:1;min-width:0;font-family:var(--display);font-size:10px;padding:10px 4px 7px;
-  background:var(--panel);color:var(--cream);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;
+  background:var(--panel);color:var(--cream);cursor:var(--cur-hand,pointer);display:flex;flex-direction:column;align-items:center;gap:5px;
   box-shadow:inset -4px -5px 0 rgba(0,0,0,.25),inset 3px 3px 0 rgba(255,255,255,.08),var(--pb),var(--lip);touch-action:pan-y}
 .dbtn small,.mbtn small{font-family:var(--body);font-weight:700;font-size:12.5px;letter-spacing:.08em;min-height:13px;color:var(--muted)}
 .dbtn[aria-pressed="true"],.mbtn[aria-pressed="true"]{background:var(--volt);color:var(--ink);box-shadow:var(--bevel),var(--pb),var(--lip)}
 .dbtn[aria-pressed="true"] small,.mbtn[aria-pressed="true"] small{color:#6a5410}
-.dbtn:disabled,.mbtn:disabled{cursor:not-allowed;opacity:.55;box-shadow:var(--pb);
+.dbtn:disabled,.mbtn:disabled{cursor:var(--cur-no,not-allowed);opacity:.55;box-shadow:var(--pb);
   background:repeating-linear-gradient(45deg,#231c37 0 6px,#2d2546 6px 12px)}
-#onModeRow .mbtn:disabled,#modeRow .mbtn:disabled{cursor:default}   /* the guest sees the host's choice: the chosen mode stays lit */
+#onModeRow .mbtn:disabled,#modeRow .mbtn:disabled{cursor:var(--cur-arrow,default)}   /* the guest sees the host's choice: the chosen mode stays lit */
 #onModeRow .mbtn:disabled[aria-pressed="true"],#modeRow .mbtn:disabled[aria-pressed="true"]{opacity:1;background:var(--volt);color:var(--ink);box-shadow:var(--bevel),var(--pb),var(--lip)}
 #onSetup.ro > :not(#onArenaLine){display:none}   /* the guest: just the setup line */
 #onSetup.ro{padding-top:8px;padding-bottom:8px}
@@ -784,7 +788,7 @@ button.glrow:active{translate:0 1px}
 #online > :first-child,#royale > :first-child{margin-top:auto}   /* with the pinned bar taking the space below, the menu would hug the top: center it */
 #online:has(#onLobby[hidden]) #onReadyBtn,#royale:has(#brLobby[hidden]) #brReadyBtn{display:none}
 #app.tutpad .dock{bottom:calc(var(--tutpad,0px) - var(--scrpb,24px))}
-.mtile{min-width:0;display:flex;flex-direction:column;gap:5px;padding:3px 3px 4px;background:var(--panel);cursor:pointer;font-family:var(--body);font-weight:600;
+.mtile{min-width:0;display:flex;flex-direction:column;gap:5px;padding:3px 3px 4px;background:var(--panel);cursor:var(--cur-hand,pointer);font-family:var(--body);font-weight:600;
   box-shadow:var(--pb2),0 6px 0 0 rgba(8,4,16,.55);touch-action:pan-y}
 .mtile canvas{display:block;width:100%;aspect-ratio:1;image-rendering:pixelated}
 .mtile .chip{display:block;font-size:10.5px;letter-spacing:.02em;padding:1px 0;margin:2px;text-align:center;white-space:nowrap;overflow:hidden}
@@ -810,19 +814,19 @@ button.glrow:active{translate:0 1px}
 .supips i.on{background:#58d26b}
 .supips:empty{display:none}
 .suglass{position:absolute;left:0;right:0;top:calc(var(--u)*2);display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*3)}
-.sulens{padding:0;border:0;background:none;cursor:pointer;display:block;touch-action:none}
+.sulens{padding:0;border:0;background:none;cursor:var(--cur-hand,pointer);display:block;touch-action:none}
 .sulens canvas{display:block;width:calc(var(--u)*112);height:calc(var(--u)*28);image-rendering:pixelated}
-.suarr{width:calc(var(--u)*22);min-width:44px;height:44px;padding:0;border:0;background:none;color:#ffd23f;cursor:pointer;display:grid;place-items:center;filter:drop-shadow(0 2px 0 #120d1c)}
+.suarr{width:calc(var(--u)*22);min-width:44px;height:44px;padding:0;border:0;background:none;color:#ffd23f;cursor:var(--cur-hand,pointer);display:grid;place-items:center;filter:drop-shadow(0 2px 0 #120d1c)}
 .suarr svg{width:12px}
 .suarr:active{translate:0 2px}
-.suland{position:absolute;left:50%;top:calc(var(--u)*30);translate:-50% 0;display:flex;align-items:center;gap:7px;padding:6px 10px 5px;border:0;cursor:pointer;white-space:nowrap;touch-action:none;
+.suland{position:absolute;left:50%;top:calc(var(--u)*30);translate:-50% 0;display:flex;align-items:center;gap:7px;padding:6px 10px 5px;border:0;cursor:var(--cur-hand,pointer);white-space:nowrap;touch-action:none;
   font-family:var(--label);font-size:clamp(14px,4.4cqw,18px);line-height:1;letter-spacing:.05em;color:#fff3d6;background:rgba(18,13,34,.94);box-shadow:0 0 0 2px #c89a3a,0 0 0 4px #120d1c}
 .suland i{width:10px;height:10px;background:var(--tc);box-shadow:0 0 0 2px #120d1c}
 .suseg{position:absolute;left:50%;top:50%;translate:-50% -50%;display:flex;box-shadow:var(--pb),var(--lip);background:var(--ink)}
-.suseg button{border:0;margin:0;cursor:pointer;min-width:62px;min-height:40px;padding:4px 10px 0;font-family:var(--display);font-size:12px;color:#d8d0ea;background:#3a2f58;touch-action:none}
+.suseg button{border:0;margin:0;cursor:var(--cur-hand,pointer);min-width:62px;min-height:40px;padding:4px 10px 0;font-family:var(--display);font-size:12px;color:#d8d0ea;background:#3a2f58;touch-action:none}
 .suseg button + button{margin-left:3px}
 .suseg button[aria-pressed="true"]{background:var(--volt);color:var(--ink);box-shadow:var(--bevel)}
-.suseg button:disabled{opacity:.5;cursor:default}
+.suseg button:disabled{opacity:.5;cursor:var(--cur-arrow,default)}
 .sudock{position:absolute;left:0;right:0;bottom:calc(var(--u)*5);display:flex;gap:16px;justify-content:center}
 .sudock .btn{margin:0;touch-action:none}
 .sudock #fightBtn{min-width:150px}
@@ -843,8 +847,7 @@ button.glrow:active{translate:0 1px}
 .supanel .diff{max-width:420px;padding:0 4px;box-sizing:border-box;margin-bottom:4px}
 .supanel.nudge{animation:sunudge .5s ease}
 @keyframes sunudge{0%,100%{translate:0 0;filter:none}25%{translate:-6px 0;filter:brightness(1.35)}60%{translate:5px 0;filter:brightness(1.2)}}
-.sukey{display:none;margin-left:10px;padding:3px 6px 1px;font-family:var(--label);font-size:13px;letter-spacing:.05em;color:#5a4410;background:rgba(255,255,255,.4);box-shadow:0 0 0 2px rgba(90,68,16,.55)}
-#app.suwide .sukey{display:inline-block}
+/* (keys still work on a computer; they're listed in HOW TO PLAY, not on the buttons) */
 #app.suwide .suspot .suchg{display:none}
 #app.suwide .sudock #fightBtn{min-width:190px}
 #app.suwide.sumap #setup{display:flex !important;pointer-events:none}
@@ -856,7 +859,7 @@ button.glrow:active{translate:0 1px}
 @media (hover:hover){.suspot:hover .wtag{background:#2c3568;box-shadow:0 0 0 2px #ffe36a,0 0 0 4px #120d1c,0 0 14px 2px rgba(255,227,106,.45)}.suarr:hover{color:#fff3b0}.suland:hover{background:#2c2450}.suseg button:not([aria-pressed="true"]):not(:disabled):hover{background:#51427a}.supanel .card:not(.locked):not([aria-pressed="true"]):hover{translate:0 -3px}}
 @media (prefers-reduced-motion:reduce){.supanel.nudge{animation:none;outline:3px solid #ffe36a}}
 /* the pickers as trays over the field (single player; online they stay full screens) */
-#suShade{position:absolute;inset:0;z-index:9;border:0;padding:0;background:none;cursor:pointer}
+#suShade{position:absolute;inset:0;z-index:9;border:0;padding:0;background:none;cursor:var(--cur-hand,pointer)}
 .screen.sheet,#app.tutpad .screen.sheet{inset:auto 0 0 0;max-height:86%;gap:8px;justify-content:flex-start;padding-top:14px;padding-bottom:0;--scrpb:0px;
   background:linear-gradient(#2a2144,#1b1530);box-shadow:0 -3px 0 0 var(--ink),0 -6px 0 0 #c89a3a,0 -9px 0 0 var(--ink)}
 .screen.sheet > *{animation:none}
@@ -887,7 +890,7 @@ button.glrow:active{translate:0 1px}
 .wstage{position:absolute;inset:0;overflow:hidden}
 .wstage > canvas{position:absolute;left:0;top:0;display:block;image-rendering:pixelated}
 .wbox{position:absolute;left:0;top:0;width:0;height:0;container-type:inline-size}
-.whit{position:absolute;padding:0;margin:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.whit{position:absolute;padding:0;margin:0;border:0;background:none;cursor:var(--cur-hand,pointer);-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .btn.wsign{position:absolute;translate:-50% -50%;margin:0;padding:clamp(4px,1.5cqw,7px) clamp(6px,2.4cqw,11px) clamp(3px,1.2cqw,6px);display:flex;flex-direction:column;align-items:center;gap:clamp(1px,.7cqw,3px);
   color:#fff3d6;text-shadow:1px 1px 0 #3a2210;background:linear-gradient(#a8703c 0 50%,#9a6434 50% 100%);box-shadow:inset 0 2px 0 rgba(255,220,160,.35),inset 0 -2px 0 rgba(40,20,5,.35),0 0 0 2px #3a2210,0 4px 0 1px rgba(8,4,16,.4);white-space:nowrap;z-index:2}
 .btn.wsign::after{content:'';position:absolute;left:50%;top:calc(100% + 2px);width:5px;height:clamp(4px,2cqw,8px);translate:-50% 0;background:#6a4020;box-shadow:0 0 0 2px #3a2210;pointer-events:none}
@@ -900,7 +903,7 @@ button.glrow:active{translate:0 1px}
 #play .wbox{--wrim:#3f7f4a}
 #gauntlet .wbox{--wrim:#2c4a7a}
 /* THE CONNECTED WORLD: the MAP button, the lighthouse beam that carries you between places, the island's opening */
-#mapBtn{position:absolute;z-index:15;left:calc(env(safe-area-inset-left,0px) + 8px);top:calc(env(safe-area-inset-top,0px) + 8px);width:48px;height:50px;margin:0;padding:4px 2px 3px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+#mapBtn{position:absolute;z-index:15;left:calc(env(safe-area-inset-left,0px) + 8px);top:calc(env(safe-area-inset-top,0px) + 8px);width:48px;height:50px;margin:0;padding:4px 2px 3px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;cursor:var(--cur-hand,pointer);touch-action:manipulation;-webkit-tap-highlight-color:transparent;
   color:#fff3d6;background:linear-gradient(rgba(26,32,66,.96),rgba(12,16,38,.96));box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 0 0 2px #c89a3a,0 0 0 4px #120d1c,0 4px 0 3px rgba(4,4,12,.45);font-family:var(--label);font-size:13px;letter-spacing:.06em;line-height:1;white-space:nowrap}
 #mapBtn[hidden]{display:none}
 #mapBtn canvas{width:30px;height:28px;object-fit:contain;image-rendering:pixelated}
@@ -933,7 +936,7 @@ button.glrow:active{translate:0 1px}
 .signcoin img{width:clamp(9px,3cqw,13px);height:clamp(9px,3cqw,13px);image-rendering:pixelated}
 #play .wsign,#play .isleset{transition:opacity .35s,scale .35s cubic-bezier(.2,.8,.3,1.4)}
 #play.intro .wsign,#play.intro .isleset{opacity:0;scale:.6;pointer-events:none;visibility:hidden}
-.isleintro{position:absolute!important;inset:0;z-index:6!important;margin:0;padding:max(5vh,20px) 16px max(9vh,40px);border:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;cursor:pointer;color:inherit;-webkit-tap-highlight-color:transparent;
+.isleintro{position:absolute!important;inset:0;z-index:6!important;margin:0;padding:max(5vh,20px) 16px max(9vh,40px);border:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;cursor:var(--cur-hand,pointer);color:inherit;-webkit-tap-highlight-color:transparent;
   background:linear-gradient(rgba(8,12,40,.55),rgba(8,12,40,0) 34% 70%,rgba(8,12,40,.6))}
 .isleintro[hidden]{display:none}
 .isleintro .logo{font-weight:400;font-size:clamp(34px,min(11.5vw,11vh),74px)}
@@ -977,7 +980,7 @@ button.glrow:active{translate:0 1px}
 #sparkfly{position:absolute;inset:0;z-index:16;overflow:hidden;pointer-events:none}
 #sparkfly i{position:absolute;left:0;top:0;width:6px;height:6px;background:#ffe36a;box-shadow:0 0 0 2px rgba(255,170,60,.55),0 0 10px 3px rgba(255,214,90,.6)}
 /* a place in a world scene that is itself the button, with a floating name tag (icon, name, a short line) pointing at it */
-.wspot{position:absolute;padding:0;margin:0;border:0;background:none;-webkit-appearance:none;appearance:none;color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;z-index:2}
+.wspot{position:absolute;padding:0;margin:0;border:0;background:none;-webkit-appearance:none;appearance:none;color:inherit;font:inherit;cursor:var(--cur-hand,pointer);-webkit-tap-highlight-color:transparent;touch-action:manipulation;z-index:2}
 .wspot:focus-visible{outline:2px dashed #ffe36a;outline-offset:2px}
 .wtag{position:absolute;left:50%;bottom:calc(100% + 9px);translate:-50% 0;width:max-content;max-width:none;box-sizing:border-box;display:flex;align-items:center;gap:clamp(3px,1.3cqw,6px);padding:clamp(3px,1.1cqw,5px) clamp(5px,2cqw,9px) clamp(3px,1cqw,4px) clamp(4px,1.6cqw,7px);
   background:linear-gradient(rgba(26,32,66,.94),rgba(12,16,38,.94));box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 0 0 2px #c89a3a,0 0 0 4px #120d1c,0 4px 0 3px rgba(4,4,12,.45);
@@ -1035,7 +1038,7 @@ button.glrow:active{translate:0 1px}
 #coachText{margin:0;font-size:16px;line-height:1.4}
 #coachText small{font-size:12px;color:#6a5f80}
 #coachBtns{display:flex;gap:10px;justify-content:space-between;align-items:center}
-#coachSkip{background:none;font-family:var(--display);font-size:9px;letter-spacing:.05em;color:#5a4f70;padding:12px 4px;min-height:44px;cursor:pointer}
+#coachSkip{background:none;font-family:var(--display);font-size:9px;letter-spacing:.05em;color:#5a4f70;padding:12px 4px;min-height:44px;cursor:var(--cur-hand,pointer)}
 #coachNext{font-size:10px;padding:9px 14px;margin:3px}
 #coachWait{font-size:12px;font-weight:600;color:#8a5a10}
 @media (prefers-reduced-motion:reduce){#coachSpot,#coachCard.pop{animation:none}}
@@ -1056,7 +1059,7 @@ button.glrow:active{translate:0 1px}
 .btn.small{font-size:11px;padding:10px 14px;min-height:44px}
 .devtag{font-family:var(--display);font-size:10px;letter-spacing:.14em;color:var(--ink);background:var(--ember);padding:6px 8px 5px;margin:-6px 0 0;box-shadow:var(--pb2)}
 #codeMsg.ok{color:var(--volt)}
-.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn:disabled{opacity:.5;cursor:var(--cur-no,not-allowed)}
 .hint.fine{font-size:14px;max-width:40ch}
 #cards.locked .card{pointer-events:none;filter:saturate(.6) brightness(.85)}
 #cards.locked .card[aria-pressed="true"]{filter:none}
@@ -1082,7 +1085,7 @@ button.glrow:active{translate:0 1px}
 .frr.host .frs{color:#ffd23f}
 .frr.req{background:#3f3270}
 .frr .btn.small{min-height:36px;padding:6px 10px;font-size:10px}
-.frr .frx{background:none;border:0;color:#8f87a6;font-family:var(--display);font-size:11px;padding:8px 6px;cursor:pointer;min-height:36px}
+.frr .frx{background:none;border:0;color:#8f87a6;font-family:var(--display);font-size:11px;padding:8px 6px;cursor:var(--cur-hand,pointer);min-height:36px}
 .frr .frx.sure{color:#ff6b6b}
 .frhead{font-family:var(--display);font-size:10px;letter-spacing:.12em;color:var(--muted);margin:4px 0 -2px;width:100%;max-width:420px}
 .brl.rd .brok{color:#7be07b}
@@ -1091,7 +1094,7 @@ button.glrow:active{translate:0 1px}
 .brl .brn i{font-style:normal;font-size:11px;color:#d9a441;margin-left:4px}
 .brl .brok{font-size:12px;letter-spacing:.06em;color:#bdb6cc}
 .brl{grid-template-columns:28px 1fr auto auto auto}   /* the last column: the host's KICK button */
-.kickb{min-height:32px;padding:4px 8px 3px;font-family:var(--label);font-size:14px;letter-spacing:.06em;line-height:1;background:#3a2a44;color:#ff9a8a;border:0;box-shadow:0 0 0 2px var(--ink);cursor:pointer}
+.kickb{min-height:32px;padding:4px 8px 3px;font-family:var(--label);font-size:14px;letter-spacing:.06em;line-height:1;background:#3a2a44;color:#ff9a8a;border:0;box-shadow:0 0 0 2px var(--ink);cursor:var(--cur-hand,pointer)}
 .kickb.sure{background:#ff6b6b;color:var(--ink)}
 .kickb:focus-visible{outline:3px solid #8fb4f0;outline-offset:3px}
 #brCards.locked .card,#onCards.locked .card{pointer-events:none;filter:saturate(.6) brightness(.85)}
@@ -1149,7 +1152,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 .logo,.panel-title,.big,.code,#codeInput,#cheatIn,#brCodeInput,#frCodeInput,.corner,.card.rnd .q,#pause{font-size-adjust:none}
 /* teammate icons (team battles): tap one to switch it in; both share the switch cooldown */
 #bench{position:absolute;z-index:6;display:flex;flex-direction:column;align-items:flex-start;gap:10px}
-.bn{--cd:0;position:relative;width:62px;height:62px;padding:0;background:var(--cream);cursor:pointer;touch-action:none;
+.bn{--cd:0;position:relative;width:62px;height:62px;padding:0;background:var(--cream);cursor:var(--cur-hand,pointer);touch-action:none;
   box-shadow:inset 0 0 0 3px var(--cream),inset 0 0 0 5px #6f5aa5,var(--pb),0 4px 0 0 rgba(8,4,16,.55)}
 .bn.queued{animation:bnq .5s ease-in-out infinite alternate}   /* a switch waiting for your critter to be free */
 @keyframes bnq{to{box-shadow:inset 0 0 0 3px var(--volt),inset 0 0 0 5px #6f5aa5,var(--pb),0 4px 0 0 rgba(8,4,16,.55)}}
@@ -1159,7 +1162,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 .bn::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(to bottom,rgba(18,10,32,.74) 0 calc(var(--cd) * 100%),transparent 0)}
 .bn .cdn{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;font-family:var(--label);font-size:22px;color:var(--cream);text-shadow:2px 2px 0 var(--ink);pointer-events:none}
 .bn.ready .cdn{display:none}
-.bn.ko{filter:grayscale(1);opacity:.5;cursor:not-allowed}
+.bn.ko{filter:grayscale(1);opacity:.5;cursor:var(--cur-no,not-allowed)}
 .bn.ko .cdn{display:flex;color:#ef4b3f;font-size:30px}
 .bn.pressed{translate:0 3px}
 .bn.pick{box-shadow:inset 0 0 0 3px var(--cream),inset 0 0 0 5px #ff6a3d,0 0 0 3px var(--ink),0 0 0 6px #ff6a3d;animation:benchPulse .6s ease-in-out infinite}
@@ -1167,9 +1170,9 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 @media (prefers-reduced-motion:reduce){.bn.pick{animation:none}}
 :root.reduced .bn.pick{animation:none}
 #spec{position:absolute;left:50%;translate:-50% 0;bottom:max(12px,calc(var(--u)*3));z-index:6;display:flex;align-items:stretch;gap:8px;pointer-events:auto;animation:scrin .3s ease-out}
-#spec .spb{width:48px;min-height:48px;padding:0;font-size:16px;line-height:1;background:var(--cream);color:var(--ink);box-shadow:var(--bevel),var(--pb),var(--lip);cursor:pointer;touch-action:pan-y}
+#spec .spb{width:48px;min-height:48px;padding:0;font-size:16px;line-height:1;background:var(--cream);color:var(--ink);box-shadow:var(--bevel),var(--pb),var(--lip);cursor:var(--cur-hand,pointer);touch-action:pan-y}
 #spec .spb:active{translate:0 3px}
-#spec .spb:disabled{opacity:.45;cursor:default}
+#spec .spb:disabled{opacity:.45;cursor:var(--cur-arrow,default)}
 #spec .spb:focus-visible{outline:3px solid #8fb4f0;outline-offset:4px}
 #spec .spw{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:120px;padding:4px 12px;background:rgba(18,13,34,.9);box-shadow:var(--pb);text-align:center;line-height:1}
 #spec .spl{font-family:var(--label);font-size:12px;letter-spacing:.14em;color:var(--muted)}
@@ -1198,7 +1201,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 .card .newb{position:absolute;right:6px;top:6px;z-index:2;font-family:var(--label);font-size:11px;letter-spacing:.06em;padding:3px 5px 2px;background:var(--volt);color:var(--ink);box-shadow:0 0 0 2px var(--ink);animation:wbob 1.2s ease-in-out infinite}
 :root.reduced .card .newb{animation:none}
 /* CELEBRATION: a pop-up card with confetti for big moments (a critter unlocked, a trainer level up). Tap anywhere to close. */
-.cele{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:rgba(8,4,16,.55);overflow:hidden;cursor:pointer;animation:celeIn .2s ease-out}
+.cele{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:rgba(8,4,16,.55);overflow:hidden;cursor:var(--cur-hand,pointer);animation:celeIn .2s ease-out}
 .cele .cc{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 22px 14px;min-width:min(240px,80vw);max-width:86vw;background:var(--panel,#241a3d);box-shadow:0 0 0 3px var(--ink),0 0 0 6px var(--volt),0 10px 0 4px rgba(8,4,16,.6);text-align:center;animation:celePop .45s cubic-bezier(.2,1.6,.4,1)}
 .cele img{width:96px;height:96px;image-rendering:pixelated;animation:celeHop .9s ease-in-out .35s 2}
 .cele h3{margin:0;font-family:var(--label);font-weight:400;font-size:22px;letter-spacing:.06em;color:var(--volt)}
@@ -1211,13 +1214,92 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 @keyframes celeFall{to{transform:translate(var(--dx),110vh) rotate(var(--r))}}
 :root.reduced .cele,:root.reduced .cele .cc,:root.reduced .cele img{animation:none}
 :root.reduced .cele i{display:none}
-.card.soon{filter:grayscale(1) brightness(.8);cursor:not-allowed}
+.card.soon{filter:grayscale(1) brightness(.8);cursor:var(--cur-no,not-allowed)}
 .card.soon .art::after{content:"COMING SOON";position:absolute;left:50%;top:50%;translate:-50% -50%;font-family:var(--label);font-size:13px;letter-spacing:.06em;white-space:nowrap;background:var(--ink);color:var(--cream);padding:4px 6px 3px}
 .card.locked .art::after{content:"LOCKED";position:absolute;left:50%;top:50%;translate:-50% -50%;font-family:var(--label);font-size:16px;letter-spacing:.08em;background:var(--ink);color:var(--cream);padding:4px 8px 3px}
+/* A CRITTER'S PAGE: its card (the same design as in the grid, big, with its 3 moves on it) and a panel of tabs beside or under it.
+   monFit() sets the card's scale (--mk) and the panel's height (--sh) so it all fits without scrolling. */
+#monster{gap:10px;padding-top:12px;padding-bottom:12px;justify-content:center}
+.mc{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%}
+#monster.two .mc{flex-direction:row;justify-content:center;gap:34px}
+.mcard{--suit:#f7cf2e;position:relative;flex:none;width:260px;height:364px;zoom:var(--mk,1);padding:14px 16px 13px;display:flex;flex-direction:column;align-items:center;gap:5px;background:var(--cream);color:var(--ink);
+  box-shadow:inset 0 0 0 5px var(--cream),inset 0 0 0 8px var(--suit),var(--pb),var(--lip);transition:box-shadow .15s}
+.mcard:has(.drop-ok){box-shadow:inset 0 0 0 5px var(--cream),inset 0 0 0 8px var(--suit),var(--pb),0 0 0 7px var(--volt),0 0 26px 8px rgba(255,210,63,.45)}
+.mcard .lvb{position:absolute;left:8px;top:8px;z-index:2;font-family:var(--label);font-size:20px;line-height:1;background:var(--ink);color:var(--volt);padding:4px 7px 3px}
+.mcard .cn{font-family:var(--label);font-size:21px;line-height:1;letter-spacing:.04em;background:var(--ink);color:var(--cream);padding:3px 10px 2px;margin-top:4px}
+.mcard .mct{display:flex;align-items:center;justify-content:center;gap:9px}
+.mcard .role{font-family:var(--label);font-size:15px;letter-spacing:.08em;color:#5a4f70}
+.mcard .chip{font-size:13px}
+.mcard .stat{display:grid;grid-template-columns:28px 1fr 30px;gap:6px;width:100%;margin:0;padding:0 4px;font-family:var(--label);font-size:15px;line-height:1;font-weight:400}
+.mcard .stat b{font-weight:400;text-align:right}
+.mcard .stat .bar{height:6px}
+.mcard .mon-list{gap:7px;margin-top:4px}
+.mcard .mrow{padding:5px 8px 4px 13px;font-size:17px;min-height:27px;background:#fffdf6;box-shadow:inset 6px 0 0 var(--tc),0 0 0 2px var(--ink);touch-action:none}
+.mcside{zoom:var(--pk,1);display:flex;flex-direction:column;gap:9px;width:100%;max-width:420px;height:var(--sh,auto);min-height:0}
+#monster.two .mcside{flex:none;width:var(--pw,440px);max-width:none}
+.mctabs{flex:none;display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:0 3px}
+.mctabs button{position:relative;border:0;margin:0;min-height:36px;padding:4px 2px 2px;font-family:var(--label);font-size:17px;letter-spacing:.04em;color:#cfc4ea;background:#3a2f58;box-shadow:var(--pb2);cursor:var(--cur-hand,pointer);touch-action:manipulation}
+.mctabs button[aria-pressed="true"]{background:var(--volt);color:var(--ink)}
+.mctabs button:focus-visible{outline:3px solid #8fb4f0;outline-offset:3px}
+.mctabs button.dot::after{content:'';position:absolute;right:-3px;top:-3px;width:9px;height:9px;background:#ff5a4a;box-shadow:0 0 0 2px var(--ink)}
+.mcpane{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;gap:9px;padding:4px 3px;overflow:hidden auto;scrollbar-width:thin}
+.mcpane[hidden]{display:none}
+.mcpane .hint{margin:0 auto;text-align:center;font-size:16px}
+.mcpane .mon-xp{width:100%;flex:none}
+.mcpane .mon-lv{text-align:center;font-size:18px;line-height:1.1}
+.mcpane .mon-lv small{display:inline;margin:0 0 0 10px}
+.mcpane .monfeed{gap:7px}
+.mcpane .snacks .btn{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:1px 5px;padding:5px 3px 4px;font-family:var(--label);font-size:15px}
+.mcpane .snacks .btn small{width:100%;font-family:var(--label);font-weight:400;font-size:13px}
+.mcpane .mon-h{margin:0}
+#monster.short [data-p="grow"]{gap:6px}
+#monLearn .eq i{font-style:normal}
+#monster.short #monLearn .eq i{display:none}
+#monster.short .mon-info{padding:7px 10px}
+#monster.short .mon-info .mi-s{font-size:14px;letter-spacing:.02em}
+#monster.short .mcpane .mon-blurb,#monster.short #monPassive p{font-size:14.5px;line-height:1.2}
+#monster.short #monPassive h4{font-size:17px;margin:0 0 2px}
+#monster.short [data-p="about"]{gap:5px}
+#monster.short .evo-chain{flex-wrap:nowrap;gap:3px}
+#monster.short .evo-node{width:76px;padding:4px 3px 3px;font-size:12px}
+#monster.short .evo-node :is(img,canvas){width:42px;height:42px}
+#monster.short .monfeed .hint{font-size:14px}
+#monster.short #monEvoBtn{padding:8px 14px 7px;min-height:0}
+#monster.short #monSnacks:not(:has(button:enabled)),#monster.short [data-p="grow"] #monEvoH{display:none}
+#monster .mcpane .evo-chain{flex:none}
+[data-p="moves"]{overflow:auto hidden}
+#monLearn{display:grid;grid-auto-flow:column;grid-template-rows:repeat(var(--rows,5),auto);grid-auto-columns:var(--cw,calc(50% - 5px));gap:8px 10px;max-width:none;align-content:start}
+#monLearn .mrow{padding:6px 8px 5px 13px;gap:6px;font-size:17px;line-height:1.05;min-height:32px;touch-action:pan-x;cursor:var(--cur-open,grab)}
+#monLearn .mrow > span:first-child,.mcard .mrow > span:first-child{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#monLearn .mrow .chip{display:none}
+#monLearn .mrow :is(.dmg,.eq,.lk){flex:none;margin-left:auto}
+#monLearn .mrow.used .eq + .dmg{display:none}
+#monLearn .mrow:is(.used,.locked){cursor:var(--cur-hand,pointer)}
+.mcinfo{flex:none;position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:var(--ih,120px)}
+.mcinfo .mon-tip{margin:0}
+.mcinfo .mon-info{align-self:stretch;min-height:0;max-width:none;margin:3px 5px;padding:9px 12px;overflow:hidden auto;scrollbar-width:thin}
+.mcside[data-t]:not([data-t="moves"]) .mcinfo:has(.mon-info[hidden]){display:none}
+.mcside[data-t="grow"] .mcinfo{height:auto;max-height:44%}
+.mcinfo .mi-btn.eq{position:absolute;right:13px;top:10px;margin:0;padding:6px 10px 4px;font-size:15px;min-height:0}
+.mcinfo .mi-btn.teach{margin:3px auto 8px;display:block;padding:7px 12px 6px;min-height:0}
+.mcinfo .mon-info:has(.mi-btn.eq) .mi-t{padding:0 64px}
+.mcinfo .mi-s.now{color:var(--volt)}
+.mcnow{margin:0 0 6px;text-align:center;font-family:var(--label);font-size:17px;letter-spacing:.05em;color:var(--muted)}
+.mcnow b{font-weight:400;color:var(--volt)}
+#monItem,#monPassive{width:100%}
+#monPassive h4{margin:0 0 4px;font-family:var(--label);font-weight:400;font-size:20px;letter-spacing:.04em;color:var(--volt);text-align:center}
+#monPassive p{margin:0;font-size:16px;line-height:1.3;text-align:center}
+.mcpane .mon-blurb{padding:0;border:0;font-size:17px;opacity:1}
+.mcarts{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));justify-items:center;gap:12px;width:100%}
+.mcart{--suit:#f7cf2e;position:relative;width:92px;padding:5px 5px 4px;border:0;margin:0;display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--cream);color:var(--ink);font-family:var(--label);font-size:14px;letter-spacing:.03em;box-shadow:inset 0 0 0 2px var(--suit),var(--pb2);cursor:var(--cur-hand,pointer)}
+.mcart span.pic{display:grid;place-items:center;width:78px;height:74px;background:color-mix(in srgb,var(--suit) 28%,#fff) var(--cart,none) center/cover;box-shadow:0 0 0 2px var(--ink)}
+.mcart img{width:64px;height:64px;image-rendering:pixelated}
+.mcart[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--suit),var(--pb2),0 0 0 5px var(--volt)}
+.mcart:disabled{filter:grayscale(1) brightness(.75);cursor:var(--cur-no,not-allowed)}
 .mon-hero{display:flex;gap:16px;align-items:center;justify-content:center;width:100%;max-width:420px}
-.mon-art{--suit:#f7cf2e;position:relative;flex:none;width:156px;height:156px;padding:0;cursor:pointer;box-shadow:var(--pb2);touch-action:pan-y;
+.mon-art{position:relative;flex:none;width:100%;height:120px;margin-top:6px;border:0;padding:0;cursor:var(--cur-hand,pointer);box-shadow:var(--pb2);touch-action:pan-y;
   background:repeating-conic-gradient(color-mix(in srgb,var(--suit) 20%,#fff) 0 25%,color-mix(in srgb,var(--suit) 34%,#fff) 0 50%) 0 0/16px 16px}
-.mon-art canvas{display:block;width:144px;height:144px;margin:2px auto 0;image-rendering:pixelated}
+.mon-art canvas{display:block;width:112px;height:112px;margin:2px auto 0;image-rendering:pixelated}
 .mon-art.locked canvas{filter:grayscale(1) brightness(.75)}
 .mon-lock{position:absolute;left:50%;bottom:8px;translate:-50% 0;font-family:var(--label);font-size:14px;background:var(--ink);color:var(--cream);padding:3px 7px 2px}
 .mon-side{display:flex;flex-direction:column;gap:8px;min-width:0;flex:1;max-width:220px}
@@ -1232,7 +1314,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 .mon-h[hidden]{display:none}
 .mon-list{display:flex;flex-direction:column;gap:8px;width:100%;max-width:420px}
 .mon-list[hidden]{display:none}
-.mrow{--tc:#888;position:relative;display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;background:var(--cream);color:var(--ink);text-align:left;cursor:pointer;
+.mrow{--tc:#888;position:relative;display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;background:var(--cream);color:var(--ink);text-align:left;cursor:var(--cur-hand,pointer);
   font-family:var(--label);font-size:18px;letter-spacing:.04em;box-shadow:inset 6px 0 0 var(--tc),var(--pb),var(--lip);touch-action:pan-y;
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .mrow .chip{margin-left:auto}
@@ -1250,7 +1332,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 @media (prefers-reduced-motion:reduce){.newb{animation:none}}
 :root.reduced .newb{animation:none}
 .tcard{display:flex;gap:16px;align-items:center;width:100%;max-width:420px;padding:14px;background:var(--cream);color:var(--ink);box-shadow:inset 0 0 0 4px var(--cream),inset 0 0 0 6px #6f5aa5,var(--pb),var(--lip)}
-.tc-art{flex:none;width:136px;height:176px;padding:0;cursor:pointer;box-shadow:var(--pb2);touch-action:pan-y;
+.tc-art{flex:none;width:136px;height:176px;padding:0;cursor:var(--cur-hand,pointer);box-shadow:var(--pb2);touch-action:pan-y;
   background:repeating-conic-gradient(#e6e0f6 0 25%,#d4cbee 0 50%) 0 0/16px 16px}
 .tc-art canvas,.te-prev canvas{display:block;width:128px;height:168px;margin:4px auto 0;image-rendering:pixelated}
 .tc-side{display:flex;flex-direction:column;gap:7px;min-width:0;flex:1;text-align:left}
@@ -1275,7 +1357,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 .tc-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 /* FAVORITE CRITTER picker (MY TRAINER) and button (a critter's own page) */
 .favgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px;width:100%;max-width:420px}
-.favb{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 4px 5px;border:0;cursor:pointer;background:var(--cream);color:var(--ink);box-shadow:var(--pb2);font-family:var(--label);font-size:12px;letter-spacing:.03em;line-height:1;position:relative}
+.favb{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 4px 5px;border:0;cursor:var(--cur-hand,pointer);background:var(--cream);color:var(--ink);box-shadow:var(--pb2);font-family:var(--label);font-size:12px;letter-spacing:.03em;line-height:1;position:relative}
 .favb canvas{width:48px;height:48px;image-rendering:pixelated}
 .favb span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .favb[aria-pressed="true"]{background:#fff3c4;box-shadow:0 0 0 3px var(--volt),var(--pb2)}
@@ -1283,7 +1365,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 /* MY TRAINER drop-downs: a header row (name, what's picked now, an arrow) that opens its panel underneath */
 .tdrops{display:flex;flex-direction:column;gap:10px;width:100%;max-width:420px}
 .tdrop{background:var(--panel);box-shadow:0 0 0 3px var(--ink),0 0 0 5px #4a4066}
-.tdrop-h{display:flex;align-items:center;gap:10px;width:100%;margin:0;padding:13px 14px 12px;border:0;background:none;color:var(--cream);cursor:pointer;text-align:left}
+.tdrop-h{display:flex;align-items:center;gap:10px;width:100%;margin:0;padding:13px 14px 12px;border:0;background:none;color:var(--cream);cursor:var(--cur-hand,pointer);text-align:left}
 .tdrop-h .tdl{font-family:var(--display);font-size:10px;letter-spacing:.08em;color:var(--muted);flex:none}
 .tdrop-h .tdv{flex:1;min-width:0;text-align:right;font-family:var(--label);font-size:16px;letter-spacing:.04em;line-height:1;color:var(--volt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tdrop{transition:box-shadow .2s ease}
@@ -1319,7 +1401,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 :root.reduced .hs-next.ready{animation:none}
 .btn.hsu{flex:none;margin:0;min-width:0;width:clamp(38px,12.5cqw,50px);padding:4px 2px 3px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:clamp(7px,2.2cqw,9px);letter-spacing:.02em;line-height:1}
 .hsu img{width:clamp(18px,6.2cqw,24px);height:clamp(18px,6.2cqw,24px);image-rendering:pixelated}
-.hs-hit{position:absolute;padding:0;margin:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.hs-hit{position:absolute;padding:0;margin:0;border:0;background:none;cursor:var(--cur-hand,pointer);-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .hs-tr{left:11%;top:36%;width:26%;height:31%}
 .hs-mon{left:53%;top:43%;width:28%;height:25%}
 /* SHOP: the stall scene's coin sign, the coin line over each view, the pack opening, FEED on a critter's page */
@@ -1366,7 +1448,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
   filter:drop-shadow(0 0 3px rgba(255,240,180,.8));animation:sttwinkle 1.8s steps(2) infinite}
 @keyframes sttwinkle{50%{opacity:.55}}
 :root.reduced .st-rail::after{animation:none}
-.st-item{all:unset;box-sizing:border-box;position:relative;display:flex;flex-direction:column;align-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.st-item{all:unset;box-sizing:border-box;position:relative;display:flex;flex-direction:column;align-items:center;cursor:var(--cur-hand,pointer);-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .st-item:focus-visible{outline:2px dashed var(--volt);outline-offset:3px}
 .st-item .st-art{image-rendering:pixelated;display:block;filter:drop-shadow(0 calc(var(--u)*.8) 0 rgba(20,10,4,.4))}
 .st-rail .st-item{width:calc(var(--u)*22);transform-origin:50% 0;animation:stswing 3.2s ease-in-out infinite alternate}
@@ -1392,7 +1474,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 .st-cubbies .st-art{width:calc(var(--u)*13);height:calc(var(--u)*13)}
 .st-cubbies .st-item.own::after{content:'OWNED';position:absolute;top:calc(var(--u)*1.4);right:calc(var(--u)*1.6);font-family:var(--label);font-size:max(7px,calc(var(--u)*2.2));letter-spacing:.06em;color:#fff3d6;background:#2e7a3a;padding:1px 3px;box-shadow:0 0 0 1px #3a2210}
 .st-acts{align-self:stretch;display:flex;gap:calc(var(--u)*2.4)}
-.st-plank{all:unset;box-sizing:border-box;flex:1;position:relative;min-height:max(42px,calc(var(--u)*11));display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*1.5);padding:calc(var(--u)*1) calc(var(--u)*1.2);cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;
+.st-plank{all:unset;box-sizing:border-box;flex:1;position:relative;min-height:max(42px,calc(var(--u)*11));display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*1.5);padding:calc(var(--u)*1) calc(var(--u)*1.2);cursor:var(--cur-hand,pointer);-webkit-tap-highlight-color:transparent;touch-action:manipulation;
   color:#fff3d6;text-shadow:1px 1px 0 #3a2210;background:linear-gradient(#a8703c 0 50%,#9a6434 50% 100%);box-shadow:inset 0 2px 0 rgba(255,220,160,.35),inset 0 -2px 0 rgba(40,20,5,.35),0 0 0 2px #3a2210,0 4px 0 1px rgba(8,4,16,.4)}
 /* painted signs: OPEN purple, BAG green, WARDROBE pink */
 #stOpenBtn{background:linear-gradient(#9a6af0 0 50%,#8a5ae0 50% 100%)}
@@ -1457,14 +1539,14 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 :root.reduced .hs-say{transition:none}
 #tcMapCv{width:72px;height:45px;image-rendering:pixelated;box-shadow:0 0 0 2px var(--ink)}
 .bg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:12px;width:100%}
-.bgtile{position:relative;display:flex;flex-direction:column;gap:6px;align-items:stretch;padding:5px 5px 7px;margin:2px;cursor:pointer;background:var(--cream);color:var(--ink);box-shadow:var(--pb2);touch-action:pan-y;font-family:var(--label);font-size:14px;letter-spacing:.04em;line-height:1.1}
+.bgtile{position:relative;display:flex;flex-direction:column;gap:6px;align-items:stretch;padding:5px 5px 7px;margin:2px;cursor:var(--cur-hand,pointer);background:var(--cream);color:var(--ink);box-shadow:var(--pb2);touch-action:pan-y;font-family:var(--label);font-size:14px;letter-spacing:.04em;line-height:1.1}
 .bgtile canvas{display:block;width:100%;height:auto;aspect-ratio:8/5;image-rendering:pixelated;background:#2a2240}
 .bgtile.locked{background:#4a4066;color:#b9b0cf}
 .bgtile.on{box-shadow:0 0 0 3px var(--volt),0 0 0 5px var(--ink)}
 .bgtile .bg-on{position:absolute;top:9px;right:9px;font-family:var(--display);font-size:8px;padding:4px 5px 3px;background:var(--volt);color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
 .bgtile:focus-visible{outline:3px solid #8fb4f0;outline-offset:4px}
 .te-band{display:flex;justify-content:center}   /* scrolls with the page (nothing floats over the options) */
-.te-prev{flex:none;width:136px;height:176px;padding:0;cursor:pointer;box-shadow:var(--pb2);touch-action:pan-y;background:repeating-conic-gradient(#e6e0f6 0 25%,#d4cbee 0 50%) 0 0/16px 16px}
+.te-prev{flex:none;width:136px;height:176px;padding:0;cursor:var(--cur-hand,pointer);box-shadow:var(--pb2);touch-action:pan-y;background:repeating-conic-gradient(#e6e0f6 0 25%,#d4cbee 0 50%) 0 0/16px 16px}
 #teName{width:100%;max-width:260px;font-family:var(--display);font-size:16px;font-size-adjust:none;letter-spacing:.1em;text-transform:uppercase;text-align:center;padding:12px 10px;margin:3px;
   background:var(--cream);color:var(--ink);border:0;border-radius:0;box-shadow:var(--pb);-webkit-user-select:text;user-select:text;touch-action:pan-y}
 #teName:focus-visible{outline:3px solid #8fb4f0;outline-offset:6px}
@@ -1472,10 +1554,10 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 .te-row{display:flex;flex-direction:column;gap:6px;align-items:stretch}
 .te-row .label{text-align:left}
 .te-seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:8px}
-.te-seg button{min-height:44px;padding:8px 10px;font-family:var(--label);font-size:16px;letter-spacing:.05em;cursor:pointer;background:var(--cream);color:var(--ink);box-shadow:var(--pb2),0 3px 0 0 rgba(8,4,16,.55);touch-action:pan-y}
+.te-seg button{min-height:44px;padding:8px 10px;font-family:var(--label);font-size:16px;letter-spacing:.05em;cursor:var(--cur-hand,pointer);background:var(--cream);color:var(--ink);box-shadow:var(--pb2),0 3px 0 0 rgba(8,4,16,.55);touch-action:pan-y}
 .te-seg button[aria-pressed="true"]{background:var(--volt);translate:0 -2px;box-shadow:var(--pb2),0 0 0 4px var(--volt),0 5px 0 0 rgba(8,4,16,.55)}
 .te-sw{display:flex;flex-wrap:wrap;gap:10px}
-.te-sw button{width:36px;height:36px;padding:0;cursor:pointer;background:var(--c);box-shadow:inset 0 0 0 2px rgba(255,255,255,.18),var(--pb2),0 3px 0 0 rgba(8,4,16,.55);touch-action:pan-y}
+.te-sw button{width:36px;height:36px;padding:0;cursor:var(--cur-hand,pointer);background:var(--c);box-shadow:inset 0 0 0 2px rgba(255,255,255,.18),var(--pb2),0 3px 0 0 rgba(8,4,16,.55);touch-action:pan-y}
 .te-sw button[aria-pressed="true"]{translate:0 -2px;box-shadow:var(--pb2),0 0 0 4px var(--cream),0 0 0 6px var(--ink)}
 .te-seg button:focus-visible,.te-sw button:focus-visible,.tc-art:focus-visible,.te-prev:focus-visible{outline:3px solid #8fb4f0;outline-offset:5px}
 .winscene{display:flex;flex-direction:column;align-items:center;gap:6px}
@@ -1601,6 +1683,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
   mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
 .mrow.dragging{opacity:.35;outline:3px dashed var(--muted);outline-offset:-3px}
+.drag-ghost > span:first-child{white-space:nowrap}
 .drag-ghost{position:fixed;z-index:200;pointer-events:none;margin:0;rotate:-3deg;opacity:.85;
   box-shadow:inset 6px 0 0 var(--tc),0 0 0 3px var(--ink),0 0 0 6px var(--volt),6px 8px 0 rgba(0,0,0,.45)}
 #monMoves.drop-ok .mrow{box-shadow:inset 6px 0 0 var(--tc),0 0 0 3px var(--ink),0 0 0 5px #8a7fb0}
@@ -1612,7 +1695,7 @@ html.reduced .mrow.just{animation:none}
 html.reduced .drag-ghost{rotate:none}
 /* evolution: the chain on a critter's page and the evolving screen */
 .evo-chain{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;max-width:420px;flex-wrap:wrap}
-.evo-node{display:flex;flex-direction:column;align-items:center;gap:4px;width:84px;padding:6px 4px;background:var(--cream);color:var(--ink);cursor:pointer;
+.evo-node{display:flex;flex-direction:column;align-items:center;gap:4px;width:84px;padding:6px 4px;background:var(--cream);color:var(--ink);cursor:var(--cur-hand,pointer);
   box-shadow:var(--pb),var(--lip);font-family:var(--label);font-size:14px;letter-spacing:.04em;touch-action:pan-y}
 .evo-node img,.evo-node .q{width:48px;height:48px;image-rendering:pixelated}
 .evo-node .q{display:flex;align-items:center;justify-content:center;background:#4a4258;color:#8f86a3;font-family:var(--display);font-size:18px}
@@ -1638,7 +1721,7 @@ html.reduced .drag-ghost{rotate:none}
 .cards.flipping:has(> .cwrap.open) > .cwrap:not(.open),.cards.flipping:has(> .cwrap.open) > .card{opacity:.45;filter:saturate(.5)}
 .cwrap > .card{transition:translate .16s ease-out,opacity .22s ease,filter .22s ease}
 .mvtab{position:absolute;left:0;top:0;width:160px;height:224px;zoom:var(--k,1);translate:0 -5px;pointer-events:none}
-.mvtab button{pointer-events:auto;position:absolute;right:6px;top:6px;display:flex;gap:4px;align-items:center;border:0;cursor:pointer;
+.mvtab button{pointer-events:auto;position:absolute;right:6px;top:6px;display:flex;gap:4px;align-items:center;border:0;cursor:var(--cur-hand,pointer);
   font-family:var(--label);font-size:12px;letter-spacing:.06em;line-height:1;background:var(--ink);color:var(--volt);padding:4px 5px 3px}
 .cwrap:has(> .card .ord) .mvtab button{right:31px}   /* 3V3: sits just left of the team number */
 .mvtab button i{font-style:normal;font-size:11px}
@@ -1652,12 +1735,12 @@ html.reduced .drag-ghost{rotate:none}
 .mvback .list{display:flex;flex-direction:column;gap:5px;overflow:hidden auto;touch-action:pan-y;flex:1;padding:2px;scrollbar-width:none;overscroll-behavior:contain}
 .mvback .list::-webkit-scrollbar{display:none}
 .mvrow{display:flex;align-items:center;gap:6px;width:100%;flex:none;text-align:left;font-family:var(--label);font-size:12px;letter-spacing:.03em;line-height:1;
-  background:#fffaf0;color:var(--ink);border:0;padding:5px 5px 4px;box-shadow:var(--pb2);cursor:pointer}
+  background:#fffaf0;color:var(--ink);border:0;padding:5px 5px 4px;box-shadow:var(--pb2);cursor:var(--cur-hand,pointer)}
 .mvrow b{width:7px;height:7px;background:var(--tc);box-shadow:0 0 0 2px var(--ink);flex:none;margin-left:2px}
 .mvrow span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mvrow em{font-style:normal;color:#8a7fa0;font-size:11px;flex:none}
-.mvrow.lock{background:#e6dfcc;color:#8a7fa0;cursor:default}
-.mvrow.gal{cursor:default}
+.mvrow.lock{background:#e6dfcc;color:#8a7fa0;cursor:var(--cur-arrow,default)}
+.mvrow.gal{cursor:var(--cur-arrow,default)}
 .mvrow.lock b{background:#b8b0c6}
 .mvrow{transition:background .15s ease,translate .12s ease}
 .mvrow:not(.lock):not(.gal):hover{background:#fff3c4}
@@ -1665,7 +1748,7 @@ html.reduced .drag-ghost{rotate:none}
 .mvrow.just{animation:mvJust .7s ease-out}
 @keyframes mvJust{0%{background:var(--volt)}100%{background:#fffaf0}}
 .mvback .foot{display:flex;justify-content:center}
-.mvback .foot button{font-family:var(--label);font-size:12px;letter-spacing:.08em;background:var(--ink);color:var(--cream);border:0;padding:4px 10px 3px;cursor:pointer}
+.mvback .foot button{font-family:var(--label);font-size:12px;letter-spacing:.08em;background:var(--ink);color:var(--cream);border:0;padding:4px 10px 3px;cursor:var(--cur-hand,pointer)}
 @media (prefers-reduced-motion:reduce){.mvrow.just{animation:none}.cwrap,.cwrap > .card,.cards > .card,.mvrow{transition:none}}
 
 /* MOTION: every press, panel, pop-up and number moves smoothly (zero-specificity rules: anything more specific keeps its own) */
@@ -1942,38 +2025,43 @@ html.reduced .drag-ghost{rotate:none}
   </section>
 
   <section id="monster" class="screen" hidden>
-    <h2 class="panel-title" id="monName"></h2>
-    <div class="mon-card">
-    <div class="mon-hero">
-      <button class="mon-art" id="monArt" type="button" aria-label="Say hi"><canvas id="monCv" width="32" height="32"></canvas><span class="mon-lock" id="monLock" hidden>LOCKED</span></button>
-      <div class="mon-side">
-        <span class="chips" id="monTypes"></span>
-        <span class="mon-role" id="monRole"></span>
-        <span class="mon-lv" id="monLv"></span>
-        <span class="mon-xp"><i id="monXpBar"></i></span>
-        <span class="mon-xpt" id="monXpTxt"></span>
-        <span class="stat">HP <b id="monHp"></b><span class="bar"><i id="monHpBar"></i></span></span>
-        <span class="stat">SPD <b id="monSpd"></b><span class="bar"><i id="monSpdBar"></i></span></span>
+    <h2 class="srh" id="monName"></h2>
+    <div class="mc" id="monMc">
+      <div class="mcard" id="monCard">
+        <span class="lvb" id="monLvB"></span>
+        <button class="mon-art" id="monArt" type="button" aria-label="Say hi"><canvas id="monCv" width="32" height="32"></canvas><span class="mon-lock" id="monLock" hidden>LOCKED</span></button>
+        <span class="cn" id="monCn" aria-hidden="true"></span>
+        <span class="mct"><span class="chips" id="monTypes"></span><span class="role" id="monRole"></span></span>
+        <span class="stat">HP <span class="bar"><i id="monHpBar"></i></span><b id="monHp"></b></span>
+        <span class="stat">SPD <span class="bar"><i id="monSpdBar"></i></span><b id="monSpd"></b></span>
+        <div class="mon-list" id="monMoves" role="group" aria-label="Moves on the card"></div>
+      </div>
+      <div class="mcside">
+        <div class="mctabs" id="monTabs" role="group" aria-label="Critter page">
+          <button type="button" data-t="moves" aria-pressed="true">MOVES</button><button type="button" data-t="about" aria-pressed="false">ABOUT</button><button type="button" data-t="grow" aria-pressed="false">GROW</button><button type="button" data-t="item" aria-pressed="false">ITEM</button><button type="button" data-t="art" aria-pressed="false">ART</button>
+        </div>
+        <div class="mcpane" data-p="moves"><div class="mon-list" id="monLearn" role="group" aria-label="Moves it can learn"></div></div>
+        <div class="mcpane" data-p="about" hidden>
+          <p class="mon-blurb" id="monBlurb"></p>
+          <p class="label mon-h" id="monPasH">PASSIVE</p>
+          <div id="monPassive"></div>
+          <div class="monup" id="monUp"><button class="btn" id="monUpBtn" type="button"></button><p class="hint" id="monUpHint"></p></div>
+        </div>
+        <div class="mcpane" data-p="grow" hidden>
+          <span class="mon-lv" id="monLv"></span>
+          <span class="mon-xp"><i id="monXpBar"></i></span>
+          <span class="mon-xpt" id="monXpTxt"></span>
+          <div class="monfeed" id="monFeed" hidden><div class="snacks" id="monSnacks" role="group" aria-label="XP snacks"></div><p class="hint" id="monFeedHint"></p></div>
+          <p class="label mon-h" id="monEvoH">EVOLUTION</p>
+          <div class="evo-chain" id="monEvo" role="group" aria-label="Evolution"></div>
+          <button class="btn" id="monEvoBtn" type="button" hidden>EVOLVE!</button>
+          <p class="hint mon-need" id="monEvoNeed" hidden></p>
+        </div>
+        <div class="mcpane" data-p="item" hidden><div id="monItem"><p class="mcnow">HOLDING <b id="monItemV">NONE</b></p><p class="hint" id="monItemHint"></p><div class="gaitems" id="monItems" role="group" aria-label="Held item"></div></div></div>
+        <div class="mcpane" data-p="art" hidden><div class="mcarts" id="monArts" role="group" aria-label="Card art"></div><p class="hint" id="monArtHint"></p></div>
+        <div class="mcinfo"><p class="mon-tip" id="monTip"></p><div class="mon-info" id="monInfo" aria-live="polite" hidden></div></div>
       </div>
     </div>
-    <p class="mon-blurb" id="monBlurb"></p>
-    </div>
-    <div class="monup" id="monUp"><button class="btn" id="monUpBtn" type="button"></button><p class="hint" id="monUpHint"></p></div>
-    <div class="monfeed" id="monFeed" hidden><p class="label mon-h">FEED</p><div class="snacks" id="monSnacks" role="group" aria-label="XP snacks"></div><p class="hint" id="monFeedHint"></p></div>
-    <p class="label mon-h">EQUIPPED MOVES</p>
-    <div class="mon-list" id="monMoves" role="group" aria-label="Equipped moves"></div>
-    <p class="label mon-h">MOVE POOL</p>
-    <p class="mon-tip" id="monTip"></p>
-    <div class="mon-list" id="monLearn" role="group" aria-label="Move pool"></div>
-    <p class="label mon-h" id="monPasH">PASSIVE</p>
-    <div class="mon-list" id="monPassive" role="group" aria-label="Passive"></div>
-    <p class="label mon-h" id="monEvoH">EVOLUTION</p>
-    <div class="evo-chain" id="monEvo" role="group" aria-label="Evolution"></div>
-    <button class="btn" id="monEvoBtn" type="button" hidden>EVOLVE!</button>
-    <p class="hint mon-need" id="monEvoNeed" hidden></p>
-    <div class="tdrop monitem" id="monItem"><button class="tdrop-h" type="button" aria-expanded="false" aria-controls="monItemP"><span class="tdl">HELD ITEM</span><span class="tdv" id="monItemV">NONE</span><i aria-hidden="true"></i></button>
-      <div class="tdrop-p" id="monItemP" data-still hidden><p class="hint" id="monItemHint"></p><div class="gaitems" id="monItems" role="group" aria-label="Held item"></div></div></div>
-    <div class="mon-info" id="monInfo" aria-live="polite" hidden></div>
     <button class="btn alt" id="monBackBtn" type="button">BACK</button>
   </section>
 
@@ -2366,7 +2454,7 @@ html.reduced .drag-ghost{rotate:none}
       <div class="suseg" role="group" aria-label="Battle mode">
         <button id="su1Btn" type="button" data-mode="1v1">1V1</button><button id="su3Btn" type="button" data-mode="team">3V3</button>
       </div>
-      <div class="sudock"><button class="btn alt" id="suBackBtn" type="button">BACK</button><button class="btn" id="fightBtn" type="button">FIGHT!<kbd class="sukey" aria-hidden="true">ENTER</kbd></button></div>
+      <div class="sudock"><button class="btn alt" id="suBackBtn" type="button">BACK</button><button class="btn" id="fightBtn" type="button">FIGHT!</button></div>
     </div>
   </section>
   <button id="suShade" type="button" aria-label="Close" tabindex="-1" hidden></button>
@@ -2436,6 +2524,18 @@ html.reduced .drag-ghost{rotate:none}
 'use strict';
 const $ = s => document.querySelector(s);
 const app = $('#app'), cv = $('#game'), ctx = cv.getContext('2d');
+/* CURSORS (computers): the game's own, drawn here pixel by pixel: a brass-tipped arrow, and a critter's paw that points, opens, closes and says no. */
+{ const P = {k:'#1a1020', c:'#fff6e0', s:'#d9c8a4', g:'#ffd23f', G:'#c8902a', t:'#3fb8ae', T:'#23827f', p:'#ff9ab4', r:'#ef4b3f'};
+  const ART = {
+    arrow:[1,1,['kk','kgk','kggk','kgcck','kccccck','kcccccck','kccccccck','kcccccccck','kccccccccck','kcccccsskkkk','kccsccck','kcskkcsk','ksk.kccsk','kk...kcsk','.....kssk','......kk']],
+    hand:[5,1,['....kk','...kggk','...kttk','...kttk','...kttkkk','...kttkttkkk','.kkkttkttkttk','kttkttkttkttk','kTttttttttttk','.kTtttttttttk','.kTtttttttttk','..kTttttttTk','...kTTTTTTk','...kccccssk','...kccccssk','...kkkkkkkk']],
+    open:[8,8,['....kk.kk','...kttkttkk','.kkkttkttkttk','kttkttkttkttk','kttkttkttkttk','kTtttttttttttk','kTttTpptppTttk','kTttppppppttTk','.kTtppppppttTk','.kTttppppttTk','..kTttttttTk','...kTTTTTTk','...kccccssk','...kccccssk','...kkkkkkkk']],
+    shut:[8,8,['','','....kkkkkk','..kkttkttkkk','.kttkttkttkttk','.kttkttkttkttk','kTtttttttttttk','kTttttttttttTk','kTttttttttttTk','.kTttttttttTk','..kTttttttTk','...kTTTTTTk','...kccccssk','...kccccssk','...kkkkkkkk']],
+    no:[1,1,['kk','ksk','kssk','ksssk','kssssk','ksssssk','kssssssk','ksssskkkkk','ksskskrrrrk','kskkkrrkkkrk','kk..krkrkkrk','....krkkrkrk','....krkkkrrk','.....krrrrk','......kkkk']]};
+  const alt = {arrow:'default', hand:'pointer', open:'grab', shut:'grabbing', no:'not-allowed'}, hi = window.devicePixelRatio > 1.4 && window.CSS && CSS.supports && CSS.supports('cursor', 'image-set(url("x.png") 2x) 2 2, auto');
+  for(const n in ART){ const [hx, hy, rows] = ART[n], z = hi ? 4 : 2, c = document.createElement('canvas'); c.width = c.height = 16*z; const g = c.getContext('2d');
+    rows.forEach((r, y) => { for(let x = 0; x < r.length; x++) if(P[r[x]]){ g.fillStyle = P[r[x]]; g.fillRect(x*z, y*z, z, z); } });
+    const u = `url("${c.toDataURL()}")`; document.documentElement.style.setProperty('--cur-' + n, `${hi ? `image-set(${u} 2x)` : u} ${hx*2} ${hy*2}, ${alt[n]}`); } }
 const rand = (a, b) => a + Math.random() * (b - a);
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const hyp = Math.hypot;
@@ -2473,7 +2573,7 @@ try{ DEV = localStorage.getItem('critterclash.devmode') === '1'; }catch(e){}
 const SU = DEV;   // BATTLE SETUP on the battlefield: dev mode only for now. Player mode keeps CHOOSE A MODE and the three pick screens. Release it to everyone: const SU = true;
 const ISLE = DEV;   // THE CONNECTED WORLD (the island is the main screen, every menu is a place on it, MAP goes back to it): dev mode only for now. Release it to everyone: const ISLE = true; (with SU = true)
 const ROOT = ISLE ? 'play' : 'title', MENU_WORD = ISLE ? 'LEAVE TO MAP' : 'QUIT TO MENU';   // the screen everything goes back to
-const DEV_KEYS = new Set(['critterclash.story', 'critterclash.stars', 'critterclash.emfresh', 'critterclash.pwrefund', 'critterclash.xp', 'critterclash.forms', 'critterclash.loadout', 'critterclash.armor', 'critterclash.progress2',
+const DEV_KEYS = new Set(['critterclash.cardart', 'critterclash.story', 'critterclash.stars', 'critterclash.emfresh', 'critterclash.pwrefund', 'critterclash.xp', 'critterclash.forms', 'critterclash.loadout', 'critterclash.armor', 'critterclash.progress2',
   'critterclash.teamprog', 'critterclash.record', 'critterclash.foerun', 'critterclash.unlocked', 'critterclash.trainerxp', 'critterclash.streak', 'critterclash.usage', 'critterclash.cosmetics', 'critterclash.gauntlet', 'critterclash.gbest', 'critterclash.gstats', 'critterclash.gcards', 'critterclash.gshop', 'critterclash.gmoves', 'critterclash.fav', 'critterclash.pet', 'critterclash.focus', 'critterclash.gear', 'critterclash.beacon', 'critterclash.coins', 'critterclash.setup']);
 const STORE = {   // every save read and write below goes through here
   key: k => DEV && DEV_KEYS.has(k) ? 'critterclash.dev.' + k.slice('critterclash.'.length) : k,
@@ -5131,7 +5231,7 @@ const sfx = {
   roar:()=>{ tone(160,60,.6,'sawtooth',.05); noise(.5,.07,500,.5); tone(320,110,.45,'square',.02,.08); },
   growl:()=>{ tone(120,70,.38,'sawtooth',.035); noise(.32,.03,320,.6); },
   dodge:()=>{ tone(2400,900,.1,'triangle',.04); noise(.07,.03,4200,1); },
-  ballToss:()=>{ noise(.2,.05,1500,.7); tone(700,1100,.12,'triangle',.03); tone(1800,1500,.04,'square',.03,BALL_FLY); tone(1700,1400,.03,'square',.02,BALL_FLY+.14); },
+  cardPlay:()=>{ noise(.16,.05,2400,.8); tone(520,980,.14,'triangle',.03); noise(.1,.09,420,.6,BALL_FLY); tone(180,70,.14,'square',.06,BALL_FLY); tone(1400,2100,.12,'sine',.03,ENTER_T-.1); },   // the flick, the slap on the ground, the shine as it opens
   swapIn:()=>{ tone(280,950,.18,'square',.03); noise(.1,.04,2400,.9,.12); },
   bite:()=>{ tone(900,250,.09,'square',.05); noise(.06,.06,2400); },
   pump:()=>{ noise(.45,.11,800,.6); tone(380,180,.35,'triangle',.05); },
@@ -6536,16 +6636,61 @@ function setupTeams(pk, ek){
   P = team.P.list[0]; E = team.E.list[0];
 }
 const aliveBench = side => team ? team[side].list.map((f,i) => ({f, i})).filter(o => !o.f.ko && o.i !== team[side].i) : [];
-const BALL_FLY = .42, ENTER_T = .7;
+const BALL_FLY = .42, ENTER_T = .7, CARD_T = 1.5;   // the card lands, the critter comes out of it, the card fades
 const REVENGE_T = 2;   // Revenge hits twice as hard for this long after the user takes a hit   // ball flight time; time until it pops open and the critter can act
 function placeIn(old, nf){ Object.assign(nf, {vineR:0, vineStill:0, x:old.x, y:old.y, view:old.view, face:old.face, lastFB:old.lastFB, act:null, kx:0, ky:0, flash:0, dropT:0, enterT:ENTER_T, popT:0, moving:false, ko:false, shell:false, after:false, _sh:false, shellCd:0, stillT:0, shellAct:null, combo:0, comboT:0, comboAct:null, _cb:0, defDown:null, sandT:0, hailT:0, blizT:0, veilT:0, hurtAt:-99}); }
 // Mine comes from the right side of the screen; the foe's from the top-left corner.
+/* SENDING OUT A CRITTER: its trainer plays its card. The card is the same one as in MY CRITTERS (same layout, level and card art). It spins
+   out of the trainer's hand, slaps down face up, and the critter jumps out of the picture; the empty card tips flat and fades under it. */
+const CARD_FACES = {};
+function cardFace(f, empty){   // the card as a picture (160 x 224 plus its outline); empty = the critter has left it
+  const form = f.key, skin = sprKey(f), sp = SPECIES[form], lv = f.lv | 0, art = f.isPlayer ? cardArtOn(form) : null, im = art && art.img ? cardArtImg(art) : null, ready = !document.fonts || !document.fonts.check || document.fonts.check('13px "Jersey 10"');
+  const id = [skin, lv, im ? art.id : '', empty ? 1 : 0].join('|'); if(CARD_FACES[id]) return CARD_FACES[id];
+  const c = document.createElement('canvas'); c.width = 166; c.height = 230; const g = c.getContext('2d'), r = (x, y, w, h, q) => { g.fillStyle = q; g.fillRect(x, y, w, h); }, suit = TYPES[sp.types[0]].c, INK = '#1a1020', CR = '#f8f3e3';
+  g.translate(3, 3); r(-3, 0, 166, 224, INK); r(0, -3, 160, 230, INK); r(0, 0, 160, 224, CR);
+  if(im && art.full){ coverImg(g, im, 0, 0, 160, 224); r(4, 4, 152, 2, suit); r(4, 218, 152, 2, suit); r(4, 4, 2, 216, suit); r(154, 4, 2, 216, suit); } else { r(4, 4, 152, 216, suit); r(6, 6, 148, 212, CR); }
+  const T = (t, x, y, sz, q, al = 'left') => { g.font = `${sz}px "Jersey 10", system-ui, sans-serif`; g.textAlign = al; g.textBaseline = 'middle'; g.fillStyle = q; g.fillText(t, x, y); return g.measureText(t).width; };
+  if(!(im && art.full)){ r(18, 17, 124, 82, INK); const a = trMix('#ffffff', suit, .2), b = trMix('#ffffff', suit, .34); for(let y = 0; y < 78; y += 6) for(let x = 0; x < 120; x += 6) r(20 + x, 19 + y, 6, 6, (x + y)/6 % 2 ? a : b);
+    if(im) coverImg(g, im, 20, 19, 120, 78); }
+  g.imageSmoothingEnabled = false; const fr = SPR[skin] && SPR[skin].front;
+  if(fr && !im){ if(empty){ g.globalAlpha = .5; g.drawImage(fr.white, 48, 23, 64, 64); g.globalAlpha = 1; } else g.drawImage(fr.img, 48, 23, 64, 64); }
+  g.font = '13px "Jersey 10", system-ui, sans-serif'; const nw = g.measureText(sp.name).width + 12 + sp.name.length*.5; r(80 - nw/2, 107, nw, 17, INK); T(sp.name, 80, 116, 13, CR, 'center');
+  g.font = '10.5px "Jersey 10", system-ui, sans-serif'; const ws = sp.types.map(t => g.measureText(t).width + 8); let x = 80 - (ws.reduce((p, q) => p + q, 0) + (ws.length - 1)*7)/2;
+  sp.types.forEach((t, i) => { r(x - 2, 130, ws[i] + 4, 17, INK); r(x, 132, ws[i], 13, TYPES[t].c); T(t, x + ws[i]/2, 139, 10.5, TYPES[t].t, 'center'); x += ws[i] + 7; });
+  T(sp.dummy ? 'TRAINING' : ROLES[sp.role].label, 80, 156, 12, '#5a4f70', 'center');
+  [['HP', sp.hp/150, '#58d26b', 172], ['SPD', sp.speed/MAX_SPD, '#4fa3f7', 187]].forEach(([t, v, q, y]) => { T(t, 9, y, 11, INK); r(38, y - 5, 100, 9, INK); r(40, y - 3, 96, 5, '#d8cfb6'); r(40, y - 3, Math.round(96*clamp(v, 0, 1)), 5, q); });
+  g.save(); g.translate(146, 210); sp.types.forEach((t, i) => { r(-4, -11 - i*9, 9, 9, INK); r(-2, -9 - i*9, 5, 5, TYPES[t].c); }); g.rotate(Math.PI); g.font = '8px "Press Start 2P", monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = INK; g.fillText(sp.name[0], 0, -3); g.restore();
+  if(lv){ const t = 'LV ' + lv; g.font = '14px "Jersey 10", system-ui, sans-serif'; const w = g.measureText(t).width + 10; r(6, 6, w, 19, INK); T(t, 11, 16, 14, '#ffd23f'); }
+  if(ready) CARD_FACES[id] = c; return c;
+}
+let cardBackCv = null;
+function cardBack(){   // the back every card shares: night blue-violet weave with the lantern's flame
+  if(cardBackCv) return cardBackCv; const c = cardBackCv = document.createElement('canvas'); c.width = 166; c.height = 230; const g = c.getContext('2d'), r = (x, y, w, h, q) => { g.fillStyle = q; g.fillRect(x, y, w, h); };
+  g.translate(3, 3); r(-3, 0, 166, 224, '#1a1020'); r(0, -3, 160, 230, '#1a1020'); r(0, 0, 160, 224, '#3a2c64');
+  for(let y = 0; y < 224; y += 8) for(let x = 0; x < 160; x += 8) if((x + y)/8 % 4 < 2) r(x, y, 8, 8, '#2f2352');
+  r(8, 8, 144, 4, '#ffd23f'); r(8, 212, 144, 4, '#ffd23f'); r(8, 8, 4, 208, '#ffd23f'); r(148, 8, 4, 208, '#ffd23f');
+  const L = ['....kkk....','...k...k...','..kkkkkkk..','.kBBbbbbbk.','kkkkkkkkkkk','.kyykykyyk.','.kywkwkyyk.','.kywkwkwyk.','.kyykykyyk.','kkkkkkkkkkk','.kBBbbbbbk.','..kkkkkkk..']; L.forEach((q, y) => { for(let x = 0; x < 11; x++){ const k = {k:'#120d1c', b:'#c8902a', B:'#ffe08a', y:'#ffb02e', w:'#fff6d0'}[q[x]]; if(k) r(36 + x*8, 64 + y*8, 8, 8, k); } });
+  return c;
+}
+function drawFieldCard(e){
+  const f = e.f; if(!f || e.t < 0) return; const bb = e.big || 1, CW = 40*bb, CH = 56*bb, t = e.t, fly = Math.min(1, t/BALL_FLY), rx = e.ex, ry = e.ey - 2;
+  let x = e.sx + (rx - e.sx)*fly, y = e.sy + (ry - e.sy)*fly - 46*bb*fly*(1 - fly), sc = .22 + .78*fly*fly, sx = 1, sy = 1, rot = 0, img = cardFace(f), al = 1;
+  if(t < BALL_FLY){ if(!REDUCED){ const a = (1 - fly)*Math.PI*4; sx = Math.cos(a); rot = (1 - fly)*(e.mine ? -.9 : .9); if(sx < 0) img = cardBack(); sx = Math.max(.06, Math.abs(sx)); } sc *= 1 + .25*Math.sin(fly*Math.PI); }
+  else { const q = t - BALL_FLY; x = rx; y = ry; sc = 1; if(!REDUCED && q < .12){ const k = q/.12; sx = 1 + .16*(1 - k); sy = 1 - .16*(1 - k); } else if(!REDUCED && t < ENTER_T){ const k = (q - .12)/(ENTER_T - BALL_FLY - .12); x += Math.sin(t*90)*.7*k; }
+    if(!e.hit){ e.hit = 1; if(!REDUCED){ shockFx(rx, ry + CH*.4, 26*bb, [TYPES[f.sp.types[0]].c, '#ffffff'], .35); for(let i = 0; i < 8; i++) dust(rx + rand(-CW/2, CW/2), ry + CH*.42); } } }
+  if(t >= ENTER_T){ const k = clamp((t - ENTER_T)/.2, 0, 1); img = cardFace(f, true); sy = 1 - .56*k; sx = 1 + .06*k; y = ry + 1*k; al = 1 - clamp((t - ENTER_T - .34)/(CARD_T - ENTER_T - .34), 0, 1); }
+  if(t < BALL_FLY){ ctx.globalAlpha = .28*fly; px(rx - CW*.4*fly, ry + CH*.42, CW*.8*fly, 2, '#0a0614'); }
+  ctx.save(); ctx.globalAlpha = al; ctx.translate(x, y); if(rot) ctx.rotate(rot); ctx.scale(sc*sx, sc*sy); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(img, -CW/2 - CW*3/160, -CH/2 - CW*3/160, CW*166/160, CW*230/160);
+  const gl = t < BALL_FLY + .06 || t > ENTER_T + .3 ? 0 : t < ENTER_T ? (t - BALL_FLY - .06)/(ENTER_T - BALL_FLY - .06) : 1 - (t - ENTER_T)/.3;   // the picture lights up, then lets the critter out
+  if(gl > 0){ ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .75*gl; ctx.fillStyle = '#ffffff'; ctx.fillRect(-CW*60/160, -CH/2 + CW*19/160, CW*120/160, CW*78/160); ctx.globalAlpha = .3*gl; ctx.fillStyle = TYPES[f.sp.types[0]].c; ctx.fillRect(-CW/2, -CH/2, CW, CH); }
+  ctx.restore(); ctx.imageSmoothingEnabled = false; ctx.globalAlpha = 1;
+}
 function throwBall(f, mine, recall){
   const ex = f.x, ey = f.y - 4, side = mine ? 'P' : 'E', h = popHand(side), wait = recall ? RECALL_T : 0;
   trainerPop(side, recall);
-  fx.push({k:'ball', sx:h.x, sy:h.y, ex, ey, mine, t:-wait, d:ENTER_T + .3});
+  fx.push({k:'ccard', f, sx:h.x, sy:h.y, ex, ey:ey + 4, mine, t:-wait, d:CARD_T});
   f.enterT = ENTER_T + wait;
-  sfx.ballToss();
+  sfx.cardPlay();
 }
 function switchIn(side, idx, forced){
   const T = team[side], old = T.list[T.i], nf = T.list[idx];
@@ -7062,6 +7207,9 @@ const HUGE = new Set(['voltTackle','thunder','dragonClaw','flamethrower','dreamE
 const CALL_D = [0, .85, 1.2, 1.6];
 const CALL_PLAIN = false;   // plain moves already have their name, in their type's color, in the "X used Y!" line at the top: no second label
 const callTier = key => HUGE.has(key) ? 3 : BIG.has(key) ? 2 : 1;
+// how big the banner is drawn: full size on a phone, smaller as the arena gets bigger on the screen (computers)
+const calloutK = () => clamp(2.1/Math.max(1, S/DPR), .55, 1);
+const calloutOn = () => br ? null : fx.find(e => e.k === 'callout' && e.tier > 1 && e.t < e.d);
 function callout(f, key){
   if(demo.on) return;   // the menu battle shows no move names: they'd land on the menu's title
   if(br && hyp(f.x - br.cam.x, f.y - br.cam.y) >= 150) return;   // the coliseum: only for moves on your screen
@@ -9308,6 +9456,7 @@ function drawFx(e, layer){
   if(e.t < 0) return;   // not started yet (a delayed wave)
   const p = e.t/e.d;
   if(layer==='under'){
+    if(e.k==='ccard'){ if(e.t >= ENTER_T + .06) drawFieldCard(e); return; }
     if(e.k==='tint'){   // the arena darkens (or chills) while a showcase move goes off, so the move stands out
       if(demo.on) return;   // not behind the menus: it would dim them
       const k = Math.max(0, Math.min(1, e.t/.12, (e.d - e.t)/.3)); ctx.globalAlpha = k*e.a; ctx.fillStyle = e.col; ctx.fillRect(-4000, -4000, 8000, 8000); ctx.globalAlpha = 1; return; }
@@ -9435,25 +9584,28 @@ function drawFx(e, layer){
         ctx.fillStyle = '#140a1e'; for(let a = 0; a < 8; a++) ctx.fillText(e.txt, Math.cos(a/8*6.283)*1.2, Math.sin(a/8*6.283)*1.2 + .5);
         ctx.fillStyle = e.tc || e.c[1]; ctx.fillText(e.txt, 0, 0);
         ctx.restore(); break; }
-      const pop = tier === 3 ? 2.8 : 2.2, sc0 = t < .09 ? pop - (pop - .9)*(t/.09) : t < .16 ? .9 + .15*((t - .09)/.07) : t < .22 ? 1.05 - .05*((t - .16)/.06) : 1;
-      if(p > .75) y -= (p - .75)*28;
-      const fade = p > .75 ? Math.max(0, 1 - (p - .75)/.25) : 1;
-      ctx.save(); ctx.font = canvasFont(tier === 3 ? 12 : 10);
-      const fit = Math.min(1, (br ? 150 : A.w - 10)/Math.max(1, ctx.measureText(e.txt).width)), sc = sc0*fit;
-      if(br && br.camAt){ const c = br.camAt, hw = VIEW.w/(2*c.z) - 3, hh = VIEW.h/(2*c.z), half = Math.min(hw, ctx.measureText(e.txt).width*sc/2);   // coliseum: keep the name on screen when the user is near its edge
-        x = clamp(x, c.x - hw + half, c.x + hw - half); y = Math.max(y, c.y - hh + 12); }
-      if(tier === 3 && !br){   // a dark band across the arena, edged in the type's color, that opens out from the middle
-        const w = A.w*Math.min(1, t/.14), bx = Math.round(x - w/2), by = Math.round(y - 12);
-        ctx.globalAlpha = .6*fade; px(bx, by, Math.round(w), 24, '#140a1e');
-        ctx.globalAlpha = fade; px(bx, by, Math.round(w), 1, e.c[1]); px(bx, by + 23, Math.round(w), 1, e.c[1]);
-        if(t > .14) for(const sx of [-1, 1]) star4(x + sx*(A.w/2 - 10 - Math.abs(Math.sin(t*5))*6), y, 1 + (Math.floor(t*10) % 2), e.c[0]);
-      }
-      ctx.globalAlpha = fade;
-      ctx.translate(Math.round(x), Math.round(y)); ctx.scale(sc, sc);
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillStyle = '#140a1e'; for(let a = 0; a < 12; a++) ctx.fillText(e.txt, Math.cos(a/12*6.283)*2.2, Math.sin(a/12*6.283)*2.2 + 1);
-      ctx.fillStyle = e.c[2]; for(let a = 0; a < 8; a++) ctx.fillText(e.txt, Math.cos(a/8*6.283)*1.1, Math.sin(a/8*6.283)*1.1);
-      const gr = ctx.createLinearGradient(0, -7, 0, 6); gr.addColorStop(0, e.c[0]); gr.addColorStop(.45, e.c[0]); gr.addColorStop(.55, e.c[1]); gr.addColorStop(1, e.c[1]);
+      // a slanted ribbon that slams in: the user's name on a tab, the move's name punched onto it, streaks shooting out behind.
+      // It keeps about the same size on any screen: the bigger the arena is drawn, the smaller the ribbon is in it.
+      const z = calloutK()*(br ? .85 : 1), big = tier === 3, fs = big ? 9.5 : 8; if(!br) y = A.y + 18*z + 2;
+      ctx.save(); ctx.font = canvasFont(fs);
+      const tw = ctx.measureText(e.txt).width, fit = Math.min(1, ((br ? 130 : A.w - 26)/z)/Math.max(1, tw)), hw = tw*fit/2 + 11, hh = big ? 8.5 : 7;
+      if(br && br.camAt){ const c = br.camAt, vw = VIEW.w/(2*c.z) - 3, vh = VIEW.h/(2*c.z), half = Math.min(vw, hw*z);   // coliseum: keep the name on screen when the user is near its edge
+        x = clamp(x, c.x - vw + half, c.x + vw - half); y = Math.max(y, c.y - vh + 14); }
+      const out = p > .8 ? (p - .8)/.2 : 0, inn = REDUCED ? 1 : 1 - Math.pow(1 - Math.min(1, t/.11), 3), fade = 1 - out, jolt = REDUCED || t > .3 || t < .09 ? 0 : Math.sin(t*95)*(big ? 2 : 1.2)*(1 - t/.3);
+      ctx.translate(Math.round(x) + jolt + (REDUCED ? 0 : out*out*60), Math.round(y)); ctx.scale(z, z); ctx.globalAlpha = fade;
+      const slab = (x0, x1, y0, y1, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(x0 - y0*.45, y0); ctx.lineTo(x1 - y0*.45, y0); ctx.lineTo(x1 - y1*.45, y1); ctx.lineTo(x0 - y1*.45, y1); ctx.closePath(); ctx.fill(); };
+      if(!REDUCED && t < .5){ const L = A.w/z, q = t/.5;   // streaks across the arena as it lands
+        for(let i = 0; i < (big ? 9 : 5); i++){ const yy = (i/(big ? 8 : 4) - .5)*hh*2.6, sp = 1.5 + (i*37 % 10)/7, xx = -L*.9 + L*1.8*Math.min(1, q*sp), len = L*(.18 + (i*53 % 10)/40)*(1 - q); ctx.globalAlpha = fade*(1 - q)*.9; slab(xx - len, xx, yy - .5, yy + (i % 3 ? .3 : 1), i % 2 ? e.c[0] : e.c[1]); }
+        ctx.globalAlpha = fade; }
+      const W0 = hw*inn;
+      slab(-W0 - 3, W0 + 3, -hh - 1.5, hh + 1.5, '#140a1e'); slab(-W0 - 1.5, W0 + 1.5, -hh, hh, e.c[1]); slab(-W0, W0, -hh + 1.4, hh - 1.4, e.c[2]); slab(-W0, W0, -hh + 1.4, -hh + 1.4 + (hh - 1.4)*.9, trMix(e.c[2], e.c[1], .22));
+      if(big && inn >= 1) for(const sx of [-1, 1]) star4(sx*(hw + 6 + Math.abs(Math.sin(t*6))*4), -sx*2, 1 + (Math.floor(t*10) % 2), e.c[0]);
+      if(inn >= .8){   // who used it: a little tab on the ribbon's corner
+        const who = f.name, ws = 5; ctx.font = canvasFont(ws); const ww = ctx.measureText(who).width; slab(-hw + 1, -hw + ww + 9, -hh - 6.5, -hh + .5, '#140a1e'); ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff6e0'; ctx.fillText(who, -hw + 8, -hh - 2.6); }
+      const pop = big ? 1.95 : 1.6, sc0 = REDUCED ? 1 : t < .1 ? pop - (pop - .88)*(t/.1) : t < .17 ? .88 + .2*((t - .1)/.07) : t < .24 ? 1.08 - .08*((t - .17)/.07) : 1;
+      ctx.font = canvasFont(fs); ctx.scale(sc0*fit, sc0*fit); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#140a1e'; for(let a = 0; a < 10; a++) ctx.fillText(e.txt, Math.cos(a/10*6.283)*1.3, Math.sin(a/10*6.283)*1.3 + .8);
+      const gr = ctx.createLinearGradient(0, -5, 0, 5); gr.addColorStop(0, '#ffffff'); gr.addColorStop(.48, e.c[0]); gr.addColorStop(.56, e.c[1]); gr.addColorStop(1, e.c[0]);
       ctx.fillStyle = gr; ctx.fillText(e.txt, 0, 0);
       ctx.restore(); break; }
     case 'star': { const L = 2+p*8, r0 = p*4; ctx.globalAlpha = 1-p*.8;
@@ -9475,31 +9627,7 @@ function drawFx(e, layer){
       if(ice) for(let i=0;i<5;i++) px(e.x + rand(-10,10), e.y + rand(-8,6), 1, 1, Math.random()<.5 ? '#ffffff' : '#7cc4de');
       ctx.globalAlpha = 1; break; }
     case 'glint': { const r = Math.sin(p*Math.PI)*5; star4(e.x,e.y,r,'#ffffff'); break; }
-    case 'ball': {
-      if(e.t < 0) break;   // the trainer is still calling the old critter back
-      // an original two-tone capsule: violet top (yours) or teal top (the foe's), cream base, gold band and clasp
-      const top = e.mine ? ['#6f5aa5','#a996e0'] : ['#2f8f7f','#7fd6c4'], fly = Math.min(1, e.t/BALL_FLY);
-      const bb = e.big || 1;
-      let x = e.sx + (e.ex - e.sx)*fly, y = e.sy + (e.ey - e.sy)*fly - 34*bb*4*fly*(1-fly), open = 0;
-      if(e.t >= BALL_FLY){ const b = e.t - BALL_FLY; if(b < .14) y = e.ey - Math.sin(b/.14*Math.PI)*4; else y = e.ey; }
-      if(e.t >= ENTER_T) open = Math.min(1, (e.t - ENTER_T)/.12);
-      const sh = Math.max(.25, fly);   // shadow grows as it comes down
-      ctx.globalAlpha = .35*sh; px(e.ex-3, e.ey+3, 7, 1, '#10280e'); ctx.globalAlpha = e.t > ENTER_T + .12 ? Math.max(0, 1 - (e.t-ENTER_T-.12)/.18) : 1;
-      x = Math.round(x); y = Math.round(y);
-      if(bb > 1){ ctx.save(); ctx.translate(x, y); ctx.scale(bb, bb); ctx.translate(-x, -y); }
-      const spin = e.t < BALL_FLY ? Math.floor(e.t*18) % 4 : 1, lift = Math.round(open*3);
-      // top half (lifts off when it opens)
-      px(x-1,y-3-lift,3,1,K); px(x-2,y-2-lift,5,1,top[0]); px(x-3,y-2-lift,1,1,K); px(x+2,y-2-lift,1,1,K);
-      px(x-3,y-1-lift,7,1,top[0]); px(x-4,y-1-lift,1,1,K); px(x+3,y-1-lift,1,1,K); px(x-1,y-2-lift,1,1,top[1]);
-      // gold band with the clasp (it slides round as the ball spins)
-      px(x-4,y,9,1,K); px(x-3,y,7,1,'#e0a040');
-      if(spin < 3 && !open){ const cx = x - 1 + spin; px(cx-1,y-1,3,3,K); px(cx,y,1,1,'#fff1b8'); }
-      // bottom half
-      px(x-3,y+1,7,1,'#f4ecd8'); px(x-4,y+1,1,1,K); px(x+3,y+1,1,1,K);
-      px(x-2,y+2,5,1,'#cbbfa6'); px(x-3,y+2,1,1,K); px(x+2,y+2,1,1,K); px(x-1,y+3,3,1,K);
-      if(open > 0 && open < 1){ ctx.globalAlpha = 1 - open; px(x-1,y-12,3,12,'#ffffff'); px(x-6,y-4,13,2,'#ffffff'); }
-      if(bb > 1) ctx.restore();
-      ctx.globalAlpha = 1; break; }
+    case 'ccard': if(e.t < ENTER_T + .06) drawFieldCard(e); break;   // in the air and face up; once the critter is out it lies under it
     case 'nightmare': {
       // a ghostly face rises over the sleeper: green fumes, black sockets with a pale glow, jagged grin
       const k = p, x = Math.round(e.x), y = Math.round(e.y - 16 - k*10);   // above the damage number
@@ -10093,8 +10221,8 @@ function brThrow(){
   if(introThrown) return; introThrown = true;
   const big = brBoost();
   br.fs.forEach((f, i) => { const t = brTrainerSpot(i, br.fs.length), h = {x: t.x, y: t.y - 54};
-    fx.push({k:'ball', sx:h.x, sy:h.y, ex:f.x, ey:f.y - 4, mine: f === P, t:0, d:ENTER_T + .3, big}); f.enterT = ENTER_T; });
-  sfx.ballToss();
+    fx.push({k:'ccard', f, sx:h.x, sy:h.y, ex:f.x, ey:f.y, mine: f === P, t:0, d:CARD_T, big}); f.enterT = ENTER_T; });
+  sfx.cardPlay();
 }
 function brDrawIntro(){
   const t = introT, z = br.cam.z, n = br.fs.length, kout = clamp((t - BRI.zoomAt)/.3, 0, 1);
@@ -10189,10 +10317,11 @@ function render0(){
     if(state!=='intro' && state!=='title' && state!=='select' && state!=='result' && state!=='online'){ const hr = hudRects(), k = hudK(); if(E && !br) infoBox(hr.foe[0], hr.foe[1], E, k, false);   /* coliseum: no foe card, every critter has its name and HP bar over it */ if(!(br && P && P.ko && state === 'fight')) infoBox(hr.me[0], hr.me[1], P, k, true);   /* spectating: the WATCHING bar takes its place */
       if(br){ const n = brAlive().length; text(`${n} LEFT`, A.x + 6, A.y + A.h - 8, 7, '#ffd23f', 'left', K); if(P.ko && P.place) text(`YOU PLACED ${ordinal(P.place)}`, A.x + 6, A.y + A.h - 20, 5, '#f8f3e3', 'left', K); } }
     drawPops();
-    if(msg.t>0 && msg.text){
-      const sz = settings.text==='large' ? 7 : 6, lines = wrapText(msg.text, sz, A.w - 12);
+    const co = calloutOn();
+    if(msg.t>0 && msg.text && !(co && msg.text.includes(` used ${co.txt.replace(/!$/, '')}`))){   // the banner already says who used what
+      const sz = (settings.text==='large' ? 7 : 6)*Math.max(.7, calloutK()), lines = wrapText(msg.text, sz, A.w - 12);
       ctx.globalAlpha = Math.min(1, msg.t*4);
-      const my = A.y + 8 + (landLit() > 0 ? Math.round(20*(1 - finBars())) : 0);   // once the lantern lights, the message sits under it
+      const my = A.y + 8 + (co ? Math.round(27*calloutK()) : 0) + (landLit() > 0 ? Math.round(20*(1 - finBars())) : 0);   // once the lantern lights, the message sits under it
       lines.forEach((ln, i) => msgLine(ln, W/2, my + i*(sz+4), sz));
       ctx.globalAlpha = 1;
     }
@@ -10459,7 +10588,7 @@ function fillMoveButton(b, key){
   b.style.setProperty('--tc', ty.c); b.style.setProperty('--tx', ty.t);
   const tag = m.power > 0 ? effTag(multOf(m, P.sp, E.sp).mult) : '';
   const gp = ga.on && P.gaPct ? P.gaPct[key] : null, gtag = gp && gp < 100 ? ` · ${gp}%` : '';
-  b.innerHTML = `<span class="nm">${m.name}</span><span class="ty">${m.type}${gtag}${tag ? ' <em>'+tag+'</em>' : ''}</span><span class="pz" aria-hidden="true"></span><span class="cdn"></span>${b.dataset.kb ? `<span class="kb" aria-hidden="true">${b.dataset.kb}</span>` : ''}`;
+  b.innerHTML = `<span class="nm">${m.name}</span><span class="ty">${m.type}${gtag}${tag ? ' <em>'+tag+'</em>' : ''}</span><span class="pz" aria-hidden="true"></span><span class="cdn"></span>`;
   b.setAttribute('aria-label', `${m.name}, ${m.type} move`);
   b._lab = `${m.name}, ${m.type} move`;
   b._key = key;
@@ -10468,7 +10597,7 @@ function buildMoveButtons(){
   movesEl.innerHTML = '';
   moveBtns = P.sp.moves.map((k,i)=>{
     const b = document.createElement('button');
-    b.className = 'mv ready'; b.type = 'button'; if(!TOUCH) b.dataset.kb = 'JKL'[i];   // computers: the key for it in the corner
+    b.className = 'mv ready'; b.type = 'button';
     fillMoveButton(b, k);
     b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); b.classList.add('pressed'); pressMove(i); });
     const up = () => b.classList.remove('pressed');
@@ -10565,6 +10694,23 @@ const passiveLine = sp => sp.passive ? ` Passive: ${sp.passive.name}.` : '';   /
 const teamSummary = list => list.map(f => f.ko ? `${f.name} fainted` : `${f.name} ${Math.ceil(f.hp)} HP`).join(', ');
 function recText(){ return `RECORD  W ${record.w}  ·  L ${record.l}`; }
 
+/* CARD ART. Every critter card (MY CRITTERS, the pick screens, the card played on the field) asks here which picture it wears.
+   To add art later, list it under the critter's form:  CARD_ARTS.voltlet = [{id:'storm', name:'STORM NIGHT', img:'data:image/png;base64,...'}]
+   `full:true` covers the whole card instead of the picture box; `free:true` is owned from the start (otherwise cardArtGive(form, id) unlocks it, e.g. from a pack).
+   Saved in critterclash.cardart: {on:{form:id}, own:{form:[ids]}}. The ART tab on a critter's page picks between the ones you own. */
+const CARD_ARTS = {}, CLASSIC_ART = {id:'classic', name:'CLASSIC', free:true};
+let cardArt = {on:{}, own:{}};
+function cardArtLoad(){ let d = null; try{ d = JSON.parse(STORE.getItem('critterclash.cardart') || 'null'); }catch(e){} cardArt = {on:{...((d && d.on) || {})}, own:{...((d && d.own) || {})}}; }
+function cardArtSave(){ try{ STORE.setItem('critterclash.cardart', JSON.stringify(cardArt)); }catch(e){} }
+const cardArtsOf = form => [CLASSIC_ART, ...(CARD_ARTS[form] || [])];
+const cardArtOwned = (form, a) => !!a.free || (cardArt.own[form] || []).includes(a.id);
+function cardArtOn(form){ const a = cardArtsOf(form).find(q => q.id === cardArt.on[form]); return a && cardArtOwned(form, a) ? a : CLASSIC_ART; }
+function cardArtGive(form, id){ const l = cardArt.own[form] = cardArt.own[form] || []; if(!l.includes(id)) l.push(id); cardArtSave(); }
+function cardArtImg(a){ if(!a._im){ a._im = new Image(); a._im.src = a.img; } return a._im.complete && a._im.naturalWidth ? a._im : null; }
+function coverImg(g, im, x, y, w, h){ const k = Math.max(w/im.naturalWidth, h/im.naturalHeight), sw = w/k, sh = h/k; g.drawImage(im, (im.naturalWidth - sw)/2, (im.naturalHeight - sh)/2, sw, sh, x, y, w, h); }
+function cardArtDress(el, a){ el.classList.toggle('hasart', !!a.img); el.classList.toggle('fullart', !!(a.img && a.full)); if(a.img){ el.style.setProperty('--cart', `url("${a.img}")`); cardArtImg(a); } else el.style.removeProperty('--cart'); }
+cardArtLoad();
+
 function makeCard(key, role, form = key){
   const ast = armorDef(form) ? (role==='foe' ? armorStageAt(form, foeLv()) : armorStage(form)) : 0, sp = armorSp(form, ast);
   const c = document.createElement('button');
@@ -10581,6 +10727,7 @@ function makeCard(key, role, form = key){
     <span class="stat">HP<span class="bar"><i style="width:${Math.round(sp.hp/150*100)}%;--c:#58d26b"></i></span></span>
     <span class="stat">SPD<span class="bar"><i style="width:${Math.round(sp.speed/MAX_SPD*100)}%;--c:#4fa3f7"></i></span></span>
     <ul>${mv}</ul><p class="blurb">${sp.blurb}</p>`;
+  if(role !== 'foe') cardArtDress(c, cardArtOn(form));
   if(isSoon(form)){ c.classList.add('soon'); c.disabled = true; c.setAttribute('aria-label', `${sp.name}, coming soon`); }
   else if(role === 'me' && !isUnlocked(form)){ c.classList.add('locked'); c.disabled = true; c.setAttribute('aria-label', `${sp.name}, locked. Unlock it in MY CRITTERS`); }
   else if(role === 'me' && unlNew.has(lineIdOf(form))) c.insertAdjacentHTML('beforeend', '<span class="newb">NEW</span>');
@@ -10614,7 +10761,7 @@ function trainerArt(L, pose, ballTop){
   const hs = TR_OPT.h[L.h] || 'SHORT', hat = TR_OPT.ht[L.ht] || 'NONE', top = TR_OPT.t[L.t] || 'TEE', bot = TR_OPT.bt[L.bt] || 'PANTS';
   const longSl = top !== 'TEE', shirt = '#f4efe2', shirtS = '#c9c0d8';
   const ball = (x, y) => { const t = ballTop || ['#6f5aa5','#a996e0'];
-    rect(x+1, y, 2, 1, t[0]); rect(x, y+1, 4, 1, t[0]); set(x+1, y+1, t[1]); rect(x, y+2, 4, 1, '#e0a040'); set(x+1, y+2, '#fff1b8'); rect(x, y+3, 4, 1, '#f4ecd8'); set(x+3, y+3, '#cbbfa6'); };
+    rect(x, y-2, 5, 7, '#f8f3e3'); rect(x, y-2, 5, 1, t[0]); rect(x, y+4, 5, 1, t[0]); rect(x, y-2, 1, 7, t[0]); rect(x+4, y-2, 1, 7, t[0]); rect(x+1, y-1, 3, 3, t[1]); set(x+2, y, '#fff1b8'); };   // the critter's card, held up
 
   // ---- back hair
   if(hs === 'LONG'){ rect(4, 3, 16, 15, ha); rect(4, 17, 16, 2, haS); rect(18, 3, 2, 16, haS); rect(5, 18, 2, 1, haD); rect(10, 18, 4, 1, haD); rect(17, 18, 2, 1, haD); }
@@ -10855,7 +11002,8 @@ function npcLook(seed){
   const r = n => { h ^= h << 13; h >>>= 0; h ^= h >>> 17; h ^= h << 5; h >>>= 0; return h % n; };
   const L = {}; for(const k in TR_LIM) L[k] = r(TR_LIM[k]); L.n = NPC_NAMES[r(NPC_NAMES.length)]; return L;
 }
-const BALL_TOP = {P:['#6f5aa5','#a996e0'], E:['#2f8f7f','#7fd6c4']};
+const BALL_TOP = {   // the edge and picture colors of the little card in each trainer's hand
+  P:['#6f5aa5','#a996e0'], E:['#2f8f7f','#7fd6c4']};
 let trs = {P:TR_DEFAULT, E:TR_DEFAULT};   // the two trainers in this battle
 /* TRAINER CARDS in the battle intro: each trainer's banner looks like their MY TRAINER card: its background, name,
    title, level, wins and losses. Mine comes from my save; an online foe shares theirs (untrusted: checked on arrival);
@@ -10936,8 +11084,8 @@ function introThrow(){
   if(introThrown) return; introThrown = true;
   for(const side of ['P','E']){ const f = side==='P' ? P : E; if(!f || !trs[side]) continue;
     const h = handOf(introBand(side, INTRO.throwAt));
-    fx.push({k:'ball', sx:h.x, sy:h.y, ex:f.x, ey:f.y - 4, mine: side==='P', t:0, d:ENTER_T + .3}); f.enterT = ENTER_T; }
-  sfx.ballToss();
+    fx.push({k:'ccard', f, sx:h.x, sy:h.y, ex:f.x, ey:f.y, mine: side==='P', t:0, d:CARD_T}); f.enterT = ENTER_T; }
+  sfx.cardPlay();
 }
 function introTick(dt){
   introT += dt;
@@ -12027,10 +12175,10 @@ function buildCollection(){
 function chipHtml(t){ return `<span class="chip" style="--tc:${TYPES[t].c};--tx:${TYPES[t].t}">${t}</span>`; }
 function openMonster(key){
   closeMonInfo(); monKey = key; const sp = armorSp(key, armorStage(key)), open = isUnlocked(key), ro = ROLES[sp.role];
-  $('#monName').textContent = sp.name;
-  $('#monArt').style.setProperty('--suit', TYPES[sp.types[0]].c); $('#monArt').classList.toggle('locked', !open); $('#monLock').hidden = open;
+  $('#monName').textContent = $('#monCn').textContent = sp.name; cardArtLoad(); cardArtDress($('#monCard'), cardArtOn(key));
+  $('#monCard').style.setProperty('--suit', TYPES[sp.types[0]].c); $('#monCard').setAttribute('aria-label', `${sp.name}'s card`); $('#monArt').classList.toggle('locked', !open); $('#monLock').hidden = open;
   $('#monTypes').innerHTML = sp.types.map(chipHtml).join('');
-  $('#monRole').textContent = `${ro.label} CLASS`;
+  $('#monRole').textContent = ro.label;
   monLvSync(key);
   monUpSync(key);
   $('#monSpd').textContent = sp.speed;
@@ -12039,14 +12187,47 @@ function openMonster(key){
   renderMoveLists(key);
   monEquip = null;
   const pa = $('#monPassive'); pa.innerHTML = ''; pa.hidden = $('#monPasH').hidden = !sp.passive;   // no passive: no empty heading
-  if(sp.passive){ const b = document.createElement('button'); b.type = 'button'; b.className = 'mrow pas'; b.innerHTML = `<span>${sp.passive.name}</span>`;
-    b.setAttribute('aria-expanded', 'false'); b.addEventListener('click', () => showMonInfo(b, 'passive')); pa.appendChild(b); }
+  if(sp.passive){ const d = sp.passive.desc, pw = sp.passive.power, grows = pw !== undefined && pw < 1;
+    pa.innerHTML = `<h4>${sp.passive.name}</h4><p>${d[0].toUpperCase() + d.slice(1)}.${grows ? ` It's at <b>${Math.round(pw*100)}% power</b> and gets stronger each time ${armorDef(key) ? 'its armor grows' : 'it evolves'}.` : ''}</p>`; }
   renderEvoChain(key);
-  tdropClose('#monster'); monItemSync(key);
+  monItemSync(key); monArtSync(key);
   closeMonInfo();
-  $('#monTip').innerHTML = `<span class="kh"><b>${TOUCH ? 'TAP' : 'CLICK'}</b>see what it does</span><span class="kh"><b>HOLD + DRAG</b>swap in or reorder</span><span class="kh"><b class="kn">17</b>damage per hit</span>`;
-  show('monster'); screens.monster.scrollTop = 0;
+  $('#monTip').innerHTML = isUnlocked(key) ? `<span class="kh"><b>DRAG</b>a move onto the card to swap it in</span><span class="kh"><b>${TOUCH ? 'TAP' : 'CLICK'}</b>see what it does</span><span class="kh"><b class="kn">17</b>damage per hit</span>` : '<span class="kh">Locked. It can come in an UNLOCK PACK.</span>';
+  monTab('moves');
+  show('monster'); screens.monster.scrollTop = 0; monFit();
   monFrame = 0; monCheer = 0; drawMon(); monAnimStart();
+}
+// the page's tabs
+function monTab(t){
+  closeMonInfo(); $('.mcside').dataset.t = t; document.querySelectorAll('#monTabs button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === t)));
+  document.querySelectorAll('#monster .mcpane').forEach(p => { p.hidden = p.dataset.p !== t; p.scrollTop = 0; });
+}
+function monDots(key){   // a dot on a tab with something to do
+  const b = t => $(`#monTabs [data-t="${t}"]`), open = isUnlocked(key);
+  b('grow').classList.toggle('dot', open && canEvolve(key)); b('moves').classList.toggle('dot', open && poolOf(key).some(e => { if(!e.move || !moveReady(key, e)) return false; const q = scrollFor(key, e.move); return q && coins.bag[q] > 0; }));
+}
+// the card's scale and the panel's height: side by side when it's wide, stacked on a phone, never taller than the screen
+function monFit(){
+  const sc = screens.monster; if(sc.hidden) return; const cs = getComputedStyle(sc), W = sc.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), H = sc.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - $('#monBackBtn').offsetHeight - 24;
+  const two = W >= 640, k = two ? clamp(Math.min(H/368, (W*.42)/264), .5, 1.65) : clamp(Math.min((W - (ISLE ? 118 : 20))/264, H*(H < 580 ? .46 : .5)/364), .6, 1.25), ch = 364*k;
+  sc.classList.toggle('two', two); sc.classList.toggle('short', !two && H < 580); sc.style.setProperty('--mk', k.toFixed(3));
+  const sh = Math.max(190, two ? ch/clamp(Math.min(H/500, (W*.5)/440), .9, 1.45) : H - ch - 14), ih = Math.round(clamp(sh*.36, 92, 190)); sc.style.setProperty('--sh', Math.floor(sh) + 'px'); sc.style.setProperty('--ih', ih + 'px');
+  const pk = two ? clamp(Math.min(H/500, (W*.5)/440), .9, 1.45) : 1; sc.style.setProperty('--pk', pk.toFixed(3)); sc.style.setProperty('--pw', Math.min(480, Math.floor((W - 264*k - 40)/pk)) + 'px');
+  const n = $('#monLearn').children.length, fit = Math.max(2, Math.floor((sh - ih - 36 - 18 - 4)/40)); const rows = Math.min(fit, Math.max(3, Math.ceil(n/2)));
+  $('#monLearn').style.setProperty('--rows', rows); $('#monLearn').style.setProperty('--cw', rows*2 < n ? 'calc(46% - 5px)' : 'calc(50% - 5px)');   // more than fit: the next column peeks in, so it's clear the list goes on
+  monNames();
+}
+// a long move name gets a little smaller instead of being cut off
+function monNames(){ document.querySelectorAll('#monLearn .mrow > span:first-child, #monMoves .mrow > span:first-child').forEach(e => { e.style.fontSize = ''; for(let z = 16; z >= 11 && e.scrollWidth > e.clientWidth + .5; z--) e.style.fontSize = z + 'px'; }); }
+window.addEventListener('resize', () => monFit());
+// ART: which card art this critter wears
+function monArtSync(key){
+  const box = $('#monArts'), on = cardArtOn(key), all = cardArtsOf(key), open = isUnlocked(key); box.innerHTML = '';
+  for(const a of all){ const b = document.createElement('button'), own = open && cardArtOwned(key, a); b.type = 'button'; b.className = 'mcart'; b.disabled = !own; b.setAttribute('aria-pressed', String(a === on)); b.style.setProperty('--suit', TYPES[SPECIES[key].types[0]].c);
+    if(a.img) b.style.setProperty('--cart', `url("${a.img}")`);
+    b.innerHTML = `<span class="pic">${a.img ? '' : `<img alt="" src="${SPR[skinKey(key, armorStage(key))].front.img.toDataURL()}">`}</span>${own ? a.name : 'LOCKED'}`; b.setAttribute('aria-label', `${a.name} card art${a === on ? ', on' : own ? '' : ', locked'}`);
+    b.addEventListener('click', () => { if(cardArtOn(key) === a){ sfx.blip(); return; } if(a === CLASSIC_ART) delete cardArt.on[key]; else cardArt.on[key] = a.id; cardArtSave(); sfx.go(); cardArtDress($('#monCard'), a); monArtSync(key); srSay(`${a.name} card art on.`); }); box.appendChild(b); }
+  $('#monArtHint').textContent = all.length > 1 ? 'The art you pick is on its card everywhere, and on the card you play in battle.' : 'New card art for this critter will show up here.';
 }
 // About how much one hit of a move does for this critter at its level: the middle of the random spread, no crit,
 // against a foe its type is neutral to (type bonus for its own type included). Many-hit moves: per hit; multi-shot: per shot x shots.
@@ -12077,7 +12258,7 @@ function renderMoveLists(key){
     let b;
     if(e.move && MOVES[e.move] && known.includes(e.move)){
       b = moveRow(e.move); b.dataset.move = e.move;
-      if(eq.includes(e.move)){ b.classList.add('used'); (b.querySelector('.dmg') || b.querySelector('.chip')).insertAdjacentHTML('beforebegin', '<span class="eq">EQUIPPED</span>'); b.setAttribute('aria-label', b.getAttribute('aria-label') + ', equipped'); }
+      if(eq.includes(e.move)){ b.classList.add('used'); (b.querySelector('.dmg') || b.querySelector('.chip')).insertAdjacentHTML('beforebegin', '<span class="eq">ON<i> CARD</i></span>'); b.setAttribute('aria-label', b.getAttribute('aria-label') + ', on the card'); }
       else holdToDrag(b, e.move);
       b.addEventListener('click', ev => { if(clickBlocked()) return; showMonInfo(b, eq.includes(e.move) ? 'move' : 'learn', e.move, ev.detail === 0); });
     } else {
@@ -12089,18 +12270,20 @@ function renderMoveLists(key){
     }
     ln.appendChild(b);
   });
+  monDots(key); monNames();
 }
-/* Hold-and-drag: hold a pool move for a moment (its border fills up), then drag it onto an equipped move.
-   An equipped move can be dragged the same way onto another equipped move: the two swap places.
-   Moving the finger before the border is full scrolls the page as usual. */
-const HOLD_MS = 450;
+/* Dragging moves onto the card. A mouse picks a move up as soon as it moves; a finger does by pulling it up or down (or holding it a
+   moment), while a sideways swipe scrolls the list. Anywhere on the card counts: it goes to the nearest of its three moves.
+   A move already on the card can be dragged onto another one: the two swap places. */
+const HOLD_MS = 280;
 let mdrag = null, noClickUntil = 0;
 const clickBlocked = () => performance.now() < noClickUntil;
 function holdToDrag(b, move, from){
   b.addEventListener('contextmenu', ev => ev.preventDefault());
   b.addEventListener('pointerdown', ev => {
     if(mdrag || (ev.pointerType === 'mouse' && ev.button !== 0)) return;
-    mdrag = {b, move, from, id:ev.pointerId, x0:ev.clientX, y0:ev.clientY, x:ev.clientX, y:ev.clientY, t0:performance.now(), on:false};
+    mdrag = {b, move, from, mouse:ev.pointerType === 'mouse', id:ev.pointerId, x0:ev.clientX, y0:ev.clientY, x:ev.clientX, y:ev.clientY, t0:performance.now(), on:false};
+    if(mdrag.mouse) return;
     b.classList.add('holding'); b.style.setProperty('--hp', 0);
     const tick = now => {
       const d = mdrag; if(!d || d.b !== b || d.on) return;
@@ -12113,10 +12296,10 @@ function holdToDrag(b, move, from){
 function dragStart(){
   const d = mdrag; d.on = true; noClickUntil = Infinity;
   try{ d.b.setPointerCapture(d.id); }catch(e){}
-  const r = d.b.getBoundingClientRect(), z = parseFloat(getComputedStyle(d.b.parentElement).zoom) || 1;
+  const r = d.b.getBoundingClientRect(), z = d.from === undefined ? 1 : parseFloat(getComputedStyle($('#monCard')).zoom) || 1; document.documentElement.classList.add('carry');
   const g = d.b.cloneNode(true); g.classList.remove('holding'); g.classList.add('drag-ghost'); g.removeAttribute('aria-expanded'); g.setAttribute('aria-hidden', 'true');
   g.style.zoom = z; g.style.width = (r.width / z) + 'px'; d.z = z; d.dx = d.x - r.left; d.dy = d.y - r.top; d.g = g;
-  document.body.appendChild(g); dragPlace();
+  g.style.setProperty('--gz', 1); document.body.appendChild(g); dragPlace();
   d.b.classList.remove('holding'); d.b.classList.add('dragging'); $('#monMoves').classList.add('drop-ok');
   if(navigator.vibrate) try{ navigator.vibrate(18); }catch(e){}
   tone(440, 660, .07, 'square', .03);
@@ -12132,17 +12315,15 @@ function dragStart(){
 }
 function dragPlace(){ const d = mdrag, w = d.g.offsetWidth*d.z, L = Math.max(8, Math.min(innerWidth - w - 8, d.x - d.dx));   // never past the sides (that would let the page slide sideways)
   d.g.style.left = (L / d.z) + 'px'; d.g.style.top = ((d.y - d.dy) / d.z) + 'px'; }
-function dragSlot(d){   // the equipped move under the finger (a little forgiving around each one)
+function dragSlot(d){   // the move on the card it would replace: the nearest one, anywhere over the card
+  const c = $('#monCard').getBoundingClientRect(); if(d.x < c.left - 14 || d.x > c.right + 14 || d.y < c.top - 14 || d.y > c.bottom + 22) return null;
   let best = null, bd = 1e9;
-  document.querySelectorAll('#monMoves .mrow').forEach(s => { if(s === d.b) return; const r = s.getBoundingClientRect();
-    if(d.x < r.left - 24 || d.x > r.right + 24) return;
-    const dist = d.y < r.top ? r.top - d.y : d.y > r.bottom ? d.y - r.bottom : 0;
-    if(dist <= 6 && dist < bd){ bd = dist; best = s; } });
-  return best;
+  document.querySelectorAll('#monMoves .mrow').forEach(q => { const r = q.getBoundingClientRect(), dist = Math.abs((r.top + r.bottom)/2 - d.y); if(dist < bd){ bd = dist; best = q; } });
+  return best === d.b ? null : best;
 }
 function dragOver(){ const s = dragSlot(mdrag); document.querySelectorAll('#monMoves .mrow').forEach(x => x.classList.toggle('drop-over', x === s)); }
 function dragEnd(drop){
-  const d = mdrag; if(!d) return; mdrag = null; cancelAnimationFrame(d.raf);
+  const d = mdrag; if(!d) return; mdrag = null; cancelAnimationFrame(d.raf); document.documentElement.classList.remove('carry');
   d.b.classList.remove('holding', 'dragging'); d.b.style.removeProperty('--hp');
   if(!d.on) return;
   noClickUntil = performance.now() + 350;   // the release isn't also a tap
@@ -12154,28 +12335,24 @@ function dragEnd(drop){
 window.addEventListener('pointermove', ev => {
   const d = mdrag; if(!d || ev.pointerId !== d.id) return;
   d.x = ev.clientX; d.y = ev.clientY;
-  if(!d.on){ if(Math.hypot(d.x - d.x0, d.y - d.y0) > 8) dragEnd(false); return; }   // moved before the hold finished: it's a scroll
+  if(!d.on){ const ax = Math.abs(d.x - d.x0), ay = Math.abs(d.y - d.y0); if(Math.hypot(ax, ay) <= (d.mouse ? 4 : 7)) return;
+    if(!d.mouse && d.from === undefined && ay < ax*.7){ dragEnd(false); return; }   // a finger going sideways scrolls the list
+    d.b.classList.remove('holding'); cancelAnimationFrame(d.raf); dragStart(); if(!mdrag) return; }
   ev.preventDefault(); dragPlace(); dragOver();
 }, {passive:false});
 window.addEventListener('pointerup', ev => { if(mdrag && ev.pointerId === mdrag.id) dragEnd(true); });
 window.addEventListener('pointercancel', ev => { if(mdrag && ev.pointerId === mdrag.id) dragEnd(false); });
 window.addEventListener('touchmove', ev => { if(mdrag && mdrag.on && ev.cancelable) ev.preventDefault(); }, {passive:false});   // no page scroll while carrying a move
 window.addEventListener('blur', () => dragEnd(false));
-// the info box opens right under the thing that was tapped, and the tapped thing stays where it is on screen
+// what a move does is written in the space under the lists, so nothing on the page moves
 function closeMonInfo(){
-  const box = $('#monInfo'); box.hidden = true; box.innerHTML = '';
-  $('#monEvoBtn').after(box);
+  const box = $('#monInfo'); box.hidden = true; box.innerHTML = ''; $('#monTip').hidden = false;
   document.querySelectorAll('#monster .mrow, #monEvo .evo-node').forEach(b => b.setAttribute('aria-expanded', 'false'));
 }
 function openMonInfo(anchor, html){
-  const box = $('#monInfo'), sc = screens.monster, y0 = anchor.getBoundingClientRect().top;
+  const box = $('#monInfo');
   document.querySelectorAll('#monster .mrow, #monEvo .evo-node').forEach(b => b.setAttribute('aria-expanded', String(b === anchor)));
-  (anchor.classList.contains('evo-node') ? $('#monEvo') : anchor).after(box);
-  box.innerHTML = html; box.hidden = false;
-  sc.scrollTop += anchor.getBoundingClientRect().top - y0;
-  const sr = sc.getBoundingClientRect(), br = box.getBoundingClientRect(), ar = anchor.getBoundingClientRect();
-  const need = Math.min(br.bottom + 12 - sr.bottom, ar.top - sr.top - 12);   // show the box, never push the tapped thing off the top
-  if(need > 0) try{ sc.scrollBy({top:need, behavior: REDUCED ? 'auto' : 'smooth'}); }catch(e){ sc.scrollTop += need; }
+  box.innerHTML = html; box.hidden = false; box.scrollTop = 0; $('#monTip').hidden = true;
   return box;
 }
 // tapping the open one again closes it
@@ -12299,13 +12476,13 @@ function showMonInfo(btn, what, k, keyboard){
     if(st && coins.bag[st] > 0 && moveReady(monKey, k)){ const tb = document.createElement('button'); tb.type = 'button'; tb.className = 'btn small mi-btn teach'; tb.textContent = `TEACH \u00b7 1 ${BAG[st].name}`;
       tb.addEventListener('click', () => { if(!teachMove(monKey, k.move)) return; sfx.go(); srSay(`${sp.name} learned ${MOVES[k.move].name}!`); closeMonInfo(); renderMoveLists(monKey);
         const row = [...document.querySelectorAll('#monLearn .mrow')].find(b => b.dataset.move === k.move); if(row) row.animate([{scale:1.06, filter:'brightness(1.4)'}, {scale:1, filter:'none'}], {duration:500}); });
-      box.appendChild(tb); } }
-  // with a keyboard there's no dragging: EQUIP, then pick the slot
-  if(keyboard && what === 'learn' && !loadoutOf(monKey).includes(k)){
-    const eb = document.createElement('button'); eb.type = 'button'; eb.className = 'btn small mi-btn'; eb.textContent = 'EQUIP';
+      box.querySelector('.mi-s').after(tb); } }
+  // without dragging: EQUIP, then pick which of the three it replaces
+  if(what === 'learn' && isUnlocked(monKey) && !loadoutOf(monKey).includes(k)){
+    const eb = document.createElement('button'); eb.type = 'button'; eb.className = 'btn small mi-btn eq'; eb.textContent = 'EQUIP';
     eb.addEventListener('click', () => { monEquip = k; document.querySelectorAll('#monMoves .mrow').forEach(b => b.classList.add('pick')); eb.remove();
-      box.insertAdjacentHTML('beforeend', '<p class="mi-s" style="margin-top:8px">CHOOSE THE EQUIPPED MOVE TO REPLACE</p>');
-      const first = $('#monMoves .mrow'); if(first) try{ first.focus(); }catch(e){} });
+      box.insertAdjacentHTML('beforeend', '<p class="mi-s now" style="margin-top:8px">NOW CHOOSE A MOVE ON THE CARD TO REPLACE</p>');
+      box.scrollTop = 999; const first = $('#monMoves .mrow'); if(first && keyboard) try{ first.focus(); }catch(e){} });
     box.appendChild(eb);
   }
   if(keyboard && what === 'move' && btn.closest('#monMoves')){   // with a keyboard: MOVE, then pick the slot to swap with
@@ -12328,16 +12505,17 @@ function monAnimStop(){ if(monTimer){ clearInterval(monTimer); monTimer = 0; } }
 $('#monArt').addEventListener('click', () => { if(!monKey) return; monCheer = 3; drawMon(); if(CRY[monKey] && SND.on) CRY[monKey](); });
 $('#colBtn').addEventListener('click', () => { ac(); buildCollection(); show('collection'); if(!tutSeen.col) setTimeout(() => { if(!screens.collection.hidden && !tut.on) tutStart('col'); }, 350); });
 $('#colBackBtn').addEventListener('click', () => { demoScene(); state = 'title'; show('title'); });
+$('#monTabs').addEventListener('click', e => { const b = e.target.closest('button'); if(b){ sfx.blip(); monTab(b.dataset.t); } });
 $('#monBackBtn').addEventListener('click', () => { buildCollection(); show('collection'); });
 // under a locked critter: where it comes from (UNLOCK PACKS); nothing once it's unlocked
 // the level, XP bar and HP on a critter's page (also after FEED)
 function monLvSync(key){
   const sp = armorSp(key, armorStage(key)), li = levelInfo(xpData[key] || 0), hpNow = Math.round(sp.hp * lvMult(li.lv)), stop = evoStopped(key);
-  $('#monLv').innerHTML = `LEVEL ${li.lv}${li.lv >= LEVEL.max ? ' MAX' : ''}<small>+${Math.round(li.lv*LEVEL.per*100)}% HP &amp; DMG</small>`;
+  $('#monLvB').textContent = `LV ${li.lv}`; $('#monLv').innerHTML = `LEVEL ${li.lv}${li.lv >= LEVEL.max ? ' MAX' : ''}<small>+${Math.round(li.lv*LEVEL.per*100)}% HP &amp; DMG</small>`;
   $('#monXpBar').style.width = (li.lv >= LEVEL.max || stop ? 100 : Math.round(li.into/li.need*100)) + '%';
-  $('#monXpTxt').textContent = li.lv >= LEVEL.max ? 'MAX LEVEL' : stop ? `NEEDS AN EVOLUTION CHARM` : `XP ${li.into} / ${li.need} TO LEVEL ${li.lv+1}`;
+  $('#monXpTxt').textContent = li.lv >= LEVEL.max ? 'MAX LEVEL' : stop ? `NEEDS AN EVOLUTION CHARM` : `XP ${li.into} / ${li.need} TO LEVEL ${li.lv+1}`; $('#monXpTxt').hidden = li.lv >= LEVEL.max;
   $('#monHp').textContent = hpNow; Object.assign($('#monHpBar').style, {width: Math.min(100, Math.round(hpNow/200*100)) + '%', background:'#58d26b'});
-  monFeedSync(key);
+  monFeedSync(key); monDots(key);
 }
 // FEED: XP snacks from the bag
 function monFeedSync(key){
@@ -13389,7 +13567,7 @@ const SYART = (() => {
   const rain = (g, r, t, V, n, a) => { g.globalAlpha = a; for(let k = 0; k < n; k++){ const y = V.T + (hs(k)*(V.B - V.T) + t*(190 + k % 5*20)) % (V.B - V.T + 8) - 6, x = V.L + (hs(k + .5)*(V.R - V.L) + (V.B - y)*.35) % (V.R - V.L); r(x, y, 1, 3, '#9ab4ec'); r(x - 1, y + 3, 1, 3, '#9ab4ec'); } g.globalAlpha = 1; };
 
   // ---- the headland: the tower, the harbor village on its slope, and a bluff in front (scenes 1 and 2) ----
-  const LS = [[18,147],[30,143],[52,136],[70,128],[86,119],[100,113],[128,113]], LT = [[18,147],[25,144],[26,142],[47,142],[48,135],[68,135],[69,126],[88,126],[91,119],[100,113],[128,113],[144,117],[154,126],[160,138],[163,148]], land = (x, P = LT) => { for(let i = 1; i < P.length; i++) if(x <= P[i][0]){ const [a, b] = P[i-1], [c, d] = P[i]; return b + (d - b)*(x - a)/(c - a); } return 148; };
+  const LS = [[18,147],[30,143],[52,136],[70,128],[86,119],[100,113],[128,113]], LT = [[12,149],[17,146],[22,142],[27,140],[46,139],[50,136],[53,133],[67,132],[71,128],[74,125],[88,124],[92,120],[96,116],[100,113],[128,113],[144,117],[154,126],[160,138],[163,148]], land = (x, P = LT) => { for(let i = 1; i < P.length; i++) if(x <= P[i][0]){ const [a, b] = P[i-1], [c, d] = P[i]; return b + (d - b)*(x - a)/(c - a); } return 148; };
   const bluff = x => 188 + Math.sin(x*.035 + .6)*7 + Math.sin(x*.13)*1.5;
   function headland(g, r, V, dark){
     const D = c => dark ? trMix(c, '#10163a', .6) : c; g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
@@ -13398,14 +13576,19 @@ const SYART = (() => {
     for(let x = V.L; x < V.R; x++){ const y = 128 - Math.max(0, Math.sin(x*.02 + 2)*7 + Math.sin(x*.07)*2 - 1); r(x, y, 1, 131 - y, D('#6a5490')); }   // land far away
     for(let i = 0; i < 26; i++) r(V.L + hs(i + 90)*(V.R - V.L), 132 + i*.5, 5 + hs(i)*14, 1, dark ? '#2c3a68' : '#f0a08c');
     // the rock and the grass on it
-    for(let x = 18; x < 164; x++){ const y0 = Math.round(land(x) + hs(x >> 1)*1.2);
+    for(let x = 12; x < 164; x++){ const y0 = Math.round(land(x) + hs(x >> 1)*1.2);
       for(let y = y0; y < 150; y++){ const d = y - y0; let c; if(d < (x < 70 ? 99 : Math.max(3, (104 - x)*.9) + hs(x >> 1)*4) && y < 146) c = d < 1 ? '#a8dc78' : d < 3 ? '#7cc05c' : hs((x >> 2)*13 + (y >> 2)*7) > .55 ? '#5aa04c' : '#4e9046'; else { const q = hs(((x + (y >> 3)*3) >> 2)*17 + (y >> 2)*5); c = y > 146 ? '#5a5a78' : q > .7 ? '#a49cac' : q > .35 ? '#867e98' : '#6a6484'; } r(x, y, 1, 1, D(c)); } }
     for(let x = 14; x < 168; x++) r(x, 149 + (hs(x) > .5 ? 1 : 0), 1, 2, dark ? '#8a9cd0' : '#ffe8d8');   // foam
     for(let i = 0; i < 60; i++){ const u = i/60, x = 32 + u*72, y = land(x, LS) + 7 + Math.sin(u*9)*2; r(x, y, 3, 1, D('#e8cc94')); r(x, y + 1, 3, 1, D('#c8a470')); }   // the path up
     for(const [x, h] of [[142,17],[149,13],[135,12],[92,13]]) pine(r, x, Math.round(land(x)) + 2, h, ['#4f9a58','#357a4a','#275f40','#5a3a28'].map(D));
-    for(const [x, w, a, b] of [[30,15,'#f4e6cc','#c8584a'],[50,17,'#e4ecf0','#4a78c0'],[71,14,'#f8dcb8','#5a9a6a']]) { const y = Math.round(land(x + w/2)) + 2; house(r, x, y, w, a, b, dark); r(x - 1, y, w + 2, 1, D('#6a6484')); }
+    // the village: each house stands back on its shelf, with lawn in front of it and turf, bushes and stones grown up around its foot
+    for(const [x, w, a, b, bs] of [[74,14,'#f8dcb8','#5a9a6a',[[73,3],[88,2]]],[51,16,'#e4ecf0','#4a78c0',[[50,2],[67,4]]],[28,15,'#f4e6cc','#c8584a',[[27,4],[43,2]]]]){ const y = Math.round(land(x + w/2)) + 4; house(r, x, y, w, a, b, dark);
+      r(x + w - 6, y, 3, 1, D('#d8c4a0')); for(let i = 1; i < 6; i++) r(x + w - 6 + (i >> 2), y + i, 3 - (i > 3 ? 1 : 0), 1, D(i & 1 ? '#e8cc94' : '#c8a470'));   // the doorstep and the way down to the path
+      for(let i = -3; i < w + 4; i++){ const q = hs(x*3 + i), door = i >= w - 7 && i <= w - 3, up = door ? 0 : 1 + Math.round(q*2.4); if(!door) r(x + i, y - up, 1, up + 2, D(q > .55 ? '#5aa04c' : '#4e9046')); if(!door) r(x + i, y - up, 1, 1, D(q > .4 ? '#a8dc78' : '#7cc05c')); }
+      for(const [bx, br] of bs){ disc(r, bx, y - 1, br + 1, br, D('#2f6a40')); disc(r, bx, y - 2, br, br - .6, D('#4a9450')); disc(r, bx - 1, y - 3, Math.max(1, br - 2), 1, D('#8ecc74')); if(br > 2){ r(bx + 1, y - 2, 1, 1, D('#ffc0d8')); r(bx - 2, y - 1, 1, 1, D('#ffffff')); } } }
     r(6, 147, 20, 2, D('#a87448')); for(const x of [8, 14, 20]) r(x, 149, 1, 4, D('#6a4428'));
     V.lamp = tower(r, 114, 114, 62, dark);
+    for(let x = 97; x < 132; x++){ if(x > 110 && x < 118) continue; const q = hs(x*5), up = Math.round(q*2.2); r(x, 114 - up, 1, up + 2, D(q > .5 ? '#5aa04c' : '#6cb254')); r(x, 114 - up, 1, 1, D('#a8dc78')); }   // grass at its foot
     // the bluff you watch from
     for(let x = V.L; x < V.R; x++){ const y0 = Math.round(bluff(x)); for(let y = y0; y < V.B; y++){ const d = y - y0, q = hs((x >> 2)*19 + (y >> 2)*11); r(x, y, 1, 1, D(d < 1 ? '#8ecc74' : d < 4 ? '#5aa05a' : d < 16 ? (q > .6 ? '#46885a' : '#3c7a52') : q > .65 ? '#33684c' : '#2c5c46')); } }
     tufts(r, V.L, V.R, (x, k) => bluff(x) + 1 + k*26, Math.round((V.R - V.L)/5), ['#6ab866','#4a9058'].map(D), 40);
@@ -15992,7 +16175,7 @@ function pkOpen(dir){
   $('#pkCut').style.left = '0'; $('#pkCut').style.width = W + 'px';
   const bu = $('#pkBurst'); bu.style.setProperty('--bc', bi >= 2 ? best.c : 'rgba(255,255,255,.7)');
   $('#pkHint').textContent = ''; $('#pkOdds').style.visibility = 'hidden';   // keeps its space: nothing on the screen shifts while the pack tears
-  sfx.ballToss(); buzz(14);
+  sfx.cardPlay(); buzz(14);
   if(bi >= 2) tone(400, 900 + bi*200, .3, 'triangle', .04);
   const T = ms => REDUCED ? 0 : ms;
   // 1. the loose corner of the strip lifts (the end where the cut finished stays on for a moment)
@@ -17780,7 +17963,7 @@ function tutMatchups(){
 }
 // Tutorial wording follows the device: touch screens get tap/drag, computers get keys and clicks.
 const TOUCH = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
-if(!TOUCH) benchBtns.forEach((b, j) => b.insertAdjacentHTML('beforeend', `<span class="kb" aria-hidden="true">${'QE'[j]}</span>`));   // computers: Q / E switch in the top / bottom teammate
+
 const tapW = cap => TOUCH ? (cap ? 'Tap' : 'tap') : (cap ? 'Click' : 'click');
 function spSteps(){
   const R = ROLES;
@@ -17906,7 +18089,7 @@ function gaSteps(){
 }
 function colSteps(){   // June
   return [
-    {screen:'collection', target:()=>$('#colCount'), place:'bottom', text:`Here's everyone, including the ones you haven't met. ${tapW(true)} a critter to see what its moves do, feed it XP snacks or give it an item to hold.`},
+    {screen:'collection', target:()=>$('#colCount'), place:'bottom', text:`Here's everyone, including the ones you haven't met. ${tapW(true)} a critter to bring up its <b>card</b>. Its three moves are on it: <b>drag</b> any move it knows onto the card to swap one out. The tabs feed it XP snacks and give it an item to hold.`},
     {screen:'collection', target:()=>$('#colCount'), place:'bottom', text:'As they level up, new moves open, and each one takes a <b>MOVE SCROLL</b> to learn. If one stops leveling, it\'s ready to <b>evolve</b> and only needs an <b>EVOLUTION CHARM</b>.'},
     {screen:'collection', target:()=>$('#colCount'), place:'bottom', nextLabel:'GOT IT', text:'The <b>locked</b> ones? They come in <b>UNLOCK PACKS</b>. Marlow at the SHOP swears that if you keep opening them, a new critter is sure to show up.'},
   ];
