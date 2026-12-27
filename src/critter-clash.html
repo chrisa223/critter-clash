@@ -1991,6 +1991,7 @@ html.reduced .drag-ghost{rotate:none}
 .gafor{margin:0;width:100%;font-family:var(--label);font-size:18px;line-height:1.1;color:var(--cream)} .gafor b{font-weight:400;color:var(--volt)} .gafor small{float:right;font-family:var(--body);font-weight:700;font-size:14px;color:#bdc8e6}
 #gaRun .gabag{gap:11px} #gaBag{width:100%;gap:9px} #gaBag:empty::before{content:'Nothing in here yet. You find items on the way up.';display:block;padding:26px 14px;text-align:center;font-family:var(--label);font-size:17px;line-height:1.15;color:#9fb0dc;box-shadow:inset 0 0 0 2px #2c4278}
 #gaBag .gaitem{padding:9px 11px;gap:12px} #gaBag .gaitem .gi{width:42px;height:42px} #gaBag .gaitem .gi img{width:40px;height:40px} #gaBag .gaitem .mt{font-size:17px;line-height:1} #gaBag .gaitem small{font-size:13px} #gaBag .gaitem .gp{font-family:var(--label);font-size:15px;letter-spacing:.02em;padding:6px 8px 4px}
+#gaBag .gaitem.arm{background:#ffe9a8;box-shadow:var(--pb),0 0 0 6px var(--volt)} #gaBag .gaitem.arm .gp{background:#c2571a}
 #gaRun .gaheld{font-family:var(--label);font-size:15px;line-height:1.1}
 #gaRun .gaact{display:flex;flex-direction:column;align-items:stretch;gap:12px;width:100%;margin-top:auto} #gaRun .gaact .btn{margin:0}
 #gaRun:not([data-pg=""]) .gaact{position:sticky;bottom:-24px;z-index:3;padding:10px 0 2px;background:#16234a;box-shadow:0 60px 0 3px #16234a}   /* a full bag scrolls under the buttons */
@@ -16224,13 +16225,13 @@ function gaRender(enter){
   const lb = $('#gaLeadBtn'); lb.hidden = gaSel === 0 || m.hp <= 0; lb.textContent = `SEND ${sp.name} OUT FIRST`;
   $('#gaFor').innerHTML = `For <b>${sp.name}</b><small>${m.hp <= 0 ? 'FAINTED' : `HP ${hp} / ${mhp}`}</small>`;
   // the bag: items to use on the picked critter, and the held items working for the whole team
-  const bag = $('#gaBag'); bag.innerHTML = '';
+  clearTimeout(gaArmTm); const bag = $('#gaBag'); bag.innerHTML = '';
   for(const [k, n] of Object.entries(gaRun.bag).sort((x, y) => !!gaUseWhy(x[0], m) - !!gaUseWhy(y[0], m))){   // what helps right now comes first
     const it = GA_ITEMS[k], b = document.createElement('button'), why = gaUseWhy(k, m);
     b.type = 'button'; b.className = 'btn alt gaitem'; b.disabled = !!why;
     b.innerHTML = gaItemRow(k, it.name, why || '', why ? `×${n}` : `USE · ×${n}`, why ? '' : 'ok');   // a usable item needs no line: its USE chip says it
     b.setAttribute('aria-label', why ? `${it.name}, ${n} left. ${why}` : `Use ${it.name} on ${sp.name}, ${n} left`);
-    b.addEventListener('click', () => gaUse(k));
+    b.dataset.k = k; b.addEventListener('click', () => { if(b.classList.contains('arm')){ if(performance.now() - gaArmT0 > 250) gaUse(k); } else gaArmUse(b, k); });   // used up for good, so it takes two taps
     bag.append(b);
   }
   for(const [k, n] of Object.entries(gaRun.held)){   // held items not given to anyone yet: GIVE one to the picked critter
@@ -16302,6 +16303,13 @@ function gaUseWhy(k, m){
   if(it.use === 'revive') return m.hp > 0 ? 'Only for a fainted critter.' : '';
   if(it.use === 'lv') return m.hp <= 0 ? 'Fainted: needs a FOGHORN.' : m.lv >= LEVEL.max ? 'Already at the top level.' : '';
   return '';
+}
+// the first tap on something you'd use up: it says what it does and asks for a second one (another tap elsewhere, or 5 s, and it's off again)
+let gaArmT0 = 0, gaArmTm = 0;
+function gaArmOff(){ clearTimeout(gaArmTm); for(const b of document.querySelectorAll('#gaBag .arm')){ const k = b.dataset.k; b.classList.remove('arm'); b.querySelector('.gt small')?.remove(); b.querySelector('.gp').textContent = `USE · ×${gaRun.bag[k]}`; b.setAttribute('aria-label', b.dataset.al); } }
+function gaArmUse(b, k){
+  gaArmOff(); const it = GA_ITEMS[k], s = document.createElement('small'); s.textContent = it.desc; b.dataset.al = b.getAttribute('aria-label'); b.classList.add('arm'); b.querySelector('.gt').append(s); b.querySelector('.gp').textContent = 'TAP AGAIN';
+  b.setAttribute('aria-label', `${it.name}. ${it.desc} Tap again to use it.`); srSay(`Tap again to use ${it.name}.`); sfx.blip(); gaArmT0 = performance.now(); gaArmTm = setTimeout(gaArmOff, 5000);
 }
 function gaUse(k){
   const m = gaRun.team[gaSel], it = GA_ITEMS[k]; if(!m || !(gaRun.bag[k] > 0) || gaUseWhy(k, m)) return;
