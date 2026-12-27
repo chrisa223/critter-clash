@@ -1240,6 +1240,8 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 :root.reduced .cele,:root.reduced .cele .cc,:root.reduced .cele img{animation:none}
 :root.reduced .cele i{display:none}
 .card.soon{filter:grayscale(1) brightness(.8);cursor:var(--cur-no,not-allowed)}
+.card.solo{filter:grayscale(1) brightness(.8);cursor:var(--cur-no,not-allowed)}   /* the TARGET DUMMY while 3V3 is picked */
+.card.solo .art::after{content:"1V1 ONLY";position:absolute;left:50%;top:50%;translate:-50% -50%;font-family:var(--label);font-size:13px;letter-spacing:.06em;white-space:nowrap;background:var(--ink);color:var(--cream);padding:4px 6px 3px}
 .card.soon .art::after{content:"COMING SOON";position:absolute;left:50%;top:50%;translate:-50% -50%;font-family:var(--label);font-size:13px;letter-spacing:.06em;white-space:nowrap;background:var(--ink);color:var(--cream);padding:4px 6px 3px}
 .card.locked .art::after{content:"LOCKED";position:absolute;left:50%;top:50%;translate:-50% -50%;font-family:var(--label);font-size:16px;letter-spacing:.08em;background:var(--ink);color:var(--cream);padding:4px 8px 3px}
 /* A CRITTER'S PAGE: its card (the same design as in the grid, big, with its 3 moves on it) and a panel of tabs beside or under it.
@@ -13270,6 +13272,7 @@ function syncCards(){
     else if(o) o.remove();
   });
   $('#foeCards').classList.toggle('team-mode', tm);
+  const dm = $('#foeCards .card[data-key="dummy"]'); if(dm){ dm.classList.toggle('solo', tm); if(tm){ dm.setAttribute('aria-disabled', 'true'); dm.setAttribute('aria-label', 'TARGET DUMMY, only for 1V1 training'); } else dm.removeAttribute('aria-disabled'); }   // still tappable: it says why
   flipSync();
   $('#modeRow').hidden = !net.on;
   document.querySelectorAll('.suseg button').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.mode==='team') === tm)));
