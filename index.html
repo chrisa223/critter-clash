@@ -2032,6 +2032,7 @@ html.reduced .drag-ghost{rotate:none}
 .gafor{margin:0;width:100%;font-family:var(--label);font-size:18px;line-height:1.1;color:var(--cream)} .gafor b{font-weight:400;color:var(--volt)} .gafor small{float:right;font-family:var(--body);font-weight:700;font-size:14px;color:#bdc8e6}
 #gaRun .gabag{gap:11px} #gaBag{width:100%;gap:9px} #gaBag:empty::before{content:'Nothing in here yet. You find items on the way up.';display:block;padding:26px 14px;text-align:center;font-family:var(--label);font-size:17px;line-height:1.15;color:#9fb0dc;box-shadow:inset 0 0 0 2px #2c4278}
 #gaBag .gaitem{padding:9px 11px;gap:12px} #gaBag .gaitem .gi{width:42px;height:42px} #gaBag .gaitem .gi img{width:40px;height:40px} #gaBag .gaitem .mt{font-size:17px;line-height:1} #gaBag .gaitem small{font-size:13px} #gaBag .gaitem .gp{font-family:var(--label);font-size:15px;letter-spacing:.02em;padding:6px 8px 4px}
+#gaBag .gaitem.arm{background:#ffe9a8;box-shadow:var(--pb),0 0 0 6px var(--volt)} #gaBag .gaitem.arm .gp{background:#c2571a}
 #gaRun .gaheld{font-family:var(--label);font-size:15px;line-height:1.1}
 #gaRun .gaact{display:flex;flex-direction:column;align-items:stretch;gap:12px;width:100%;margin-top:auto} #gaRun .gaact .btn{margin:0}
 #gaRun:not([data-pg=""]) .gaact{position:sticky;bottom:-24px;z-index:3;padding:10px 0 2px;background:#16234a;box-shadow:0 60px 0 3px #16234a}   /* a full bag scrolls under the buttons */
@@ -14991,7 +14992,7 @@ if(ISLE){
    (a win heals some of it). Every 5th floor is a trainer with a team; the champion waits on floor GA.boss; past it the
    climb goes on forever (ENDLESS) and keeps getting harder. When a run ends it pays EMBERS for the SHOP. */
 const GA = {
-  levels: 'run',   // 'run': each critter starts at startLv and gains 1 LV per win (its form follows the run level); 'real': its real level and form
+  levels: 'run',   // 'run': each critter starts at startLv and gains 1 LV per floor cleared, battle or stop (its form follows the run level); 'real': its real level and form
   startLv: 0, heal: .3, team: 3,   // everyone starts a run at LV 0
   healAt: n => n <= 5 ? .5 : n <= 10 ? .4 : .3,   // wins heal more on the first floors, while the team is one small critter
   easeAt: n => n <= 4 ? .85 : n <= 9 ? .92 : 1,   // and the first foes hit a little softer
@@ -15531,7 +15532,7 @@ function gaLoad(){
       else { r.ev.v = Math.max(0, r.ev.v | 0); r.ev.pick = Number.isInteger(r.ev.pick) ? r.ev.pick : null; const c = r.ev.pick === null ? null : gaEvDef(r.ev).ch[r.ev.pick]; if(r.ev.pick !== null && !(c && c.out[r.ev.o])){ r.ev.pick = r.ev.o = null; } r.ev.fight = ['wild','trainer','brute','tough'].includes(r.ev.fight) ? r.ev.fight : ''; r.ev.got = String(r.ev.got || ''); r.ev.rw = r.ev.rw ? 1 : 0; }
       r.storm = clamp(r.storm | 0, 0, 5); r.start = PLAY_IDS.includes(r.start) ? r.start : r.team[0].id; r.lamps = Math.max(0, r.lamps | 0) || (r.champ ? 1 : 0);   // STORM level, the starter (for mastery), lamps lit
       r.charts = Array.isArray(r.charts) ? r.charts.filter(k => GA_EVENTS[k] && GA_EVENTS[k].chart) : []; r.news = Array.isArray(r.news) ? r.news.filter(x => typeof x === 'string').slice(-12) : [];
-      gaRun = r; gaSel = clamp(gaSel, 0, r.team.length - 1); return; } }catch(e){}
+      gaRun = r; gaSel = clamp(gaSel, 0, r.team.length - 1); try{ gaStopLvFix(); }catch(e){} return; } }catch(e){}
   gaRun = null;
 }
 function gaSave(){ try{ if(gaRun) STORE.setItem('critterclash.gauntlet', JSON.stringify(gaRun)); else STORE.removeItem('critterclash.gauntlet'); }catch(e){} bcpSeen(); }
@@ -16265,13 +16266,13 @@ function gaRender(enter){
   const lb = $('#gaLeadBtn'); lb.hidden = gaSel === 0 || m.hp <= 0; lb.textContent = `SEND ${sp.name} OUT FIRST`;
   $('#gaFor').innerHTML = `For <b>${sp.name}</b><small>${m.hp <= 0 ? 'FAINTED' : `HP ${hp} / ${mhp}`}</small>`;
   // the bag: items to use on the picked critter, and the held items working for the whole team
-  const bag = $('#gaBag'); bag.innerHTML = '';
+  clearTimeout(gaArmTm); const bag = $('#gaBag'); bag.innerHTML = '';
   for(const [k, n] of Object.entries(gaRun.bag).sort((x, y) => !!gaUseWhy(x[0], m) - !!gaUseWhy(y[0], m))){   // what helps right now comes first
     const it = GA_ITEMS[k], b = document.createElement('button'), why = gaUseWhy(k, m);
     b.type = 'button'; b.className = 'btn alt gaitem'; b.disabled = !!why;
     b.innerHTML = gaItemRow(k, it.name, why || '', why ? `×${n}` : `USE · ×${n}`, why ? '' : 'ok');   // a usable item needs no line: its USE chip says it
     b.setAttribute('aria-label', why ? `${it.name}, ${n} left. ${why}` : `Use ${it.name} on ${sp.name}, ${n} left`);
-    b.addEventListener('click', () => gaUse(k));
+    b.dataset.k = k; b.addEventListener('click', () => { if(b.classList.contains('arm')){ if(performance.now() - gaArmT0 > 250) gaUse(k); } else gaArmUse(b, k); });   // used up for good, so it takes two taps
     bag.append(b);
   }
   for(const [k, n] of Object.entries(gaRun.held)){   // held items not given to anyone yet: GIVE one to the picked critter
@@ -16344,6 +16345,13 @@ function gaUseWhy(k, m){
   if(it.use === 'lv') return m.hp <= 0 ? 'Fainted: needs a FOGHORN.' : m.lv >= LEVEL.max ? 'Already at the top level.' : '';
   return '';
 }
+// the first tap on something you'd use up: it says what it does and asks for a second one (another tap elsewhere, or 5 s, and it's off again)
+let gaArmT0 = 0, gaArmTm = 0;
+function gaArmOff(){ clearTimeout(gaArmTm); for(const b of document.querySelectorAll('#gaBag .arm')){ const k = b.dataset.k; b.classList.remove('arm'); b.querySelector('.gt small')?.remove(); b.querySelector('.gp').textContent = `USE · ×${gaRun.bag[k]}`; b.setAttribute('aria-label', b.dataset.al); } }
+function gaArmUse(b, k){
+  gaArmOff(); const it = GA_ITEMS[k], s = document.createElement('small'); s.textContent = it.desc; b.dataset.al = b.getAttribute('aria-label'); b.classList.add('arm'); b.querySelector('.gt').append(s); b.querySelector('.gp').textContent = 'TAP AGAIN';
+  b.setAttribute('aria-label', `${it.name}. ${it.desc} Tap again to use it.`); srSay(`Tap again to use ${it.name}.`); sfx.blip(); gaArmT0 = performance.now(); gaArmTm = setTimeout(gaArmOff, 5000);
+}
 function gaUse(k){
   const m = gaRun.team[gaSel], it = GA_ITEMS[k]; if(!m || !(gaRun.bag[k] > 0) || gaUseWhy(k, m)) return;
   const before = gaForm(m), ufx = {hp:{[gaSel]: m.hp}, lv:{[gaSel]: m.lv}, form:{[gaSel]: before}};
@@ -16360,7 +16368,7 @@ function gaStartRun(){
   if(!gaPick || !PLAY_IDS.includes(gaPick)) return;
   gearLoad(); const ks = gear.ksOn || '';   // the keepsake picked for this run
   bcpLoad(); const storm = clamp(bcp.stormOn | 0, 0, bcp.storm);
-  gaRun = {v:1, seed: Date.now().toString(36) + (Math.random()*1e6|0), floor:1, team:[{id:gaPick, lv:Math.min(LEVEL.max, GA.startLv + (ks === 'journal' ? 3 : 0)), hp:1, rec:0}], coins:0, bag:{}, held:{}, reward:null, shop:null, tb:0, champ:0, ks, lant:0,
+  gaRun = {v:1, sl:1, seed: Date.now().toString(36) + (Math.random()*1e6|0), floor:1, team:[{id:gaPick, lv:Math.min(LEVEL.max, GA.startLv + (ks === 'journal' ? 3 : 0)), hp:1, rec:0}], coins:0, bag:{}, held:{}, reward:null, shop:null, tb:0, champ:0, ks, lant:0,
     storm, start: gaPick, lamps:0, news:[], charts: CHARTS_SOLD ? bcp.ws.filter(k => BC_WS[k].t === 'chart').map(k => BC_WS[k].ev) : Object.keys(GA_EVENTS).filter(k => GA_EVENTS[k].chart)};
   gaRun.team[0].mv = gaStartMv(gaPick, gaRun.team[0].lv);
   if(bcpHas('tonic')) gaRun.bag.potion = 1;   // WORKSHOP perks
@@ -16455,10 +16463,18 @@ function gaShopStock(n, salt = ''){
   return out;
 }
 // a stop is passed: on to the next floor (it counts as cleared). A critter an event let join waits as a recruit pick.
+function gaLvUp(m){ if(GA.levels !== 'run' || m.lv >= LEVEL.max) return false; m.lv++; gaLearnQ(m, m.lv - 1, m.lv); return true; }
+// once, for a climb started before stops gave a level: the team gets the levels its stops didn't give, up to the floor's own level
+function gaStopLvFix(){
+  if(!gaRun || gaRun.sl) return; gaRun.sl = 1; let st = 0; for(let n = 2; n < gaRun.floor; n++) if(gaStop(n)) st++;
+  for(const m of gaRun.team) for(let i = Math.min(st, GA.foeLv(gaRun.floor) - m.lv); i > 0; i--) gaLvUp(m);
+  gaSave();
+}
 function gaPass(){
   const rw = gaRun.ev && gaRun.ev.rw ? gaRun.reward : null;
+  const fx = {floor:true, lv:{}, form:{}}; gaRun.team.forEach((m, i) => { fx.lv[i] = m.lv; fx.form[i] = gaForm(m); if(m.hp > 0) gaLvUp(m); });   // foes go up a level every floor, so a floor without a battle teaches your team just as much
   gaRun.floor++; gaRun.reward = rw; gaRun.shop = null; gaRun.ev = null; geWin = null; gaSel = 0;
-  const news = bcpCheck(); gaFx = news.length ? {news} : null; gaSave();
+  const news = bcpCheck(); if(news.length) fx.news = news; gaFx = fx; gaSave();
   try{ if(gaRun.floor - 1 > gaBest()) STORE.setItem('critterclash.gbest', String(gaRun.floor - 1)); }catch(e){}
   sfx.go(); gaMsg(''); gaView(rw ? 'reward' : 'run');
 }
@@ -16551,7 +16567,7 @@ function gaResult(win){
   gaRun.team.forEach((m, i) => {
     if(m.hp <= 0) return;
     m.hp = clamp(m.hp + heal + (heal > 0 ? gaHeldOf(m).heal : 0), 0, 1);   // SEA MOSS: its holder heals more
-    if(GA.levels === 'run' && m.lv < LEVEL.max){ m.lv++; up++; gaLearnQ(m, m.lv - 1, m.lv); }
+    if(gaLvUp(m)) up++;
     if(gaForm(m) !== before[i]) evos.push(`${SPECIES[before[i]].name} evolved into ${SPECIES[gaForm(m)].name}!`);
   });
   const flint = gaRun.team.reduce((a, m) => a + (m.hp > 0 ? gaHeldOf(m).coin : 0), 0);   // FLINT STONE: only while its holder is still standing
