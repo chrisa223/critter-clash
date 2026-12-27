@@ -10912,7 +10912,7 @@ const movesEl = $('#moves'), pauseBtn = $('#pause');
 let moveBtns = [], swBtn = null;
 // TRAINING on the TARGET DUMMY: the button under pause (and in the pause menu) sends in another of your critters without leaving
 const dumOn = () => !!(E && E.sp.dummy && P && !team && !br && !net.on && !ga.on && !tut.on);
-let dumTab = 'crit', dumSel = '';
+let dumTab = 'crit', dumSel = '', dumMvs = {};   // dumMvs: the moves tried out in this practice, by critter; never saved
 function dumOpen(tab){
   if(tab !== 'crit' && tab !== 'mv') tab = 'crit'; dumSel = '';
   if(state === 'fight'){ prevState = state; state = 'paused'; setControls(false); } if(state !== 'paused' || !dumOn()) return;
@@ -10930,19 +10930,19 @@ function dumMvRender(just){
     b.innerHTML = `<span>${MOVES[m].name}</span>${on.includes(m) ? chipHtml(MOVES[m].type) : ''}`; b.setAttribute('aria-label', `${MOVES[m].name}, ${MOVES[m].type}${on.includes(m) ? ', on a button' : ''}`); b.setAttribute('aria-pressed', String(m === dumSel)); b.addEventListener('click', () => dumMvTap(m)); return b; };
   $('#dumOnBtn').replaceChildren(...on.map(row)); $('#dumMore').replaceChildren(...more.map(row));
   if(!more.length) $('#dumMore').innerHTML = '<p class="none">No other moves yet. New ones are learned in MY CRITTERS.</p>';
-  $('#dumLine').textContent = dumSel ? (on.includes(dumSel) ? `Now tap the move to swap it with.` : `Now tap one ON THE BUTTONS.`) : just ? 'Swapped! Saved in MY CRITTERS too.' : 'Tap a move, then the one to swap it with.';
+  $('#dumLine').textContent = dumSel ? (on.includes(dumSel) ? `Now tap the move to swap it with.` : `Now tap one ON THE BUTTONS.`) : just ? 'Swapped! Only for this practice.' : 'Tap a move, then the one to swap it with.';
 }
 function dumMvTap(m){
   const on = P.sp.moves, a = dumSel, foc = x => { const b = $(`#dumMoves [data-move="${x}"]`); if(b) b.focus({preventScroll:true}); };
   if(!a || a === m || (!on.includes(a) && !on.includes(m))){ sfx.blip(); dumSel = a === m ? '' : m; dumMvRender(); foc(m); return; }   // nothing picked yet, or another of the same kind
   const l = on.slice(), i = l.indexOf(a), j = l.indexOf(m); if(i >= 0) l[i] = m; if(j >= 0) l[j] = a;
   P.cd = l.map(x => on.includes(x) ? P.cd[on.indexOf(x)] : 0); P.cd2 = l.map(x => on.includes(x) ? P.cd2[on.indexOf(x)] : 0);   // a move that only changes places keeps its wait; a new one is ready
-  P.act = null; E.act = null; queuedMove = -1; P.sp = Object.assign({}, P.sp, {moves:l}); loadouts[P.key] = l.slice(); saveLoadouts(); buildMoveButtons();
+  P.act = null; E.act = null; queuedMove = -1; P.sp = Object.assign({}, P.sp, {moves:l}); dumMvs[P.key] = l; buildMoveButtons();   // for this practice only: its own moves in MY CRITTERS stay as they are
   [523,784].forEach((f, k) => tone(f, f, .08, 'square', .035, k*.07)); dumSel = ''; dumMvRender([a, m]); foc(i >= 0 ? m : a); srSay(`${MOVES[a].name} and ${MOVES[m].name} swapped.`);
 }
 function dumSwap(id){
   const old = P; prevState = 'fight'; resumeGame(); if(lineIdOf(old.key) === id){ sfx.blip(); return; }
-  pick = id; const nf = makeFighter(curForm(id), true); fx.push({k:'recall', x:old.x, y:old.y, s:sprOf(old), face:flipOf(old), z:szOf(old), t:0, d:.3}); sfx.swapOut();
+  pick = id; const nf = makeFighter(curForm(id), true); if(dumMvs[nf.key]) nf.sp = Object.assign({}, nf.sp, {moves:dumMvs[nf.key]}); fx.push({k:'recall', x:old.x, y:old.y, s:sprOf(old), face:flipOf(old), z:szOf(old), t:0, d:.3}); sfx.swapOut();
   old.act = null; projs = []; traps = []; puddles = []; blights = []; ices = []; queuedMove = -1;   // the last critter's moves leave with it
   E.status = null; E.act = null; E.kx = E.ky = 0; E.frost = 0;
   placeIn(old, nf); nf.inv = ENTER_T + .5 + RECALL_T; P = nf; throwBall(nf, true, true); sayF('% jumps in!', nf); buildMoveButtons(); setControls(true);
@@ -13165,7 +13165,7 @@ function demoNext(){
   P.y = A.y + A.h*.72; E.y = A.y + A.h*.3;
   demo.t = 0; demo.wait = .8; demo.endT = 0;
 }
-function startBattle(){
+function startBattle(){ dumMvs = {};
   endBr();
   tut.practice = false; tut.data.foeActive = tut.data.allowKO = false;   // only the tutorial's FIGHT! makes a battle a practice (set right after this)
   DIFF = DIFFS[diff];
