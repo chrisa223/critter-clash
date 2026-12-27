@@ -136,6 +136,8 @@ Rest Up puts the user to sleep (can't be woken early). While asleep the Rest Up 
 ## The connected world
 One island holds the whole game, and every menu is a place on it. Everyone has it (`const ISLE = true`, needs `SU = true`).
 
+**Loading.** While the game opens: Voltlet and Pyrkin dash at each other under a dark lamp post, the sparks from the clash light it, and its glow opens into the island. One round takes 1.25 s; a slow start repeats it, a tap ends it, and it always leaves on a moment when the lamp lights up (under 2 s in all on a fast start). With reduced motion it's a still picture that fades.
+
 **The story.** For a hundred years the island's great lamp kept the storms away and led critters home. One night it went dark, the storm scattered the critters, and the Keeper chained the tower door from the inside (Wick knows another way in). When critters clash they throw off sparks, and sparks can light a lamp. You step off the ferry with one critter to bring back the light. Nothing is locked behind the story.
 
 | Place | What is there | Who runs it |
