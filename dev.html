@@ -1043,6 +1043,7 @@ button.glrow:active{translate:0 1px}
 /* the opening: a picture and one line at a time */
 #story{padding:0;justify-content:flex-end}
 .sycard{width:min(560px,calc(100% - 24px));margin:0 0 max(16px,env(safe-area-inset-bottom,0px));padding:14px 14px 10px;background:linear-gradient(rgba(26,32,66,.96),rgba(12,16,38,.97));box-shadow:0 0 0 2px #c89a3a,0 0 0 4px #120d1c,0 6px 0 3px rgba(4,4,12,.45);display:flex;flex-direction:column;gap:10px}
+.sycard p > span{grid-area:1/1}
 .sycard p{margin:0;min-height:4.2em;display:grid;place-items:center;font-size:18px;line-height:1.4;color:#fff3d6;text-wrap:balance}
 .syrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .sydots{display:flex;gap:7px}.sydots i{width:8px;height:8px;background:#4a4470}.sydots i.on{background:var(--volt)}
@@ -1350,11 +1351,10 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 .mrow.locked:not(.ready) .mrar{filter:brightness(.72) saturate(.7)}
 .mrkey{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;margin:0 5px}
 .mrkey .mrar{margin:0}
-#monLearn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px;max-width:none;align-content:start}
-#monLearn .mrow{padding:6px 8px 5px 13px;gap:6px;font-size:17px;line-height:1.05;min-height:32px;touch-action:pan-y;cursor:var(--cur-open,grab)}
+#monLearn{display:flex;flex-direction:column;flex-wrap:nowrap;gap:8px;max-width:none}   /* one move under the other, in the order it learns them */
+#monLearn .mrow{flex:none;padding:6px 8px 5px 13px;gap:8px;font-size:17px;line-height:1.05;min-height:32px;touch-action:pan-y;cursor:var(--cur-open,grab)}
 .mcpane.whole #monLearn .mrow{touch-action:none}   /* every move shows: nothing to scroll, so a finger can pull one any way */
 #monLearn .mrow > span:not([class]),.mcard .mrow > span:first-child{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#monLearn .mrow .chip{display:none}
 #monLearn .mrow :is(.dmg,.eq,.lk){flex:none;margin-left:auto}
 #monLearn .mrow.used .eq + .dmg{display:none}
 #monLearn .mrow:is(.used,.locked){cursor:var(--cur-hand,pointer)}
@@ -1770,7 +1770,6 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 #result.field > .row{flex-wrap:nowrap;width:100%;max-width:400px;gap:6px;justify-content:center}
 #result.field > .row .btn{flex:1 1 0;padding-inline:6px;margin:3px;white-space:nowrap}
 #result.field #menuBtn{background:linear-gradient(#2a3468,#182046);color:#fff3d6;box-shadow:0 0 0 2px #c89a3a,0 0 0 4px #120d1c,0 5px 0 3px rgba(4,4,12,.45)}
-@media (hover:hover) and (pointer:fine){#result.field > .row .btn[data-k]::after{content:attr(data-k);display:inline-block;margin-left:8px;padding:2px 5px;font-family:var(--body);font-size:11px;font-weight:700;line-height:1.1;border:1px solid currentColor;opacity:.7}}
 @media (min-aspect-ratio:12/10) and (min-width:900px){#result.field{left:auto;right:0;width:min(calc(33vw/var(--uiz,1)),460px);justify-content:center;padding-inline:20px;background:linear-gradient(90deg,rgba(18,13,34,.72),rgba(18,13,34,.94) 14%);box-shadow:-3px 0 0 #c89a3a,-6px 0 0 #120d1c}
   #result.field > .row{flex-direction:column}#result.field > .row .btn{flex:none;width:100%;box-sizing:border-box}}
 @keyframes resin{from{opacity:0;translate:0 14px}}
@@ -3043,6 +3042,21 @@ const SPECIES = {
     passive:{key:'waxing', name:'WAXING MOON', desc:'', need:4, boost:1.5},
     blurb:'It glides on a crescent moon, never touching the ground. Old stories say it pounds moon herbs into a medicine that can heal any wound.'},
 };
+/* NULLCRIT: a critter that is only there in dev mode (no trace of it in player mode). A glitch: its HP never goes down and
+   every hit does infinite damage. It can be picked and fought in single player and stands in MY CRITTERS; it is never a
+   random foe or pick, and stays out of the Beacon, packs, the shop, the bag and every online screen (GLITCHES below). */
+const GLITCHES = new Set(['glitch']);
+if(DEV){
+  TYPES['???'] = {c:'#ff3fd0', t:'#1a1020', fx:'#3cf0ff'}; CHART['???'] = {};
+  Object.assign(MOVES, {
+    segfault: {name:'SEGFAULT', type:'???', cd:1.2, power:99, kind:'dash', quick:true, wind:.02, dist:110, spd:480, aiRange:110},
+    nullShot: {name:'NULL SHOT', type:'???', cd:1.5, power:99, kind:'orb', wind:.16, spd:230, aiRange:210, glitch:true, poseWind:'cast', poseAct:['cast2','cast']},
+    crashBeam:{name:'CRASH SCREEN', type:'???', cd:4, power:99, kind:'beam', wind:.35, dur:1, range:130, tick:.1375, aiRange:130, halfW:6, sfx:'hyper', spray:'spark', shake:1.2, look:{w:12, outer:'#1a1020', mid:'#ff3fd0', core:'#ffffff', glow:'#3cf0ff'}, poseWind:'cast', poseAct:['cast2','cast']},
+  });
+  SPECIES.glitch = {name:'NULLCRIT', size:1, types:['???'], role:'agile', tune:{hp:50, speed:8}, pref:70, moves:['segfault','nullShot','crashBeam'], inf:true,
+    passive:{key:'overflow', name:'OVERFLOW', desc:'its HP never goes down, and everything it hits takes infinite damage'},
+    blurb:'It w@s never m3ant to be in the gam3. Nobody kn0ws what it eats. DEV MODE ONLY.'};
+}
 /* A line shares one passive, but it grows as the critter evolves: the first form has it at 60% power, the second at 80%,
    the final form at full power (the numbers written on the final form). */
 const pct = v => +(v*100).toFixed(1);
@@ -4960,6 +4974,38 @@ const DUMMY_ART = {pal:{"K": "#1a1020", "w": "#9a6a3e", "d": "#5e3b1f", "y": "#e
   back:["...............KKK..............", "..............KyyYK.............", ".............KyyyyyK............", ".............KttttK.............", "............KttttttK............", "...........KttttttttK...........", "...........KttttttttK...........", "...........KttttttttK...........", "...........KttttttssK...........", "...........KttrtrsrsK...........", "............KttrsrsK............", "..KKKK.......KssssKK......KKKK..", ".KYyyyKKKKKKKrrrrrrrKKKKKKyyyYK.", ".KyyywwwwwwwwttttttwwwwwwwwyyyK.", "..KyKddddddttttttttttrdddddKyK..", "..KYyyKKKKKttttttttttKKKKKyyYK..", "...KKK...KtttttttttttrK...KKK...", ".........KttttttttttttK.........", ".........KtttttttttttrK.........", ".........KttttttttttssK.........", ".........KttttttttttsrK.........", "..........KttttttttssK..........", "..........KttttttssssrK.........", "...........KKssssssKKK..........", ".............KKwdKK.............", "..............KwdK..............", "..............KwdK..............", "...........KKKKwdKKKK...........", "..........KwwwwwwwwwwK..........", ".........KddddddddddddK.........", ".........KddddddddddddK.........", "..........KKKKKKKKKKKK.........."]};
 function dummyDraw(view){ return g => { const rows = DUMMY_ART[view==='back' ? 'back' : 'front'], out = []; rows.forEach((r, y) => r.split('').forEach((c, x) => { if(c !== '.') out.push([x, y, DUMMY_ART.pal[c]]); })); g.after = out; }; }
 { const still = {idle0:{}, idle1:{}, walk0:{}, walk1:{}}; SPR.dummy = views(() => framesOf(dummyDraw('front'),'front',still), () => framesOf(dummyDraw('back'),'back',still), () => framesOf(dummyDraw('front'),'side',still)); }
+/* NULLCRIT (dev mode): what is left of a critter after a bad memory read. A round body with ears and feet, torn into bands
+   that slide sideways, a patch of missing texture, a patch of static, color fringes along its edges, one good eye and one hole. */
+const GLPOSE = {
+  idle0:{s:1, a:1}, idle1:{s:4, a:1, up:1}, walk0:{s:7, a:2, ft:1}, walk1:{s:11, a:2, ft:-1, up:1}, wind:{s:15, a:3, up:-1, e:'hot'}, tackle:{s:18, a:4, e:'hot', m:1}, cast:{s:22, a:2, e:'hot', m:1}, cast2:{s:27, a:3, up:1, e:'hot', m:1},
+  hurt:{s:31, a:4, e:'x'}, ko:{s:36, a:5, up:-4, e:'x'}, cheer:{s:40, a:2, up:1, m:1}, sleep:{s:44, a:0, up:-1, e:'shut'},
+};
+function glitchDraw(view){ return (g, v, o) => {
+  const h = n => { const q = Math.sin(n*127.1 + o.s*311.7)*43758.5453; return q - Math.floor(q); }, up = o.up || 0, top = 5 - Math.min(0, up)*1.5, side = view === 'side', back = view === 'back', out = g.after = [];
+  const inside = (x, y) => { const X = x + .5, Y = y + .5, hy = 13 + (top - 5)*.8, k = (X - 16)/9.4, q = (Y - hy)/7.2; if(k*k + q*q < 1) return 1;
+    if(((X - 16)/7.4)**2 + ((Y - 22.5)/6)**2 < 1) return 2; if(Y > 26 && Y < 30 && ((X > 9 - (o.ft > 0 ? 1 : 0) && X < 14) || (X > 18 && X < 23 + (o.ft < 0 ? 1 : 0)))) return 2;
+    const e = Y - top; if(e > -1.5 && e < 6 && Math.abs(X - 10 + e*.2) < 1 + e*.45) return 1; if(e > 0 && e < 5 && X > 20 && X < 24) return 1; if(e > -3 && e < -.4 && X > 22 && X < 25) return 3; return 0; };
+  // torn bands: each slides its own way
+  const shift = []; let y = 0, b = 0; while(y < 32){ const n = 2 + Math.floor(h(b + 3)*4), d = b % 2 ? Math.round((h(b + 50) - .5)*2*o.a) : 0; for(let i = 0; i < n; i++) shift[y + i] = d; y += n; b++; }
+  for(let j = 1; j < 31; j++) for(let i = 0; i < 32; i++){ const w = inside(i, j); if(!w) continue; const X = i + shift[j]; if(X < 2 || X > 29) continue; let c;
+    const lit = (i - 16)*.5 + (j - 14)*.8; c = lit < -6 ? '#c7a8ff' : lit > 6 ? '#4a2ab0' : '#7a4dff'; if(w === 3) c = '#3cf0ff';
+    if(j > 17 && j < 26 && (side ? i < 15 : i > 15)) c = ((i >> 1) + (j >> 1)) % 2 ? '#ff3fd0' : '#1a1020';   // missing texture
+    else if(j > 21 && !back && (side ? i >= 15 : i <= 15) && w === 2) c = ['#f4f4f4','#8d8d99','#3a3a46','#c8c8d0'][Math.floor(h(i*7 + j*13)*4)];   // static
+    if(shift[j] && h(j + 90) > .72) c = h(j) > .5 ? '#3cf0ff' : '#8aff5a';   // a dead scan line
+    g.set(X, j, c); }
+  for(let j = 2; j < 30; j++){ if(h(j + 200) < .45) continue; let a = -1, z = -1; for(let i = 0; i < 32; i++) if(g.get(i, j)){ if(a < 0) a = i; z = i; } if(a < 0) continue; if(a > 2) out.push([a - 2, j, '#3cf0ff']); if(z < 29) out.push([z + 2, j, '#ff2e63']); }   // color fringes
+  const ey = Math.round(11 + (top - 5)*.8), put = (x, yy, w, hh, c) => { for(let q = 0; q < hh; q++) for(let p = 0; p < w; p++) out.push([x + p + (shift[yy + q] || 0), yy + q, c]); };
+  if(back){ for(let i = 0; i < 9; i++) if(h(i + 400) > .3) put(11 + i, ey, 1, 3, i % 2 ? '#1a1020' : '#f4f4f4'); }   // a bar code where its face should be
+  else { const eye = (x, bad) => { put(x, ey, 4, 5, '#1a1020');
+      if(o.e === 'x'){ [[0,0],[3,0],[1,1],[2,1],[1,3],[2,3],[0,4],[3,4],[1,2],[2,2]].forEach(([p, q]) => put(x + p, ey + q, 1, 1, bad ? '#ff2e63' : '#ffffff')); }
+      else if(o.e === 'shut') put(x, ey + 2, 4, 1, '#ffffff');
+      else if(bad){ put(x + 1, ey + 1, 2, 2, o.e === 'hot' ? '#ffffff' : '#ff2e63'); put(x + 3, ey + 4, 1, 3, '#ff2e63'); }
+      else { put(x, ey, 4, 4, '#ffffff'); put(x + (o.e === 'hot' ? 1 : 2), ey + 1, 2, 2, o.e === 'hot' ? '#ff2e63' : '#1a1020'); } };
+    if(side) eye(19, false); else { eye(9, false); eye(18, true); }
+    const mx = side ? 16 : 12, n = side ? 7 : 8; for(let i = 0; i < n; i++) put(mx + i, ey + 6 + (o.m ? 0 : i % 2), 1, o.m ? 3 : 1, o.m ? i % 2 ? '#ffffff' : '#1a1020' : '#1a1020'); }
+  for(let i = 0; i < 3 + o.a; i++){ const x = 2 + Math.floor(h(i + 600)*26), yy = 3 + Math.floor(h(i + 700)*22), s = 1 + Math.floor(h(i + 800)*2); if(g.get(x, yy) || g.get(x + 2, yy)) continue; for(let q = 0; q < s; q++) for(let p = 0; p < s; p++) out.push([x + p, yy + q, ['#3cf0ff','#ff3fd0','#8aff5a','#ffffff'][i % 4]]); }   // loose blocks
+}; }
+if(SPECIES.glitch) SPR.glitch = views(() => framesOf(glitchDraw('front'),'front',GLPOSE), () => framesOf(glitchDraw('back'),'back',GLPOSE), () => framesOf(glitchDraw('side'),'side',GLPOSE));
 // ARMOR stages (critters that don't evolve): 'armaven#0' .. 'armaven#2'; the full armor is SPR.armaven
 // each stage also has its own colors: Armor 1 is a fluffy pale chick with no steel, Armor 2 grows steel wings on the
 // fluffy body, Armor 3 is all steel but dull, Armor 4 (SPR.armaven) is the full shining armor
@@ -5952,6 +5998,9 @@ MUS.want = 'title';
 
 /* ---- one sound per move, and a cry for each critter ---- */
 const MOVE_SFX = {
+  segfault: () => { tone(90,2400,.06,'square',.04); noise(.06,.05,5000,2,.03); },
+  nullShot: () => { tone(1400,200,.09,'sawtooth',.035); tone(300,1900,.07,'square',.03,.07); },
+  crashBeam: () => { for(let i=0;i<6;i++) tone(i % 2 ? 180 : 700, i % 2 ? 170 : 720, .06, 'square', .04, i*.06); noise(.5,.06,900,.6); },
   stranglehold:() => { noise(.14,.05,1100,1.3); tone(300,150,.16,'square',.035,.05); },
   blisterSap:  () => { noise(.3,.05,1800,.9); [0,.06,.12,.18].forEach((d,i) => tone(240-i*20, 140, .06, 'sine', .03, d)); },
   fester:      () => { [0,.05,.1,.15].forEach((d,i) => { noise(.05,.05,2200-i*250,1.2,d); tone(180+i*40,90,.06,'sine',.035,d); }); tone(90,45,.3,'sawtooth',.035,.18); },
@@ -6048,6 +6097,7 @@ const MOVE_SFX = {
 };
 function playMoveSfx(key){ (MOVE_SFX[key] || sfx.whoosh)(); }
 const CRY = {
+  glitch: () => { for(let i=0;i<7;i++) tone([220,1760,110,990,3300,60,1400][i], [240,1500,900,980,300,65,2600][i], .05, i % 2 ? 'square' : 'sawtooth', .03, i*.045); noise(.12,.03,5200,2,.18); },
   tanglivy:() => { tone(380,560,.1,'triangle',.045); tone(560,300,.18,'square',.03,.09); noise(.12,.03,1400,.9,.12); },
   ivyrath: () => { tone(200,330,.16,'sawtooth',.05); tone(330,150,.28,'square',.035,.14); noise(.25,.04,900,.7,.18); },
   ivlet:   () => { tone(520,760,.08,'triangle',.04); tone(760,430,.14,'square',.025,.08); noise(.08,.02,2200,1,.12); },
@@ -6253,11 +6303,14 @@ function makeFighter(key, isPlayer){
     : ga.on && isPlayer && ga.pmoves ? ga.pmoves   // BEACON: the critter's equipped moves (they grow with the run level)
     : isPlayer ? loadoutOf(key) : !(tut.on && tut.kind==='sp') ? foeMoves(sp) : sp.moves;
   const spx = mv.join() === sp.moves.join() ? sp : Object.assign({}, sp, {moves: mv});   // same critter, with its equipped moves
-  return {key, sp:spx, skin:skinKey(key, ast), name:sp.name, isPlayer, lv, lvMult:lvMult(lv), hp:mhp, maxHp:mhp, dispHp:mhp,
+  const f = {key, sp:spx, skin:skinKey(key, ast), name:sp.name, isPlayer, lv, lvMult:lvMult(lv), hp:mhp, maxHp:mhp, dispHp:mhp,
     x:A.x+A.w/2, y:sp.dummy ? A.y+A.h/2+12 : isPlayer ? A.y+A.h-30 : A.y+54, r:ROLES[sp.role].r,
     kx:0, ky:0, face:1, view:isPlayer?'back':'front', lastFB:isPlayer?'back':'front', moving:false, walk:0, flash:0, inv:0, tick:0, act:null, cd:[0,0,0], cd2:[0,0,0], status:null, zT:0, healAcc:0, sleepCool:0, ko:false, koT:0, ghostT:0, ambT:rand(0,.5),
     ai:{t:0, mode:'strafe', dir:1, atk:1.1, dodge:0, dx:0, dy:0, melee:false}};
+  if(sp.inf) Object.defineProperty(f, 'hp', {get:() => mhp, set(){}, enumerable:true, configurable:true});   // NULLCRIT: nothing takes HP off it
+  return f;
 }
+const INF_DMG = 1e9, hpTxt = f => f.sp.inf ? '\u221e' : `${Math.ceil(f.hp)}/${f.maxHp}`;
 /* BATTLE ROYALE: br holds every fighter in the match (br.fs). Otherwise a battle is always P against E.
    opp(f) is the foe a move aims at: the other critter, or in a battle royale the nearest one still standing.
    foesOf(f) is every foe an area move can hit; foeAt(f, x, y) is the foe nearest a point (what a shot runs into). */
@@ -6978,6 +7031,9 @@ function hasteTick(f, dt){
   if(f.moving && !f.ko && Math.random() < dt*25) parts.push({k:'wind', x:f.x+rand(-7,7), y:f.y-12+rand(-9,9), vx:-(f.vx||0)*.6, vy:-(f.vy||0)*.6, t:0, life:.18, s:1, drag:2});
   if(f.hasteT <= 0 && !net.flip && inFight() && !f.ko) sayF("%'s Speed went back to normal.", f);
 }
+function glitchFx(x, y){   // NULLCRIT's hits: the picture tears into colored blocks
+  for(let n=0;n<16;n++) parts.push({k:'spark', x:x+rand(-14,14), y:y+rand(-16,12), vx:rand(-90,90), vy:rand(-14,14), t:0, life:rand(.18,.5), s:[1,2,3][n % 3], col:['#ff3fd0','#3cf0ff','#ffffff','#1a1020','#8aff5a'][n % 5], drag:5});
+  flashFx(.35, ['#ff3fd0','#3cf0ff'][Math.random()*2|0]); }
 function hitF(att, tgt, m, kx, ky, o={}){
   if(tgt.ko || !inFight() || net.flip) return false;
   if(isVanished(tgt)) return false;   // NEW MOON: gone into the dark
@@ -7021,7 +7077,7 @@ function hitF(att, tgt, m, kx, ky, o={}){
   if(att.stepAmp && time < att.stepAmp.until && m.name === att.stepAmp.name) dmg *= att.stepAmp.mult;   // MOONSTEP's follow-up move
   if(att.gear && att.gear.dmg) dmg *= 1 + att.gear.dmg;     // held items: THORNBAND
   if(tgt.gear && tgt.gear.take) dmg *= 1 - tgt.gear.take;   // STEELBARK
-  dmg = Math.max(1, Math.round(dmg));
+  dmg = att.sp.inf ? INF_DMG : Math.max(1, Math.round(dmg));
   dummyHit(tgt, dmg, true); tgt.hp = Math.max(0, tgt.hp - dmg); tgt.hurtAt = time;
   practiceFloor(tgt);
   if(m.dream && !att.ko){   // Dream Eater: heals the user by part of the damage
@@ -7039,7 +7095,7 @@ function hitF(att, tgt, m, kx, ky, o={}){
   if(iceAt(tgt, false)){ kx *= 1.4; ky *= 1.4; }   // on slippery ice it slides further
   if(!(isWrath(tgt) && tgt.sp.passive.steady)){ tgt.kx += kx*roleOf(tgt).weight; tgt.ky += ky*roleOf(tgt).weight; }   // a raging TYDRAK can't be knocked back
   if(isAsleep(tgt) && tgt.status.wake && !o.tick){ tgt.status = null; tgt.sleepCool = SLEEP_COOL; sayF(rude ? '% was jolted awake!' : '% woke up!', tgt); }
-  const ftxt = String(dmg)+(eff>1?'!':''), fcol = crit ? '#ffd23f' : eff>1 ? '#ff9b3d' : eff<1 ? '#c9c3d6' : '#ffffff', fsize = eff>=4 ? 10 : eff>1 ? 9 : eff<1 ? 6 : 7;
+  const ftxt = att.sp.inf ? '\u221e' : String(dmg)+(eff>1?'!':''), fcol = att.sp.inf ? '#ff3fd0' : crit ? '#ffd23f' : eff>1 ? '#ff9b3d' : eff<1 ? '#c9c3d6' : '#ffffff', fsize = att.sp.inf ? 14 : eff>=4 ? 10 : eff>1 ? 9 : eff<1 ? 6 : 7;
   floats.push({x:tgt.x+rand(-5,5), y:tgt.y-4-30*szOf(tgt), t:0, txt:ftxt, col:fcol, size:fsize});
   shake = Math.max(shake, o.tick ? 1 : eff>1 ? 4.5 : 3);
   const col = TYPES[m.type].fx;
@@ -7048,6 +7104,7 @@ function hitF(att, tgt, m, kx, ky, o={}){
   if(!o.tick) fx.push({k:'ring',x:tgt.x,y:tgt.y-12,t:0,d:.22,col});
   if(nightmare){ sayF('% is caught in a nightmare!', tgt); nightmareFx(tgt.x, tgt.y - 30*szOf(tgt) - 4); netEvent({k:'nm', x:r1(tgt.x), y:r1(tgt.y), z:szOf(tgt)}); }
   if(shat){ const sy = tgt.y-14-30*szOf(tgt); floats.push({x:tgt.x, y:sy, t:0, txt:'SHATTER!', col:'#bfeaff', size:7}); netEvent({k:'ft', x:r1(tgt.x), y:r1(sy), txt:'SHATTER!'}); say('The ice shattered!'); }
+  if(att.sp.inf) glitchFx(tgt.x, tgt.y - 14);
   if(crit) say('A critical hit!');
   if(eff >= 4) say("It's super effective!");
   else if(eff > 1) say("It's effective!");
@@ -7216,7 +7273,7 @@ function openSwapTray(forced){
     const best = Math.max(...sp.moves.filter(k => MOVES[k].power).map(k => multOf(MOVES[k], sp, E.sp).mult));
     const chips = sp.types.map(t => `<span class="chip" style="--tc:${TYPES[t].c};--tx:${TYPES[t].t}">${t}</span>`).join('');
     b.innerHTML = `<img alt="" src="${SPR[sprKey(f)].front.img.toDataURL()}"><span class="swn">${sp.name}</span><span class="chips">${chips}</span><span class="swhp"><i style="width:${Math.round(100*Math.max(0,f.hp)/f.maxHp)}%"></i></span><span class="swinfo">${f.ko ? 'FAINTED' : `${Math.ceil(f.hp)}/${f.maxHp} HP \u00b7 best \u00d7${+best.toFixed(2)}`}</span>`;
-    b.setAttribute('aria-label', f.ko ? `${sp.name}, fainted` : `Send in ${sp.name}, ${Math.ceil(f.hp)} of ${f.maxHp} HP`);
+    b.setAttribute('aria-label', f.ko ? `${sp.name}, fainted` : `Send in ${sp.name}, ${sp.inf ? 'infinite HP' : `${Math.ceil(f.hp)} of ${f.maxHp} HP`}`);
     b.addEventListener('click', () => pickSwap(i));
     box.appendChild(b); if(!f.ko && !first) first = b;
   });
@@ -8234,6 +8291,19 @@ function flipHeal(){
   });
   document.querySelectorAll('.cards').forEach(c => { if(!c.querySelector('.cwrap.open')) c.classList.remove('flipping'); });
 }
+/* A NEWER VERSION: phones keep a saved copy of the page and can go on showing it long after an update. The page asks the
+   site when it was last changed, once at the start and again when you come back to it; if that is newer than this copy it
+   fetches the new one and starts again, but only from the island or the camp, never during a battle, a room or a climb.
+   Framed (inside Claude) or offline it does nothing. */
+const UPD = {mine: Date.parse(document.lastModified) || 0, at:0, busy:false};
+function updSafe(){ const k = Object.keys(screens).find(n => !screens[n].hidden); return (k === 'play' || k === 'title') && !net.on && !net.room && !tut.on && !document.hidden; }
+async function updCheck(){
+  if(!/^https?:$/.test(location.protocol) || !BACK_TRAP || UPD.busy || Date.now() - UPD.at < 6e4) return; UPD.busy = true; UPD.at = Date.now();
+  try{ const u = location.origin + location.pathname, r = await fetch(u, {method:'HEAD', cache:'no-store'}), now = r.ok ? Date.parse(r.headers.get('last-modified')) || 0 : 0;
+    if(now > UPD.mine + 2000 && UPD.mine && sessionStorage.getItem('cc.upd') !== String(now) && updSafe()){ const f = await fetch(u, {cache:'reload'}); if(f.ok){ await f.arrayBuffer(); if(updSafe()){ sessionStorage.setItem('cc.upd', String(now)); location.reload(); } } }
+  }catch(e){} UPD.busy = false;
+}
+setTimeout(updCheck, 1200); document.addEventListener('visibilitychange', () => { if(!document.hidden) updCheck(); });
 addEventListener('pageshow', flipHeal); document.addEventListener('visibilitychange', () => { if(!document.hidden) flipHeal(); });
 // the tab shows on picked cards only, and not once you're READY (picks are locked then); it pops in when it appears
 function flipSync(){
@@ -8252,7 +8322,7 @@ window.addEventListener('resize', () => { if(FLIP.w) flipOpen(FLIP.w, false, tru
 function drawDummyTally(f){
   const S2 = f.tallyShow; if(!S2 || f.ko) return;
   const k = time - S2.t0, pop = Math.min(1, k/.14), fade = k > DUMMY.show - .4 ? Math.max(0, (DUMMY.show - k)/.4) : 1;
-  const big = String(S2.dmg), sub = `${S2.hits} HIT${S2.hits === 1 ? '' : 'S'}  ${S2.dur.toFixed(1)}s`, tk = settings.text==='large' ? 1.15 : 1;
+  const big = S2.dmg >= INF_DMG ? '\u221e' : String(S2.dmg), sub = `${S2.hits} HIT${S2.hits === 1 ? '' : 'S'}  ${S2.dur.toFixed(1)}s`, tk = settings.text==='large' ? 1.15 : 1;
   ctx.font = canvasFont(13*tk); const wb = ctx.measureText(big).width; ctx.font = canvasFont(5*tk); const ws = ctx.measureText(sub).width;
   const w = Math.ceil(Math.max(wb, ws, 34) + 10), h = Math.round(31*tk), x = Math.round(clamp(f.x - w/2, A.x + 2, A.x + A.w - w - 2)), y = Math.round(Math.max(A.y + 2, f.y - 34*szOf(f) - h - 8 - (1 - pop)*4));
   ctx.save(); ctx.globalAlpha = fade; ctx.translate(x + w/2, y + h/2); ctx.scale(.7 + .3*pop, .7 + .3*pop); ctx.translate(-(x + w/2), -(y + h/2));
@@ -9620,6 +9690,7 @@ function drawFighter(f){
     else if(a.m.kind==='bolt'){ jx = Math.random()<.5 ? -.5 : .5; }
   }
   if(isSeized(f) && !f.ko && !REDUCED) jx = Math.floor(time*30)%2 ? -1 : 1;
+  if(f.sp.inf && !REDUCED){ const q = Math.sin(Math.floor(time*11)*12.9898)*43758.5453, u = q - Math.floor(q); if(u > .8) jx = u > .9 ? 3 : -3; if(u < .1) sx = 1.18; }   // NULLCRIT: it jumps like a bad signal
   if(f.hop > 0 && !f.ko){ const q = 1 - f.hop/(f.hopDur || .55); bob -= Math.round(Math.sin(q*Math.PI)*16); }   // BIG SPLASH hop
   if(a && a.phase==='active' && !f.ko && (a.key==='wingAttack' || a.key==='steelWing')) bob -= Math.round(Math.sin(clamp((a.trav||0)/a.m.dist, 0, 1)*Math.PI)*8);   // the swoop
   if(f.liftT > 0 && !f.ko) bob -= Math.round(liftH(f));   // STRANGLER FIG: hoisted into the air
@@ -9771,6 +9842,9 @@ function drawProj(p){
     px(x-2,y-2,4,4,'#8d8577'); px(x-3,y-1,6,2,'#8d8577'); px(x-1,y-3,2,6,'#8d8577');
     const hx = [[-2,-2],[1,-2],[1,1],[-2,1]][rot]; px(x+hx[0],y+hx[1],1,1,'#b8afa0'); px(x-hx[0]-1,y-hx[1]-1,2,1,'#5e574c');
     return;
+  }
+  if(p.k==='shadow' && p.m && p.m.glitch){   // NULL SHOT: a lump of loose blocks
+    for(let i=0;i<9;i++){ const q = Math.floor(time*20) + i*7, a = Math.sin(q*12.9)*6, b2 = Math.cos(q*7.7)*6; px(p.x + a - 2, p.y + b2 - 2, 4, 4, ['#1a1020','#ff3fd0','#3cf0ff'][i % 3]); } px(p.x-2, p.y-2, 4, 4, '#ffffff'); return;
   }
   if(p.k==='shadow'){
     const R = 5;
@@ -10409,7 +10483,7 @@ function infoBox(x,y,f,k,mine){
   const bw = w-21; px(17,12,bw,6,K); px(18,13,bw-2,4,'#5b5466');
   const rr = clamp(f.dispHp/f.maxHp,0,1), fw = Math.round((bw-2)*rr);
   if(fw>0){ px(18,13,fw,4,hpCol(rr)); px(18,13,fw,1,'rgba(255,255,255,.45)'); }
-  text(`${Math.ceil(f.hp)}/${f.maxHp}`, w-4, 18.6, 4.8, K, 'right');
+  text(hpTxt(f), w-4, 18.6, 4.8, K, 'right');
   if(!net.on) text(`LV ${f.lv||0}`, 4, 18.6, 4.8, '#6a5f80');
   ctx.restore();
 }
@@ -10981,8 +11055,17 @@ function mSwap(o, n){
    what it lights up behind it. Both pages are up at once: the one that covers the screen on top, cut along the beam. */
 let beamAt = -1e9, beamDir = 1;
 const beamNow = dir => { beamAt = performance.now(); beamDir = dir; };   // the next change of screen goes with the beam
-const BEAM_MS = 460;
+const BEAM_MS = 460, MELT_MS = 900;
+function meltSwap(o, n){   // the opening comes up out of the island and melts back into it
+  if(o._mOut) o._mOut.cancel(); if(n._mOut) n._mOut.cancel();
+  n._mIn = performance.now(); const up = n.classList.contains('worldscr');
+  o.style.setProperty('display', 'flex', 'important'); o.style.pointerEvents = 'none'; o.style.zIndex = up ? '9' : '11';
+  const an = (up ? n : o).animate([{opacity: up ? 0 : 1}, {opacity: up ? 1 : 0}], {duration:MELT_MS, easing:'cubic-bezier(.4,0,.6,1)', fill:'both'});
+  let t = 0; const done = () => { clearTimeout(t); if(o._mOut !== fake) return; o._mOut = null; an.cancel(); o.style.removeProperty('display'); o.style.pointerEvents = ''; o.style.zIndex = ''; };
+  const fake = {cancel: done}; o._mOut = fake; t = setTimeout(done, MELT_MS);
+}
 function beamSwap(o, n){
+  if(beamDir === 0){ meltSwap(o, n); return; }
   if(o._mOut) o._mOut.cancel(); if(n._mOut) n._mOut.cancel();
   n._mIn = performance.now(); const b = $('#beam'), R = beamDir > 0, up = n.classList.contains('worldscr');   // up: the new page covers everything, so it opens on top; else the old one is wiped away above it
   o.style.setProperty('display', 'flex', 'important'); o.style.pointerEvents = 'none'; o.style.zIndex = up ? '9' : '11'; 
@@ -12497,6 +12580,7 @@ const LEARNSET = {};   // e.g. LEARNSET.voltix = [{lv:3, move:'thunderWave'}, ..
 // A line with its own learnset: the moves a form doesn't start with, from its first form's moves (known from LV 0) and
 // the line's list. Each line learns its next form's moves in the levels before each evolution.
 const LINE_LEARN = {
+  glitch: [],
   voltix: [{lv:3, move:'quickAttack'}, {lv:6, move:'ironTail'}, {lv:11, move:'electroBall'}, {lv:14, move:'voltTackle'}, {lv:17, move:'thunder'}],
   pyrrak: [{lv:3, move:'fireFang'}, {lv:6, move:'slash'}, {lv:11, move:'wingAttack'}, {lv:14, move:'dragonClaw'}, {lv:17, move:'flamethrower'}],
   grimble: [{lv:3, move:'shadowPunch'}, {lv:6, move:'hex'}, {lv:11, move:'shadowBall'}, {lv:14, move:'hypnosis'}, {lv:17, move:'dreamEater'}],
@@ -12592,7 +12676,9 @@ const LINE_IDS = [...new Set(Object.keys(SPECIES).map(lineIdOf))].filter(id => !
 const SOON = new Set([]);   // empty right now: every line is out
 // (a line with no moves stays COMING SOON even in dev mode: there's nothing to battle with)
 const isSoon = key => SOON.has(lineIdOf(key)) && (!DEV || !SPECIES[lineIdOf(key)].moves.length);
-const PLAY_IDS = LINE_IDS.filter(id => !isSoon(id));
+const OUT_IDS = LINE_IDS.filter(id => !GLITCHES.has(id));   // every line except dev mode's glitch: what the online screens and packs go by
+const PLAY_IDS = OUT_IDS.filter(id => !isSoon(id));
+function noGlitch(){ const g = k => GLITCHES.has(k); if(g(pick)) pick = curForm(PLAY_IDS[0]); if(g(foePick)) foePick = PLAY_IDS[1]; pickTeam = pickTeam.filter(k => !g(k)); foeTeam = foeTeam.filter(k => !g(k)); if(g(brPick)) brPick = null; }   // before anything goes online
 let forms = {};
 try{ const f = JSON.parse(STORE.getItem('critterclash.forms') || '{}'); if(f && typeof f === 'object') forms = f; }catch(e){}
 function saveForms(){ try{ STORE.setItem('critterclash.forms', JSON.stringify(forms)); }catch(e){} }
@@ -12628,6 +12714,7 @@ function evolveNow(key){
   xpData[n.to] = Math.max(xpData[n.to] || 0, xpData[key] || 0); xpData[key] = 0; saveXp();   // the new form keeps the level
   forms[lineIdOf(key)] = n.to; saveForms();
   loadouts[n.to] = keep; saveLoadouts();
+  if(pick === key) pick = n.to; pickTeam = pickTeam.map(k => k === key ? n.to : k);   // REMATCH right after evolving sends in the new form
   return n.to;
 }
 /* CRITTER UNLOCKS: a new trainer starts with three lines (UNL.start). Every other line comes only from UNLOCK PACKS
@@ -12650,6 +12737,9 @@ function isUnlocked(key){ if(DEV) return true; if(isSoon(key)) return false; con
 const unlNew = new Set();   // critters unlocked this visit: their cards wear a NEW badge until picked
 // What each move does: shown only on a critter's own page, when its move is tapped.
 const MOVE_INFO = {
+  segfault: 'It skips the space in between. Anything it runs into stops existing.',
+  nullShot: 'Throws a lump of broken data.',
+  crashBeam: 'A beam of pure error.',
   tackle:      'A quick charge straight at the foe that knocks it back.',
   thunderbolt: 'Hurls a bolt of lightning that flies across the arena.',
   ironTail:    'A heavy steel tail swipe with a long reach that hits whatever is in front.',
@@ -12775,7 +12865,7 @@ function buildCollection(){
 }
 function chipHtml(t){ return `<span class="chip" style="--tc:${TYPES[t].c};--tx:${TYPES[t].t}">${t}</span>`; }
 function openMonster(key){
-  monFrom = '';
+  { const k = isleNow(); if(k && k !== 'monster' && k !== 'evolve') monFrom = k; }   // BACK goes there (evolving on the way doesn't change it)
   closeMonInfo(); monKey = key; const sp = armorSp(key, armorStage(key)), open = isUnlocked(key), ro = ROLES[sp.role];
   $('#monName').textContent = $('#monCn').textContent = sp.name; cardArtLoad(); cardArtDress($('#monCard'), cardArtOn(key));
   $('#monCard').style.setProperty('--suit', TYPES[sp.types[0]].c); $('#monCard').setAttribute('aria-label', `${sp.name}'s card`); $('#monArt').classList.toggle('locked', !open); $('#monLock').hidden = open;
@@ -12794,7 +12884,7 @@ function openMonster(key){
   renderEvoChain(key);
   monItemSync(key); monArtSync(key);
   closeMonInfo();
-  $('#monTip').innerHTML = isUnlocked(key) ? `<span class="kh"><b>DRAG</b>a move onto the card to swap it in</span><span class="kh"><b>${TOUCH ? 'TAP' : 'CLICK'}</b>see what it does</span><span class="kh"><b class="kn">17</b>damage per hit</span><span class="kh mrkeys">${['C', 'R', 'L'].map(r => `<span class="mrkey" data-rar="${r}"><i class="mrar"><img alt="" src="${gaItemIcon(RAR_SCROLL[r])}"></i>${RARITY[r].name}</span>`).join('')}</span>` : '<span class="kh">Locked. It can come in an UNLOCK PACK.</span>';
+  $('#monTip').innerHTML = isUnlocked(key) ? `<span class="kh"><b>DRAG</b>to swap</span><span class="kh"><b>${TOUCH ? 'TAP' : 'CLICK'}</b>for info</span><span class="kh"><b class="kn">17</b>damage</span><span class="kh mrkeys">${['C', 'R', 'L'].map(r => `<span class="mrkey" data-rar="${r}"><i class="mrar"><img alt="" src="${gaItemIcon(RAR_SCROLL[r])}"></i>${RARITY[r].name}</span>`).join('')}</span>` : '<span class="kh">Locked. It can come in an UNLOCK PACK.</span>';
   monTab('moves');
   show('monster'); screens.monster.scrollTop = 0; monFit();
   monFrame = 0; monCheer = 0; drawMon(); monAnimStart();
@@ -12814,7 +12904,7 @@ function monFit(){
   const sc = screens.monster; if(sc.hidden) return; const cs = getComputedStyle(sc), W = sc.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), H = sc.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - $('#monBackBtn').offsetHeight - 24;
   const two = W >= 640, k = two ? clamp(Math.min(H/368, (W*.42)/264), .5, 1.65) : clamp(Math.min((W - (ISLE ? 118 : 20))/264, H*(H < 580 ? .46 : .5)/364), .6, 1.25), ch = 364*k;
   sc.classList.toggle('two', two); sc.classList.toggle('short', !two && H < 580); sc.style.setProperty('--mk', k.toFixed(3));
-  const sh = Math.max(190, two ? ch/clamp(Math.min(H/500, (W*.5)/440), .9, 1.45) : H - ch - 14), ih = Math.round(clamp(sh*.36, 92, 190)); sc.style.setProperty('--sh', Math.floor(sh) + 'px'); sc.style.setProperty('--ih', ih + 'px');
+  const sh = Math.max(190, two ? ch/clamp(Math.min(H/500, (W*.5)/440), .9, 1.45) : H - ch - 14), ih = Math.round(two ? clamp(sh*.32, 92, 170) : clamp(sh*.29, 84, 130)); sc.style.setProperty('--sh', Math.floor(sh) + 'px'); sc.style.setProperty('--ih', ih + 'px');
   const pk = two ? clamp(Math.min(H/500, (W*.5)/440), .9, 1.45) : 1; sc.style.setProperty('--pk', pk.toFixed(3)); sc.style.setProperty('--pw', Math.min(480, Math.floor((W - 264*k - 40)/pk)) + 'px');
   monNames(); monWhole();
 }
@@ -12835,6 +12925,7 @@ function monArtSync(key){
 // against a foe its type is neutral to (type bonus for its own type included). Many-hit moves: per hit; multi-shot: per shot x shots.
 function colDmg(key, k, lv = levelOf(key), pow = 1){   // lv, pow: another level and more or less power (the Beacon)
   let m = MOVES[k]; const sp = SPECIES[key];
+  if(sp.inf) return {n:'\u221e', txt:'\u221e', say:'infinite damage'};
   if(!(m.power > 0) && m.path > 0) m = Object.assign({}, m, {power:m.path});   // MOONSTEP: its moonlit path
   if(!(m.power > 0)) return null;
   if(m.fixed){ const n = Math.round(m.power * lvMult(lv) * pow); return {n, txt:String(n), say:`${n} damage`}; }
@@ -13025,6 +13116,7 @@ function showEvoInfo(node, stages, at, i){
 // the evolving screen: flashes between the two forms faster and faster; STOP cancels it
 let evoRun = null;
 function startEvolution(key, back){
+  { const k = isleNow(); if(k && k !== 'monster' && k !== 'evolve') monFrom = k; }
   const arm = !!armorDef(key), ast = arm ? armorStage(key) : 0, to = arm ? key : nextEvo(key).to, c = $('#evoCv').getContext('2d');
   const fromK = arm ? skinKey(key, ast) : key, toK = arm ? skinKey(key, ast + 1) : to;
   $('#evoText').textContent = arm ? `What? ${SPECIES[key].name}'s armor is changing!` : `What? ${SPECIES[key].name} is evolving!`; $('#evoStop').hidden = false; $('#evoDone').hidden = true;
@@ -13115,8 +13207,11 @@ $('#monArt').addEventListener('click', () => { if(!monKey) return; monCheer = 3;
 $('#colBtn').addEventListener('click', () => { ac(); buildCollection(); show('collection'); if(!tutSeen.col) setTimeout(() => { if(!screens.collection.hidden && !tut.on) tutStart('col'); }, 350); });
 $('#colBackBtn').addEventListener('click', () => { demoScene(); state = 'title'; show('title'); });
 $('#monTabs').addEventListener('click', e => { const b = e.target.closest('button'); if(b){ sfx.blip(); monTab(b.dataset.t); } });
-let monFrom = '';   // the page was opened from the BAG (an EVOLUTION CHARM): BACK goes there
-$('#monBackBtn').addEventListener('click', () => { if(monFrom === 'bag'){ monFrom = ''; openBag(bagFrom); return; } buildCollection(); show('collection'); });
+let monFrom = 'collection';   // the screen the page was opened from: BACK goes back there
+$('#monBackBtn').addEventListener('click', () => {
+  if(monFrom === 'bag'){ openBag(bagFrom); return; }
+  if(monFrom === 'result' && state === 'result'){ const R = screens.result, eb = $('#resEvoBtn'); if(!canEvolve(eb.dataset.k)) eb.hidden = true; if(R.classList.contains('field')) R._field = performance.now(); show('result'); if(R.classList.contains('field')) isleLift(R._win); return; }
+  buildCollection(); show('collection'); });
 // under a locked critter: where it comes from (UNLOCK PACKS); nothing once it's unlocked
 // the level, XP bar and HP on a critter's page (also after FEED)
 function monLvSync(key){
@@ -13124,7 +13219,7 @@ function monLvSync(key){
   $('#monLvB').textContent = `LV ${li.lv}`; $('#monLv').innerHTML = `LEVEL ${li.lv}${li.lv >= LEVEL.max ? ' MAX' : ''}<small>+${Math.round(li.lv*LEVEL.per*100)}% HP &amp; DMG</small>`;
   $('#monXpBar').style.width = (li.lv >= LEVEL.max || stop ? 100 : Math.round(li.into/li.need*100)) + '%';
   $('#monXpTxt').textContent = li.lv >= LEVEL.max ? 'MAX LEVEL' : stop ? `NEEDS AN EVOLUTION CHARM` : `XP ${li.into} / ${li.need} TO LEVEL ${li.lv+1}`; $('#monXpTxt').hidden = li.lv >= LEVEL.max;
-  $('#monHp').textContent = hpNow; Object.assign($('#monHpBar').style, {width: Math.min(100, Math.round(hpNow/200*100)) + '%', background:'#58d26b'});
+  $('#monHp').textContent = sp.inf ? '\u221e' : hpNow; Object.assign($('#monHpBar').style, {width: Math.min(100, Math.round(hpNow/200*100)) + '%', background:'#58d26b'});
   monFeedSync(key); monDots(key);
 }
 // FEED: XP snacks from the bag
@@ -13808,11 +13903,11 @@ const PM_FLOWERS = [[44, 70], [80, 64], [50, 92], [72, 102], [24, 64], [86, 132]
 const PM_STONES = [[28, 152], [96, 150], [10, 108], [119, 58], [47, 16]], PM_ZERO = [0, 0];
 const PM_TALL = ISLE ? {bay: [177, 11, 11], pier: 250, boat: -3.5, W: PM_W, H: 212, cx: 64, cy: 106, rx: 58, ry: 100, pow: 3.4, C: [64, 97], grass: [16, 16, 96, 26, 160], co: [4, 8], ga: [0, 10], sp: [6, 46], mp: [-2, 50], camp: [-38, 12], shop: [32, -21],   // two columns of places, you in the middle
   trees: [[57, 21, 4], [65, 16, 3], [72, 22, 4], [13, 86, 3], [18, 91, 4], [114, 84, 4], [108, 90, 3], [15, 142, 4], [20, 149, 3], [57, 193, 3], [64, 198, 4], [72, 193, 3]], palms: [[115, 128, 3, 'palm'], [14, 170, 3, 'palm']], rocks: [[6, 29, 6], [121, 147, 6], [6, 180, 6], [121, 26, 5]], flowers: [[62, 42], [78, 146], [104, 98], [30, 192]], stones: [[96, 192], [10, 118]],
-  ends: {co: [42, 66], ga: [96, 59], camp: [44, 113], shop: [88, 116], sp: [52, 142], mp: [88, 166]}, lamps: {co: [62, 70], ga: [86, 64], camp: [53, 114], shop: [80, 119], sp: [59, 143], mp: [77, 164]},
+  ends: {co: [42, 66], ga: [96, 59], camp: [44, 113], shop: [88, 116], sp: [52, 142], mp: [88, 166]}, lamps: {co: [66, 74], ga: [80, 56], camp: [43, 97], shop: [88, 93], sp: [67, 143], mp: [75, 165]},
   signs: {coBtn: [38, 74], gaBtn: [101, 73], campBtn: [33, 123], shopSignBtn: [98, 123], spBtn: [43, 177], mpBtn: [87, 177]}} : {W: PM_W, H: PM_H, cx: 64, cy: 82, rx: 57, ry: 72, C: [64, 84], grass: [60, 14, 100, 16, 132], co: PM_ZERO, ga: PM_ZERO, sp: PM_ZERO, mp: PM_ZERO, camp: PM_ZERO, shop: PM_ZERO, trees: PM_TREES, flowers: PM_FLOWERS, stones: PM_STONES};
 const PM_WIDE = {bay: [109, 9, 10], W: 236, H: 126, cx: 118, cy: 65, rx: 111, ry: 59, pow: 3.3, C: [117, 79], grass: [26, 20, 204, 14, 104], co: [22, -1], ga: [84, 6], sp: [22, -20], mp: [98, -20], camp: [46, -58], shop: [51, -31],   // three columns, two rows
   trees: [[90, 20, 4], [97, 15, 3], [142, 17, 4], [150, 21, 3], [22, 62, 4], [28, 68, 3], [212, 68, 4], [206, 74, 3], [90, 107, 4], [97, 113, 3], [148, 110, 4], [141, 115, 3]], palms: [[14, 88, 3, 'palm'], [222, 50, 3, 'palm']], rocks: [[8, 36, 7], [3, 98, 5], [230, 84, 6], [22, 116, 5], [214, 14, 5]], flowers: [[92, 44], [150, 46], [34, 84], [154, 96]], stones: [[74, 116], [220, 58]],
-  ends: {co: [68, 58], ga: [174, 53], camp: [128, 47], shop: [117, 92], sp: [68, 75], mp: [188, 97]}, lamps: {co: [84, 57], ga: [163, 55], camp: [138, 49], shop: [100, 97], sp: [84, 72], mp: [172, 99]},
+  ends: {co: [68, 58], ga: [174, 53], camp: [128, 47], shop: [117, 92], sp: [68, 75], mp: [188, 97]}, lamps: {co: [86, 54], ga: [206, 50], camp: [140, 47], shop: [98, 93], sp: [35, 89], mp: [169, 79]},
   signs: {coBtn: [56, 65], gaBtn: [184, 62], campBtn: [117, 53], shopSignBtn: [117, 112.5], spBtn: [59, 109.5], mpBtn: [184, 106]}};
 let PL = PM_TALL;
 const PM_PLACE = {coBtn:'co', gaBtn:'ga', spBtn:'sp', mpBtn:'mp', campBtn:'camp', shopSignBtn:'shop'};
@@ -14150,7 +14245,7 @@ function isleIn(){   // you are on the island
 function isleIntroOff(){ $('#isleIntro').hidden = true; screens.play.classList.remove('intro'); }
 function isleBoot(){ openPlay(); screens.play.classList.add('intro'); const b = $('#isleIntro'); b.hidden = false; try{ b.focus({preventScroll:true}); }catch(e){} }
 // (for now, dev mode plays the opening on every start; players see it once)
-function isleStart(){ ac(); sfx.go(); isleIntroOff(); if(!story.seen || DEV){ beamNow(1); storyOpen(); return; } isleIn(); }
+function isleStart(){ ac(); sfx.go(); isleIntroOff(); if(!story.seen || DEV){ beamNow(0); storyOpen(); return; } isleIn(); }
 const MAP_OFF = new Set(['play', 'story', 'trainerEdit', 'pack', 'evolve', 'result', 'pause', 'dumPick']);
 const isleNow = () => Object.keys(screens).find(k => !screens[k].hidden);
 const isleTop = k => k === 'title' || k === 'setup' || k === 'selectMode' || (k === 'online' && onView === 'choice') || (k === 'royale' && brView === 'choice') || (k === 'store' && st.v === 'hub') || (k === 'gauntlet' && gaV === 'hub');   // a place's first screen: MAP is its way back
@@ -14290,11 +14385,12 @@ function placeBase(k, r, W_, H_, hz, mid, g){   // everything that stands still
 // ---- results on the field: REMATCH, NEW FOE and MAP, and the battle's sparks fly off to light the island ----
 function isleResult(win){
   const R = screens.result; R.classList.add('field'); R._field = performance.now(); $('#winScene').hidden = true; clearInterval(winTimer); winTimer = 0;
-  for(const [id, k] of [['rematchBtn', 'R'], ['changeBtn', 'N'], ['menuBtn', 'M']]) $('#' + id).dataset.k = k;
-  // phones: the view slides so the winner stands in the open part above the panel
-  const f = win ? P : E, side = app.clientWidth >= 900 && app.clientWidth > app.clientHeight * 1.2; isle.lift = 0;
-  if(!side && f) requestAnimationFrame(() => { if(R.hidden) return; const top = $('#resTitle').offsetTop, y = (OY + f.y*S)/DPR; isle.lift = Math.round(Math.max(0, y - Math.max(90, top - 34))); if(isle.lift){ cv.classList.toggle('lift', !REDUCED); cv.style.transform = `translateY(${-isle.lift}px)`; } });
+  R._win = win; isleLift(win);
   if(win && !REDUCED && E) setTimeout(() => { if(state === 'result' && !R.hidden) sparkFly(E); }, 450);
+}
+function isleLift(win){   // phones: the view slides so the winner stands in the open part above the panel
+  const R = screens.result, f = win ? P : E, side = app.clientWidth >= 900 && app.clientWidth > app.clientHeight * 1.2; isle.lift = 0;
+  if(!side && f) requestAnimationFrame(() => { if(R.hidden) return; const top = $('#resTitle').offsetTop, y = (OY + f.y*S)/DPR; isle.lift = Math.round(Math.max(0, y - Math.max(90, top - 34))); if(isle.lift){ cv.classList.toggle('lift', !REDUCED); cv.style.transform = `translateY(${-isle.lift}px)`; } });
 }
 function sparkFly(f){
   const box = $('#sparkfly'), a = app.getBoundingClientRect(), x0 = (OX + f.x*S)/DPR, y0 = Math.max(40, (OY + (f.y - 14)*S)/DPR - (isle.lift || 0)), m = $('#menuBtn').getBoundingClientRect(), x1 = m.left - a.left + m.width/2, y1 = m.top - a.top + m.height/2;
@@ -14307,13 +14403,33 @@ const STORY = ['No one here used to mind the dark. One great lamp burned above t
   'Then came the night it went out. The storm blew in right behind it, and everyone ran for it, every which way.',
   'The Keeper pulled the great door shut, chained it, and hasn\u2019t answered a knock since.',
   'So the island sat in the rain. Until two critters got into a scuffle, a <b>spark</b> jumped loose, and an old lantern caught.',
-  'Now the ferry runs again. This morning it carries just two: you, and a friend who can\u2019t wait to get off the boat.'];
-let sy = {i:0, t0:0, raf:0, fit:null};
-function storyOpen(){ sy.i = 0; sy.t0 = performance.now()/1000; show('story'); mcSet(); storyLine(); if(!sy.raf) sy.raf = requestAnimationFrame(storyTick); try{ $('#syNext').focus({preventScroll:true}); }catch(e){} }
-function storyLine(){ $('#syText').innerHTML = `<span>${STORY[sy.i]}</span>`; $('#syDots').innerHTML = STORY.map((_, i) => `<i class="${i === sy.i ? 'on' : ''}"></i>`).join(''); $('#syNext').textContent = sy.i === STORY.length - 1 ? 'STEP ASHORE' : 'NEXT'; $('#sySkip').style.visibility = sy.i === STORY.length - 1 ? 'hidden' : ''; if(REDUCED) storyDraw(performance.now()/1000); }
-function storyEnd(){ story.seen = true; storySave(); beamNow(1); if(!trainer){ afterTrainer = () => {}; openTrainerEdit(true); $('#teWhy').textContent = 'June opens the ferry log. \u201cName? And hold still, I draw everyone who comes across.\u201d'; $('#teWhy').hidden = false; return; } openPlay(); }
-function storyNext(){ sfx.blip(); if(++sy.i >= STORY.length){ storyEnd(); return; } sy.t0 = performance.now()/1000; storyLine(); const i = sy.i, at = sy.t0, cue = (ms, f) => setTimeout(() => { if(!screens.story.hidden && sy.t0 === at) f(); }, ms); if(i === 1) cue(1100, sfx.thunder); if(i === 2) cue(2250, sfx.clang); if(i === 3){ cue(650, () => sfx.hit()); cue(2400, sfx.chime); } }
-function storyTick(now){ sy.raf = 0; if(screens.story.hidden) return; storyDraw(now/1000); if(!REDUCED) sy.raf = requestAnimationFrame(storyTick); }
+  'Now the ferry runs again. This morning it carries just one passenger: you.'];
+// One picture melts into the next: for SY_FADE seconds both are up and moving, and the new one starts its action as it
+// comes through. sy.old is the picture that is leaving ({i, t0}, or {snap} when NEXT is pressed during a change).
+const SY_FADE = 1.7, SY_LEAD = .8;
+let sy = {i:0, t0:0, raf:0, fit:null, old:null, f0:0};
+function storyOpen(){ sy.i = 0; sy.old = null; sy.t0 = performance.now()/1000; show('story'); mcSet(); storyLine(); if(!sy.raf) sy.raf = requestAnimationFrame(storyTick); try{ $('#syNext').focus({preventScroll:true}); }catch(e){} }
+function storyLine(){
+  const p = $('#syText'), n = document.createElement('span'); n.innerHTML = STORY[sy.i];
+  if(REDUCED || !p.firstElementChild || screens.story._mIn > performance.now() - 200) p.replaceChildren(n);
+  else { for(const o of [...p.children]){ if(o._out){ o.remove(); continue; } o._out = 1; o.setAttribute('aria-hidden', 'true'); o.animate([{opacity:getComputedStyle(o).opacity}, {opacity:0}], {duration:420, easing:'ease-in', fill:'forwards'}).onfinish = () => o.remove(); }
+    p.append(n); n.animate([{opacity:0}, {opacity:1}], {duration:650, delay:480, easing:'ease-out', fill:'backwards'}); }
+  $('#syDots').innerHTML = STORY.map((_, i) => `<i class="${i === sy.i ? 'on' : ''}"></i>`).join(''); $('#syNext').textContent = sy.i === STORY.length - 1 ? 'STEP ASHORE' : 'NEXT'; $('#sySkip').style.visibility = sy.i === STORY.length - 1 ? 'hidden' : '';
+  if(REDUCED) storyDraw(performance.now()/1000); else { clearTimeout(sy.pre); sy.pre = setTimeout(() => { if(!screens.story.hidden && sy.fit && sy.i < STORY.length - 1) syScene(sy.i + 1, sy.fit); }, 2100); }   // the next painting is ready before it's needed
+}
+function storyEnd(){ if(screens.story.hidden) return; story.seen = true; storySave(); beamNow(0); if(!trainer){ afterTrainer = () => {}; openTrainerEdit(true); $('#teWhy').textContent = 'June opens the ferry log. \u201cName? And hold still, I draw everyone who comes across.\u201d'; $('#teWhy').hidden = false; return; } openPlay(); }
+function storyNext(){
+  if(screens.story.hidden) return; sfx.blip(); if(sy.i >= STORY.length - 1){ storyEnd(); return; }
+  if(!REDUCED){
+    if(sy.old){ const c = $('#syCv'), k = document.createElement('canvas'); k.width = c.width; k.height = c.height; k.getContext('2d').drawImage(c, 0, 0); sy.old = {snap:k}; }   // still changing: what's on screen now is what melts away
+    else sy.old = {i:sy.i, t0:sy.t0};
+    if(sy.fit) syScene(sy.i + 1, sy.fit);
+  }
+  sy.i++; sy.f0 = performance.now()/1000; sy.t0 = sy.f0 + (REDUCED ? 0 : SY_LEAD); storyLine();
+  const i = sy.i, at = sy.t0, cue = (ms, f) => setTimeout(() => { if(!screens.story.hidden && sy.t0 === at) f(); }, ms + (REDUCED ? 0 : SY_LEAD*1000));
+  if(i === 1) cue(1100, sfx.thunder); if(i === 2) cue(2250, sfx.clang); if(i === 3){ cue(650, () => sfx.hit()); cue(2400, sfx.chime); }
+}
+function storyTick(now){ sy.raf = 0; if(screens.story.hidden && !screens.story._mOut) return; storyDraw(now/1000); if(!REDUCED) sy.raf = requestAnimationFrame(storyTick); }
 /* ---- the opening's pictures: each scene is a still painting (built once for the screen's size) with its moving parts drawn
    on top every frame. One scene pixel is one critter pixel, so everybody in them is drawn as they are in the game. The
    box is SY_W × SY_H; the painting goes on past it to every edge of the screen (L, R, T, B). ---- */
@@ -14500,20 +14616,28 @@ const SYART = (() => {
       // (the pier stands in front of the water: its deck is part of the painting, so the glints are kept off it)
       g.drawImage(V.base, V.ox - 0 + V.L, V.oy + 146, 114 - V.L, V.B - 146, V.L, 146, 114 - V.L, V.B - 146);
       for(let k = 0; k < 6; k++){ const u = REDUCED ? k/6 : (t*.22 + k/6) % 1; g.globalAlpha = .75*(1 - u); disc(r, bx + 108 - u*16, 108 - u*40 + by, 3 + u*5, 2 + u*4, k % 2 ? '#e8d0d0' : '#ffe8d8'); } g.globalAlpha = 1;
-      const jl = trainerCanvas(HOSTS.june.L, !REDUCED && Math.floor(t*2.2) % 2 ? 'cheer' : 'stand'); g.drawImage(boat, bx, 114 + by); g.save(); g.beginPath(); g.rect(bx, 60, 60, 117 + by); g.clip(); g.drawImage(jl, bx + 7, 138 + by); g.restore(); r(bx + 5, 167 + by, 36, 2, '#8a7a8a'); for(let x = 6; x < 40; x += 6) r(bx + x, 167 + by, 1, 10, '#5a4a5a');
+      g.drawImage(boat, bx, 114 + by); r(bx + 5, 167 + by, 36, 2, '#8a7a8a'); for(let x = 6; x < 40; x += 6) r(bx + x, 167 + by, 1, 10, '#5a4a5a');
       for(let x = V.L; x < V.R; x += 7) if(x > 116) r(x + Math.sin(t*2 + x)*2, 201 + (x % 3), 5, 1, '#ffe8c8'); g.save(); g.fillStyle = '#7a523a'; g.beginPath(); g.moveTo(98, 171); g.lineTo(124, 176 + by); g.lineTo(124, 179 + by); g.lineTo(98, 174); g.closePath(); g.fill(); g.restore();
       for(let k = 0; k < 4; k++){ const x = V.L + ((t*(9 + k*3) + k*83) % (V.R - V.L + 40)) - 20, y = 44 + k*13 + Math.sin(t*1.5 + k)*4, u = Math.sin(t*7 + k) > 0 ? 1 : -1; r(x - 4, y - u, 3, 1, '#ffffff'); r(x - 1, y, 3, 1, '#fff6ea'); r(x + 2, y - u, 3, 1, '#ffffff'); r(x - 5, y - u*2, 1, 1, '#d8c8d0'); r(x + 5, y - u*2, 1, 1, '#d8c8d0'); }
       glow(g, -20.5, 134, 12, .1); r(-24, 128, 7, 10, K0); r(-23, 129, 5, 8, '#ffd45a');
-      const k = REDUCED ? 1 : clamp((q - .3)/2, 0, 1), x = 108 - k*44, st = k > 0 && k < 1 ? Math.abs(Math.round(Math.sin(t*13))) : 0, up = k >= 1 && !REDUCED && Math.floor(t/1.4) % 3 === 0; shade(g, x, 177, 20); if(pmTr) g.drawImage(pmTr, Math.round(x) - 16, 177 - 38 - st); const px = x - 30; shade(g, px, 178, 20); mon(g, petForm(), 'front', px, 178 - (k < 1 ? st*2 : up ? Math.abs(Math.round(Math.sin(t*9)*3)) : 0), up ? 'cheer' : k < 1 ? step2(t) : idle(t, 0)); }
+      const k = REDUCED ? 1 : clamp((q - .3)/2, 0, 1), x = 108 - k*44, st = k > 0 && k < 1 ? Math.abs(Math.round(Math.sin(t*13))) : 0; shade(g, x, 177, 20); if(pmTr) g.drawImage(pmTr, Math.round(x) - 16, 177 - 38 - st); }
   }
   return {build, live};
 })();
-let syBase = null;   // the still painting for this scene at this size
+const syBases = new Map();   // the still paintings, by scene and size
+function syScene(i, F){
+  const key = [i, F.W, F.H, F.ox, F.oy].join(); let V = syBases.get(key); if(V) return V;
+  V = {key, W: F.W, H: F.H, ox: F.ox, oy: F.oy, L: -F.ox, R: F.W - F.ox, T: -F.oy, B: F.H - F.oy}; V.base = SYART.build(i, V);
+  syBases.set(key, V); while(syBases.size > 3) syBases.delete(syBases.keys().next().value); return V;
+}
+function syPaint(g, i, t, t0, F){ const V = syScene(i, F); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; g.globalAlpha = 1; g.drawImage(V.base, 0, 0); g.translate(F.ox, F.oy); SYART.live(i, g, t, Math.max(0, t - t0), V); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; }
 function storyDraw(t){
   const cv = $('#syCv'); if(!sy.fit || performance.now() - sy.fit.at > 400) sy.fit = worldFit(cv, $('#syBox'), SY_W, SY_H, [], [$('.sycard')], 1) || sy.fit; const F = sy.fit; if(!F) return;
-  const g = cv.getContext('2d'), key = [sy.i, F.W, F.H, F.ox, F.oy].join();
-  if(!syBase || syBase.key !== key){ const V = {key, W: F.W, H: F.H, ox: F.ox, oy: F.oy, L: -F.ox, R: F.W - F.ox, T: -F.oy, B: F.H - F.oy}; V.base = SYART.build(sy.i, V); syBase = V; }
-  g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; g.globalAlpha = 1; g.drawImage(syBase.base, 0, 0); g.translate(F.ox, F.oy); SYART.live(sy.i, g, t, t - sy.t0, syBase); g.setTransform(1, 0, 0, 1, 0, 0);
+  const g = cv.getContext('2d'), u = sy.old && !REDUCED ? clamp((t - sy.f0)/SY_FADE, 0, 1) : 1;
+  if(u >= 1){ sy.old = null; sy.off = null; syPaint(g, sy.i, t, sy.t0, F); return; }
+  const o = sy.old; if(o.snap){ g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; g.globalAlpha = 1; g.drawImage(o.snap, 0, 0, F.W, F.H); } else syPaint(g, o.i, t, o.t0, F);
+  const c = sy.off = sy.off || document.createElement('canvas'); if(c.width !== F.W || c.height !== F.H){ c.width = F.W; c.height = F.H; }
+  syPaint(c.getContext('2d'), sy.i, t, sy.t0, F); g.globalAlpha = u*u*(3 - 2*u); g.drawImage(c, 0, 0); g.globalAlpha = 1;
 }
 // ---- the island's people: whoever runs a place explains it ----
 const HOSTS = {
@@ -14543,7 +14667,7 @@ if(ISLE){
   $('#campBtn').addEventListener('click', () => { ac(); sfx.blip(); state = 'title'; show('title'); });
   $('#shopSignBtn').addEventListener('click', () => { ac(); sfx.blip(); openStore(); });
   $('#isleSetBtn').addEventListener('click', () => { ac(); sfx.blip(); openSettings('play'); });
-  $('#setStory').addEventListener('click', () => { ac(); sfx.go(); tutSeen = {}; try{ STORE.setItem('critterclash.tutorial', '{}'); }catch(e){} beamNow(1); storyOpen(); });   // the tips come back as each place is visited; progress isn't touched
+  $('#setStory').addEventListener('click', () => { ac(); sfx.go(); tutSeen = {}; try{ STORE.setItem('critterclash.tutorial', '{}'); }catch(e){} beamNow(0); storyOpen(); });   // the tips come back as each place is visited; progress isn't touched
   $('#mapBtn').addEventListener('click', goMap); $('#isleIntro').addEventListener('click', isleStart);
   $('#syNext').addEventListener('click', () => { ac(); storyNext(); }); $('#sySkip').addEventListener('click', () => { sfx.blip(); storyEnd(); });
   { const g = $('#mapIc').getContext('2d'), p = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };   // the MAP icon: the island and its lighthouse
@@ -17046,10 +17170,10 @@ function pkShopCard(c){
   let suit = c.r.c, kind = 'COSMETIC', desc = 'A new look for your collection.', cv, facts = '', side = '', no = '', art = '';
   const fact = (l, v) => `<span class="pdf"><small>${l}</small><b>${v}</b></span>`, bar = (l, k, col) => `<span class="pdb"><small>${l}</small><span><i style="width:${Math.round(clamp(k, 0, 1)*100)}%;background:${col}"></i></span></span>`;
   const have = n => fact('YOU HAVE', (c.have == null ? n : c.have).toLocaleString('en-US'));
-  if(crit){ const k = curForm(d.id), sp = SPECIES[k], e = evoLineOf(k), n = LINE_IDS.indexOf(lineIdOf(k)) + 1; suit = TYPES[sp.types[0]].c; art = CARD_ART[k] || ''; cv = SPR[skinKey(k, 0)].front.img;
+  if(crit){ const k = curForm(d.id), sp = SPECIES[k], e = evoLineOf(k), n = OUT_IDS.indexOf(lineIdOf(k)) + 1; suit = TYPES[sp.types[0]].c; art = CARD_ART[k] || ''; cv = SPR[skinKey(k, 0)].front.img;
     kind = `${ROLES[sp.role].label} · ` + (e && e.L.stages.length > 1 ? `STAGE ${e.i + 1} OF ${e.L.stages.length}` : 'ONE FORM');
     side = `<span class="chips">${sp.types.map(t => `<span class="chip" style="--tc:${TYPES[t].c};--tx:${TYPES[t].t}">${t}</span>`).join('')}</span>`;
-    facts = bar('HP', sp.hp/150, '#58d26b') + bar('SPEED', sp.speed/MAX_SPD, '#4fa3f7'); desc = pkBlurb(sp.blurb, art ? 54 : 84); no = `${String(n).padStart(2, '0')}/${String(LINE_IDS.length).padStart(2, '0')}`; }
+    facts = bar('HP', sp.hp/150, '#58d26b') + bar('SPEED', sp.speed/MAX_SPD, '#4fa3f7'); desc = pkBlurb(sp.blurb, art ? 54 : 84); no = `${String(n).padStart(2, '0')}/${String(OUT_IDS.length).padStart(2, '0')}`; }
   else if(d.kind === 'bag'){ const B = BAG[d.k]; kind = PD_KIND[d.k] || 'ITEM'; desc = PK_TEXT[d.k] || B.desc; cv = pkPic(d.k);
     facts = (B.xp ? fact('GIVES', `${B.xp} XP`) : PK_SCROLL[d.k] ? fact('TEACHES', PK_SCROLL[d.k]) : fact('USED TO', 'EVOLVE')) + have(coins.bag[d.k] | 0); }
   else if(d.kind === 'coins'){ kind = d.dupe ? 'TRADED IN' : 'COINS'; desc = d.dupe ? `You had ${d.name || 'it'} already, so it became coins.` : 'Spend them on packs and items in the SHOP.'; cv = pkPic('coins'); facts = fact('ADDED', `+${d.n.toLocaleString('en-US')}`) + have(coins.c); }
@@ -17392,7 +17516,7 @@ $('#copyBtn').addEventListener('click', e => {
    The host's also carries lob (the players in slot order: 'H' for the host, then guests by peer id), match, g (snapshot), res. */
 let brPick = null, brView = 'choice';
 const brMyLook = () => { const t = Object.assign({}, myLook()); delete t.title; return t; };
-function brAvail(){ return LINE_IDS.map(curForm).filter(isUnlocked); }
+function brAvail(){ return OUT_IDS.map(curForm).filter(isUnlocked); }
 /* COLISEUM SCENE: a little pixel picture over HOST and JOIN: the far wall of the arena at sunset, its crowd doing the wave,
    crimson banners flapping on top, torches flickering between the arches and dust drifting over the sand. It only animates while
    that view shows. */
@@ -17567,7 +17691,7 @@ function brLobbyRender(){
 }
 function brBuildCards(){
   flipReset(); const box = $('#brCards'); box.innerHTML = '';
-  for(const key of LINE_IDS.map(curForm).filter(k => isUnlocked(k) || isSoon(k))){
+  for(const key of OUT_IDS.map(curForm).filter(k => isUnlocked(k) || isSoon(k))){
     const c = makeCard(key, 'me'); c.setAttribute('aria-pressed', String(key === brPick));
     c.addEventListener('click', () => { if(net.me.ready) return; brPick = key; sfx.blip(); if(net.room) pres({team:key}); brLobbyRender(); });
     box.appendChild(flipWrap(c));
@@ -18310,8 +18434,8 @@ function vsLobby(){ return !!(net.lob && net.room && !net.br && !net.inMatch); }
 // your picks must be unlocked critters
 function pickFix(){ if(!isUnlocked(pick)) pick = curForm(PLAY_IDS.find(isUnlocked) || PLAY_IDS[0]); pickTeam = pickTeam.filter(k => isUnlocked(k)); }
 function onBuildCards(){
-  pickFix(); flipReset(); const box = $('#onCards'); box.innerHTML = '';
-  for(const id of LINE_IDS) box.appendChild(flipWrap(makeCard(id, 'me', curForm(id))));   // a tap goes through chooseCard, like the critter screen
+  noGlitch(); pickFix(); flipReset(); const box = $('#onCards'); box.innerHTML = '';
+  for(const id of OUT_IDS) box.appendChild(flipWrap(makeCard(id, 'me', curForm(id))));   // a tap goes through chooseCard, like the critter screen
   lobbyCardsSync(); layoutCards();
 }
 // the lobby's cards: what's picked (numbered in 3V3) and locked while ready
@@ -18459,7 +18583,7 @@ function paired(){
   $('#app').classList.add('net-on');
   setScreenMode();
   net.lastMode = null; net.swN = net.swN || 0; net.mySw = null;
-  const tr = Object.assign({}, myLook()); delete tr.title; const card = myCard();
+  noGlitch(); const tr = Object.assign({}, myLook()); delete tr.title; const card = myCard();
   net.lobby = true; $('#app').classList.remove('net-on');   // both wait in the lobby until they're both ready
   if(net.role==='host') pres({st: net.me.ready ? 'ready' : 'lobby', team:pick, team3:pickTeam.slice(), mode:battleMode, lmap:mapPick, tr, card});   // the host may already be ready
   else { net.lob = true; $('#onCards').innerHTML = ''; pres({st:'lobby', ready:false, team:pick, team3:pickTeam.slice(), tr, card}); }
@@ -18950,7 +19074,7 @@ function spSteps(){
     {screen:'select', target:()=>$('#cards'), place:'bottom', text:'Critters earn <b>XP</b> by battling, most from wins. Level ups add HP and damage and open <b>new moves</b>, which a <b>scroll</b> teaches in MY CRITTERS. Some critters <b>evolve</b>. Fighting the <b>same foe</b> again and again earns less.'},
     {screen:'select', place:'bottom', text:'Your <b>trainer</b> earns XP too. Trainer level ups give <b>UNLOCK PACKS</b>, and packs can hold <b>new critters</b>.'},
     {screen:'select', target:()=>$('#cards'), place:'bottom', text:`<b>${R.agile.label}</b>: fast but fragile. <b>${R.balanced.label}</b>: in between. <b>${R.bulky.label}</b>: slow, tough, hits hard.`},
-    {screen:'select', target:()=>$('#vsLine'), place:'top', text:`This line shows the picked critter's moves. To change them, ${tapW()} <b>&#8644; MOVES</b> on its card. <b>RANDOM</b> picks a critter for you.` + (PLAY_IDS.length < LINE_IDS.length ? ' Grey <b>COMING SOON</b> cards are critters on the way; they can\'t be picked yet.' : '')},
+    {screen:'select', target:()=>$('#vsLine'), place:'top', text:`This line shows the picked critter's moves. To change them, ${tapW()} <b>&#8644; MOVES</b> on its card. <b>RANDOM</b> picks a critter for you.` + (PLAY_IDS.length < OUT_IDS.length ? ' Grey <b>COMING SOON</b> cards are critters on the way; they can\'t be picked yet.' : '')},
     {screen:'select', free:true, wait:'meNext', place:'top', text:`<b>Your turn:</b> pick a critter, then ${tapW()} <b>NEXT</b>.`},
     {screen:'selectFoe', target:()=>$('#foeCards'), place:'bottom', text:'<b>Choose your opponent.</b> <b>RANDOM</b> picks a surprise.'},
     {screen:'selectFoe', target:()=>document.querySelector('#foeCards .card[aria-pressed="true"] .pips'), place:'bottom', text:()=>`These three boxes fill in when <b>${SPECIES[pick].name}</b> beats this opponent on <b>Easy</b>, <b>Medium</b> and <b>Hard</b>. Every critter you play has its own set of boxes.`},
@@ -19295,7 +19419,7 @@ function bagInfo(){
     if(other) note += ` ${SPECIES[curForm(other)].name} has it.`; acts.push([mine ? 'TAKE BACK' : free ? 'GIVE' : 'MOVE HERE', () => { monGive(key, mine ? '' : k); return mine ? `${nm} gave it back.` : `${nm} is holding ${it.name}!`; }]); }
   else if(!n) note += ' It comes in UNLOCK PACKS.';
   else if(it.xp){ if(levelOf(key) >= LEVEL.max) note = `${nm} is at the top level and can't eat any more.`; else if(evoStopped(key)) note = `${nm} has to ${armorDef(key) ? 'grow its armor' : 'evolve'} before it can level up again.`; else acts.push(['FEED', () => bagFeed(key, k)]); }
-  else if(k === 'ch'){ if(canEvolve(key)) acts.push([armorDef(key) ? 'GROW ARMOR' : 'EVOLVE', () => { openMonster(key); monFrom = 'bag'; monTab('grow'); return ''; }]); else note = `${it.desc} ${nm} isn't ready for it yet.`; }
+  else if(k === 'ch'){ if(canEvolve(key)) acts.push([armorDef(key) ? 'GROW ARMOR' : 'EVOLVE', () => { openMonster(key); monTab('grow'); return ''; }]); else note = `${it.desc} ${nm} isn't ready for it yet.`; }
   else { const m = bagTeach(key, k); if(m.length) for(const e of m.slice(0, 3)) acts.push([(m.length > 1 ? '' : 'TEACH ') + MOVES[e.move].name, () => teachMove(key, e.move, k) ? `${nm} learned ${MOVES[e.move].name}!` : '']);
     else { const nx = poolOf(key).filter(e => e.move && MOVES[e.move] && !knownMoves(key).includes(e.move) && scrollsFor(key, e.move).includes(k)).sort((a, b) => a.lv - b.lv)[0]; note = nx ? `${nm} can learn ${MOVES[nx.move].name} with it at LV ${nx.lv}.` : `${nm} knows every move this one teaches.`; }
     if(m.length > 1) note = `Pick a move for ${nm} to learn:`; }
