@@ -445,7 +445,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* phones never enla
 .gateam{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
 /* THE KEEPER'S STUDY */
 #gaStudy{gap:8px}
-#gaStudy .grscene{width:min(100%,460px,calc((100dvh - 468px)*1.5));min-width:min(100%,176px);background:#1c1830}
+#gaStudy .grscene{width:min(100%,460px,calc((100dvh - 484px)*1.5));min-width:min(100%,176px);background:#1c1830}
 #gaStudy .gateam{width:min(100%,460px);gap:6px}
 #gaStudy .gateam .gaslot{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;justify-items:start;column-gap:6px;row-gap:1px;padding:3px 8px 3px 5px}
 #gaStudy .gateam .gaslot img{width:26px;height:26px;grid-row:span 2}
@@ -467,9 +467,11 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* phones never enla
 .sdforget{width:min(100%,460px);display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .sdforget .glrow{padding:8px 6px 7px;font-size:14px;gap:6px}
 .sdforget .glrow b{width:9px;height:9px}
-.sdforget .glrow em{display:none}
+.sdforget .glrow{display:grid;grid-template-columns:auto minmax(0,1fr);row-gap:4px} .sdforget .glrow .gldmg{grid-column:1/-1;justify-self:center;font-size:15px}
+.sdforget .glrow em{display:none} .sdchip .gldmg{font-size:14px;padding:2px 5px 1px}
 #gaStudy .gabtns{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}
 #gaStudy .gabtns .btn{padding:10px 16px}
+@media (max-width:480px){.sdold .lbl{display:none} .sdold{gap:5px;justify-content:center} .sdchip{padding:5px 5px 4px;font-size:13px;gap:5px} .sdchip .gldmg{font-size:13px;padding:2px 4px 1px} .sdinfo .nm small{font-size:13px;white-space:nowrap}}
 @media (max-height:820px){#gaStudy #sdHint{display:none}}
 .gaslot{all:unset;box-sizing:border-box;position:relative;cursor:var(--cur-hand,pointer);display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 4px 6px;background:#241a38;box-shadow:0 0 0 2px var(--ink);min-width:0}
 .gaslot:focus-visible{outline:3px solid #8fb4f0;outline-offset:2px}
@@ -708,6 +710,8 @@ button.glrow:active{translate:0 1px}
 .glrow.out{background:#3a1f2e;color:#c9a9b6;box-shadow:0 0 0 2px #e05a6a}
 .glrow.out span{text-decoration:line-through}
 .glrow.out em{color:#ff8a96}
+.gldmg{flex:none;display:inline-flex;align-items:baseline;gap:4px;font-style:normal;font-family:var(--label);font-size:16px;line-height:1;padding:3px 6px 2px;background:#0f0a1c;color:#fff3c0;white-space:nowrap}
+.gldmg small{font-size:12px;letter-spacing:.04em;color:#b9a9e0} .gldmg.no{background:none;padding-inline:0} .glrow.new .gldmg.no small{color:#6a5f82} .glrow.out .gldmg{text-decoration:none;opacity:.7}
 .glask{margin:2px 0 0;font-family:var(--display);font-size:9px;letter-spacing:.1em;color:var(--muted);text-align:center}
 #gaLearn .gabtns{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;width:100%}
 :root.reduced #gaLearn *,:root.reduced #gaLearn{animation:none !important;transition:none !important}
@@ -897,12 +901,8 @@ button.glrow:active{translate:0 1px}
 #app.large .suspot .wtag,#app.large .suland{zoom:1.1}
 @media (max-height:600px){.sheet .dbtn{padding-block:7px 5px}.sheet .dock .btn{padding-block:11px}.sheet .maps{gap:9px 10px}}
 .sheet .hint{max-width:52ch;font-size:14px;line-height:1.25}
-.sheet > .cards{flex-wrap:nowrap;justify-content:safe center;gap:14px;align-self:stretch;width:auto !important;margin:-70px calc(-1 * max(16px,env(safe-area-inset-right,0px))) -70px calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding:80px 18px 84px;overflow:auto hidden;overscroll-behavior-x:contain;scrollbar-width:none;flex:none}
-.sheet > .hint,.sheet > .diff,.sheet > .panel-title{position:relative;z-index:1}   /* the card row reaches under its neighbors, so a flipped card (MOVES) has room to grow */
-.sheet > .cards::-webkit-scrollbar{display:none}
-.sheet > .cards > *{flex:none}
-.sheet > .cards,.sheet > .cards *{touch-action:pan-x}
-.sheet > .cards .mvback .list,.sheet > .cards .mvback .list *{touch-action:pan-y}
+.sheet > .cards{gap:14px 10px;padding:6px 0 10px;flex:none}   /* a grid: the tray scrolls up and down, like every menu */
+.sheet > .hint,.sheet > .diff{flex:none}
 .sheet .maps{gap:12px 10px;padding-bottom:4px}
 /* WORLD SCREENS (home, PLAY, the Beacon hub): a pixel scene fills the middle of the screen and its buttons live in it:
    signs on the places they lead to, the main button on the ground at the bottom, small icons in a corner. The scene keeps
@@ -1291,9 +1291,6 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 #monster.short #monEvoBtn{padding:8px 14px 7px;min-height:0}
 #monster.short #monSnacks:not(:has(button:enabled)),#monster.short [data-p="grow"] #monEvoH{display:none}
 #monster .mcpane .evo-chain{flex:none}
-[data-p="moves"]{overflow:auto hidden}
-[data-p="moves"]:has(> .vert){overflow:hidden auto}
-#monLearn.vert{grid-auto-flow:row;grid-template-rows:none;grid-template-columns:1fr 1fr;grid-auto-columns:auto}
 /* scroll bars you can see and grab (with a mouse) */
 @media (hover:hover) and (pointer:fine){
   .screen,.mcpane,.mcinfo .mon-info,.mvback .list{scrollbar-width:auto;scrollbar-color:auto}
@@ -1309,8 +1306,9 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 .mrow.locked:not(.ready) .mrar{filter:brightness(.72) saturate(.7)}
 .mrkey{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;margin:0 5px}
 .mrkey .mrar{margin:0}
-#monLearn{display:grid;grid-auto-flow:column;grid-template-rows:repeat(var(--rows,5),auto);grid-auto-columns:var(--cw,calc(50% - 5px));gap:8px 10px;max-width:none;align-content:start}
-#monLearn .mrow{padding:6px 8px 5px 13px;gap:6px;font-size:17px;line-height:1.05;min-height:32px;touch-action:pan-x;cursor:var(--cur-open,grab)}
+#monLearn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px;max-width:none;align-content:start}
+#monLearn .mrow{padding:6px 8px 5px 13px;gap:6px;font-size:17px;line-height:1.05;min-height:32px;touch-action:pan-y;cursor:var(--cur-open,grab)}
+.mcpane.whole #monLearn .mrow{touch-action:none}   /* every move shows: nothing to scroll, so a finger can pull one any way */
 #monLearn .mrow > span:not([class]),.mcard .mrow > span:first-child{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #monLearn .mrow .chip{display:none}
 #monLearn .mrow :is(.dmg,.eq,.lk){flex:none;margin-left:auto}
@@ -1462,8 +1460,8 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 .bgpk:nth-last-child(n+2),.bgpk:nth-last-child(n+2) ~ .bgpk{flex-direction:column;gap:6px;text-align:center} .bgpk:nth-last-child(n+2) .bgpkt,.bgpk:nth-last-child(n+2) ~ .bgpk .bgpkt{justify-items:center} .bgpk:nth-last-child(n+2) .bgpkt b,.bgpk:nth-last-child(n+2) ~ .bgpk .bgpkt b{font-size:16px}
 .bgpk:focus-visible,.bgw:focus-visible,.bgi:focus-visible{outline:3px solid #8fb4f0;outline-offset:3px}
 .bgfor{padding:8px 8px 9px;background:linear-gradient(#5a3c26,#46301e);box-shadow:inset 0 2px 0 rgba(255,214,150,.25),0 0 0 3px #22110a,0 6px 0 rgba(8,4,16,.45)}
-.bgwho{display:flex;gap:6px;overflow:auto hidden;scrollbar-width:none;padding:3px;overscroll-behavior:contain} .bgwho::-webkit-scrollbar{display:none}
-.bgw{position:relative;flex:0 0 52px;border:0;margin:0;padding:2px 0 1px;display:grid;justify-items:center;font-family:var(--label);font-size:14px;line-height:1;color:#3a2410;background:#cdb48a;box-shadow:0 0 0 2px #22110a;cursor:var(--cur-hand,pointer);touch-action:pan-x}
+.bgwho{display:grid;grid-template-columns:repeat(auto-fill,minmax(50px,1fr));gap:5px 7px;padding:2px 3px;max-height:204px;overflow:hidden auto;scrollbar-width:none} .bgwho::-webkit-scrollbar{display:none}
+.bgw{position:relative;min-width:0;border:0;margin:0;padding:2px 0 1px;display:grid;justify-items:center;font-family:var(--label);font-size:14px;line-height:1;color:#3a2410;background:#cdb48a;box-shadow:0 0 0 2px #22110a;cursor:var(--cur-hand,pointer);touch-action:pan-y}
 .bgw canvas{width:44px;height:44px;image-rendering:pixelated}
 .bgw[aria-pressed="true"]{background:#fff4d8;box-shadow:0 0 0 2px #22110a,0 0 0 4px var(--volt)}
 .bgw i{position:absolute;right:-2px;top:-2px;width:20px;height:20px;background:#3a2410;box-shadow:0 0 0 1px #22110a} .bgw i img{display:block;width:20px;height:20px;image-rendering:pixelated}
@@ -2707,8 +2705,8 @@ const SHOP_OPEN = false;
 // cards, and nothing mentions critter cards. Cards and packs already owned stay in the save; true brings it all back.
 const CARDS_ON = false;
 try{ DEV = localStorage.getItem('critterclash.devmode') === '1'; }catch(e){}
-const SU = DEV;   // BATTLE SETUP on the battlefield: dev mode only for now. Player mode keeps CHOOSE A MODE and the three pick screens. Release it to everyone: const SU = true;
-const ISLE = DEV;   // THE CONNECTED WORLD (the island is the main screen, every menu is a place on it, MAP goes back to it): dev mode only for now. Release it to everyone: const ISLE = true; (with SU = true)
+const SU = true;   // BATTLE SETUP on the battlefield (false: CHOOSE A MODE and the three pick screens)
+const ISLE = true;   // THE CONNECTED WORLD (the island is the main screen, every menu is a place on it, MAP goes back to it); needs SU = true
 const ROOT = ISLE ? 'play' : 'title', MENU_WORD = ISLE ? 'LEAVE TO MAP' : 'QUIT TO MENU';   // the screen everything goes back to
 const DEV_KEYS = new Set(['critterclash.cardart', 'critterclash.story', 'critterclash.stars', 'critterclash.emfresh', 'critterclash.pwrefund', 'critterclash.xp', 'critterclash.forms', 'critterclash.loadout', 'critterclash.armor', 'critterclash.progress2',
   'critterclash.teamprog', 'critterclash.record', 'critterclash.foerun', 'critterclash.unlocked', 'critterclash.trainerxp', 'critterclash.streak', 'critterclash.usage', 'critterclash.cosmetics', 'critterclash.gauntlet', 'critterclash.gbest', 'critterclash.gstats', 'critterclash.gcards', 'critterclash.gshop', 'critterclash.gmoves', 'critterclash.fav', 'critterclash.pet', 'critterclash.focus', 'critterclash.gear', 'critterclash.beacon', 'critterclash.coins', 'critterclash.setup']);
@@ -2961,10 +2959,10 @@ const SPECIES = {
   ivyrath:{name:'IVYRATH', size:1.15, types:['GRASS','POISON'], role:'bulky', tune:{hp:15, speed:-6}, pref:56, moves:['taprootBarrage','creepingBlight','stranglerFig'], hardMoves:['stranglehold','blisterSap','stranglerFig'], glide:true,
     passive:{key:'vines', name:'CREEPING VINES', desc:'', still:.8, radius:54, grow:42, slow:.6},
     blurb:'A mask of vines hides its face; only its glowing eyes peek out. Two huge vine whips curl over its shoulders, ready to crack down.'},
-  // TARGET DUMMY: dev mode only, a foe to test moves on. 100 HP that never drops below 1; it never moves or attacks, and
+  // TARGET DUMMY: a foe to test moves on. 100 HP that never drops below 1; it never moves or attacks, and
   // after it's knocked back it slides back to the middle of the arena (dummyTick)
   dummy:{name:'TARGET DUMMY', size:1, types:['NORMAL'], role:'balanced', tune:{hp:-15, speed:-66}, pref:0, moves:[], dummy:true,
-    blurb:'A straw training dummy on a post. It never fights back or faints. Stop attacking and it shows your total damage, heals and slides back to the middle. Dev mode only.'},
+    blurb:'A straw training dummy on a post. It never fights back or faints. Stop attacking and it shows your total damage, heals and slides back to the middle.'},
   // the LUNIBUN line: a moon rabbit from Chinese folklore (a trickster that teleports and heals)
   lunibun:{name:'LUNIBUN', size:0.66, types:['PSYCHIC','FAIRY'], role:'agile', tune:{hp:-12, speed:4}, pref:70, moves:['crescentBoomerang','moonstep','dreamDust'], move:'hop',
     blurb:'A moon rabbit kit with a crescent on its brow. It hops from shadow to shadow and pops up where you least expect it.'},
@@ -4885,7 +4883,7 @@ SPR.ivlet = views(() => framesOf(ivletDraw,'front',IVPOSE), () => framesOf(ivlet
 SPR.tanglivy = views(() => framesOf(tanglivyDraw,'front',IVEPOSE), () => framesOf(tanglivyDraw,'back',IVEPOSE), () => framesOf(tanglivySide,'side',SIDEPOSE));
 SPR.ivyrath = views(() => framesOf(ivyrathDraw,'front',IVEPOSE), () => framesOf(ivyrathDraw,'back',IVEPOSE), () => framesOf(ivyrathSide,'side',SIDEPOSE));
 for(const k of ['lunibun', 'orbithare', 'eclipshare']){ const P = SPECIES[k].move==='hover' ? LUNI.HOVER : LUNI.HOP; SPR[k] = views(() => framesOf(LUNI.draw(k),'front',P), () => framesOf(LUNI.draw(k),'back',P), () => framesOf(LUNI.draw(k),'side',P)); }
-/* TARGET DUMMY (dev mode): a straw training dummy on a post, as palette-letter rows. */
+/* TARGET DUMMY: a straw training dummy on a post, as palette-letter rows. */
 const DUMMY_ART = {pal:{"K": "#1a1020", "w": "#9a6a3e", "d": "#5e3b1f", "y": "#e8c25a", "Y": "#fff0a0", "t": "#d9b77e", "s": "#b08a56", "r": "#7a5232", "R": "#d8423c", "W": "#ffffff", "e": "#2a1a10"},
   front:["...............KKK..............", "..............KyyYK.............", ".............KyyyyyK............", ".............KttttK.............", "............KttttttK............", "...........KttttttttK...........", "...........KtWetttWeK...........", "...........KteettteeK...........", "...........KttttttssK...........", "...........KttrtrsrsK...........", "............KttrsrsK............", "..KKKK.......KssssKK......KKKK..", ".KYyyyKKKKKKKrrrrrrrKKKKKKyyyYK.", ".KyyywwwwwwwwttttttwwwwwwwwyyyK.", "..KyKddddddttttRRttttrdddddKyK..", "..KYyyKKKKKttRRRRRRttKKKKKyyYK..", "...KKK...KttRRWWWWRRtrK...KKK...", ".........KttRWRRRRWRttK.........", ".........KttRWRRRRWRtrK.........", ".........KttRWRRRRWRssK.........", ".........KttRRWWWWRRsrK.........", "..........KttRRRRRRssK..........", "..........KttttRRssssrK.........", "...........KKssssssKKK..........", ".............KKwdKK.............", "..............KwdK..............", "..............KwdK..............", "...........KKKKwdKKKK...........", "..........KwwwwwwwwwwK..........", ".........KddddddddddddK.........", ".........KddddddddddddK.........", "..........KKKKKKKKKKKK.........."],
   back:["...............KKK..............", "..............KyyYK.............", ".............KyyyyyK............", ".............KttttK.............", "............KttttttK............", "...........KttttttttK...........", "...........KttttttttK...........", "...........KttttttttK...........", "...........KttttttssK...........", "...........KttrtrsrsK...........", "............KttrsrsK............", "..KKKK.......KssssKK......KKKK..", ".KYyyyKKKKKKKrrrrrrrKKKKKKyyyYK.", ".KyyywwwwwwwwttttttwwwwwwwwyyyK.", "..KyKddddddttttttttttrdddddKyK..", "..KYyyKKKKKttttttttttKKKKKyyYK..", "...KKK...KtttttttttttrK...KKK...", ".........KttttttttttttK.........", ".........KtttttttttttrK.........", ".........KttttttttttssK.........", ".........KttttttttttsrK.........", "..........KttttttttssK..........", "..........KttttttssssrK.........", "...........KKssssssKKK..........", ".............KKwdKK.............", "..............KwdK..............", "..............KwdK..............", "...........KKKKwdKKKK...........", "..........KwwwwwwwwwwK..........", ".........KddddddddddddK.........", ".........KddddddddddddK.........", "..........KKKKKKKKKKKK.........."]};
@@ -8107,10 +8105,10 @@ function flipEquip(w, move){
 // While its moves are open the card grows so they're easy to read, centered on itself but kept on screen
 function flipGrow(w){
   const back = w.querySelector('.mvback'); back.style.transform = 'none';
-  const r = back.getBoundingClientRect(), M = 12, W = innerWidth, H = innerHeight;
-  const s = Math.max(1, Math.min(w.closest('.supanel') ? 2.3 : 1.6, (W - 2*M) / r.width, (H - 2*M) / r.height));
+  const r = back.getBoundingClientRect(), M = 12, W = innerWidth, sh = w.closest('.screen.sheet'), T0 = sh ? sh.getBoundingClientRect().top : 0, dk = sh && sh.querySelector('.dock'), H = dk ? dk.getBoundingClientRect().top : innerHeight;   // in a tray: between its top edge and its buttons
+  const s = Math.max(1, Math.min(w.closest('.supanel') ? 2.3 : 1.6, (W - 2*M) / r.width, (H - T0 - 2*M) / r.height));
   const cx = r.left + r.width/2, cy = r.top + r.height/2, hw = r.width*s/2, hh = r.height*s/2;
-  const tx = Math.min(Math.max(cx, M + hw), W - M - hw) - cx, ty = Math.min(Math.max(cy, M + hh), H - M - hh) - cy;
+  const tx = Math.min(Math.max(cx, M + hw), W - M - hw) - cx, ty = Math.min(Math.max(cy, T0 + M + hh), H - M - hh) - cy;
   back.style.transform = 'translate(100px, 100px)'; const q = back.getBoundingClientRect(), fx = (q.left - r.left)/100 || 1, fy = (q.top - r.top)/100 || 1;   // page zoom scales translate
   back.style.transform = 'none';
   return `translate(${(tx/fx).toFixed(1)}px, ${(ty/fy).toFixed(1)}px) scale(${s.toFixed(3)})`;
@@ -8253,14 +8251,21 @@ function aiOpening(t, d){
   const a = t.act; if(!a) return false;
   return (a.phase==='wind' ? a.m.wind - a.t > .25 : a.m.kind==='beam' || a.m.kind==='stream' || a.m.kind==='barrage') && !aiThreat(a, {r:0}, d);
 }
+/* CALM (Beacon foes only): a line that's too slippery to touch when the computer plays it. atk: how much longer it waits between moves;
+   tp: seconds between teleports; rest: after one it catches its breath this long, slow and not attacking (your opening); gap: how much
+   closer it stands. */
+const GA_CALM = {eclipshare:{atk:1.3, tp:8, rest:1, slow:.5, gap:.8}};
+const TP_KINDS = ['blink', 'vanish', 'swap'];
 function aiUpdate(f, dt){
   if(f.sp.dummy){ dummyTick(f, dt); return; }
   const t = opp(f), ai = f.ai;
-  const dx = t.x-f.x, dy = t.y-f.y, d = hyp(dx,dy)||1, nx = dx/d, ny = dy/d, ST = styleOf(f), DF = DIFF;
+  const dx = t.x-f.x, dy = t.y-f.y, d = hyp(dx,dy)||1, nx = dx/d, ny = dy/d, ST = styleOf(f), DF = DIFF, calm = ai.calm, mayTp = !calm || !(time < ai.tpAt);
+  if(calm && ai.tpWait && !f.act && !isVanished(f)){ ai.tpWait = false; ai.rest = calm.rest; }   // out of its teleport: it needs a breather
+  if(ai.rest > 0){ ai.rest -= dt; ai.atk = Math.max(ai.atk, .1); ai.evT = 0; ai.dodge = 0; }
   ai.t -= dt;
   if(ai.t <= 0){
     ai.t = rand(ST.beat[0], ST.beat[1]); if(Math.random() < .45) ai.dir = -ai.dir;
-    const pref = aiGap(f, t, ST), roll = Math.random();
+    const pref = aiGap(f, t, ST)*(calm ? calm.gap : 1), roll = Math.random();
     if(ai.melee) ai.mode = 'approach';
     else if(d > pref+18) ai.mode = ST.wait && d < pref+70 && f.hp > f.maxHp*.5 && roll < ST.wait ? (Math.random() < .5 ? 'idle' : 'strafe') : 'approach';
     else if(d < pref-22) ai.mode = 'retreat';
@@ -8286,7 +8291,7 @@ function aiUpdate(f, dt){
         const side = (nx*(t.act.dir ? t.act.dir.y : ny) - ny*(t.act.dir ? t.act.dir.x : nx)) > 0 ? -1 : 1;   // the side it's already leaning to
         ai.dodge = th === 1 ? .34 : .3; ai.dx = th === 1 ? -ny*side - nx*.35 : -nx - ny*ai.dir*.35; ai.dy = th === 1 ? nx*side - ny*.35 : -ny + nx*ai.dir*.35;
         const l = hyp(ai.dx, ai.dy)||1; ai.dx /= l; ai.dy /= l;
-        if(f.sp.moves.some((k,i) => f.cd[i] <= 0 && (MOVES[k].kind==='splash' || MOVES[k].kind==='harden' || MOVES[k].kind==='blink' || MOVES[k].kind==='vanish'))) ai.atk = 0;   // it has a move for exactly this
+        if(mayTp && f.sp.moves.some((k,i) => f.cd[i] <= 0 && (MOVES[k].kind==='splash' || MOVES[k].kind==='harden' || MOVES[k].kind==='blink' || MOVES[k].kind==='vanish'))) ai.atk = 0;   // it has a move for exactly this
       }
     }
     // OPENINGS: the foe can't answer right now, so go and hit it (once per opening it notices)
@@ -8337,7 +8342,7 @@ function aiUpdate(f, dt){
   if(f.x < A.x+mg) mx += .9; if(f.x > A.x+A.w-mg) mx -= .9;
   if(f.y < A.y+36) my += .9; if(f.y > A.y+A.h-mg) my -= .9;
   const ml = hyp(mx,my); if(ml > 1){ mx/=ml; my/=ml; }
-  moveFighter(f, mx*.9, my*.9, dt);
+  { const sl = ai.rest > 0 ? calm.slow : 1; moveFighter(f, mx*.9*sl, my*.9*sl, dt); }
   ai.atk -= dt;
   if(smart && pa){
     if(pa.key==='relentless' && f.combo > 0 && f.comboT < 1.3) ai.atk = Math.min(ai.atk, 0);          // don't let the stacks run out
@@ -8349,6 +8354,7 @@ function aiUpdate(f, dt){
       let mk = k, cdv = f.cd[i];
       if(asleep){ if(!MOVES[k].alt) return; mk = MOVES[k].alt; cdv = f.cd2[i]; }
       const mv = MOVES[mk]; if(cdv > 0) return;
+      if(!mayTp && TP_KINDS.includes(mv.kind)) return;
       if(isStuck(f) || f.enterT > 0) return;
       if(mv.kind==='whip' && mv.weak){ if(d <= mv.aiRange && !(t.weak && t.weak.t > 1.5)){ opts.push(i); wts.push(1.4); } return; }
       if(mv.kind==='harden'){ if(!f.shell && d < 120){ opts.push(i); wts.push((smart && t.act && aiThreat(t.act, f, d) ? 5 : 1)*(mv.curl && f.sp.moves.some(q => MOVES[q].roll) ? 2 : 1.3)); } return; }
@@ -8383,7 +8389,7 @@ function aiUpdate(f, dt){
       if(pm.kind==='blink'){   // MOONSTEP: through a close foe (lands behind it), otherwise step away
         if(pm.path && t && hyp(t.x - f.x, t.y - f.y) < pm.dist - 14 && (smart || Math.random() < .5)) f.blinkThru = t;
         else { ai.mode = 'retreat'; ai.t = .3; } }
-      startMove(f, pickI); ai.atk = rand(DF.atkMin, DF.atkMax); ai.melee = false; if(ST.out && MOVES[f.sp.moves[pickI]].aiRange < 110) ai.back = ST.out + MOVES[f.sp.moves[pickI]].wind + .2;
+      startMove(f, pickI); ai.atk = rand(DF.atkMin, DF.atkMax)*(calm ? calm.atk : 1); if(calm && TP_KINDS.includes(pm.kind)){ ai.tpAt = time + calm.tp; ai.tpWait = true; } ai.melee = false; if(ST.out && MOVES[f.sp.moves[pickI]].aiRange < 110) ai.back = ST.out + MOVES[f.sp.moves[pickI]].wind + .2;
     }
     else { ai.atk = .2; const meleeReady = f.sp.moves.some((k,i)=>f.cd[i]<=0 && MOVES[k].aiRange<80); if(meleeReady && Math.random()<.35){ ai.melee = true; ai.t = 0; } }
   }
@@ -12725,6 +12731,7 @@ function openMonster(key){
 function monTab(t){
   closeMonInfo(); $('.mcside').dataset.t = t; document.querySelectorAll('#monTabs button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === t)));
   document.querySelectorAll('#monster .mcpane').forEach(p => { p.hidden = p.dataset.p !== t; p.scrollTop = 0; });
+  monWhole();
 }
 function monDots(key){   // a dot on a tab with something to do
   const b = t => $(`#monTabs [data-t="${t}"]`), open = isUnlocked(key);
@@ -12737,11 +12744,9 @@ function monFit(){
   sc.classList.toggle('two', two); sc.classList.toggle('short', !two && H < 580); sc.style.setProperty('--mk', k.toFixed(3));
   const sh = Math.max(190, two ? ch/clamp(Math.min(H/500, (W*.5)/440), .9, 1.45) : H - ch - 14), ih = Math.round(clamp(sh*.36, 92, 190)); sc.style.setProperty('--sh', Math.floor(sh) + 'px'); sc.style.setProperty('--ih', ih + 'px');
   const pk = two ? clamp(Math.min(H/500, (W*.5)/440), .9, 1.45) : 1; sc.style.setProperty('--pk', pk.toFixed(3)); sc.style.setProperty('--pw', Math.min(480, Math.floor((W - 264*k - 40)/pk)) + 'px');
-  const n = $('#monLearn').children.length, fit = Math.max(2, Math.floor((sh - ih - 36 - 18 - 4)/40)); const rows = Math.min(fit, Math.max(3, Math.ceil(n/2)));
-  $('#monLearn').classList.toggle('vert', two && !TOUCH);   // with a mouse the list goes down the page: the wheel and the scroll bar at its side both move it
-  $('#monLearn').style.setProperty('--rows', rows); $('#monLearn').style.setProperty('--cw', rows*2 < n ? 'calc(46% - 5px)' : 'calc(50% - 5px)');   // more than fit: the next column peeks in, so it's clear the list goes on
-  monNames();
+  monNames(); monWhole();
 }
+function monWhole(){ const p = $('#monster [data-p="moves"]'); if(!p.hidden) p.classList.toggle('whole', p.scrollHeight <= p.clientHeight + 1); }   // the whole move list is in view
 // a long move name gets a little smaller instead of being cut off
 function monNames(){ document.querySelectorAll('#monLearn .mrow > span:not([class]), #monMoves .mrow > span:first-child').forEach(e => { e.style.fontSize = ''; for(let z = 16; z >= 11 && e.scrollWidth > e.clientWidth + .5; z--) e.style.fontSize = z + 'px'; }); }
 window.addEventListener('resize', () => monFit());
@@ -12756,12 +12761,12 @@ function monArtSync(key){
 }
 // About how much one hit of a move does for this critter at its level: the middle of the random spread, no crit,
 // against a foe its type is neutral to (type bonus for its own type included). Many-hit moves: per hit; multi-shot: per shot x shots.
-function colDmg(key, k){
+function colDmg(key, k, lv = levelOf(key), pow = 1){   // lv, pow: another level and more or less power (the Beacon)
   let m = MOVES[k]; const sp = SPECIES[key];
   if(!(m.power > 0) && m.path > 0) m = Object.assign({}, m, {power:m.path});   // MOONSTEP: its moonlit path
   if(!(m.power > 0)) return null;
-  if(m.fixed){ const n = Math.round(m.power * lvMult(levelOf(key))); return {n, txt:String(n), say:`${n} damage`}; }
-  const n = Math.max(1, Math.round(m.power * .925 * multOf(m, sp, {types:[]}).mult * ROLES[sp.role].pow * lvPow(m, levelOf(key))));
+  if(m.fixed){ const n = Math.round(m.power * lvMult(lv) * pow); return {n, txt:String(n), say:`${n} damage`}; }
+  const n = Math.max(1, Math.round(m.power * .925 * multOf(m, sp, {types:[]}).mult * ROLES[sp.role].pow * lvPow(m, lv) * pow));
   const many = ['beam','stream','barrage','sand','storm'].includes(m.kind);
   return {n, txt: many ? `${n}/HIT` : m.shots > 1 ? `${n}\u00d7${m.shots}` : String(n), say: `about ${n} damage${many ? ' per hit' : m.shots > 1 ? `, ${m.shots} times` : ''}`};
 }
@@ -12800,10 +12805,10 @@ function renderMoveLists(key){
     if(e.move && MOVES[e.move]) rarMark(b, key, e.move);
     ln.appendChild(b);
   });
-  monDots(key); monNames();
+  monDots(key); monNames(); monWhole();
 }
-/* Dragging moves onto the card. A mouse picks a move up as soon as it moves; a finger does by pulling it up or down (or holding it a
-   moment), while a sideways swipe scrolls the list. Anywhere on the card counts: it goes to the nearest of its three moves.
+/* Dragging moves onto the card. A mouse picks a move up as soon as it moves, and so does a finger when the whole list is in view. In a
+   list too long for its space, swiping up or down scrolls it; pull a move sideways or hold it a moment to pick it up. Anywhere on the card counts: it goes to the nearest of its three moves.
    A move already on the card can be dragged onto another one: the two swap places. */
 const HOLD_MS = 280;
 let mdrag = null, noClickUntil = 0;
@@ -12868,7 +12873,7 @@ window.addEventListener('pointermove', ev => {
   const d = mdrag; if(!d || ev.pointerId !== d.id) return;
   d.x = ev.clientX; d.y = ev.clientY;
   if(!d.on){ const ax = Math.abs(d.x - d.x0), ay = Math.abs(d.y - d.y0); if(Math.hypot(ax, ay) <= (d.mouse ? 4 : 7)) return;
-    if(!d.mouse && !d.to.free && d.from === undefined && ay < ax*.7){ dragEnd(false); return; }   // a finger going sideways scrolls the list
+    if(!d.mouse && !d.to.free && d.from === undefined && ay > ax && !d.b.closest('.whole')){ dragEnd(false); return; }   // a finger going up or down scrolls the list
     d.b.classList.remove('holding'); cancelAnimationFrame(d.raf); dragStart(); if(!mdrag) return; }
   ev.preventDefault(); dragPlace(); dragOver();
 }, {passive:false});
@@ -13099,6 +13104,7 @@ function celebrate(o){
 function refreshLevelBadges(){ document.querySelectorAll('.card .lvb[data-lvk]').forEach(b => { b.textContent = 'LV ' + levelOf(b.dataset.lvk); }); }
 function chooseCard(role, key){
   if(role === 'me' && !isUnlocked(key)) return;
+  if(key === 'dummy' && (tut.on || (isTeam() && !foeTeam.includes(key)))){ sfx.blip(); $('#foeInfo').textContent = tut.on ? 'The dummy never fights back. Pick a critter for this one.' : 'The TARGET DUMMY is for 1V1 training.'; return; }   // it can't faint: a team battle with it would never end
   if(role === 'me' && unlNew.delete(lineIdOf(key))) document.querySelectorAll('.card .newb').forEach(b => { const k = b.parentElement.querySelector('[data-lvk]'); if(k && lineIdOf(k.dataset.lvk) === lineIdOf(key)) b.remove(); });   // picked: no longer new
   if(isTeam()){
     if(role==='me' && (net.on || vsLobby()) && net.me.ready) return;
@@ -13149,17 +13155,17 @@ function makeRandomCard(role){
 }
 let cardsBuilt = false;
 function buildCardGrids(){
-  if(isSoon(pick)) pick = PLAY_IDS[0]; if(isSoon(foePick) || (foePick === 'dummy' && !DEV)) foePick = PLAY_IDS[1] || PLAY_IDS[0];   // a coming-soon critter can't stay picked
+  if(isSoon(pick)) pick = PLAY_IDS[0]; if(isSoon(foePick)) foePick = PLAY_IDS[1] || PLAY_IDS[0];   // a coming-soon critter can't stay picked
   pickTeam = pickTeam.filter(k => !isSoon(k)); foeTeam = foeTeam.filter(k => !isSoon(k));
   pickFix();
   pick = curForm(pick); for(let i=0;i<pickTeam.length;i++) pickTeam[i] = curForm(pickTeam[i]);
   foePick = lineIdOf(foePick); for(let i=0;i<foeTeam.length;i++) foeTeam[i] = lineIdOf(foeTeam[i]);
-  flipReset(); const me = $('#cards'), foe = $('#foeCards'), flv = foeLv(), sl = [me.scrollLeft, foe.scrollLeft]; me.innerHTML = ''; foe.innerHTML = '';
+  flipReset(); const me = $('#cards'), foe = $('#foeCards'), flv = foeLv(); me.innerHTML = ''; foe.innerHTML = '';
   for(const id of SU ? [...LINE_IDS].sort((a, b) => isUnlocked(b) - isUnlocked(a)) : LINE_IDS) me.appendChild(flipWrap(makeCard(id, 'me', curForm(id))));   // the ones you have come first
   for(const id of LINE_IDS) foe.appendChild(makeCard(id, 'foe', foeForm(id, flv)));
-  if(DEV) foe.appendChild(makeCard('dummy', 'foe'));   // dev mode: a target dummy to test moves on
+  foe.appendChild(makeCard('dummy', 'foe'));   // a target dummy to test moves on
   foe.appendChild(makeRandomCard('foe')); me.appendChild(makeRandomCard('me'));
-  if(cardsBuilt){ syncCards(); refreshLevelBadges(); layoutCards(); [me.scrollLeft, foe.scrollLeft] = sl; }
+  if(cardsBuilt){ syncCards(); refreshLevelBadges(); layoutCards(); }
 }
 function buildCards(){
   if(cardsBuilt) return;
@@ -13188,9 +13194,11 @@ function layoutCards(){
       const aw = Math.min(scr.clientWidth - 40, 1160) - 386 - 20, ah = scr.clientHeight - (app.classList.contains('net-on') ? 290 : 236); let bk = 0, bc = 3;
       for(let c = 2; c <= 6; c++){ const rw = Math.ceil(n/c), k = Math.min(1.1, (aw - (c - 1)*14)/(c*160), (ah - (rw - 1)*22)/(rw*224)); if(k > bk + .005){ bk = k; bc = c; } }
       bk = Math.max(.55, bk); el.style.setProperty('--k', bk.toFixed(3)); el.style.width = Math.ceil(bc*160*bk + (bc - 1)*14 + 17) + 'px'; el.classList.toggle('tiny', bk < .72); continue; }
-    if(scr.classList.contains('sheet')){   // a tray: one row to swipe through; on a computer it shrinks (a little) to show every card
-      const fit = (scr.clientWidth - 36 - (n - 1)*14) / (n*160); el.style.width = '';
-      el.style.setProperty('--k', clamp(fit, .62, app.clientHeight < 600 ? .62 : app.clientHeight < 760 ? .74 : .86).toFixed(3)); continue; }
+    if(scr.classList.contains('sheet')){   // a tray: the grid with the biggest cards that still fits; if none does, 3 in a row and it scrolls down
+      let bk = 0, bc = 3; const aw = Math.min(scr.clientWidth - 36, 900), ah = app.clientHeight*.86 - (el.id === 'foeCards' ? 250 : 170);
+      for(let c = 3; c <= 7; c++){ const rw = Math.ceil(n/c), k = Math.min(1, (aw - (c - 1)*10 - 2)/(c*160), (ah - (rw - 1)*14)/(rw*224)); if(k > bk + .005){ bk = k; bc = c; } }
+      if(bk < .6){ bc = 3; bk = Math.min(.74, (aw - 22)/480); }
+      el.style.setProperty('--k', bk.toFixed(3)); el.style.width = Math.ceil(bc*160*bk + (bc - 1)*10 + 3) + 'px'; continue; }
     const wide = scr.clientWidth >= 1000 && n > 6;   // computers: big grids spread out in 2-3 wide rows instead of a small column
     const BW = 160, BH = 224, GX = 14, avW = Math.min(scr.clientWidth - 32, wide ? 1040 : 620) - 16;
     const fitW = c => Math.min(1.25, (avW - (c-1)*GX) / (c*BW));
@@ -13208,7 +13216,7 @@ function clampDiff(){ if(!diffOpen(diff)) diff = [...DIFF_KEYS].reverse().find(d
 function setMode(m){
   if(net.on && (net.role!=='host' || net.me.ready)) return;
   battleMode = m; try{ STORE.setItem('critterclash.mode', m); }catch(e){}
-  if(m==='team'){ if(!pickTeam.length) pickTeam = [pick]; if(!foeTeam.length) foeTeam = [foePick]; }
+  if(m==='team'){ if(!pickTeam.length) pickTeam = [pick]; foeTeam = foeTeam.filter(k => k !== 'dummy'); if(!foeTeam.length) foeTeam = [foePick === 'dummy' ? PLAY_IDS[1] : foePick]; }
   clampDiff(); syncCards(); layoutCards();
   if(net.on) pres({mode:m});
   tutEvent('mode');
@@ -13463,7 +13471,8 @@ function suEnter(){ suG.to = suG.pos = suIdx(mapPick); suG.drag = null; suG.appl
 function suFill(m){
   if(m !== 'team') return;
   const mine = PLAY_IDS.filter(isUnlocked).map(curForm), foes = PLAY_IDS.slice().sort(() => Math.random() - .5);
-  if(!pickTeam.length) pickTeam = [pick]; if(!foeTeam.length) foeTeam = [foePick];
+  foeTeam = foeTeam.filter(k => k !== 'dummy');   // the dummy is for 1V1 training
+  if(!pickTeam.length) pickTeam = [pick]; if(!foeTeam.length) foeTeam = foePick === 'dummy' ? [] : [foePick];
   for(const k of mine) if(pickTeam.length < 3 && !pickTeam.includes(k)) pickTeam.push(k);
   for(const k of foes) if(foeTeam.length < 3 && !foeTeam.includes(k)) foeTeam.push(k);
 }
@@ -13495,7 +13504,7 @@ function suShow(name){
   suS.tray = name === 'setup' ? null : name; if(suS.wide){ suPanels(); layoutCards(); } suBox(); suSync();
   if(suS.wide) return;
   const row = name === 'select' ? $('#cards') : name === 'selectFoe' ? $('#foeCards') : null, on = row && row.querySelector('.card[aria-pressed="true"]');
-  if(on){ const a = on.getBoundingClientRect(), b = row.getBoundingClientRect(); row.scrollLeft += a.left + a.width/2 - b.left - b.width/2; }
+  if(on){ const sc = screens[name], a = on.getBoundingClientRect(), b = sc.getBoundingClientRect(); sc.scrollTop = 0; const y = a.top + a.height - b.top - sc.clientHeight*.7; if(y > 0) sc.scrollTop = y; }   // the picked card is in view
 }
 // a tray slides up over the field and back down; the field's own buttons only fade
 function suSlide(o, n){
@@ -13630,7 +13639,6 @@ $('#suPrev').addEventListener('click', () => suTurn(-1)); $('#suNext').addEventL
     if(e.key === 'Enter' && !e.repeat && !(tabbed && e.target.closest && e.target.closest('button'))){ e.preventDefault(); $('#fightBtn').click(); } });
   let tabbed = false, wt = 0; addEventListener('keydown', e => { if(e.key === 'Tab') tabbed = true; }, true); addEventListener('pointerdown', () => { tabbed = false; }, true);   // ENTER presses a button only if you got to it with TAB; else it starts the fight
   el.addEventListener('wheel', e => { if(e.ctrlKey || e.target.closest('.supanel') || (tut.on && !tut.steps[tut.i]?.free)) return; e.preventDefault(); const v = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY; if(Math.abs(v) < 4 || performance.now() - wt < 170) return; wt = performance.now(); suTurn(v > 0 ? 1 : -1); }, {passive:false});
-  for(const id of ['#cards', '#foeCards']) $(id).addEventListener('wheel', e => { const c = e.currentTarget; if(!c.closest('.sheet') || Math.abs(e.deltaY) <= Math.abs(e.deltaX) || c.scrollWidth <= c.clientWidth || e.target.closest('.mvback')) return; c.scrollLeft += e.deltaY; e.preventDefault(); }, {passive:false});
 }
 let mapTilesBuilt = false;
 function drawRandomTile(cv2){
@@ -15606,7 +15614,13 @@ function glClose(){
   ov.hidden = true; ov.classList.remove('on', 'done'); gl.slot = null; gl.done = null;
   if(gaV === 'run' && !screens.gauntlet.hidden && gaRun) gaRender();
 }
-const glRow = (k, cls, tag) => `<b style="--tc:${TYPES[MOVES[k].type].c}" aria-hidden="true"></b><span>${MOVES[k].name}</span>${tag ? `<em>${tag}</em>` : ''}`;
+// about how much a move does for a critter in this climb right now: its run LV and form, how far the move has grown, its items and the keepsake
+function gaDmgOf(m, k, lv = gaLv(m)){
+  const crown = gaRun.ks === 'crown' ? (gaRun.team[0] === m ? 1.15 : .95) : 1;
+  return colDmg(gaForm(m), k, lv, (GA.levels === 'run' ? gaPct(m.id, k, lv)/100 : 1) * (1 + gaHeld().dmg) * (1 + gaHeldOf(m).dmg) * crown);
+}
+const dmgTag = d => d ? `<i class="gldmg" aria-hidden="true"><small>DMG</small>${d.txt}</i>` : '<i class="gldmg no" aria-hidden="true"><small>NO DMG</small></i>', dmgSay = d => d ? d.say : 'no damage';
+const glRow = (k, m, tag) => `<b style="--tc:${TYPES[MOVES[k].type].c}" aria-hidden="true"></b><span>${MOVES[k].name}</span>${tag ? `<em>${tag}</em>` : ''}${m ? dmgTag(gaDmgOf(m, k)) : ''}`;
 function glRender(focus){
   const ov = $('#gaLearn'), d = gl.done, n = d ? null : glNext();
   if(!d && !n) return glClose();
@@ -15619,16 +15633,16 @@ function glRender(focus){
   if(d){
     $('#glSay').innerHTML = `${name} forgot ${MOVES[d.old].name} and learned <b>${MOVES[d.mv].name}</b>!`;
     nb.hidden = true; $('#glAsk').hidden = true;
-    d.l.forEach(k => { const r = document.createElement('div'); r.className = 'glrow' + (k === d.mv ? ' new' : ''); r.innerHTML = glRow(k, '', k === d.mv ? 'NEW' : ''); ob.appendChild(r); });
+    d.l.forEach(k => { const r = document.createElement('div'); r.className = 'glrow' + (k === d.mv ? ' new' : ''); r.innerHTML = glRow(k, d.m, k === d.mv ? 'NEW' : ''); ob.appendChild(r); });
     lb.disabled = false; lb.textContent = 'OK'; sb.hidden = true;
     if(focus) lb.focus({preventScroll:true}); return;
   }
   const mv = n.e.mv, l = gaMoves(m);
   $('#glSay').innerHTML = `${name} wants to learn <b>${MOVES[mv].name}</b>!`;
   nb.hidden = false; $('#glAsk').hidden = false;
-  { const r = document.createElement('div'); r.className = 'glrow new'; r.innerHTML = glRow(mv, '', 'NEW'); r.setAttribute('aria-label', `New move: ${MOVES[mv].name}, ${MOVES[mv].type}`); nb.appendChild(r); }
+  { const r = document.createElement('div'); r.className = 'glrow new'; r.innerHTML = glRow(mv, m, 'NEW'); r.setAttribute('aria-label', `New move: ${MOVES[mv].name}, ${MOVES[mv].type}, ${dmgSay(gaDmgOf(m, mv))}`); nb.appendChild(r); }
   l.forEach((k, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'glrow' + (gl.slot === i ? ' out' : '');
-    b.innerHTML = glRow(k, '', gl.slot === i ? 'FORGET' : ''); b.setAttribute('aria-pressed', String(gl.slot === i)); b.setAttribute('aria-label', `${MOVES[k].name}, ${MOVES[k].type}. Forget it`);
+    b.innerHTML = glRow(k, m, gl.slot === i ? 'FORGET' : ''); b.setAttribute('aria-pressed', String(gl.slot === i)); b.setAttribute('aria-label', `${MOVES[k].name}, ${MOVES[k].type}, ${dmgSay(gaDmgOf(m, k))}. Forget it`);
     b.addEventListener('click', () => { gl.slot = gl.slot === i ? null : i; sfx.blip(); glRender(); const f = ob.children[i]; if(f) f.focus({preventScroll:true}); });
     ob.appendChild(b); });
   lb.disabled = gl.slot == null; lb.textContent = `LEARN ${MOVES[mv].name}`; sb.hidden = false;
@@ -15638,7 +15652,7 @@ $('#glLearnBtn').addEventListener('click', () => {
   if(gl.done){ gl.done = null; sfx.blip(); if(glNext()){ glRender(true); } else glClose(); return; }
   const n = glNext(); if(!n || gl.slot == null) return;
   const l = gaMoves(n.m).slice(), old = l[gl.slot]; l[gl.slot] = n.e.mv; n.m.mv = l; gaRun.learn.shift(); if(!gaRun.learn.length) delete gaRun.learn; gaSave();
-  gl.done = {key: gaForm(n.m), mv: n.e.mv, old, l}; gl.slot = null;
+  gl.done = {m: n.m, key: gaForm(n.m), mv: n.e.mv, old, l}; gl.slot = null;
   [523, 659, 784, 1047].forEach((f, i) => tone(f, f, .09, 'square', .035, i*.07));
   srSay(`${SPECIES[gl.done.key].name} forgot ${MOVES[old].name} and learned ${MOVES[n.e.mv].name}!`); glRender(true);
 });
@@ -15857,6 +15871,7 @@ function gaMakeP(m, i){
 function gaMakeE(o, fl){
   ga.elv = o.lv; const e = makeFighter(o.key, false);
   e.sp = Object.assign({}, e.sp, {moves: gaFoeMoves(o.id, o.lv), speed: e.sp.speed * (ga.tw === 'snow' ? BC_TW.snow : 1)});
+  e.ai.calm = GA_CALM[o.id];
   if(fl.mult !== 1) e.maxHp = e.hp = e.dispHp = Math.round(e.maxHp * fl.mult);
   return e;
 }
@@ -16532,15 +16547,15 @@ function sdRender(){
   if(sdSaid && !sdPick){ box.classList.add('said'); box.innerHTML = `<span class="nm">${sdSaid}</span>`; }
   else if(!sdPick){ box.classList.add('empty'); box.textContent = offers.length ? `Tap a scroll to teach ${name}.` : old.length ? `No scrolls left. Try an old move.` : `Nothing new for ${name} here.`; }
   else { const L = gaLearnLv(m.id, sdPick), pc = gaPct(m.id, sdPick, m.lv), mv = MOVES[sdPick];
-    box.innerHTML = `<b class="sq" style="--tc:${TYPES[mv.type].c}"></b><span class="nm">${mv.name}<small>${L > m.lv ? `Grows to full power at LV ${L}.` : 'A move it learned before.'}</small></span><span class="pw${pc >= 100 ? ' full' : ''}">${pc >= 100 ? 'FULL' : pc + '%'}</span>`; }
+    box.innerHTML = `<b class="sq" style="--tc:${TYPES[mv.type].c}"></b><span class="nm">${mv.name}<small>${L > m.lv ? (gaDmgOf(m, sdPick) ? `Grows to ${gaDmgOf(m, sdPick, L).txt} by LV ${L}` : `Full power at LV ${L}`) : 'A move it learned before'}</small></span>${dmgTag(gaDmgOf(m, sdPick))}<span class="pw${pc >= 100 ? ' full' : ''}">${pc >= 100 ? 'FULL' : pc + '%'}</span>`; }
   const ob = $('#sdOld'); ob.hidden = !old.length; ob.innerHTML = old.length ? '<p class="lbl">OLD MOVES</p>' : '';
   old.forEach(k => { const b = document.createElement('button'); b.type = 'button'; b.className = 'sdchip'; b.style.setProperty('--tc', TYPES[MOVES[k].type].c);
-    b.innerHTML = `<b aria-hidden="true"></b>${MOVES[k].name}`; b.setAttribute('aria-pressed', String(sdPick === k)); b.setAttribute('aria-label', `Old move: ${MOVES[k].name}, ${MOVES[k].type}`);
+    b.innerHTML = `<b aria-hidden="true"></b>${MOVES[k].name}${gaDmgOf(m, k) ? `<i class="gldmg" aria-hidden="true">${gaDmgOf(m, k).txt}</i>` : ''}`; b.setAttribute('aria-pressed', String(sdPick === k)); b.setAttribute('aria-label', `Old move: ${MOVES[k].name}, ${MOVES[k].type}, ${dmgSay(gaDmgOf(m, k))}`);
     b.addEventListener('click', () => sdPickIt(k)); ob.append(b); });
   $('#sdAsk').textContent = sdPick ? 'PICK A MOVE TO FORGET' : `${name} KNOWS`;
   const fb = $('#sdForget'); fb.innerHTML = '';
   known.forEach((k, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'glrow' + (sdOut === i ? ' out' : ''); b.disabled = !sdPick;
-    b.innerHTML = `<b style="--tc:${TYPES[MOVES[k].type].c}" aria-hidden="true"></b><span>${MOVES[k].name}</span>`; b.setAttribute('aria-pressed', String(sdOut === i)); b.setAttribute('aria-label', `${MOVES[k].name}. Forget it`);
+    b.innerHTML = `<b style="--tc:${TYPES[MOVES[k].type].c}" aria-hidden="true"></b><span>${MOVES[k].name}</span>${dmgTag(gaDmgOf(m, k))}`; b.setAttribute('aria-pressed', String(sdOut === i)); b.setAttribute('aria-label', `${MOVES[k].name}, ${dmgSay(gaDmgOf(m, k))}. Forget it`);
     b.addEventListener('click', () => { if(!sdPick || sdFly) return; sdOut = sdOut === i ? null : i; sfx.blip(); sdRender(); const x = $('#sdForget').children[i]; if(x) x.focus({preventScroll:true}); }); fb.append(b); });
   const tb = $('#sdTeachBtn'); tb.disabled = !sdPick || sdOut == null || !!sdFly; tb.textContent = sdPick ? `TEACH ${MOVES[sdPick].name}` : 'TEACH';
   sdStart();
@@ -17718,7 +17733,7 @@ function unzoom(){
 // menus only scroll up and down: if anything (a phone's own scrolling, a focused box) ever slides sideways, put it straight back
 document.addEventListener('scroll', e => { const t = e.target;
   if(t === document || t === document.documentElement){ if(window.scrollX) window.scrollTo(0, window.scrollY); }
-  else if(t && t.scrollLeft && t.closest && t.closest('#app') && !t.matches('.sheet > .cards')) t.scrollLeft = 0; }, {capture:true, passive:true});
+  else if(t && t.scrollLeft && t.closest && t.closest('#app')) t.scrollLeft = 0; }, {capture:true, passive:true});
 if(window.visualViewport){ let zt = 0; visualViewport.addEventListener('resize', () => { clearTimeout(zt); zt = setTimeout(unzoom, 300); }); }
 document.addEventListener('visibilitychange', () => { if(document.hidden) dropInput(); });
 app.addEventListener('contextmenu', e => e.preventDefault());
@@ -18957,7 +18972,7 @@ function gaSteps(){
   return [
     {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'Oh! Nobody comes to <b>the Beacon</b> anymore. I\'m Wick, I looked after the lamp. The front door is chained, but I know another way in. Choose one critter and climb, floor by floor.'},
     {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'Pace yourself. <b>HP carries over</b> from one battle to the next, and a win only heals some of it. If your whole team faints, the climb is over.'},
-    {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'It\'s a strange place, too. Everyone starts at <b>LV 0</b> in there and grows 1 LV with every win. When a critter could <b>learn a new move</b>, you decide which ones it keeps.'},
+    {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'It\'s a strange place, too. Everyone starts at <b>LV 0</b> in there and grows 1 LV with every win. When a critter could <b>learn a new move</b>, you decide which ones it keeps. <b>DMG</b> shows about how much each one does right now.'},
     {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'You won\'t be alone for long. Critters by the <b>campfire</b> may join you, even ones you haven\'t unlocked, until you\'re a team of 3. Keep an eye out for <b>items</b> as well, and tap one to take it.'},
     {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'Some floors have no battle. The <b>supply boat</b> sells things for the <b>sparks</b> you win, and in the <b>study</b> critters learn moves beyond their level. An <b>event</b> can go either way, so choose carefully.'},
     {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'Every 5th floor there\'s a <b>trainer</b> on the stairs. And at the top, <b>the Keeper</b>. Win up there and the great lamp burns again.'},
@@ -19163,7 +19178,7 @@ function openBag(from, sel){
   bagFrom = from || 'title'; bagSel = sel || bagSel; state = 'title'; coinLoad(); gearLoad();
   if(!bagWho || !isUnlocked(bagWho)) bagWho = lineIdOf(petForm());
   $('#bagStep').textContent = from === 'store' ? 'SHOP' : 'CAMP'; $('#bagMsg').textContent = ''; show('bag'); screens.bag.scrollTop = 0; bagRender();
-  { const w = $('#bagWho'), b = w.querySelector('[aria-pressed="true"]'); if(b) w.scrollLeft = b.offsetLeft - (w.clientWidth - b.offsetWidth)/2; }
+  { const w = $('#bagWho'), b = w.querySelector('[aria-pressed="true"]'); if(b) w.scrollTop = b.offsetTop - w.offsetTop - (w.clientHeight - b.offsetHeight)/2; }
   if(!tut.on && !tutSeen.bag) setTimeout(() => { if(!tut.on && !screens.bag.hidden && !tutSeen.bag) tutStart('bag'); }, 500);
 }
 const bagKey = () => curForm(bagWho);
@@ -19185,12 +19200,12 @@ function bagRender(){
     b.setAttribute('aria-label', n ? `Open an ${PACKS[id].name}: you have ${n}` : `No ${PACKS[id].name}S. Go to the shop`);
     b.addEventListener('click', () => { ac(); sfx.blip(); if(!n){ openStore(); return; } pkFrom = 'bag'; openPack(id); }); box.append(b); }
   // who it's for
-  const who = $('#bagWho'), ids = PLAY_IDS.filter(isUnlocked), keep = who.scrollLeft; who.innerHTML = '';
+  const who = $('#bagWho'), ids = PLAY_IDS.filter(isUnlocked), keep = who.scrollTop; who.innerHTML = '';
   for(const id of ids){ const k = curForm(id), b = document.createElement('button'), cv = document.createElement('canvas'), im = favImg(k), it = gear.held[id]; b.type = 'button'; b.className = 'bgw'; b.dataset.id = id; cv.width = cv.height = 32; if(im) cv.getContext('2d').drawImage(im, 0, 0);
     b.append(cv); b.insertAdjacentHTML('beforeend', `<span>LV ${levelOf(k)}</span>${GEAR.items[it] ? `<i><img alt="" src="${gaItemIcon(it)}"></i>` : ''}`);
     b.setAttribute('aria-pressed', String(id === bagWho)); b.setAttribute('aria-label', `${SPECIES[k].name}, level ${levelOf(k)}${GEAR.items[it] ? ', holding ' + GEAR.items[it].name : ''}`);
     b.addEventListener('click', () => { if(bagWho === id) return; sfx.blip(); bagWho = id; $('#bagMsg').textContent = ''; bagRender(); }); who.append(b); }
-  who.scrollLeft = keep;
+  who.scrollTop = keep;
   const li = levelInfo(xpData[key] || 0), stop = evoStopped(key); $('#bagName').textContent = SPECIES[key].name; $('#bagLv').textContent = li.lv >= LEVEL.max ? 'MAX LEVEL' : stop ? (armorDef(key) ? 'READY TO GROW ARMOR' : 'READY TO EVOLVE') : `LV ${li.lv} · ${li.into}/${li.need} XP`;
   $('#bagXp').style.width = (li.lv >= LEVEL.max || stop ? 100 : Math.round(li.into/li.need*100)) + '%';
   // the items
