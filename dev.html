@@ -862,7 +862,6 @@ button.glrow:active{translate:0 1px}
 #suShade{position:absolute;inset:0;z-index:9;border:0;padding:0;background:none;cursor:var(--cur-hand,pointer)}
 .screen.sheet,#app.tutpad .screen.sheet{inset:auto 0 0 0;max-height:86%;gap:8px;justify-content:flex-start;padding-top:14px;padding-bottom:0;--scrpb:0px;
   background:linear-gradient(#2a2144,#1b1530);box-shadow:0 -3px 0 0 var(--ink),0 -6px 0 0 #c89a3a,0 -9px 0 0 var(--ink)}
-.screen.sheet > *{animation:none}
 .sheet .panel-title{font-size:clamp(12px,3.9vw,15px)}
 .sheet .step,.sheet .rec,.sheet #modeRow,.sheet .dock .alt,.sheet #diffHint{display:none}
 .sheet .dock,#app.tutpad .sheet .dock{bottom:0;margin-top:0;padding-top:8px;padding-bottom:max(12px,env(safe-area-inset-bottom,0px));background:#1b1530}
@@ -914,10 +913,10 @@ button.glrow:active{translate:0 1px}
 #mapBtn.ask canvas{height:20px}
 #mapBtn.glow{animation:mapglow .8s ease-out}
 @keyframes mapglow{30%{box-shadow:0 0 0 2px #fff3b0,0 0 0 4px #120d1c,0 0 22px 8px rgba(255,214,90,.85)}}
-#app.isletop :is(#gaBackBtn,#netBackBtn,#brBackBtn,#stBackBtn,#suBackBtn,#playBackBtn){display:none!important}   /* MAP stands in for BACK on the first screen of every place */
+.screen.top1 :is(#gaBackBtn,#netBackBtn,#brBackBtn,#stBackBtn,#suBackBtn,#playBackBtn){display:none!important}   /* MAP stands in for BACK on the first screen of every place */
 #app.isle #title :is(#playBtn,#hsShop),#app.isle #title > .logo{display:none}
 #app.isle #play > :is(.panel-title,.dock){display:none}
-#app.isle.isletop :is(#gaStep,#stStep){display:none}
+.screen.top1 :is(#gaStep,#stStep){display:none}
 /* phones and tablets: MAP sits beside the glass, so the glass stays centered and its arrows flank the arena's name below it */
 #app.isle:not(.suwide) #setup .suland{top:max(var(--u)*30,72px);height:32px;width:min(196px,100% - 120px);justify-content:center;padding-inline:4px}
 #app.isle:not(.suwide) #setup .suarr{position:absolute;top:calc(max(var(--u)*30,72px) - var(--u)*2);left:calc(50% - min(98px,50% - 60px) - 52px);width:44px;height:32px;filter:none;background:rgba(18,13,34,.94);box-shadow:0 0 0 2px #c89a3a,0 0 0 4px #120d1c}
@@ -928,7 +927,6 @@ button.glrow:active{translate:0 1px}
 #beam i{position:absolute;top:-6%;bottom:-6%;left:0;width:64%;margin-left:-32%;will-change:translate;
   background:linear-gradient(90deg,rgba(255,210,90,0) 0 6%,rgba(255,196,80,.16) 6% 16%,rgba(255,206,96,.32) 16% 28%,rgba(255,224,140,.55) 28% 40%,rgba(255,243,196,.85) 40% 60%,rgba(255,224,140,.55) 60% 72%,rgba(255,206,96,.32) 72% 84%,rgba(255,196,80,.16) 84% 94%,rgba(255,210,90,0) 94%);
   clip-path:polygon(41% 0,59% 0,100% 100%,0 100%)}
-.beamin > *{animation:none!important}
 .isleset{position:absolute!important;z-index:4!important;right:calc(env(safe-area-inset-right,0px) + 10px);top:calc(env(safe-area-inset-top,0px) + 10px)}
 .btn.isleset{width:50px;font-size:8px}
 .isleset img{width:24px;height:24px}
@@ -954,13 +952,13 @@ button.glrow:active{translate:0 1px}
 /* the harbor, the coliseum and the camp behind their menus: one picture under the screen, which turns see-through */
 #placeCv{position:absolute;left:0;top:0;z-index:8;image-rendering:pixelated;pointer-events:none}
 #placeCv[hidden]{display:none}
-#app.placed :is(#online,#royale,#friends,#codes,#settings){background:linear-gradient(rgba(12,9,28,.3),rgba(12,9,28,.62) 30%,rgba(12,9,28,.7))}
-#app.placed :is(#online,#royale):has(.menu.wide:not([hidden])){background:linear-gradient(rgba(12,9,28,.05),rgba(12,9,28,.3) 60%,rgba(12,9,28,.62))}
-#app.placed :is(#online,#royale,#friends) > .hint{background:rgba(12,9,28,.8);padding:8px 14px;box-sizing:border-box}
-#app.placed :is(#online,#royale,#friends) > .hint:empty{display:none}
-#app.placed #royale .brhero{display:none}
-#app.placed :is(#online,#royale,#friends) .btn:disabled{opacity:1;filter:grayscale(.55) brightness(.62)}
-#app.placed :is(#online,#royale) > .panel-title{text-shadow:3px 3px 0 var(--ink),0 0 14px rgba(0,0,0,.6)}
+#app :is(#online,#royale,#friends,#codes,#settings).placed{background:linear-gradient(rgba(12,9,28,.3),rgba(12,9,28,.62) 30%,rgba(12,9,28,.7))}
+#app :is(#online,#royale).placed:has(.menu.wide:not([hidden])){background:linear-gradient(rgba(12,9,28,.05),rgba(12,9,28,.3) 60%,rgba(12,9,28,.62))}
+#app :is(#online,#royale,#friends).placed > .hint{background:rgba(12,9,28,.8);padding:8px 14px;box-sizing:border-box}
+#app :is(#online,#royale,#friends).placed > .hint:empty{display:none}
+#app #royale.placed .brhero{display:none}
+#app :is(#online,#royale,#friends).placed .btn:disabled{opacity:1;filter:grayscale(.55) brightness(.62)}
+#app :is(#online,#royale).placed > .panel-title{text-shadow:3px 3px 0 var(--ink),0 0 14px rgba(0,0,0,.6)}
 @media (min-aspect-ratio:12/10) and (min-width:900px){   /* lobbies on a computer: who is here on the left, the setup and your critter on the right */
   #app.isle .brlobby:not([hidden]){max-width:min(1160px,100%);display:grid;grid-template-columns:360px minmax(0,1fr);grid-template-rows:auto auto 1fr;gap:12px 26px;align-items:start;justify-items:center;margin-top:16px}
   #app.isle .brlobby > *{grid-column:1;margin:0;width:100%;max-width:none;box-sizing:border-box}
@@ -1014,11 +1012,6 @@ button.glrow:active{translate:0 1px}
 .wmain .mt{font-size:clamp(18px,7.4cqw,30px);line-height:1}
 .wmain small{font-family:var(--body);font-weight:700;font-size:clamp(10px,3cqw,13px);letter-spacing:.02em;line-height:1.1;text-transform:none}
 #onChoice,#brChoice{gap:16px}
-.screen:not(#result) > *{animation:scrin .38s cubic-bezier(.2,.8,.2,1) backwards}
-.screen > :nth-child(2){animation-delay:.04s}.screen > :nth-child(3){animation-delay:.08s}.screen > :nth-child(4){animation-delay:.12s}
-.screen > :nth-child(5){animation-delay:.16s}.screen > :nth-child(n+6){animation-delay:.2s}
-@keyframes scrin{from{opacity:0;translate:0 10px}}
-@media (prefers-reduced-motion:reduce){.screen > *{animation:none}}   /* each button carries its own one-line description (like the single-player mode buttons) */
 #coach{position:absolute;inset:0;z-index:20;pointer-events:none}
 #coach .blk{position:absolute;background:rgba(10,6,20,.6);pointer-events:auto}
 #coach.nodim .blk{background:transparent}
@@ -1169,7 +1162,8 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 @keyframes benchPulse{50%{translate:0 -3px}}
 @media (prefers-reduced-motion:reduce){.bn.pick{animation:none}}
 :root.reduced .bn.pick{animation:none}
-#spec{position:absolute;left:50%;translate:-50% 0;bottom:max(12px,calc(var(--u)*3));z-index:6;display:flex;align-items:stretch;gap:8px;pointer-events:auto;animation:scrin .3s ease-out}
+#spec{position:absolute;left:50%;translate:-50% 0;bottom:max(12px,calc(var(--u)*3));z-index:6;display:flex;align-items:stretch;gap:8px;pointer-events:auto;animation:specin .3s ease-out}
+@keyframes specin{from{opacity:0}}
 #spec .spb{width:48px;min-height:48px;padding:0;font-size:16px;line-height:1;background:var(--cream);color:var(--ink);box-shadow:var(--bevel),var(--pb),var(--lip);cursor:var(--cur-hand,pointer);touch-action:pan-y}
 #spec .spb:active{translate:0 3px}
 #spec .spb:disabled{opacity:.45;cursor:var(--cur-arrow,default)}
@@ -10350,8 +10344,11 @@ function show(name){
   if(name !== 'gauntlet') glClose();   // a NEW MOVE pop-up waits for the next visit to the climb   // a card left flipped open closes when the screen changes (its moves are already saved)
   else flipHeal();
   suDock(name);
-  for(const k of SU_TRAYS) screens[k].classList.toggle('sheet', suOn());   // single player: the pickers are trays over the battlefield
-  for(const k in screens) screens[k].hidden = (k !== name);
+  for(const k of SU_TRAYS) if(k === name || screens[k].hidden) screens[k].classList.toggle('sheet', suOn());   // single player: the pickers are trays over the battlefield (one that's leaving stays a tray)
+  for(const k in screens){ const el = screens[k], off = k !== name; if(off === el.hidden) continue;
+    if(!off){ el._showAt = performance.now(); if(!el._mOut) el.style.removeProperty('display'); }
+    else if(!REDUCED && el.getClientRects().length) el.style.setProperty('display', 'flex', 'important');   // it stays up until it has faded (mHidden)
+    el.hidden = off; }
   $('#suShade').hidden = !suTray(name);
   if(name !== ROOT){ try{ armBack(); }catch(e){} }   // the phone's back gesture presses BACK (see goBack)
   if(name) closeSwapTray();
@@ -10361,7 +10358,7 @@ function show(name){
   if(name === 'setup' || suTray(name)) suShow(name);
   if(name !== 'monster') monAnimStop();
   if(ISLE) isleSync(name);
-  if(name === 'title') setTimeout(homeStart, 0);   // the home scene (it stops by itself when the screen changes)
+  if(name === 'title'){ try{ homeStart(); }catch(e){} setTimeout(homeStart, 0); }   // the home scene (it stops by itself when the screen changes)
   if(name && screens[name]){ const h = screens[name].querySelector('h1,h2'); if(h){ h.tabIndex = -1; try{ h.focus({preventScroll:true}); }catch(e){} } }
 }
 /* ================= MOTION =================
@@ -10380,7 +10377,8 @@ function motionIn(el){
   if(el._mOut){ el._mOut.cancel(); }
   if(REDUCED || mSkip(el)) return;
   if(el.classList.contains('screen')){ el.animate([{opacity:0}, {opacity:1}], {duration:MOTION.inMs, easing:'ease-out'}); return; }
-  const cs = getComputedStyle(el), over = cs.position === 'absolute' || cs.position === 'fixed';
+  const cs = getComputedStyle(el); if(cs.animationName !== 'none') return;   // it brings itself in (the results' parts)
+  const over = cs.position === 'absolute' || cs.position === 'fixed';
   if(over) mDisp.set(el, cs.display);
   const p = el.parentElement; if(p && p.closest('[hidden]')) return;   // not on screen yet: it appears with its screen
   const sc = el.closest('.screen'); if(sc && el._mIn - (sc._mIn || 0) < 60) return;   // the whole screen is fading in already
@@ -10389,12 +10387,15 @@ function motionIn(el){
 }
 function motionOut(el){
   if(REDUCED || mSkip(el)) return;
-  const scr = el.classList.contains('screen'), d = scr ? 'flex' : mDisp.get(el);
+  const at = el._mAt, pin = at && performance.now() - at.t < 60 && !mDisp.get(el) && !el.classList.contains('world') && at.r;   // a view's panel: it fades where it was, lifted out of the page so the new view has its place
+  const scr = el.classList.contains('screen'), d = scr ? 'flex' : mDisp.get(el) || (el.classList.contains('world') ? 'block' : pin ? at.d : null);
   if(!d) return;   // panels in the page flow leave at once (fading them out would push everything else around)
   const p = el.parentElement; if(p && p.closest('[hidden]')) return;
   el.style.setProperty('display', d, 'important'); el.style.pointerEvents = 'none'; if(scr) el.style.zIndex = '9';
+  const PIN = {position:'fixed', left: pin && pin.left + 'px', top: pin && pin.top + 'px', width: pin && pin.width + 'px', height: pin && pin.height + 'px', margin:'0', 'max-width':'none', 'max-height':'none'};
+  if(pin) for(const k in PIN) el.style.setProperty(k, PIN[k], 'important');
   const a = el.animate([{opacity:1}, {opacity:0}], {duration:MOTION.outMs, easing:'ease-out', fill:'forwards'}); el._mOut = a;
-  const done = () => { if(el._mOut !== a) return; el._mOut = null; a.cancel(); el.style.removeProperty('display'); el.style.pointerEvents = ''; el.style.zIndex = ''; };
+  const done = () => { if(el._mOut !== a) return; el._mOut = null; a.cancel(); el.style.removeProperty('display'); el.style.pointerEvents = ''; el.style.zIndex = ''; if(pin) for(const k in PIN) el.style.removeProperty(k); };
   a.onfinish = done; a.oncancel = done;
 }
 function mHidden(recs){
@@ -10402,10 +10403,21 @@ function mHidden(recs){
   for(const r of recs) if(!was.has(r.target)) was.set(r.target, r.oldValue !== null);
   const ch = [...was].filter(([el, h]) => h !== el.hidden && mScope(el)).map(([el]) => el);
   const sIn = ch.filter(el => el.classList.contains('screen') && !el.hidden), sOut = ch.filter(el => el.classList.contains('screen') && el.hidden);
-  if(sIn.length === 1 && sOut.length === 1 && !REDUCED && (sIn[0].classList.contains('sheet') || sOut[0].classList.contains('sheet'))){ suSlide(sOut[0], sIn[0]); ch.splice(ch.indexOf(sIn[0]), 1); ch.splice(ch.indexOf(sOut[0]), 1); }
-  else if(sIn.length === 1 && sOut.length === 1 && !REDUCED && performance.now() - beamAt < 150){ beamAt = -1e9; beamSwap(sOut[0], sIn[0]); ch.splice(ch.indexOf(sIn[0]), 1); ch.splice(ch.indexOf(sOut[0]), 1); }
+  if(sIn.length === 1 && sOut.length === 1 && !REDUCED && performance.now() - beamAt < 150){ beamAt = -1e9; beamSwap(sOut[0], sIn[0]); ch.splice(ch.indexOf(sIn[0]), 1); ch.splice(ch.indexOf(sOut[0]), 1); }
+  else if(sIn.length === 1 && sOut.length === 1 && !REDUCED && (sIn[0].classList.contains('sheet') || sOut[0].classList.contains('sheet'))){ suSlide(sOut[0], sIn[0]); ch.splice(ch.indexOf(sIn[0]), 1); ch.splice(ch.indexOf(sOut[0]), 1); }
   else if(sIn.length === 1 && sOut.length === 1 && !REDUCED){ mSwap(sOut[0], sIn[0]); ch.splice(ch.indexOf(sIn[0]), 1); ch.splice(ch.indexOf(sOut[0]), 1); }
   for(const el of ch){ if(el.hidden) motionOut(el); else motionIn(el); }
+  for(const k in screens){ const el = screens[k]; if(el.hidden && !el._mOut) el.style.removeProperty('display'); }
+}
+/* A SCREEN WITH SEVERAL VIEWS (the Beacon, the shop, the lobbies) changes them like pages: call viewOut before the change and viewIn
+   after it. The parts come in together, so a title that sits somewhere else in the new view doesn't jump there. */
+function viewOut(scr){ const inner = !REDUCED && !scr.hidden && performance.now() - (scr._showAt || 0) > 80; if(inner){ const t = scr._mIn = performance.now();
+  for(const c of scr.children) if(!c.classList.contains('world') && mShown(c) && !mSkip(c)){ const r = c.getBoundingClientRect(); c._mAt = {t, r, d: getComputedStyle(c).display}; } } return inner; }   // false: the whole screen is coming in anyway
+function viewIn(scr, dir){
+  scr._mIn = performance.now(); mHidden(mObs.takeRecords());
+  const tr = dir ? `${dir*22}px 0` : '0 6px', o2 = {duration:MOTION.inMs, easing:MOTION.ease, fill:'backwards'};
+  [...scr.children].filter(c => !c._mOut && mShown(c) && !mSkip(c)).forEach((c, i) => { const w = c.classList.contains('world') || performance.now() - (c._mIn || 0) > 60, o = {...o2, delay: w ? 0 : Math.min(i, 6)*18};   // the title and buttons both views share only fade
+    c.animate([{opacity:0}, {opacity:1}], o); if(!w) c.animate([{translate:tr}, {translate:'0 0'}], {...o, composite:'add'}); });
 }
 // one menu page to the next: the old page stays underneath (its backdrop shows through the new page, which has none
 // until the old one is gone), its contents slide out, then the new contents slide in, one after another
@@ -10433,14 +10445,14 @@ const BEAM_MS = 460;
 function beamSwap(o, n){
   if(o._mOut) o._mOut.cancel(); if(n._mOut) n._mOut.cancel();
   n._mIn = performance.now(); const b = $('#beam'), R = beamDir > 0, up = n.classList.contains('worldscr');   // up: the new page covers everything, so it opens on top; else the old one is wiped away above it
-  o.style.setProperty('display', 'flex', 'important'); o.style.pointerEvents = 'none'; o.style.zIndex = up ? '9' : '11'; n.classList.add('beamin');
+  o.style.setProperty('display', 'flex', 'important'); o.style.pointerEvents = 'none'; o.style.zIndex = up ? '9' : '11'; 
   const cut = (k, left) => { const a = -20 + 140*k, z = left ? -60 : 160; return `polygon(${z}% 0, ${a}% 0, ${a}% 100%, ${z}% 100%)`; };   // the part left (or right) of the beam
   const ease = {duration:BEAM_MS, easing:'cubic-bezier(.45,.1,.45,1)', fill:'both'}, el = up ? n : o, left = up === R;
   const an = [el.animate([{clipPath: cut(R ? 0 : 1, left)}, {clipPath: cut(R ? 1 : 0, left)}], ease)];
   b.innerHTML = '<i></i>'; b.hidden = false; const w = app.clientWidth, x = k => `${Math.round((-.2 + 1.4*k) * w)}px 0`;
   an.push(b.firstChild.animate([{translate: x(R ? 0 : 1)}, {translate: x(R ? 1 : 0)}], ease));
   let t = 0; const done = () => { clearTimeout(t); if(o._mOut !== fake) return; o._mOut = null; an.forEach(a => a.cancel()); b.hidden = true; b.innerHTML = '';
-    o.style.removeProperty('display'); o.style.pointerEvents = ''; o.style.zIndex = ''; setTimeout(() => n.classList.remove('beamin'), 0); };
+    o.style.removeProperty('display'); o.style.pointerEvents = ''; o.style.zIndex = ''; };
   const fake = {cancel: done}; o._mOut = fake; t = setTimeout(done, BEAM_MS);
   if(SND.on){ tone(R ? 420 : 640, R ? 700 : 380, .26, 'sine', .035); tone(R ? 840 : 1280, R ? 1400 : 760, .22, 'sine', .012, .04); }
 }
@@ -13152,6 +13164,15 @@ $('#modeBackBtn').addEventListener('click', () => { if(tut.on) tutEnd(); openPla
 for(const id of ['#su1Btn','#su3Btn']) $(id).addEventListener('click', e => { const m = e.currentTarget.dataset.mode; if(m === battleMode) return; sfx.blip(); suFill(m); setMode(m); demoScene(); });
 $('#suBackBtn').addEventListener('click', () => { sfx.blip(); if(tut.on) tutEnd(); openPlay(); });
 // PLAY on the home screen: pick SINGLE PLAYER, MULTIPLAYER or COLISEUM (BACK from each mode's first menu comes back here)
+/* WARMING UP: the first look at some screens used to stall while every critter sprite or arena picture was drawn at once. Now they're
+   drawn one at a time while you're in the menus, never during a change of screen or a battle. */
+const warm = {q:null, t:0};
+function warmUp(){
+  clearTimeout(warm.t); if(!warm.q){ warm.q = PLAY_IDS.map(id => () => { const k = curForm(id); SPR[skinKey(k, armorStage(k))].front.img; }); warm.q.push(() => { if(trainer) buildCards(); }, ...MAP_ORDER.map(k => () => { if(DEV || (usage.m[k] | 0) > 0) mapArts([k]); })); }
+  const step = () => { if(!warm.q.length) return; const now = performance.now(), busy = state !== 'title' || document.hidden || tut.on || Object.values(screens).some(el => now - (el._showAt || 0) < 700 || el._mOut);
+    if(!busy){ const f = warm.q.shift(); try{ f(); }catch(e){} } warm.t = setTimeout(step, busy ? 400 : 120); };
+  warm.t = setTimeout(step, 900);
+}
 function openPlay(){ if(ISLE) isleIntroOff(); demoScene(); setControls(false); state = 'title'; show('play'); mcSet(); mcStart(); if(ISLE) isleIn(); }
 /* PLAY's island: every mode is a place on it, and its sign is the button. The COLISEUM (top left), the Beacon's
    lighthouse on its rocks (top right; its lamp only shines once you have beaten the Keeper), the training ground for
@@ -13398,6 +13419,7 @@ function isleSet(){   // what the signs say, read from your progress
   if(lit !== story.lit){ story.lit = lit; storySave(); }
 }
 function isleIn(){   // you are on the island
+  if(!warm.q) warmUp();
   if(screens.play.hidden) return; isleSet(); if(REDUCED) mcDraw(performance.now()/1000);
   if(!$('#isleIntro').hidden) return; setTimeout(() => { if(!screens.play.hidden && $('#isleIntro').hidden && !tut.on && !tutSeen.isle && !pmWalk) tutStart('isle'); }, 700);
 }
@@ -13411,8 +13433,9 @@ const isleTop = k => k === 'title' || k === 'setup' || k === 'selectMode' || (k 
 function isleSync(name){
   if(name === undefined) name = isleNow() || null;
   const b = $('#mapBtn'), on = !!name && !MAP_OFF.has(name) && !(name === 'settings' && settingsFrom === 'pause');
-  b.hidden = !on; mapAsk(false); app.classList.toggle('isletop', on && isleTop(name)); app.classList.toggle('ismap', on);
-  if(name !== 'result'){ screens.result.classList.remove('field'); cv.classList.remove('lift'); cv.style.transform = ''; }
+  b.hidden = !on; mapAsk(false); if(name && screens[name]) screens[name].classList.toggle('top1', on && isleTop(name)); app.classList.toggle('ismap', on);
+  if(name === 'result') { const R = screens.result; if(performance.now() - (R._field || -1e9) > 400) R.classList.remove('field'); }   // only a result shown on the field keeps its layout (isleResult, just before)
+  else if(cv.style.transform){ cv.style.transform = ''; setTimeout(() => { if(screens.result.hidden) cv.classList.remove('lift'); }, 720); }
   placeSync(name);
   if(name === 'play') setTimeout(() => { if(screens.play.hidden) return; if(!mcRaf){ mcSet(); mcStart(); } isleIn(); }, 0);
 }
@@ -13435,8 +13458,8 @@ function isleKeyM(){
 const PLACE_OF = {online:'harbor', royale:'ring', friends:'camp', codes:'camp', settings:'camp'};
 let place = {k:'', raf:0, next:0, base:null, w:0, h:0, off:0};
 function placeSync(name){
-  const k = (name === 'settings' && settingsFrom === 'pause' ? '' : PLACE_OF[name]) || '', c = $('#placeCv'); if(k === place.k) return;
-  clearTimeout(place.off); const was = place.k; place.k = k; app.classList.toggle('placed', !!k);
+  const k = (name === 'settings' && settingsFrom === 'pause' ? '' : PLACE_OF[name]) || '', c = $('#placeCv'); if(name && screens[name]) screens[name].classList.toggle('placed', !!k); if(k === place.k) return;
+  clearTimeout(place.off); const was = place.k; place.k = k;
   if(!k){ if(was) place.off = setTimeout(() => { c.hidden = true; }, name && !REDUCED ? BEAM_MS : 0); return; }   // it stays while the old page is still leaving
   place.base = null; c.hidden = false; placeDraw(performance.now()/1000); if(!place.raf && !REDUCED) place.raf = requestAnimationFrame(placeTick);
 }
@@ -13498,7 +13521,7 @@ function placeBase(k, r, W_, H_, hz, mid, g){   // everything that stands still
 }
 // ---- results on the field: REMATCH, NEW FOE and MAP, and the battle's sparks fly off to light the island ----
 function isleResult(win){
-  const R = screens.result; R.classList.add('field'); $('#winScene').hidden = true; clearInterval(winTimer); winTimer = 0;
+  const R = screens.result; R.classList.add('field'); R._field = performance.now(); $('#winScene').hidden = true; clearInterval(winTimer); winTimer = 0;
   for(const [id, k] of [['rematchBtn', 'R'], ['changeBtn', 'N'], ['menuBtn', 'M']]) $('#' + id).dataset.k = k;
   // phones: the view slides so the winner stands in the open part above the panel
   const f = win ? P : E, side = app.clientWidth >= 900 && app.clientWidth > app.clientHeight * 1.2; isle.lift = 0;
@@ -14689,10 +14712,12 @@ for(const el of document.querySelectorAll('#gaMap .wspot')){
 function bcHeroTick(now){ bchRaf = 0; if(screens.gauntlet.hidden || gaV !== 'hub') return; bcHeroDraw(now/1000); if(!REDUCED) bchRaf = requestAnimationFrame(bcHeroTick); }
 function bcHeroStart(){ bchRefit(); if(REDUCED) bcHeroDraw(0); else if(!bchRaf) bchRaf = requestAnimationFrame(bcHeroTick); }
 function gaView(v){
-  gaV = v; screens.gauntlet.classList.toggle('worldscr', v === 'hub');
+  const was = gaV, inner = viewOut(screens.gauntlet) && was !== v; gaV = v; screens.gauntlet.classList.toggle('worldscr', v === 'hub');
   for(const k in GA_VIEWS) $(GA_VIEWS[k]).hidden = k !== v;
   $('#gaTitle').textContent = {over:'LIGHTS OUT', rec:'LOGBOOK', start:'CLIMB', run:'CLIMB', reward:'REWARD', rshop:'SUPPLY BOAT', study:'STUDY', event:'EVENT', ws:'WORKSHOP', idx:'INDEX', cards:'CARDS', shop:'SHOP'}[v] || 'BEACON';
   $('#gaStep').textContent = v === 'hub' ? 'PLAY' : 'BEACON';
+  $('#gaGoBtn').hidden = v !== 'start'; $('#gaMsg').hidden = $('#gaBackBtn').hidden = v === 'run';   // the run screen has no message line and no BACK (the back gesture still goes to the hub)
+  if(ISLE) isleSync();   // (all of this before the hub's scene is measured: measured too early, it came in small and then grew)
   ga.armed = false; $('#gaQuitBtn').textContent = 'ABANDON CLIMB';
   if(v === 'hub'){
     $('#gaClimbSub').textContent = gaRun ? `Continue: floor ${gaRun.floor}` : ''; $('#gaClimbSub').hidden = !gaRun;
@@ -14713,8 +14738,6 @@ function gaView(v){
   if(v === 'start'){ gaBuildCards(); tdropClose('#gaStart'); gaKsSync(); gaStSync(); }
   if(v === 'ws') wsRender();
   if(v === 'idx'){ ixSel = ''; ixRender(); }
-  $('#gaGoBtn').hidden = v !== 'start';
-  $('#gaMsg').hidden = $('#gaBackBtn').hidden = v === 'run';   // the run screen has no message line and no BACK (the back gesture still goes to the hub)
   if(v === 'over') $('#gaMsg').hidden = true;   // RUN OVER says why inside its panel
   if(v !== 'run' && v !== 'over') gaFxStop();
   if(v === 'run') gaRender(true);
@@ -14723,7 +14746,7 @@ function gaView(v){
   if(v === 'event') geRender();
   if(v === 'study') sdRender();
   if(GL_VIEWS.includes(v) && gaRun && gaRun.learn) gaLearnOpen(gaFx ? 1100 : 250); else glClose();
-  screens.gauntlet.scrollTop = 0; if(ISLE) isleSync();
+  screens.gauntlet.scrollTop = 0; if(inner) viewIn(screens.gauntlet, v === 'hub' ? -1 : was === 'hub' ? 1 : 0);
 }
 /* NEW MOVE: a critter that reaches a move's level in a climb can learn it. gaRun.learn: [{id, mv}] (saved), answered one
    at a time over the climb screens. It knows 3 moves: pick one to forget, or don't learn it. */
@@ -16464,10 +16487,10 @@ function brHeroDraw(t){
 function brHeroTick(now){ brhRaf = 0; if(screens.royale.hidden || brView !== 'choice') return; brHeroDraw(now/1000); if(!REDUCED) brhRaf = requestAnimationFrame(brHeroTick); }
 function brHeroStart(){ brHeroDraw(performance.now()/1000); if(!REDUCED && !brhRaf) brhRaf = requestAnimationFrame(brHeroTick); }
 function brSetView(v){
-  brView = v; if(v === 'lobby'){ setTimeout(brBuildCards, 0); setTimeout(() => { if(!colCv) buildColosseum(); }, 400); }   // draw the coliseum while people pick
+  const was = brView, inner = viewOut(screens.royale) && was !== v; brView = v; if(v === 'lobby'){ setTimeout(brBuildCards, 0); setTimeout(() => { if(!colCv) buildColosseum(); }, 400); }   // draw the coliseum while people pick
   $('#brChoice').hidden = v !== 'choice'; $('#brJoinForm').hidden = $('#brJoinBox').hidden = v !== 'join'; $('#brLobby').hidden = v !== 'lobby';
   if(v === 'join'){ frStart(); pubScanStart(); brQuickRender(); } else pubScanStop();
-  if(v === 'choice') brHeroStart(); if(ISLE) isleSync();
+  if(v === 'choice') brHeroStart(); if(ISLE) isleSync(); if(inner) viewIn(screens.royale, v === 'choice' ? -1 : 1);
 }
 // PUBLIC (QUICK JOIN can put anyone in) or PRIVATE (code only); the host can switch it until the match starts, and the choice is remembered
 function brPubSet(v){
@@ -17299,14 +17322,14 @@ function isLocked(f){ return f.ko || isStuck(f) || f.enterT > 0 || f.tpT > 0 || 
 
 let onView = 'choice';
 function setOnView(v){
-  onView = v;
+  const was = onView, inner = viewOut(screens.online) && was !== v; onView = v;
   $('#onChoice').hidden = v!=='choice'; $('#onLobby').hidden = v!=='lobby'; $('#joinForm').hidden = v!=='join'; $('#onJoin').hidden = v!=='join';
   $('#onTitle').hidden = v==='lobby'; $('#online').classList.toggle('lobby', v==='lobby');   // the lobby: the code is at the top (JOIN A MATCH stays centered like the other menus)
   $('#onTitle').textContent = v==='join' ? 'JOIN A MATCH' : ISLE ? 'HARBOR' : 'MULTIPLAYER';
   if(v==='join'){ frStart(); pubScanStart(); joinListRender(); } else pubScanStop();
   // lobby messages (a friend left, a kick) sit right under the player list, where they're seen; elsewhere above BACK
   const nm = $('#netMsg'); if(v==='lobby') $('#onList').after(nm); else $('#online > .dock').before(nm);
-  if(v==='lobby') onLobbyRender(); if(ISLE) isleSync();
+  if(v==='lobby') onLobbyRender(); if(ISLE) isleSync(); if(inner) viewIn(screens.online, v === 'choice' ? -1 : 1);
 }
 /* 1V1 LOBBY: hosting opens a lobby with the code at the top and the two player slots. While waiting for a friend
    to join, the host can already set the mode and arena, pick critters and ready up; the friend picks and readies
@@ -18474,13 +18497,13 @@ function stHubSync(){
   const n = bagCount(); $('#stBagSub').textContent = `${n} ITEM${n === 1 ? '' : 'S'}`;
 }
 function stView(v){
-  st.v = v; st.armed = ''; clearTimeout(st.t); screens.store.classList.toggle('worldscr', v === 'hub');
+  const was = st.v, inner = viewOut(screens.store) && was !== v; st.v = v; st.armed = ''; clearTimeout(st.t); screens.store.classList.toggle('worldscr', v === 'hub');
   for(const k in ST_VIEWS) $(ST_VIEWS[k]).hidden = k !== v;
   $('#stTitle').textContent = {open:'OPEN PACKS', bag:'BAG', ward:'WARDROBE'}[v] || 'SHOP'; $('#stTitle').hidden = v === 'hub';   // the shop's own sign says SHOP
   $('#stStep').textContent = v === 'hub' ? 'HOME' : 'SHOP';
   $('#stBar').hidden = v === 'hub' || v === 'ward' || v === 'bag';
-  stRender(); screens.store.scrollTop = 0;
-  if(v === 'hub') stStart(); if(ISLE) isleSync();
+  if(ISLE) isleSync(); stRender(); screens.store.scrollTop = 0;
+  if(v === 'hub') stStart(); if(inner) viewIn(screens.store, v === 'hub' ? -1 : 1);
 }
 function stRender(){
   coinLoad(); gearLoad(); $('#stCoinN').textContent = coins.c; stHubSync();
