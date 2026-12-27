@@ -1074,12 +1074,11 @@ button.glrow:active{translate:0 1px}
 :root.reduced .tapstart{animation:none}
 #app.islewide .wsign .mt{font-size:clamp(13px,1.9cqw,22px)}
 #app.islewide .wsign small{font-size:clamp(10px,1.25cqw,14px)}
-#app.islewide #play .btn.wsign{padding:7px 13px 6px}
 #app.islewide .signcoin img{width:15px;height:15px}
-#app.isle .wsign small{display:none}   /* the island's signs carry only a name (the Beacon adds its floor during a climb) */
-#app.isle #gaBtn.run small{display:block}
+/* the island's signs are painted into the scene (isleSigns); these are the buttons over them, with nothing of their own to see */
+#app.isle #play .btn.wsign{padding:0;background:none;box-shadow:none;filter:none;color:transparent;text-shadow:none;overflow:visible} #app.isle #play .btn.wsign > :is(.mt,small){position:absolute;inset:0;overflow:hidden;opacity:0}
+#app.isle #play .btn.wsign::after{left:-7px;right:-7px;top:-9px;bottom:-9px;width:auto;height:auto;translate:none;background:none;box-shadow:none;pointer-events:auto} #app.isle #play .btn.wsign:focus-visible{outline:2px dashed #ffe36a;outline-offset:3px}
 #app.isle:not(.islewide) .wsign .mt{font-size:clamp(11px,4cqw,18px)}
-#play .wsign.hot{filter:brightness(1.25);box-shadow:inset 0 2px 0 rgba(255,220,160,.5),0 0 0 2px #ffe36a,0 0 0 4px #3a2210,0 0 18px 5px rgba(255,227,106,.5)}
 /* the harbor, the coliseum and the camp behind their menus: one picture under the screen, which turns see-through */
 #placeCv{position:absolute;left:0;top:0;z-index:8;image-rendering:pixelated;pointer-events:none}
 #placeCv[hidden]{display:none}
@@ -14089,21 +14088,19 @@ const PM_TREES = [[64, 24, 4], [73, 19, 3], [79, 28, 4], [60, 36, 3], [113, 66, 
 const PM_FLOWERS = [[44, 70], [80, 64], [50, 92], [72, 102], [24, 64], [86, 132], [66, 120], [52, 136], [74, 48], [118, 96], [40, 148]];
 const PM_STONES = [[28, 152], [96, 150], [10, 108], [119, 58], [47, 16]], PM_ZERO = [0, 0];
 const PM_TALL = ISLE ? {bay: [177, 11, 11], pier: 250, boat: -3.5, W: PM_W, H: 212, cx: 64, cy: 106, rx: 58, ry: 100, pow: 3.4, C: [64, 97], grass: [16, 16, 96, 26, 160], co: [4, 8], ga: [0, 10], sp: [6, 46], mp: [-2, 50], camp: [-38, 12], shop: [32, -21],   // two columns of places, you in the middle
-  trees: [[57, 21, 4], [65, 16, 3], [72, 22, 4], [13, 86, 3], [18, 91, 4], [114, 84, 4], [108, 90, 3], [15, 142, 4], [20, 149, 3], [57, 193, 3], [64, 198, 4], [72, 193, 3]], palms: [[115, 128, 3, 'palm'], [14, 170, 3, 'palm']], rocks: [[6, 29, 6], [121, 147, 6], [6, 180, 6], [121, 26, 5]], flowers: [[75, 41], [89, 141], [39, 189]], stones: [[96, 192], [10, 118]],
-  ends: {co: [42, 66], ga: [96, 59], camp: [44, 113], shop: [88, 116], sp: [52, 142], mp: [88, 166]}, lamps: {co: [66, 74], ga: [80, 56], camp: [43, 97], shop: [88, 93], sp: [67, 143], mp: [75, 165]},
-  signs: {coBtn: [38, 74], gaBtn: [101, 73], campBtn: [33, 123], shopSignBtn: [98, 123], spBtn: [43, 177], mpBtn: [87, 177]}} : {W: PM_W, H: PM_H, cx: 64, cy: 82, rx: 57, ry: 72, C: [64, 84], grass: [60, 14, 100, 16, 132], co: PM_ZERO, ga: PM_ZERO, sp: PM_ZERO, mp: PM_ZERO, camp: PM_ZERO, shop: PM_ZERO, trees: PM_TREES, flowers: PM_FLOWERS, stones: PM_STONES};
+  trees: [[57, 21, 4], [65, 16, 3], [72, 22, 4], [13, 86, 3], [18, 91, 4], [114, 84, 4], [108, 90, 3], [15, 142, 4], [20, 149, 3], [57, 193, 3], [64, 198, 4], [72, 193, 3]], palms: [[115, 128, 3, 'palm'], [14, 170, 3, 'palm']], rocks: [[6, 29, 6], [121, 147, 6], [6, 180, 6], [121, 26, 5]], flowers: [[75, 41], [86, 129], [39, 189]], stones: [[96, 192], [10, 118]],
+  ends: {co: [42, 66], ga: [96, 59], camp: [44, 113], shop: [88, 116], sp: [52, 142], mp: [88, 166]}, lamps: {co: [66, 74], ga: [80, 56], camp: [43, 97], shop: [88, 93], sp: [67, 143], mp: [75, 165]}} : {W: PM_W, H: PM_H, cx: 64, cy: 82, rx: 57, ry: 72, C: [64, 84], grass: [60, 14, 100, 16, 132], co: PM_ZERO, ga: PM_ZERO, sp: PM_ZERO, mp: PM_ZERO, camp: PM_ZERO, shop: PM_ZERO, trees: PM_TREES, flowers: PM_FLOWERS, stones: PM_STONES};
 const PM_WIDE = {bay: [109, 9, 10], W: 236, H: 126, cx: 118, cy: 65, rx: 111, ry: 59, pow: 3.3, C: [117, 79], grass: [26, 20, 204, 14, 104], co: [22, -1], ga: [84, 6], sp: [22, -20], mp: [98, -20], camp: [46, -58], shop: [51, -31],   // three columns, two rows
   trees: [[90, 20, 4], [97, 15, 3], [142, 17, 4], [150, 21, 3], [22, 62, 4], [28, 68, 3], [212, 68, 4], [206, 74, 3], [90, 107, 4], [97, 113, 3], [148, 110, 4], [141, 115, 3]], palms: [[14, 88, 3, 'palm'], [222, 50, 3, 'palm']], rocks: [[8, 36, 7], [3, 98, 5], [230, 84, 6], [22, 116, 5], [214, 14, 5]], flowers: [[92, 44], [150, 46], [34, 84], [154, 96]], stones: [[74, 116], [220, 58]],
-  ends: {co: [68, 58], ga: [174, 53], camp: [128, 47], shop: [117, 92], sp: [68, 75], mp: [188, 97]}, lamps: {co: [86, 54], ga: [206, 50], camp: [140, 47], shop: [98, 93], sp: [35, 89], mp: [169, 79]},
-  signs: {coBtn: [56, 65], gaBtn: [184, 62], campBtn: [117, 53], shopSignBtn: [117, 112.5], spBtn: [59, 109.5], mpBtn: [184, 106]}};
+  ends: {co: [68, 58], ga: [174, 53], camp: [128, 47], shop: [117, 92], sp: [68, 75], mp: [188, 97]}, lamps: {co: [86, 54], ga: [206, 50], camp: [140, 47], shop: [98, 93], sp: [35, 89], mp: [169, 79]}};
 let PL = PM_TALL;
 const PM_PLACE = {coBtn:'co', gaBtn:'ga', spBtn:'sp', mpBtn:'mp', campBtn:'camp', shopSignBtn:'shop'};
 function pmLayout(){   // connected world: wide or tall, and every sign and tap area where its place is
   const st = $('#pmCv').parentElement, wide = ISLE && st.offsetWidth > st.offsetHeight * 1.2, L = wide ? PM_WIDE : PM_TALL;
   if(!ISLE || L === PL && $('#playMap')._l) return; PL = L; $('#playMap')._l = 1; app.classList.toggle('islewide', wide);
   for(const el of document.querySelectorAll('#playMap .wsign, #playMap .whit')){ const id = el.dataset.go || el.id, o = PL[PM_PLACE[id]];
-    const b = el._b || (el._b = ['left', 'top', 'width', 'height'].map(k => parseFloat(el.style[k]) || 0)), sg = el.classList.contains('wsign') && PL.signs && PL.signs[id];
-    el.style.left = (sg ? sg[0] : b[0]*PM_W/100 + o[0]) / PL.W * 100 + '%'; el.style.top = (sg ? sg[1] : b[1]*PM_H/100 + o[1]) / PL.H * 100 + '%';
+    const b = el._b || (el._b = ['left', 'top', 'width', 'height'].map(k => parseFloat(el.style[k]) || 0)), sg = ISLE && el.classList.contains('wsign') && isleSignBox(id);
+    el.style.left = (sg ? sg[0] + sg[2]/2 : b[0]*PM_W/100 + o[0]) / PL.W * 100 + '%'; el.style.top = (sg ? sg[1] + sg[3]/2 : b[1]*PM_H/100 + o[1]) / PL.H * 100 + '%'; if(sg){ el.style.width = sg[2]/PL.W*100 + '%'; el.style.height = sg[3]/PL.H*100 + '%'; }
     if(b[2]){ el.style.width = b[2]*PM_W/PL.W + '%'; el.style.height = b[3]*PM_H/PL.H + '%'; } }
 }
 function pmRefit(){ pmLayout(); const f = worldFit($('#pmCv'), $('#playMap'), PL.W, PL.H, [$('#play > .panel-title')], [$('#playBackBtn')], PM_RES); if(f) pmFit = f; return f; }
@@ -14223,6 +14220,48 @@ function isleBuild(L, B, at){
     k.rect(199, 178, 5, 6, K1); const px0 = 208, px1 = L.pier || 262; for(let x = px0 + 3; x < px1; x += 12){ k.rect(x - 1, 246, 4, 10, '#2c1f20'); k.rect(x, 246, 2, 9, '#7a5a44'); k.rect(x - 2, 255, 6, 1, '#d9f4f6'); } k.rect(px0, 238, px1 - px0, 9, '#2c1f20'); for(let x = px0; x < px1; x += 4){ k.rect(x, 239, 3, 7, ['#b0845c', '#a07650', '#bb9068'][x % 3]); k.rect(x, 239, 3, 1, '#d8b080'); k.set(x + 1, 244, '#5a3820'); } for(const x of [218, 234, px1 - 2]){ k.rect(x - 1, 231, 4, 8, K1); k.rect(x, 232, 2, 7, '#a87444'); k.rect(x, 232, 2, 1, '#fff3b0'); }
     k.rect(207, 226, 9, 9, K1); k.rect(208, 227, 7, 7, '#a8794c'); k.rect(208, 227, 7, 2, '#d0a070'); k.line(209, 229, 213, 233, '#7a5434'); }
 }
+/* THE SIGNS, painted into the island at its own pixel size and made of what their place is made of: a marquee over the
+   coliseum's gate, a driftwood post at the Beacon's rocks, a plank tied to two branches at camp, the shop's counter, a
+   ranch gate over the training yard and a board on the harbor office's roof. Places are in canvas pixels inside their own
+   place (x: middle, y: top of the board), so they move with it. The buttons over them are the page's (pmLayout). */
+const ISIGN = {coBtn:['COLISEUM', 68, 85], gaBtn:['BEACON', 205, 104], campBtn:['CAMP', 136, 215], shopSignBtn:['SHOP', 133, 267], spBtn:['VS COMPUTER', 75, 174], mpBtn:['ONLINE', 177, 188]}, ISIGN_H = 13;
+const SGF = {A:'.###. ##.## ##.## ##### ##.## ##.## ##.##', B:'####. ##.## ##.## ####. ##.## ##.## ####.', C:'.#### ##... ##... ##... ##... ##... .####', E:'##### ##... ##... ####. ##... ##... #####', H:'##.## ##.## ##.## ##### ##.## ##.## ##.##', I:'## ## ## ## ## ## ##', L:'##... ##... ##... ##... ##... ##... #####',
+  M:'##...## ###.### ####### ##.#.## ##...## ##...## ##...##', N:'##..## ###.## ###### ##.### ##..## ##..## ##..##', O:'.###. ##.## ##.## ##.## ##.## ##.## .###.', P:'####. ##.## ##.## ####. ##... ##... ##...', R:'####. ##.## ##.## ####. ##.## ##.## ##.##', S:'.#### ##... ##... .###. ...## ...## ####.', T:'###### ..##.. ..##.. ..##.. ..##.. ..##.. ..##..', U:'##.## ##.## ##.## ##.## ##.## ##.## .###.', V:'##.## ##.## ##.## ##.## ##.## .###. ..#..', ' ':'... ... ... ... ... ... ...'};
+const SGS = {F:'### #.. ##. #.. #..', L:'#.. #.. #.. #.. ###', O:'### #.# #.# #.# ###', R:'##. #.# ##. #.# #.#', ' ':'. . . . .', 0:'### #.# #.# #.# ###', 1:'.# ## .# .# .#', 2:'### ..# ### #.. ###', 3:'### ..# .## ..# ###', 4:'#.# #.# ### ..# ..#', 5:'### #.. ### ..# ###', 6:'### #.. ### #.# ###', 7:'### ..# ..# .#. .#.', 8:'### #.# ### #.# ###', 9:'### #.# ### ..# ###'};
+const sgRows = (F, c) => F[c].split(' '), sgW = (F, s) => [...s].reduce((a, c) => a + sgRows(F, c)[0].length + 1, -1);
+function isleSignRect(id){ const [s, x, y] = ISIGN[id], w = sgW(SGF, s) + (id === 'spBtn' ? 14 : 8); return [Math.round(x - w/2), y, w, ISIGN_H]; }   // in its place, canvas pixels
+function isleSignBox(id){ const [x, y, w, h] = isleSignRect(id), o = PL[PM_PLACE[id]]; return [x/2 + o[0], y/2 + o[1], w/2, h/2]; }   // on the island, units
+function isleSigns(L, fl){   // [as built, in daylight; only boards and letters, faint and bright, for over the evening]
+  const mk = () => { const c = document.createElement('canvas'); c.width = L.W*2; c.height = L.H*2; return c; }, day = mk(), eve = mk(), gd = day.getContext('2d'), ge = eve.getContext('2d'), K1 = '#2a1a14';
+  for(const id in ISIGN){ const [bx, by, w, h] = isleSignRect(id), o = L[PM_PLACE[id]], ox = o[0]*2, oy = o[1]*2, s = ISIGN[id][0]; let two = 0;   // two: how much of it shows through the dark
+    const p = (x, y, ww, hh, c) => { x = Math.round(x + ox); y = Math.round(y + oy); gd.fillStyle = c; gd.fillRect(x, y, ww, hh); if(two){ ge.clearRect(x, y, ww, hh); ge.globalAlpha = two; ge.fillStyle = c; ge.fillRect(x, y, ww, hh); ge.globalAlpha = 1; } };
+    const shade = (x, y, ww) => { gd.globalAlpha = .28; gd.fillStyle = '#12301c'; gd.fillRect(x + ox, y + oy, ww, 2); gd.fillRect(x + 2 + ox, y + 2 + oy, ww - 1, 1); gd.globalAlpha = 1; };
+    const tuft = (x, y) => { p(x, y - 2, 1, 3, '#3a7f3c'); p(x + 2, y - 3, 1, 4, '#4f9a44'); p(x + 4, y - 1, 1, 2, '#3a7f3c'); p(x + 2, y - 4, 1, 1, '#9ad878'); };
+    const post = (x, y0, y1, c = ['#8a5c34', '#b98654', '#5f3c20'], ww = 4) => { p(x - 1, y0 - 1, ww + 2, y1 - y0 + 2, K1); p(x, y0, ww, y1 - y0, c[0]); p(x, y0, 1, y1 - y0, c[1]); p(x + ww - 1, y0, 1, y1 - y0, c[2]); for(let y = y0 + 3; y < y1 - 1; y += 5) p(x + 1 + (y % 2), y, 1, 2, c[2]); };
+    // a board of two planks: cols = [light edge, wood, wood 2, grain, dark edge]
+    const board = (x, y, ww, hh, C, seam = true) => { p(x, y, ww, hh, K1); const m = seam ? hh >> 1 : hh; p(x + 1, y + 1, ww - 2, hh - 2, C[1]); if(seam) p(x + 1, y + m, ww - 2, hh - 1 - m, C[2]); p(x + 1, y + 1, ww - 2, 1, C[0]); p(x + 1, y + hh - 2, ww - 2, 1, C[4]); if(seam) p(x + 1, y + m, ww - 2, 1, C[3]);
+      if(seam) for(let i = 0; i < ww/4; i++){ const a = (i*37 + ww*5) % (ww - 8), b = 2 + (i*5) % (hh - 5); if(b === m || b === m - 1) continue; p(x + 2 + a, y + b, 3 + i % 4, 1, C[3]); } };
+    const text = (F, str, x, y, c, sh) => { for(const [dx, dy, cc] of [[1, 1, sh], [0, 0, c]]){ let X = x; for(const ch of str){ const R = sgRows(F, ch); R.forEach((row, j) => { for(let i = 0; i < row.length; i++) if(row[i] === '#') p(X + i + dx, y + j + dy, 1, 1, cc); }); X += R[0].length + 1; } } };
+    const nail = (x, y) => { p(x, y, 1, 1, '#e8dcc0'); p(x, y + 1, 1, 1, K1); }, words = (c, sh) => { two = .92; text(SGF, s, bx + (w - sgW(SGF, s) >> 1), by + 3, c, sh); two = 0; }, mid = bx + (w >> 1), A = .4;
+    if(id === 'coBtn'){   // a marquee on two pillars, in the red and gold of its banners
+      for(const x of [55, 78]) post(x, by + h - 1, 118, ['#c4935c', '#f0cf9a', '#8a5a34'], 3); two = A; board(bx, by, w, h, ['#f07058', '#c8323a', '#b32a34', '#94222e', '#7c1a28'], false); p(bx + 1, by + 1, w - 2, 1, '#ffd45a'); p(bx + 1, by + h - 2, w - 2, 1, '#c98a2c'); p(bx + 1, by + 1, 1, h - 2, '#ffd45a'); p(bx + w - 2, by + 1, 1, h - 2, '#c98a2c');
+      for(const x of [bx - 2, bx + w - 2]){ p(x, by - 2, 4, 4, K1); p(x + 1, by - 1, 2, 2, '#ffd45a'); } p(mid - 4, by - 3, 9, 4, K1); p(mid - 3, by - 2, 7, 2, '#ffd45a'); p(mid - 3, by - 1, 7, 1, '#c98a2c'); words('#fff0c4', '#5c1420'); }
+    else if(id === 'gaBtn'){   // driftwood, silvered by the salt; during a climb a small plank below it carries the floor
+      const f = fl ? 'FLOOR ' + fl : '', fw = f ? sgW(SGS, f) + 6 : 0, y1 = by + h + (f ? 13 : 7), D = ['#8c8a88', '#bdb9b0', '#5c5a60']; shade(bx + 3, y1 - 1, w - 2); post(bx + 6, by - 3, y1, D); post(bx + w - 10, by - 2, y1, D); two = A; board(bx, by, w, h, ['#d8cbb4', '#a89880', '#998871', '#7e6e5a', '#5e5044']); p(bx, by, 1, 3, K1); p(bx + w - 1, by + h - 4, 1, 4, K1); nail(bx + 2, by + 3); nail(bx + w - 3, by + 3); nail(bx + 2, by + 9); nail(bx + w - 3, by + 9);
+      words('#fff6e0', '#4a3c34'); if(f){ const x = mid - (fw >> 1); two = A; board(x, by + h + 1, fw, 9, ['#d8cbb4', '#8d7d68', '#8d7d68', '#7e6e5a', '#5e5044'], false); two = .92; text(SGS, f, x + 3, by + h + 3, '#ffe9a0', '#4a3c34'); two = 0; } tuft(bx + 2, y1 + 1); tuft(bx + w - 7, y1 + 1); p(bx + 12, y1 - 1, 3, 2, '#9198ab'); p(bx + 12, y1 - 1, 2, 1, '#c4c8d4'); }
+    else if(id === 'campBtn'){   // a rough plank tied to two branches
+      const y1 = by + h + 6; shade(bx, y1 - 1, w + 2); post(bx + 3, by - 4, y1, ['#7a4e2c', '#a87444', '#4a2c1a'], 3); post(bx + w - 6, by - 3, y1, ['#7a4e2c', '#a87444', '#4a2c1a'], 3); p(bx + 1, by - 5, 2, 2, K1); p(bx + w - 3, by - 5, 3, 2, K1); two = A; board(bx, by, w, h, ['#dba768', '#b07a44', '#a06c3a', '#855428', '#643c1e']);
+      for(const x of [bx + 2, bx + w - 6]){ p(x, by - 1, 5, 1, K1); p(x, by, 5, 2, '#f0e0b4'); p(x, by + 1, 5, 1, '#c4a870'); p(x, by + h - 2, 5, 2, '#f0e0b4'); p(x, by + h - 1, 5, 1, '#c4a870'); } words('#fff3d6', '#4a2814'); tuft(bx, y1 + 1); tuft(bx + w - 6, y1 + 1); }
+    else if(id === 'shopSignBtn'){   // painted boards on the front of the counter
+      two = A; board(bx, by, w, h, ['#6fd0c0', '#2f8a88', '#2a7c7c', '#22686a', '#184c52'], false); p(bx + 1, by + 1, w - 2, 1, '#8ee0d0'); for(const x of [bx - 6, bx + w + 1]){ p(x, by + 3, 5, 6, K1); p(x - 0, by + 4, 5, 4, K1); p(x + 1, by + 4, 3, 4, '#ffd45a'); p(x + 1, by + 4, 1, 2, '#fff3b0'); p(x + 3, by + 5, 1, 3, '#c98a2c'); } words('#fff8e4', '#123c42'); }
+    else if(id === 'spBtn'){   // the yard's ranch gate: two tall posts from the back fence and a board between them
+      for(const x of [bx + 5, bx + w - 9]){ post(x, by - 4, 194); p(x - 1, by - 5, 6, 1, K1); p(x, by - 4, 4, 1, '#f0c890'); } two = A; board(bx, by, w, h, ['#e8b478', '#b8844e', '#a87444', '#8a5a34', '#6a4424']); for(const x of [bx + 2, bx + w - 3]){ nail(x, by + 3); nail(x, by + 9); } words('#fff3d6', '#4a2814'); }
+    else { for(const x of [172, 184]) post(x, by + h - 2, 205, ['#8a92a8', '#c4c8d4', '#545c78'], 2); two = A; board(bx, by, w, h, ['#8ab4f4', '#3a6ac8', '#325cb4', '#2a4e9c', '#203c7c'], false); p(bx + 1, by + 1, w - 2, 1, '#fff8e4'); p(bx + 1, by + h - 2, w - 2, 1, '#c4c8d4'); for(const x of [bx + 1, bx + w - 2]) p(x, by + 1, 1, h - 2, '#e4dccb'); words('#ffffff', '#182c5c'); }
+  }
+  return [day, eve];
+}
+const isleSignArt = {};
+function isleSignCv(){ const k = (PL === PM_WIDE ? 'w' : 't') + (isle.fl || ''); if(isleSignArt.k !== k){ isleSignArt.k = k; isleSignArt.v = isleSigns(PL, isle.fl | 0); } return isleSignArt.v; }
 let isleBoat = null;
 function isleBoatCv(){ if(isleBoat) return isleBoat; const B = landBuf({rnd:() => .5}, 44, 30), k = B; const K1 = '#1c2036';
   for(let y = 0; y < 10; y++){ const a = y*.7 | 0; B.rect(1 + a, 18 + y, 42 - a*2, 1, K1); B.rect(2 + a, 18 + y, 40 - a*2, 1, y < 2 ? '#fffaf0' : y < 5 ? '#e4dccb' : y === 5 ? '#d8453a' : '#3a6ac8'); } B.rect(3, 26, 34, 1, '#264a94');
@@ -14254,6 +14293,7 @@ function isleDraw(g, t){   // everything on the island, still and moving
   g.restore(); at('camp'); { const f = on ? Math.floor(t*9) % 3 : 0; q(77, 95.5 + (f === 1 ? .5 : 0), 5, 4.5, '#e8502a'); q(77.5 + f*.5, 94, 3, 5.5, '#ff8a34'); q(79, 92.5 + f*.5, 1, 2, '#ff9a3c'); q(78.5, 96 + f % 2*.5, 2, 3.5, '#ffd45a'); q(79, 97.5, 1, 1.5, '#fff8d0');
     for(let i = 0; i < 4; i++){ const a = (t*.5 + i/4) % 1; g.globalAlpha = 1 - a; q(79 + Math.sin(t*3 + i*2)*2, 93 - a*10, .5, .5, '#ffd45a'); } g.globalAlpha = 1; for(let k = 0; k < 10; k++){ const w = on ? Math.sin(t*4 - k*.5)*.5*(k/10) : 0; q(65.5 + k*.5, 84 + w + k*.12, .5, 3 - k*.25, '#ffd45a'); } }
   g.restore(); at('shop'); { const b = on ? Math.max(0, Math.sin(t*3))*1 : 0; q(71.5, 129.5 - b, 2, 2, '#1a1020'); q(72, 130 - b, 1, 1, '#ffd45a'); if(on && Math.sin(t*2.1) > .8) for(const [x, y] of [[61, 126], [70, 127]]){ q(x, y, .5, 1.5, '#ffffff'); q(x - .5, y + .5, 1.5, .5, '#ffffff'); } } g.restore();
+  g.drawImage(isleSignCv()[0], 0, 0, L.W, L.H);
 }
 function mcDraw(t){
   const cv = $('#pmCv'); if(!cv) return; const g = cv.getContext('2d'), r = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); };
@@ -14416,11 +14456,13 @@ function lightSpots(L){   // where every light's bulbs are, in island units, per
   if(L._sp) return L._sp; const o = k => ([x, y]) => [x + L[k][0], y + L[k][1]], post = k => L.lamps[k], S = {}, camp = o('camp'), cl = post('camp');
   const apex = camp([65, 84]); S.string = [...dip(apex[0], apex[1], cl[0] + .5, cl[1] - 9.5, 5, 7), ...dip(apex[0], apex[1], apex[0] - 14, apex[1] + 13, 3.4, 5)]; S.stringEnds = [[apex[0], apex[1], cl[0] + .5, cl[1] - 9.5, 5], [apex[0], apex[1], apex[0] - 14, apex[1] + 13, 3.4]];
   S.fence = []; for(let i = 0; i < 6; i++) for(const y of [94.8, 119.8]){ if(y < 100 && i === 4) continue; const x = 20.4 + i*5.75; for(const q of dip(x, y, x + 5.75, y, 1.8, 3)) S.fence.push(o('sp')(q)); }
-  S.path = []; for(const e of Object.values(L.ends)){ const dx = e[0] - L.C[0], dy = e[1] - L.C[1], l = Math.hypot(dx, dy); for(const [u, s] of l > 36 ? [[.36, 1], [.58, -1], [.8, 1]] : [[.5, 1], [.78, -1]]){ const w = Math.sin(u*Math.PI*2)*2 + s*5; S.path.push([L.C[0] + dx*u - dy/l*w, L.C[1] + dy*u + dx/l*w]); } }
+  const signs = Object.keys(ISIGN).map(id => { const [x, y, w, h] = isleSignRect(id), p = L[PM_PLACE[id]]; return [x/2 + p[0], y/2 + p[1], w/2, h/2]; }).concat([[19, 92, 37, 32, 'sp'], [81, 100, 18, 18, 'mp']].map(([x, y, w, h, k]) => [x + L[k][0], y + L[k][1], w, h]));   // path lights keep clear of the signs, the yard and the harbor office
+  S.path = []; for(const e of Object.values(L.ends)){ const dx = e[0] - L.C[0], dy = e[1] - L.C[1], l = Math.hypot(dx, dy); for(const [u, s] of l > 36 ? [[.36, 1], [.58, -1], [.8, 1]] : [[.5, 1], [.78, -1]]){ const spot = (s, v) => { const w = Math.sin(v*Math.PI*2)*2 + s*5; return [L.C[0] + dx*v - dy/l*w, L.C[1] + dy*v + dx/l*w]; }, clear = a => !signs.some(b => a[0] > b[0] - 3 && a[0] < b[0] + b[2] + 3 && a[1] > b[1] - 2 && a[1] < b[1] + b[3] + 5);
+      const at = [0, .06, -.06, .12, -.12, .18].flatMap(d => [spot(s, u + d), spot(-s, u + d)]).find(a => clear(a) && !S.path.some(o => Math.hypot(o[0] - a[0], o[1] - a[1]) < 7)); if(at) S.path.push(at); } }
   S.paper = dip(51.5, 111.5, 81.5, 111.5, 3.6, 5).map(o('shop')); S.paperEnds = [...o('shop')([51.5, 111.5]), ...o('shop')([81.5, 111.5])];
   const n1 = L === PM_WIDE ? 4 : 3, tree = T => T.flatMap(([x, y, s]) => { const cy = y - s - 2.5, r = s + .5; return [[-.15, -.85], [.5, -.5], [-.62, -.35], [.1, -.2], [.78, .1], [-.85, .25], [-.2, .35], [.42, .5], [-.5, .75], [.05, .85]].map(([a, b]) => [x + a*r, cy + b*r*.95]); });
   S.trees1 = tree(L.trees.slice(0, n1)); S.trees2 = tree(L.trees.slice(n1)); S.t1 = L.trees.slice(0, n1); S.t2 = L.trees.slice(n1);
-  S.torch = [28, 62, 118, 152].map(a => [34 + Math.cos(a*Math.PI/180)*23, 37.5 + Math.sin(a*Math.PI/180)*14]).concat([[27, 54], [41.5, 54]]).map(o('co'));
+  S.torch = [16, 43, 137, 164].map(a => [34 + Math.cos(a*Math.PI/180)*23, 37.5 + Math.sin(a*Math.PI/180)*14]).concat([[27, 54], [41.5, 54]]).map(o('co'));
   const pe = (L.pier || 262)/2 - 1; S.pier = [[109.5, 114.5], [117.5, 114.5], [pe + .5, 114.5]].map(o('mp')); S.win = [[85.5, 110], [93, 110]].map(o('mp'));
   S.flower = L.flowers.flatMap(([x, y], i) => [[0, 0, 0], [3, 1.5, 1], [-2.5, 2, 2], [1, 3.5, 3]].map(([a, b, c]) => [x + a, y + b, (c + i) % 3]));
   S.crystal = [[86, 45, 3], [89, 48.5, 2], [112.5, 43, 3], [109, 47.5, 2.4], [114, 38, 2]].map(q => [...o('ga')(q), q[2]]);
@@ -14520,7 +14562,9 @@ function isleWeather(g, r, t, F){   // the evening, the storm (it thins out with
   for(let i = 0; i < 34; i++){ const x = (i*61 + 17) % F.W, y = (i*43 + (i*i*7) % 31) % F.H, e = isleEdgeF(PL, y - F.oy); if(e && x - F.ox > e[0] - 14 && x - F.ox < e[1] + 14) continue; const p = Math.sin(t*1.1 + i*1.9); if(p < .1) continue; g.globalAlpha = p*.6*(1 - k*.7); r(x, y, 2, 1, '#bcd4ff'); } g.globalAlpha = 1;   // stars on the water
   if(k > .02){ const n = Math.round(k * F.W * F.H / 420); if(!REDUCED){ g.globalAlpha = .34; for(let i = 0; i < n; i++){ const y = (i*37 + (i*i*11) % 97 + t*(95 + i % 5*9)) % (F.H + 8) - 6, x = (i*53 + (i*i*3) % 71 + 400 - y*.3) % F.W; r(x, y, 1, 3, '#a8c4f0'); } g.globalAlpha = 1; }
     const cl = F.oy > 18 ? Math.round(k*3) : 0; for(let i = 0; i < cl; i++){ const w = 34 + i*9, x = ((t*(3 + i) + i*71) % (F.W + 90)) - 70, y = 4 + (i*23) % Math.max(6, F.oy - 14); g.globalAlpha = .5; r(x + 4, y - 3, w - 14, 3, '#3a4068'); r(x, y, w, 5, '#3a4068'); r(x + 5, y + 5, w - 12, 2, '#2c3158'); g.globalAlpha = 1; } }
-  g.save(); g.translate(F.ox, F.oy); isleOver(g, q, t, lightSpots(PL), null, true);
+  g.save(); g.translate(F.ox, F.oy); { const [day, eve] = isleSignCv(); g.drawImage(eve, 0, 0, PL.W, PL.H);   // the names stay readable in the dark
+    if(pmHot && ISIGN[pmHot]){ const [x, y, w, h] = isleSignBox(pmHot), c = '#ffe36a'; g.drawImage(day, x*2, y*2, w*2, h*2, x, y, w, h); g.fillStyle = c; g.fillRect(x - .5, y - .5, w + 1, .5); g.fillRect(x - .5, y + h, w + 1, .5); g.fillRect(x - .5, y, .5, h); g.fillRect(x + w, y, .5, h); } }
+  isleOver(g, q, t, lightSpots(PL), null, true);
   const u = (t - isle.on)/1.1; if(u >= 0 && u < 1 && !REDUCED) for(const [x, y, R] of isle.at) for(let i = 0; i < 12; i++){ const a = i/12*6.283 + x, d = (1 - (1 - u)**3)*R*.8; g.globalAlpha = 1 - u; q(x + Math.cos(a)*d, y + Math.sin(a)*d - Math.sin(u*Math.PI)*3, i % 3 ? 1 : 1.5, i % 3 ? 1 : 1.5, i % 2 ? '#fff3b0' : '#ffd45a'); } g.globalAlpha = 1; g.restore();
 }
 /* the ISLAND LIGHTS page: how close the next light is, and all twenty in order */
@@ -14537,7 +14581,7 @@ function isleSet(){   // what the signs say, read from your progress
   coinLoad(); $('#isleCoins').textContent = coins.c; const packs = coins.packs + coins.cpk + coins.bcpk;
   $('#isleShopDot').hidden = coins.c < PACKS.unlock.cost && !packs; $('#shopSignBtn').setAttribute('aria-label', `SHOP: ${coins.c} coins${packs ? ', packs to open' : ''}`);
   $('#campDot').hidden = $('#frNew').hidden && !!trainer;
-  let run = null; try{ run = JSON.parse(STORE.getItem('critterclash.gauntlet') || 'null'); }catch(e){} $('#gaBtn small').textContent = run && run.floor ? `FLOOR ${run.floor}` : 'CLIMB'; $('#gaBtn').classList.toggle('run', !!(run && run.floor));
+  let run = null; try{ run = JSON.parse(STORE.getItem('critterclash.gauntlet') || 'null'); }catch(e){} $('#gaBtn small').textContent = run && run.floor ? `FLOOR ${run.floor}` : 'CLIMB'; $('#gaBtn').classList.toggle('run', !!(run && run.floor)); isle.fl = run && run.floor ? Math.min(999, run.floor | 0) : 0; $('#gaBtn').setAttribute('aria-label', `BEACON: ${isle.fl ? `your climb waits on floor ${isle.fl}` : 'climb a lighthouse, floor by floor'}.`);
   const want = lightCheck(), from = REDUCED ? want : Math.min(want, story.lit); isle.want = want; if(isle.lit !== from || !isle.calm) isle.calm = Math.min(1, from/9); isle.lit = from; isle.t0 = performance.now()/1000 + .9; isle.on = -9;   // the new ones come on one by one
   if(from !== story.lit){ story.lit = from; storySave(); } $('#isleLightsN').textContent = `${from}/${LAMPS}`; $('#isleLights').setAttribute('aria-label', `ISLAND LIGHTS: ${want} of ${LAMPS} lit`);
 }
