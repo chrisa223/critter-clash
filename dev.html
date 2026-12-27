@@ -11055,7 +11055,7 @@ function mSwap(o, n){
    what it lights up behind it. Both pages are up at once: the one that covers the screen on top, cut along the beam. */
 let beamAt = -1e9, beamDir = 1;
 const beamNow = dir => { beamAt = performance.now(); beamDir = dir; };   // the next change of screen goes with the beam
-const BEAM_MS = 460, MELT_MS = 900;
+const BEAM_MS = 460, MELT_MS = 350;
 function meltSwap(o, n){   // the opening comes up out of the island and melts back into it
   if(o._mOut) o._mOut.cancel(); if(n._mOut) n._mOut.cancel();
   n._mIn = performance.now(); const up = n.classList.contains('worldscr');
@@ -11559,10 +11559,10 @@ const TITLES = {};
    they're COMING SOON. A cosmetic you already have turns into coins (COS_DUPE).
    SNACKS give a critter XP. A SCROLL teaches a critter a level-up move whose level it has reached; there's no other way to learn one (COMMON: its first 3, RARE: the next 3,
    LEGENDARY: any of the last 3, and the 7th on). A critter can't level past its next evolution (or armor stage) until it uses an EVOLUTION CHARM.
-   Critters that could already evolve when charms came in get one free evolution (coins.free).
+   Critters that could already evolve when charms came in got one charm each (once a free evolution, coins.free: turned into charms).
    Saved under critterclash.coins: {v:1, c: coins now, earned, packs: unlock packs, cpk / bcpk: cosmetic packs, bought, opened,
    lvPaid: the trainer level packs are paid up to, pity:{crit, charm}, bag:{s,m,l,sc,sr,sl,ch}, taught:{line:[moves]},
-   free:[forms that may evolve once without a charm], evoMig, mvMig: moves learned before scrolls were needed are kept, cos:{id:true}} */
+   free:[] (old saves: forms that could evolve once without a charm), evoMig, mvMig: moves learned before scrolls were needed are kept, cos:{id:true}} */
 const COIN = {pack:750, everyOtherTo:20, dev:1000};
 const PACKS = {
   unlock:{name:'UNLOCK PACK', cost:750, n:3, ic:'packU', desc:'3 drops: XP snacks, move scrolls, evolution charms, maybe a new critter. At least 1 RARE.'},
@@ -12475,7 +12475,7 @@ function homeSync(){
   try{ const r = JSON.parse(STORE.getItem('critterclash.gauntlet') || 'null'); run = !!(r && r.floor); }catch(e){}
   $('#playNew').hidden = !run;   // something waits in PLAY: a Beacon run to finish
   $('#playBtn').setAttribute('aria-label', run ? 'Play, a Beacon climb to finish' : 'Play');
-  try{ packsFromLevels(); charmMigrate(); moveMigrate(); coinLoad(); }catch(e){}
+  try{ packsFromLevels(); charmMigrate(); moveMigrate(); devStock(); coinLoad(); }catch(e){}
   $('#hsShopSub').textContent = coins.c;   // just the number: the coin icon says what it is
   $('#hsShopDot').hidden = coins.c < PACKS.unlock.cost && !(coins.packs + coins.cpk + coins.bcpk);
   $('#hsShop').setAttribute('aria-label', `Shop: ${coins.c} coins${coins.packs ? `, ${coins.packs} packs to open` : ''}`);
@@ -12613,18 +12613,18 @@ function saveLoadouts(){ try{ STORE.setItem('critterclash.loadout', JSON.stringi
 const taughtOf = key => coins.taught[lineIdOf(key)] || [];
 // The moves it can equip: its starting moves (LV 0) and every move a scroll taught it. Reaching a move's level only makes it
 // READY (moveReady); evolving doesn't teach the new form's level-up moves either. A move taught before its level (older saves)
-// sits out online (solo === false) until the level is there. Dev mode knows everything its level allows.
+// sits out online (solo === false) until the level is there. Dev mode plays by the same rules, with a stocked bag (devStock).
 function knownMoves(key, solo){
-  if(!DEV && !coins.mvMig) moveMigrate();
+  if(!coins.mvMig) moveMigrate();
   const lv = levelOf(key), t = taughtOf(key), own = SPECIES[key].moves;
-  const k = poolOf(key).filter(e => e.move && MOVES[e.move] && (!e.lv || (DEV ? lv >= e.lv : t.includes(e.move) && (solo !== false || lv >= e.lv || own.includes(e.move))))).map(e => e.move);
+  const k = poolOf(key).filter(e => e.move && MOVES[e.move] && (!e.lv || t.includes(e.move) && (solo !== false || lv >= e.lv || own.includes(e.move)))).map(e => e.move);
   return [...own.filter(m => k.includes(m)), ...k.filter(m => !own.includes(m))];
 }
 const moveReady = (key, e) => !!(e.move && MOVES[e.move]) && levelOf(key) >= e.lv && !knownMoves(key).includes(e.move);   // the level is there: a scroll can teach it
 function moveMigrate(){   // once: moves learned by leveling before scrolls were needed stay learned
-  coinLoad(); if(DEV || coins.mvMig) return; coins.mvMig = 1;
+  coinLoad(); if(coins.mvMig) return; coins.mvMig = 1;
   for(const id of LINE_IDS){ const k = curForm(id); if(!k || !SPECIES[k]) continue; const lv = levelOf(k), own = SPECIES[k].moves, t = new Set(coins.taught[id] || []);
-    for(const e of poolOf(k)) if(e.lv && e.move && MOVES[e.move] && (lv >= e.lv || own.includes(e.move))) t.add(e.move);
+    for(const e of poolOf(k)) if(e.lv && e.move && MOVES[e.move] && (own.includes(e.move) || (DEV ? (loadouts[k] || []).includes(e.move) : lv >= e.lv))) t.add(e.move);   // dev mode: all are at the top level, so only the equipped ones stay
     if(t.size) coins.taught[id] = [...t]; }
   coinSave();
 }
@@ -12700,14 +12700,18 @@ function foeForm(x, lv){
 function evoLineOf(key){ for(const L of EVO_LINES){ const i = L.stages.indexOf(key); if(i >= 0) return {L, i}; } return null; }
 function nextEvo(key){ const e = evoLineOf(key); if(!e || e.i >= e.L.stages.length - 1) return null; return {to: e.L.stages[e.i+1], lv: e.L.at[e.i]}; }
 function evoReady(key){ if(armorDef(key)) return canArmorUp(key); const n = nextEvo(key); return !!(n && n.to && SPECIES[n.to] && levelOf(key) >= n.lv); }   // the level is there
-const charmOk = key => DEV || coins.free.includes(key) || coins.bag.ch > 0;
-const canEvolve = key => evoReady(key) && charmOk(key);   // ...and a charm (or a free evolution) to do it with
-function charmSpend(key){ coinLoad(); const i = coins.free.indexOf(key); if(i >= 0) coins.free.splice(i, 1); else if(!DEV && coins.bag.ch > 0) coins.bag.ch--; coinSave(); }
-function charmMigrate(){   // once: critters that could already evolve when charms came in keep that one evolution for free
-  coinLoad(); if(coins.evoMig) return; coins.evoMig = 1;
-  for(const id of LINE_IDS){ const k = curForm(id); if(k && SPECIES[k] && evoReady(k) && !coins.free.includes(k)) coins.free.push(k); }
-  coinSave();
+const charmOk = key => coins.bag.ch > 0;
+const canEvolve = key => evoReady(key) && charmOk(key);   // ...and a charm to do it with
+function charmSpend(){ coinLoad(); if(coins.bag.ch > 0) coins.bag.ch--; coinSave(); }
+function charmMigrate(){   // once: critters that could already evolve when charms came in each bring a charm; older saves had a free evolution instead, which becomes a charm too
+  coinLoad(); let n = 0;
+  if(!coins.evoMig){ coins.evoMig = 1; for(const id of LINE_IDS){ const k = curForm(id); if(k && SPECIES[k] && evoReady(k)) n++; } }
+  n += coins.free.length; if(!n && !coins.free.length && coins.evoMig === 2) return;
+  coins.free = []; coins.evoMig = 2; coins.bag.ch += n; coinSave();
 }
+// dev mode: enough scrolls and charms to try everything; they're used up like anyone's, and filled up again at the next start
+let devStocked = false;
+function devStock(){ if(!DEV || devStocked) return; devStocked = true; coinLoad(); for(const k of ['sc','sr','sl','ch']) coins.bag[k] = Math.max(coins.bag[k] | 0, 20); coinSave(); }
 function evolveNow(key){
   const n = nextEvo(key); if(!canEvolve(key)) return null;
   const keep = loadoutOf(key);   // evolving keeps the equipped moves
@@ -13074,7 +13078,7 @@ function renderEvoChain(key){
       n.innerHTML = `<img alt=""${i > cur ? ' class="sil"' : ''} src="${SPR[skinKey(key, i)].front.img.toDataURL()}"><span>ARMOR ${i+1}</span>`;
       n.addEventListener('click', () => showArmorInfo(n, key, i)); box.appendChild(n);
     }
-    const btn = $('#monEvoBtn'); btn.hidden = !canEvolve(key); if(!btn.hidden) btn.textContent = `ARMOR UP!${DEV || coins.free.includes(key) ? '' : ` (1 CHARM \u00b7 \u00d7${coins.bag.ch})`}`;
+    const btn = $('#monEvoBtn'); btn.hidden = !canEvolve(key); if(!btn.hidden) btn.textContent = `ARMOR UP! (1 CHARM \u00b7 \u00d7${coins.bag.ch})`;
     monEvoNeed(key); return;
   }
   const stages = e ? e.L.stages : [key], at = e ? e.L.at : [];
@@ -13087,7 +13091,7 @@ function renderEvoChain(key){
     box.appendChild(n);
   });
   const btn = $('#monEvoBtn'); btn.hidden = !canEvolve(key);
-  if(!btn.hidden) btn.textContent = `EVOLVE INTO ${SPECIES[nextEvo(key).to].name}!${DEV || coins.free.includes(key) ? '' : ` (1 CHARM \u00b7 \u00d7${coins.bag.ch})`}`;
+  if(!btn.hidden) btn.textContent = `EVOLVE INTO ${SPECIES[nextEvo(key).to].name}! (1 CHARM \u00b7 \u00d7${coins.bag.ch})`;
   monEvoNeed(key);
 }
 // the level is there but there's no charm: say where charms come from
@@ -13137,7 +13141,7 @@ function startEvolution(key, back){
 }
 function finishEvolution(){
   const r = evoRun; if(!r || r.done) return; r.done = true;
-  const to = r.arm ? armorUp(r.key) : evolveNow(r.key); if(!to) return; charmSpend(r.key);
+  const to = r.arm ? armorUp(r.key) : evolveNow(r.key); if(!to) return; charmSpend();
   const c = $('#evoCv').getContext('2d'); c.clearRect(0, 0, 32, 32); c.drawImage(SPR[r.arm ? r.toK : to].front.img, 0, 0);
   const done = r.arm ? `${SPECIES[r.key].name}'s armor grew stronger!` : `${SPECIES[r.key].name} evolved into ${SPECIES[to].name}!`;
   $('#evoText').textContent = done; $('#evoStop').hidden = true; $('#evoDone').hidden = false;
@@ -13614,7 +13618,7 @@ function showXp(rows){
     if(up) ups++;
   });
   const ready = rows.map(r => r.k).find(canEvolve), eb = $('#resEvoBtn'); eb.hidden = !ready;
-  if(ready){ eb.dataset.k = ready; eb.textContent = `${SPECIES[ready].name} CAN ${armorDef(ready) ? 'ARMOR UP' : 'EVOLVE'}!${DEV || coins.free.includes(ready) ? '' : ' (1 CHARM)'}`; }
+  if(ready){ eb.dataset.k = ready; eb.textContent = `${SPECIES[ready].name} CAN ${armorDef(ready) ? 'ARMOR UP' : 'EVOLVE'}! (1 CHARM)`; }
   if(ups){ setTimeout(() => { if(state !== 'result') return; if(SND.on){ [523,659,784,1047].forEach((f,i) => tone(f, f, .12, 'square', .04, i*.09)); } srSay('Level up!'); }, motionOK() ? XP_ROW_AT + 300 + XP_FILL : 300); }
 }
 /* ================= BATTLE SETUP =================
@@ -14406,16 +14410,16 @@ const STORY = ['No one here used to mind the dark. One great lamp burned above t
   'Now the ferry runs again. This morning it carries just one passenger: you.'];
 // One picture melts into the next: for SY_FADE seconds both are up and moving, and the new one starts its action as it
 // comes through. sy.old is the picture that is leaving ({i, t0}, or {snap} when NEXT is pressed during a change).
-const SY_FADE = 1.7, SY_LEAD = .8;
+const SY_FADE = .4, SY_LEAD = .12;
 let sy = {i:0, t0:0, raf:0, fit:null, old:null, f0:0};
 function storyOpen(){ sy.i = 0; sy.old = null; sy.t0 = performance.now()/1000; show('story'); mcSet(); storyLine(); if(!sy.raf) sy.raf = requestAnimationFrame(storyTick); try{ $('#syNext').focus({preventScroll:true}); }catch(e){} }
 function storyLine(){
   const p = $('#syText'), n = document.createElement('span'); n.innerHTML = STORY[sy.i];
   if(REDUCED || !p.firstElementChild || screens.story._mIn > performance.now() - 200) p.replaceChildren(n);
-  else { for(const o of [...p.children]){ if(o._out){ o.remove(); continue; } o._out = 1; o.setAttribute('aria-hidden', 'true'); o.animate([{opacity:getComputedStyle(o).opacity}, {opacity:0}], {duration:420, easing:'ease-in', fill:'forwards'}).onfinish = () => o.remove(); }
-    p.append(n); n.animate([{opacity:0}, {opacity:1}], {duration:650, delay:480, easing:'ease-out', fill:'backwards'}); }
+  else { for(const o of [...p.children]){ if(o._out){ o.remove(); continue; } o._out = 1; o.setAttribute('aria-hidden', 'true'); o.animate([{opacity:getComputedStyle(o).opacity}, {opacity:0}], {duration:120, easing:'ease-in', fill:'forwards'}).onfinish = () => o.remove(); }
+    p.append(n); n.animate([{opacity:0}, {opacity:1}], {duration:200, delay:100, easing:'ease-out', fill:'backwards'}); }
   $('#syDots').innerHTML = STORY.map((_, i) => `<i class="${i === sy.i ? 'on' : ''}"></i>`).join(''); $('#syNext').textContent = sy.i === STORY.length - 1 ? 'STEP ASHORE' : 'NEXT'; $('#sySkip').style.visibility = sy.i === STORY.length - 1 ? 'hidden' : '';
-  if(REDUCED) storyDraw(performance.now()/1000); else { clearTimeout(sy.pre); sy.pre = setTimeout(() => { if(!screens.story.hidden && sy.fit && sy.i < STORY.length - 1) syScene(sy.i + 1, sy.fit); }, 2100); }   // the next painting is ready before it's needed
+  if(REDUCED) storyDraw(performance.now()/1000); else { clearTimeout(sy.pre); sy.pre = setTimeout(() => { if(!screens.story.hidden && sy.fit && sy.i < STORY.length - 1) syScene(sy.i + 1, sy.fit); }, 700); }   // the next painting is ready before it's needed
 }
 function storyEnd(){ if(screens.story.hidden) return; story.seen = true; storySave(); beamNow(0); if(!trainer){ afterTrainer = () => {}; openTrainerEdit(true); $('#teWhy').textContent = 'June opens the ferry log. \u201cName? And hold still, I draw everyone who comes across.\u201d'; $('#teWhy').hidden = false; return; } openPlay(); }
 function storyNext(){
@@ -19762,6 +19766,8 @@ if(DEV){
   let tn = 0; for(let L = 1; L < TRAINER_LV.max; L++) tn += trNeed(L);
   if(trainerXp < tn){ trainerXp = tn; try{ STORE.setItem('critterclash.trainerxp', String(trainerXp)); }catch(e){} }
 }
+
+try{ charmMigrate(); moveMigrate(); devStock(); }catch(e){}   // the bag is right from the first screen on
 
 /* ================= LOOP ================= */
 applySettings();
