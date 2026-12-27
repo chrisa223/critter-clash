@@ -478,7 +478,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* phones never enla
 .gahp{display:block;height:10px;background:#1a1020;box-shadow:0 0 0 2px var(--ink)}
 .gahp i{display:block;height:100%;background:#58d26b}
 .gahpt{margin:0;font-family:var(--body);font-weight:700;font-size:13px;color:#bdb6cc;text-align:right;font-variant-numeric:tabular-nums}
-.ganext{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;background:#1b1430;box-shadow:0 0 0 2px var(--ink)}
+.ganext{position:relative;display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;background:#1b1430;box-shadow:0 0 0 2px var(--ink)}
 .ganext.boss{box-shadow:0 0 0 2px var(--ink),0 0 0 4px var(--volt)}
 .ganinfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
 .ganinfo .galbl{color:var(--volt)}
@@ -572,7 +572,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* phones never enla
 .gaitem{margin:0;padding:9px 10px;display:flex;flex-direction:row;align-items:center;gap:12px;min-width:0;text-align:left}
 .gaitem .gi{flex:none;display:grid;place-items:center;width:40px;height:40px;background:repeating-conic-gradient(#efe6d0 0 25%,#e6dcc4 0 50%) 0 0/8px 8px;box-shadow:0 0 0 2px var(--ink)}
 .gaitem .gi img{width:36px;height:36px}
-@media (hover:hover) and (pointer:fine) and (min-width:900px){.gaitem .gi{width:52px;height:52px}.gaitem .gi img{width:48px;height:48px}#gaBag .gaitem .gi{width:40px;height:40px}#gaBag .gaitem .gi img{width:36px;height:36px}}
+@media (hover:hover) and (pointer:fine) and (min-width:900px){.gaitem .gi{width:52px;height:52px}.gaitem .gi img{width:48px;height:48px}}
 .gaitem .gt{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
 .gaitem .mt{font-size:12px;line-height:1.2}
 .gaitem small{font-family:var(--body);font-weight:700;font-size:12px;letter-spacing:0;text-transform:none;line-height:1.25;color:#5a4f72}
@@ -1001,6 +1001,28 @@ button.glrow:active{translate:0 1px}
 #app.isle:not(.suwide) #setup #suNext{left:auto;right:calc(50% - min(98px,50% - 60px) - 52px)}
 #app.isle:not(.suwide) #setup .suarr::after{content:'';position:absolute;inset:-7px -4px}
 .campt{color:var(--volt)}
+.btn.isleset.islelit{right:auto;left:calc(var(--sl) + 10px);width:auto;min-width:50px;font-size:9px}
+.islenews{position:absolute!important;z-index:6!important;left:50%;bottom:calc(var(--sb) + 16px);translate:-50% 0;width:max-content;max-width:calc(100% - 28px);box-sizing:border-box;display:flex;align-items:center;gap:10px;padding:8px 14px 7px 10px;text-align:left;color:#fff3d6;background:linear-gradient(rgba(26,32,66,.97),rgba(12,16,38,.97));box-shadow:0 0 0 2px #c89a3a,0 0 0 4px #120d1c,0 5px 0 3px rgba(4,4,12,.45);pointer-events:none}
+.islenews[hidden]{display:none}
+.islenews img{width:36px;height:36px;image-rendering:pixelated;flex:none} .islenews b{display:block;font-family:var(--label);font-weight:400;font-size:20px;line-height:1;letter-spacing:.03em;color:var(--volt)} .islenews small{display:block;margin-top:3px;font-family:var(--label);font-size:15px;line-height:1.05;letter-spacing:.03em;color:#d8cfee}
+.islenews.last{box-shadow:0 0 0 3px #ffe36a,0 0 0 5px #120d1c,0 0 34px 10px rgba(255,214,90,.55)} .islenews.last b{font-size:23px}
+#play.intro .islenews{display:none}
+/* ISLAND LIGHTS: a string of bulbs, one per light, over the list of milestones */
+.liroom{display:flex;flex-direction:column;gap:12px;width:min(calc(100cqw - 34px),440px);min-height:0}
+.lihead{padding:12px 14px 11px;color:#fff3d6;background:linear-gradient(#2a2f66,#161a40);box-shadow:inset 0 0 0 3px #3c4488,0 0 0 3px #120d1c,0 6px 0 3px rgba(4,4,12,.4)}
+.licount{margin:0;font-family:var(--label);font-size:21px;line-height:1;letter-spacing:.04em} .licount b{font-weight:400;font-size:34px;color:var(--volt)}
+.libulbs{display:grid;grid-template-columns:repeat(20,1fr);align-items:start;margin:9px 0 9px;border-top:2px solid #0c0e26}
+.libulbs i{justify-self:center;width:9px;height:12px;margin-top:-1px;background:#4a5280;box-shadow:inset 0 3px 0 #0c0e26,0 0 0 1px #0c0e26} .libulbs i:nth-child(even){margin-top:3px} .libulbs i.big{width:12px;height:16px}
+.libulbs i.on{background:var(--b);box-shadow:inset 0 3px 0 #7a5a24,0 0 0 1px #0c0e26,0 0 9px 3px color-mix(in srgb,var(--b) 65%,transparent)} .libulbs i.nx{animation:linx 1.1s steps(2,jump-none) infinite}
+@keyframes linx{to{background:#ffe9a8}} .linext{margin:0;font-family:var(--label);font-size:17px;line-height:1.05;color:#c8cdf4} .linext b{font-weight:400;color:#ffe9a8}
+.lilist{list-style:none;margin:0;padding:10px;display:grid;gap:8px;align-content:start;max-height:max(210px,calc(100dvh/var(--uiz,1) - 368px - var(--st) - var(--sb)));background:linear-gradient(#fff4d8,#f0dcae);box-shadow:inset 0 0 0 3px #d8b878,0 0 0 3px #22110a,0 6px 0 3px rgba(4,4,12,.4)}
+.lilist li{display:grid;grid-template-columns:30px 1fr auto;align-items:center;gap:9px;padding:6px 10px 5px 7px;text-align:left;color:#3a1e08;background:#fffaea;box-shadow:0 0 0 2px #b08a50} .lilist img{width:30px;height:30px;image-rendering:pixelated;filter:grayscale(1) brightness(.75);opacity:.75}
+.lilist b{display:block;font-family:var(--label);font-weight:400;font-size:18px;line-height:1.05;letter-spacing:.02em} .lilist em{font-family:var(--label);font-style:normal;font-size:18px;color:#7a5428}
+.lixp{display:block;height:10px;margin:8px 0 7px;background:#0c0e26;box-shadow:0 0 0 2px #3c4488} .lixp i{display:block;height:100%;background:linear-gradient(#ffd45a 50%,#e0a02c 50%)} .lihow{margin:0;font-family:var(--label);font-size:15px;line-height:1.05;color:#aab2e6} .lixp[hidden],.lihow[hidden]{display:none}
+.lilist li.nx{box-shadow:0 0 0 2px #22110a,0 0 0 4px var(--volt)} .lilist li:not(.on):not(.nx) b{color:#8a7048} .lilist li:not(.on):not(.nx) em{color:#b09a70}
+.lilist li.on{background:linear-gradient(#fff0b8,#ffdf80);box-shadow:0 0 0 2px #c08a24} .lilist li.on img{filter:drop-shadow(0 0 5px #ffb83a);opacity:1} .lilist li.on em{color:#2c7a3a}
+.lidev{display:flex;align-items:center;justify-content:center;gap:12px;font-family:var(--label);font-size:16px;color:#ffb08a} .lidev[hidden]{display:none} .lidev .btn{margin:0;padding:8px 10px 6px;min-height:0} .lidev b{color:#fff}
+@media (min-width:900px) and (min-aspect-ratio:12/10){ .liroom{width:860px} .lilist{grid-template-columns:1fr 1fr} #app #lights .dock{margin-top:0;background:none} .lihead{text-align:center} .libulbs{max-width:640px;margin-inline:auto} .libulbs i{width:13px;height:17px} .libulbs i.big{width:18px;height:23px} }
 #beam{position:absolute;inset:0;z-index:14;overflow:hidden;pointer-events:none}
 #beam i{position:absolute;top:-6%;bottom:-6%;left:0;width:64%;margin-left:-32%;will-change:translate;
   background:linear-gradient(90deg,rgba(255,210,90,0) 0 6%,rgba(255,196,80,.16) 6% 16%,rgba(255,206,96,.32) 16% 28%,rgba(255,224,140,.55) 28% 40%,rgba(255,243,196,.85) 40% 60%,rgba(255,224,140,.55) 60% 72%,rgba(255,206,96,.32) 72% 84%,rgba(255,196,80,.16) 84% 94%,rgba(255,210,90,0) 94%);
@@ -1948,33 +1970,42 @@ html.reduced .drag-ghost{rotate:none}
 :root.reduced :where(.btn,.screen button,.gahp i),:root.reduced #coach .blk,:root.reduced #coachSpot{transition:none}
 @media (prefers-reduced-motion:reduce){:where(.btn,.screen button,.gahp i),#coach .blk,#coachSpot{transition:none}}
 
-/* BEACON RUN SCREEN, kept short so NEXT BATTLE stays on screen: the moves sit side by side as 3 tiles */
-#gaMoves{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
-#gaMoves li{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:7px 5px 6px 11px;font-size:13px;line-height:1.1;letter-spacing:.01em}
-#gaMoves li b{position:absolute;left:0;top:0;bottom:0;width:5px;height:auto;box-shadow:none}   /* the move's type color, as a strip down the left edge */
-#gaMoves li span{flex:none;max-width:100%;white-space:normal;overflow:visible}
-#gaRun{gap:8px;padding-block:12px}
-#gaRun .gatop .gafloor b{margin-top:3px;font-size:28px}
-#gaRun .gasec{gap:5px}
-#gaRun .gamon{padding:9px 10px}
-#gaRun:has(#gaTeam .gaslot + .gaslot) .gamon .gaart{display:none}   /* the team strip already shows each critter's picture */
-#gaRun .gaact{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 8px;width:100%}
-#gaRun .gaact .btn{margin:3px 0}
-#gaRun .gaact .btn:not(.small){padding-inline:16px}
-#gaRun:has(#gaTeam .gaslot + .gaslot) .gainfo{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 10px}   /* no picture: name and LV on one line, HP bar and HP on the next */
-#gaRun:has(#gaTeam .gaslot + .gaslot) .gainfo .gahpt{white-space:nowrap}
-#gaRun .ganext .gaart.sm{width:42px;height:42px}
-#gaRun .ganext .gaart.sm img{width:36px;height:36px}
-#gaRun .ganext .gaart.sm img.tr{width:27px;height:36px}
-#gaRun .gamon .gaart{width:68px;height:68px}
-#gaRun .gamon .gaart img{width:60px;height:60px}
-#gaRun .gaslot{padding:6px 4px 5px}
-#gaRun .gaslot img{width:38px;height:38px}
-#gaBag .gaitem{padding:6px 9px;gap:10px}
-#gaBag .gaitem .gi{width:34px;height:34px}
-#gaBag .gaitem .gi img{width:32px;height:32px}
-#gaBag .gaitem .gt{gap:2px}
-#gaRun .ganext{padding-block:7px}
+/* THE CLIMB SCREEN: three pages in one panel (#gaRun[data-pg]). The main one shows only the floor, who's next, your team and
+   the battle button; TEAM (or tapping a teammate) shows one critter, BAG shows the items. On both, the portraits on top pick who. */
+#gauntlet.climbing > :is(.step,.panel-title){display:none}
+#app:has(#gauntlet:not([hidden]) #gaRun:not([hidden]):is([data-pg="mon"],[data-pg="bag"])) #mapBtn{display:none}   /* DONE first, then MAP */
+#gaRun{flex:none} #gaRun .gatag{display:none} #gaRun .ganext img.ic{image-rendering:pixelated}
+#gaRun .gaslot .gsi{font-family:var(--label);font-size:13px} #gaRun .gaslot .gsi img{width:20px;height:20px}
+#gaRun .gahold{display:grid;grid-template-columns:1fr} #gaRun .gahold .btn i{margin-left:auto}
+#gaRun{gap:14px;padding:16px;min-height:min(500px,calc(100dvh/var(--uiz,1) - 150px - var(--st) - var(--sb)))}
+#gaRun[data-pg=""] :is(#gaMon,#gaHoldBox,#gaLeadBtn,#gaBagBox,#gaDoneBtn),#gaRun[data-pg=""] #gaMovesBox{display:none}
+#gaRun:not([data-pg=""]) :is(.gatop,#gaTwist,#gaNextBox,#gaFightBtn,#gaRShopBtn,#gaQuitBtn){display:none}
+#gaRun[data-pg="mon"] #gaBagBox,#gaRun[data-pg="bag"] :is(#gaMon,#gaMovesBox,#gaHoldBox,#gaLeadBtn){display:none}
+#gaRun:not([data-pg=""]) #gaTeam:has(> :only-child){display:none}   /* nobody to switch to */
+#gaRun .gatop{align-items:center} .gahead{flex:1;min-width:0}
+#gaRun .gahead .gafloor{font-family:var(--label);font-size:26px;line-height:1;letter-spacing:.03em;color:var(--cream)} #gaRun .gahead .gafloor b{display:inline;margin:0;font-weight:400;font-size:26px;color:var(--volt)}
+#gaRun .gawhere{align-items:flex-start;margin-top:5px;text-align:left;font-family:var(--label);font-size:15px;line-height:1;letter-spacing:.03em}
+#gaRun .gacoin{position:relative;flex:none;padding:7px 10px 6px;font-family:var(--label);font-size:14px;line-height:1;letter-spacing:.03em;color:#ffdf8a;background:#0f1c3c;box-shadow:0 0 0 2px var(--ink)} #gaRun .gacoin b{display:inline;margin:0;font-weight:400;font-size:20px}
+.gatwist{margin:-4px 0 0;font-family:var(--body);font-weight:700;font-size:13px;line-height:1.3;color:#cfd8f0} .gatwist[hidden]{display:none}
+#gaRun .ganext{gap:14px;padding:12px} #gaRun .ganext .gant{font-size:23px;line-height:1.02} #gaRun .ganext .gans{font-size:14px} #gaRun .ganext .galbl{font-size:9px}
+#gaRun .gateam{gap:10px} #gaRun .gaslot{gap:5px;padding:10px 6px 9px} #gaRun .gaslot > img{width:60px;height:60px} #gaRun .gaslot .gsn{font-size:16px;line-height:1} #gaRun .gaslot .gsl{font-family:var(--label);font-size:14px;line-height:1} #gaRun .gaslot .gahp{height:8px} #gaRun .gaslot em{font-family:var(--label);font-size:12px;line-height:1;padding:2px 6px 1px;top:-8px} #gaRun .gaslot .gsk{font-family:var(--label);font-size:13px;line-height:1}
+.gaopen{display:grid;place-items:center;font-family:var(--label);font-size:14px;letter-spacing:.03em;color:#6f82b4;box-shadow:inset 0 0 0 2px #2c4278;background:rgba(10,18,44,.35)}
+#gaRun:not([data-pg=""]) .gaslot{gap:4px;padding:9px 4px 7px} #gaRun:not([data-pg=""]) .gaslot > img{width:44px;height:44px} #gaRun:not([data-pg=""]) .gaslot :is(.gsl,.gsk){display:none} #gaRun:not([data-pg=""]) .gaslot:not(.sel){opacity:.72}
+#gaRun .gamon{padding:12px;gap:14px} #gaRun .gamon .gaart{width:84px;height:84px} #gaRun .ganame{font-size:25px} #gaRun .galv span:not(.gafx){font-family:var(--label);font-size:16px;line-height:1;padding:3px 8px 2px}
+#gaRun .galbl{font-size:9px} #gaRun .gasec{gap:8px}
+#gaRun .gamoves{gap:7px} #gaRun .gamoves li{padding:9px 12px 8px;font-size:18px;line-height:1.05} #gaRun .gamoves li i{font-family:var(--label);font-size:16px}
+#gaRun .gahold .btn{padding:6px 10px 6px 6px;font-size:16px} #gaRun .gahold .btn i{font-family:var(--label);font-size:13px}
+.gafor{margin:0;width:100%;font-family:var(--label);font-size:18px;line-height:1.1;color:var(--cream)} .gafor b{font-weight:400;color:var(--volt)} .gafor small{float:right;font-family:var(--body);font-weight:700;font-size:14px;color:#bdc8e6}
+#gaRun .gabag{gap:11px} #gaBag{width:100%;gap:9px} #gaBag:empty::before{content:'Nothing in here yet. You find items on the way up.';display:block;padding:26px 14px;text-align:center;font-family:var(--label);font-size:17px;line-height:1.15;color:#9fb0dc;box-shadow:inset 0 0 0 2px #2c4278}
+#gaBag .gaitem{padding:9px 11px;gap:12px} #gaBag .gaitem .gi{width:42px;height:42px} #gaBag .gaitem .gi img{width:40px;height:40px} #gaBag .gaitem .mt{font-size:17px;line-height:1} #gaBag .gaitem small{font-size:13px} #gaBag .gaitem .gp{font-family:var(--label);font-size:15px;letter-spacing:.02em;padding:6px 8px 4px}
+#gaRun .gaheld{font-family:var(--label);font-size:15px;line-height:1.1}
+#gaRun .gaact{display:flex;flex-direction:column;align-items:stretch;gap:12px;width:100%;margin-top:auto} #gaRun .gaact .btn{margin:0}
+#gaRun:not([data-pg=""]) .gaact{position:sticky;bottom:-24px;z-index:3;padding:10px 0 2px;background:#16234a;box-shadow:0 60px 0 3px #16234a}   /* a full bag scrolls under the buttons */
+#gaRun:not([data-pg=""]){overflow:clip;overflow-clip-margin:8px}
+.gaicons{display:flex;justify-content:center;gap:12px} #gaRun .gaic{position:relative;flex:1 1 0;max-width:112px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px 6px;font-size:15px;line-height:1;min-height:0;white-space:nowrap} .gaic img{width:32px;height:32px;image-rendering:pixelated}
+#gaRun .gaic[aria-pressed="true"]{background:#ffe08a;box-shadow:var(--pb),0 0 0 4px var(--volt)} #gaRun .gaic.arm{background:#ef7a6a}
+.gabadge{position:absolute;top:-8px;right:-6px;min-width:22px;box-sizing:border-box;padding:4px 5px 2px;font-style:normal;font-size:15px;line-height:1;text-align:center;color:var(--cream);background:#4a4668;box-shadow:0 0 0 2px var(--ink)} .gabadge.ok{background:#1f7a34} .gabadge[hidden]{display:none}
+#gaRun #gaFightBtn,#gaRun #gaDoneBtn{padding-block:16px 14px;font-size:22px}
 
 /* SHORT SCREENS: menus fit without scrolling (lists to pick from may still scroll). Tall phones keep the roomy layout;
    shorter ones (a phone browser with its bars showing, small phones) tighten the spacing, then the sizes. */
@@ -1987,9 +2018,12 @@ html.reduced .drag-ghost{rotate:none}
   .garows dt,.garows dd{padding:8px 0 7px}
   .bchero,.brhero{max-width:300px}
   .step{margin-bottom:-6px}
-  #gaRun{gap:6px;padding-block:10px}
-  #gaRun .gaslot img{width:34px;height:34px}
-  #gaRun .gatop .gafloor b{font-size:24px}
+  #gaRun{gap:11px;padding-block:12px}
+  #gaRun .gaslot > img{width:48px;height:48px}
+  #gaRun:not([data-pg=""]) .gainfo{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 10px} #gaRun:not([data-pg=""]) .gaic{flex-direction:row;justify-content:center;gap:8px;max-width:150px}
+  #gaRun:not([data-pg=""]):has(.gaslot + .gaslot) .gamon .gaart{display:none}   /* short phones: the portraits on top already show it */
+  #gaRun .gaart{width:66px;height:66px} #gaRun .gaart img:not(.tr){width:58px;height:58px}
+  #gaRun #gaFightBtn,#gaRun #gaDoneBtn{padding-block:12px 10px}
 }
 @media (max-height:640px){
   .screen{gap:9px;--pt:12px}
@@ -2149,6 +2183,16 @@ html.reduced .drag-ghost{rotate:none}
     <ol class="frlist" id="frReqs" aria-label="People who added you" hidden></ol>
     <ol class="frlist" id="frList" aria-label="Your friends"></ol>
     <button class="btn alt" id="frBackBtn" type="button">BACK</button>
+  </section>
+
+  <section id="lights" class="screen" hidden>
+    <h2 class="panel-title">ISLAND LIGHTS</h2>
+    <div class="liroom">
+      <div class="lihead"><p class="licount"><b id="liN">0</b> OF 20 LIT</p><div class="libulbs" id="liBulbs" aria-hidden="true"></div><p class="linext" id="liNext"></p><span class="lixp" id="liXp" role="img"><i></i></span><p class="lihow" id="liHow">Battle to level up. Every level lights another one.</p></div>
+      <ul class="lilist bcscroll" id="liList" aria-label="The island's lights"></ul>
+      <div class="lidev" id="liDev" hidden><span>DEV PREVIEW: <b id="liDevN"></b></span><button class="btn alt small" type="button" data-d="-1">- 1</button><button class="btn alt small" type="button" data-d="1">+ 1</button><button class="btn alt small" type="button" data-d="0">REAL</button></div>
+    </div>
+    <div class="dock"><button class="btn alt" id="liBackBtn" type="button">BACK</button></div>
   </section>
 
   <section id="codes" class="screen" hidden>
@@ -2448,6 +2492,8 @@ html.reduced .drag-ghost{rotate:none}
     </div>
     <div class="dock"><button class="btn alt" id="playBackBtn" type="button">BACK</button></div>
     <button class="btn alt hsu isleset isleonly" id="isleSetBtn" type="button" aria-label="Settings" title="Settings" hidden><img alt="" data-ic="gear"><span>SETTINGS</span></button>
+    <button class="btn alt hsu isleset islelit isleonly" id="isleLights" type="button" aria-label="Island lights" title="Island lights" hidden><img alt="" data-ic="lantern"><span id="isleLightsN">0/20</span></button>
+    <div class="islenews" id="isleNews" hidden></div>
     <button id="isleIntro" class="isleintro" type="button" hidden><b class="logo">CRITTER<span>CLASH</span></b><i class="tapstart">TAP TO START</i></button>
   </section>
 
@@ -2507,18 +2553,18 @@ html.reduced .drag-ghost{rotate:none}
         <div class="tdrop-p" id="gaStP" data-still hidden><p class="hint">Harder climbs that pay more lamp oil. Each level keeps the ones under it.</p><div class="gaitems" id="gaStList" role="group" aria-label="Storm"></div></div></div>
     </div>
     <div class="panelbox garun" id="gaRun" hidden>
-      <div class="gatop"><p class="gafloor">FLOOR <b id="gaFloor">1</b></p><p class="gatag" id="gaTag" hidden></p><p class="gafloor gacoin">SPARKS <b id="gaCoins">0</b></p></div>
-      <p class="gawhere" id="gaWhere"><span id="gaPlace"></span><small id="gaTwist" hidden></small></p>
+      <div class="gatop"><div class="gahead"><p class="gafloor">FLOOR <b id="gaFloor">1</b></p><p class="gawhere" id="gaWhere"><span id="gaPlace"></span></p></div><p class="gatag" id="gaTag" hidden></p><p class="gafloor gacoin"><b id="gaCoins">0</b> SPARKS</p></div>
+      <p class="gatwist" id="gaTwist" hidden></p>
+      <div class="ganext" id="gaNextBox"><div class="gaart"><img id="gaNextImg" alt=""></div><div class="ganinfo"><p class="galbl" id="gaNextL">NEXT</p><p class="gant" id="gaNextT"></p><p class="gans" id="gaNext"></p></div></div>
       <div class="gateam" id="gaTeam" aria-label="Your team"></div>
       <div class="gamon" id="gaMon"><div class="gaart"><img id="gaImg" alt=""></div><div class="gainfo"><p class="ganame" id="gaName"></p><p class="galv"><span id="gaLv"></span></p><span class="gahp" aria-hidden="true"><i id="gaHpBar"></i></span><p class="gahpt" id="gaHp"></p></div></div>
-      <div class="gasec"><p class="galbl">MOVES</p><ul class="gamoves" id="gaMoves" aria-label="Moves"></ul></div>
+      <div class="gasec" id="gaMovesBox"><p class="galbl">MOVES</p><ul class="gamoves" id="gaMoves" aria-label="Moves"></ul></div>
       <div class="gasec" id="gaHoldBox" hidden><p class="galbl">HOLDING</p><div class="gahold" id="gaHold" role="group" aria-label="Held items"></div></div>
-      <button class="btn alt small" id="gaLeadBtn" type="button" hidden>MAKE LEAD</button>
-      <div class="gabag" id="gaBagBox" hidden><p class="galbl">BAG</p><div class="gaitems" id="gaBag"></div><p class="gaheld" id="gaHeld" hidden></p></div>
-      <div class="ganext" id="gaNextBox"><div class="gaart sm"><img id="gaNextImg" alt=""></div><div class="ganinfo"><p class="galbl" id="gaNextL">NEXT</p><p class="gant" id="gaNextT"></p><p class="gans" id="gaNext"></p></div></div>
-      <div class="gaact"><button class="btn" id="gaFightBtn" type="button">NEXT BATTLE</button>
-      <button class="btn alt" id="gaRShopBtn" type="button" hidden>SUPPLY BOAT</button>
-      <button class="btn alt small" id="gaQuitBtn" type="button">ABANDON CLIMB</button></div>
+      <button class="btn alt small" id="gaLeadBtn" type="button" hidden>SEND OUT FIRST</button>
+      <div class="gabag" id="gaBagBox"><p class="gafor" id="gaFor"></p><div class="gaitems" id="gaBag"></div><p class="gaheld" id="gaHeld" hidden></p></div>
+      <div class="gaact"><div class="gaicons"><button class="btn alt gaic" id="gaMonBtn" type="button" aria-pressed="false"><img alt="" data-ic="paw"><span>TEAM</span></button><button class="btn alt gaic" id="gaBagBtn" type="button" aria-pressed="false"><img alt="" data-ic="bag"><span>BAG</span><i class="gabadge" id="gaBagN" hidden></i></button><button class="btn alt gaic" id="gaQuitBtn" type="button"><img alt="" data-ic="flag"><span>GIVE UP</span></button></div>
+      <button class="btn" id="gaFightBtn" type="button">NEXT BATTLE</button><button class="btn" id="gaDoneBtn" type="button">DONE</button>
+      <button class="btn alt" id="gaRShopBtn" type="button" hidden>SUPPLY BOAT</button></div>
     </div>
     <div class="gastart" id="gaReward" hidden>
       <p class="label" id="grTitle">REWARD</p>
@@ -6002,7 +6048,7 @@ function musicJingle(win){ musicDuck(1); musicPlay(win ? 'win' : 'lose', 'menu')
 // which music goes with each screen (battles pick their arena's track when they start)
 function musicForScreen(name){
   if(name==='title' || name==='play' || (name==='gauntlet' && state==='title' && !gaFromBattle)) musicPlay('title');
-  else if(['setup','select','selectFoe','selectMap','selectMode','online','collection','monster','evolve','trainer','trainerEdit','codes','friends','bag'].includes(name) || (name==='settings' && !['count','fight','paused','ko'].includes(state))) musicPlay('menu');
+  else if(['setup','select','selectFoe','selectMap','selectMode','online','collection','monster','evolve','trainer','trainerEdit','codes','friends','bag','lights'].includes(name) || (name==='settings' && !['count','fight','paused','ko'].includes(state))) musicPlay('menu');
   if(name==='pause') musicDuck(.35); else if(name===null || name==='result') musicDuck(1);
 }
 document.addEventListener('visibilitychange', () => { if(!SND.ac) return; if(document.hidden) SND.ac.suspend(); else audioRevive(); });
@@ -10985,7 +11031,7 @@ function render0(){
 }
 
 /* ================= DOM / UI ================= */
-const screens = {bag:$('#bag'), dumPick:$('#dumPick'), settings:$('#settings'), title:$('#title'), play:$('#play'), gauntlet:$('#gauntlet'), pack:$('#pack'), online:$('#online'), royale:$('#royale'), selectFoe:$('#selectFoe'), setup:$('#setup'), selectMode:$('#selectMode'), select:$('#select'), selectMap:$('#selectMap'), result:$('#result'), pause:$('#pausemenu'), collection:$('#collection'), monster:$('#monster'), evolve:$('#evolve'), trainer:$('#trainer'), trainerEdit:$('#trainerEdit'), codes:$('#codes'), friends:$('#friends'), shop:$('#shop'), store:$('#store'), story:$('#story')};
+const screens = {lights:$('#lights'), bag:$('#bag'), dumPick:$('#dumPick'), settings:$('#settings'), title:$('#title'), play:$('#play'), gauntlet:$('#gauntlet'), pack:$('#pack'), online:$('#online'), royale:$('#royale'), selectFoe:$('#selectFoe'), setup:$('#setup'), selectMode:$('#selectMode'), select:$('#select'), selectMap:$('#selectMap'), result:$('#result'), pause:$('#pausemenu'), collection:$('#collection'), monster:$('#monster'), evolve:$('#evolve'), trainer:$('#trainer'), trainerEdit:$('#trainerEdit'), codes:$('#codes'), friends:$('#friends'), shop:$('#shop'), store:$('#store'), story:$('#story')};
 if(ISLE){ screens.title.hidden = true; screens.play.hidden = false; }   // the game opens on the island
 let scrStack = [ROOT], mDir = 1;   // the way through the menus: going deeper slides in from the right, going back from the left
 function show(name){
@@ -11138,7 +11184,7 @@ function tickNum(el, v){   // counts from the shown number to the new one, then 
   for(const m of msgs) mo.observe(m, {childList:true, characterData:true, subtree:true}); }
 /* BACK everywhere: every screen but the title has a BACK (or the button that stands for it). Escape on a computer and
    the phone's back gesture (standalone page only: inside Claude the page is framed) press it; in a battle they pause. */
-const BACK_BTN = {dumPick:'#dumBackBtn', bag:'#bagBackBtn', friends:'#frBackBtn', codes:'#codesBackBtn', store:'#stBackBtn', collection:'#colBackBtn', monster:'#monBackBtn', trainer:'#tcBackBtn', trainerEdit:'#teCancel',
+const BACK_BTN = {lights:'#liBackBtn', dumPick:'#dumBackBtn', bag:'#bagBackBtn', friends:'#frBackBtn', codes:'#codesBackBtn', store:'#stBackBtn', collection:'#colBackBtn', monster:'#monBackBtn', trainer:'#tcBackBtn', trainerEdit:'#teCancel',
   online:'#netBackBtn', royale:'#brBackBtn', settings:'#setDone', select:'#backBtn', play:'#playBackBtn', gauntlet:'#gaBackBtn', pack:'#pkBackBtn', shop:'#shBackBtn',
   setup:'#suBackBtn', selectMode:'#modeBackBtn', selectFoe:'#foeBackBtn', selectMap:'#mapBackBtn', pause:'#resumeBtn', result:'#menuBtn', evolve:'#evoStop', story:'#sySkip'};
 function goBack(){
@@ -11150,6 +11196,7 @@ function goBack(){
   if(k === 'evolve' && !$('#evoDone').hidden){ $('#evoDone').click(); return; }
   if(k === 'pack' && pk.phase === 'sum'){ sfx.blip(); pkLeave(); return; }   // no BACK once a pack is open: back leaves YOU GOT, or skips to it
   if(k === 'pack' && pk.phase === 'reveal'){ sfx.blip(); pkSummary(); return; }
+  if(k === 'gauntlet' && gaV === 'run' && gaPg){ $('#gaDoneBtn').click(); return; }
   if(k === 'gauntlet' && gaV === 'run'){ $('#gaBackBtn').click(); return; }   // the run screen has no BACK button: back goes to the hub
   if(suTray(k)){ suClose(); return; }
   if(ISLE && k === ROOT) return;
@@ -12483,7 +12530,7 @@ function homeLines(){
   if(!trainer) out.push('Make your trainer in MY TRAINER!');
   try{ coinLoad(); if(coins.packs) out.push(coins.packs === 1 ? 'We have a pack to open in the BAG!' : `We have ${coins.packs} packs to open in the BAG!`); else if(coins.c >= PACKS.unlock.cost) out.push('We have enough coins for a pack in the SHOP!'); }catch(e){}
   out.push(act === 'moon' && tod !== 'night' ? 'Hop, hop, hop!' : HOME_SAY[act] || "Hey, it's you!");
-  const pool = CAMP_SAY[tod].concat(CAMP_SAY.any, ISLE ? (gaStats().champs ? CAMP_SAY.lit : CAMP_SAY.dark) : []).filter(x => !HOME.said.includes(x));   // three of these, and not the ones from last time
+  const pool = CAMP_SAY[tod].concat(CAMP_SAY.any, ISLE ? (lampLit() ? CAMP_SAY.lit : CAMP_SAY.dark) : []).filter(x => !HOME.said.includes(x));   // three of these, and not the ones from last time
   HOME.said = []; for(let i = 0; i < 3 && pool.length; i++) HOME.said.push(pool.splice(Math.floor(Math.random()*pool.length), 1)[0]);
   out.push(...HOME.said);
   return out;
@@ -14007,7 +14054,7 @@ const PM_TREES = [[64, 24, 4], [73, 19, 3], [79, 28, 4], [60, 36, 3], [113, 66, 
 const PM_FLOWERS = [[44, 70], [80, 64], [50, 92], [72, 102], [24, 64], [86, 132], [66, 120], [52, 136], [74, 48], [118, 96], [40, 148]];
 const PM_STONES = [[28, 152], [96, 150], [10, 108], [119, 58], [47, 16]], PM_ZERO = [0, 0];
 const PM_TALL = ISLE ? {bay: [177, 11, 11], pier: 250, boat: -3.5, W: PM_W, H: 212, cx: 64, cy: 106, rx: 58, ry: 100, pow: 3.4, C: [64, 97], grass: [16, 16, 96, 26, 160], co: [4, 8], ga: [0, 10], sp: [6, 46], mp: [-2, 50], camp: [-38, 12], shop: [32, -21],   // two columns of places, you in the middle
-  trees: [[57, 21, 4], [65, 16, 3], [72, 22, 4], [13, 86, 3], [18, 91, 4], [114, 84, 4], [108, 90, 3], [15, 142, 4], [20, 149, 3], [57, 193, 3], [64, 198, 4], [72, 193, 3]], palms: [[115, 128, 3, 'palm'], [14, 170, 3, 'palm']], rocks: [[6, 29, 6], [121, 147, 6], [6, 180, 6], [121, 26, 5]], flowers: [[62, 42], [78, 146], [104, 98], [30, 192]], stones: [[96, 192], [10, 118]],
+  trees: [[57, 21, 4], [65, 16, 3], [72, 22, 4], [13, 86, 3], [18, 91, 4], [114, 84, 4], [108, 90, 3], [15, 142, 4], [20, 149, 3], [57, 193, 3], [64, 198, 4], [72, 193, 3]], palms: [[115, 128, 3, 'palm'], [14, 170, 3, 'palm']], rocks: [[6, 29, 6], [121, 147, 6], [6, 180, 6], [121, 26, 5]], flowers: [[75, 41], [89, 141], [39, 189]], stones: [[96, 192], [10, 118]],
   ends: {co: [42, 66], ga: [96, 59], camp: [44, 113], shop: [88, 116], sp: [52, 142], mp: [88, 166]}, lamps: {co: [66, 74], ga: [80, 56], camp: [43, 97], shop: [88, 93], sp: [67, 143], mp: [75, 165]},
   signs: {coBtn: [38, 74], gaBtn: [101, 73], campBtn: [33, 123], shopSignBtn: [98, 123], spBtn: [43, 177], mpBtn: [87, 177]}} : {W: PM_W, H: PM_H, cx: 64, cy: 82, rx: 57, ry: 72, C: [64, 84], grass: [60, 14, 100, 16, 132], co: PM_ZERO, ga: PM_ZERO, sp: PM_ZERO, mp: PM_ZERO, camp: PM_ZERO, shop: PM_ZERO, trees: PM_TREES, flowers: PM_FLOWERS, stones: PM_STONES};
 const PM_WIDE = {bay: [109, 9, 10], W: 236, H: 126, cx: 118, cy: 65, rx: 111, ry: 59, pow: 3.3, C: [117, 79], grass: [26, 20, 204, 14, 104], co: [22, -1], ga: [84, 6], sp: [22, -20], mp: [98, -20], camp: [46, -58], shop: [51, -31],   // three columns, two rows
@@ -14150,7 +14197,7 @@ function isleDraw(g, t){   // everything on the island, still and moving
   const L = PL, key = L === PM_WIDE ? 'w' : 't', im = isleArt[key] || (isleArt[key] = islePaint(L)), q = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x*2)/2, Math.round(y*2)/2, w, h); }, at = k => { g.save(); g.translate(L[k][0], L[k][1]); }, on = !REDUCED;
   g.drawImage(im, -ISM, -ISM, L.W + ISM*2, L.H + ISM*2);
   for(let i = 0; i < 46; i++){ const a = i/46*6.283, u = (t*.16 + (i*7 % 11)/11) % 1, y = L.cy + Math.sin(a)*(L.ry + 7 - u*6), e = isleEdgeF(L, clamp(y, L.cy - L.ry + 1, L.cy + L.ry - 1)); if(!e) continue; const x = Math.cos(a) < 0 ? e[0] - 7 + u*6 : e[1] + 7 - u*6; if(Math.abs(Math.sin(a)) > .93) continue; g.globalAlpha = Math.sin(u*Math.PI)*.75; q(x - .5, y, 1, 2.5, '#f4fcff'); q(x + (Math.cos(a) < 0 ? .5 : -.5), y - 1, .5, 1.5, '#f4fcff'); } g.globalAlpha = 1;   // small waves rolling in
-  isleLamps(g, q, t, false);
+  isleLamps(g, q, t);
   at('co'); { const X = 34, Y = 37;
     for(const [fx, fy, s] of [[-17, -11, 0], [0, -14.5, 1], [17, -11, 2]]){ q(X + fx, Y + fy - 9, 1, 10, '#3a2414'); q(X + fx, Y + fy - 9.5, 1, 1, '#ffd45a'); for(let k = 0; k < 14; k++){ const w = Math.sin(t*5 - k*.45 + s)*.7*(k/14), h = 5 - k*.12; q(X + fx + 1 + k*.5, Y + fy - 9 + w, .5, h, k > 11 && k % 2 ? '#a82a30' : (k >> 1) % 3 === 1 ? '#f05a4c' : '#c8323a'); q(X + fx + 1 + k*.5, Y + fy - 9 + w + h, .5, .5, '#3a1418'); } }
     if(on) for(let i = 0; i < 26; i++){ const an = i/26*6.283, k = .66 + (i % 3)*.11, j = (i*5 + Math.floor(t*4)) % 7; if(j < 2) q(X + Math.cos(an)*23.5*k, Y + Math.sin(an)*14*k - 1, 1, 1, ['#ffffff', '#ffd45a', '#f07cb4', '#8fd0ff'][i % 4]); }
@@ -14158,8 +14205,7 @@ function isleDraw(g, t){   // everything on the island, still and moving
     for(const [x, c, hi, dk, f] of [[X - 7 + dx, '#e8483c', '#ff8a70', '#8a2a24', 1], [X + 4 - dx, '#5a7bea', '#9ab4ff', '#2a3a8a', -1]]){ const y = Y - 3 - hop; g.globalAlpha = .25; q(x - .5, Y + 1.5, 5, 1, '#5a3820'); g.globalAlpha = 1; q(x + .5, y, 3, 4, '#1a1020'); q(x, y + .5, 4, 3, '#1a1020'); q(x + .5, y + .5, 3, 3, c); q(x + .5, y + .5, 2, .5, hi); q(x + .5, y + 3, 3, .5, dk); q(f > 0 ? x : x + 3, y - 1, 1, 1.5, '#1a1020'); q(f > 0 ? x + 2.5 : x + .5, y + 1, .5, 1, '#ffffff'); q(x + .5, y + 4, 1, .5, '#1a1020'); q(x + 2.5, y + 4, 1, .5, '#1a1020'); }
     if(cp > .45 && cp < .75) for(const [a, b] of [[0, -4], [-1.5, -2.5], [1.5, -2.5], [0, -1], [-1, -4.5], [1.5, -.5]]) q(X + a - .5, Y + b, 1, 1, cp < .6 ? '#ffffff' : '#ffe36a'); }
   g.restore(); at('ga'); { const lx = 102.5, ly = 9.5;
-    if(bch.lit){ g.globalAlpha = .9 + .1*Math.sin(t*9); q(lx - 2, ly - 2, 4, 4, '#ffe36a'); q(lx - 1, ly - 1, 2, 2, '#ffffff'); const a = Math.sin(t*.8), ex = lx + a*80, w = 2 + 8*(1 - Math.abs(a)); g.globalAlpha = .16 + .16*(1 - Math.abs(a)); g.fillStyle = '#fff2b0'; g.beginPath(); g.moveTo(lx, ly); g.lineTo(ex, ly - w); g.lineTo(ex, ly + w); g.closePath(); g.fill(); g.globalAlpha = 1; }
-    else q(lx - 1, ly - 1, 2, 2, '#4a5674');
+    q(lx - 1, ly - 1, 2, 2, '#4a5674');
     for(let i = 0; i < 4; i++){ const a = (t*.28 + i/4) % 1; g.globalAlpha = .6*(1 - a); q(94.5 + Math.sin(t*1.3 + i)*1.2 + a*5, 27 - a*13, 1.5 + a*1.5, 1.5 + a, '#eef0f6'); } g.globalAlpha = 1; }
   g.restore(); at('sp'); { const tp = t % 1.5, hit = on && tp < .22, sw = hit ? (Math.floor(tp*28) % 2 ? -.5 : .5) : 0;
     if(isle.dum === undefined) isle.dum = SPR.dummy && SPR.dummy.front ? SPR.dummy.front.img : null; g.globalAlpha = .28; q(22, 115.5, 10, 1.5, '#4a3414'); q(34.5, 117, 13, 2, '#4a3414'); g.globalAlpha = 1;
@@ -14311,36 +14357,154 @@ $('#playBackBtn').addEventListener('click', () => { sfx.blip(); state = 'title';
    the storms away and led critters home, until one night it went dark, the storm scattered the critters and the Keeper
    locked the tower. When critters clash they throw off sparks, and sparks light lamps: the island starts out stormy
    and dim, and its lanterns come back on as your trainer grows (the level itself still only shows in MY TRAINER). The
-   great lamp shines again once the Keeper is beaten. Nothing is locked behind the story.
-   critterclash.story: {v, seen (the opening was watched), lit (lanterns lit at the last visit)}. */
-let story = {v:1, seen:false, lit:0};
-try{ const o = JSON.parse(STORE.getItem('critterclash.story') || 'null'); if(o && typeof o === 'object') story = {v:1, seen:!!o.seen, lit:clamp(o.lit | 0, 0, 6)}; else if(o) story.seen = true; }catch(e){}
+   great lamp is the last of the island's 20 lights (one per player level). Nothing is locked behind the story.
+   critterclash.story: {v, seen (the opening was watched), lit (island lights that have come on),
+   dv (dev mode's preview: how many lights to show; -1 = the real ones)}. */
+let story = {v:1, seen:false, lit:0, dv:-1};
+try{ const o = JSON.parse(STORE.getItem('critterclash.story') || 'null'); if(o && typeof o === 'object') story = {v:1, seen:!!o.seen, lit:clamp(o.lit | 0, 0, 20), dv: Number.isInteger(o.dv) ? clamp(o.dv, -1, 20) : -1}; else if(o) story.seen = true; }catch(e){}
 function storySave(){ try{ STORE.setItem('critterclash.story', JSON.stringify(story)); }catch(e){} }
-const LAMPS = 6, LAMP_AT = ['camp', 'sp', 'shop', 'mp', 'co', 'ga'], lampsLit = () => { const L = trLevel(trainerXp).lv; return clamp(Math.floor(Math.sqrt((L - 1) / 24) * LAMPS + 1e-6), 0, LAMPS); };   // the first ones come quickly, all of them by trainer level 25
-let isle = {lit:0, fresh:0, t0:0, calm:0};
-const isleLampAt = i => PL.lamps[LAMP_AT[i]];   // one lantern beside every place
-function isleLamps(g, r, t, glow){   // the lanterns along the paths: posts under everything, their light over the weather
-  if(PL.lamps) for(let i = 0; i < LAMPS; i++){ const [x, y] = isleLampAt(i), on = i < isle.lit && !(i >= isle.lit - isle.fresh && t < isle.t0 + .5 + (i - isle.lit + isle.fresh)*.35);
-    if(!glow){ g.globalAlpha = .28; r(x - 1.5, y + .5, 5, 1, '#1a3a1a'); g.globalAlpha = 1; r(x - .5, y - 4.5, 2, 5.5, '#2a1a14'); r(x, y - 4.5, 1, 5, '#8a6242'); r(x, y - 4.5, .5, 5, '#b88a5c'); r(x - 1.5, y - 8.5, 4, 4, '#1a1020'); r(x - 1, y - 9.5, 3, 1, '#a87f34'); r(x - .5, y - 10, 2, .5, '#dcb45a'); r(x - 1, y - 8, 3, 3, on ? '#ffe36a' : '#3a4a66'); r(x - .5, y - 7.5, 1, 1.5, on ? '#ffffff' : '#6a80a4'); r(x - 1, y - 5, 3, .5, '#a87f34'); continue; }
-    if(!on) continue; const fl = REDUCED ? 1 : .85 + .15*Math.sin(t*7 + i*2), new_ = i >= isle.lit - isle.fresh ? Math.max(0, 1 - (t - isle.t0 - .5 - (i - isle.lit + isle.fresh)*.35)/1.2) : 0;
-    g.save(); for(const [R, a] of [[7, .1], [4, .24]]){ g.globalAlpha = Math.min(1, a*fl*(1 + new_*2)); g.fillStyle = '#ffd98a'; g.beginPath(); g.arc(x + .5, y - 6.5, R + new_*8, 0, 7); g.fill(); } g.restore();
-    g.fillStyle = '#ffe98a'; g.fillRect(x - 1, y - 8, 3, 3); g.fillStyle = '#ffffff'; g.fillRect(x - .5, y - 7.5, 1.5, 2); } }
-function isleWeather(g, r, t, F){   // the storm over the island: thick at first, gone when every lantern is lit
-  const want = isle.lit / LAMPS; if(!REDUCED && isle.calm < want) isle.calm = Math.min(want, isle.calm + .004); else isle.calm = want;
-  const k = 1 - isle.calm;
-  if(k > .02){ g.globalAlpha = .4*k; r(0, 0, F.W, F.H, '#10143c'); g.globalAlpha = 1;
-    const n = Math.round(k * F.W * F.H / 420); if(!REDUCED){ g.globalAlpha = .4; for(let i = 0; i < n; i++){ const y = (i*37 + (i*i*11) % 97 + t*(95 + i % 5*9)) % (F.H + 8) - 6, x = (i*53 + (i*i*3) % 71 + 400 - y*.3) % F.W; r(x, y, 1, 3, '#a8c4f0'); } g.globalAlpha = 1; }
-    const cl = F.oy > 18 ? Math.round(k*3) : 0; for(let i = 0; i < cl; i++){ const w = 34 + i*9, x = ((t*(3 + i) + i*71) % (F.W + 90)) - 70, y = 4 + (i*23) % Math.max(6, F.oy - 14); g.globalAlpha = .5; r(x + 4, y - 3, w - 14, 3, '#3a4068'); r(x, y, w, 5, '#3a4068'); r(x + 5, y + 5, w - 12, 2, '#2c3158'); g.globalAlpha = 1; } }
-  g.save(); g.translate(F.ox, F.oy); isleLamps(g, r, t, true); if(k > .05){ g.save(); g.globalAlpha = .2; g.fillStyle = '#ffb45a'; g.beginPath(); g.arc(79.5 + PL.camp[0], 97.5 + PL.camp[1], 7, 0, 7); g.fill(); g.restore(); } g.restore();
+/* THE ISLAND'S LIGHTS. Every player level past the first lights the next one, always in this order, so the lighthouse,
+   the last of the twenty, shines again at level 21. The island never shows the level number itself (that's MY TRAINER's). */
+const LIGHTS = [   // in the order they come on: name, kind, place
+  ['CAMP LANTERN', 'post', 'camp'], ['CAMP STRING LIGHTS', 'string'], ['TRAINING LANTERN', 'post', 'sp'], ['SHOP LANTERN', 'post', 'shop'], ['FAIRY LIGHTS ON THE YARD', 'fence'],
+  ['PATH LIGHTS', 'path'], ['HARBOR LANTERN', 'post', 'mp'], ['PAPER LANTERNS AT THE SHOP', 'paper'], ['TWINKLING TREES', 'trees1'], ['COLISEUM LANTERN', 'post', 'co'],
+  ['COLISEUM TORCHES', 'torch'], ['PIER LAMPS', 'pier'], ['GLOWING FLOWERS', 'flower'], ['BEACON LANTERN', 'post', 'ga'], ['CRYSTALS ON THE ROCKS', 'crystal'],
+  ['RAINBOW TREES', 'trees2'], ['LIGHTS ON THE FERRY', 'boat'], ['FIREFLIES', 'fly'], ['LANTERNS ON THE SEA', 'sea'], ['THE LIGHTHOUSE', 'house'],
+];
+const LAMPS = LIGHTS.length, BULB = ['#ffd45a', '#ff7a8a', '#6ae0ff', '#a6f07a', '#d79aff'];
+const lightCheck = () => lightsOn();
+const lightsOn = () => DEV && story.dv >= 0 ? story.dv : clamp(trLevel(trainerXp).lv - 1, 0, LAMPS), lampLit = () => lightsOn() >= LAMPS;
+let isle = {lit:0, want:0, t0:0, on:0, calm:0, key:'', at:[], news:0};   // lit: lights on now; want: how many should be; t0: when the next one may come on; on: when the last one did
+const lightK = (i, t) => i >= isle.lit ? 0 : i < isle.lit - 1 || REDUCED ? 1 : clamp((t - isle.on)/.9, 0, 1);   // 0 dark ... 1 fully lit (the newest one grows)
+const fenceP = [], dip = (x0, y0, x1, y1, d, n) => Array.from({length:n}, (_, i) => { const u = (i + .5)/n; return [x0 + (x1 - x0)*u, y0 + (y1 - y0)*u + Math.sin(u*Math.PI)*d]; });
+function lightSpots(L){   // where every light's bulbs are, in island units, per shape of the island
+  if(L._sp) return L._sp; const o = k => ([x, y]) => [x + L[k][0], y + L[k][1]], post = k => L.lamps[k], S = {}, camp = o('camp'), cl = post('camp');
+  const apex = camp([65, 84]); S.string = [...dip(apex[0], apex[1], cl[0] + .5, cl[1] - 9.5, 5, 7), ...dip(apex[0], apex[1], apex[0] - 14, apex[1] + 13, 3.4, 5)]; S.stringEnds = [[apex[0], apex[1], cl[0] + .5, cl[1] - 9.5, 5], [apex[0], apex[1], apex[0] - 14, apex[1] + 13, 3.4]];
+  S.fence = []; for(let i = 0; i < 6; i++) for(const y of [94.8, 119.8]){ if(y < 100 && i === 4) continue; const x = 20.4 + i*5.75; for(const q of dip(x, y, x + 5.75, y, 1.8, 3)) S.fence.push(o('sp')(q)); }
+  S.path = []; for(const e of Object.values(L.ends)){ const dx = e[0] - L.C[0], dy = e[1] - L.C[1], l = Math.hypot(dx, dy); for(const [u, s] of l > 36 ? [[.36, 1], [.58, -1], [.8, 1]] : [[.5, 1], [.78, -1]]){ const w = Math.sin(u*Math.PI*2)*2 + s*5; S.path.push([L.C[0] + dx*u - dy/l*w, L.C[1] + dy*u + dx/l*w]); } }
+  S.paper = dip(51.5, 111.5, 81.5, 111.5, 3.6, 5).map(o('shop')); S.paperEnds = [...o('shop')([51.5, 111.5]), ...o('shop')([81.5, 111.5])];
+  const n1 = L === PM_WIDE ? 4 : 3, tree = T => T.flatMap(([x, y, s]) => { const cy = y - s - 2.5, r = s + .5; return [[-.15, -.85], [.5, -.5], [-.62, -.35], [.1, -.2], [.78, .1], [-.85, .25], [-.2, .35], [.42, .5], [-.5, .75], [.05, .85]].map(([a, b]) => [x + a*r, cy + b*r*.95]); });
+  S.trees1 = tree(L.trees.slice(0, n1)); S.trees2 = tree(L.trees.slice(n1)); S.t1 = L.trees.slice(0, n1); S.t2 = L.trees.slice(n1);
+  S.torch = [28, 62, 118, 152].map(a => [34 + Math.cos(a*Math.PI/180)*23, 37.5 + Math.sin(a*Math.PI/180)*14]).concat([[27, 54], [41.5, 54]]).map(o('co'));
+  const pe = (L.pier || 262)/2 - 1; S.pier = [[109.5, 114.5], [117.5, 114.5], [pe + .5, 114.5]].map(o('mp')); S.win = [[85.5, 110], [93, 110]].map(o('mp'));
+  S.flower = L.flowers.flatMap(([x, y], i) => [[0, 0, 0], [3, 1.5, 1], [-2.5, 2, 2], [1, 3.5, 3]].map(([a, b, c]) => [x + a, y + b, (c + i) % 3]));
+  S.crystal = [[86, 45, 3], [89, 48.5, 2], [112.5, 43, 3], [109, 47.5, 2.4], [114, 38, 2]].map(q => [...o('ga')(q), q[2]]);
+  S.fly = Array.from({length:26}, (_, i) => { const a = i*2.39996, q = Math.sqrt((i + .5)/26)*.82; return [L.cx + Math.cos(a)*L.rx*q, L.cy + Math.sin(a)*L.ry*q]; });
+  S.house = o('ga')([102.5, 9.5]); S.boat = [L.mp[0] + 107 + (L.boat || 0), L.mp[1] + 122.5];
+  return L._sp = S;
 }
+// the sea lanterns float just off the shore, clear of the sand, the rocks, the pier and ferry, the corner buttons and each other
+function seaSpots(){
+  const F = isle.F, L = PL, key = [F.W, F.H, F.ox, F.oy].join(); if(L._sea && L._seaK === key) return L._sea; const out = [], x0 = 6 - F.ox, x1 = F.W - F.ox - 6, y0 = 6 - F.oy, y1 = F.H - F.oy - 9, wide = L === PM_WIDE;
+  const off = (x, y) => { let m = 99; for(let v = Math.ceil(L.cy - L.ry) + 1; v < L.cy + L.ry; v += 2){ const e = isleEdgeF(L, v); if(!e) continue; m = Math.min(m, Math.hypot(x < e[0] ? e[0] - x : x > e[1] ? x - e[1] : 0, y - v)); } return m; };
+  for(let i = 1; i < 900 && out.length < 14; i++){ const x = x0 + (i*.754878) % 1*(x1 - x0), y = y0 + (i*.569840) % 1*(y1 - y0), d = off(x, y); if(d < 7 || d > 21 || out.some(o => Math.hypot(o[0] - x, o[1] - y) < 19) || L.rocks.some(o => Math.hypot(o[0] - x, o[1] - y) < 11)) continue;
+    if(x > L.mp[0] + 99 && Math.abs(y - (L.mp[1] + 126)) < 22 || y < y0 + (wide ? 12 : 24) && (x < x0 + 20 || x > x1 - 20)) continue; out.push([x, y]); }
+  L._seaK = key; return L._sea = out;
+}
+function lightPools(i){   // the light each one throws on the ground: [x, y, radius, color]
+  const S = lightSpots(PL), [, k, pl] = LIGHTS[i], w = '#ffb858', mid = a => a.reduce((m, q) => [m[0] + q[0]/a.length, m[1] + q[1]/a.length], [0, 0]);
+  if(k === 'post'){ const [x, y] = PL.lamps[pl]; return [[x + .5, y - 5, 25, w]]; }
+  if(k === 'string'){ const m = mid(S.string); return [[m[0], m[1] + 6, 22, '#ff9a6a'], [S.string[9][0], S.string[9][1] + 4, 12, '#ffc060']]; }
+  if(k === 'fence'){ const [x, y] = [37 + PL.sp[0], 108 + PL.sp[1]]; return [[x - 9, y, 22, '#ffb06a'], [x + 9, y, 22, '#c8a0ff']]; }
+  if(k === 'path') return S.path.map(([x, y]) => [x, y, 11, w]);
+  if(k === 'paper'){ const m = mid(S.paper); return [[m[0], m[1] + 9, 27, '#ff9a7a']]; }
+  if(k === 'trees1' || k === 'trees2') return S[k === 'trees1' ? 't1' : 't2'].map(([x, y, s], q) => [x, y - s - 1, 15, k === 'trees1' ? '#ffd890' : ['#ff9ab0', '#8fe0ff', '#c8a8ff', '#a8f0a0'][q % 4]]);
+  if(k === 'torch') return [[34 + PL.co[0], 46 + PL.co[1], 30, '#ff9040'], ...S.torch.slice(0, 4).map(([x, y]) => [x, y, 15, '#ff8a3a'])];
+  if(k === 'pier') return [...S.pier.map(([x, y]) => [x, y + 2, 14, w]), ...S.win.map(([x, y]) => [x, y + 3, 13, '#ffc46a'])];
+  if(k === 'flower') return PL.flowers.map(([x, y], q) => [x, y + 1, 12, ['#7ab8ff', '#c890ff', '#7af0e0'][q % 3]]);
+  if(k === 'crystal') return S.crystal.map(([x, y, s]) => [x, y, 7 + s*3, '#6adcff']);
+  if(k === 'boat') return [[S.boat[0] + 11, S.boat[1] + 7, 22, '#ffd080']];
+  if(k === 'fly') return [[PL.C[0], PL.C[1], 34, '#d8f080'], [PL.cx, PL.cy - PL.ry*.45, 26, '#d8f080'], [PL.cx, PL.cy + PL.ry*.5, 26, '#d8f080']];
+  if(k === 'sea') return seaSpots().map(([x, y]) => [x, y, 12, '#ffa860']);
+  return [[...S.house, 95, '#ffe6a0'], [PL.cx, PL.cy, Math.max(PL.rx, PL.ry)*1.5, '#ffd898']];   // the lighthouse reaches everything
+}
+// the evening over the island: the dark, with every light's pool cut out of it, and the warm color the lights add
+function lightNight(F, t){
+  const last = isle.lit - 1, k = Math.round(lightK(last, t)*8)/8, key = [F.W, F.H, F.ox, F.oy, isle.lit, k, PL === PM_WIDE].join(); if(isle.key === key) return; isle.key = key;
+  const W = F.W, H = F.H, dark = new Float32Array(W*H).fill(1), rgb = new Float32Array(W*H*3), add = ([x, y, R, c], q) => { if(q <= 0) return; R *= .5 + .5*q; const cr = parseInt(c.slice(1, 3), 16), cg = parseInt(c.slice(3, 5), 16), cb = parseInt(c.slice(5, 7), 16); x += F.ox; y += F.oy;
+    for(let j = Math.max(0, Math.floor(y - R)); j < Math.min(H, y + R); j++) for(let i = Math.max(0, Math.floor(x - R)); i < Math.min(W, x + R); i++){ const d = 1 - ((i + .5 - x)**2 + (j + .5 - y)**2)/(R*R); if(d <= 0) continue; const f = d*d*q, n = j*W + i; dark[n] *= 1 - f*.88; const a = f*(R > 60 ? .1 : .26); rgb[n*3] += cr*a; rgb[n*3 + 1] += cg*a; rgb[n*3 + 2] += cb*a; } };
+  add([PL.C[0], PL.C[1] - 8, 14, '#000000'], .7); add([79.5 + PL.camp[0], 97.5 + PL.camp[1], 19, '#ff9040'], 1);   // you, and the campfire (always lit)
+  for(let i = 0; i < isle.lit; i++) for(const p of lightPools(i)) add(p, i === last ? k : 1);
+  const mk = n => { const c = isle[n] || (isle[n] = document.createElement('canvas')); if(c.width !== W) c.width = W; if(c.height !== H) c.height = H; return c.getContext('2d'); }, gd = mk('dk'), gl = mk('gl'), D = gd.createImageData(W, H), G = gl.createImageData(W, H);
+  const A = (.74 - .16*isle.lit/LAMPS)*255, low = .1 + .4*isle.lit/LAMPS, BY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+  for(let j = 0; j < H; j++) for(let i = 0; i < W; i++){ const n = j*W + i, b = (BY[(j & 3)*4 + (i & 3)] + .5)/16 - .5, a = Math.round((low + (1 - low)*dark[n])*14 + b*.9)/14, m = Math.max(rgb[n*3], rgb[n*3 + 1], rgb[n*3 + 2]), lv = m > 1 ? 50*(1 - Math.exp(-m/50))/m : 1; D.data[n*4] = 14; D.data[n*4 + 1] = 16; D.data[n*4 + 2] = 66; D.data[n*4 + 3] = clamp(a, 0, 1)*A;
+    for(let q = 0; q < 3; q++) G.data[n*4 + q] = Math.min(255, Math.round((rgb[n*3 + q]*lv*[1, .86, .8][q] + b*8)/9)*9); G.data[n*4 + 3] = 255; }
+  gd.putImageData(D, 0, 0); gl.putImageData(G, 0, 0);
+}
+function isleLamps(g, q, t){   // the lights themselves, unlit: they stand on the island from the start, waiting
+  const S = lightSpots(PL), wire = (x0, y0, x1, y1, d) => { for(const [x, y] of dip(x0, y0, x1, y1, d, Math.ceil(Math.hypot(x1 - x0, y1 - y0)*1.6))) q(x, y, .5, .5, '#2a2030'); };
+  for(const k in PL.lamps){ const [x, y] = PL.lamps[k]; g.globalAlpha = .28; q(x - 1.5, y + .5, 5, 1, '#1a3a1a'); g.globalAlpha = 1; q(x - .5, y - 4.5, 2, 5.5, '#2a1a14'); q(x, y - 4.5, 1, 5, '#8a6242'); q(x, y - 4.5, .5, 5, '#b88a5c'); q(x - 1.5, y - 8.5, 4, 4, '#1a1020'); q(x - 1, y - 9.5, 3, 1, '#a87f34'); q(x - .5, y - 10, 2, .5, '#dcb45a'); q(x - 1, y - 8, 3, 3, '#3a4a66'); q(x - .5, y - 7.5, 1, 1.5, '#6a80a4'); q(x - 1, y - 5, 3, .5, '#a87f34'); }
+  for(const [x, y] of S.path){ g.globalAlpha = .25; q(x - 1, y + .5, 3, 1, '#1a3a1a'); g.globalAlpha = 1; q(x - .5, y - 2.5, 2, 3.5, '#2a2430'); q(x, y - 2, 1, 1, '#6a80a4'); q(x, y - .5, 1, 1, '#8d899a'); }
+  for(const [x, y, x1, y1] of [S.paperEnds]) for(const [a, b] of [[x, y], [x1, y1]]){ q(a - .5, b - .5, 1.5, 15, '#2a1a14'); q(a, b, .5, 14, '#a8764a'); }
+  isleOver(g, q, t, S, wire, false);
+}
+// what hangs in front of things (wires, bulbs, torches, crystals): once unlit, and again on top of the evening when lit
+function isleOver(g, q, t, S, wire, lit){
+  const on = k => lit ? lightK(LIGHTS.findIndex(l => l[1] === k), t) : 0, tw = i => REDUCED ? 1 : .62 + .38*Math.sin(t*2.6 + i*2.1), bulb = (x, y, c, a, big) => { if(!lit){ q(x - .5, y, 1, 1, '#5a6480'); return; } if(!a) return; g.globalAlpha = a*.3; q(x - 1.5, y - .5, 3, 2, c); q(x - 1, y - 1, 2, 3, c); g.globalAlpha = a; q(x - .5, y, 1, big ? 1.5 : 1, c); q(x - .5, y, .5, .5, '#ffffff'); g.globalAlpha = 1; };
+  if(!lit){ for(const e of S.stringEnds) wire(...e); const [a, b, c, d] = S.paperEnds; wire(a, b, c, d, 3.6); }
+  let a = on('string'); if(!lit || a) S.string.forEach(([x, y], i) => bulb(x, y + .5, BULB[i % 5], a*tw(i), 1));
+  a = on('fence'); if(a) S.fence.forEach(([x, y], i) => bulb(x, y, BULB[(i*2) % 5], a*tw(i)));
+  a = on('trees1'); if(a) S.trees1.forEach(([x, y], i) => bulb(x, y, i % 4 ? '#ffe9a8' : '#ffffff', a*tw(i*1.7)));
+  a = on('trees2'); if(a) S.trees2.forEach(([x, y], i) => bulb(x, y, BULB[i % 5], a*tw(i*1.7)));
+  a = on('paper'); S.paper.forEach(([x, y], i) => { const c = [['#ff7a6a', '#ffb09a', '#b8403a'], ['#ffd45a', '#fff0b0', '#c08a2a'], ['#6ad8d0', '#c0fff4', '#2f8a88'], ['#c08aff', '#e8d0ff', '#7a4ac0'], ['#ff8ac0', '#ffd0e8', '#b8487a']][i], sw = REDUCED ? 0 : Math.round(Math.sin(t*1.5 + i)*1)/2, X = x - 1.5 + sw; if(lit && !a) return; g.globalAlpha = lit ? a : 1;
+    if(lit){ g.globalAlpha = a*(.2 + .06*Math.sin(t*3 + i)); q(X - 2, y - .5, 7, 5.5, c[0]); q(X - 1, y - 1.5, 5, 7.5, c[0]); g.globalAlpha = a; } q(X + 1, y - .5, 1, 1, '#2a2030'); q(X, y + .5, 3, 4, '#2a2030'); q(X - .5, y + 1, 4, 3, '#2a2030'); q(X, y + 1, 3, 3, lit ? c[0] : '#59607c'); q(X + 1, y + 1, 1, 3, lit ? c[1] : '#6e7694'); q(X, y + 3.5, 3, .5, lit ? c[2] : '#444a64'); q(X + 1, y + 4.5, 1, 1, lit ? '#ffd45a' : '#444a64'); g.globalAlpha = 1; });
+  a = on('torch'); for(const [i, [x, y]] of S.torch.entries()){ if(!lit){ q(x - 1, y - 1, 3, 1.5, '#2a1a14'); q(x - .5, y - 1, 2, .5, '#8a92a8'); q(x, y + .5, 1, 3, '#2a1a14'); continue; } if(!a) continue; const f = REDUCED ? 0 : Math.floor(t*8 + i*1.7) % 3; g.globalAlpha = a*.28; q(x - 2.5, y - 5.5, 6, 6, '#ff9a3c'); g.globalAlpha = a; q(x - .5, y - 3, 2, 2.5, '#ff7a2a'); q(x + (f === 1 ? .5 : 0), y - 4 - f*.5, 1, 2, '#ff9a3c'); q(x, y - 2.5, 1, 1.5, '#ffe98a'); g.globalAlpha = 1; }
+  a = on('crystal'); for(const [i, [x, y, s]] of S.crystal.entries()){ if(lit && !a) continue; const c = lit ? [['#3ab8ee', '#a8f4ff'], ['#9a7aff', '#e0d0ff']][i % 2] : ['#4a5a7a', '#6a7a9a']; g.globalAlpha = lit ? a : 1; for(let j = 0; j < s*2; j++){ const w = j < 2 ? .5 : 1.5; q(x - w/2 - .5, y - s + j*.5 + 1, w + 1, .5, '#1a2036'); q(x - w/2, y - s + j*.5 + 1, w, .5, c[0]); q(x - w/2, y - s + j*.5 + 1, .5, .5, c[1]); } if(lit && Math.sin(t*2 + i*1.9) > .75){ q(x - 1.5, y - s + 1, 3, .5, '#ffffff'); q(x - .25, y - s - .25, .5, 3, '#ffffff'); } g.globalAlpha = 1; }
+  for(const [x, y] of S.pier){ if(!lit){ q(x - 1, y - 2, 3, 3, '#1a1020'); q(x - .5, y - 1.5, 2, 2, '#3a4a66'); q(x - .5, y - 2.5, 2, .5, '#a87f34'); } else if((a = on('pier'))){ g.globalAlpha = a*.3; q(x - 2, y - 3, 5, 5, '#ffd98a'); g.globalAlpha = a; q(x - .5, y - 1.5, 2, 2, '#ffe98a'); q(x, y - 1.5, 1, 1.5, '#ffffff'); g.globalAlpha = a*.5; for(let j = 0; j < 4; j++) q(x - .5 + Math.sin(t*2 + j)*.7, y + 11 + j*1.5, 2 - j*.3, .5, '#ffd98a'); g.globalAlpha = 1; } }
+  if(!lit) return;
+  if(a) for(const [x, y] of S.win){ g.globalAlpha = a; q(x, y, 2, 2, '#ffe08a'); q(x, y, 1, 1, '#fff6cc'); g.globalAlpha = 1; }
+  a = on('flower'); if(a) S.flower.forEach(([x, y, c], i) => { const C = [['#5aa8ff', '#d0ecff'], ['#c080ff', '#f0dcff'], ['#50e8d8', '#d8fff8']][c], p = tw(i*.8); g.globalAlpha = a*.25*p; q(x - 1.5, y - 1.5, 4, 3.5, C[0]); g.globalAlpha = a; q(x, y, 1, 2, '#2c6a4a'); q(x - .5, y - .5, 2, 1, C[0]); q(x, y - 1, 1, 1, C[1]); if(!REDUCED){ const u = (t*.3 + i*.17) % 1; g.globalAlpha = a*(1 - u)*.8; q(x + Math.sin(t + i)*1.2, y - 1 - u*6, .5, .5, C[1]); } g.globalAlpha = 1; });
+  LIGHTS.forEach(([, k, pl], i) => { if(k !== 'post' || !(a = lightK(i, t))) return; const [x, y] = PL.lamps[pl], fl = REDUCED ? 1 : .88 + .12*Math.sin(t*6 + i*2); for(const [R, o] of [[6.5, .12], [3.6, .26]]){ g.globalAlpha = o*fl*a; for(let j = -R; j <= R; j += .5){ const w = Math.round(Math.sqrt(R*R - j*j)*2)/2; q(x + .5 - w, y - 6.5 + j, w*2, .5, '#ffd98a'); } } g.globalAlpha = a; q(x - 1.5, y - 8.5, 4, 4, '#4a2c14'); q(x - 1, y - 8, 3, 3, '#ffb93a'); q(x - .5, y - 7.5, 2, 2.5, '#ffe88a'); q(x, y - 7, 1, 1.5, '#ffffff'); q(x - 1, y - 9.5, 3, 1, '#e8b84a'); q(x, y - 4.5, 1, 4, '#c08a54'); g.globalAlpha = 1; });
+  a = on('path'); if(a) S.path.forEach(([x, y], i) => { g.globalAlpha = a*.3; q(x - 1.5, y - 3, 4, 3, '#ffd98a'); g.globalAlpha = a; q(x, y - 2, 1, 1, tw(i) > .5 ? '#fff0b0' : '#ffd45a'); g.globalAlpha = 1; });
+  a = on('boat'); if(a){ const by = S.boat[1] + (REDUCED ? 0 : Math.round(Math.sin(t*1.6)*2)/2), bx = S.boat[0] + (REDUCED ? 0 : Math.round(Math.sin(t*.5)*3)/2); g.globalAlpha = a; for(const x of [7, 10, 13]) q(bx + x, by + 6, 2, 2, '#ffe08a'); g.globalAlpha = 1; [...dip(1.5, 7, 14, 0, 2.2, 6), ...dip(14, 0, 20, 6.5, 1.6, 4)].forEach(([x, y], i) => bulb(bx + x, by + y, BULB[i % 5], a*tw(i))); for(let i = 0; i < 9; i++){ g.globalAlpha = a*.55*tw(i*1.3); q(bx + 2 + i*2.1 + Math.sin(t*2 + i)*.6, by + 14 + i % 3, 1.5, .5, BULB[i % 5]); } g.globalAlpha = 1; }
+  a = on('fly'); if(a) S.fly.forEach(([x, y], i) => { const X = x + Math.sin(t*.5 + i*1.3)*5 + Math.sin(t*.9 + i)*2, Y = y + Math.cos(t*.42 + i*2.1)*4 - 4, p = Math.max(0, Math.sin(t*1.5 + i*2.4)); if(p <= .05) return; g.globalAlpha = a*p*.3; q(X - 1, Y - 1, 2.5, 2.5, '#d8ff70'); g.globalAlpha = a*p; q(X, Y, .5, .5, '#fbffd0'); g.globalAlpha = 1; });
+  a = on('sea'); if(a) seaSpots().forEach(([x, y], i) => { const X = x + (REDUCED ? 0 : Math.sin(t*.35 + i)*1.5), Y = y + (REDUCED ? 0 : Math.round(Math.sin(t*1.2 + i*1.7))*.5), c = [['#ffb050', '#ffe6a0'], ['#ff8a80', '#ffd8c8'], ['#ffd060', '#fff4c0']][i % 3]; g.globalAlpha = a*.22; q(X - 3, Y - 3, 6.5, 6, c[0]); q(X - 2, Y - 4, 4.5, 8, c[0]); g.globalAlpha = a; q(X - 1.5, Y - 2, 3.5, 3.5, '#5a2c1a'); q(X - 1, Y - 1.5, 2.5, 2.5, c[0]); q(X - .5, Y - 1, 1.5, 1.5, c[1]); q(X - 2, Y + 1.5, 4.5, .5, '#3a1c14'); for(let j = 0; j < 3; j++){ g.globalAlpha = a*(.5 - j*.14); q(X - 1 + Math.sin(t*2 + i + j)*.7, Y + 3 + j*1.5, 2.5 - j*.5, .5, c[1]); } g.globalAlpha = 1; });
+  // the lighthouse: two beams turning through the evening
+  a = on('house'); const [hx, hy] = S.house; if(a){ const an = t*.55; for(const s of [0, Math.PI]){ const c = Math.cos(an + s), sn = Math.sin(an + s), R = 170, ex = hx + c*R, ey = hy + sn*R*.42 + 26*Math.abs(c), w = 7 + 15*Math.max(0, .4 + sn*.6); for(const [m, o] of [[1, .13], [.55, .16], [.22, .22]]){ g.globalAlpha = a*o*(.75 + .25*sn); g.fillStyle = '#fff0b0'; g.beginPath(); g.moveTo(hx, hy); g.lineTo(ex - sn*w*m, ey + c*w*m - w*m*.4); g.lineTo(ex + sn*w*m, ey - c*w*m + w*m*.4); g.closePath(); g.fill(); } }
+    for(const [R, o] of [[13, .16], [8, .24], [4.5, .42]]){ g.globalAlpha = a*o*(REDUCED ? 1 : .9 + .1*Math.sin(t*5)); for(let j = -R; j <= R; j += .5){ const w = Math.round(Math.sqrt(R*R - j*j)*2)/2; q(hx - w, hy + j, w*2, .5, '#ffe9a0'); } } g.globalAlpha = a; q(hx - 2.5, hy - 2.5, 5, 5, '#ffe36a'); q(hx - 1.5, hy - 1.5, 3, 3, '#ffffff'); g.globalAlpha = 1; }
+  else if(bch.lit){ g.globalAlpha = .75 + .2*Math.sin(t*8); q(hx - .5, hy, 1, 1.5, '#ff9a3c'); q(hx - .5, hy + .5, .5, 1, '#ffe98a'); g.globalAlpha = 1; }   // the Keeper is beaten: a small flame waits for the rest
+}
+function lightNext(t){   // one light at a time, with a moment to look at each
+  if(isle.lit >= isle.want || t < isle.t0) return; if(!$('#isleIntro').hidden || tut.on || pmWalk || !$('#isleLights') ){ isle.t0 = t + .6; return; }
+  isle.lit++; isle.on = t; const i = isle.lit - 1, left = isle.want - isle.lit, last = isle.lit === LAMPS; isle.t0 = t + (last ? 2 : left > 6 ? .55 : left > 2 ? 1 : 1.7); if(story.lit !== isle.lit){ story.lit = isle.lit; storySave(); }
+  isle.at = lightPools(i).slice(0, last ? 1 : 8).map(p => [p[0], p[1], Math.min(p[2], 30)]);
+  if(last){ [523, 659, 784, 1047, 1319].forEach((f, k) => tone(f, f, .5, 'triangle', .06, k*.13)); flashIsle(); } else { const b = [523, 587, 659, 784, 880, 1047][i % 6]; tone(b, b, .3, 'triangle', .05); tone(b*1.5, b*1.5, .4, 'sine', .04, .1); }
+  lightSay(i, last ? 7000 : left ? 1500 : 4200);
+}
+function flashIsle(){ if(REDUCED) return; const c = $('#pmCv'); if(c.animate) c.animate([{filter:'brightness(1)'}, {filter:'brightness(1.7)', offset:.2}, {filter:'brightness(1)'}], {duration:1500, easing:'ease-out'}); }
+function lightSay(i, ms){
+  const e = $('#isleNews'), last = i === LAMPS - 1; clearTimeout(isle.news);
+  e.innerHTML = `<img alt="" src="${gaItemIcon(last ? 'flame' : 'lantern')}"><span><b>${last ? 'THE LIGHTHOUSE SHINES AGAIN!' : LIGHTS[i][0]}</b><small>${last ? 'You brought every light back to the island.' : `LIGHT ${i + 1} OF ${LAMPS}`}</small></span>`; e.hidden = false; e.classList.toggle('last', last);
+  if(e.animate && !REDUCED) e.animate([{translate:'-50% 14px', opacity:0}, {translate:'-50% 0', opacity:1}], {duration:220, easing:'ease-out'}); srSay(`${LIGHTS[i][0]} lit. Light ${i + 1} of ${LAMPS}.`);
+  isle.news = setTimeout(() => { e.hidden = true; }, ms); $('#isleLightsN').textContent = `${isle.lit}/${LAMPS}`;
+}
+function isleWeather(g, r, t, F){   // the evening, the storm (it thins out with the first lights) and everything that shines
+  isle.F = F; lightNext(t); const want = Math.min(1, isle.lit/9); if(!REDUCED && isle.calm < want) isle.calm = Math.min(want, isle.calm + .006); else isle.calm = want;
+  const k = 1 - isle.calm, q = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x*2)/2, Math.round(y*2)/2, w, h); };
+  lightNight(F, t); g.drawImage(isle.dk, 0, 0, F.W, F.H); g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = REDUCED ? .9 : .86 + .06*Math.sin(t*2.3); g.drawImage(isle.gl, 0, 0, F.W, F.H); g.restore();
+  for(let i = 0; i < 34; i++){ const x = (i*61 + 17) % F.W, y = (i*43 + (i*i*7) % 31) % F.H, e = isleEdgeF(PL, y - F.oy); if(e && x - F.ox > e[0] - 14 && x - F.ox < e[1] + 14) continue; const p = Math.sin(t*1.1 + i*1.9); if(p < .1) continue; g.globalAlpha = p*.6*(1 - k*.7); r(x, y, 2, 1, '#bcd4ff'); } g.globalAlpha = 1;   // stars on the water
+  if(k > .02){ const n = Math.round(k * F.W * F.H / 420); if(!REDUCED){ g.globalAlpha = .34; for(let i = 0; i < n; i++){ const y = (i*37 + (i*i*11) % 97 + t*(95 + i % 5*9)) % (F.H + 8) - 6, x = (i*53 + (i*i*3) % 71 + 400 - y*.3) % F.W; r(x, y, 1, 3, '#a8c4f0'); } g.globalAlpha = 1; }
+    const cl = F.oy > 18 ? Math.round(k*3) : 0; for(let i = 0; i < cl; i++){ const w = 34 + i*9, x = ((t*(3 + i) + i*71) % (F.W + 90)) - 70, y = 4 + (i*23) % Math.max(6, F.oy - 14); g.globalAlpha = .5; r(x + 4, y - 3, w - 14, 3, '#3a4068'); r(x, y, w, 5, '#3a4068'); r(x + 5, y + 5, w - 12, 2, '#2c3158'); g.globalAlpha = 1; } }
+  g.save(); g.translate(F.ox, F.oy); isleOver(g, q, t, lightSpots(PL), null, true);
+  const u = (t - isle.on)/1.1; if(u >= 0 && u < 1 && !REDUCED) for(const [x, y, R] of isle.at) for(let i = 0; i < 12; i++){ const a = i/12*6.283 + x, d = (1 - (1 - u)**3)*R*.8; g.globalAlpha = 1 - u; q(x + Math.cos(a)*d, y + Math.sin(a)*d - Math.sin(u*Math.PI)*3, i % 3 ? 1 : 1.5, i % 3 ? 1 : 1.5, i % 2 ? '#fff3b0' : '#ffd45a'); } g.globalAlpha = 1; g.restore();
+}
+/* the ISLAND LIGHTS page: how close the next light is, and all twenty in order */
+function openLights(){
+  const n = lightsOn(), full = n >= LAMPS, L = trLevel(trainerXp), pc = full ? 100 : L.need ? Math.round(L.into/L.need*100) : 100; $('#liN').textContent = n; $('#liBulbs').innerHTML = LIGHTS.map((l, i) => `<i class="${i < n ? 'on' : i === n ? 'nx' : ''}${i === LAMPS - 1 ? ' big' : ''}" style="--b:${BULB[i % 5]}"></i>`).join('');
+  $('#liNext').innerHTML = full ? 'Every light is on. <b>The lighthouse shines again!</b>' : `Next light: <b>${LIGHTS[n][0]}</b>`; $('#liXp').hidden = $('#liHow').hidden = full; $('#liXp i').style.width = pc + '%'; $('#liXp').setAttribute('aria-label', `${pc}% of the way to the next light`);
+  $('#liList').innerHTML = LIGHTS.map(([name], i) => `<li class="${i < n ? 'on' : i === n ? 'nx' : ''}"><img alt="" src="${gaItemIcon('lantern')}"><b>${name}</b><em>${i < n ? 'LIT' : i === n ? 'NEXT' : i + 1}</em></li>`).join('');
+  $('#liDev').hidden = !DEV; $('#liDevN').textContent = story.dv < 0 ? 'REAL' : story.dv; show('lights');
+  const nx = $('#liList .nx'), l = $('#liList'); l.scrollTop = nx ? Math.max(0, nx.offsetTop - l.offsetTop - 70) : 0;
+}
+function lightsDev(d){ story.dv = d === 0 ? -1 : clamp((story.dv < 0 ? lightsOn() : story.dv) + d, 0, LAMPS); storySave(); sfx.blip(); openLights(); }
 // ---- the island's signs, opening and MAP button ----
 function isleSet(){   // what the signs say, read from your progress
   coinLoad(); $('#isleCoins').textContent = coins.c; const packs = coins.packs + coins.cpk + coins.bcpk;
   $('#isleShopDot').hidden = coins.c < PACKS.unlock.cost && !packs; $('#shopSignBtn').setAttribute('aria-label', `SHOP: ${coins.c} coins${packs ? ', packs to open' : ''}`);
   $('#campDot').hidden = $('#frNew').hidden && !!trainer;
   let run = null; try{ run = JSON.parse(STORE.getItem('critterclash.gauntlet') || 'null'); }catch(e){} $('#gaBtn small').textContent = run && run.floor ? `FLOOR ${run.floor}` : 'CLIMB'; $('#gaBtn').classList.toggle('run', !!(run && run.floor));
-  const lit = lampsLit(); isle.fresh = Math.max(0, lit - story.lit); isle.lit = lit; isle.t0 = performance.now()/1000; if(isle.fresh || !isle.calm) isle.calm = Math.min(lit, story.lit) / LAMPS;
-  if(lit !== story.lit){ story.lit = lit; storySave(); }
+  const want = lightCheck(), from = REDUCED ? want : Math.min(want, story.lit); isle.want = want; if(isle.lit !== from || !isle.calm) isle.calm = Math.min(1, from/9); isle.lit = from; isle.t0 = performance.now()/1000 + .9; isle.on = -9;   // the new ones come on one by one
+  if(from !== story.lit){ story.lit = from; storySave(); } $('#isleLightsN').textContent = `${from}/${LAMPS}`; $('#isleLights').setAttribute('aria-label', `ISLAND LIGHTS: ${want} of ${LAMPS} lit`);
 }
 function isleIn(){   // you are on the island
   if(!warm.q) warmUp();
@@ -14351,7 +14515,7 @@ function isleIntroOff(){ $('#isleIntro').hidden = true; screens.play.classList.r
 function isleBoot(){ openPlay(); screens.play.classList.add('intro'); const b = $('#isleIntro'); b.hidden = false; try{ b.focus({preventScroll:true}); }catch(e){} }
 // (for now, dev mode plays the opening on every start; players see it once)
 function isleStart(){ ac(); sfx.go(); isleIntroOff(); if(!story.seen || DEV){ beamNow(0); storyOpen(); return; } isleIn(); }
-const MAP_OFF = new Set(['play', 'story', 'trainerEdit', 'pack', 'evolve', 'result', 'pause', 'dumPick']);
+const MAP_OFF = new Set(['play', 'lights', 'story', 'trainerEdit', 'pack', 'evolve', 'result', 'pause', 'dumPick']);
 const isleNow = () => Object.keys(screens).find(k => !screens[k].hidden);
 const isleTop = k => k === 'title' || k === 'setup' || k === 'selectMode' || (k === 'online' && onView === 'choice') || (k === 'royale' && brView === 'choice') || (k === 'store' && st.v === 'hub') || (k === 'gauntlet' && gaV === 'hub');   // a place's first screen: MAP is its way back
 function isleSync(name){
@@ -14379,7 +14543,7 @@ function isleKeyM(){
   if($('#mapBtn').hidden) return false; goMap(); return true;
 }
 // ---- the places behind their menus: the harbor at dusk, inside the coliseum at night, the camp by its fire ----
-const PLACE_OF = {online:'harbor', royale:'ring', friends:'camp', codes:'camp', settings:'camp', collection:'camp', monster:'camp', trainer:'camp', trainerEdit:'camp', bag:'camp', evolve:'camp'};
+const PLACE_OF = {lights:'camp', online:'harbor', royale:'ring', friends:'camp', codes:'camp', settings:'camp', collection:'camp', monster:'camp', trainer:'camp', trainerEdit:'camp', bag:'camp', evolve:'camp'};
 const PLACE_GA = {hub:'', ws:'work', idx:'cabinet', rec:'desk'};   // the Beacon's rooms; every other page of it is the stairwell
 let place = {k:'', raf:0, next:0, base:null, w:0, h:0, off:0};
 function placeSync(name){
@@ -14760,7 +14924,8 @@ function hostSync(){   // the tutorial box shows who is talking
   tutEl.step.innerHTML = `<b>${h.n}</b><span>${h.role} \u00b7 ${tut.i + 1}/${tut.steps.length}</span>`;
 }
 const isleSteps = () => [
-  {screen:'play', place:'top', text:`Watch your step! I'm June, the ferry's mine. Here's the good news: every battle throws off <b>sparks</b>, and enough of them will light this whole island again.`},
+  {screen:'play', place:'top', text:`Watch your step! I'm June, the ferry's mine. Here's the good news: every battle throws off <b>sparks</b>, and sparks light lamps.`},
+  {screen:'play', target:()=>$('#isleLights'), place:'bottom', text:`Every time you <b>level up</b>, another light comes on. Tap here to see them all. The last one is the <b>lighthouse</b>, and I'd love to see that again.`},
   {screen:'play', target:()=>$('#campBtn'), place:'top', text:`That tent is your <b>camp</b>. Your critters are settling in already, and it's where you change your look or find your friends.`},
   {screen:'play', target:()=>$('#spBtn'), place:'top', text:`The signs tell you what's where. I'd start with Bram at <b>VS COMPUTER</b>: he'll teach you to battle, and nobody's watching.`},
   {screen:'play', place:'top', nextLabel:'GOT IT', text:`If you ever get turned around, <b>MAP</b> in the top corner${matchMedia('(hover:hover) and (pointer:fine)').matches ? ' (or the <b>M</b> key)' : ''} brings you back here. Off you go!`},
@@ -14771,6 +14936,7 @@ if(ISLE){
   $('#quitBtn').textContent = MENU_WORD; $('#menuBtn').lastChild.textContent = 'MAP'; $('#menuBtn .homei').remove();
   $('#campBtn').addEventListener('click', () => { ac(); sfx.blip(); state = 'title'; show('title'); });
   $('#shopSignBtn').addEventListener('click', () => { ac(); sfx.blip(); openStore(); });
+  $('#isleLights').addEventListener('click', () => { ac(); sfx.blip(); openLights(); }); $('#liBackBtn').addEventListener('click', () => { sfx.blip(); openPlay(); }); for(const b of document.querySelectorAll('#liDev button')) b.addEventListener('click', () => lightsDev(+b.dataset.d));
   $('#isleSetBtn').addEventListener('click', () => { ac(); sfx.blip(); openSettings('play'); });
   $('#setStory').addEventListener('click', () => { ac(); sfx.go(); tutSeen = {}; try{ STORE.setItem('critterclash.tutorial', '{}'); }catch(e){} beamNow(0); storyOpen(); });   // the tips come back as each place is visited; progress isn't touched
   $('#mapBtn').addEventListener('click', goMap); $('#isleIntro').addEventListener('click', isleStart);
@@ -15307,7 +15473,7 @@ function gaStSync(){
     box.append(b);
   }
 }
-let gaRun = null, gaPick = null, gaV = 'hub', gaSel = 0, grPick = null, grOut = null;
+let gaPg = '', gaRun = null, gaPick = null, gaV = 'hub', gaSel = 0, grPick = null, grOut = null;
 let gaBest0 = {seed:'', best:0};   // the best before this climb started (not saved): a tie is not a new best
 function gaLoad(){
   try{ const r = JSON.parse(STORE.getItem('critterclash.gauntlet') || 'null');
@@ -15685,35 +15851,34 @@ function gaEnter(){   // the run screen's rows ease in one after another
 }
 function gaSwap(){   // picking another teammate: its details slide in
   if(REDUCED) return;
-  for(const el of [$('#gaMon'), $('#gaMoves')]) el.animate([{opacity:.25, translate:'8px 0'}, {opacity:1, translate:'0 0'}], {duration:200, easing:MOTION.ease});
+  for(const el of gaPg === 'bag' ? [$('#gaBagBox')] : [$('#gaMon'), $('#gaMoves')]) el.animate([{opacity:.25, translate:'8px 0'}, {opacity:1, translate:'0 0'}], {duration:200, easing:MOTION.ease});
 }
 function gaPlay(fx, D){
   if(!fx || !gaRun || REDUCED) return;
-  const i = gaSel, m = gaRun.team[i], mhp = gaMaxHp(m);
+  const i = gaSel, m = gaRun.team[i], mhp = gaMaxHp(m), slots = [...$('#gaTeam').querySelectorAll('.gaslot')], main = !gaPg, mon = main && slots[i] || $('#gaMon'), at = (o, top) => main ? {left:'-30px', right:'-30px', textAlign:'center', top} : o;
   if(fx.floor){ const el = $('#gaFloor'); el.textContent = gaRun.floor - 1; gaLater(() => { el.textContent = gaRun.floor; gaPop(el, 1.6); tone(500, 760, .1, 'square', .025); }, D); }
   if(fx.coins && fx.coins.n){ const el = $('#gaCoins'); cancelAnimationFrame(el._tick || 0); el.textContent = fx.coins.from;
-    gaLater(() => { gaCount(el, fx.coins.from, gaRun.coins, 650); gaFloat(el.parentElement, '+' + fx.coins.n, '#ffd23f', {right:(el.offsetWidth + 8) + 'px', bottom:'6px'}); tone(1100, 1500, .06, 'square', .02); }, D + 180); }
-  if(fx.txp){ const mon = $('#gaMon'); gaLater(() => gaFloat(mon, `+${fx.txp} TRAINER XP`, '#9fd0ff', {right:'12px', top:'10px'}), D + 420); }
-  if(fx.cxp){ const mon = $('#gaMon'); gaLater(() => gaFloat(mon, `+${fx.cxp} XP`, '#7fe08a', {right:'12px', top:'30px'}), D + 660); }
-  if(fx.news && fx.news.length){ const mon = $('#gaMon'); gaLater(() => { gaFloat(mon, fx.news[0].split('!')[0] + '!', '#ffd23f', {left:'50%', top:'4px'}); tone(780, 1560, .2, 'square', .03); }, D + 1100); }
-  if(fx.bond){ const mon = $('#gaMon'); gaLater(() => gaFloat(mon, `BOND +${fx.bond} CARDS`, '#ff9a3c', {right:'12px', top:fx.cxp ? '50px' : '30px'}), D + 900); }
+    gaLater(() => { gaCount(el, fx.coins.from, gaRun.coins, 650); gaFloat(el.parentElement, '+' + fx.coins.n, '#ffd23f', {left:'0', right:'0', textAlign:'center', bottom:'-20px'}); tone(1100, 1500, .06, 'square', .02); }, D + 180); }
+  if(fx.txp){ gaLater(() => gaFloat(main ? $('#gaNextBox') : mon, `+${fx.txp} TRAINER XP`, '#9fd0ff', {right:'12px', top:'10px'}), D + 420); }
+  if(fx.cxp){ gaLater(() => gaFloat(mon, `+${fx.cxp} XP`, '#7fe08a', at({right:'12px', top:'30px'}, '22px')), D + 660); }
+  if(fx.news && fx.news.length){ gaLater(() => { gaFloat(mon, fx.news[0].split('!')[0] + '!', '#ffd23f', at({left:'50%', top:'4px'}, '58px')); tone(780, 1560, .2, 'square', .03); }, D + 1100); }
+  if(fx.bond){ gaLater(() => gaFloat(mon, `BOND +${fx.bond} CARDS`, '#ff9a3c', at({right:'12px', top:fx.cxp ? '50px' : '30px'}, '40px')), D + 900); }
   // the picked critter's HP bar and number
   const h0 = fx.hp && fx.hp[i];
   if(h0 !== undefined && h0 !== m.hp){
     const t = $('#gaHp'), fmt = v => v <= 0 ? `FAINTED · HP 0 / ${mhp}` : `HP ${v} / ${mhp}`, a = h0 <= 0 ? 0 : Math.max(1, Math.round(mhp*h0)), b = m.hp <= 0 ? 0 : Math.max(1, Math.round(mhp*m.hp));
     t.textContent = fmt(a); gaHpFill($('#gaHpBar'), h0, m.hp, D + 300);
-    gaLater(() => { gaCount(t, a, b, 750, fmt); if(b > a) gaFloat($('#gaRun .gainfo'), `+${b - a} HP`, '#7fe08a', {left:'0', bottom:'0'}); }, D + 300);
+    gaLater(() => { gaCount(t, a, b, 750, fmt); if(b > a && !main) gaFloat($('#gaRun .gainfo'), `+${b - a} HP`, '#7fe08a', {left:'0', bottom:'0'}); }, D + 300);
   }
   // the team row: every critter's bar, and a pop on the ones that grew or evolved
-  const slots = $('#gaTeam').hidden ? [] : [...$('#gaTeam').children];
   slots.forEach((sl, k) => { const mk = gaRun.team[k], bar = sl.querySelector('.gahp i'); if(!mk) return;
-    if(fx.hp && fx.hp[k] !== undefined && bar) gaHpFill(bar, fx.hp[k], mk.hp, D + 300);
+    if(fx.hp && fx.hp[k] !== undefined && bar) { gaHpFill(bar, fx.hp[k], mk.hp, D + 300); const up = Math.round((mk.hp - fx.hp[k])*gaMaxHp(mk)); if(main && up > 0) gaLater(() => gaFloat(sl, `+${up} HP`, '#7fe08a', {left:'0', right:'0', textAlign:'center', bottom:'30px'}), D + 300); }
     const grew = fx.lv && fx.lv[k] !== undefined && fx.lv[k] < mk.lv, evo = fx.form && fx.form[k] && fx.form[k] !== gaForm(mk);
-    if(grew || evo){ const l = sl.querySelector('.gsl'); if(grew && l){ l.textContent = `LV ${fx.lv[k]}`; gaLater(() => { l.textContent = `LV ${gaLv(mk)}`; gaPop(l); }, D + 520); }
-      if(evo){ const im = sl.querySelector('img'); im.src = SPR[skinKey(fx.form[k], 0)].front.img.toDataURL(); gaLater(() => { im.src = SPR[skinKey(gaForm(mk), 0)].front.img.toDataURL(); gaPop(im, 1.3); }, D + 960); } }
+    if(grew || evo){ const l = sl.querySelector('.gsl'); if(grew && l){ l.textContent = `LV ${fx.lv[k]}`; gaLater(() => { l.textContent = `LV ${gaLv(mk)}`; gaPop(l); if(main){ gaFloat(sl, 'LEVEL UP!', '#ffd23f', {left:'-20px', right:'-20px', textAlign:'center', top:'46px'}); if(k === i) tone(660, 1320, .16, 'square', .035); } }, D + 520); }
+      if(evo){ const im = sl.querySelector('img'); im.src = SPR[skinKey(fx.form[k], 0)].front.img.toDataURL(); gaLater(() => { im.src = SPR[skinKey(gaForm(mk), 0)].front.img.toDataURL(); gaPop(im, 1.3); if(main) gaFloat(sl, 'EVOLVED!', '#ff9a3c', {left:'-20px', right:'-20px', textAlign:'center', top:'30px'}); }, D + 960); } }
   });
   // the LV chip
-  if(fx.lv && fx.lv[i] !== undefined && fx.lv[i] < gaLv(m)){
+  if(!main && fx.lv && fx.lv[i] !== undefined && fx.lv[i] < gaLv(m)){
     const el = $('#gaLv'); el.textContent = `LV ${fx.lv[i]}`;
     gaLater(() => { el.textContent = `LV ${gaLv(m)}`; gaPop(el, 1.5); gaFloat(el.parentElement, 'LEVEL UP!', '#ffd23f', {left:(el.offsetWidth + 10) + 'px', top:'1px'}); tone(660, 1320, .16, 'square', .035); }, D + 520);
   }
@@ -15734,7 +15899,7 @@ const GA_VIEWS = {hub:'#gaHub', rec:'#gaRec', cards:'#gaCardsView', start:'#gaSt
    clouds, rain and (STORM 3+) lightning; and on the rocks in front sits your critter looking out to sea: the one on your
    climb, or else your favorite starter. It only animates while the hub shows. */
 const BCH_W = 128, BCH_H = 160, BCH_STARS = Array.from({length:44}, (_, i) => [(i*53 + 7) % BCH_W, (i*29 + 3) % 78, i]).filter(([x, y]) => !(x > 96 && x < 112 && y < 22));
-let bchRaf = 0, bch = {lit:false, storm:0, lh:1, crit:null, name:''}, bchHot = null;
+let bchRaf = 0, bch = {lit:false, full:false, storm:0, lh:1, crit:null, name:''}, bchHot = null;
 let bchFit = null;
 function bchRefit(){ const f = worldFit($('#bcHero'), $('#gaMap'), BCH_W, BCH_H, [$('#gaTitle'), $('#gaStep')], [$('#gaBackBtn')]); if(f) bchFit = f; return f; }
 const BCH_SPOT = {gaClimbBtn:[44, 52, 15, 46], gaWsBtn:[15, 84, 17, 15], gaIdxBtn:[17, 132, 15, 11], gaRecBtn:[110, 124, 18, 16]};
@@ -15744,8 +15909,8 @@ function bcHeroSet(){   // what the scene shows, read from your progress
   if(gaRun && gaRun.team && gaRun.team[0]){ id = gaRun.team[0].id; key = gaForm(gaRun.team[0]); }
   else { const fav = Object.entries(st.starts || {}).filter(([k]) => PLAY_IDS.includes(k)).sort((x, y) => y[1] - x[1])[0]; if(fav){ id = fav[0]; key = gaBase(id); } }
   let img = null; try{ if(key && SPR[skinKey(key, 0)]) img = SPR[skinKey(key, 0)].back.img; }catch(e){ img = null; }
-  bch = {lit: st.champs > 0 || bcp.ms.includes('keeper'), storm: bcp.storm ? clamp(bcp.stormOn | 0, 0, 5) : 0, lh: clamp(st.lh | 0, 1, 6), crit: img, name: key && SPECIES[key] ? SPECIES[key].name : ''};
-  $('#bcHero').setAttribute('aria-label', [bch.lit ? 'The lighthouse at night, its lamp lit' : 'The lighthouse at night, its lamp still dark',
+  bch = {lit: st.champs > 0 || bcp.ms.includes('keeper'), full: ISLE ? lampLit() : st.champs > 0, storm: bcp.storm ? clamp(bcp.stormOn | 0, 0, 5) : 0, lh: clamp(st.lh | 0, 1, 6), crit: img, name: key && SPECIES[key] ? SPECIES[key].name : ''};
+  $('#bcHero').setAttribute('aria-label', [bch.full ? 'The lighthouse at night, its lamp lit' : bch.lit ? 'The lighthouse at night, a small flame in its lamp' : 'The lighthouse at night, its lamp still dark',
     bch.lh > 1 ? `${bch.lh - 1} more lights far across the sea` : '', bch.storm ? `a storm is rolling in` : '', bch.name ? `${bch.name} looks out to sea` : ''].filter(Boolean).join(', ') + '.');
 }
 // the Beacon hub's scene, 128 x 160: night sky and sea, the keeper's cottage (the WORKSHOP), the lighthouse (its door is
@@ -15777,7 +15942,7 @@ function bcHeroDraw(t, cv){
   for(let y = HZ; y < BCH_H; y++) r(0, y, BCH_W, 1, y < HZ + 5 ? '#17365f' : y < HZ + 14 ? '#132d53' : y < HZ + 40 ? '#0f2445' : '#0c1d3a');   // the sea
   for(let i = 0; i < 30; i++){ const y = HZ + 1 + (i*7) % 74, sp = 4 + (i % 3)*3 + (storm ? 4 : 0), x = ((i*37 + t*sp) % (BCH_W + 12)) - 6; r(x, y, 3 + i % 3, 1, i % 4 ? '#2f5f9a' : '#5a8ac8'); }
   const lx = 44, ly = 22;
-  if(bch.lit){ const a = Math.sin(t*.8), ex = lx + a*130, w = 4 + 12*(1 - Math.abs(a));   // the beam sweeps the sea
+  if(bch.full){ const a = Math.sin(t*.8), ex = lx + a*130, w = 4 + 12*(1 - Math.abs(a));   // the beam sweeps the sea
     g.save(); g.globalAlpha = .14 + .2*(1 - Math.abs(a)); g.fillStyle = '#ffe9a0';
     g.beginPath(); g.moveTo(lx, ly - 1); g.lineTo(ex, ly - 4 - w); g.lineTo(ex, ly - 4 + w); g.lineTo(lx, ly + 1); g.closePath(); g.fill();
     g.globalAlpha = .25 + .25*(1 - Math.abs(a)); g.beginPath(); g.arc(lx, ly, 6 + 3*(1 - Math.abs(a)), 0, Math.PI*2); g.fill(); g.restore(); }
@@ -15811,7 +15976,8 @@ function bcHeroDraw(t, cv){
   r(lx - 12, 91, 24, 6, '#5e5866'); r(lx - 12, 91, 24, 1, '#7e7888'); for(let x = lx - 11; x < lx + 12; x += 5) r(x, 93 + (x % 2), 3, 1, '#4a4452');
   r(lx - 4, 84, 8, 12, '#2a1a12'); r(lx - 3, 85, 6, 11, '#4a2e1a'); g.globalAlpha = .35 + .2*Math.sin(t*3); r(lx - 6, 82, 12, 15, '#ffcf6a'); g.globalAlpha = 1; r(lx - 3, 85, 6, 11, '#4a2e1a'); r(lx + 1, 90, 1, 2, '#ffd45a');
   r(lx - 10, 27, 20, 3, '#120d1c'); for(let k = 0; k < 9; k++) r(lx - 9 + k*2, 25, 1, 2, '#120d1c');
-  if(bch.lit){ g.globalAlpha = .85 + .15*Math.sin(t*9); r(lx - 5, 17, 10, 8, '#ffe36a'); r(lx - 3, 19, 6, 4, '#ffffff'); g.globalAlpha = 1; }
+  if(bch.full){ g.globalAlpha = .85 + .15*Math.sin(t*9); r(lx - 5, 17, 10, 8, '#ffe36a'); r(lx - 3, 19, 6, 4, '#ffffff'); g.globalAlpha = 1; }
+  else if(bch.lit){ const f = REDUCED ? 0 : Math.floor(t*8) % 2; r(lx - 2, 21, 4, 4, '#ff8a34'); r(lx - 1, 20 - f, 2, 4, '#ffb04a'); r(lx - 1, 23, 2, 2, '#ffe98a'); }   // the Keeper's flame, until the whole island is lit
   else { r(lx - 5, 17, 10, 8, '#2a3048'); r(lx - 3, 18, 1, 5, '#4a5478'); }
   r(lx - 6, 17, 1, 8, '#120d1c'); r(lx + 5, 17, 1, 8, '#120d1c');
   r(lx - 6, 15, 12, 2, '#8a2a24'); r(lx - 5, 13, 10, 2, '#8a2a24'); r(lx - 3, 11, 6, 2, '#8a2a24'); r(lx - 1, 8, 2, 3, '#120d1c');
@@ -15861,6 +16027,12 @@ for(const el of document.querySelectorAll('#gaMap .wspot')){
   el.addEventListener('pointerenter', on); el.addEventListener('pointerleave', off); el.addEventListener('focus', on); el.addEventListener('blur', off); el.addEventListener('click', () => { bchHot = null; }); }
 function bcHeroTick(now){ bchRaf = 0; if(screens.gauntlet.hidden || gaV !== 'hub') return; bcHeroDraw(now/1000); if(!REDUCED) bchRaf = requestAnimationFrame(bcHeroTick); }
 function bcHeroStart(){ bchRefit(); if(REDUCED) bcHeroDraw(0); else if(!bchRaf) bchRaf = requestAnimationFrame(bcHeroTick); }
+const gaDisarm = () => { ga.armed = false; clearTimeout(ga.armT); $('#gaQuitBtn').classList.remove('arm'); $('#gaQuitBtn span').textContent = 'GIVE UP'; };
+// the climb screen's pages: '' = the climb, 'mon' = one critter up close, 'bag' = the items
+function gaPage(p){
+  if(p === gaPg || !gaRun) return; gaPg = p; gaDisarm(); gaRender(); screens.gauntlet.scrollTop = 0;
+  if(!REDUCED) for(const c of $('#gaRun').children) if(c.id !== 'gaTeam' && !c.classList.contains('gaact') && c.getClientRects().length) c.animate([{opacity:0, translate:'0 8px'}, {opacity:1, translate:'0 0'}], {duration:200, easing:MOTION.ease});
+}
 function gaView(v){
   const was = gaV, inner = viewOut(screens.gauntlet) && was !== v; gaV = v; screens.gauntlet.classList.toggle('worldscr', v === 'hub');
   for(const k in GA_VIEWS) $(GA_VIEWS[k]).hidden = k !== v;
@@ -15868,7 +16040,7 @@ function gaView(v){
   $('#gaStep').textContent = v === 'hub' ? 'PLAY' : 'BEACON';
   $('#gaGoBtn').hidden = v !== 'start'; $('#gaMsg').hidden = $('#gaBackBtn').hidden = v === 'run';   // the run screen has no message line and no BACK (the back gesture still goes to the hub)
   if(ISLE) isleSync();   // (all of this before the hub's scene is measured: measured too early, it came in small and then grew)
-  ga.armed = false; $('#gaQuitBtn').textContent = 'ABANDON CLIMB';
+  gaPg = ''; gaDisarm(); screens.gauntlet.classList.toggle('climbing', v === 'run');
   if(v === 'hub'){
     $('#gaClimbSub').textContent = gaRun ? `Continue: floor ${gaRun.floor}` : ''; $('#gaClimbSub').hidden = !gaRun;
     bcpLoad(); $('#gaWsSub').textContent = `${bcp.oil} OIL`;
@@ -16018,8 +16190,8 @@ function gaBuildCards(){
   $('#gaGoBtn').disabled = !gaPick || !PLAY_IDS.includes(gaPick);
   layoutCards(); flipSync();
 }
-// the team row: tap a critter to pick it (items are used on it; MAKE LEAD sends it out first)
-function gaTeamRow(el, onPick, selIdx){
+// the team row: tap a critter to see it, or, on the TEAM and BAG pages, to switch to it
+function gaTeamRow(el, onPick, selIdx, open){
   el.innerHTML = '';
   gaRun.team.forEach((m, i) => {
     const key = gaForm(m), b = document.createElement('button'), r = m.hp;
@@ -16031,6 +16203,7 @@ function gaTeamRow(el, onPick, selIdx){
     b.addEventListener('click', () => onPick(i));
     el.append(b);
   });
+  if(open) for(let i = gaRun.team.length; i < 3; i++){ const d = document.createElement('span'); d.className = 'gaopen'; d.textContent = 'OPEN'; el.append(d); }   // room for someone who joins on the way
 }
 function gaRender(enter){
   if(!gaRun) return;
@@ -16041,11 +16214,11 @@ function gaRender(enter){
   const w = f.w, tag = f.stop === 'shop' ? 'SUPPLY BOAT' : f.stop === 'study' ? 'STUDY' : f.stop === 'event' ? 'EVENT' : f.kind === 'boss' ? 'KEEPER' : f.kind === 'trainer' ? 'TRAINER' : f.kind === 'defend' ? `WAVE ${w.defend}/${BC.waves}` : '';
   $('#gaTag').textContent = tag; $('#gaTag').hidden = !tag;
   // where the run is: the lighthouse (and its night), the part of it, and the night's weather
-  $('#gaPlace').textContent = (w.lh === 1 ? 'BEACON' : `NIGHT ${w.lh} · ${bcLh(w)}`) + ' · ' + (w.defend ? 'LAMP DEFENSE' : BC.parts[w.part].name);
+  $('#gaPlace').textContent = (w.lh === 1 ? '' : `NIGHT ${w.lh} · ${bcLh(w)} · `) + (w.defend ? 'LAMP DEFENSE' : BC.parts[w.part].name);
   $('#gaTwist').textContent = w.tw ? `${w.tw.name}: ${w.tw.line.replace(/^[^:]*: /, '')}` : ''; $('#gaTwist').hidden = !w.tw;
   $('#gaWhere').classList.toggle('night', w.lh > 1);
-  $('#gaTeam').hidden = gaRun.team.length < 2;
-  gaTeamRow($('#gaTeam'), i => { if(i === gaSel) return; gaSel = i; sfx.blip(); gaRender(); gaSwap(); }, gaSel);
+  $('#gaRun').dataset.pg = gaPg; $('#gaMonBtn').setAttribute('aria-pressed', String(gaPg === 'mon')); $('#gaBagBtn').setAttribute('aria-pressed', String(gaPg === 'bag'));
+  gaTeamRow($('#gaTeam'), i => { if(!gaPg){ gaSel = i; sfx.blip(); gaPage('mon'); return; } if(i === gaSel) return; gaSel = i; sfx.blip(); gaRender(); gaSwap(); }, gaPg ? gaSel : -1, !gaPg);   // on the main page a tap opens that critter; on the others it switches to it
   $('#gaImg').src = SPR[skinKey(key, 0)].front.img.toDataURL();
   $('#gaName').textContent = sp.name;
   $('#gaLv').textContent = `LV ${gaLv(m)}`;
@@ -16053,10 +16226,11 @@ function gaRender(enter){
   $('#gaHpBar').style.width = Math.round(hp / mhp * 100) + '%'; $('#gaHpBar').style.background = hpCol(m.hp);
   $('#gaHp').textContent = m.hp <= 0 ? `FAINTED · HP 0 / ${mhp}` : `HP ${hp} / ${mhp}`;
   $('#gaMoves').innerHTML = gaMoveRows(m, gaLv(m));
-  const lb = $('#gaLeadBtn'); lb.hidden = gaSel === 0 || m.hp <= 0;
+  const lb = $('#gaLeadBtn'); lb.hidden = gaSel === 0 || m.hp <= 0; lb.textContent = `SEND ${sp.name} OUT FIRST`;
+  $('#gaFor').innerHTML = `For <b>${sp.name}</b><small>${m.hp <= 0 ? 'FAINTED' : `HP ${hp} / ${mhp}`}</small>`;
   // the bag: items to use on the picked critter, and the held items working for the whole team
   const bag = $('#gaBag'); bag.innerHTML = '';
-  for(const [k, n] of Object.entries(gaRun.bag)){
+  for(const [k, n] of Object.entries(gaRun.bag).sort((x, y) => !!gaUseWhy(x[0], m) - !!gaUseWhy(y[0], m))){   // what helps right now comes first
     const it = GA_ITEMS[k], b = document.createElement('button'), why = gaUseWhy(k, m);
     b.type = 'button'; b.className = 'btn alt gaitem'; b.disabled = !!why;
     b.innerHTML = gaItemRow(k, it.name, why || '', why ? `×${n}` : `USE · ×${n}`, why ? '' : 'ok');   // a usable item needs no line: its USE chip says it
@@ -16085,12 +16259,14 @@ function gaRender(enter){
   }
   const ks = GEAR.ks[gaRun.ks], line = [ks ? `KEEPSAKE: ${ks.name}${gaRun.ks === 'lantern' && gaRun.lant ? ' (USED)' : ''}` : ''].filter(Boolean);
   $('#gaHeld').textContent = line.join(' · ');
-  $('#gaHeld').hidden = !line.length; $('#gaBagBox').hidden = !bag.children.length && !line.length;
+  $('#gaHeld').hidden = !line.length;
+  { const n = [gaRun.bag, gaRun.held].reduce((a, o) => a + Object.values(o).reduce((x, y) => x + y, 0), 0), ok = Object.keys(gaRun.held).length > 0 || Object.keys(gaRun.bag).some(k => gaRun.team.some(x => !gaUseWhy(k, x))), e = $('#gaBagN');
+    e.textContent = n; e.hidden = !n; e.classList.toggle('ok', ok); $('#gaBagBtn').setAttribute('aria-label', `BAG: ${n} item${n === 1 ? '' : 's'}${ok ? ', something to use' : ''}`); }   // green: something in there can be used or given now
   const first = gaRun.floor === 1, n = f.foes.length;   // the first encounter: BEGIN instead of NEXT
   // what's next, in its own box: the wild critter, or the trainer, with its level and any extra power
   const pw = f.mult > 1 ? ` · +${Math.round((f.mult - 1)*100)}% POWER` : '', ni = $('#gaNextImg');
   $('#gaNextBox').classList.toggle('boss', f.kind === 'boss');
-  $('#gaNextL').textContent = first ? 'FIRST UP' : f.kind === 'boss' ? 'TOP OF THE LIGHTHOUSE' : f.kind === 'defend' ? `LAMP DEFENSE · WAVE ${w.defend} OF ${BC.waves}` : 'NEXT';
+  $('#gaNextL').textContent = first ? 'FIRST UP' : f.kind === 'boss' ? 'TOP OF THE LIGHTHOUSE' : f.kind === 'defend' ? `LAMP DEFENSE · WAVE ${w.defend} OF ${BC.waves}` : f.stop === 'event' ? 'NEXT · EVENT' : 'NEXT';
   if(f.kind === 'wild'){ ni.className = ''; ni.src = SPR[skinKey(f.key, 0)].front.img.toDataURL(); }
   else { ni.className = 'tr'; ni.src = trainerCanvas(npcLook(f.tr), 'stand').toDataURL(); }
   if(f.kind === 'defend'){ ni.className = ''; ni.src = SPR[skinKey(f.key, 0)].front.img.toDataURL(); }
@@ -16886,6 +17062,7 @@ $('#gaFightBtn').addEventListener('click', e => { ac(); if(e.currentTarget.datas
 $('#rsGoBtn').addEventListener('click', () => { if(gaRun && gaFloor(gaRun.floor).stop === 'shop') gaPass(); });
 $('#rsRerollBtn').addEventListener('click', () => { const sh = gaRun && gaRun.shop; if(!sh || sh.rr || !bcpHas('look')) return;
   sh.stock = gaShopStock(sh.n, ':r'); sh.sold = []; sh.rr = 1; gaSave(); sfx.go(); rsRender(); gaMsg('The crew brings up different things.'); });
+$('#gaMonBtn').addEventListener('click', () => { ac(); sfx.blip(); gaPage(gaPg === 'mon' ? '' : 'mon'); }); $('#gaBagBtn').addEventListener('click', () => { ac(); sfx.blip(); gaPage(gaPg === 'bag' ? '' : 'bag'); }); $('#gaDoneBtn').addEventListener('click', () => { sfx.blip(); gaPage(''); });
 $('#gaLeadBtn').addEventListener('click', () => { if(!gaRun || !gaSel || gaRun.team[gaSel].hp <= 0) return; const [m] = gaRun.team.splice(gaSel, 1); gaRun.team.unshift(m); gaSel = 0; gaSave(); sfx.blip(); gaRender(); gaMsg(`${SPECIES[gaForm(m)].name} will lead.`); });
 $('#gaRShopBtn').addEventListener('click', () => { sfx.blip(); gaMsg(''); gaView('rshop'); });
 $('#grTakeBtn').addEventListener('click', () => { ac(); grTake(); });
@@ -16896,7 +17073,7 @@ $('#gaRecBtn').addEventListener('click', () => { sfx.blip(); gaMsg(''); gaView('
 $('#gaWsBtn').addEventListener('click', () => { sfx.blip(); gaMsg(''); gaView('ws'); });
 $('#gaIdxBtn').addEventListener('click', () => { sfx.blip(); gaMsg(''); gaView('idx'); });
 $('#gaQuitBtn').addEventListener('click', () => {
-  if(!ga.armed){ ga.armed = true; $('#gaQuitBtn').textContent = 'ABANDON? TAP AGAIN'; sfx.blip(); clearTimeout(ga.armT); ga.armT = setTimeout(() => { ga.armed = false; $('#gaQuitBtn').textContent = 'ABANDON CLIMB'; }, 3000); return; }
+  if(!ga.armed){ ga.armed = true; $('#gaQuitBtn').classList.add('arm'); $('#gaQuitBtn span').textContent = 'SURE?'; sfx.blip(); clearTimeout(ga.armT); ga.armT = setTimeout(gaDisarm, 3000); return; }
   sfx.blip(); gaOver('Climb abandoned.');
 });
 // BACK: the hub goes to PLAY; a reward, the supply boat or an event goes to the run; every other view goes to the hub
@@ -19257,7 +19434,7 @@ function wsSteps(){   // Wick, like everything in the Beacon
 }
 function holdSteps(){
   return [
-    {screen:'gauntlet', target:()=>$('#gaBag .give'), place:'top', nextLabel:'GOT IT', text:`That's one to <b>hold</b>, so it's no use in your BAG. ${tapW(true)} <b>GIVE</b> to hand it to the critter you picked. Only the holder gets the boost, and it can carry as many as you like. ${tapW(true)} an item under <b>HOLDING</b> to take it back.`},
+    {screen:'gauntlet', target:()=>{ if(gaPg !== 'bag') gaPage('bag'); return $('#gaBag .give'); }, place:'top', nextLabel:'GOT IT', text:`Here's your BAG, and that's one to <b>hold</b>: it does nothing in here. ${tapW(true)} <b>GIVE</b> to hand it to the critter you picked. Only the holder gets the boost, and it can carry as many as you like. ${tapW(true)} an item under <b>HOLDING</b> in <b>TEAM</b> to take it back.`},
   ];
 }
 function ixSteps(){
@@ -19278,7 +19455,7 @@ function gaSteps(){
     {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'It\'s a strange place, too. Everyone starts at <b>LV 0</b> in there and grows 1 LV with every win. When a critter could <b>learn a new move</b>, you decide which ones it keeps. <b>DMG</b> shows about how much each one does right now.'},
     {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'You won\'t be alone for long. Critters by the <b>campfire</b> may join you, even ones you haven\'t unlocked, until you\'re a team of 3. Keep an eye out for <b>items</b> as well, and tap one to take it.'},
     {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'Some floors have no battle. The <b>supply boat</b> sells things for the <b>sparks</b> you win, and in the <b>study</b> critters learn moves beyond their level. An <b>event</b> can go either way, so choose carefully.'},
-    {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'Every 5th floor there\'s a <b>trainer</b> on the stairs. And at the top, <b>the Keeper</b>. Win up there and the great lamp burns again.'},
+    {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'Every 5th floor there\'s a <b>trainer</b> on the stairs. And at the top, <b>the Keeper</b>. Beat the Keeper and the lamp has its flame back. It will shine again once <b>every light on the island</b> is lit.'},
     ...(tutSeen.ga ? [...bcSteps(), ...wsSteps(), ...ixSteps()].map(x => Object.assign({}, x, {nextLabel: undefined})) : []),   // the first time these wait for the next visits; a replay has them all
     {screen:'gauntlet', target:()=>$(CARDS_ON ? '#gaCardsBtn' : '#gaRecBtn'), place:'top', ...(CARDS_ON ? {} : {nextLabel:'GOT IT'}), text:'What you learn in there follows you out: every win gives <b>XP</b> to you and to your critters back at camp. ' + (CARDS_ON ? '' : 'You can change a starter&rsquo;s <b>MOVES</b> before you set off. ') + (SHOP_OPEN ? 'When a climb ends, you earn <b>embers</b>. Spend them in the <b>SHOP</b> on the home screen on card packs and the daily cards. ' : '') + (CARDS_ON ? '' : 'Mind the third step!')},
     ...(CARDS_ON ? [{screen:'gauntlet', target:()=>$('#gaCardsBtn'), place:'top', nextLabel:'GOT IT', text:`In <b>CARDS</b>, see the cards you've collected from packs and wins. ${tapW(true)} a card to see the moves it learns in a climb.`}] : []),
