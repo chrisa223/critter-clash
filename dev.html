@@ -91,8 +91,9 @@ button{border:0;border-radius:0}
 #dumTabs{width:100%;max-width:min(94cqw,420px)}
 #dumMoves{width:100%;max-width:min(94cqw,420px);box-sizing:border-box;padding:4px 6px} #dumMoves[hidden],#dumScroll[hidden]{display:none}
 .dumh{margin:0 0 7px;font-family:var(--label);font-size:16px;letter-spacing:.06em;line-height:1;color:var(--muted);text-align:left} #dumOnBtn + .dumh{margin-top:14px}
-#dumOnBtn{display:grid;gap:9px} #dumMore{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;max-height:30cqh;overflow-y:auto;padding:4px;margin:-4px}
-#dumMoves .mrow{min-height:44px;box-sizing:border-box;min-width:0} #dumMoves .mrow > span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} #dumMore .mrow{padding:8px 8px 8px 14px;font-size:16px}
+#dumOnBtn{display:grid;gap:9px} #dumMore{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:4px;margin:-4px}
+#dumMoves .mrow{touch-action:none;cursor:var(--cur-open,grab);min-height:44px;box-sizing:border-box;min-width:0} #dumMoves .mrow > span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} #dumMore .mrow{min-height:38px;padding:6px 8px 6px 14px;font-size:16px}
+@media (max-height:700px){ #dumOnBtn{gap:7px} #dumMore{gap:7px 9px} #dumOnBtn .mrow{min-height:40px} #dumMore .mrow{min-height:34px} #dumOnBtn + .dumh{margin-top:11px} .dumline{margin-top:9px} }
 #dumMore .none{grid-column:1/-1;margin:0;font-family:var(--label);font-size:17px;line-height:1.15;color:var(--cream);text-align:center;padding:10px 6px}
 .dumline{margin:12px 0 0;min-height:20px;font-family:var(--label);font-size:17px;line-height:1.1;color:var(--cream);text-align:center}
 #dumScroll{width:100%;max-width:min(94cqw,420px);max-height:62cqh;padding:6px;box-sizing:border-box;overflow-y:auto} #dumPick .favgrid{margin:auto}
@@ -1836,8 +1837,8 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 .drag-ghost > span:first-child{white-space:nowrap}
 .drag-ghost{position:fixed;z-index:200;pointer-events:none;margin:0;rotate:-3deg;opacity:.85;
   box-shadow:inset 6px 0 0 var(--tc),0 0 0 3px var(--ink),0 0 0 6px var(--volt),6px 8px 0 rgba(0,0,0,.45)}
-#monMoves.drop-ok .mrow{box-shadow:inset 6px 0 0 var(--tc),0 0 0 3px var(--ink),0 0 0 5px #8a7fb0}
-#monMoves.drop-ok .mrow.drop-over{background:#fff4c2;translate:0 -2px;box-shadow:inset 6px 0 0 var(--tc),0 0 0 3px var(--ink),0 0 0 6px var(--volt)}
+:is(#monMoves,#dumOnBtn).drop-ok .mrow{box-shadow:inset 6px 0 0 var(--tc),0 0 0 3px var(--ink),0 0 0 5px #8a7fb0}
+:is(#monMoves,#dumOnBtn).drop-ok .mrow.drop-over{background:#fff4c2;translate:0 -2px;box-shadow:inset 6px 0 0 var(--tc),0 0 0 3px var(--ink),0 0 0 6px var(--volt)}
 .mrow.just{animation:justEq .45s cubic-bezier(.2,.8,.2,1) 1}
 @keyframes justEq{0%{background:var(--volt);scale:1.04}100%{scale:1}}
 @media (prefers-reduced-motion:reduce){.mrow.just{animation:none}.drag-ghost{rotate:none}}
@@ -10967,19 +10968,24 @@ function dumView(tab){   // two tabs: which critter, and which 3 moves are on th
   bcTabs($('#dumTabs'), [['crit', 'CRITTER', 'paw', P.name], ['mv', 'MOVES', 'scrollC', `${knownMoves(P.key).length} KNOWN`]], tab, t => { dumSel = ''; dumView(t); }); if(mv) dumMvRender();
 }
 function dumMvRender(just){
+  dragEnd(false);
   const on = P.sp.moves, more = knownMoves(P.key).filter(m => !on.includes(m)), row = m => { const b = document.createElement('button'); b.type = 'button'; b.className = 'mrow' + (m === dumSel ? ' pick' : '') + (just && just.includes(m) ? ' just' : ''); b.dataset.move = m; b.style.setProperty('--tc', TYPES[MOVES[m].type].c);
-    b.innerHTML = `<span>${MOVES[m].name}</span>${on.includes(m) ? chipHtml(MOVES[m].type) : ''}`; b.setAttribute('aria-label', `${MOVES[m].name}, ${MOVES[m].type}${on.includes(m) ? ', on a button' : ''}`); b.setAttribute('aria-pressed', String(m === dumSel)); b.addEventListener('click', () => dumMvTap(m)); return b; };
+    b.innerHTML = `<span>${MOVES[m].name}</span>${on.includes(m) ? chipHtml(MOVES[m].type) : ''}`; b.setAttribute('aria-label', `${MOVES[m].name}, ${MOVES[m].type}${on.includes(m) ? ', on a button' : ''}`); b.setAttribute('aria-pressed', String(m === dumSel)); b.addEventListener('click', () => { if(!clickBlocked()) dumMvTap(m); }); const i = on.indexOf(m); if(i >= 0){ b.dataset.slot = i; holdToDrag(b, m, i, DRAG_DUM); } else holdToDrag(b, m, undefined, DRAG_DUM); return b; };
   $('#dumOnBtn').replaceChildren(...on.map(row)); $('#dumMore').replaceChildren(...more.map(row));
   if(!more.length) $('#dumMore').innerHTML = '<p class="none">No other moves yet. New ones are learned in MY CRITTERS.</p>';
-  $('#dumLine').textContent = dumSel ? (on.includes(dumSel) ? `Now tap the move to swap it with.` : `Now tap one ON THE BUTTONS.`) : just ? 'Swapped! Only for this practice.' : 'Tap a move, then the one to swap it with.';
+  $('#dumLine').textContent = dumSel ? (on.includes(dumSel) ? `Now tap the move to swap it with.` : `Now tap one ON THE BUTTONS.`) : just ? 'Swapped! Only for this practice.' : 'Drag a move onto a button to swap it.';
 }
 function dumMvTap(m){
   const on = P.sp.moves, a = dumSel, foc = x => { const b = $(`#dumMoves [data-move="${x}"]`); if(b) b.focus({preventScroll:true}); };
   if(!a || a === m || (!on.includes(a) && !on.includes(m))){ sfx.blip(); dumSel = a === m ? '' : m; dumMvRender(); foc(m); return; }   // nothing picked yet, or another of the same kind
-  const l = on.slice(), i = l.indexOf(a), j = l.indexOf(m); if(i >= 0) l[i] = m; if(j >= 0) l[j] = a;
+  if(on.includes(a)) dumMvPut(on.indexOf(a), m); else dumMvPut(on.indexOf(m), a); foc(on.includes(a) ? m : a);
+}
+function dumMvPut(slot, m){   // move m goes on button number slot; if it was on another button, the two trade places
+  const on = P.sp.moves, a = on[slot]; if(state !== 'paused' || !dumOn() || !a || a === m || !knownMoves(P.key).includes(m)) return;
+  const l = on.slice(), i = l.indexOf(m); if(i >= 0) l[i] = a; l[slot] = m;
   P.cd = l.map(x => on.includes(x) ? P.cd[on.indexOf(x)] : 0); P.cd2 = l.map(x => on.includes(x) ? P.cd2[on.indexOf(x)] : 0);   // a move that only changes places keeps its wait; a new one is ready
   P.act = null; E.act = null; queuedMove = -1; P.sp = Object.assign({}, P.sp, {moves:l}); dumMvs[P.key] = l; buildMoveButtons();   // for this practice only: its own moves in MY CRITTERS stay as they are
-  [523,784].forEach((f, k) => tone(f, f, .08, 'square', .035, k*.07)); dumSel = ''; dumMvRender([a, m]); foc(i >= 0 ? m : a); srSay(`${MOVES[a].name} and ${MOVES[m].name} swapped.`);
+  [523,784].forEach((f, k) => tone(f, f, .08, 'square', .035, k*.07)); dumSel = ''; dumMvRender([a, m]); srSay(`${MOVES[a].name} and ${MOVES[m].name} swapped.`);
 }
 function dumSwap(id){
   const old = P; prevState = 'fight'; resumeGame(); if(lineIdOf(old.key) === id){ sfx.blip(); return; }
@@ -12708,11 +12714,13 @@ function renderMoveLists(key){
 const HOLD_MS = 280;
 let mdrag = null, noClickUntil = 0;
 const clickBlocked = () => performance.now() < noClickUntil;
-function holdToDrag(b, move, from){
+const DRAG_CARD = {card:'#monCard', box:'#monMoves', sc:'monster', drop:(slot, move) => equipInto(slot, move)};   // MY CRITTERS
+const DRAG_DUM = {card:'#dumOnBtn', box:'#dumOnBtn', sc:'dumPick', free:true, drop:(slot, move) => dumMvPut(slot, move)};   // training: onto the 3 buttons
+function holdToDrag(b, move, from, to = DRAG_CARD){
   b.addEventListener('contextmenu', ev => ev.preventDefault());
   b.addEventListener('pointerdown', ev => {
     if(mdrag || (ev.pointerType === 'mouse' && ev.button !== 0)) return;
-    mdrag = {b, move, from, mouse:ev.pointerType === 'mouse', id:ev.pointerId, x0:ev.clientX, y0:ev.clientY, x:ev.clientX, y:ev.clientY, t0:performance.now(), on:false};
+    mdrag = {b, move, from, to, mouse:ev.pointerType === 'mouse', id:ev.pointerId, x0:ev.clientX, y0:ev.clientY, x:ev.clientX, y:ev.clientY, t0:performance.now(), on:false};
     if(mdrag.mouse) return;
     b.classList.add('holding'); b.style.setProperty('--hp', 0);
     const tick = now => {
@@ -12726,17 +12734,17 @@ function holdToDrag(b, move, from){
 function dragStart(){
   const d = mdrag; d.on = true; noClickUntil = Infinity;
   try{ d.b.setPointerCapture(d.id); }catch(e){}
-  const r = d.b.getBoundingClientRect(), z = d.from === undefined ? 1 : parseFloat(getComputedStyle($('#monCard')).zoom) || 1; document.documentElement.classList.add('carry');
+  const r = d.b.getBoundingClientRect(), z = d.from === undefined ? 1 : parseFloat(getComputedStyle($(d.to.card)).zoom) || 1; document.documentElement.classList.add('carry');
   const g = d.b.cloneNode(true); g.classList.remove('holding'); g.classList.add('drag-ghost'); g.removeAttribute('aria-expanded'); g.setAttribute('aria-hidden', 'true');
   g.style.zoom = z; g.style.width = (r.width / z) + 'px'; d.z = z; d.dx = d.x - r.left; d.dy = d.y - r.top; d.g = g;
   g.style.setProperty('--gz', 1); document.body.appendChild(g); dragPlace();
-  d.b.classList.remove('holding'); d.b.classList.add('dragging'); $('#monMoves').classList.add('drop-ok');
+  d.b.classList.remove('holding'); d.b.classList.add('dragging'); $(d.to.box).classList.add('drop-ok');
   if(navigator.vibrate) try{ navigator.vibrate(18); }catch(e){}
   tone(440, 660, .07, 'square', .03);
   const scroll = () => {   // near the top or bottom edge, the page scrolls so every slot can be reached
     if(mdrag !== d) return;
     if(!d.moved && Math.hypot(d.x - d.x0, d.y - d.y0) > 24) d.moved = true;   // only once it's being carried somewhere
-    const sc = screens.monster, sr = sc.getBoundingClientRect(), edge = 70;
+    const sc = screens[d.to.sc], sr = sc.getBoundingClientRect(), edge = 70;
     const v = d.y < sr.top + edge ? -(sr.top + edge - d.y) : d.y > sr.bottom - edge ? (d.y - (sr.bottom - edge)) : 0;
     if(v && d.moved){ sc.scrollTop += Math.max(-14, Math.min(14, v * .25)); dragOver(); }
     d.raf = requestAnimationFrame(scroll);
@@ -12746,12 +12754,12 @@ function dragStart(){
 function dragPlace(){ const d = mdrag, w = d.g.offsetWidth*d.z, L = Math.max(8, Math.min(innerWidth - w - 8, d.x - d.dx));   // never past the sides (that would let the page slide sideways)
   d.g.style.left = (L / d.z) + 'px'; d.g.style.top = ((d.y - d.dy) / d.z) + 'px'; }
 function dragSlot(d){   // the move on the card it would replace: the nearest one, anywhere over the card
-  const c = $('#monCard').getBoundingClientRect(); if(d.x < c.left - 14 || d.x > c.right + 14 || d.y < c.top - 14 || d.y > c.bottom + 22) return null;
+  const c = $(d.to.card).getBoundingClientRect(); if(!c.width || d.x < c.left - 14 || d.x > c.right + 14 || d.y < c.top - 14 || d.y > c.bottom + 22) return null;
   let best = null, bd = 1e9;
-  document.querySelectorAll('#monMoves .mrow').forEach(q => { const r = q.getBoundingClientRect(), dist = Math.abs((r.top + r.bottom)/2 - d.y); if(dist < bd){ bd = dist; best = q; } });
+  document.querySelectorAll(d.to.box + ' .mrow').forEach(q => { const r = q.getBoundingClientRect(), dist = Math.abs((r.top + r.bottom)/2 - d.y); if(dist < bd){ bd = dist; best = q; } });
   return best === d.b ? null : best;
 }
-function dragOver(){ const s = dragSlot(mdrag); document.querySelectorAll('#monMoves .mrow').forEach(x => x.classList.toggle('drop-over', x === s)); }
+function dragOver(){ const s = dragSlot(mdrag); document.querySelectorAll(mdrag.to.box + ' .mrow').forEach(x => x.classList.toggle('drop-over', x === s)); }
 function dragEnd(drop){
   const d = mdrag; if(!d) return; mdrag = null; cancelAnimationFrame(d.raf); document.documentElement.classList.remove('carry');
   d.b.classList.remove('holding', 'dragging'); d.b.style.removeProperty('--hp');
@@ -12759,14 +12767,14 @@ function dragEnd(drop){
   noClickUntil = performance.now() + 350;   // the release isn't also a tap
   const slot = drop ? dragSlot(d) : null;
   if(d.g) d.g.remove();
-  $('#monMoves').classList.remove('drop-ok'); document.querySelectorAll('#monMoves .mrow').forEach(x => x.classList.remove('drop-over'));
-  if(slot) equipInto(+slot.dataset.slot, d.move);
+  $(d.to.box).classList.remove('drop-ok'); document.querySelectorAll(d.to.box + ' .mrow').forEach(x => x.classList.remove('drop-over'));
+  if(slot) d.to.drop(+slot.dataset.slot, d.move);
 }
 window.addEventListener('pointermove', ev => {
   const d = mdrag; if(!d || ev.pointerId !== d.id) return;
   d.x = ev.clientX; d.y = ev.clientY;
   if(!d.on){ const ax = Math.abs(d.x - d.x0), ay = Math.abs(d.y - d.y0); if(Math.hypot(ax, ay) <= (d.mouse ? 4 : 7)) return;
-    if(!d.mouse && d.from === undefined && ay < ax*.7){ dragEnd(false); return; }   // a finger going sideways scrolls the list
+    if(!d.mouse && !d.to.free && d.from === undefined && ay < ax*.7){ dragEnd(false); return; }   // a finger going sideways scrolls the list
     d.b.classList.remove('holding'); cancelAnimationFrame(d.raf); dragStart(); if(!mdrag) return; }
   ev.preventDefault(); dragPlace(); dragOver();
 }, {passive:false});
