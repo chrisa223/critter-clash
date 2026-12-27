@@ -4,6 +4,37 @@
 <script>/* the font stylesheet is added from script so a slow or blocked font server never holds the menu back */
 {const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Jersey+10&display=swap'; document.head.appendChild(l);}</script>
 <style>
+/* LOADING: shows before the rest of the page has arrived. Two critters clash under a dark lamp post, the sparks light it, and its
+   glow opens into the game (ldDone, at the very end of the script). Only transforms and opacity move, so it stays smooth
+   while the game is still starting. If the page never finishes, it steps aside after 25 s. */
+#loader{--u:3px;position:fixed;inset:0;z-index:99999;overflow:hidden;pointer-events:none;background:linear-gradient(#070b20,#0d1636 34%,#16264f 58%);animation:ldgone 0s 25s forwards}
+#loader *{position:absolute;box-sizing:border-box}
+@media (min-width:900px) and (min-height:600px){#loader{--u:4px}}
+.ldstar{left:50%;top:calc(58% - 90*var(--u));width:var(--u);height:var(--u);color:#aebcf0;background:currentColor;box-shadow:calc(-52*var(--u)) calc(9*var(--u)),calc(-31*var(--u)) calc(-14*var(--u)),calc(37*var(--u)) calc(-6*var(--u)),calc(55*var(--u)) calc(17*var(--u)),calc(-43*var(--u)) calc(38*var(--u)),calc(46*var(--u)) calc(45*var(--u)),calc(-86*var(--u)) calc(24*var(--u)),calc(94*var(--u)) calc(-3*var(--u)),calc(-118*var(--u)) calc(-8*var(--u)),calc(126*var(--u)) calc(33*var(--u));animation:ldtw 1.25s steps(2,jump-none) infinite alternate}
+.ldground{left:0;right:0;top:58%;bottom:0;background:linear-gradient(#2f7a45 calc(2*var(--u)),#24613a 0 calc(4*var(--u)),#1a4a30 0 calc(9*var(--u)),#133826 0 calc(20*var(--u)),#0f2c20 0)}
+.ldstage{left:50%;top:58%;width:0;height:0}
+.ldtuft{left:50%;top:calc(58% - var(--u));width:var(--u);height:calc(2*var(--u));color:#3f9a55;background:currentColor;box-shadow:calc(-61*var(--u)) 0,calc(-59*var(--u)) 0,calc(-52*var(--u)) calc(3*var(--u)),calc(-49*var(--u)) 0,calc(-12*var(--u)) calc(2*var(--u)),calc(-10*var(--u)) calc(2*var(--u)),calc(9*var(--u)) 0,calc(11*var(--u)) 0,calc(16*var(--u)) calc(3*var(--u)),calc(48*var(--u)) 0,calc(50*var(--u)) 0,calc(57*var(--u)) calc(2*var(--u)),calc(-84*var(--u)) 0,calc(-82*var(--u)) 0,calc(-97*var(--u)) calc(2*var(--u)),calc(76*var(--u)) 0,calc(88*var(--u)) calc(3*var(--u)),calc(90*var(--u)) calc(3*var(--u)),calc(107*var(--u)) 0,calc(-116*var(--u)) 0,calc(-130*var(--u)) calc(2*var(--u)),calc(124*var(--u)) calc(2*var(--u)),calc(126*var(--u)) calc(2*var(--u)),calc(-150*var(--u)) 0,calc(147*var(--u)) 0}
+.ldpost{left:calc(-1.5*var(--u));bottom:calc(-1*var(--u));width:calc(3*var(--u));height:calc(39*var(--u));background:linear-gradient(90deg,#b07a4a 33.3%,#8a5a34 0 66.6%,#5e3a22 0);box-shadow:0 0 0 var(--u) #1a1020}
+.ldlamp,.ldlit{left:calc(-12*var(--u));bottom:calc(36*var(--u));width:calc(24*var(--u));height:calc(24*var(--u));background:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAACmUlEQVR4AayVwWsTQRTGvw2EUunBi1p60BKCiEYIKJJCrBcpFPwLqqgHkaQUDwU9iAcPWoRCTsWI9GKR4EWsIgpFhEgOERQCJiIiofUQjJ40xTZUjPkmfZO33SRdoSG/mdn3Zr5vZnd2NgCfv5Mj4w0SPRJvEJ/D4MuAwrPpNMhEcgrkYOhYw4/JtgYifjWZBMmk5zCfmkVsbBx+THoaiDhnWvtVQ7X6Hb/X1lBfX2fIl0lPAwomzp7D3Xvz5rZw1uRA5CjyudfIPnuC1dpPY9at6GjApROK8X5PJi5hNB4DaxEaHNoPGg3s24uhPeEGkZyurUFj+bp5aCJM8UgkYvq+yeXNKrgSBoZDYVYGGtGEiIlosYM1cIZnHAZ2Aq1lDUR4V38/OPPJwENcGbhjeTBVhmZp4hOEhdGKDPfUxkAvSXpET+yWJvqOH7ZtZAqmrWO6r0mqwhjoJamcaWohETeJZuHKNa/1XyZtDHRCt10CofOt1O0StJGrT6uHKWXSHgO+SMViEZfzZ3BhLmTBrWmA4mY4cGr6r2UscwjcTcFg32a2XVkDWZI85Pux5+2Hmoq3R2y2sosXkU0FDHzY3ypfsbFRx9afNXC226Y3Uu2xut2O2pZMlgFrwIuulBeA4CCqj0davLgJMNZlgJ5soEsfE66/+2hqFtWnCVYedB9PshnwGPAhN+P230ugV04EXAZyDvFgK0QXIbz9M4Pl8CNce3Xawl3E3SNQUJ9HvCYuAwYIDzUecBrGmPtfPAb5pZdGg++CafgouEXZbbX5QWKtsQZye+SY5oEnHTuZbT2y+aLxFhE5tjneGnwuv3c4e8LvroaxTqwUP0DDFZDKjy/26LcGdKMJKZRyjoaxTqxUSo6GwoRawj8AAAD//79qPOoAAAAGSURBVAMAZ99dQO+PtFAAAAAASUVORK5CYII=) 0 0/100% 100%;image-rendering:pixelated}
+.ldlamp{filter:grayscale(1) brightness(.5)} .ldlit{opacity:0;animation:ldlit 1.25s linear infinite}
+.ldglow{left:calc(-46*var(--u));bottom:calc(1*var(--u));width:calc(92*var(--u));height:calc(92*var(--u));background:radial-gradient(circle,rgba(255,214,120,.5) 0 18%,rgba(255,196,96,.26) 0 34%,rgba(255,180,80,.12) 0 50%,transparent 0);opacity:0;animation:ldlit 1.25s linear infinite}
+.ldc{bottom:calc(-3*var(--u));width:calc(32*var(--u));height:calc(32*var(--u));image-rendering:pixelated;background-size:100% 100%} .ldc::before{content:'';position:absolute;z-index:-1;left:22%;right:22%;bottom:0;height:calc(2.5*var(--u));background:rgba(6,20,16,.5)}
+.lda{left:calc(-32*var(--u));background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACuklEQVR4AezVrW+UQRDH8aUJHkQNFbxIQkgRpAL4A0hIFQ5TSVAVJDXgME0QqHpEHUEQHAmIwxAECF4SBKGB1lwCJEgE8Hnaebq3t8/dU5ICgibfm92Z2Z3fzj7ZzqS//PdfwL/bgSOHjv34E59HtQOKbz47mljsp5CqgK2vHw7MLWwkIrCfIqoCyhPXRBA1jXKf2rxTQHQhFuUiFOa/ufkkBeLGJx6upUAe5HbRKaBrgQ0VQp5zYbiSrn5ayl2NEA5r2BoTBZRdsEFZmG/9xds0mF1NRJjn6IZ5l4iJAiwMfJRlcYUhp1acHyHCuKQqgNrAAsXZQFHEvK+1Z5k7JkCSDyrHInN33Kfw4NzF9P7SNctaurowJiDuvTy1FsNd57QVssHc4ePN7P7C6RR8HLxrfOVPK8DJIYEIlCLEiGD3yvPrl6tLGgEKazGMIzNEvLqVRlpKxJdHGwmR28e+HD5tnvc8txGQO0oRYqdu+B1lcX4tYdS7PVMI87Pntx07v6+Hn3dGu2bGiRXddaXmfwA/xILyw8rXGLtnGCNEEIIrJxfT1q//M2LBDEftrrUd2hxYVBOhKMRx9vY9Jjnx+psHCRxqsTljVxBBbS+JWC4iLxxxlggnDmrF5bUC4pRhBS0KzL2EARH4vnpHqMU8iLVsm1AMWgE+KORx30CgcB7zsARRkJWjIIyn0QqIxDPflpPWmyvA5sW9hOAvkQ+iy1jXfERAfp82yhcpitxn7KVjy3y+PjQCtCvuUxvLzWqFbR7FjYP8EOGbZBsBEohgy+J8fXCAvRa3byvABDZic/hK8rgHx1z3EIfhm8aIgFgYxeJEB1eWU45NI2YMj03w2x+hjYgInIavhBgxj42YF4/F0t3HTG9GOlCuIoRPMTaIOeuNVzTgi7w+dqIAG+QibA6+HL4gX2M8jZ8AAAD//xN9ZQEAAAAGSURBVAMA/nbomOjUfIoAAAAASUVORK5CYII=);animation:lda 1.25s infinite} .ldb{left:0;background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACwUlEQVR4AdzWv2sUQRQH8NFC0EotUuQsYpvORiSIqKCV2EhqsVewCBb5A1JZWNgH62Ah2AVURILEQqtUEQwYCwtJZav3Ge6tk3WzOzkLISHffW/er+93Zvf27nj6z39HR8Ds6blf0xzmP51AkLK7y6cSe1gRUwtA1iaNtVytkEMJMDiAYLTyMyHlZ9yey0ZMXV4MXKoFGPj6+f3UBhE42NGlLW7if9v7ciwvBi5VAoLcrPWXr5gMfggSeLi0nGDhytX8POgT78OgAEOQlEMQgxgL/M3NjQR8IkC/9UEYFBCNSGBldSvBjVvXI5XXyJpA4Yj3iagWgBCxI4Zrd55mYrGCr9PtE1EtoD3Z0BLtfO16UICn2W4NXL43n548Xmnus1gtiO26FYMCEIQIt8F6CGsvVtPG2zdDZTlfJSBXji9xEmO393905nxnvusUDiXAAOic3gp6G7ZC+VScZhmvFqCx9liJXHx3seTJ/szoXH5B5cXksk+AhwQmuanM9uftBGWzNXzf/ZpspMw1AhA7NuCXRaXfdwpIonbt8mYKfLz7I3WRq20EWKSeb7MQ5SXUFoEY8ozJ5cKzswl8MUF755OylAXMjn/N2HkE21YeMcixRECbWB7sGBCDWBeyAImd9T0msZAX40uQj93m3xeOBw2QdAEpNE0HOI2AhQ8n0uKjmbR08mbid9UjhjJHBIixAcLFhvBHwPg7PIoN4RviuJGCWBc8bF3xmlgjoCwu72sfsZ4u8rJfTR8aAR4ohZrdU/40iP6a+29+FhDFRAS52wBiCoew+34+v2qjf6g+8lmARYhACmJ2wxLRhri8zzofiGBjFn8IjQCFGkui2I13eBvq9AAROw8+pfhVLFaLfQI0EVFCrAbx0SXUp6emR81fAgTbiJOIeKzZAGKwtoGoHbKDAgwDgwOGigEfIlfGxIfwGwAA//9M2MLLAAAABklEQVQDAB12vpjA/2iOAAAAAElFTkSuQmCC);animation:ldb 1.25s infinite}
+.ldhit{left:calc(-9*var(--u));bottom:calc(5*var(--u));width:calc(18*var(--u));height:calc(18*var(--u));opacity:0;background:linear-gradient(#fff,#fff) 50% 50%/22% 100% no-repeat,linear-gradient(#fff,#fff) 50% 50%/100% 22% no-repeat,linear-gradient(#ffe36a,#ffe36a) 50% 50%/56% 56% no-repeat;animation:ldhit 1.25s infinite}
+.ldsp{left:calc(-1*var(--u));bottom:calc(13*var(--u));width:calc(2*var(--u));height:calc(2*var(--u));background:#ffe36a;opacity:0;animation:ldsp 1.25s infinite} .ldsp:nth-child(even){background:#fff}
+.ldopen{left:50%;top:calc(58% - 47*var(--u));width:20vmax;height:20vmax;margin:-10vmax;border-radius:50%;background:radial-gradient(circle,#ffe0a0 0 34%,#fbc974 0 62%,#eeab55 0 82%,#d98f45 0);transform:scale(0)}
+#loader.go .ldlit,#loader.go .ldglow{animation:none;opacity:1}
+#loader.go .ldopen{animation:ldopen .42s cubic-bezier(.6,0,.9,.6) forwards} #loader.go{animation:ldout .4s .24s ease-in-out forwards}
+@keyframes lda{0%{transform:translateX(calc(-14*var(--u)));animation-timing-function:cubic-bezier(.5,-.4,.9,.6)}34%{transform:translateX(calc(3*var(--u)))}38%{transform:translateX(calc(3*var(--u))) scaleX(.86);animation-timing-function:cubic-bezier(.1,.7,.4,1)}52%{transform:translate(calc(-8*var(--u)),calc(-6*var(--u)));animation-timing-function:ease-in}66%,100%{transform:translateX(calc(-14*var(--u)))}}
+@keyframes ldb{0%{transform:translateX(calc(14*var(--u))) scaleX(-1);animation-timing-function:cubic-bezier(.5,-.4,.9,.6)}34%{transform:translateX(calc(-3*var(--u))) scaleX(-1)}38%{transform:translateX(calc(-3*var(--u))) scaleX(-.86);animation-timing-function:cubic-bezier(.1,.7,.4,1)}52%{transform:translate(calc(8*var(--u)),calc(-6*var(--u))) scaleX(-1);animation-timing-function:ease-in}66%,100%{transform:translateX(calc(14*var(--u))) scaleX(-1)}}
+@keyframes ldhit{0%,33%{opacity:0;transform:scale(.3) rotate(0)}35%{opacity:1;transform:scale(1.2) rotate(0)}43%{opacity:1;transform:scale(1) rotate(45deg)}50%,100%{opacity:0;transform:scale(1.7) rotate(45deg)}}
+@keyframes ldsp{0%,34%{opacity:0;transform:none}35%{opacity:1;transform:none;animation-timing-function:cubic-bezier(.1,.8,.3,1)}52%{opacity:1;transform:translate(calc(var(--x)*var(--u)),calc(var(--y)*var(--u)));animation-timing-function:cubic-bezier(.6,0,.9,.5)}72%{opacity:1;transform:translate(0,calc(-34*var(--u)))}73%,100%{opacity:0;transform:translate(0,calc(-34*var(--u)))}}
+@keyframes ldlit{0%,70%{opacity:0}75%{opacity:1}80%{opacity:.7}85%,94%{opacity:1}100%{opacity:0}}
+@keyframes ldtw{to{opacity:.45}} @keyframes ldopen{to{transform:scale(16)}} @keyframes ldout{to{opacity:0}} @keyframes ldgone{to{visibility:hidden}}
+@media (prefers-reduced-motion:reduce){#loader *{animation:none!important} .lda{transform:translateX(calc(-8*var(--u)))} .ldb{transform:translateX(calc(8*var(--u))) scaleX(-1)} .ldlit,.ldglow{opacity:1} #loader.go{animation-delay:0s}}
+</style>
+<div id="loader" role="status" aria-label="Loading"><i class="ldstar"></i><i class="ldground"></i><i class="ldtuft"></i><div class="ldstage"><i class="ldglow"></i><i class="ldpost"></i><i class="ldlamp"></i><i class="ldlit"></i><i class="ldc lda"></i><i class="ldc ldb"></i><i class="ldhit"></i><i class="ldsp" style="--x:-15;--y:-9"></i><i class="ldsp" style="--x:14;--y:-11"></i><i class="ldsp" style="--x:-19;--y:3"></i><i class="ldsp" style="--x:18;--y:1"></i><i class="ldsp" style="--x:-8;--y:-17"></i><i class="ldsp" style="--x:9;--y:-15"></i><i class="ldsp" style="--x:-12;--y:9"></i><i class="ldsp" style="--x:13;--y:8"></i></div><i class="ldopen"></i></div>
+<style>
 /* Layout: one full-screen portrait arena; DOM controls float over the canvas, menus sit on a dimmed backdrop.
    Pixel rule: no rounded corners or circles anywhere. Frames are drawn with stepped 3px shadows so every corner is notched like sprite art. */
 :root{
@@ -1953,6 +1984,9 @@ html.reduced .drag-ghost{rotate:none}
 #gaRun .gamon{padding:12px;gap:14px} #gaRun .gamon .gaart{width:84px;height:84px} #gaRun .ganame{font-size:25px} #gaRun .galv span:not(.gafx){font-family:var(--label);font-size:16px;line-height:1;padding:3px 8px 2px}
 #gaRun .galbl{font-size:9px} #gaRun .gasec{gap:8px}
 #gaRun .gamoves{gap:7px} #gaRun .gamoves li{padding:9px 12px 8px;font-size:18px;line-height:1.05} #gaRun .gamoves li i{font-family:var(--label);font-size:16px}
+.gamoves li i.pwb,.gagrow .pwb{flex:none;display:flex;align-items:flex-end;gap:2px;height:16px} .pwb s{width:4px;background:#0c1735;box-shadow:0 0 0 1px #3a5290;text-decoration:none} .pwb s:nth-of-type(1){height:5px} .pwb s:nth-of-type(2){height:8px} .pwb s:nth-of-type(3){height:12px} .pwb s:nth-of-type(4){height:16px}
+.pwb s.on{background:#ffd23f;box-shadow:0 0 0 1px var(--ink)} .pwb.full s.on{background:#58d26b} .pwb u{width:10px;height:12px;margin-right:4px;align-self:center;background:#ffd23f;clip-path:polygon(40% 0,60% 0,60% 17%,80% 17%,80% 33%,100% 33%,100% 50%,70% 50%,70% 100%,30% 100%,30% 50%,0 50%,0 33%,20% 33%,20% 17%,40% 17%)}
+.gagrow{display:flex;align-items:center;gap:2px;margin:0;font-family:var(--label);font-size:15px;line-height:1;color:#ffdf8a} .gagrow[hidden]{display:none}
 #gaRun .gahold .btn{padding:6px 10px 6px 6px;font-size:16px} #gaRun .gahold .btn i{font-family:var(--label);font-size:13px}
 .gafor{margin:0;width:100%;font-family:var(--label);font-size:18px;line-height:1.1;color:var(--cream)} .gafor b{font-weight:400;color:var(--volt)} .gafor small{float:right;font-family:var(--body);font-weight:700;font-size:14px;color:#bdc8e6}
 #gaRun .gabag{gap:11px} #gaBag{width:100%;gap:9px} #gaBag:empty::before{content:'Nothing in here yet. You find items on the way up.';display:block;padding:26px 14px;text-align:center;font-family:var(--label);font-size:17px;line-height:1.15;color:#9fb0dc;box-shadow:inset 0 0 0 2px #2c4278}
@@ -1960,7 +1994,7 @@ html.reduced .drag-ghost{rotate:none}
 #gaRun .gaheld{font-family:var(--label);font-size:15px;line-height:1.1}
 #gaRun .gaact{display:flex;flex-direction:column;align-items:stretch;gap:12px;width:100%;margin-top:auto} #gaRun .gaact .btn{margin:0}
 #gaRun:not([data-pg=""]) .gaact{position:sticky;bottom:-24px;z-index:3;padding:10px 0 2px;background:#16234a;box-shadow:0 60px 0 3px #16234a}   /* a full bag scrolls under the buttons */
-#gaRun:not([data-pg=""]){overflow:clip;overflow-clip-margin:8px}
+#gaRun:not([data-pg=""]){overflow:clip}
 .gaicons{display:flex;justify-content:center;gap:12px} #gaRun .gaic{position:relative;flex:1 1 0;max-width:112px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px 6px;font-size:15px;line-height:1;min-height:0;white-space:nowrap} .gaic img{width:32px;height:32px;image-rendering:pixelated}
 #gaRun .gaic[aria-pressed="true"]{background:#ffe08a;box-shadow:var(--pb),0 0 0 4px var(--volt)} #gaRun .gaic.arm{background:#ef7a6a}
 .gabadge{position:absolute;top:-8px;right:-6px;min-width:22px;box-sizing:border-box;padding:4px 5px 2px;font-style:normal;font-size:15px;line-height:1;text-align:center;color:var(--cream);background:#4a4668;box-shadow:0 0 0 2px var(--ink)} .gabadge.ok{background:#1f7a34} .gabadge[hidden]{display:none}
@@ -2517,7 +2551,7 @@ html.reduced .drag-ghost{rotate:none}
       <div class="ganext" id="gaNextBox"><div class="gaart"><img id="gaNextImg" alt=""></div><div class="ganinfo"><p class="galbl" id="gaNextL">NEXT</p><p class="gant" id="gaNextT"></p><p class="gans" id="gaNext"></p></div></div>
       <div class="gateam" id="gaTeam" aria-label="Your team"></div>
       <div class="gamon" id="gaMon"><div class="gaart"><img id="gaImg" alt=""></div><div class="gainfo"><p class="ganame" id="gaName"></p><p class="galv"><span id="gaLv"></span></p><span class="gahp" aria-hidden="true"><i id="gaHpBar"></i></span><p class="gahpt" id="gaHp"></p></div></div>
-      <div class="gasec" id="gaMovesBox"><p class="galbl">MOVES</p><ul class="gamoves" id="gaMoves" aria-label="Moves"></ul></div>
+      <div class="gasec" id="gaMovesBox"><p class="galbl">MOVES</p><ul class="gamoves" id="gaMoves" aria-label="Moves"></ul><p class="gagrow" id="gaGrow" hidden><i class="pwb"><u></u></i>Still growing: gets stronger with levels.</p></div>
       <div class="gasec" id="gaHoldBox" hidden><p class="galbl">HOLDING</p><div class="gahold" id="gaHold" role="group" aria-label="Held items"></div></div>
       <button class="btn alt small" id="gaLeadBtn" type="button" hidden>SEND OUT FIRST</button>
       <div class="gabag" id="gaBagBox"><p class="gafor" id="gaFor"></p><div class="gaitems" id="gaBag"></div><p class="gaheld" id="gaHeld" hidden></p></div>
@@ -15505,9 +15539,11 @@ function gaLearnQ(m, from, to){
 }
 function gaLearnLv(id, move){ const e = gaPool(id).find(x => x.move === move); return e ? e.lv : 0; }
 function gaPct(id, move, lv){ const L = gaLearnLv(id, move); return L <= 0 || lv >= L ? 100 : Math.round(100*clamp(GA.moveMin + (1 - GA.moveMin)*lv/L, GA.moveMin, 1)); }
+// a move's power as a symbol: four rising bars, all lit at full power; a move that's still growing has fewer, and an up arrow
+const gaPwBars = pc => { const n = pc >= 100 ? 4 : pc >= 85 ? 3 : pc >= 65 ? 2 : 1, t = pc >= 100 ? 'Full power' : `${pc}% power, it grows as this critter levels up`; return `<i class="pwb${n === 4 ? ' full' : ''}" role="img" aria-label="${t}" title="${t}">${n < 4 ? '<u></u>' : ''}${[1, 2, 3, 4].map(k => `<s${k <= n ? ' class="on"' : ''}></s>`).join('')}</i>`; };
 function gaMoveRows(m, lv){
   return gaMoves(m).map(k => { const mv = MOVES[k], pc = GA.levels === 'run' ? gaPct(m.id, k, lv) : 100;
-    return `<li><b style="--tc:${TYPES[mv.type].c}"></b><span>${mv.name}</span><i class="${pc >= 100 ? 'full' : ''}">${pc >= 100 ? 'FULL' : pc + '%'}</i></li>`; }).join('');
+    return `<li><b style="--tc:${TYPES[mv.type].c}"></b><span>${mv.name}</span>${gaPwBars(pc)}</li>`; }).join('');
 }
 /* HELD ITEMS: each one is attached to the critter holding it (m.held: {item: count}, no limit) and boosts only that
    critter; the ones not given to anyone wait in the bag (gaRun.held) and do nothing until given. A critter that leaves
@@ -16184,7 +16220,7 @@ function gaRender(enter){
   const mhp = gaMaxHp(m), hp = m.hp <= 0 ? 0 : Math.max(1, Math.round(mhp * m.hp));
   $('#gaHpBar').style.width = Math.round(hp / mhp * 100) + '%'; $('#gaHpBar').style.background = hpCol(m.hp);
   $('#gaHp').textContent = m.hp <= 0 ? `FAINTED · HP 0 / ${mhp}` : `HP ${hp} / ${mhp}`;
-  $('#gaMoves').innerHTML = gaMoveRows(m, gaLv(m));
+  $('#gaMoves').innerHTML = gaMoveRows(m, gaLv(m)); $('#gaGrow').hidden = !$('#gaMoves .pwb:not(.full)');
   const lb = $('#gaLeadBtn'); lb.hidden = gaSel === 0 || m.hp <= 0; lb.textContent = `SEND ${sp.name} OUT FIRST`;
   $('#gaFor').innerHTML = `For <b>${sp.name}</b><small>${m.hp <= 0 ? 'FAINTED' : `HP ${hp} / ${mhp}`}</small>`;
   // the bag: items to use on the picked critter, and the held items working for the whole team
@@ -20020,5 +20056,9 @@ function frame(now){
 }
 requestAnimationFrame(frame);
 if(document.fonts && document.fonts.load){ document.fonts.load('8px "Press Start 2P"').catch(()=>{}); document.fonts.load('10px "Jersey 10"').catch(()=>{}); }
+// the loading picture ends on the next moment its lamp lights up (a tap ends it at once), then it's gone for good
+{ const l = document.getElementById('loader'); if(l){ const T = 1250, AT = 950, a = l.querySelector('.ldlit').getAnimations()[0], t = a ? (+a.currentTime || 0) % T : AT;
+  let gone = false; const ldDone = () => { if(gone) return; gone = true; l.classList.add('go'); setTimeout(() => l.remove(), REDUCED ? 420 : 660); };
+  setTimeout(ldDone, t >= AT && t < AT + 170 ? 0 : (AT - t + T) % T); window.addEventListener('pointerdown', ldDone, {once:true, capture:true}); } }
 })();
 </script>
