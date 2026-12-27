@@ -40,11 +40,20 @@ button{border:0;border-radius:0}
   min-width:44px;min-height:44px;background:var(--cream);color:var(--ink);font-family:var(--display);font-size:12px;
   box-shadow:var(--bevel),var(--pb),var(--lip);touch-action:none;cursor:var(--cur-hand,pointer)}
 
-#dumBtn{position:absolute;top:calc(var(--u)*6 + max(44px,var(--u)*18) + 14px);right:calc(var(--u)*6);width:max(44px,calc(var(--u)*18));height:max(44px,calc(var(--u)*18));padding:0;display:grid;place-items:center;background:var(--cream);box-shadow:var(--bevel),var(--pb),var(--lip);touch-action:none;cursor:var(--cur-hand,pointer)}
-#dumBtn[hidden]{display:none}
+#dumBtn,#dumMvBtn{position:absolute;top:calc(var(--u)*6 + max(44px,var(--u)*18) + 14px);right:calc(var(--u)*6);width:max(44px,calc(var(--u)*18));height:max(44px,calc(var(--u)*18));padding:0;display:grid;place-items:center;background:var(--cream);box-shadow:var(--bevel),var(--pb),var(--lip);touch-action:none;cursor:var(--cur-hand,pointer)}
+#dumMvBtn{top:calc(var(--u)*6 + max(44px,var(--u)*18)*2 + 28px);align-content:center;gap:4px}
+#dumMvBtn i{display:block;width:26px;height:7px;background:var(--tc,#888);box-shadow:0 0 0 2px var(--ink)}
+#dumBtn[hidden],#dumMvBtn[hidden]{display:none}
 #dumBtn canvas{width:88%;height:88%;image-rendering:pixelated}
-#dumBtn span{position:absolute;right:-5px;bottom:-4px;width:18px;height:18px;background:var(--volt);box-shadow:0 0 0 2px var(--ink);clip-path:none}
-#dumBtn span::before{content:'';position:absolute;inset:3px;background:var(--ink);clip-path:polygon(0 25%,55% 25%,55% 0,100% 33%,55% 58%,55% 45%,0 45%,0 25%,0 75%,45% 100%,45% 80%,100% 80%,100% 62%,45% 62%,45% 50%,0 75%)}
+#dumBtn span,#dumMvBtn span{position:absolute;right:-5px;bottom:-4px;width:18px;height:18px;background:var(--volt);box-shadow:0 0 0 2px var(--ink);clip-path:none}
+#dumBtn span::before,#dumMvBtn span::before{content:'';position:absolute;inset:3px;background:var(--ink);clip-path:polygon(0 25%,55% 25%,55% 0,100% 33%,55% 58%,55% 45%,0 45%,0 25%,0 75%,45% 100%,45% 80%,100% 80%,100% 62%,45% 62%,45% 50%,0 75%)}
+#dumTabs{width:100%;max-width:min(94cqw,420px)}
+#dumMoves{width:100%;max-width:min(94cqw,420px);box-sizing:border-box;padding:4px 6px} #dumMoves[hidden],#dumScroll[hidden]{display:none}
+.dumh{margin:0 0 7px;font-family:var(--label);font-size:16px;letter-spacing:.06em;line-height:1;color:var(--muted);text-align:left} #dumOnBtn + .dumh{margin-top:14px}
+#dumOnBtn{display:grid;gap:9px} #dumMore{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;max-height:30cqh;overflow-y:auto;padding:4px;margin:-4px}
+#dumMoves .mrow{min-height:44px;box-sizing:border-box;min-width:0} #dumMoves .mrow > span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} #dumMore .mrow{padding:8px 8px 8px 14px;font-size:16px}
+#dumMore .none{grid-column:1/-1;margin:0;font-family:var(--label);font-size:17px;line-height:1.15;color:var(--cream);text-align:center;padding:10px 6px}
+.dumline{margin:12px 0 0;min-height:20px;font-family:var(--label);font-size:17px;line-height:1.1;color:var(--cream);text-align:center}
 #dumScroll{width:100%;max-width:min(94cqw,420px);max-height:62cqh;padding:6px;box-sizing:border-box;overflow-y:auto} #dumPick .favgrid{margin:auto}
 @media (min-width:900px) and (min-aspect-ratio:12/10){ #dumScroll{max-width:720px} #dumPick .favgrid{max-width:none;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px} }
 #moves{position:absolute;left:calc(var(--u)*3);bottom:max(12px,calc(var(--u)*3));display:flex;flex-direction:column;gap:12px}
@@ -1949,6 +1958,7 @@ html.reduced .drag-ghost{rotate:none}
   <div id="frame">
     <button id="pause" aria-label="Pause" hidden>II</button>
     <button id="dumBtn" type="button" aria-label="Change critter" title="Change critter" hidden><canvas width="32" height="32" aria-hidden="true"></canvas><span aria-hidden="true"></span></button>
+    <button id="dumMvBtn" type="button" aria-label="Swap moves" title="Swap moves" hidden><i></i><i></i><i></i><span aria-hidden="true"></span></button>
     <div id="moves" hidden></div>
     <div id="hostGone" hidden><p>THE HOST ISN'T RESPONDING</p><button class="btn" id="hostGoneBtn" type="button">LEAVE MATCH</button></div>
     <div id="spec" hidden role="group" aria-label="Spectating">
@@ -2627,7 +2637,9 @@ html.reduced .drag-ghost{rotate:none}
 
   <section id="dumPick" class="screen" hidden>
     <p class="step">TRAINING</p>
-    <h2 class="panel-title">CHANGE CRITTER</h2>
+    <h2 class="panel-title" id="dumTitle">CHANGE CRITTER</h2>
+    <div class="bctabs" id="dumTabs" role="group" aria-label="What to change"></div>
+    <div id="dumMoves" hidden><p class="dumh">ON THE BUTTONS</p><div id="dumOnBtn"></div><p class="dumh">OTHER MOVES IT KNOWS</p><div id="dumMore"></div><p class="dumline" id="dumLine" aria-live="polite"></p></div>
     <div class="bcscroll" id="dumScroll"><div class="favgrid" id="dumGrid" role="group" aria-label="Your critters"></div></div>
     <button class="btn alt" id="dumBackBtn" type="button">BACK TO TRAINING</button>
   </section>
@@ -2636,7 +2648,7 @@ html.reduced .drag-ghost{rotate:none}
     <h2 class="panel-title">PAUSED</h2>
     <div class="menu">
       <button class="btn" id="resumeBtn">RESUME</button>
-      <button class="btn alt" id="dumPauseBtn" type="button" hidden>CHANGE CRITTER</button>
+      <button class="btn alt" id="dumPauseBtn" type="button" hidden>CRITTER &amp; MOVES</button>
       <button class="btn alt" id="pauseSetBtn">SETTINGS</button>
       <button class="btn alt" id="quitBtn">QUIT TO MENU</button>
     </div>
@@ -10900,12 +10912,33 @@ const movesEl = $('#moves'), pauseBtn = $('#pause');
 let moveBtns = [], swBtn = null;
 // TRAINING on the TARGET DUMMY: the button under pause (and in the pause menu) sends in another of your critters without leaving
 const dumOn = () => !!(E && E.sp.dummy && P && !team && !br && !net.on && !ga.on && !tut.on);
-function dumOpen(){
+let dumTab = 'crit', dumSel = '';
+function dumOpen(tab){
+  if(tab !== 'crit' && tab !== 'mv') tab = 'crit'; dumSel = '';
   if(state === 'fight'){ prevState = state; state = 'paused'; setControls(false); } if(state !== 'paused' || !dumOn()) return;
   const box = $('#dumGrid'), cur = lineIdOf(P.key); box.innerHTML = '';
   for(const id of PLAY_IDS.filter(isUnlocked)){ const k = curForm(id), b = document.createElement('button'), cv = document.createElement('canvas'), im = favImg(k), n = document.createElement('span'); b.type = 'button'; b.className = 'favb'; cv.width = cv.height = 32;
     const x = cv.getContext('2d'); x.imageSmoothingEnabled = false; if(im) x.drawImage(im, 0, 0); n.textContent = SPECIES[k].name; b.append(cv, n); b.setAttribute('aria-pressed', String(id === cur)); b.addEventListener('click', () => dumSwap(id)); box.append(b); }
-  show('dumPick');
+  dumView(tab); show('dumPick');
+}
+function dumView(tab){   // two tabs: which critter, and which 3 moves are on the buttons
+  dumTab = tab; const mv = tab === 'mv'; $('#dumTitle').textContent = mv ? 'SWAP MOVES' : 'CHANGE CRITTER'; $('#dumScroll').hidden = mv; $('#dumMoves').hidden = !mv;
+  bcTabs($('#dumTabs'), [['crit', 'CRITTER', 'paw', P.name], ['mv', 'MOVES', 'scrollC', `${knownMoves(P.key).length} KNOWN`]], tab, t => { dumSel = ''; dumView(t); }); if(mv) dumMvRender();
+}
+function dumMvRender(just){
+  const on = P.sp.moves, more = knownMoves(P.key).filter(m => !on.includes(m)), row = m => { const b = document.createElement('button'); b.type = 'button'; b.className = 'mrow' + (m === dumSel ? ' pick' : '') + (just && just.includes(m) ? ' just' : ''); b.dataset.move = m; b.style.setProperty('--tc', TYPES[MOVES[m].type].c);
+    b.innerHTML = `<span>${MOVES[m].name}</span>${on.includes(m) ? chipHtml(MOVES[m].type) : ''}`; b.setAttribute('aria-label', `${MOVES[m].name}, ${MOVES[m].type}${on.includes(m) ? ', on a button' : ''}`); b.setAttribute('aria-pressed', String(m === dumSel)); b.addEventListener('click', () => dumMvTap(m)); return b; };
+  $('#dumOnBtn').replaceChildren(...on.map(row)); $('#dumMore').replaceChildren(...more.map(row));
+  if(!more.length) $('#dumMore').innerHTML = '<p class="none">No other moves yet. New ones are learned in MY CRITTERS.</p>';
+  $('#dumLine').textContent = dumSel ? (on.includes(dumSel) ? `Now tap the move to swap it with.` : `Now tap one ON THE BUTTONS.`) : just ? 'Swapped! Saved in MY CRITTERS too.' : 'Tap a move, then the one to swap it with.';
+}
+function dumMvTap(m){
+  const on = P.sp.moves, a = dumSel, foc = x => { const b = $(`#dumMoves [data-move="${x}"]`); if(b) b.focus({preventScroll:true}); };
+  if(!a || a === m || (!on.includes(a) && !on.includes(m))){ sfx.blip(); dumSel = a === m ? '' : m; dumMvRender(); foc(m); return; }   // nothing picked yet, or another of the same kind
+  const l = on.slice(), i = l.indexOf(a), j = l.indexOf(m); if(i >= 0) l[i] = m; if(j >= 0) l[j] = a;
+  P.cd = l.map(x => on.includes(x) ? P.cd[on.indexOf(x)] : 0); P.cd2 = l.map(x => on.includes(x) ? P.cd2[on.indexOf(x)] : 0);   // a move that only changes places keeps its wait; a new one is ready
+  P.act = null; E.act = null; queuedMove = -1; P.sp = Object.assign({}, P.sp, {moves:l}); loadouts[P.key] = l.slice(); saveLoadouts(); buildMoveButtons();
+  [523,784].forEach((f, k) => tone(f, f, .08, 'square', .035, k*.07)); dumSel = ''; dumMvRender([a, m]); foc(i >= 0 ? m : a); srSay(`${MOVES[a].name} and ${MOVES[m].name} swapped.`);
 }
 function dumSwap(id){
   const old = P; prevState = 'fight'; resumeGame(); if(lineIdOf(old.key) === id){ sfx.blip(); return; }
@@ -10915,7 +10948,7 @@ function dumSwap(id){
   placeIn(old, nf); nf.inv = ENTER_T + .5 + RECALL_T; P = nf; throwBall(nf, true, true); sayF('% jumps in!', nf); buildMoveButtons(); setControls(true);
 }
 function setControls(on){ movesEl.hidden = !on; pauseBtn.hidden = !on;
-  { const d = on && dumOn(), b = $('#dumBtn'); b.hidden = !d; $('#dumPauseBtn').hidden = !dumOn(); if(d){ const x = b.firstChild.getContext('2d'), im = favImg(P.key); x.clearRect(0, 0, 32, 32); if(im) x.drawImage(im, 0, 0); } } if(!on) releaseJoy(); }
+  { const d = on && dumOn(), b = $('#dumBtn'); b.hidden = !d; $('#dumPauseBtn').hidden = !dumOn(); if(d){ const x = b.firstChild.getContext('2d'), im = favImg(P.key); x.clearRect(0, 0, 32, 32); if(im) x.drawImage(im, 0, 0); } const m = $('#dumMvBtn'); m.hidden = !d; if(d) P.sp.moves.forEach((k, i) => m.children[i].style.setProperty('--tc', TYPES[MOVES[k].type].c)); } if(!on) releaseJoy(); }
 // MOVE BUTTONS IN THE INTRO: they stay out of sight while the trainer cards are on screen, then slide in one after
 // another (with a quick shine) as the cards leave. Outside the intro they're simply there.
 const cardsUp = () => state === 'intro' && introT < (br ? BRI.titleOut : INTRO.out) + .3;
@@ -13075,7 +13108,7 @@ function syncCards(){
   const list = matchup(loadoutOf(pick), me, foe);
   $('#vsLine').textContent = `${me.name}: ${loadoutOf(pick).map(k => MOVES[k].name).join(', ')}.${passiveLine(me)}`;
   $('#recSel').textContent = $('#recFoe').textContent = recText();
-  $('#foeInfo').textContent = `${foe.dummy ? `${foe.name} never fights back or faints. Change your critter any time with the button under pause.` : `${foe.name} (LV ${foeLv()}) uses ${foeMoves(foe).map(k => MOVES[k].name).join(', ')}.${passiveLine(foe)}`} ${list ? `Your moves against it: ${list}.` : ''}`;
+  $('#foeInfo').textContent = `${foe.dummy ? `${foe.name} never fights back or faints. Change your critter or its moves any time with the buttons under pause.` : `${foe.name} (LV ${foeLv()}) uses ${foeMoves(foe).map(k => MOVES[k].name).join(', ')}.${passiveLine(foe)}`} ${list ? `Your moves against it: ${list}.` : ''}`;
   const teamTxt = (arr, who, form = k => k) => arr.length ? arr.map(k => SPECIES[form(k)].name).join(' > ') + (arr.length < 3 ? ` (pick ${3-arr.length} more)` : '') : `Pick 3 ${who}.`;
   if(tm){
     $('#vsLine').textContent = `Your team: ${teamTxt(pickTeam, 'critters')}. The first one leads; tap a picked critter again to remove it.`;
@@ -13894,7 +13927,7 @@ function isleIntroOff(){ $('#isleIntro').hidden = true; screens.play.classList.r
 function isleBoot(){ openPlay(); screens.play.classList.add('intro'); const b = $('#isleIntro'); b.hidden = false; try{ b.focus({preventScroll:true}); }catch(e){} }
 // (for now, dev mode plays the opening on every start; players see it once)
 function isleStart(){ ac(); sfx.go(); isleIntroOff(); if(!story.seen || DEV){ beamNow(1); storyOpen(); return; } isleIn(); }
-const MAP_OFF = new Set(['play', 'story', 'trainerEdit', 'pack', 'evolve', 'result', 'pause']);
+const MAP_OFF = new Set(['play', 'story', 'trainerEdit', 'pack', 'evolve', 'result', 'pause', 'dumPick']);
 const isleNow = () => Object.keys(screens).find(k => !screens[k].hidden);
 const isleTop = k => k === 'title' || k === 'setup' || k === 'selectMode' || (k === 'online' && onView === 'choice') || (k === 'royale' && brView === 'choice') || (k === 'store' && st.v === 'hub') || (k === 'gauntlet' && gaV === 'hub');   // a place's first screen: MAP is its way back
 function isleSync(name){
@@ -14085,6 +14118,10 @@ const SYART = (() => {
     for(let i = 0; i < 3; i++){ const y = top + Math.round(h*(.2 + i*.24)); r(x - 2, y - 1, 4, 6, K0); r(x - 1, y, 2, 4, dark ? '#1c2238' : i === 1 ? '#ffd45a' : '#3a4a6a'); r(x - 2, y + 5, 4, 1, W[2]); }
     const dw = Math.max(3, Math.round(h*.05)), dh = Math.round(h*.13); r(x - dw - 1, base - dh - 1, dw*2 + 2, dh + 1, K0); r(x - dw, base - dh, dw*2, dh, dark ? '#3a2630' : '#7a4a2a'); r(x - 1, base - dh, 1, dh, dark ? '#2a1a26' : '#5a3420'); r(x + dw - 2, base - Math.round(dh/2), 1, 1, '#ffd45a');
     return top - 2 - gh/2; }
+  function foot(r, x, base, w, G, stone){   // the ground around a tower's foot: it curves up at the sides, with stones and tufts, so nothing hangs over the edge
+    for(let d = -w; d <= w; d++){ const y = base - Math.round(4*(d/w)**2) - (hs(d + 60) > .7 ? 1 : 0); r(x + d, y, 1, base + 2 - y, G[1 + (hs(d*3) > .5)]); r(x + d, y, 1, 1, G[0]); }
+    for(const [d, s] of [[-w + 1, 3], [-w + 5, 2], [w - 4, 3], [w - 7, 2]]){ const y = base - Math.round(4*(d/w)**2); r(x + d, y - 1, s, 2, stone); r(x + d, y - 1, s - 1, 1, trHi(stone, .3)); }
+  }
   function house(r, x, y, w, wall, roof, dark){   // a cottage: shaded wall, tiled roof, chimney, a window and a door
     const h = Math.round(w*.6), rh = Math.round(w*.45), S = c => dark ? trMix(c, '#141a38', .62) : c; r(x - 1, y - h, w + 2, h, K0); r(x, y - h, w, h, S(wall)); r(x + w - 3, y - h, 3, h, S(trSh(wall, .2))); r(x, y - 2, w, 2, S('#8a8494'));
     r(x + w - 6, y - h - rh - 3, 3, 6, K0); r(x + w - 5, y - h - rh - 3, 1, 6, S('#a05a44'));
@@ -14163,7 +14200,7 @@ const SYART = (() => {
     g.save(); g.setTransform(1, 0, 0, 1, 0, 0); grad(g, V.W, 0, V.oy + 134, ['#090a22','#10143a','#1c2350','#303266','#4c4478','#6a5484']); g.restore();
     for(const [x, y, w, s] of [[-40,22,90,2],[70,8,110,6],[190,34,100,9],[20,64,60,13],[120,78,70,17],[-150,50,90,23],[290,80,90,27]]) cloud(r, x, y, w, ['#171c42','#262d5c','#38406e'], s);
     for(let x = V.L; x < V.R; x++){ const y = 116 - Math.sin(x*.025 + .4)*9 - hs(x >> 2); r(x, y, 1, 30, '#222c50'); const y2 = 126 - Math.sin(x*.04 + 3)*5; r(x, y2, 1, 30, '#263a52'); }
-    tower(r, 36, 110, 44, true); for(const [x, h] of [[56,15],[63,20],[12,16],[5,21],[104,16],[160,22],[168,16],[150,13],[-22,20],[-40,15],[196,20],[214,16],[240,22]]) pine(r, x, Math.round(130 - Math.sin(x*.04 + 3)*5), h, ['#2f5a5c','#22464e','#1a363f','#241c28']);
+    tower(r, 36, 110, 44, true); foot(r, 36, 110, 12, ['#2e3c62','#222c50','#222c50'], '#4a5072'); for(const [x, h] of [[56,15],[63,20],[12,16],[5,21],[104,16],[160,22],[168,16],[150,13],[-22,20],[-40,15],[196,20],[214,16],[240,22]]) pine(r, x, Math.round(130 - Math.sin(x*.04 + 3)*5), h, ['#2f5a5c','#22464e','#1a363f','#241c28']);
     for(let x = V.L; x < V.R; x++){ const y0 = Math.round(mead(x)); for(let y = y0; y < V.B; y++){ const d = y - y0, q = hs((x >> 2)*23 + (y >> 1)*7); r(x, y, 1, 1, d < 1 ? '#5c9466' : d < 20 ? (q > .6 ? '#34684e' : '#2e5e4a') : d < 60 ? (q > .62 ? '#3a7250' : '#32684a') : q > .6 ? '#2a5642' : '#244c3c'); } }
     for(let i = 0; i < 70; i++){ const u = i/70, y = 136 + u*u*90, x = 116 - u*70 + Math.sin(u*5)*10, w = 4 + u*22; r(x - w/2, y, w, 3, '#5f6450'); r(x - w/2 + 1, y, w*.6, 2, '#6d7058'); if(hs(i) > .5) r(x - w/2 + hs(i + 9)*w*.8, y, 2, 1, '#868468'); if(hs(i*3) > .6) r(x + (i % 2 ? w/2 - 2 : -w/2 - 1), y, 3, 2, '#3a7250'); }
     disc(r, 84, 188, 58, 11, '#3f7a52'); for(let i = 0; i < 26; i++) r(34 + hs(i)*98, 180 + hs(i + 40)*16, 3, 1, '#4c8a5a');   // the trampled ring
@@ -14177,8 +14214,9 @@ const SYART = (() => {
     for(const R of [34, 26, 19]){ g.globalAlpha = .16; disc(r, 34, 126, R, R, '#fff2c0', -999, 125); } g.globalAlpha = 1; disc(r, 34, 126, 13, 13, '#fff6d0', -999, 125);
     for(const [x, y, w, s] of [[96,14,120,4],[150,36,90,8],[232,20,120,13],[-60,58,56,17],[60,70,48,20],[-160,40,80,24]]) cloud(r, x, y, w, x > 80 ? ['#3c3f74','#5c5a92','#8a78a8'] : ['#c87e94','#f0a890','#ffd8b0'], s);
     // the island, close now
-    for(let x = 78; x < 206; x++){ const u = (x - 78)/128, y0 = Math.round(126 - Math.pow(Math.sin(u*Math.PI), .6)*(12 + Math.sin(u*9)*3) - hs(x >> 1)); for(let y = y0; y < 129; y++) r(x, y, 1, 1, y > 126 ? '#e8cc94' : y - y0 < 2 ? '#8cc476' : hs((x >> 1)*3 + (y >> 1)*9) > .5 ? '#5c9a68' : '#4c8860'); } tower(r, 140, 114, 38, true);
-    for(const [x, h] of [[96,10],[102,13],[170,12],[178,9],[186,11]]) pine(r, x, 119, h, ['#4f9068','#3a7458','#2c5c4a','#4a3630']); house(r, 112, 118, 9, '#f4e6cc', '#c8584a', false); house(r, 156, 118, 9, '#e4ecf0', '#4a78c0', false);
+    const isl = x => Math.round(126 - Math.pow(Math.sin((x - 78)/128*Math.PI), .6)*(12 + Math.sin((x - 78)/128*9)*3) - 6*Math.exp(-(((x - 140)/17)**4)) - hs(x >> 1));
+    for(let x = 78; x < 206; x++){ const y0 = isl(x); for(let y = y0; y < 129; y++) r(x, y, 1, 1, y > 126 ? '#e8cc94' : y - y0 < 2 ? '#8cc476' : hs((x >> 1)*3 + (y >> 1)*9) > .5 ? '#5c9a68' : '#4c8860'); } { const by = isl(140) + 4; tower(r, 140, by, 38, true); foot(r, 140, by, 11, ['#8cc476','#5c9a68','#4c8860'], '#8a86a0'); }
+    for(const [x, h] of [[96,10],[102,13],[170,12],[178,9],[186,11]]) pine(r, x, 119, h, ['#4f9068','#3a7458','#2c5c4a','#4a3630']); house(r, 112, 118, 9, '#f4e6cc', '#c8584a', false); house(r, 156, 118, 9, '#e4ecf0', '#4a78c0', false); for(const x of [116, 160]) foot(r, x, 118, 7, ['#8cc476','#5c9a68','#4c8860'], '#5c9a68');
     for(let i = 0; i < 26; i++){ const y = 128 + i*3, w = 26 - i*.5 - hs(i)*12; r(34 - w/2 + Math.sin(i)*3, y, w, 1, i < 12 ? '#ffe6b0' : '#f0b48c'); }
     // the deck
     const E = 112; for(let x = V.L; x < E; x++){ const pl = Math.floor((x + 600)/9), e = (x + 600) % 9 === 0; r(x, 168, 1, 14, e ? '#5a3a2c' : ['#c89464','#b88456','#c08c5c'][pl % 3]); r(x, 168, 1, 1, '#e8bc88'); if(!e && hs(x) > .7) r(x, 171 + hs(x + 9)*8, 1, 3, '#a07048'); r(x, 182, 1, 5, e ? '#4a2e26' : '#8a5c3e'); r(x, 182, 1, 1, '#6a442e'); }
@@ -17423,7 +17461,7 @@ $('#menuBtn').addEventListener('click', () => {
 });
 pauseBtn.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if(state==='fight' || state==='count') uiSound(pauseBtn); pauseGame(); });
 pauseBtn.addEventListener('click', pauseGame);
-{ const b = $('#dumBtn'); b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if(state === 'fight'){ sfx.blip(); dumOpen(); } }); b.addEventListener('click', dumOpen); }
+for(const [q, t] of [['#dumBtn', 'crit'], ['#dumMvBtn', 'mv']]){ const b = $(q); b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if(state === 'fight'){ sfx.blip(); dumOpen(t); } }); b.addEventListener('click', () => { if(state === 'fight') dumOpen(t); }); }
 $('#dumPauseBtn').addEventListener('click', () => { sfx.blip(); prevState = 'fight'; dumOpen(); });
 $('#dumBackBtn').addEventListener('click', () => { sfx.blip(); resumeGame(); });
 $('#resumeBtn').addEventListener('click', resumeGame);
