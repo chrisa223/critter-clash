@@ -730,6 +730,12 @@ i.ixt{cursor:default} i.ixt::before{content:'';height:46px} i.ixt::after{content
 #gaLearn[hidden]{display:none}
 .glbox{width:min(100%,360px);display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px 14px 14px;background:var(--panel);box-shadow:var(--pb),0 7px 0 0 rgba(8,4,16,.55);transform:translateY(10px) scale(.96);transition:transform .25s cubic-bezier(.2,.9,.25,1.3)}
 #gaLearn.on .glbox{transform:none}
+/* EVOLVING in a climb: the lamp's light falls on the critter until it changes (gaEvoPlay) */
+#gaEvo{position:absolute;inset:0;z-index:31;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:calc(var(--st) + 16px) 16px calc(var(--sb) + 16px);background:#070b1c;opacity:0;transition:opacity .25s ease;outline:none;cursor:var(--cur-hand,pointer);--volt:#ffd45a}
+#gaEvo[hidden]{display:none} #gaEvo.on{opacity:1} :root.reduced #gaEvo{transition:none}
+.gvt{margin:0;min-height:2.5em;display:flex;align-items:center;justify-content:center;text-align:center;max-width:360px;font-family:var(--label);font-size:23px;line-height:1.25;color:var(--cream)} #gaEvo.done .gvt{color:var(--volt)}
+#gvCv{flex:none;width:min(360px,100%,calc(100dvh/var(--uiz,1) - var(--st) - var(--sb) - 190px));aspect-ratio:1;image-rendering:pixelated}
+.gvfoot{position:relative;height:56px;display:flex;align-items:center;justify-content:center} .gvfoot p{position:absolute;margin:0;white-space:nowrap;font-family:var(--label);font-size:15px;color:#8fa0cc} .gvfoot .btn{visibility:hidden} #gaEvo.done .gvfoot p{display:none} #gaEvo.done .gvfoot .btn{visibility:visible}
 .gltop{margin:0;font-family:var(--display);font-size:16px;letter-spacing:.1em;color:var(--volt);text-shadow:0 0 10px rgba(255,212,90,.45)}
 .glhead{display:flex;align-items:center;gap:12px;width:100%}
 .glimg{width:72px;height:72px;flex:none;display:grid;place-items:center;background:radial-gradient(circle,rgba(255,212,90,.28),rgba(255,212,90,0) 70%)}
@@ -2092,6 +2098,11 @@ html.reduced .drag-ghost{rotate:none}
       <div class="glmoves" id="glOld" role="group" aria-label="Moves it knows"></div>
       <div class="gabtns"><button class="btn" id="glLearnBtn" type="button" disabled>LEARN</button><button class="btn alt" id="glSkipBtn" type="button">DON'T LEARN</button></div>
     </div>
+  </div>
+  <div id="gaEvo" hidden tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="gvText">
+    <p class="gvt" id="gvText" aria-live="polite"></p>
+    <canvas id="gvCv" width="72" height="72" aria-hidden="true"></canvas>
+    <div class="gvfoot"><p id="gvSkip"></p><button class="btn" id="gvBtn" type="button">NICE!</button></div>
   </div>
   <div id="gcUp" hidden tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="gcuTitle">
     <div class="gcu-in">
@@ -11069,7 +11080,7 @@ function show(name){
 const MOTION = {inMs:240, outMs:150, ease:'cubic-bezier(.2,.8,.2,1)'};
 const M_OVL = new Set(['swapTray', 'coach', 'netbar', 'spec']);   // pop-ups outside the screens
 const mDisp = new WeakMap();
-const mSkip = el => !!el.closest('.pkstage, #gcUp, #joy, [data-still]');
+const mSkip = el => !!el.closest('.pkstage, #gcUp, #gaEvo, #joy, [data-still]');
 const mScope = el => el.classList.contains('screen') || !!el.closest('.screen') || M_OVL.has(el.id);
 function motionIn(el){
   el._mIn = performance.now();
@@ -11207,6 +11218,7 @@ const BACK_BTN = {lights:'#liBackBtn', dumPick:'#dumBackBtn', bag:'#bagBackBtn',
   online:'#netBackBtn', royale:'#brBackBtn', settings:'#setDone', select:'#backBtn', play:'#playBackBtn', gauntlet:'#gaBackBtn', pack:'#pkBackBtn', shop:'#shBackBtn',
   setup:'#suBackBtn', selectMode:'#modeBackBtn', selectFoe:'#foeBackBtn', selectMap:'#mapBackBtn', pause:'#resumeBtn', result:'#menuBtn', evolve:'#evoStop', story:'#sySkip'};
 function goBack(){
+  if(gv){ gvTap(); return; }
   if(gcu){ gcUpTap(); return; }   // the card upgrade pop-up: skip its animation, or close it
   if(!$('#stPop').hidden){ stPopClose(); return; }   // a shop item's pop-up
   const k = Object.keys(screens).find(n => !screens[n].hidden);
@@ -14602,7 +14614,7 @@ function goMap(){
   beamNow(-1); openPlay();
 }
 function isleKeyM(){
-  if(gcu || !$('#stPop').hidden || !$('#gaLearn').hidden) return false; const k = isleNow();
+  if(gcu || gv || !$('#stPop').hidden || !$('#gaLearn').hidden) return false; const k = isleNow();
   if(k === 'result' && !net.room && !net.on && !$('#menuBtn').hidden){ $('#menuBtn').click(); return true; }
   if($('#mapBtn').hidden) return false; goMap(); return true;
 }
@@ -15941,25 +15953,66 @@ function gaPlay(fx, D){
   // the team row: every critter's bar, and a pop on the ones that grew or evolved
   slots.forEach((sl, k) => { const mk = gaRun.team[k], bar = sl.querySelector('.gahp i'); if(!mk) return;
     if(fx.hp && fx.hp[k] !== undefined && bar) { gaHpFill(bar, fx.hp[k], mk.hp, D + 300); const up = Math.round((mk.hp - fx.hp[k])*gaMaxHp(mk)); if(main && up > 0) gaLater(() => gaFloat(sl, `+${up} HP`, '#7fe08a', {left:'0', right:'0', textAlign:'center', bottom:'30px'}), D + 300); }
-    const grew = fx.lv && fx.lv[k] !== undefined && fx.lv[k] < mk.lv, evo = fx.form && fx.form[k] && fx.form[k] !== gaForm(mk);
-    if(grew || evo){ const l = sl.querySelector('.gsl'); if(grew && l){ l.textContent = `LV ${fx.lv[k]}`; gaLater(() => { l.textContent = `LV ${gaLv(mk)}`; gaPop(l); if(main){ gaFloat(sl, 'LEVEL UP!', '#ffd23f', {left:'-20px', right:'-20px', textAlign:'center', top:'46px'}); if(k === i) tone(660, 1320, .16, 'square', .035); } }, D + 520); }
-      if(evo){ const im = sl.querySelector('img'); im.src = SPR[skinKey(fx.form[k], 0)].front.img.toDataURL(); gaLater(() => { im.src = SPR[skinKey(gaForm(mk), 0)].front.img.toDataURL(); gaPop(im, 1.3); if(main) gaFloat(sl, 'EVOLVED!', '#ff9a3c', {left:'-20px', right:'-20px', textAlign:'center', top:'30px'}); }, D + 960); } }
+    const grew = fx.lv && fx.lv[k] !== undefined && fx.lv[k] < mk.lv;
+    if(grew){ const l = sl.querySelector('.gsl'); if(l){ l.textContent = `LV ${fx.lv[k]}`; gaLater(() => { l.textContent = `LV ${gaLv(mk)}`; gaPop(l); if(main){ gaFloat(sl, 'LEVEL UP!', '#ffd23f', {left:'-20px', right:'-20px', textAlign:'center', top:'46px'}); if(k === i) tone(660, 1320, .16, 'square', .035); } }, D + 520); } }
   });
   // the LV chip
   if(!main && fx.lv && fx.lv[i] !== undefined && fx.lv[i] < gaLv(m)){
     const el = $('#gaLv'); el.textContent = `LV ${fx.lv[i]}`;
     gaLater(() => { el.textContent = `LV ${gaLv(m)}`; gaPop(el, 1.5); gaFloat(el.parentElement, 'LEVEL UP!', '#ffd23f', {left:(el.offsetWidth + 10) + 'px', top:'1px'}); tone(660, 1320, .16, 'square', .035); }, D + 520);
   }
-  // an evolution: the old form flashes white and comes out as the new one
-  if(fx.form && fx.form[i] && fx.form[i] !== gaForm(m)){
-    const img = $('#gaImg'), nm = $('#gaName'), old = fx.form[i];
-    img.src = SPR[skinKey(old, 0)].front.img.toDataURL(); nm.textContent = SPECIES[old].name;
-    gaLater(() => { gaFxA.push(img.animate([{filter:'brightness(1)', scale:1}, {filter:'brightness(9)', scale:1.12}], {duration:260, easing:'ease-in', fill:'forwards'})); tone(380, 1150, .3, 'triangle', .04); }, D + 700);
-    gaLater(() => { for(const a of img.getAnimations()) a.cancel(); img.src = SPR[skinKey(gaForm(m), 0)].front.img.toDataURL(); nm.textContent = SPECIES[gaForm(m)].name;
-      img.animate([{filter:'brightness(9)', scale:1.25}, {filter:'brightness(1)', scale:1}], {duration:520, easing:'cubic-bezier(.2,1.4,.4,1)'}); gaPop(nm, 1.2);
-      gaFloat($('#gaRun .gainfo'), 'EVOLVED!', '#ff9a3c', {right:'0', top:'2px'}); }, D + 960);
-  }
+
 }
+/* EVOLVING IN A CLIMB. The same flashing as in MY CRITTERS, on the lighthouse stairs: the lamp's beam comes down on the critter, sparks
+   gather, its shape flickers between the old form and the new one faster and faster, then a burst and there it is. It plays on the first
+   screen after the floor (or right after SEA GLASS), one critter at a time, before anything else moves. A tap skips ahead. */
+let gv = null;
+const GV_T = 3.4;
+function gvList(fx){ return fx && fx.form && gaRun ? Object.keys(fx.form).filter(i => gaRun.team[i] && fx.form[i] !== gaForm(gaRun.team[i])).map(i => ({from: fx.form[i], to: gaForm(gaRun.team[i])})) : []; }
+function gvStart(fx, then){   // false: nobody evolved
+  const list = gvList(fx); if(!list.length) return false; fx.form = {}; clearTimeout(gl.t);
+  gv = {list, then, t:0}; const ov = $('#gaEvo'); ov.hidden = false; void ov.offsetWidth; ov.classList.add('on'); gvNext(); return true;
+}
+function gvFoot(im){ if(im._foot) return im._foot; const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d'); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, 32, 32).data; let y = 31; while(y > 0 && ![...Array(32).keys()].some(x => d[(y*32 + x)*4 + 3] > 40)) y--; return im._foot = y + 1; }
+function gvNext(){
+  const e = gv.now = gv.list.shift(), a = SPR[skinKey(e.from, 0)].front, b = SPR[skinKey(e.to, 0)].front; Object.assign(gv, {a, b, t:0, last:performance.now(), flip:0, n:0, end:0});
+  $('#gaEvo').classList.remove('done'); $('#gvText').textContent = `What? ${SPECIES[e.from].name} is evolving!`; $('#gvSkip').textContent = `${TOUCH ? 'TAP' : 'CLICK'} TO SKIP`; $('#gaEvo').focus({preventScroll:true}); musicDuck(.35);
+  if(REDUCED){ gvDone(); return; } cancelAnimationFrame(gv.raf || 0); gv.raf = requestAnimationFrame(gvTick);
+}
+function gvDone(){
+  const e = gv.now; if(gv.end) return; gv.end = performance.now(); $('#gaEvo').classList.add('done'); $('#gvText').textContent = `${SPECIES[e.from].name} evolved into ${SPECIES[e.to].name}!`; $('#gvBtn').textContent = gv.list.length ? 'NEXT' : 'NICE!'; $('#gvBtn').focus({preventScroll:true});
+  if(SND.on){ [523,659,784,1047,1319].forEach((f, i) => tone(f, f, .14, 'square', .045, i*.1)); if(CRY[e.to]) setTimeout(() => { if(gv && gv.now === e) CRY[e.to](); }, 650); }
+  gvDraw();
+}
+function gvTick(now){
+  if(!gv) return; const dt = Math.min(.05, (now - gv.last)/1000); gv.last = now; gv.t += dt;
+  if(!gv.end){ gv.flip += dt; if(gv.t > .7 && gv.flip >= Math.max(.07, .46 - gv.t*.12)){ gv.flip = 0; gv.n++; if(SND.on) tone(300 + gv.n*22, 320 + gv.n*22, .06, 'square', .025); } if(gv.t >= GV_T) gvDone(); }
+  gvDraw(); gv.raf = requestAnimationFrame(gvTick);
+}
+function gvDraw(){
+  const g = $('#gvCv').getContext('2d'), r = (x, y, w, h, k) => { g.fillStyle = k; g.fillRect(Math.round(x), Math.round(y), w, h); }, W = 72, cx = 36, Y = 61, u = gv.end ? 1 : clamp(gv.t/GV_T, 0, 1), e = gv.end ? REDUCED ? 9 : (performance.now() - gv.end)/1000 : 0;
+  g.clearRect(0, 0, W, W);
+  // the lamp's beam from above, wider and brighter as it goes
+  for(const [k, al] of [[1, .1], [.68, .13], [.36, .16]]){ g.globalAlpha = al*(.35 + .65*u); for(let y = 0; y < Y; y++){ const w = Math.round((3 + y*.42)*(.45 + .55*u)*k); r(cx - w, y, w*2, 1, '#ffe08a'); } } g.globalAlpha = 1;
+  // rays behind it once it has changed
+  if(gv.end){ g.globalAlpha = Math.min(.5, e*1.5); for(let i = 0; i < 10; i++){ const a = i*Math.PI/5 + (REDUCED ? 0 : gv.t*.35); for(let d = 15; d < 34; d++) if(42 + Math.sin(a)*d*.8 < Y - 3) r(cx + Math.cos(a)*d, 42 + Math.sin(a)*d*.8, d > 24 ? 2 : 1, d > 24 ? 2 : 1, i % 2 ? '#ffd45a' : '#ff9a3c'); } g.globalAlpha = 1; }
+  // the stone step it stands on, on its pillar going down into the dark
+  for(let y = Y + 4; y < W; y++){ const k = y - Y - 4; g.globalAlpha = 1 - k/7.5; r(cx - 13, y, 26, 1, k % 4 === 3 ? '#1b2038' : '#2b3150'); r(cx - 13, y, 3, 1, '#3c4468'); r(cx + 10, y, 3, 1, '#1b2038'); if(k % 4 !== 3) r(cx + (k > 3 ? 4 : -4), y, 1, 1, '#1b2038'); } g.globalAlpha = 1;
+  for(const [y, w, k] of [[-2, 17, '#5d6690'], [-1, 20, '#6d77a4'], [0, 21, '#5d6690'], [1, 21, '#3c4468'], [2, 20, '#333a5c'], [3, 17, '#282e4b']]) r(cx - w, Y + y, w*2, 1, k); r(cx - 12, Y, 5, 1, '#3c4468'); r(cx + 6, Y - 1, 6, 1, '#7d88b6');
+  const f = gv.end || gv.n % 2 ? gv.b : gv.a, im = gv.end || gv.t <= .7 ? f.img : f.white, dy = !gv.end && gv.t > .7 && u > .6 ? (gv.n % 2) : 0; g.drawImage(im, cx - 16, Y + 1 - gvFoot(f.img) - dy);
+  // sparks: they gather while it changes, and fly out when it's done
+  if(!REDUCED) for(let i = 0; i < 18; i++){ const a = i*2.4;
+    if(!gv.end){ const p = (gv.t*.75 + i*.137) % 1; if(gv.t < i*.06) continue; const d = 34*(1 - p); g.globalAlpha = Math.min(1, p*3)*.9; r(cx + Math.cos(a + p)*d, 44 + Math.sin(a + p)*d*.75, 1 + (i % 3 === 0), 1 + (i % 3 === 0), i % 2 ? '#ffe9a0' : '#ffb84a'); }
+    else if(e < 1.1){ const d = 8 + 38*(1 - (1 - e/1.1)**2); g.globalAlpha = 1 - e/1.1; r(cx + Math.cos(a)*d, 42 + Math.sin(a)*d*.8 + e*e*9, 2, 2, i % 2 ? '#fff3c0' : '#ffb84a'); } }
+  g.globalAlpha = gv.end ? Math.max(0, 1 - e/.45) : 0; if(g.globalAlpha > 0) for(let y = 0; y < W; y++){ const R = 16 + 19*Math.min(1, e/.22), h = Math.sqrt(Math.max(0, R*R - (y - 36)**2)) | 0; if(h) r(cx - h, y, h*2, 1, '#fffbe8'); } g.globalAlpha = 1;
+}
+function gvTap(){
+  if(!gv || performance.now() - (gv.end || 0) < 250) return; if(!gv.end){ gvDone(); return; } sfx.blip(); if(gv.list.length){ gvNext(); return; }
+  const then = gv.then, ov = $('#gaEvo'); gvStop(true); ov.classList.remove('on'); setTimeout(() => { if(!gv) ov.hidden = true; }, REDUCED ? 0 : 250); if(then) then();
+}
+function gvStop(soft){ if(!gv) return; cancelAnimationFrame(gv.raf || 0); gv = null; musicDuck(1); if(!soft){ const ov = $('#gaEvo'); ov.classList.remove('on', 'done'); ov.hidden = true; } }
+$('#gaEvo').addEventListener('click', e => { e.stopPropagation(); gvTap(); });
+$('#gaEvo').addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' ' || e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); if(!e.repeat) gvTap(); } });
 const GA_VIEWS = {hub:'#gaHub', rec:'#gaRec', cards:'#gaCardsView', start:'#gaStart', run:'#gaRun', reward:'#gaReward', rshop:'#gaRShop', study:'#gaStudy', event:'#gaEvent', ws:'#gaWs', idx:'#gaIdx', over:'#gaOver'};
 /* BEACON HUB SCENE: the hub's big picture, and it shows how far you have come. The lighthouse on its cliff at night with
    the keeper's cottage, stars, waves and the supply boat. Its lamp stays dark until you first beat the Keeper, then its
@@ -16139,7 +16192,8 @@ function gaView(v, pg = ''){
   if(v === 'rshop') rsRender();
   if(v === 'event') geRender();
   if(v === 'study') sdRender();
-  if(GL_VIEWS.includes(v) && gaRun && gaRun.learn) gaLearnOpen(gaFx ? 1100 : 250); else glClose();
+  if(v !== 'run' && !gv && GL_VIEWS.includes(v)) gvStart(gaFx, () => { if(gaRun && gaRun.learn) gaLearnOpen(250); });   // a reward or a won event comes before the climb page: it plays there
+  if(GL_VIEWS.includes(v) && gaRun && gaRun.learn && !gv) gaLearnOpen(gaFx ? 1100 : 250); else glClose();
   screens.gauntlet.scrollTop = 0; if(inner) viewIn(screens.gauntlet, v === 'hub' || back ? -1 : was === 'hub' || pg ? 1 : 0);
 }
 /* NEW MOVE: a critter that reaches a move's level in a climb can learn it. gaRun.learn: [{id, mv}] (saved), answered one
@@ -16152,7 +16206,7 @@ function glNext(){   // the first waiting move that still makes sense: its critt
 }
 function gaLearnOpen(delay = 0){
   clearTimeout(gl.t);
-  gl.t = setTimeout(() => { if(screens.gauntlet.hidden || !GL_VIEWS.includes(gaV) || !gaRun || state === 'fight') return; if(!$('#gaLearn').hidden) return;
+  gl.t = setTimeout(() => { if(screens.gauntlet.hidden || !GL_VIEWS.includes(gaV) || !gaRun || state === 'fight') return; if(gv || !$('#gaLearn').hidden) return;
     if(!glNext()) return; gl.slot = null; gl.done = null; const ov = $('#gaLearn'); ov.hidden = false; void ov.offsetWidth; ov.classList.add('on');
     tone(660, 990, .1, 'square', .03); tone(990, 1320, .12, 'square', .03, .1); glRender(true); }, delay);
 }
@@ -16350,8 +16404,8 @@ function gaRender(enter){
   fb.dataset.rw = rw ? '1' : ''; fb.dataset.go = rw ? '' : f.stop === 'shop' ? 'rshop' : f.stop === 'study' ? 'study' : evw ? 'event' : '';
   const sb = $('#gaRShopBtn'); sb.hidden = !gaRun.shop || gaRun.shop.n !== undefined; if(gaRun.shop) sb.textContent = `SUPPLY BOAT (${gaRun.coins} SPARKS)`;   // an old save's boat after a trainer (stops have their own button)
   if(enter) gaEnter();
-  if(enter && !gaRet && !tut.on && !tutSeen.hold && Object.keys(gaRun.held).length) setTimeout(() => { if(gaV === 'run' && !gaRet && gaRun && !tut.on && !tutSeen.hold && !screens.gauntlet.hidden && $('#gaBag .give')) tutStart('hold'); }, 600);   // the first held item in the bag: how to GIVE it
-  if(enter && gaFx && !gaRet){ const rf = gaFx; gaFx = null; gaPlay(rf, 260); }
+  if(enter && !gaRet && !tut.on && !tutSeen.hold && Object.keys(gaRun.held).length) setTimeout(() => { if(gaV === 'run' && !gaRet && !gv && gaRun && !tut.on && !tutSeen.hold && !screens.gauntlet.hidden && $('#gaBag .give')) tutStart('hold'); }, 600);   // the first held item in the bag: how to GIVE it
+  if(enter && gaFx && !gaRet){ const rf = gaFx; gaFx = null; if(!gvStart(rf, () => { if(gaV !== 'run' || !gaRun) return; gaPlay(rf, 200); if(gaRun.learn) gaLearnOpen(1100); })) gaPlay(rf, 260); }
 }
 // GIVE a held item from the bag to the picked critter, or take one off it (back to the bag)
 const gaFlow = (go = gaRender, items = '.gaslot,#gaHold .btn,#gaBag .gaitem') => mFlow($('#gaRun'), go, {items, foot: $('#gaRun .gaact')});   // redraw the climb page, smoothly
@@ -16398,8 +16452,8 @@ function gaUse(k){
   if(it.use === 'revive') m.hp = it.amt;
   if(it.use === 'lv'){ m.lv++; gaLearnQ(m, m.lv - 1, m.lv); }
   if(!--gaRun.bag[k]) delete gaRun.bag[k];
-  gaSave(); sfx.go(); gaFlow(); gaPlay(ufx, 0);
-  if(gaRun.learn) gaLearnOpen(900);   // SEA GLASS can teach a move too   // the bar fills, the LV chip goes up, an evolution flashes in
+  gaSave(); sfx.go(); gaFlow(); if(gvStart(ufx, () => { gaPlay(ufx, 200); if(gaRun && gaRun.learn) gaLearnOpen(1100); })) return;
+  gaPlay(ufx, 0); if(gaRun.learn) gaLearnOpen(900);   // SEA GLASS can teach a move too   // the bar fills, the LV chip goes up, an evolution flashes in
 }
 function gaStartRun(){
   if(!gaPick || !PLAY_IDS.includes(gaPick)) return;
