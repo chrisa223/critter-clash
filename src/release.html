@@ -23,13 +23,22 @@
   --bevel:inset -4px -5px 0 rgba(0,0,0,.18),inset 3px 3px 0 rgba(255,255,255,.32);
   color-scheme:dark;
 }
+/* EDGES: how far to stay in from each side of the screen (notch, status bar, rounded corners, home bar). Everything near an
+   edge uses these. A phone's own numbers win; touch screens always keep a little, and full screen (.fs) keeps more, because
+   phones report nothing for rounded corners. .fsi: an iPhone that fills the screen but reports no notch (inside a frame). */
+:root{--st:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px)}
+@media (pointer:coarse){
+  :root{--st:max(env(safe-area-inset-top,0px),4px);--sr:max(env(safe-area-inset-right,0px),4px);--sb:max(env(safe-area-inset-bottom,0px),4px);--sl:max(env(safe-area-inset-left,0px),4px)}
+  :root.fs{--st:max(env(safe-area-inset-top,0px),26px);--sr:max(env(safe-area-inset-right,0px),8px);--sb:max(env(safe-area-inset-bottom,0px),20px);--sl:max(env(safe-area-inset-left,0px),8px)}
+  :root.fs.fsi{--st:54px;--sb:28px}
+}
 html{height:100%;box-sizing:border-box;overflow:hidden;overscroll-behavior:none;background:var(--night);cursor:var(--cur-arrow,default)}
 html.carry,html.carry *{cursor:var(--cur-shut,grabbing)!important}
 body{height:100%;background:var(--night);color:var(--cream);font-family:var(--body);font-size-adjust:.53;font-synthesis:none;overflow:hidden;overscroll-behavior:none;
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 *{box-sizing:border-box}
 #app{position:relative;height:100%;height:calc(100dvh/var(--uiz,1));width:100%;overflow:hidden;touch-action:none}
-#safe{position:absolute;inset:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);visibility:hidden;pointer-events:none}
+#safe{position:absolute;inset:var(--st) var(--sr) var(--sb) var(--sl);visibility:hidden;pointer-events:none}
 #game{position:absolute;inset:0;display:block;touch-action:none}
 #touch{position:absolute;inset:0;touch-action:none}
 #frame{position:absolute;pointer-events:none;--u:2px}
@@ -47,15 +56,15 @@ button{border:0;border-radius:0}
 #dumBtn canvas{width:88%;height:88%;image-rendering:pixelated}
 #dumBtn span,#dumMvBtn span{position:absolute;right:-5px;bottom:-4px;width:18px;height:18px;background:var(--volt);box-shadow:0 0 0 2px var(--ink);clip-path:none}
 #dumBtn span::before,#dumMvBtn span::before{content:'';position:absolute;inset:3px;background:var(--ink);clip-path:polygon(0 25%,55% 25%,55% 0,100% 33%,55% 58%,55% 45%,0 45%,0 25%,0 75%,45% 100%,45% 80%,100% 80%,100% 62%,45% 62%,45% 50%,0 75%)}
-#dumTabs{width:100%;max-width:min(94cqw,420px)}
-#dumMoves{width:100%;max-width:min(94cqw,420px);box-sizing:border-box;padding:4px 6px} #dumMoves[hidden],#dumScroll[hidden]{display:none}
+#dumTabs{width:100%;max-width:min(calc(100cqw - 34px),420px)}
+#dumMoves{width:100%;max-width:min(calc(100cqw - 34px),420px);box-sizing:border-box;padding:4px 6px} #dumMoves[hidden],#dumScroll[hidden]{display:none}
 .dumh{margin:0 0 7px;font-family:var(--label);font-size:16px;letter-spacing:.06em;line-height:1;color:var(--muted);text-align:left} #dumOnBtn + .dumh{margin-top:14px}
 #dumOnBtn{display:grid;gap:9px} #dumMore{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:4px;margin:-4px}
 #dumMoves .mrow{touch-action:none;cursor:var(--cur-open,grab);min-height:44px;box-sizing:border-box;min-width:0} #dumMoves .mrow > span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} #dumMore .mrow{min-height:38px;padding:6px 6px 6px 12px;gap:5px;font-size:16px} #dumMore .mrow .dmg{font-size:13px;padding:2px 4px 1px;letter-spacing:0} #dumMore .mrow.ln{font-size:14px;letter-spacing:-.02em}
 @media (max-height:700px){ #dumOnBtn{gap:7px} #dumMore{gap:7px 9px} #dumOnBtn .mrow{min-height:40px} #dumMore .mrow{min-height:34px} #dumOnBtn + .dumh{margin-top:11px} .dumline{margin-top:9px} }
 #dumMore .none{grid-column:1/-1;margin:0;font-family:var(--label);font-size:17px;line-height:1.15;color:var(--cream);text-align:center;padding:10px 6px}
 .dumline{margin:12px 0 0;min-height:20px;font-family:var(--label);font-size:17px;line-height:1.1;color:var(--cream);text-align:center}
-#dumScroll{width:100%;max-width:min(94cqw,420px);max-height:62cqh;padding:6px;box-sizing:border-box;overflow-y:auto} #dumPick .favgrid{margin:auto}
+#dumScroll{width:100%;max-width:min(calc(100cqw - 34px),420px);max-height:62cqh;padding:6px;box-sizing:border-box;overflow-y:auto} #dumPick .favgrid{margin:auto}
 @media (min-width:900px) and (min-aspect-ratio:12/10){ #dumScroll{max-width:720px} #dumPick .favgrid{max-width:none;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px} }
 #moves{position:absolute;left:calc(var(--u)*3);bottom:max(12px,calc(var(--u)*3));display:flex;flex-direction:column;gap:12px}
 /* wide screens: the buttons sit in the empty space beside the arena; tight ones: they narrow so they never cover your stats */
@@ -115,7 +124,7 @@ button{border:0;border-radius:0}
 
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* phones never enlarge text on their own (it would spill out of labels) */
 .screen{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:16px;
-  padding-block:24px;--scrpb:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  --pt:24px;--pdt:max(var(--pt),calc(var(--st) + 12px));--scrpb:max(var(--pt),calc(var(--sb) + 10px));padding:var(--pdt) max(16px,calc(var(--sr) + 8px)) var(--scrpb) max(16px,calc(var(--sl) + 8px));
   background:linear-gradient(rgba(18,13,34,.84),rgba(18,13,34,.95));text-align:center;overflow-y:auto;
   overflow-x:hidden;overscroll-behavior-x:none;touch-action:pan-y}   /* menus scroll up and down only: never sideways off the page */
 .logo{font-family:var(--display);line-height:1.15;color:var(--volt);margin:0;font-size:clamp(28px,calc(9vw/var(--uiz,1)),46px);
@@ -193,7 +202,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* phones never enla
 .pips{gap:6px;bottom:-6px}
 .pip{width:10px;height:10px}
 #app.large .screen > .cards{zoom:1}
-#app.tutpad .screen{padding-top:calc(var(--tutpad,0px) + 24px);padding-bottom:calc(var(--tutpad,0px) + 24px);--scrpb:calc(var(--tutpad,0px) + 24px)}
+#app.tutpad .screen{padding-top:calc(var(--tutpad,0px) + var(--pdt));--scrpb:calc(var(--tutpad,0px) + max(var(--pt),calc(var(--sb) + 10px)));padding-bottom:var(--scrpb)}
 .modepick{gap:18px}
 #play .modepick{gap:14px}
 /* BEACON (work in progress): the starter pick, the run screen between floors, the end of a run */
@@ -563,7 +572,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* phones never enla
 .gamlbl{margin:4px 0 -4px;width:100%;max-width:340px}
 .gaitem[aria-disabled="true"]{cursor:var(--cur-arrow,default)}
 /* ---- the Beacon's rooms (WORKSHOP, INDEX, LOGBOOK): a sign on top, tabs, a shelf or a wall of tiles, a plaque below ---- */
-.bcroom{display:flex;flex-direction:column;align-items:stretch;gap:10px;width:100%;max-width:min(94cqw,400px);min-height:0}
+.bcroom{display:flex;flex-direction:column;align-items:stretch;gap:10px;width:100%;max-width:min(calc(100cqw - 34px),400px);min-height:0}
 .bchead{align-self:center;display:flex;align-items:center;gap:8px;padding:5px 14px 4px;font-family:var(--label);font-size:18px;letter-spacing:.05em;color:#f4dca8;background:linear-gradient(#7a4a28,#5a3218);box-shadow:inset 0 2px 0 rgba(255,214,150,.4),0 0 0 3px #2a1608,0 5px 0 rgba(8,4,16,.5)}
 .bchead img{width:28px;height:28px;margin:-3px 0;image-rendering:pixelated}
 .bchead b{font-family:var(--display);font-weight:400;font-size:14px;color:#ffe07a}
@@ -577,7 +586,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* phones never enla
 .bctabs button[aria-pressed="true"] small{color:#7a4a14}
 .bctabs button:focus-visible,.wst:focus-visible,button.ixt:focus-visible{outline:3px solid #8fb4f0;outline-offset:3px}
 .ixtabs button{padding:5px 1px 4px} .ixtabs button span{display:none} .ixtabs button img{width:30px;height:30px}
-.bcscroll{overflow:hidden auto;scrollbar-width:thin;overscroll-behavior:contain}
+.bcscroll{overflow:hidden auto;scrollbar-width:thin}   /* a swipe that runs out inside one of these goes on to the page, so the buttons under it can always be reached */
 /* the workshop: tools hung on a pegboard */
 .wsgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;padding:12px;background:radial-gradient(circle at 6px 6px,#4e2e18 0 1.6px,transparent 2px) 0 0/12px 12px,#8e5c36;box-shadow:inset 0 0 0 3px #a8703f,inset 0 6px 12px rgba(30,12,4,.5),0 0 0 3px #22110a,0 7px 0 rgba(8,4,16,.5)}
 .wst{position:relative;border:0;margin:0;min-width:0;padding:7px 3px 6px;display:grid;justify-items:center;align-content:space-between;gap:4px;font-family:var(--label);color:#3a2410;background:linear-gradient(#fff4d8,#ecd6a4);box-shadow:inset -3px -3px 0 rgba(140,96,44,.35),inset 2px 2px 0 rgba(255,255,255,.7),0 0 0 3px #22110a,0 5px 0 rgba(34,14,4,.55);cursor:var(--cur-hand,pointer);touch-action:pan-y}
@@ -614,7 +623,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* phones never enla
 i.ixt{cursor:default} i.ixt::before{content:'';height:46px} i.ixt::after{content:'';width:100%;height:36px;background:linear-gradient(#cf8f52 0 4px,#2a1608 4px 6px,transparent 6px)}
 .ixt[aria-pressed="true"]{background:linear-gradient(rgba(255,224,122,.5),rgba(255,224,122,.12) 70%,transparent 70%)} .ixt[aria-pressed="true"] .gi img{translate:0 -4px;filter:drop-shadow(0 6px 0 rgba(0,0,0,.4))}
 /* the logbook: an open book on the desk */
-.lbook{width:100%;max-width:min(94cqw,400px);display:flex;flex-direction:column;min-height:0}
+.lbook{width:100%;max-width:min(calc(100cqw - 34px),400px);display:flex;flex-direction:column;min-height:0}
 .lbtabs{display:flex;gap:6px;padding:0 16px;margin-bottom:-3px}
 .lbtabs button{border:0;margin:0;padding:8px 14px 9px;font-family:var(--label);font-size:18px;line-height:1;letter-spacing:.04em;color:#f0d8b0;background:#8a3a2a;box-shadow:0 0 0 3px #22110a;cursor:var(--cur-hand,pointer)}
 .lbtabs button[aria-pressed="true"]{color:#3a2410;background:#f7ebc8;position:relative;z-index:1}
@@ -812,8 +821,8 @@ button.glrow:active{translate:0 1px}
 /* BACK and NEXT / FIGHT! sit at the bottom of the screen, after the cards or arenas (never floating over them) */
 /* the bottom bar of the pick screens (BACK and NEXT / START CLIMB / READY / FIGHT!): it stays on the bottom of the
    screen the whole time and the critters scroll under it; a fade behind it keeps the list from showing through */
-.dock{position:sticky;bottom:calc(-1 * var(--scrpb,24px));z-index:5;align-self:stretch;flex:none;margin:auto calc(-1 * max(16px,env(safe-area-inset-right,0px))) calc(-1 * var(--scrpb,24px)) calc(-1 * max(16px,env(safe-area-inset-left,0px)));
-  padding:18px max(16px,env(safe-area-inset-right,0px)) max(14px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));
+.dock{position:sticky;bottom:calc(-1 * var(--scrpb,24px));z-index:5;align-self:stretch;flex:none;margin:auto calc(-1 * max(16px,calc(var(--sr) + 8px))) calc(-1 * var(--scrpb,24px)) calc(-1 * max(16px,calc(var(--sl) + 8px)));
+  padding:18px max(16px,calc(var(--sr) + 8px)) max(14px,calc(var(--sb) + 10px)) max(16px,calc(var(--sl) + 8px));
   display:flex;gap:14px;justify-content:center;flex-wrap:wrap;background:linear-gradient(rgba(18,13,34,0),rgba(18,13,34,.98) 16px)}
 .dock .btn{margin-block:0}
 .dock:not(:has(> :not([hidden]))){display:none}
@@ -896,7 +905,7 @@ button.glrow:active{translate:0 1px}
   background:linear-gradient(#2a2144,#1b1530);box-shadow:0 -3px 0 0 var(--ink),0 -6px 0 0 #c89a3a,0 -9px 0 0 var(--ink)}
 .sheet .panel-title{font-size:clamp(12px,calc(3.9vw/var(--uiz,1)),15px)}
 .sheet .step,.sheet .rec,.sheet #modeRow,.sheet .dock .alt,.sheet #diffHint{display:none}
-.sheet .dock,#app.tutpad .sheet .dock{bottom:0;margin-top:0;padding-top:8px;padding-bottom:max(12px,env(safe-area-inset-bottom,0px));background:#1b1530}
+.sheet .dock,#app.tutpad .sheet .dock{bottom:0;margin-top:0;padding-top:8px;padding-bottom:max(12px,calc(var(--sb) + 10px));background:#1b1530}
 #app.large #setup > *{zoom:1}
 #app.large .suspot .wtag,#app.large .suland{zoom:1.1}
 @media (max-height:600px){.sheet .dbtn{padding-block:7px 5px}.sheet .dock .btn{padding-block:11px}.sheet .maps{gap:9px 10px}}
@@ -930,7 +939,7 @@ button.glrow:active{translate:0 1px}
 #play .wbox{--wrim:#3f7f4a}
 #gauntlet .wbox{--wrim:#2c4a7a}
 /* THE CONNECTED WORLD: the MAP button, the lighthouse beam that carries you between places, the island's opening */
-#mapBtn{position:absolute;z-index:15;left:calc(env(safe-area-inset-left,0px) + 8px);top:calc(env(safe-area-inset-top,0px) + 8px);width:48px;height:50px;margin:0;padding:4px 2px 3px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;cursor:var(--cur-hand,pointer);touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+#mapBtn{position:absolute;z-index:15;left:calc(var(--sl) + 8px);top:calc(var(--st) + 8px);width:48px;height:50px;margin:0;padding:4px 2px 3px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;cursor:var(--cur-hand,pointer);touch-action:manipulation;-webkit-tap-highlight-color:transparent;
   color:#fff3d6;background:linear-gradient(rgba(26,32,66,.96),rgba(12,16,38,.96));box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 0 0 2px #c89a3a,0 0 0 4px #120d1c,0 4px 0 3px rgba(4,4,12,.45);font-family:var(--label);font-size:13px;letter-spacing:.06em;line-height:1;white-space:nowrap}
 #mapBtn[hidden]{display:none}
 #mapBtn canvas{width:30px;height:28px;object-fit:contain;image-rendering:pixelated}
@@ -955,7 +964,7 @@ button.glrow:active{translate:0 1px}
 #beam i{position:absolute;top:-6%;bottom:-6%;left:0;width:64%;margin-left:-32%;will-change:translate;
   background:linear-gradient(90deg,rgba(255,210,90,0) 0 6%,rgba(255,196,80,.16) 6% 16%,rgba(255,206,96,.32) 16% 28%,rgba(255,224,140,.55) 28% 40%,rgba(255,243,196,.85) 40% 60%,rgba(255,224,140,.55) 60% 72%,rgba(255,206,96,.32) 72% 84%,rgba(255,196,80,.16) 84% 94%,rgba(255,210,90,0) 94%);
   clip-path:polygon(41% 0,59% 0,100% 100%,0 100%)}
-.isleset{position:absolute!important;z-index:4!important;right:calc(env(safe-area-inset-right,0px) + 10px);top:calc(env(safe-area-inset-top,0px) + 10px)}
+.isleset{position:absolute!important;z-index:4!important;right:calc(var(--sr) + 10px);top:calc(var(--st) + 10px)}
 .btn.isleset{width:50px;font-size:8px}
 .isleset img{width:24px;height:24px}
 .signcoin{display:flex;align-items:center;gap:3px}
@@ -1001,7 +1010,7 @@ button.glrow:active{translate:0 1px}
 }
 /* the opening: a picture and one line at a time */
 #story{padding:0;justify-content:flex-end}
-.sycard{width:min(560px,calc(100% - 24px));margin:0 0 max(16px,env(safe-area-inset-bottom,0px));padding:14px 14px 10px;background:linear-gradient(rgba(26,32,66,.96),rgba(12,16,38,.97));box-shadow:0 0 0 2px #c89a3a,0 0 0 4px #120d1c,0 6px 0 3px rgba(4,4,12,.45);display:flex;flex-direction:column;gap:10px}
+.sycard{width:min(560px,calc(100% - 24px));margin:0 0 max(16px,calc(var(--sb) + 10px));padding:14px 14px 10px;background:linear-gradient(rgba(26,32,66,.96),rgba(12,16,38,.97));box-shadow:0 0 0 2px #c89a3a,0 0 0 4px #120d1c,0 6px 0 3px rgba(4,4,12,.45);display:flex;flex-direction:column;gap:10px}
 .sycard p > span{grid-area:1/1}
 .sycard p{margin:0;min-height:4.2em;display:grid;place-items:center;font-size:18px;line-height:1.4;color:#fff3d6;text-wrap:balance}
 .syrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -1016,9 +1025,9 @@ button.glrow:active{translate:0 1px}
   background:linear-gradient(rgba(26,32,66,.94),rgba(12,16,38,.94));box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 0 0 2px #c89a3a,0 0 0 4px #120d1c,0 4px 0 3px rgba(4,4,12,.45);
   color:#fff3d6;text-align:left;white-space:nowrap;animation:wbob 1.8s ease-in-out infinite}
 .wtag::after{content:'';position:absolute;left:50%;top:calc(100% + 2px);translate:-50% 0;border:6px solid transparent;border-bottom:0;border-top-color:#c89a3a;filter:drop-shadow(0 2px 0 #120d1c)}
-.wtag.end{left:auto;right:4px;translate:0 0}
+.wtag.end{left:auto;right:12px;translate:0 0}
 .wtag.end::after{left:auto;right:calc(13cqw - 10px);translate:0 0}
-.wtag.start{left:4px;translate:0 0}
+.wtag.start{left:12px;translate:0 0}
 .wtag.start::after{left:calc(12.5cqw - 10px);translate:0 0}
 .wtag.below{bottom:auto;top:calc(100% + 9px)}
 .wtag.below::after{top:auto;bottom:calc(100% + 2px);border:6px solid transparent;border-top:0;border-bottom-color:#c89a3a;filter:drop-shadow(0 -2px 0 #120d1c)}
@@ -1051,8 +1060,8 @@ button.glrow:active{translate:0 1px}
 @keyframes spot{50%{opacity:.35}}
 #coachCard{position:absolute;left:50%;translate:-50% 0;width:min(360px,calc(100% - 28px));pointer-events:auto;background:var(--cream);color:var(--ink);
   padding:11px 13px 10px;box-shadow:var(--pb),var(--lip);display:flex;flex-direction:column;gap:7px;font-family:var(--body)}
-#coachCard.at-top{top:calc(env(safe-area-inset-top,0px) + 14px)}
-#coachCard.at-bottom{bottom:calc(env(safe-area-inset-bottom,0px) + 18px)}
+#coachCard.at-top{top:calc(var(--st) + 14px)}
+#coachCard.at-bottom{bottom:calc(var(--sb) + 18px)}
 #coachCard.pop{animation:pop .26s cubic-bezier(.2,.9,.3,1.2) 1}
 @keyframes pop{from{transform:scale(.94);opacity:0}}
 #coachStep{font-family:var(--display);font-size:9px;letter-spacing:.1em;color:#5a4f70;margin:0}
@@ -1067,12 +1076,12 @@ button.glrow:active{translate:0 1px}
 #coachNext{font-size:10px;padding:9px 14px;margin:3px}
 #coachWait{font-size:12px;font-weight:600;color:#8a5a10}
 @media (prefers-reduced-motion:reduce){#coachSpot,#coachCard.pop{animation:none}}
-#netbar{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);left:50%;translate:-50% 0;z-index:12;width:max-content;max-width:calc(100% - 32px);
+#netbar{position:absolute;top:calc(var(--st) + 10px);left:50%;translate:-50% 0;z-index:12;width:max-content;max-width:calc(100% - 32px);
   display:flex;align-items:center;gap:10px;padding:7px 10px;background:var(--panel);color:var(--cream);font-family:var(--body);font-weight:600;font-size:14.5px;line-height:1.3;
   box-shadow:var(--pb),0 6px 0 0 rgba(8,4,16,.55)}
 #netbar.waiting{background:#3a3010;box-shadow:0 -3px 0 0 var(--volt),0 3px 0 0 var(--volt),-3px 0 0 0 var(--volt),3px 0 0 0 var(--volt),0 6px 0 0 rgba(8,4,16,.55)}
 #netbarCode{flex:none;font-family:var(--display);font-size:9px;letter-spacing:.08em;background:var(--volt);color:var(--ink);padding:4px 5px 3px}
-#app.net-on .screen{padding-top:calc(24px + 56px)}
+#app.net-on .screen{padding-top:calc(var(--pdt) + 56px)}
 .panelbox{width:calc(100% - 6px);max-width:340px;display:flex;flex-direction:column;gap:10px;align-items:center;padding:16px 14px;margin:3px;background:var(--panel);box-shadow:var(--pb),0 7px 0 0 rgba(8,4,16,.55)}
 .label{font-family:var(--display);font-size:10px;letter-spacing:.12em;color:var(--muted);margin:0}
 .code{font-family:var(--display);font-size:30px;letter-spacing:.16em;color:var(--volt);margin:0;text-shadow:3px 3px 0 var(--ink);-webkit-user-select:text;user-select:text}
@@ -1247,7 +1256,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 .card.locked .art::after{content:"LOCKED";position:absolute;left:50%;top:50%;translate:-50% -50%;font-family:var(--label);font-size:16px;letter-spacing:.08em;background:var(--ink);color:var(--cream);padding:4px 8px 3px}
 /* A CRITTER'S PAGE: its card (the same design as in the grid, big, with its 3 moves on it) and a panel of tabs beside or under it.
    monFit() sets the card's scale (--mk) and the panel's height (--sh) so it all fits without scrolling. */
-#monster{gap:10px;padding-top:12px;padding-bottom:12px;justify-content:center}
+#monster{gap:10px;--pt:12px;justify-content:center}
 .mc{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%}
 #monster.two .mc{flex-direction:row;justify-content:center;gap:34px}
 .mcard{--suit:#f7cf2e;position:relative;flex:none;width:260px;height:364px;zoom:var(--mk,1);padding:14px 16px 13px;display:flex;flex-direction:column;align-items:center;gap:5px;background:var(--cream);color:var(--ink);
@@ -1311,6 +1320,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 .mrkey{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;margin:0 5px}
 .mrkey .mrar{margin:0}
 #monLearn{display:flex;flex-direction:column;flex-wrap:nowrap;gap:8px;max-width:none}   /* one move under the other, in the order it learns them */
+@media (max-height:720px) and (max-width:899px){ #monLearn:has(.mrow:not(.used)) .mrow.used{display:none} }   /* short phones: the moves on the card aren't listed again, so the ones to drag come first */
 #monLearn .mrow{flex:none;padding:6px 8px 5px 13px;gap:8px;font-size:17px;line-height:1.05;min-height:32px;touch-action:pan-y;cursor:var(--cur-open,grab)}
 .mcpane.whole #monLearn .mrow{touch-action:none}   /* every move shows: nothing to scroll, so a finger can pull one any way */
 #monLearn .mrow > span:not([class]),.mcard .mrow > span:first-child{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1376,7 +1386,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 .tcard{display:flex;gap:16px;align-items:center;width:100%;max-width:420px;padding:14px;background:var(--cream);color:var(--ink);box-shadow:inset 0 0 0 4px var(--cream),inset 0 0 0 6px #6f5aa5,var(--pb),var(--lip)}
 .tc-art{flex:none;width:136px;height:176px;padding:0;cursor:var(--cur-hand,pointer);box-shadow:var(--pb2);touch-action:pan-y;
   background:repeating-conic-gradient(#e6e0f6 0 25%,#d4cbee 0 50%) 0 0/16px 16px}
-.tc-art canvas,.te-prev canvas{display:block;width:128px;height:168px;margin:4px auto 0;image-rendering:pixelated}
+.tc-art canvas{display:block;width:128px;height:168px;margin:4px auto 0;image-rendering:pixelated}
 .tc-side{display:flex;flex-direction:column;gap:7px;min-width:0;flex:1;text-align:left}
 .tc-name{font-family:var(--display);font-size:13px;line-height:1.3;word-break:break-word}
 .tc-title{font-family:var(--label);font-size:15px;letter-spacing:.06em;color:#6a5f80}
@@ -1424,12 +1434,12 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 .tdrop-p .hint{margin:0;max-width:none}
 /* HOME: a world scene (the trainer and the favorite critter at home in the critter's land, a trail leading down to PLAY);
    the name plate and the small SETTINGS / CODES buttons sit in the sky as a top bar, the icon tiles under the scene */
-#title{padding-block:clamp(10px,calc(3vh/var(--uiz,1)),24px);gap:clamp(6px,calc(1.6vh/var(--uiz,1)),14px)}
+#title{--pt:clamp(10px,calc(3vh/var(--uiz,1)),24px);gap:clamp(6px,calc(1.6vh/var(--uiz,1)),14px)}
 #title > .hicons{width:100%;max-width:460px;margin-top:auto}
 #title #playBtn.wmain{bottom:4%;min-width:50%;letter-spacing:.08em}
 #title #playBtn .mt{font-size:clamp(20px,8.4cqw,34px)}
 #title #playBtn .newb{position:absolute;top:-8px;right:-8px;margin:0}
-.hs-top{position:absolute;left:0;right:0;top:0;display:flex;align-items:flex-start;gap:clamp(4px,1.6cqw,7px);padding:clamp(5px,2cqw,9px);z-index:3}
+.hs-top{position:absolute;left:0;right:0;top:0;display:flex;align-items:flex-start;gap:clamp(4px,1.6cqw,7px);padding:clamp(5px,2cqw,9px) 12px;z-index:3}
 .hs-plate{flex:1 1 auto;text-align:left;align-items:flex-start;min-width:0;margin:0;display:flex;flex-direction:column;gap:3px;padding:6px 8px 5px;background:rgba(14,9,30,.82);box-shadow:0 0 0 2px var(--ink);font-family:var(--label);font-size:clamp(11px,3.9cqw,14px);letter-spacing:.05em;line-height:1}
 .hs-who{display:flex;gap:7px;align-items:baseline;min-width:0;white-space:nowrap;overflow:hidden}
 .hs-who b{font-weight:400;color:var(--cream);overflow:hidden;text-overflow:ellipsis}
@@ -1448,7 +1458,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 .hs-mon{left:53%;top:43%;width:28%;height:25%}
 /* ---- THE BAG: packs to open, who it's for, everything you own ---- */
 #bag > *{flex-shrink:0}
-.bagroom{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;width:100%;max-width:min(94cqw,400px);min-height:0}
+.bagroom{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;width:100%;max-width:min(calc(100cqw - 34px),400px);min-height:0}
 .bgpks{display:flex;gap:8px;justify-content:center}
 .bgpk{flex:1;min-width:0;border:0;margin:0;padding:7px 10px;display:flex;align-items:center;justify-content:center;gap:16px;font-family:var(--label);color:#f4e4ff;text-align:left;background:radial-gradient(ellipse at 28% 50%,#7a4ad0,#3c2478 62%,#2a1858);box-shadow:inset 0 0 0 3px #8a68d8,0 0 0 3px #150c2c,0 6px 0 rgba(8,4,16,.5);cursor:var(--cur-hand,pointer);touch-action:manipulation}
 .bgpkart{position:relative;flex:none;width:57px;height:83px}
@@ -1487,7 +1497,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
   .bgpk,.bgpk:nth-last-child(n+2),.bgpk:nth-last-child(n+2) ~ .bgpk{flex-direction:column;gap:12px;text-align:center;padding:14px} .bgpk .bgpkt{justify-items:center} .bgpk:only-child .bgpkart,.bgpk:only-child .bgpkart canvas{width:171px;height:249px} .bgpk:not(:only-child){flex-direction:row!important}
   .bgpkt b{font-size:24px} .bgpkt{font-size:21px} .bgwho{flex-wrap:wrap;overflow:visible} .bgw{flex:0 0 51px} .bgitems{grid-template-columns:repeat(8,minmax(0,1fr));padding:14px;gap:11px} .bgline{font-size:21px} .bgline b{font-size:23px} }
 /* ---- MY TRAINER: the trainer card, and a drawer for each thing you can change ---- */
-#trainer .tcard{max-width:min(94cqw,400px);box-sizing:border-box;padding:12px;gap:12px;background-color:#f8f3e3;box-shadow:inset 0 0 0 3px #f8f3e3,inset 0 0 0 6px #e0a830,0 0 0 4px var(--ink),0 9px 0 rgba(8,4,16,.5)}
+#trainer .tcard{max-width:min(calc(100cqw - 34px),400px);box-sizing:border-box;padding:12px;gap:12px;background-color:#f8f3e3;box-shadow:inset 0 0 0 3px #f8f3e3,inset 0 0 0 6px #e0a830,0 0 0 4px var(--ink),0 9px 0 rgba(8,4,16,.5)}
 #trainer .tcard:not(.has-bg){background:radial-gradient(circle at 22% 30%,#fffdf4,#f0dfb4)}
 #trainer .tc-art{box-shadow:0 0 0 3px var(--ink),0 0 0 5px #e0a830}
 #trainer .tc-side{background:rgba(255,250,234,.94);padding:10px;box-shadow:0 0 0 2px var(--ink)}
@@ -1498,7 +1508,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 #trainer .tc-xpt,#trainer .tc-rec{font-size:16px;line-height:1.05}
 #trainer .tc-stat{background:rgba(255,250,234,.94);box-shadow:0 0 0 2px var(--ink);padding:6px 3px 5px;gap:2px} #trainer .tc-sl{font-family:var(--label);font-size:14px;letter-spacing:.04em;line-height:1;color:#94561c} #trainer .tc-sv{font-size:17px;line-height:1}
 #trainer .tc-stat canvas{margin:auto}
-.trroom{display:flex;flex-direction:column;gap:10px;width:100%;max-width:min(94cqw,400px);min-height:0}
+.trroom{display:flex;flex-direction:column;gap:10px;width:100%;max-width:min(calc(100cqw - 34px),400px);min-height:0}
 .trroom .bctabs button small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .trpane{box-sizing:border-box;height:254px;padding:12px;display:flex;flex-direction:column;gap:10px;align-items:center;color:#3a2410;background:linear-gradient(#fff4d8,#f0dcae);box-shadow:inset 0 0 0 3px #d8b878,0 0 0 3px #22110a,0 7px 0 rgba(8,4,16,.5)}
 .trpane[hidden]{display:none}
@@ -1509,10 +1519,15 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 .trpane #tcTitles{width:100%} .trpane .gaitems{width:100%;max-width:none}
 .trward{width:100%;display:flex;align-items:center;gap:14px;text-align:left} .trward canvas{flex:none;width:64px;height:84px;image-rendering:pixelated;background:radial-gradient(#fffdf0,#e0c48c);box-shadow:0 0 0 2px #8a5a30} .trward b{display:block;font-family:var(--label);font-weight:400;font-size:21px;line-height:1} .trward p{margin:3px 0 7px;font-family:var(--label);font-size:16px;line-height:1.05} .trward .btn{margin:0 0 4px 3px;font-family:var(--label);font-size:19px;line-height:1;padding:9px 13px 7px}
 .trcos{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px} .trcos div{align-content:center;overflow:hidden;display:grid;justify-items:center;gap:2px;padding:6px 2px 4px;font-family:var(--label);font-size:14px;line-height:.95;text-align:center;background:#d8c090;box-shadow:0 0 0 2px #8a5a30} .trcos img{width:30px;height:30px;image-rendering:pixelated;filter:saturate(.5)} .trcos small{font-family:var(--label);font-size:14px;color:#94561c}
-#trainer > #tcBackBtn{margin-top:4px}
+@media (min-height:761px) and (max-width:899px){ .trroom .trpane.bcscroll{height:clamp(186px,calc(100dvh - 588px - var(--st) - var(--sb)),300px)} }
+@media (max-width:899px){ #trainer > .panel-title{margin-bottom:18px} }   /* the card starts below the MAP button */
+#app :is(#trainer,#trainerEdit).placed .dock{padding-top:14px;background:linear-gradient(rgba(16,13,30,0),rgba(16,13,30,.92) 34%)}   /* always on screen; the page scrolls under it */
+#trainerEdit .dock{gap:14px;justify-content:center}
+@media (min-width:700px){ #app :is(#trainer,#trainerEdit).placed .dock{margin-top:0;background:none} }   /* room to spare: the whole page sits in the middle */
 @media (max-height:860px) and (max-width:899px){ #trainer .tcard{zoom:.92} .trward canvas{width:52px;height:68px} .trward b{display:none} .trward p{margin:0 0 6px} .trpane{padding:10px;gap:8px} }
-@media (max-height:760px){ #trainer{gap:9px} #trainer .tcard{zoom:.84} .trpane{height:206px;padding:10px;gap:7px} }
-@media (max-height:660px){ #trainer .tcard{zoom:.72} .trpane{height:190px;gap:6px} .trward p{display:none} #tcCosHint{display:none} .trward canvas{width:42px;height:55px} .trcos img{width:24px;height:24px} }
+@media (max-height:760px){ #trainer{gap:9px} #trainer .tcard{zoom:.78} .trpane{height:184px;padding:10px;gap:7px} }
+@media (max-height:700px){ #trainer .tcard{zoom:.7} .trpane{height:158px} }
+@media (max-height:660px){ #trainer .tcard{zoom:.68} .trpane{height:150px;gap:6px} .trward p{display:none} #tcCosHint{display:none} .trward canvas{width:42px;height:55px} .trcos img{width:24px;height:24px} }
 @media (min-width:900px) and (min-aspect-ratio:12/10){
   #trainer .trwrap{display:grid;grid-template-columns:420px 440px;gap:30px;align-items:center;max-width:none;width:auto} #trainer .tcard{max-width:none;zoom:1.06} .trroom{max-width:none} .trroom .bctabs button{flex-direction:column;gap:1px;font-size:19px} .trpane{height:min(330px,calc(46vh/var(--uiz,1)))} .trward canvas{width:96px;height:126px} .trward b{font-size:26px} .trward p{font-size:19px} .trpane .hint{font-size:18px} .trcos div{font-size:17px} .trcos img{width:42px;height:42px} }
 .trwrap{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%}
@@ -1638,7 +1653,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 .hico img{width:clamp(28px,calc(5.2vh/var(--uiz,1)),38px);height:clamp(28px,calc(5.2vh/var(--uiz,1)),38px);image-rendering:pixelated}
 .hico .newb{position:absolute;top:-7px;right:-7px;margin:0;font-size:11px;padding:3px 4px 2px}
 @media (orientation:landscape) and (max-height:560px){
-  #title{padding-block:8px;gap:6px}
+  #title{--pt:8px;gap:6px}
   #title .logo{font-size:clamp(18px,calc(6.5vh/var(--uiz,1)),28px)}
 }
 .hs-say{position:absolute;z-index:2;left:0;bottom:calc(58% + 6px);max-width:60%;margin:0;padding:5px 7px 4px;background:var(--cream);color:var(--ink);font-family:var(--label);font-size:clamp(10px,4.6cqw,13px);letter-spacing:.03em;line-height:1.15;text-align:left;box-shadow:0 0 0 2px var(--ink);pointer-events:none;transition:opacity .35s ease,translate .35s ease}
@@ -1656,20 +1671,40 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 .bgtile.on{box-shadow:0 0 0 3px var(--volt),0 0 0 5px var(--ink)}
 .bgtile .bg-on{position:absolute;top:9px;right:9px;font-family:var(--display);font-size:8px;padding:4px 5px 3px;background:var(--volt);color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
 .bgtile:focus-visible{outline:3px solid #8fb4f0;outline-offset:4px}
-.te-band{display:flex;justify-content:center}   /* scrolls with the page (nothing floats over the options) */
-.te-prev{flex:none;width:136px;height:176px;padding:0;cursor:var(--cur-hand,pointer);box-shadow:var(--pb2);touch-action:pan-y;background:repeating-conic-gradient(#e6e0f6 0 25%,#d4cbee 0 50%) 0 0/16px 16px}
-#teName{width:100%;max-width:260px;font-family:var(--display);font-size:16px;font-size-adjust:none;letter-spacing:.1em;text-transform:uppercase;text-align:center;padding:12px 10px;margin:3px;
-  background:var(--cream);color:var(--ink);border:0;border-radius:0;box-shadow:var(--pb);-webkit-user-select:text;user-select:text;touch-action:pan-y}
-#teName:focus-visible{outline:3px solid #8fb4f0;outline-offset:6px}
-.te-opts{display:flex;flex-direction:column;gap:12px;width:100%;max-width:420px}
-.te-row{display:flex;flex-direction:column;gap:6px;align-items:stretch}
-.te-row .label{text-align:left}
-.te-seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:8px}
-.te-seg button{min-height:44px;padding:8px 10px;font-family:var(--label);font-size:16px;letter-spacing:.05em;cursor:var(--cur-hand,pointer);background:var(--cream);color:var(--ink);box-shadow:var(--pb2),0 3px 0 0 rgba(8,4,16,.55);touch-action:pan-y}
-.te-seg button[aria-pressed="true"]{background:var(--volt);translate:0 -2px;box-shadow:var(--pb2),0 0 0 4px var(--volt),0 5px 0 0 rgba(8,4,16,.55)}
-.te-sw{display:flex;flex-wrap:wrap;gap:10px}
-.te-sw button{width:36px;height:36px;padding:0;cursor:var(--cur-hand,pointer);background:var(--c);box-shadow:inset 0 0 0 2px rgba(255,255,255,.18),var(--pb2),0 3px 0 0 rgba(8,4,16,.55);touch-action:pan-y}
-.te-sw button[aria-pressed="true"]{translate:0 -2px;box-shadow:var(--pb2),0 0 0 4px var(--cream),0 0 0 6px var(--ink)}
+.tewrap{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%}   /* the trainer maker: a dressing corner at camp. The mirror shows your trainer; tabs and picture tiles change it */
+.temir{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;width:min(calc(100cqw - 34px),400px,calc((calc(100dvh/var(--uiz,1)) - 484px - var(--tx,0px) - var(--st) - var(--sb))*1.43));min-width:min(94cqw,216px)}
+.te-prev canvas{image-rendering:pixelated}
+.te-prev{width:100%;aspect-ratio:120/84;padding:0;border:0;margin:0;display:block;overflow:hidden;cursor:var(--cur-hand,pointer);touch-action:manipulation;background:#2a1a24;box-shadow:0 0 0 3px #22110a,0 0 0 6px #c89a3a,0 0 0 9px #22110a,0 15px 0 rgba(8,4,16,.4)}
+.te-prev canvas{width:100%;height:100%;margin:0}
+.tename{display:flex;gap:10px;width:min(calc(100cqw - 34px),400px);margin-top:9px;align-items:stretch}
+#teName{flex:1 1 0;min-width:0;box-sizing:border-box;font-family:var(--label);font-size:25px;font-size-adjust:none;line-height:1;letter-spacing:.1em;text-transform:uppercase;text-align:center;padding:8px 8px 6px;margin:0;color:#3a1e08;background:linear-gradient(#ffe9a0,#e8b84a);border:0;border-radius:0;box-shadow:inset 0 2px 0 #fff6d0,0 0 0 3px #22110a,0 6px 0 rgba(8,4,16,.45);-webkit-user-select:text;user-select:text;touch-action:pan-y}
+#teName::placeholder{color:#94661c;opacity:1}
+#teName:focus-visible{outline:3px solid #8fb4f0;outline-offset:5px}
+.te-rand{flex:none;display:flex;align-items:center;gap:7px;border:0;margin:0;padding:5px 11px 4px 8px;font-family:var(--label);font-size:17px;line-height:.95;letter-spacing:.03em;color:#ffe9c0;background:linear-gradient(#5e3a22,#452814);box-shadow:inset 0 2px 0 rgba(255,214,150,.2),0 0 0 3px #22110a,0 6px 0 rgba(8,4,16,.45);cursor:var(--cur-hand,pointer);touch-action:manipulation}
+.te-rand img{width:28px;height:28px;image-rendering:pixelated} .te-rand span{width:min-content;text-align:left}
+.te-rand:active{translate:0 2px}
+.te-hint{position:absolute;left:50%;top:9px;transform:translateX(-50%);margin:0;padding:5px 10px 4px;white-space:nowrap;font-family:var(--label);font-size:18px;line-height:1;color:#fff3d6;background:rgba(18,10,20,.86);box-shadow:0 0 0 2px #c89a3a;pointer-events:none} .te-hint b{color:var(--volt);font-weight:400}
+#trainerEdit:has(#teWhy:not([hidden])){--tx:52px}
+#trainerEdit .bctabs button{padding:5px 1px 4px;font-size:16px} #trainerEdit .bctabs img{width:32px;height:28px;object-fit:contain}
+.te-opts{gap:9px;align-items:stretch;justify-content:space-between}
+.te-row{display:flex;flex-direction:column;gap:6px;align-items:stretch} .te-row.tiles{flex:1 1 0;min-height:0}
+.te-row .label{margin:0;display:flex;align-items:center;gap:8px;text-align:left;font-family:var(--label);font-size:16px;line-height:1;letter-spacing:.05em;color:#7a4a14} .te-row .label::after{content:'';flex:1;height:2px;background:#d8b878}
+.te-row.tiles .label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.te-seg{flex:1 1 0;min-height:0;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:9px}
+.te-seg button{position:relative;min-width:0;min-height:0;border:0;margin:0;padding:4px 2px 3px;display:flex;flex-direction:column;align-items:center;gap:2px;font-family:var(--label);font-size:16px;line-height:1;letter-spacing:.03em;color:#4a2c10;background:radial-gradient(circle at 50% 38%,#fffaea,#e4c98e);box-shadow:0 0 0 2px #8a5a30,0 4px 0 1px rgba(58,30,8,.35);cursor:var(--cur-hand,pointer);touch-action:manipulation}
+.te-seg img{flex:1 1 0;min-height:0;width:100%;object-fit:contain;image-rendering:pixelated}
+.te-seg button[aria-pressed="true"]{background:radial-gradient(circle at 50% 38%,#fffdf0,#ffd95a);box-shadow:0 0 0 2px #22110a,0 0 0 5px var(--volt),0 0 0 7px #22110a}
+.te-seg button[aria-pressed="true"]::after,.te-sw button[aria-pressed="true"]::after{content:'';position:absolute;right:-6px;top:-6px;width:15px;height:15px;background:#2f9a5a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9' shape-rendering='crispEdges'%3E%3Cpath fill='%23fff' d='M1 4h1v1h1v1h1V5h1V4h1V3h1V2h1v2H7v1H6v1H5v1H4v1H3V7H2V6H1z'/%3E%3C/svg%3E") center/11px no-repeat;box-shadow:0 0 0 2px #22110a}
+.te-sw{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:9px}
+.te-sw button{position:relative;height:30px;border:0;margin:0;padding:0;cursor:var(--cur-hand,pointer);background:linear-gradient(rgba(255,255,255,.28) 0 5px,rgba(255,255,255,0) 5px calc(100% - 5px),rgba(20,8,30,.2) calc(100% - 5px)),var(--c);box-shadow:0 0 0 2px #22110a;touch-action:manipulation}
+.te-sw button[aria-pressed="true"]{box-shadow:0 0 0 2px #22110a,0 0 0 5px var(--volt),0 0 0 7px #22110a}
+.te-row.off{opacity:.42} .te-row.off button{cursor:default} .te-row.off button::after{display:none} .te-row.off button[aria-pressed="true"]{box-shadow:0 0 0 2px #22110a}
+#trainerEdit .trpane{height:250px;padding:14px}
+@media (max-height:760px){ #trainerEdit{gap:9px} .tewrap{gap:11px} .temir{gap:7px;width:min(calc(100cqw - 34px),400px,calc((calc(100dvh/var(--uiz,1)) - 452px - var(--tx,0px) - var(--st) - var(--sb))*1.43));min-width:min(94cqw,190px)} #trainerEdit .trpane{height:204px;padding:12px;gap:7px} .te-sw button{height:26px} .te-sw,.te-seg{gap:8px} }
+@media (max-height:660px){ #trainerEdit{gap:7px} .tewrap{gap:9px} .temir{min-width:min(94cqw,190px)} .tename{margin-top:6px} #trainerEdit .trpane{height:178px;padding:9px 12px} #trainerEdit .dock{padding-top:10px} #trainerEdit .step{display:none} .te-hint{font-size:16px;top:6px} #teName{font-size:22px} }
+@media (min-width:900px) and (min-aspect-ratio:12/10){
+  #trainerEdit .tewrap{display:grid;grid-template-columns:480px 440px;gap:34px;align-items:center;width:auto} .temir,.tename{width:480px} .tename{margin-top:11px} #trainerEdit .trroom{max-width:none}
+  #trainerEdit .bctabs button{flex-direction:column;gap:2px;font-size:19px;padding:7px 2px 5px} #trainerEdit .bctabs img{width:42px;height:36px} #trainerEdit .trpane{height:318px;padding:18px;gap:13px} .te-seg button{font-size:19px} .te-row .label{font-size:19px} .te-sw button{height:34px} .te-sw,.te-seg{gap:11px} .te-hint{font-size:21px;top:12px} #teName{font-size:30px} .te-rand{font-size:20px} }
 .te-seg button:focus-visible,.te-sw button:focus-visible,.tc-art:focus-visible,.te-prev:focus-visible{outline:3px solid #8fb4f0;outline-offset:5px}
 .winscene{display:flex;flex-direction:column;align-items:center;gap:6px}
 .winscene canvas{display:block;width:240px;height:156px;image-rendering:pixelated;box-shadow:var(--pb2);background:repeating-conic-gradient(#3a3060 0 25%,#332a55 0 50%) 0 0/16px 16px}
@@ -1722,7 +1757,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 #result > .rec{animation-delay:.32s}
 #result > .row{animation-delay:.4s}
 /* single player results on the field (connected world): the battlefield stays in view; a sheet at the bottom on phones, a panel beside the field on computers */
-#result.field{background:linear-gradient(rgba(18,13,34,.25),rgba(18,13,34,0) 30%,rgba(18,13,34,.55) 62%,rgba(18,13,34,.9));justify-content:flex-end;gap:12px;padding-bottom:max(20px,env(safe-area-inset-bottom,0px))}
+#result.field{background:linear-gradient(rgba(18,13,34,.25),rgba(18,13,34,0) 30%,rgba(18,13,34,.55) 62%,rgba(18,13,34,.9));justify-content:flex-end;gap:12px;padding-bottom:max(20px,calc(var(--sb) + 14px))}
 #result.field > .big{margin:0 0 6px}
 #game.lift{transition:transform .7s cubic-bezier(.3,.7,.2,1)}
 .mapi{width:18px;height:18px;image-rendering:pixelated}
@@ -1903,7 +1938,7 @@ html.reduced .drag-ghost{rotate:none}
 /* SHORT SCREENS: menus fit without scrolling (lists to pick from may still scroll). Tall phones keep the roomy layout;
    shorter ones (a phone browser with its bars showing, small phones) tighten the spacing, then the sizes. */
 @media (max-height:760px){
-  .screen{gap:12px;padding-block:16px;--scrpb:16px}
+  .screen{gap:12px;--pt:16px}
   .menu{gap:12px}
   .modebig{padding:15px 12px 12px;gap:6px}
   .setrow{gap:10px}
@@ -1916,7 +1951,7 @@ html.reduced .drag-ghost{rotate:none}
   #gaRun .gatop .gafloor b{font-size:24px}
 }
 @media (max-height:640px){
-  .screen{gap:9px;padding-block:12px;--scrpb:12px}
+  .screen{gap:9px;--pt:12px}
   .menu{gap:9px}
   .modebig{padding:11px 10px 9px;gap:4px}
   .modebig .mt{font-size:24px}
@@ -1928,7 +1963,6 @@ html.reduced .drag-ghost{rotate:none}
   .bchero,.brhero{max-width:250px}
   .tcard{zoom:.86}
   .garun{zoom:.94}
-  .te-band{zoom:.8}
   .step{margin-bottom:-4px}
 }
 @media (max-height:640px){
@@ -2213,20 +2247,25 @@ html.reduced .drag-ghost{rotate:none}
       <div class="trpane bcscroll" data-p="title" hidden><div id="tcTitles"></div></div>
     </div>
     </div>
-    <button class="btn alt" id="tcBackBtn" type="button">BACK</button>
+    <div class="dock"><button class="btn alt" id="tcBackBtn" type="button">BACK</button></div>
   </section>
 
   <section id="trainerEdit" class="screen" hidden>
     <p class="step" id="teStep">NEW TRAINER</p>
     <h2 class="panel-title" id="teTitle">CREATE YOUR TRAINER</h2>
     <p class="hint" id="teWhy" hidden>Every battle needs a trainer. Make yours, then you're off!</p>
-    <div class="te-band"><button class="te-prev" id="tePrev" type="button" aria-label="Wave"><canvas id="teCv" width="32" height="42"></canvas></button></div>
-    <label class="label" for="teName">NAME</label>
-    <input id="teName" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="YOUR NAME" required aria-describedby="teNameHint">
-    <div class="te-opts" id="teOpts"></div>
-    <button class="btn alt small" id="teRand" type="button">SURPRISE ME</button>
-    <p class="hint" id="teNameHint" aria-live="polite">Type your trainer's <b>NAME</b> at the top to finish.</p>
-    <div class="row">
+    <div class="tewrap">
+      <div class="temir">
+        <button class="te-prev" id="tePrev" type="button" aria-label="Your trainer in the mirror: wave"><canvas id="teCv" width="120" height="84"></canvas></button>
+        <div class="tename"><input id="teName" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="YOUR NAME" required aria-label="Your trainer's name" aria-describedby="teNameHint"><button class="te-rand" id="teRand" type="button"><img alt="" id="teDice"><span>SURPRISE ME</span></button></div>
+        <p class="te-hint" id="teNameHint" aria-live="polite">Type a <b>NAME</b> below to finish.</p>
+      </div>
+      <div class="trroom">
+        <div class="bctabs" id="teTabs" role="group" aria-label="What to change"></div>
+        <div class="trpane te-opts" id="teOpts"></div>
+      </div>
+    </div>
+    <div class="dock row">
       <button class="btn alt" id="teCancel" type="button">BACK</button>
       <button class="btn" id="teDone" type="button">DONE</button>
     </div>
@@ -10407,7 +10446,7 @@ function drawFx(e, layer){
 }
 function hpCol(r){ return r>.5 ? '#58d26b' : r>.2 ? '#f5c542' : '#ef4b3f'; }
 function infoBox(x,y,f,k,mine){
-  const w = 100, h = 26;
+  const w = 100, h = 28;
   ctx.save(); ctx.translate(x,y); ctx.scale(k,k);
   if(team){
     const T = mine ? team.P : team.E, y0 = mine ? -13 : h+2, x0 = mine ? 0 : 20;
@@ -10438,12 +10477,12 @@ function infoBox(x,y,f,k,mine){
     text(t, cx+tw/2, 4.5, 4, TYPES[t].t, 'center');
     cx -= 2;
   }
-  px(4,12,12,6,'#e3a13a'); text('HP', 5, 13, 4, K);
+  px(4,12,12,6,'#e3a13a'); text('HP', 5.4, 12.5, 4, K);
   const bw = w-21; px(17,12,bw,6,K); px(18,13,bw-2,4,'#5b5466');
   const rr = clamp(f.dispHp/f.maxHp,0,1), fw = Math.round((bw-2)*rr);
   if(fw>0){ px(18,13,fw,4,hpCol(rr)); px(18,13,fw,1,'rgba(255,255,255,.45)'); }
-  text(hpTxt(f), w-4, 18.6, 4.8, K, 'right');
-  if(!net.on) text(`LV ${f.lv||0}`, 4, 18.6, 4.8, '#6a5f80');
+  text(hpTxt(f), w-4, 19.2, 4.8, K, 'right');
+  if(!net.on) text(`LV ${f.lv||0}`, 4, 19.2, 4.8, '#6a5f80');
   ctx.restore();
 }
 /* FINAL HIT: when the last critter faints the camera zooms in on it and the game slows right down for a moment,
@@ -11014,7 +11053,7 @@ function mSwap(o, n){
    what it lights up behind it. Both pages are up at once: the one that covers the screen on top, cut along the beam. */
 let beamAt = -1e9, beamDir = 1;
 const beamNow = dir => { beamAt = performance.now(); beamDir = dir; };   // the next change of screen goes with the beam
-const BEAM_MS = 460, MELT_MS = 900;
+const BEAM_MS = 460, MELT_MS = 350;
 function meltSwap(o, n){   // the opening comes up out of the island and melts back into it
   if(o._mOut) o._mOut.cancel(); if(n._mOut) n._mOut.cancel();
   n._mIn = performance.now(); const up = n.classList.contains('worldscr');
@@ -11112,7 +11151,7 @@ function wrapText(str, sz, maxW){
   if(line) out.push(line);
   return out;
 }
-function hudRects(){ const k = hudK(); return {foe:[A.x-2, 3, 100*k, 26*k], me:[A.x+A.w+2-100*k, H-3-26*k, 100*k, 26*k]}; }
+function hudRects(){ const k = hudK(); return {foe:[A.x-2, 2, 100*k, 28*k], me:[A.x+A.w+2-100*k, H-2-28*k, 100*k, 28*k]}; }
 function saveSettings(){ try{ STORE.setItem('critterclash.settings', JSON.stringify(settings)); }catch(e){} }
 function applySettings(){
   SND.on = !!settings.sound; REDUCED = settings.motion==='off'; document.documentElement.classList.toggle('reduced', REDUCED);
@@ -11153,7 +11192,14 @@ function fullToggle(){
   if(!req || !FS.can()) return cant();
   try{ const r = req.call(el, {navigationUI:'hide'}); if(r && r.catch) r.catch(cant); }catch(e){ cant(); }
 }
-for(const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(ev, () => { fullSync(); if(FS.el()) lockPortrait(); setTimeout(resize, 60); });
+function edgeSync(ev){   // full screen from the setting, the Home Screen, or an app that gives the page the whole screen
+  const r = document.documentElement, was = r.className, tall = Math.max(screen.width, screen.height), full = !!FS.el() || FS.standalone() || Math.max(innerWidth, innerHeight) >= tall - 4;
+  r.classList.toggle('fs', full); r.classList.toggle('fsi', full && IS_IOS && tall >= 812 && !(navigator.maxTouchPoints > 1 && Math.min(screen.width, screen.height) > 700) && CSS.supports('padding:env(safe-area-inset-top)') && edgeTop() < 5);
+  if(ev && r.className !== was) resize();   // the battle moves clear of the new edges
+}
+function edgeTop(){ const d = document.createElement('i'); d.style.cssText = 'position:absolute;visibility:hidden;height:env(safe-area-inset-top,0px)'; document.body.append(d); const h = d.getBoundingClientRect().height; d.remove(); return h; }
+window.addEventListener('resize', edgeSync); edgeSync();
+for(const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(ev, () => { edgeSync(1); fullSync(); if(FS.el()) lockPortrait(); setTimeout(resize, 60); });
 /* Portrait only on phones. A real lock works in fullscreen or from the Home Screen on most Android phones; everywhere else
    (iPhones can't lock from a web page) turning the phone sideways covers the game with a "turn it upright" note and pauses. */
 function lockPortrait(){ try{ const o = screen.orientation; if(o && o.lock) o.lock('portrait').catch(() => {}); }catch(e){} }
@@ -11518,10 +11564,10 @@ const TITLES = {};
    they're COMING SOON. A cosmetic you already have turns into coins (COS_DUPE).
    SNACKS give a critter XP. A SCROLL teaches a critter a level-up move whose level it has reached; there's no other way to learn one (COMMON: its first 3, RARE: the next 3,
    LEGENDARY: any of the last 3, and the 7th on). A critter can't level past its next evolution (or armor stage) until it uses an EVOLUTION CHARM.
-   Critters that could already evolve when charms came in get one free evolution (coins.free).
+   Critters that could already evolve when charms came in got one charm each (once a free evolution, coins.free: turned into charms).
    Saved under critterclash.coins: {v:1, c: coins now, earned, packs: unlock packs, cpk / bcpk: cosmetic packs, bought, opened,
    lvPaid: the trainer level packs are paid up to, pity:{crit, charm}, bag:{s,m,l,sc,sr,sl,ch}, taught:{line:[moves]},
-   free:[forms that may evolve once without a charm], evoMig, mvMig: moves learned before scrolls were needed are kept, cos:{id:true}} */
+   free:[] (old saves: forms that could evolve once without a charm), evoMig, mvMig: moves learned before scrolls were needed are kept, cos:{id:true}} */
 const COIN = {pack:750, everyOtherTo:20, dev:1000};
 const PACKS = {
   unlock:{name:'UNLOCK PACK', cost:750, n:3, ic:'packU', desc:'3 drops: XP snacks, move scrolls, evolution charms, maybe a new critter. At least 1 RARE.'},
@@ -11860,7 +11906,7 @@ function trAnim(){ clearInterval(trTimer); trTimer = setInterval(() => {
   const card = !screens.trainer.hidden, ed = !screens.trainerEdit.hidden;
   if(!card && !ed){ clearInterval(trTimer); trTimer = 0; return; }
   trFrame++; if(trCheer > 0) trCheer--;
-  if(card) drawTrainerCv('#tcCv', myLook()); if(ed) drawTrainerCv('#teCv', teLook);
+  if(card) drawTrainerCv('#tcCv', myLook()); if(ed){ teScene(); if(teGlint > 0) teGlint--; }
 }, 500); }
 function syncTrainerBtn(){ $('#trNew').hidden = !!trainer; $('#trBtn').setAttribute('aria-label', trainer ? 'My trainer' : 'My trainer, new: make your trainer'); }
 /* TRAINER STATS: battles per critter line and per arena (single player and online; practice doesn't count). The card
@@ -12434,7 +12480,7 @@ function homeSync(){
   try{ const r = JSON.parse(STORE.getItem('critterclash.gauntlet') || 'null'); run = !!(r && r.floor); }catch(e){}
   $('#playNew').hidden = !run;   // something waits in PLAY: a Beacon run to finish
   $('#playBtn').setAttribute('aria-label', run ? 'Play, a Beacon climb to finish' : 'Play');
-  try{ packsFromLevels(); charmMigrate(); moveMigrate(); coinLoad(); }catch(e){}
+  try{ packsFromLevels(); charmMigrate(); moveMigrate(); devStock(); coinLoad(); }catch(e){}
   $('#hsShopSub').textContent = coins.c;   // just the number: the coin icon says what it is
   $('#hsShopDot').hidden = coins.c < PACKS.unlock.cost && !(coins.packs + coins.cpk + coins.bcpk);
   $('#hsShop').setAttribute('aria-label', `Shop: ${coins.c} coins${coins.packs ? `, ${coins.packs} packs to open` : ''}`);
@@ -12454,33 +12500,87 @@ $('#hsMon').addEventListener('click', () => {
 });
 $('#hsTr').addEventListener('click', () => { ac(); sfx.blip(); HOME.wave = performance.now() / 1000 + 1.2; });
 setTimeout(() => { if(ISLE) isleBoot(); else homeStart(); }, 0);   // the game opens on the home screen (or on the island)
+// the tabs, and what each one changes. shot: the part of the trainer its pictures show [x, y, w, h]; base: how the trainer is dressed for them
+const TE_SHOT = {b:[0,0,32,42], h:[1,0,28,25], ht:[1,0,28,20], t:[5,17,21,14], bt:[7,26,18,13], sc:[8,32,16,7]};
+const TE_TABS = [['b', 'BODY'], ['h', 'HAIR'], ['ht', 'HAT'], ['t', 'TOP'], ['bt', 'LEGS'], ['sc', 'SHOES']];
 const TE_ROWS = [
-  {k:'b', label:'BODY', opts:TR_OPT.b},
-  {k:'sk', label:'SKIN TONE', cols:TR_SKIN},
-  {k:'h', label:'HAIR', opts:TR_OPT.h},
-  {k:'h2', label:'HAIR COLOR', cols:TR_HAIR},
-  {k:'ht', label:'HAT', opts:TR_OPT.ht},
-  {k:'hc', label:'HAT COLOR', cols:TR_COL, when:L => L.ht > 0},
-  {k:'t', label:'TOP', opts:TR_OPT.t},
-  {k:'tc', label:'TOP COLOR', cols:TR_COL},
-  {k:'bt', label:'BOTTOMS', opts:TR_OPT.bt},
-  {k:'bc', label:'BOTTOMS COLOR', cols:TR_COL},
-  {k:'sc', label:'SHOES', cols:TR_COL},
+  {k:'b', tab:'b', label:'BODY', opts:TR_OPT.b, n:2},
+  {k:'sk', tab:'b', label:'SKIN TONE', cols:TR_SKIN, n:6},
+  {k:'h', tab:'h', label:'HAIR', opts:TR_OPT.h, n:3, base:{ht:0}},
+  {k:'h2', tab:'h', label:'HAIR COLOR', cols:TR_HAIR, n:8},
+  {k:'ht', tab:'ht', label:'HAT', opts:TR_OPT.ht, n:4},
+  {k:'hc', tab:'ht', label:'HAT COLOR', cols:TR_COL, n:6, when:L => L.ht > 0, off:'PICK A HAT TO COLOR IT'},
+  {k:'t', tab:'t', label:'TOP', opts:TR_OPT.t, n:3},
+  {k:'tc', tab:'t', label:'TOP COLOR', cols:TR_COL, n:6},
+  {k:'bt', tab:'bt', label:'LEGS', opts:TR_OPT.bt, n:3},
+  {k:'bc', tab:'bt', label:'LEGS COLOR', cols:TR_COL, n:6},
+  {k:'sc', tab:'sc', label:'SHOE COLOR', cols:TR_COL, n:4, pics:true},
 ];
+let teTab = 'b', teGlint = 0;
+function teShot(L, box){ const c = document.createElement('canvas'), [x, y, w, h] = box; c.width = w; c.height = h; c.getContext('2d').drawImage(trainerCanvas(L, 'stand'), -x, -y); return c.toDataURL(); }
 function buildTrainerEdit(){
-  const box = $('#teOpts'); box.innerHTML = '';
+  const box = $('#teOpts'); box.innerHTML = ''; $('#teDice').src = gaItemIcon('dice');
+  for(const [id, name] of TE_TABS){ const b = document.createElement('button'); b.type = 'button'; b.dataset.t = id; b.innerHTML = `<img alt=""><span>${name}</span>`; b.addEventListener('click', () => { sfx.blip(); teTab = id; syncTrainerEdit(); }); $('#teTabs').append(b); }
   for(const r of TE_ROWS){
-    const row = document.createElement('div'); row.className = 'te-row'; row.dataset.k = r.k;
+    const row = document.createElement('div'), pic = r.opts || r.pics; row.className = 'te-row' + (pic ? ' tiles' : ''); row.dataset.k = r.k;
     const id = 'te-' + r.k; row.innerHTML = `<p class="label" id="${id}">${r.label}</p>`;
-    const g = document.createElement('div'); g.className = r.opts ? 'te-seg' : 'te-sw'; g.setAttribute('role', 'group'); g.setAttribute('aria-labelledby', id);
+    const g = document.createElement('div'); g.className = pic ? 'te-seg' : 'te-sw'; g.style.setProperty('--n', r.n); g.setAttribute('role', 'group'); g.setAttribute('aria-labelledby', id);
     (r.opts || r.cols).forEach((v, i) => {
       const b = document.createElement('button'); b.type = 'button'; b.dataset.i = i;
-      if(r.opts) b.textContent = v; else { b.style.setProperty('--c', v); b.setAttribute('aria-label', `${r.label.toLowerCase()} ${i + 1}`); }
-      b.addEventListener('click', () => { teSet(r.k, i); sfx.blip(); });
+      if(pic) b.innerHTML = `<img alt="">${r.opts ? `<span>${v}</span>` : ''}`; else b.style.setProperty('--c', v);
+      if(!r.opts) b.setAttribute('aria-label', `${r.label.toLowerCase()} ${i + 1}`);
+      b.addEventListener('click', () => { teGlint = 2; teSet(r.k, i); sfx.blip(); });
       g.appendChild(b);
     });
     row.appendChild(g); box.appendChild(row);
   }
+}
+/* THE DRESSING CORNER: inside the tent at camp. Your trainer looks back at you from the mirror; the hat stand and the rail
+   hold every other hat and top in your colors (the one you're wearing is gone from its peg). One scene pixel is one trainer pixel. */
+function teScene(){
+  const g = $('#teCv').getContext('2d'), L = teLook, W = 120, H = 84, F = 68, r = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); }, K = '#1c1018';
+  const sh = c => [trHi(c), c, trSh(c), trSh(c, .55)], hatC = sh(TR_COL[L.hc]), topC = sh(TR_COL[L.tc]), shoe = sh(TR_COL[L.sc]), flick = trFrame % 2;
+  g.globalAlpha = 1; g.imageSmoothingEnabled = false;
+  // the tent wall: hanging canvas in wide stripes, darker toward the top and the corners
+  for(let x = 0; x < W; x++){ const st = Math.floor((x + 6)/12) % 2, e = (x + 6) % 12, b = st ? '#a4553c' : '#d9b98a'; r(x, 0, 1, F, e === 0 ? trSh(b, .5) : e === 1 ? trHi(b, .12) : e > 9 ? trSh(b, .22) : b); }
+  for(const [y, h, a] of [[0, 6, .5], [6, 7, .34], [13, 9, .2], [22, 12, .1]]){ g.globalAlpha = a; r(0, y, W, h, '#2a1030'); } g.globalAlpha = 1;
+  for(let x = 0; x < W; x += 12){ r(x, 0, 12, 4, '#7c3a30'); r(x + 1, 4, 10, 1, '#7c3a30'); r(x + 3, 5, 6, 1, '#7c3a30'); r(x, 0, 12, 1, '#4e2028'); r(x + 1, 3, 10, 1, '#e0a84a'); }
+  // the floor: boards, and a rug under the mirror
+  for(let y = F; y < H; y++) r(0, y, W, 1, (y - F) % 5 === 4 ? '#4a2c22' : (y - F) % 5 === 0 ? '#8a5c3c' : '#7a4e34'); for(const [x, y] of [[14, 0], [47, 5], [92, 0], [70, 10], [22, 10], [108, 5]]) r(x, F + y, 1, 4, '#4a2c22'); r(0, F, W, 1, '#3a2020');
+  for(let y = 0; y < 9; y++){ const w = [30, 34, 36, 37, 37, 37, 36, 34, 30][y]; r(60 - w, F + 5 + y, w*2, 1, y === 0 || y === 8 ? '#5a1e3a' : y === 1 || y === 7 ? '#e0a84a' : '#8e2f4e'); } for(let x = 30; x < 92; x += 8){ r(x, F + 9, 3, 1, '#e0a84a'); r(x + 1, F + 8, 1, 3, '#f4d68a'); }
+  // the hat stand, on the left
+  r(15, 22, 3, F - 16, K); r(16, 22, 1, F - 16, '#a87040'); r(9, F + 4, 15, 2, K); r(10, F + 4, 13, 1, '#8a5a34'); r(14, 20, 5, 3, K); r(15, 21, 3, 1, '#d8a060');
+  const peg = (x, y, w) => { r(x, y, w, 2, K); r(x, y, w, 1, '#a87040'); };
+  peg(6, 32, 10); peg(17, 40, 10); peg(6, 49, 10);
+  const hat = (n, x, y) => { if(L.ht === n){ return; } const c = hatC;   // the one you wear is off its peg
+    if(n === 1){ r(x + 1, y, 9, 1, K); r(x, y + 1, 11, 4, K); r(x - 2, y + 5, 14, 2, K); r(x + 1, y + 1, 9, 4, c[1]); r(x + 2, y + 1, 3, 1, c[0]); r(x + 8, y + 1, 2, 4, c[2]); r(x - 1, y + 5, 12, 1, c[2]); r(x + 5, y + 2, 2, 2, '#f4efe2'); }
+    if(n === 2){ r(x + 3, y - 2, 5, 3, K); r(x + 4, y - 1, 3, 2, '#f4efe2'); r(x + 1, y + 1, 9, 1, K); r(x, y + 2, 11, 6, K); r(x + 1, y + 2, 9, 3, c[1]); r(x + 2, y + 2, 3, 1, c[0]); r(x + 8, y + 2, 2, 3, c[2]); for(let i = 0; i < 9; i++) r(x + 1 + i, y + 5, 1, 2, i % 2 ? c[1] : c[2]); }
+    if(n === 3){ r(x, y + 1, 11, 4, K); r(x + 1, y + 2, 9, 2, c[1]); r(x + 1, y + 2, 4, 1, c[0]); r(x + 3, y + 4, 2, 6, K); r(x + 3, y + 4, 1, 5, c[2]); r(x + 6, y + 4, 2, 4, K); r(x + 6, y + 4, 1, 3, c[1]); } };
+  hat(1, 4, 26); hat(2, 18, 33); hat(3, 4, 47);
+  // the clothes rail, on the right
+  r(87, 25, 2, F - 19, K); r(87, 25, 1, F - 19, '#a87040'); r(115, 25, 2, F - 19, K); r(115, 25, 1, F - 19, '#a87040'); r(84, F + 5, 8, 2, K); r(112, F + 5, 8, 2, K); r(85, 24, 34, 3, K); r(86, 25, 32, 1, '#d8a060');
+  const wear = (n, x) => { if(L.t === n) return; const c = topC, y = 30, w = 8; r(x + 4, 27, 1, 3, '#d8d0e0'); r(x + 2, y - 1, 5, 1, K);
+    r(x - 1, y, w + 3, 5, K); r(x, y, w + 1, 1, c[2]); r(x, y + 1, 2, n ? 14 : 5, K); r(x + 7, y + 1, 2, n ? 14 : 5, K); r(x - 1, y + 5, 2, n ? 10 : 1, K); r(x + 8, y + 5, 2, n ? 10 : 1, K); r(x + 1, y + 1, 7, 18, K);
+    r(x + 1, y + 1, 7, 17, c[1]); r(x + 1, y + 1, 1, 14, c[0]); r(x + 6, y + 1, 2, 17, c[2]); r(x, y + 1, 1, n ? 13 : 4, c[1]); r(x + 8, y + 1, 1, n ? 13 : 4, c[2]);
+    if(n === 0) r(x + 3, y + 1, 3, 1, c[3]); if(n === 1){ r(x + 4, y + 1, 1, 17, '#f4efe2'); r(x + 3, y + 1, 1, 17, c[3]); r(x + 5, y + 1, 1, 17, c[3]); } if(n === 2){ r(x + 2, y, 5, 3, c[3]); r(x + 3, y + 3, 1, 3, '#f4efe2'); r(x + 5, y + 3, 1, 3, '#f4efe2'); r(x + 2, y + 10, 5, 4, c[3]); r(x + 3, y + 11, 3, 2, c[2]); } };
+  wear(0, 91); wear(1, 101); wear(2, 107 + (L.t === 1 ? -3 : 0));
+  for(const x of [94, 104]){ r(x, F + 1, 7, 5, K); r(x + 1, F + 1, 3, 2, shoe[1]); r(x + 1, F + 3, 5, 1, shoe[1]); r(x + 1, F + 1, 1, 2, shoe[0]); r(x + 1, F + 4, 5, 1, shoe[3]); }
+  // the mirror
+  const mx = 38, my = 7, mw = 44, mb = F + 8;
+  r(mx - 3, mb - 2, 8, 4, K); r(mx + mw - 5, mb - 2, 8, 4, K); r(mx - 2, mb - 1, 6, 2, '#8a5a34'); r(mx + mw - 4, mb - 1, 6, 2, '#8a5a34');
+  const arch = (d, y) => { const t = y - (my + d); return t < 0 ? -1 : Math.round((mw/2 - d) - (t < 7 ? [9, 6, 4, 3, 2, 1, 1][t] : 0)); };
+  for(let y = my; y < mb; y++) for(const [d, c] of [[0, K], [1, '#c8863c'], [2, '#a8682c'], [3, '#6a3c1c'], [4, K]]){ const w = arch(d, y); if(w > 0 && y < mb - d) r(60 - w, y, w*2, 1, c); }
+  g.save(); g.beginPath(); for(let y = my + 5; y < mb - 5; y++){ const w = arch(5, y); if(w > 0) g.rect(60 - w, y, w*2, 1); } g.clip();
+  const gy = [['#8fc4dc', 12], ['#a4d4e4', 14], ['#bce2ea', 18], ['#d4eef0', 30]]; let y0 = my + 5; for(const [c, h] of gy){ r(mx, y0, mw, h, c); y0 += h; }
+  r(mx, mb - 15, mw, 12, '#9a6c4c'); r(mx, mb - 15, mw, 1, '#6c4634'); r(mx, mb - 10, mw, 1, '#7e5640'); r(mx + 6, mb - 9, mw - 12, 4, '#8e2f4e');
+  g.globalAlpha = .28; for(let i = 0; i < 60; i++){ r(mx + 40 - i*.62, my + 4 + i, 5, 1, '#ffffff'); r(mx + 32 - i*.62, my + 4 + i, 2, 1, '#ffffff'); } g.globalAlpha = 1;
+  g.globalAlpha = .3; r(52, mb - 8, 17, 2, K); g.globalAlpha = 1;
+  g.drawImage(trainerCanvas(L, trCheer > 0 ? 'cheer' : 'stand'), 45, mb - 45 + (trCheer > 0 ? -1 : trFrame % 2)); g.restore();
+  r(58, my - 1, 4, 3, K); r(59, my, 2, 2, '#ffd23f');
+  // a lantern on a hook, warm light over everything near it
+  r(31, 0, 1, 11, K); r(28, 11, 7, 1, K); r(27, 12, 9, 10, K); r(28, 13, 7, 8, '#ffb93a'); r(29, 14, 5, 6, flick ? '#ffe9a0' : '#ffdf80'); r(31, 13, 1, 8, K); r(28, 22, 7, 1, '#a87040');
+  g.save(); g.globalCompositeOperation = 'lighter'; for(const [q, a] of [[30, .05], [21, .06], [12, .09]]){ g.globalAlpha = a + (flick ? .012 : 0); for(let y = -q; y <= q; y++){ const w = Math.round(Math.sqrt(q*q - y*y)); r(31 - w, 17 + y, w*2, 1, '#ff9a3a'); } } g.restore();
+  if(teGlint > 0 || trCheer > 0) for(const [x, y] of flick ? [[44, 20], [74, 30], [47, 50]] : [[73, 17], [46, 34], [75, 54]]){ r(x - 1, y, 3, 1, '#ffffff'); r(x, y - 1, 1, 3, '#ffffff'); r(x, y, 1, 1, '#fff3b0'); }
 }
 function teSet(k, v){
   teLook[k] = v; teTouched[k] = true;
@@ -12489,14 +12589,15 @@ function teSet(k, v){
 }
 function syncTrainerEdit(){
   document.querySelectorAll('#teOpts .te-row').forEach(row => {
-    const r = TE_ROWS.find(x => x.k === row.dataset.k); row.hidden = !!(r.when && !r.when(teLook));
-    row.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.i === teLook[r.k])));
+    const r = TE_ROWS.find(x => x.k === row.dataset.k), on = !r.when || r.when(teLook); row.hidden = r.tab !== teTab; row.classList.toggle('off', !on); if(r.off) row.firstChild.textContent = on ? r.label : r.off; if(row.hidden) return;
+    row.querySelectorAll('button').forEach(b => { const i = +b.dataset.i, im = b.querySelector('img'); b.disabled = !on; b.setAttribute('aria-pressed', String(i === teLook[r.k])); if(im) im.src = teShot(Object.assign({}, teLook, r.base, {[r.k]:i}), TE_SHOT[r.k]); });
   });
-  drawTrainerCv('#teCv', teLook);
+  for(const b of $('#teTabs').children){ const k = b.dataset.t; b.setAttribute('aria-pressed', String(k === teTab)); b.firstChild.src = k === 'ht' && !teLook.ht ? gaItemIcon('cap') : teShot(k === 'h' ? Object.assign({}, teLook, {ht:0}) : teLook, TE_SHOT[k]); b.firstChild.style.opacity = k === 'ht' && !teLook.ht ? .55 : ''; }
+  teScene();
 }
 function openTrainerEdit(isNew){
   if(!$('#teOpts').children.length) buildTrainerEdit();
-  teNew = isNew; teTouched = {}; teLook = Object.assign({}, trainer || TR_DEFAULT);
+  teTab = 'b'; teGlint = 0; teNew = isNew; teTouched = {}; teLook = Object.assign({}, trainer || TR_DEFAULT);
   $('#teStep').textContent = isNew ? 'NEW TRAINER' : 'MY TRAINER';
   $('#teWhy').hidden = !(isNew && afterTrainer);
   $('#teTitle').textContent = isNew ? 'CREATE YOUR TRAINER' : 'CHANGE OUTFIT';
@@ -12523,11 +12624,11 @@ $('#teDone').addEventListener('click', () => {
   sfx.go(); openTrainer(); trCheer = 3; drawTrainerCv('#tcCv', trainer);
   srSay(first ? `Trainer ${trainer.n} is ready!` : 'Outfit saved.');
 });
-$('#teRand').addEventListener('click', () => { const r = npcLook(Math.random()); for(const k in TR_LIM) teLook[k] = r[k]; teTouched = {b:1, h:1, bt:1}; sfx.blip(); syncTrainerEdit(); });
+$('#teRand').addEventListener('click', () => { const r = npcLook(Math.random()); for(const k in TR_LIM) teLook[k] = r[k]; teTouched = {b:1, h:1, bt:1}; teGlint = 2; sfx.blip(); syncTrainerEdit(); });
 $('#teName').addEventListener('input', e => { const v = e.target.value.toUpperCase().replace(/[^A-Z0-9 .\-]/g, '').slice(0, 10); if(v !== e.target.value) e.target.value = v; syncNameReq(); });
 $('#teName').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); e.target.blur(); } });
 $('#teName').addEventListener('blur', () => setTimeout(unzoom, 150));   // if a phone zoomed in on the name box, zoom back out
-for(const id of ['#tcArt', '#tePrev']) $(id).addEventListener('click', () => { trCheer = 3; if(id === '#tcArt') drawTrainerCv('#tcCv', myLook()); else drawTrainerCv('#teCv', teLook); sfx.blip(); });
+for(const id of ['#tcArt', '#tePrev']) $(id).addEventListener('click', () => { trCheer = 3; if(id === '#tcArt') drawTrainerCv('#tcCv', myLook()); else teScene(); sfx.blip(); });
 syncTrainerBtn();
 
 /* ---------- MY CRITTERS ---------- */
@@ -12572,18 +12673,18 @@ function saveLoadouts(){ try{ STORE.setItem('critterclash.loadout', JSON.stringi
 const taughtOf = key => coins.taught[lineIdOf(key)] || [];
 // The moves it can equip: its starting moves (LV 0) and every move a scroll taught it. Reaching a move's level only makes it
 // READY (moveReady); evolving doesn't teach the new form's level-up moves either. A move taught before its level (older saves)
-// sits out online (solo === false) until the level is there. Dev mode knows everything its level allows.
+// sits out online (solo === false) until the level is there. Dev mode plays by the same rules, with a stocked bag (devStock).
 function knownMoves(key, solo){
-  if(!DEV && !coins.mvMig) moveMigrate();
+  if(!coins.mvMig) moveMigrate();
   const lv = levelOf(key), t = taughtOf(key), own = SPECIES[key].moves;
-  const k = poolOf(key).filter(e => e.move && MOVES[e.move] && (!e.lv || (DEV ? lv >= e.lv : t.includes(e.move) && (solo !== false || lv >= e.lv || own.includes(e.move))))).map(e => e.move);
+  const k = poolOf(key).filter(e => e.move && MOVES[e.move] && (!e.lv || t.includes(e.move) && (solo !== false || lv >= e.lv || own.includes(e.move)))).map(e => e.move);
   return [...own.filter(m => k.includes(m)), ...k.filter(m => !own.includes(m))];
 }
 const moveReady = (key, e) => !!(e.move && MOVES[e.move]) && levelOf(key) >= e.lv && !knownMoves(key).includes(e.move);   // the level is there: a scroll can teach it
 function moveMigrate(){   // once: moves learned by leveling before scrolls were needed stay learned
-  coinLoad(); if(DEV || coins.mvMig) return; coins.mvMig = 1;
+  coinLoad(); if(coins.mvMig) return; coins.mvMig = 1;
   for(const id of LINE_IDS){ const k = curForm(id); if(!k || !SPECIES[k]) continue; const lv = levelOf(k), own = SPECIES[k].moves, t = new Set(coins.taught[id] || []);
-    for(const e of poolOf(k)) if(e.lv && e.move && MOVES[e.move] && (lv >= e.lv || own.includes(e.move))) t.add(e.move);
+    for(const e of poolOf(k)) if(e.lv && e.move && MOVES[e.move] && (own.includes(e.move) || (DEV ? (loadouts[k] || []).includes(e.move) : lv >= e.lv))) t.add(e.move);   // dev mode: all are at the top level, so only the equipped ones stay
     if(t.size) coins.taught[id] = [...t]; }
   coinSave();
 }
@@ -12659,14 +12760,18 @@ function foeForm(x, lv){
 function evoLineOf(key){ for(const L of EVO_LINES){ const i = L.stages.indexOf(key); if(i >= 0) return {L, i}; } return null; }
 function nextEvo(key){ const e = evoLineOf(key); if(!e || e.i >= e.L.stages.length - 1) return null; return {to: e.L.stages[e.i+1], lv: e.L.at[e.i]}; }
 function evoReady(key){ if(armorDef(key)) return canArmorUp(key); const n = nextEvo(key); return !!(n && n.to && SPECIES[n.to] && levelOf(key) >= n.lv); }   // the level is there
-const charmOk = key => DEV || coins.free.includes(key) || coins.bag.ch > 0;
-const canEvolve = key => evoReady(key) && charmOk(key);   // ...and a charm (or a free evolution) to do it with
-function charmSpend(key){ coinLoad(); const i = coins.free.indexOf(key); if(i >= 0) coins.free.splice(i, 1); else if(!DEV && coins.bag.ch > 0) coins.bag.ch--; coinSave(); }
-function charmMigrate(){   // once: critters that could already evolve when charms came in keep that one evolution for free
-  coinLoad(); if(coins.evoMig) return; coins.evoMig = 1;
-  for(const id of LINE_IDS){ const k = curForm(id); if(k && SPECIES[k] && evoReady(k) && !coins.free.includes(k)) coins.free.push(k); }
-  coinSave();
+const charmOk = key => coins.bag.ch > 0;
+const canEvolve = key => evoReady(key) && charmOk(key);   // ...and a charm to do it with
+function charmSpend(){ coinLoad(); if(coins.bag.ch > 0) coins.bag.ch--; coinSave(); }
+function charmMigrate(){   // once: critters that could already evolve when charms came in each bring a charm; older saves had a free evolution instead, which becomes a charm too
+  coinLoad(); let n = 0;
+  if(!coins.evoMig){ coins.evoMig = 1; for(const id of LINE_IDS){ const k = curForm(id); if(k && SPECIES[k] && evoReady(k)) n++; } }
+  n += coins.free.length; if(!n && !coins.free.length && coins.evoMig === 2) return;
+  coins.free = []; coins.evoMig = 2; coins.bag.ch += n; coinSave();
 }
+// dev mode: enough scrolls and charms to try everything; they're used up like anyone's, and filled up again at the next start
+let devStocked = false;
+function devStock(){ if(!DEV || devStocked) return; devStocked = true; coinLoad(); for(const k of ['sc','sr','sl','ch']) coins.bag[k] = Math.max(coins.bag[k] | 0, 20); coinSave(); }
 function evolveNow(key){
   const n = nextEvo(key); if(!canEvolve(key)) return null;
   const keep = loadoutOf(key);   // evolving keeps the equipped moves
@@ -13033,7 +13138,7 @@ function renderEvoChain(key){
       n.innerHTML = `<img alt=""${i > cur ? ' class="sil"' : ''} src="${SPR[skinKey(key, i)].front.img.toDataURL()}"><span>ARMOR ${i+1}</span>`;
       n.addEventListener('click', () => showArmorInfo(n, key, i)); box.appendChild(n);
     }
-    const btn = $('#monEvoBtn'); btn.hidden = !canEvolve(key); if(!btn.hidden) btn.textContent = `ARMOR UP!${DEV || coins.free.includes(key) ? '' : ` (1 CHARM \u00b7 \u00d7${coins.bag.ch})`}`;
+    const btn = $('#monEvoBtn'); btn.hidden = !canEvolve(key); if(!btn.hidden) btn.textContent = `ARMOR UP! (1 CHARM \u00b7 \u00d7${coins.bag.ch})`;
     monEvoNeed(key); return;
   }
   const stages = e ? e.L.stages : [key], at = e ? e.L.at : [];
@@ -13046,7 +13151,7 @@ function renderEvoChain(key){
     box.appendChild(n);
   });
   const btn = $('#monEvoBtn'); btn.hidden = !canEvolve(key);
-  if(!btn.hidden) btn.textContent = `EVOLVE INTO ${SPECIES[nextEvo(key).to].name}!${DEV || coins.free.includes(key) ? '' : ` (1 CHARM \u00b7 \u00d7${coins.bag.ch})`}`;
+  if(!btn.hidden) btn.textContent = `EVOLVE INTO ${SPECIES[nextEvo(key).to].name}! (1 CHARM \u00b7 \u00d7${coins.bag.ch})`;
   monEvoNeed(key);
 }
 // the level is there but there's no charm: say where charms come from
@@ -13096,7 +13201,7 @@ function startEvolution(key, back){
 }
 function finishEvolution(){
   const r = evoRun; if(!r || r.done) return; r.done = true;
-  const to = r.arm ? armorUp(r.key) : evolveNow(r.key); if(!to) return; charmSpend(r.key);
+  const to = r.arm ? armorUp(r.key) : evolveNow(r.key); if(!to) return; charmSpend();
   const c = $('#evoCv').getContext('2d'); c.clearRect(0, 0, 32, 32); c.drawImage(SPR[r.arm ? r.toK : to].front.img, 0, 0);
   const done = r.arm ? `${SPECIES[r.key].name}'s armor grew stronger!` : `${SPECIES[r.key].name} evolved into ${SPECIES[to].name}!`;
   $('#evoText').textContent = done; $('#evoStop').hidden = true; $('#evoDone').hidden = false;
@@ -13573,7 +13678,7 @@ function showXp(rows){
     if(up) ups++;
   });
   const ready = rows.map(r => r.k).find(canEvolve), eb = $('#resEvoBtn'); eb.hidden = !ready;
-  if(ready){ eb.dataset.k = ready; eb.textContent = `${SPECIES[ready].name} CAN ${armorDef(ready) ? 'ARMOR UP' : 'EVOLVE'}!${DEV || coins.free.includes(ready) ? '' : ' (1 CHARM)'}`; }
+  if(ready){ eb.dataset.k = ready; eb.textContent = `${SPECIES[ready].name} CAN ${armorDef(ready) ? 'ARMOR UP' : 'EVOLVE'}! (1 CHARM)`; }
   if(ups){ setTimeout(() => { if(state !== 'result') return; if(SND.on){ [523,659,784,1047].forEach((f,i) => tone(f, f, .12, 'square', .04, i*.09)); } srSay('Level up!'); }, motionOK() ? XP_ROW_AT + 300 + XP_FILL : 300); }
 }
 /* ================= BATTLE SETUP =================
@@ -14365,16 +14470,16 @@ const STORY = ['No one here used to mind the dark. One great lamp burned above t
   'Now the ferry runs again. This morning it carries just one passenger: you.'];
 // One picture melts into the next: for SY_FADE seconds both are up and moving, and the new one starts its action as it
 // comes through. sy.old is the picture that is leaving ({i, t0}, or {snap} when NEXT is pressed during a change).
-const SY_FADE = 1.7, SY_LEAD = .8;
+const SY_FADE = .4, SY_LEAD = .12;
 let sy = {i:0, t0:0, raf:0, fit:null, old:null, f0:0};
 function storyOpen(){ sy.i = 0; sy.old = null; sy.t0 = performance.now()/1000; show('story'); mcSet(); storyLine(); if(!sy.raf) sy.raf = requestAnimationFrame(storyTick); try{ $('#syNext').focus({preventScroll:true}); }catch(e){} }
 function storyLine(){
   const p = $('#syText'), n = document.createElement('span'); n.innerHTML = STORY[sy.i];
   if(REDUCED || !p.firstElementChild || screens.story._mIn > performance.now() - 200) p.replaceChildren(n);
-  else { for(const o of [...p.children]){ if(o._out){ o.remove(); continue; } o._out = 1; o.setAttribute('aria-hidden', 'true'); o.animate([{opacity:getComputedStyle(o).opacity}, {opacity:0}], {duration:420, easing:'ease-in', fill:'forwards'}).onfinish = () => o.remove(); }
-    p.append(n); n.animate([{opacity:0}, {opacity:1}], {duration:650, delay:480, easing:'ease-out', fill:'backwards'}); }
+  else { for(const o of [...p.children]){ if(o._out){ o.remove(); continue; } o._out = 1; o.setAttribute('aria-hidden', 'true'); o.animate([{opacity:getComputedStyle(o).opacity}, {opacity:0}], {duration:120, easing:'ease-in', fill:'forwards'}).onfinish = () => o.remove(); }
+    p.append(n); n.animate([{opacity:0}, {opacity:1}], {duration:200, delay:100, easing:'ease-out', fill:'backwards'}); }
   $('#syDots').innerHTML = STORY.map((_, i) => `<i class="${i === sy.i ? 'on' : ''}"></i>`).join(''); $('#syNext').textContent = sy.i === STORY.length - 1 ? 'STEP ASHORE' : 'NEXT'; $('#sySkip').style.visibility = sy.i === STORY.length - 1 ? 'hidden' : '';
-  if(REDUCED) storyDraw(performance.now()/1000); else { clearTimeout(sy.pre); sy.pre = setTimeout(() => { if(!screens.story.hidden && sy.fit && sy.i < STORY.length - 1) syScene(sy.i + 1, sy.fit); }, 2100); }   // the next painting is ready before it's needed
+  if(REDUCED) storyDraw(performance.now()/1000); else { clearTimeout(sy.pre); sy.pre = setTimeout(() => { if(!screens.story.hidden && sy.fit && sy.i < STORY.length - 1) syScene(sy.i + 1, sy.fit); }, 700); }   // the next painting is ready before it's needed
 }
 function storyEnd(){ if(screens.story.hidden) return; story.seen = true; storySave(); beamNow(0); if(!trainer){ afterTrainer = () => {}; openTrainerEdit(true); $('#teWhy').textContent = 'June opens the ferry log. \u201cName? And hold still, I draw everyone who comes across.\u201d'; $('#teWhy').hidden = false; return; } openPlay(); }
 function storyNext(){
@@ -14732,6 +14837,7 @@ GA_ICON.anvil = ['.......y....','.....y...y..','KKKKKKKKKKK.','KEEEEEEEEeK.','.K
 GA_ICON.book = ['............','..KKKKKKKKK.','.KdccccccccK','.KdcYYYYYccK','.KdccccccccK','.KdcYYYYcccK','.KdccccccccK','.KdccccccccK','.KdccccccccK','.KdWWWWWWWWK','..KKKKKKKKK.','............'];
 GA_ICON.glass = ['............','...KKKK.....','..KwwwWK....','.KwWwwwwK...','.KwwwwwwK...','.KwwwwwwK...','..KwwwwK....','...KKKKdK...','.......KdK..','........KdK.','.........KK.','............'];
 GA_ICON.paw = ['...KK..KK...','..KooKKooK..','..KooKKooK..','...KK..KK...','KK........KK','KoK.KKKK.KoK','KoKKooooKKoK','.KKooooooKK.','.KooooooooK.','.KooooooooK.','..KooKKooK..','...KK..KK...'];
+GA_ICON.dice = ['............','..KKKKKKKK..','.KwwwwwwwwK.','.KwKwwwwKwK.','.KwwwwwwwwK.','.KwwwKKwwwK.','.KwwwKKwwwK.','.KwwwwwwwwK.','.KwKwwwwKwK.','.KwwwwwwwwK.','..KKKKKKKK..','............'];
 GA_ICON.cap = ['............','............','....KKKK....','..KKbbbbKK..','.KbbbbbbbbK.','.KbWbbybbbK.','KbWbbbbbbbbK','KbbbbbbbbbbK','KKKKKKKKKKKK','KbbbbbbbbbbK','.KKKKKKKKKK.','............'];
 GA_ICON.pals = ['............','..KKK..KKK..','.KOOOKKPPPK.','.KOKOKKPKPK.','.KOOOKKPPPK.','..KKK..KKK..','.KKKKKKKKKK.','KbbbbKKggggK','KbbbbKKggggK','KbbbbKKggggK','KKKKKKKKKKKK','............'];
 GA_ICON.flag = ['.KK.........','.KcKKKKKKK..','.KcKrrrrrrK.','.KcKrWrrrrK.','.KcKrrrrrK..','.KcKrrrrrrK.','.KcKKKKKKK..','.KcK........','.KcK........','.KcK........','KKKKK.......','KccccK......'];
@@ -19518,7 +19624,7 @@ const bagCount = () => Object.values(coins.bag).reduce((a, n) => a + (n | 0), 0)
 // the shop's size: --u is 1/100 of its width, as big as fits between the step line and BACK
 function stRefit(){
   const scr = screens.store, shop = $('#stShop'); if(!shop || scr.hidden || st.v !== 'hub') return;
-  const top = (() => { const e = $('#stStep'); return e.offsetTop + e.offsetHeight + 4; })(), back = $('#stBackBtn'), bot = back.getClientRects().length ? wTop(back) - wTop(scr) - 8 : scr.clientHeight - 90;
+  const top = (() => { const e = $('#stStep'); return e.offsetHeight ? e.offsetTop + e.offsetHeight + 4 : $('#safe').offsetTop + 8; })(), back = $('#stBackBtn'), bot = back.getClientRects().length ? wTop(back) - wTop(scr) - 8 : scr.clientHeight - 90;
   const H = Math.max(200, bot - top), W = scr.clientWidth - 24, u = Math.max(2.4, Math.min(W / 100, H / 152));
   const hub = $('#stHub'); hub.style.setProperty('--u', u.toFixed(2) + 'px'); Object.assign(shop.style, {top: top + 'px', height: H + 'px'}); st.fitAt = performance.now();
   // the wall's paneling starts at the counter top, the tiled floor under the planks, the flags halfway between the sign and the packs
@@ -19721,6 +19827,8 @@ if(DEV){
   let tn = 0; for(let L = 1; L < TRAINER_LV.max; L++) tn += trNeed(L);
   if(trainerXp < tn){ trainerXp = tn; try{ STORE.setItem('critterclash.trainerxp', String(trainerXp)); }catch(e){} }
 }
+
+try{ charmMigrate(); moveMigrate(); devStock(); }catch(e){}   // the bag is right from the first screen on
 
 /* ================= LOOP ================= */
 applySettings();
