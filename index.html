@@ -69,7 +69,7 @@ html.carry,html.carry *{cursor:var(--cur-shut,grabbing)!important}
 body{height:100%;background:var(--night);color:var(--cream);font-family:var(--body);font-size-adjust:.53;font-synthesis:none;overflow:hidden;overscroll-behavior:none;
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 *{box-sizing:border-box}
-#app{position:relative;height:100%;height:100dvh;width:100%;overflow:hidden;touch-action:none}
+#app{position:relative;height:100%;height:calc(100dvh/var(--uiz,1));width:100%;overflow:hidden;touch-action:none}
 #safe{position:absolute;inset:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);visibility:hidden;pointer-events:none}
 #game{position:absolute;inset:0;display:block;touch-action:none}
 #touch{position:absolute;inset:0;touch-action:none}
@@ -159,7 +159,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* phones never enla
   padding-block:24px;--scrpb:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
   background:linear-gradient(rgba(18,13,34,.84),rgba(18,13,34,.95));text-align:center;overflow-y:auto;
   overflow-x:hidden;overscroll-behavior-x:none;touch-action:pan-y}   /* menus scroll up and down only: never sideways off the page */
-.logo{font-family:var(--display);line-height:1.15;color:var(--volt);margin:0;font-size:clamp(28px,9vw,46px);
+.logo{font-family:var(--display);line-height:1.15;color:var(--volt);margin:0;font-size:clamp(28px,calc(9vw/var(--uiz,1)),46px);
   text-shadow:3px 3px 0 var(--ember),6px 6px 0 var(--ink);text-wrap:balance}
 .logo span{display:block;color:var(--cream);text-shadow:3px 3px 0 #6d5cf0,6px 6px 0 var(--ink)}
 .tag{font-size:16px;color:var(--muted);margin:0;max-width:34ch}
@@ -486,7 +486,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* phones never enla
 .gateam{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
 /* THE KEEPER'S STUDY */
 #gaStudy{gap:8px}
-#gaStudy .grscene{width:min(100%,460px,calc((100dvh - 484px)*1.5));min-width:min(100%,176px);background:#1c1830}
+#gaStudy .grscene{width:min(100%,460px,calc((calc(100dvh/var(--uiz,1)) - 484px)*1.5));min-width:min(100%,176px);background:#1c1830}
 #gaStudy .gateam{width:min(100%,460px);gap:6px}
 #gaStudy .gateam .gaslot{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;justify-items:start;column-gap:6px;row-gap:1px;padding:3px 8px 3px 5px}
 #gaStudy .gateam .gaslot img{width:26px;height:26px;grid-row:span 2}
@@ -530,7 +530,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* phones never enla
 .gaitems{display:grid;grid-template-columns:1fr;gap:8px;width:100%}
 .gaitems.wide{max-width:340px}
 /* THE ITEM PLACES (an item reward): the scene, its tap targets and the picked thing's card */
-.grscene{position:relative;width:min(100%,460px,calc((100dvh - 410px)*1.5));min-width:min(100%,200px);aspect-ratio:3/2;box-shadow:0 0 0 3px var(--ink),0 6px 0 3px rgba(0,0,0,.3);border-radius:4px;overflow:hidden;background:#1a1020}
+.grscene{position:relative;width:min(100%,460px,calc((calc(100dvh/var(--uiz,1)) - 410px)*1.5));min-width:min(100%,200px);aspect-ratio:3/2;box-shadow:0 0 0 3px var(--ink),0 6px 0 3px rgba(0,0,0,.3);border-radius:4px;overflow:hidden;background:#1a1020}
 .grscene canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
 .grhits{position:absolute;inset:0}
 .grhit{position:absolute;margin:0;padding:0;background:none;border:0;border-radius:8px;cursor:var(--cur-hand,pointer);-webkit-tap-highlight-color:transparent}
@@ -547,7 +547,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* phones never enla
 #gaReward.camp .grscene{background:#0b1028}
 #gaReward.camp #grSwap{width:min(100%,460px);padding:8px 10px 10px;background:linear-gradient(#6a4a2e,#5a3e26);box-shadow:0 0 0 3px var(--ink),inset 0 2px 0 #8a6440}
 #gaReward.camp #grSwap .label{margin:0 0 6px;color:#ffe3a8}
-#gaReward.camp.full .grscene{width:min(100%,460px,calc((100dvh - 500px)*1.5));min-width:min(100%,165px)}
+#gaReward.camp.full .grscene{width:min(100%,460px,calc((calc(100dvh/var(--uiz,1)) - 500px)*1.5));min-width:min(100%,165px)}
 #gaReward.camp #grSwap{padding:6px 8px 8px}
 .rcteam{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .rcmate{margin:0;padding:4px 5px;display:flex;align-items:center;gap:4px;min-width:0;text-align:left;background:#f4e6c8;color:var(--ink);border:0;box-shadow:0 0 0 2px var(--ink),0 3px 0 2px rgba(0,0,0,.35);border-radius:3px;cursor:var(--cur-hand,pointer);font:inherit}
@@ -935,7 +935,7 @@ button.glrow:active{translate:0 1px}
 #suShade{position:absolute;inset:0;z-index:9;border:0;padding:0;background:none;cursor:var(--cur-hand,pointer)}
 .screen.sheet,#app.tutpad .screen.sheet{inset:auto 0 0 0;max-height:86%;gap:8px;justify-content:flex-start;padding-top:14px;padding-bottom:0;--scrpb:0px;
   background:linear-gradient(#2a2144,#1b1530);box-shadow:0 -3px 0 0 var(--ink),0 -6px 0 0 #c89a3a,0 -9px 0 0 var(--ink)}
-.sheet .panel-title{font-size:clamp(12px,3.9vw,15px)}
+.sheet .panel-title{font-size:clamp(12px,calc(3.9vw/var(--uiz,1)),15px)}
 .sheet .step,.sheet .rec,.sheet #modeRow,.sheet .dock .alt,.sheet #diffHint{display:none}
 .sheet .dock,#app.tutpad .sheet .dock{bottom:0;margin-top:0;padding-top:8px;padding-bottom:max(12px,env(safe-area-inset-bottom,0px));background:#1b1530}
 #app.large #setup > *{zoom:1}
@@ -1003,11 +1003,11 @@ button.glrow:active{translate:0 1px}
 .signcoin img{width:clamp(9px,3cqw,13px);height:clamp(9px,3cqw,13px);image-rendering:pixelated}
 #play .wsign,#play .isleset{transition:opacity .35s,scale .35s cubic-bezier(.2,.8,.3,1.4)}
 #play.intro .wsign,#play.intro .isleset{opacity:0;scale:.6;pointer-events:none;visibility:hidden}
-.isleintro{position:absolute!important;inset:0;z-index:6!important;margin:0;padding:max(5vh,20px) 16px max(9vh,40px);border:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;cursor:var(--cur-hand,pointer);color:inherit;-webkit-tap-highlight-color:transparent;
+.isleintro{position:absolute!important;inset:0;z-index:6!important;margin:0;padding:max(calc(5vh/var(--uiz,1)),20px) 16px max(calc(9vh/var(--uiz,1)),40px);border:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;cursor:var(--cur-hand,pointer);color:inherit;-webkit-tap-highlight-color:transparent;
   background:linear-gradient(rgba(8,12,40,.55),rgba(8,12,40,0) 34% 70%,rgba(8,12,40,.6))}
 .isleintro[hidden]{display:none}
-.isleintro .logo{font-weight:400;font-size:clamp(34px,min(11.5vw,11vh),74px)}
-.tapstart{font-style:normal;font-family:var(--display);font-size:clamp(14px,4.4vw,20px);color:var(--cream);text-shadow:2px 2px 0 var(--ink),0 0 12px rgba(0,0,0,.6);animation:tapblink 1.5s steps(2,jump-none) infinite}
+.isleintro .logo{font-weight:400;font-size:clamp(34px,min(calc(11.5vw/var(--uiz,1)),calc(11vh/var(--uiz,1))),74px)}
+.tapstart{font-style:normal;font-family:var(--display);font-size:clamp(14px,calc(4.4vw/var(--uiz,1)),20px);color:var(--cream);text-shadow:2px 2px 0 var(--ink),0 0 12px rgba(0,0,0,.6);animation:tapblink 1.5s steps(2,jump-none) infinite}
 @keyframes tapblink{0%,60%{opacity:1}100%{opacity:.25}}
 :root.reduced .tapstart{animation:none}
 #app.islewide .wsign .mt{font-size:clamp(13px,1.9cqw,22px)}
@@ -1029,6 +1029,7 @@ button.glrow:active{translate:0 1px}
 #app :is(#gauntlet,#collection,#monster,#trainer,#trainerEdit,#bag,#evolve).placed{background:linear-gradient(rgba(12,9,28,.42),rgba(12,9,28,.62) 40%,rgba(12,9,28,.66))}
 #app #gauntlet.placed:has(:is(#gaWs,#gaIdx,#gaRec):not([hidden])){background:linear-gradient(rgba(12,9,28,.3),rgba(12,9,28,.12) 30%,rgba(12,9,28,.3))}
 #app #gauntlet.placed .dock{background:none}
+#app #gauntlet.placed:has(#gaStart:not([hidden])) .dock{background:linear-gradient(rgba(16,13,34,0),rgba(16,13,34,.94) 26%)}   /* the starters scroll under it on narrow screens */
 #app :is(#online,#royale).placed > .panel-title{text-shadow:3px 3px 0 var(--ink),0 0 14px rgba(0,0,0,.6)}
 @media (min-aspect-ratio:12/10) and (min-width:900px){   /* lobbies on a computer: who is here on the left, the setup and your critter on the right */
   #app.isle .brlobby:not([hidden]){max-width:min(1160px,100%);display:grid;grid-template-columns:360px minmax(0,1fr);grid-template-rows:auto auto 1fr;gap:12px 26px;align-items:start;justify-items:center;margin-top:16px}
@@ -1183,7 +1184,7 @@ button.glrow:active{translate:0 1px}
 .setreset.armed{background:#ffd9d2;box-shadow:var(--pb2),0 0 0 3px #d8423c}
 .setreset.armed .sl small{color:#8a2a24}
 .rec{font-family:var(--display);font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
-.big{font-family:var(--display);font-size:clamp(26px,8vw,40px);margin:0;color:var(--volt);text-shadow:3px 3px 0 var(--ember),6px 6px 0 var(--ink)}
+.big{font-family:var(--display);font-size:clamp(26px,calc(8vw/var(--uiz,1)),40px);margin:0;color:var(--volt);text-shadow:3px 3px 0 var(--ember),6px 6px 0 var(--ink)}
 .big.lose{color:#9fb0c4;text-shadow:3px 3px 0 #4a3f66,6px 6px 0 var(--ink)}
 h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles take focus for screen readers; no box around them */
 .menu{display:flex;flex-direction:column;gap:16px;min-width:220px}
@@ -1267,7 +1268,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 :root.reduced .card .newb{animation:none}
 /* CELEBRATION: a pop-up card with confetti for big moments (a critter unlocked, a trainer level up). Tap anywhere to close. */
 .cele{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:rgba(8,4,16,.55);overflow:hidden;cursor:var(--cur-hand,pointer);animation:celeIn .2s ease-out}
-.cele .cc{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 22px 14px;min-width:min(240px,80vw);max-width:86vw;background:var(--panel,#241a3d);box-shadow:0 0 0 3px var(--ink),0 0 0 6px var(--volt),0 10px 0 4px rgba(8,4,16,.6);text-align:center;animation:celePop .45s cubic-bezier(.2,1.6,.4,1)}
+.cele .cc{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 22px 14px;min-width:min(240px,calc(80vw/var(--uiz,1)));max-width:calc(86vw/var(--uiz,1));background:var(--panel,#241a3d);box-shadow:0 0 0 3px var(--ink),0 0 0 6px var(--volt),0 10px 0 4px rgba(8,4,16,.6);text-align:center;animation:celePop .45s cubic-bezier(.2,1.6,.4,1)}
 .cele img{width:96px;height:96px;image-rendering:pixelated;animation:celeHop .9s ease-in-out .35s 2}
 .cele h3{margin:0;font-family:var(--label);font-weight:400;font-size:22px;letter-spacing:.06em;color:var(--volt)}
 .cele p{margin:0;font-family:var(--label);font-size:14px;letter-spacing:.04em;color:var(--cream)}
@@ -1276,7 +1277,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 @keyframes celeIn{from{opacity:0}}
 @keyframes celePop{from{transform:scale(.4);opacity:0}}
 @keyframes celeHop{30%{transform:translateY(-10px)}60%{transform:translateY(0)}}
-@keyframes celeFall{to{transform:translate(var(--dx),110vh) rotate(var(--r))}}
+@keyframes celeFall{to{transform:translate(var(--dx),calc(110vh/var(--uiz,1))) rotate(var(--r))}}
 :root.reduced .cele,:root.reduced .cele .cc,:root.reduced .cele img{animation:none}
 :root.reduced .cele i{display:none}
 .card.soon{filter:grayscale(1) brightness(.8);cursor:var(--cur-no,not-allowed)}
@@ -1462,7 +1463,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 .tdrop-p .hint{margin:0;max-width:none}
 /* HOME: a world scene (the trainer and the favorite critter at home in the critter's land, a trail leading down to PLAY);
    the name plate and the small SETTINGS / CODES buttons sit in the sky as a top bar, the icon tiles under the scene */
-#title{padding-block:clamp(10px,3vh,24px);gap:clamp(6px,1.6vh,14px)}
+#title{padding-block:clamp(10px,calc(3vh/var(--uiz,1)),24px);gap:clamp(6px,calc(1.6vh/var(--uiz,1)),14px)}
 #title > .hicons{width:100%;max-width:460px;margin-top:auto}
 #title #playBtn.wmain{bottom:4%;min-width:50%;letter-spacing:.08em}
 #title #playBtn .mt{font-size:clamp(20px,8.4cqw,34px)}
@@ -1552,7 +1553,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 @media (max-height:760px){ #trainer{gap:9px} #trainer .tcard{zoom:.84} .trpane{height:206px;padding:10px;gap:7px} }
 @media (max-height:660px){ #trainer .tcard{zoom:.72} .trpane{height:190px;gap:6px} .trward p{display:none} #tcCosHint{display:none} .trward canvas{width:42px;height:55px} .trcos img{width:24px;height:24px} }
 @media (min-width:900px) and (min-aspect-ratio:12/10){
-  #trainer .trwrap{display:grid;grid-template-columns:420px 440px;gap:30px;align-items:center;max-width:none;width:auto} #trainer .tcard{max-width:none;zoom:1.06} .trroom{max-width:none} .trroom .bctabs button{flex-direction:column;gap:1px;font-size:19px} .trpane{height:min(330px,46vh)} .trward canvas{width:96px;height:126px} .trward b{font-size:26px} .trward p{font-size:19px} .trpane .hint{font-size:18px} .trcos div{font-size:17px} .trcos img{width:42px;height:42px} }
+  #trainer .trwrap{display:grid;grid-template-columns:420px 440px;gap:30px;align-items:center;max-width:none;width:auto} #trainer .tcard{max-width:none;zoom:1.06} .trroom{max-width:none} .trroom .bctabs button{flex-direction:column;gap:1px;font-size:19px} .trpane{height:min(330px,calc(46vh/var(--uiz,1)))} .trward canvas{width:96px;height:126px} .trward b{font-size:26px} .trward p{font-size:19px} .trpane .hint{font-size:18px} .trcos div{font-size:17px} .trcos img{width:42px;height:42px} }
 .trwrap{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%}
 .trroom .bcscroll{scrollbar-width:thin}
 /* SHOP: the stall scene's coin sign, the coin line over each view, the pack opening, FEED on a critter's page */
@@ -1671,20 +1672,20 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 .mi-btn.teach{margin-top:8px}
 .hs-hit:focus-visible{outline:2px dashed var(--volt);outline-offset:1px}
 /* the home screen's smaller doors: MY CRITTERS, MY TRAINER, (SHOP) and FRIENDS as icon tiles in one row under PLAY */
-.hicons{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:clamp(6px,1.7vh,12px);margin-inline:3px}
-.btn.hico{position:relative;margin:0;min-width:0;padding:clamp(8px,1.5vh,12px) 4px clamp(7px,1.3vh,10px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(4px,.9vh,7px);font-size:clamp(11px,3.4vw,14px);line-height:1.05;text-align:center}
-.hico img{width:clamp(28px,5.2vh,38px);height:clamp(28px,5.2vh,38px);image-rendering:pixelated}
+.hicons{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:clamp(6px,calc(1.7vh/var(--uiz,1)),12px);margin-inline:3px}
+.btn.hico{position:relative;margin:0;min-width:0;padding:clamp(8px,calc(1.5vh/var(--uiz,1)),12px) 4px clamp(7px,calc(1.3vh/var(--uiz,1)),10px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(4px,calc(.9vh/var(--uiz,1)),7px);font-size:clamp(11px,calc(3.4vw/var(--uiz,1)),14px);line-height:1.05;text-align:center}
+.hico img{width:clamp(28px,calc(5.2vh/var(--uiz,1)),38px);height:clamp(28px,calc(5.2vh/var(--uiz,1)),38px);image-rendering:pixelated}
 .hico .newb{position:absolute;top:-7px;right:-7px;margin:0;font-size:11px;padding:3px 4px 2px}
 @media (orientation:landscape) and (max-height:560px){
   #title{padding-block:8px;gap:6px}
-  #title .logo{font-size:clamp(18px,6.5vh,28px)}
+  #title .logo{font-size:clamp(18px,calc(6.5vh/var(--uiz,1)),28px)}
 }
 .hs-say{position:absolute;z-index:2;left:0;bottom:calc(58% + 6px);max-width:60%;margin:0;padding:5px 7px 4px;background:var(--cream);color:var(--ink);font-family:var(--label);font-size:clamp(10px,4.6cqw,13px);letter-spacing:.03em;line-height:1.15;text-align:left;box-shadow:0 0 0 2px var(--ink);pointer-events:none;transition:opacity .35s ease,translate .35s ease}
 .hs-say::before,.hs-say::after{content:'';position:absolute;clip-path:polygon(0 0,100% 0,50% 100%)}
 .hs-say::before{left:calc(var(--tail,24px) - 3px);bottom:-10px;width:16px;height:10px;background:var(--ink)}
 .hs-say::after{left:var(--tail,24px);bottom:-6px;width:10px;height:7px;background:var(--cream)}
 .hs-say.off{opacity:0;translate:0 5px}
-#title .logo{font-size:clamp(20px,min(7vw,4.4vh),36px)}
+#title .logo{font-size:clamp(20px,min(calc(7vw/var(--uiz,1)),calc(4.4vh/var(--uiz,1))),36px)}
 :root.reduced .hs-say{transition:none}
 #tcMapCv{width:72px;height:45px;image-rendering:pixelated;box-shadow:0 0 0 2px var(--ink)}
 .bg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:12px;width:100%}
@@ -1768,7 +1769,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 #result.field > .row .btn{flex:1 1 0;padding-inline:6px;margin:3px;white-space:nowrap}
 #result.field #menuBtn{background:linear-gradient(#2a3468,#182046);color:#fff3d6;box-shadow:0 0 0 2px #c89a3a,0 0 0 4px #120d1c,0 5px 0 3px rgba(4,4,12,.45)}
 @media (hover:hover) and (pointer:fine){#result.field > .row .btn[data-k]::after{content:attr(data-k);display:inline-block;margin-left:8px;padding:2px 5px;font-family:var(--body);font-size:11px;font-weight:700;line-height:1.1;border:1px solid currentColor;opacity:.7}}
-@media (min-aspect-ratio:12/10) and (min-width:900px){#result.field{left:auto;right:0;width:min(33vw,460px);justify-content:center;padding-inline:20px;background:linear-gradient(90deg,rgba(18,13,34,.72),rgba(18,13,34,.94) 14%);box-shadow:-3px 0 0 #c89a3a,-6px 0 0 #120d1c}
+@media (min-aspect-ratio:12/10) and (min-width:900px){#result.field{left:auto;right:0;width:min(calc(33vw/var(--uiz,1)),460px);justify-content:center;padding-inline:20px;background:linear-gradient(90deg,rgba(18,13,34,.72),rgba(18,13,34,.94) 14%);box-shadow:-3px 0 0 #c89a3a,-6px 0 0 #120d1c}
   #result.field > .row{flex-direction:column}#result.field > .row .btn{flex:none;width:100%;box-sizing:border-box}}
 @keyframes resin{from{opacity:0;translate:0 14px}}
 @keyframes respop{from{opacity:0;scale:.85}}
@@ -2696,6 +2697,33 @@ html.reduced .drag-ghost{rotate:none}
 </div>
 
 <script>
+/* WINDOW FIT (computers): the screens are drawn for a window of at least 1000 x 680, or 390 x 720 when it's taller than wide. A smaller
+   window gets the whole game scaled down to fit (UIZ, never under half size), so a layout is never squeezed or cut. The game keeps
+   working in its own pixels: positions, mouse coordinates, window sizes and the size rules in the styles are all converted here.
+   Phones and tablets are never scaled. This must stay first in the script: its resize handler has to run before the others. */
+let UIZ = 1, uiRaw = 1;   // uiRaw: how the browser reports a scaled element's place (window pixels: UIZ, its own pixels: 1)
+const uiFit = (() => {
+  const own = (o, k) => Object.getOwnPropertyDescriptor(o, k), iw = own(window, 'innerWidth'), ih = own(window, 'innerHeight'), W = () => iw && iw.get ? iw.get.call(window) : document.documentElement.clientWidth, H = () => ih && ih.get ? ih.get.call(window) : document.documentElement.clientHeight;
+  const rules = [];   // every size rule in the styles, as written
+  const walk = l => { for(const r of l){ if(r.media && /(width|height)\s*:\s*[\d.]+px/.test(r.media.mediaText)) rules.push([r, r.media.mediaText]); if(r.cssRules) walk(r.cssRules); } };
+  for(const sh of document.styleSheets){ if(sh.href) continue; try{ walk(sh.cssRules); }catch(e){} }
+  const rect = r => new DOMRect(r.x/uiRaw, r.y/uiRaw, r.width/uiRaw, r.height/uiRaw);
+  for(const P of [Element.prototype, Range.prototype]){ const g = P.getBoundingClientRect, l = P.getClientRects;
+    P.getBoundingClientRect = function(){ const r = g.call(this); return uiRaw === 1 ? r : rect(r); };
+    P.getClientRects = function(){ const r = l.call(this); return uiRaw === 1 ? r : [...r].map(rect); }; }
+  for(const k of ['clientX', 'clientY']){ const d = own(MouseEvent.prototype, k); if(d && d.get) Object.defineProperty(MouseEvent.prototype, k, Object.assign({}, d, {get(){ return d.get.call(this)/UIZ; }})); }
+  try{ if(iw && iw.get) Object.defineProperty(window, 'innerWidth', {configurable:true, get:() => W()/UIZ, set(){}}); if(ih && ih.get) Object.defineProperty(window, 'innerHeight', {configurable:true, get:() => H()/UIZ, set(){}}); }catch(e){}
+  const coarse = window.matchMedia ? matchMedia('(pointer:coarse)') : {matches:false};
+  return () => {
+    const w = W(), h = H(), z = coarse.matches || !w || !h ? 1 : Math.max(.5, Math.min(1, Math.floor(Math.min(...(w/h >= 1.2 ? [w/1000, h/680] : [w/390, h/720]))*100)/100));
+    if(z === UIZ) return; UIZ = z;
+    document.documentElement.style.setProperty('--uiz', z); document.body.style.zoom = z === 1 ? '' : z;
+    for(const [r, t] of rules) r.media.mediaText = z === 1 ? t : t.replace(/(width|height)(\s*:\s*)([\d.]+)px/g, (m, a, b, n) => `${a}${b}${(n*z).toFixed(2)}px`);
+    uiRaw = 1; if(z !== 1){ const a = document.getElementById('app'), raw = a.getBoundingClientRect().width; uiRaw = Math.abs(raw - w) < Math.abs(raw - w/z) ? z : 1; }
+  };
+})();
+uiFit(); window.addEventListener('resize', uiFit);
+
 (() => {
 'use strict';
 const $ = s => document.querySelector(s);
@@ -5565,9 +5593,10 @@ function spawnAmb(a){
   else if(a.mode==='rain'){ p.vx = -30; p.vy = 160; p.life = rand(.18,.35); }
   parts.push(p);
 }
+window.addEventListener('resize', () => resize());   // before every other handler: they place things by the arena's new spot
 function resize(){
   const rc = app.getBoundingClientRect(), sf = $('#safe').getBoundingClientRect();
-  DPR = Math.min(window.devicePixelRatio||1, 3);
+  DPR = Math.min(window.devicePixelRatio||1, 3)*UIZ;
   cv.width = Math.max(1,Math.round(rc.width*DPR)); cv.height = Math.max(1,Math.round(rc.height*DPR));
   cv.style.width = rc.width+'px'; cv.style.height = rc.height+'px';
   // the arena fits inside the safe area (clear of a notch, rounded corners and the home bar)
@@ -13760,7 +13789,7 @@ function worldFit(cv, box, bw, bh, hdr, foot, res = 1){   // res: canvas pixels 
   for(const el of hdr) if(el && el.getClientRects().length && el.offsetHeight) top = Math.max(top, wTop(el) + el.offsetHeight - R.top + 8);
   for(const el of foot) if(el && el.getClientRects().length && el.offsetHeight) bot = Math.max(bot, R.bottom - wTop(el) + 8);
   const safeH = Math.max(120, R.height - top - bot), s = Math.min(R.width / bw, safeH / bh);
-  const W = Math.ceil(R.width / s), H = Math.ceil(R.height / s), ox = Math.round((W - bw) / 2), oy = Math.max(0, Math.min(H - bh, Math.round((top + (safeH - bh*s) / 2) / s)));
+  const W = Math.ceil(R.width / s), H = Math.ceil(R.height / s), ox = Math.floor((W - bw) / 2), oy = Math.max(0, Math.min(H - bh, Math.round((top + (safeH - bh*s) / 2) / s)));
   if(cv.width !== W*res) cv.width = W*res; if(cv.height !== H*res) cv.height = H*res;
   cv.style.width = W*s + 'px'; cv.style.height = H*s + 'px';
   Object.assign(box.style, {left: ox*s + 'px', top: oy*s + 'px', width: bw*s + 'px', height: bh*s + 'px'});
@@ -19609,7 +19638,6 @@ if(DEV){
 
 /* ================= LOOP ================= */
 applySettings();
-window.addEventListener('resize', resize);
 window.addEventListener('resize', () => layoutCards());
 resize();
 demoScene();
