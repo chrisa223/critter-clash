@@ -14880,8 +14880,9 @@ function gaKsSync(){
   gearRow(box, 'none', 'NONE', 'Climb with no keepsake.', cur ? '' : 'ON', 'ok', !cur, () => pick(''));
   for(const k of Object.keys(GEAR.ks).filter(k => gear.ks.includes(k))) gearRow(box, k, GEAR.ks[k].name, GEAR.ks[k].desc, cur === k ? 'ON' : '', 'ok', cur === k, () => pick(k));
 }
-/* THE WORKSHOP: lamp oil buys PERKS (always on), EVENT CHARTS (new events in climbs) and KEEPSAKES, each once */
-const WS_TABS = [['perk', 'PERKS', 'tonic'], ['chart', 'EVENTS', 'chart'], ['ks', 'KEEPSAKES', 'lantern']];
+const CHARTS_SOLD = false;   // true: the EVENTS tab is back in the WORKSHOP and its five events have to be bought
+/* THE WORKSHOP: lamp oil buys PERKS (always on) and KEEPSAKES, each once. EVENT CHARTS are off the shelf for now (CHARTS_SOLD): every event is in the Beacon from the start */
+const WS_TABS = [['perk', 'PERKS', 'tonic'], ['chart', 'EVENTS', 'chart'], ['ks', 'KEEPSAKES', 'lantern']].filter(t => CHARTS_SOLD || t[0] !== 'chart');
 let wsTab = 'perk', wsSel = '';
 const wsGot = k => bcp.ws.includes(k) || (BC_WS[k].t === 'ks' && gear.ks.includes(k)), wsIcon = k => BC_WS[k].t === 'chart' ? 'ch_' + BC_WS[k].ev : k;
 function bcTabs(box, list, on, go){   // a row of tabs: [id, name, icon, count]; the same buttons stay, so a tap never loses its focus
@@ -14917,16 +14918,16 @@ function wsBuy(k){
 const GA_EV_IDX = {
   toll:'Smugglers want sparks to let you pass. Pay, fight them for their loot, or try to sneak by.',
   sleeper:'A giant wild critter sleeps on the stairs. Tiptoe past, wake it for its treasure, or take the long way.',
-  chest:'An old chest that might hold a keepsake, battle gear, or a critter hiding inside.',
-  rival:'A trainer who bets a keepsake on a battle.',
-  fortune:'Pay a few sparks for a keepsake, a remedy or a rest.',
+  chest:'An old chest that might hold sparks, battle gear, or a critter hiding inside.',
+  rival:'A trainer who bets their best battle gear on a battle.',
+  fortune:'Pay a few sparks for a remedy, a rest, or more sparks than you paid.',
   wreck:'Search a wrecked boat for battle gear and sparks. Something may live inside.',
   castaway:'Trade a KELP TONIC or some sparks for a gift or a remedy.',
-  merchant:'Trade an item from your bag for sparks, or buy a mystery box of battle gear.',
-  lost:'A lost critter that wants to join your team.',
-  well:'Toss sparks into the well for a rest, a remedy or a keepsake.',
+  merchant:'Trade an item from your bag for sparks, or buy a mystery box. It might hold battle gear, sparks or nothing.',
+  lost:'A lost critter. Let it join your team, or take it home for some sparks.',
+  well:'Toss sparks into the well for a rest or a remedy. The more you toss, the better your luck.',
   storm:'Rest out the storm, or push on into a tougher trainer.',
-  ghost:'Answer a riddle for a keepsake. Get it wrong and a critter attacks.',
+  ghost:'Answer a riddle for battle gear. Get it wrong and a critter attacks.',
 };
 const ixArtUrl = {};
 function ixEvIcon(k){   // an event's picture, as in the climb
@@ -14957,7 +14958,7 @@ function ixList(){
     {id:'perk', name:'PERKS', list: Object.keys(BC_WS).filter(k => BC_WS[k].t === 'perk').map(k => ({k, icon: gaItemIcon(k), name: BC_WS[k].name, got: bcp.ws.includes(k), kind:'PERK',
       desc: `${BC_WS[k].desc} Always on.`, how: wsCost(k)}))},
     {id:'ev', name:'EVENTS', list: Object.keys(GA_EVENTS).map(k => { const E = GA_EVENTS[k], c = Object.keys(BC_WS).find(x => BC_WS[x].ev === k);
-      return {k, icon: ixEvIcon(k), name: E.who, got: bcp.ev.includes(k), kind:'EVENT', desc: GA_EV_IDX[k] || '', how: E.chart && c ? `Its chart comes from the WORKSHOP (${BC_WS[c].cost} lamp oil).` : 'Can come up on any climb.'}; })},
+      return {k, icon: ixEvIcon(k), name: E.who, got: bcp.ev.includes(k), kind:'EVENT', desc: GA_EV_IDX[k] || '', how: E.chart && c && CHARTS_SOLD ? `Its chart comes from the WORKSHOP (${BC_WS[c].cost} lamp oil).` : 'Can come up on any climb.'}; })},
     {id:'ms', name:'MILESTONES', list: BCP.ms.map(msIt)},
     {id:'storm', name:'STORMS', list: [1, 2, 3, 4, 5].map(stormIt)},
     {id:'ti', name:'TITLES', list: Object.keys(TITLES).map(k => ({k, icon: gaItemIcon('tiribbon'), name: TITLES[k].name, got: bcp.ti.includes(k), kind:'TITLE',
@@ -15134,6 +15135,7 @@ function bcpLoad(){
       o.storm = clamp(b.storm|0, 0, 5); o.stormOn = clamp(b.stormOn|0, 0, o.storm);
       if(Array.isArray(b.sc)) o.sc = b.sc.filter(n => Number.isInteger(n) && n >= 1 && n <= 5);
       if(Array.isArray(b.ws)) o.ws = b.ws.filter(k => BC_WS[k]);
+      if(!CHARTS_SOLD) o.ws = o.ws.filter(k => { if(BC_WS[k].t !== 'chart') return true; o.oil += BC_WS[k].cost; return false; });   // charts bought before every event came free: their oil comes back
       if(Array.isArray(b.ti)) o.ti = b.ti.filter(k => TITLES[k]);
       if(Array.isArray(b.ev)) o.ev = b.ev.filter(k => GA_EVENTS[k]);
       if(Array.isArray(b.it)) o.it = b.it.filter(k => GA_ITEMS[k]);
@@ -15268,7 +15270,7 @@ const GA_EVENTS = {
     {t:'GIVE SPARKS', pay:25, out:[{p:100, say:'"Thank you kindly. Take this, from the ship\'s galley."', prize:'heal'}]},
     {t:'WALK ON', out:[{p:100, say:'They sigh and wave you off.'}]},
   ]},
-  // chart: only in climbs once its EVENT CHART is bought in the WORKSHOP. need:'any' gives up your cheapest bag item;
+  // chart: only in climbs once its EVENT CHART is bought in the WORKSHOP (while CHARTS_SOLD is on; now they are in every climb). need:'any' gives up your cheapest bag item;
   // join: the critter in the picture asks to join (a recruit pick of one); vars: one of these texts and choices, by the seed
   merchant: {who:'THE TIDE MERCHANT', art:'trainer', chart:true, text:'"Trade me something from your bag and I will make it worth your while. Or try a mystery box!"', ch:[
     {t:'TRADE AN ITEM', need:'any', out:[{p:100, say:'"A fine trade!"', prize:{sparks:70}}]},
@@ -15559,7 +15561,7 @@ function gaView(v){
   if(v === 'hub'){
     $('#gaClimbSub').textContent = gaRun ? `Continue: floor ${gaRun.floor}` : ''; $('#gaClimbSub').hidden = !gaRun;
     bcpLoad(); $('#gaWsSub').textContent = `${bcp.oil} OIL`;
-    $('#gaWsDot').hidden = !Object.keys(BC_WS).some(k => !bcp.ws.includes(k) && bcp.oil >= BC_WS[k].cost);   // something to buy
+    $('#gaWsDot').hidden = !Object.keys(BC_WS).some(k => (CHARTS_SOLD || BC_WS[k].t !== 'chart') && !wsGot(k) && bcp.oil >= BC_WS[k].cost);   // something to buy
     $('#gaRecSub').textContent = `BEST ${gaBest()}`;
     { const c = ixCount(); $('#gaIdxSub').textContent = `${c[0]}/${c[1]}`; }
     $('#gaClimbBtn').setAttribute('aria-label', gaRun ? `CLIMB the lighthouse: continue on floor ${gaRun.floor}` : 'CLIMB the lighthouse');
@@ -15830,7 +15832,7 @@ function gaStartRun(){
   gearLoad(); const ks = gear.ksOn || '';   // the keepsake picked for this run
   bcpLoad(); const storm = clamp(bcp.stormOn | 0, 0, bcp.storm);
   gaRun = {v:1, seed: Date.now().toString(36) + (Math.random()*1e6|0), floor:1, team:[{id:gaPick, lv:Math.min(LEVEL.max, GA.startLv + (ks === 'journal' ? 3 : 0)), hp:1, rec:0}], coins:0, bag:{}, held:{}, reward:null, shop:null, tb:0, champ:0, ks, lant:0,
-    storm, start: gaPick, lamps:0, news:[], charts: bcp.ws.filter(k => BC_WS[k].t === 'chart').map(k => BC_WS[k].ev)};
+    storm, start: gaPick, lamps:0, news:[], charts: CHARTS_SOLD ? bcp.ws.filter(k => BC_WS[k].t === 'chart').map(k => BC_WS[k].ev) : Object.keys(GA_EVENTS).filter(k => GA_EVENTS[k].chart)};
   gaRun.team[0].mv = gaStartMv(gaPick, gaRun.team[0].lv);
   if(bcpHas('tonic')) gaRun.bag.potion = 1;   // WORKSHOP perks
   if(bcpHas('purse')) gaRun.coins = 30;
@@ -18931,7 +18933,7 @@ function homeSteps(){   // June
 }
 function wsSteps(){   // Wick, like everything in the Beacon
   return [
-    {screen:'gauntlet', target:()=>$('#gaWsBtn'), place:'top', text:'However a climb ends, you\'ll come down with some <b>lamp oil</b>, and more of it the higher you got. My <b>WORKSHOP</b> turns it into perks, new events and keepsakes, and those are yours for good.'},
+    {screen:'gauntlet', target:()=>$('#gaWsBtn'), place:'top', text:'However a climb ends, you\'ll come down with some <b>lamp oil</b>, and more of it the higher you got. My <b>WORKSHOP</b> turns it into perks and keepsakes, and those are yours for good.'},
     {screen:'gauntlet', target:()=>$('#gaRecBtn'), place:'top', nextLabel:'GOT IT', text:'I write down how far everyone gets. New heights reach <b>milestones</b>, with titles and keepsakes, and each starter has its own <b>mastery stars</b>. Beat the Keeper and you can climb in a <b>STORM</b>: harder, but it pays more.'},
   ];
 }
