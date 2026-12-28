@@ -2439,6 +2439,7 @@ html.reduced .drag-ghost{rotate:none}
         <p class="hint" id="brPubHint"></p>
       </div>
       <ol class="brlist" id="brList" aria-label="Players"></ol>
+      <p class="hint" id="brGlNote" hidden></p>
       <p class="label">YOUR CRITTER</p>
       <div class="cards" id="brCards"></div>
     </div>
@@ -3138,8 +3139,8 @@ const SPECIES = {
     blurb:'It glides on a crescent moon, never touching the ground. Old stories say it pounds moon herbs into a medicine that can heal any wound.'},
 };
 /* NULLCRIT: a critter that is only there in dev mode (no trace of it in player mode). A glitch: its HP never goes down and
-   every hit does infinite damage. It can be picked and fought in single player and stands in MY CRITTERS; it is never a
-   random foe or pick, and stays out of the Beacon, packs, the shop, the bag and every online screen (GLITCHES below). */
+   every hit does infinite damage. It can be picked in every battle mode and stands in MY CRITTERS; online only while everyone in the
+   match is in dev mode (glitchOk). It is never a random foe, pick or recruit, and stays out of packs, the shop and the bag (GLITCHES below). */
 const GLITCHES = new Set(['glitch']);
 if(DEV){
   TYPES['???'] = {c:'#ff3fd0', t:'#1a1020', fx:'#3cf0ff'}; CHART['???'] = {};
@@ -6402,7 +6403,7 @@ function makeFighter(key, isPlayer){
     x:A.x+A.w/2, y:sp.dummy ? A.y+A.h/2+12 : isPlayer ? A.y+A.h-30 : A.y+54, r:ROLES[sp.role].r,
     kx:0, ky:0, face:1, view:isPlayer?'back':'front', lastFB:isPlayer?'back':'front', moving:false, walk:0, flash:0, inv:0, tick:0, act:null, cd:[0,0,0], cd2:[0,0,0], status:null, zT:0, healAcc:0, sleepCool:0, ko:false, koT:0, ghostT:0, ambT:rand(0,.5),
     ai:{t:0, mode:'strafe', dir:1, atk:1.1, dodge:0, dx:0, dy:0, melee:false}};
-  if(sp.inf) Object.defineProperty(f, 'hp', {get:() => mhp, set(){}, enumerable:true, configurable:true});   // NULLCRIT: nothing takes HP off it
+  if(sp.inf) Object.defineProperty(f, 'hp', {get:() => f.maxHp, set(){}, enumerable:true, configurable:true});   // NULLCRIT: nothing takes HP off it
   return f;
 }
 const INF_DMG = 1e9, hpTxt = f => f.sp.inf ? '\u221e' : `${Math.ceil(f.hp)}/${f.maxHp}`;
@@ -11337,7 +11338,7 @@ function dumOpen(tab){
   if(tab !== 'crit' && tab !== 'mv') tab = 'crit'; dumSel = '';
   if(state === 'fight'){ prevState = state; state = 'paused'; setControls(false); } if(state !== 'paused' || !dumOn()) return;
   const box = $('#dumGrid'), cur = lineIdOf(P.key); box.innerHTML = '';
-  for(const id of PLAY_IDS.filter(isUnlocked)){ const k = curForm(id), b = document.createElement('button'), cv = document.createElement('canvas'), im = favImg(k), n = document.createElement('span'); b.type = 'button'; b.className = 'favb'; cv.width = cv.height = 32;
+  for(const id of USE_IDS.filter(isUnlocked)){ const k = curForm(id), b = document.createElement('button'), cv = document.createElement('canvas'), im = favImg(k), n = document.createElement('span'); b.type = 'button'; b.className = 'favb'; cv.width = cv.height = 32;
     const x = cv.getContext('2d'); x.imageSmoothingEnabled = false; if(im) x.drawImage(im, 0, 0); n.textContent = SPECIES[k].name; b.append(cv, n); b.setAttribute('aria-pressed', String(id === cur)); b.addEventListener('click', () => dumSwap(id)); box.append(b); }
   dumView(tab); show('dumPick');
 }
@@ -12854,9 +12855,22 @@ const LINE_IDS = [...new Set(Object.keys(SPECIES).map(lineIdOf))].filter(id => !
 const SOON = new Set([]);   // empty right now: every line is out
 // (a line with no moves stays COMING SOON even in dev mode: there's nothing to battle with)
 const isSoon = key => SOON.has(lineIdOf(key)) && (!DEV || !SPECIES[lineIdOf(key)].moves.length);
-const OUT_IDS = LINE_IDS.filter(id => !GLITCHES.has(id));   // every line except dev mode's glitch: what the online screens and packs go by
+const OUT_IDS = LINE_IDS.filter(id => !GLITCHES.has(id));   // every line except dev mode's glitch: what packs and random picks go by
 const PLAY_IDS = OUT_IDS.filter(id => !isSoon(id));
-function noGlitch(){ const g = k => GLITCHES.has(k); if(g(pick)) pick = curForm(PLAY_IDS[0]); if(g(foePick)) foePick = PLAY_IDS[1]; pickTeam = pickTeam.filter(k => !g(k)); foeTeam = foeTeam.filter(k => !g(k)); if(g(brPick)) brPick = null; }   // before anything goes online
+const USE_IDS = DEV ? PLAY_IDS.concat([...GLITCHES]) : PLAY_IDS;   // what you can pick for a battle: dev mode's NULLCRIT too
+/* NULLCRIT online: each player's presence says whether they're in dev mode (dv). It can only be picked while everyone in the
+   match is; a player in player mode doesn't even have it in their game. If one joins, it's swapped for another critter. */
+const isGlitch = k => GLITCHES.has(k);
+const glOthers = () => !net.room ? [] : net.br ? brSlots().filter(s => s.pres !== net.me).map(s => s.pres) : net.peer ? [net.other || {}] : [];
+const glitchOk = () => DEV && glOthers().every(p => p && p.dv === 1);
+function glitchGate(){   // false: nothing had to change
+  if(!DEV) return false; if(glitchOk()){ net.glNote = ''; return false; }
+  const had = net.br ? isGlitch(brPick) : isGlitch(pick) || pickTeam.some(isGlitch); if(!had) return false;
+  if(isGlitch(pick)) pick = curForm(PLAY_IDS[0]); pickTeam = pickTeam.filter(k => !isGlitch(k)); if(isGlitch(brPick)) brPick = curForm(PLAY_IDS[0]);
+  net.glNote = 'NULLCRIT only works when everyone here is in dev mode.';
+  if(net.room && !net.inMatch) pres(Object.assign({team: net.br ? brPick : pick, ready:false, st:'lobby'}, net.br ? {} : {team3: pickTeam.slice()}));
+  return true;
+}
 let forms = {};
 try{ const f = JSON.parse(STORE.getItem('critterclash.forms') || '{}'); if(f && typeof f === 'object') forms = f; }catch(e){}
 function saveForms(){ try{ STORE.setItem('critterclash.forms', JSON.stringify(forms)); }catch(e){} }
@@ -15583,7 +15597,7 @@ let gaRet = '', gaPg = '', gaRun = null, gaPick = null, gaV = 'hub', gaSel = 0, 
 let gaBest0 = {seed:'', best:0};   // the best before this climb started (not saved): a tie is not a new best
 function gaLoad(){
   try{ const r = JSON.parse(STORE.getItem('critterclash.gauntlet') || 'null');
-    if(r && r.v === 1 && Number.isFinite(r.floor) && Array.isArray(r.team) && r.team.length && r.team.length <= GA.team && r.team.every(m => m && PLAY_IDS.includes(m.id))){
+    if(r && r.v === 1 && Number.isFinite(r.floor) && Array.isArray(r.team) && r.team.length && r.team.length <= GA.team && r.team.every(m => m && USE_IDS.includes(m.id))){
       r.team.forEach(m => { m.lv = clamp(m.lv|0, 0, LEVEL.max); m.hp = clamp(+m.hp || 0, 0, 1); m.rec = m.rec ? 1 : 0; });
       { const ok = o => { const out = {}; if(o && typeof o === 'object') for(const k in o) if(GA_ITEMS[k] && GA_ITEMS[k].held && o[k] > 0) out[k] = Math.min(GA_ITEMS[k].max, o[k]|0); return out; };
         r.team.forEach(m => { m.held = ok(m.held); if(!Object.keys(m.held).length) delete m.held; }); }
@@ -15601,7 +15615,7 @@ function gaLoad(){
       if(r.shop && r.shop.n !== undefined && r.shop.n !== r.floor) r.shop = null;   // a supply boat stop's stock is for its own floor
       if(!(r.ev && r.ev.n === r.floor && GA_EVENTS[r.ev.id])) r.ev = null;   // an event waiting on this floor: what you picked and how it went
       else { r.ev.v = Math.max(0, r.ev.v | 0); r.ev.pick = Number.isInteger(r.ev.pick) ? r.ev.pick : null; const c = r.ev.pick === null ? null : gaEvDef(r.ev).ch[r.ev.pick]; if(r.ev.pick !== null && !(c && c.out[r.ev.o])){ r.ev.pick = r.ev.o = null; } r.ev.fight = ['wild','trainer','brute','tough'].includes(r.ev.fight) ? r.ev.fight : ''; r.ev.got = String(r.ev.got || ''); r.ev.rw = r.ev.rw ? 1 : 0; }
-      r.storm = clamp(r.storm | 0, 0, 5); r.start = PLAY_IDS.includes(r.start) ? r.start : r.team[0].id; r.lamps = Math.max(0, r.lamps | 0) || (r.champ ? 1 : 0);   // STORM level, the starter (for mastery), lamps lit
+      r.storm = clamp(r.storm | 0, 0, 5); r.start = USE_IDS.includes(r.start) ? r.start : r.team[0].id; r.lamps = Math.max(0, r.lamps | 0) || (r.champ ? 1 : 0);   // STORM level, the starter (for mastery), lamps lit
       r.charts = Array.isArray(r.charts) ? r.charts.filter(k => GA_EVENTS[k] && GA_EVENTS[k].chart) : []; r.news = Array.isArray(r.news) ? r.news.filter(x => typeof x === 'string').slice(-12) : [];
       gaRun = r; gaSel = clamp(gaSel, 0, r.team.length - 1); try{ gaStopLvFix(); }catch(e){} return; } }catch(e){}
   gaRun = null;
@@ -16345,14 +16359,14 @@ function gaCard(id, lv, rec){
 function gaBuildCards(){
   flipReset(); const box = $('#gaCards'); box.innerHTML = '';
   bcpLoad();
-  for(const id of PLAY_IDS.filter(isUnlocked)){
+  for(const id of USE_IDS.filter(isUnlocked)){
     const c = gaCard(id, GA.startLv, 0); c.setAttribute('aria-pressed', String(id === gaPick));
     const ms = bcp.mast[id] | 0, lb = c.querySelector('.lvb');   // MASTERY: its stars next to its LV; all 3 give the card a gold frame
-    if(lb) lb.insertAdjacentHTML('beforeend', `<span class="mst" aria-label="Beacon mastery ${ms} of 3">${'★'.repeat(ms)}<i>${'★'.repeat(3 - ms)}</i></span>`); c.classList.toggle('mgold', ms >= 3);
+    if(lb && !isGlitch(id)) lb.insertAdjacentHTML('beforeend', `<span class="mst" aria-label="Beacon mastery ${ms} of 3">${'★'.repeat(ms)}<i>${'★'.repeat(3 - ms)}</i></span>`); c.classList.toggle('mgold', ms >= 3);
     c.addEventListener('click', () => { gaPick = id; sfx.blip(); box.querySelectorAll('.card').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.id === id))); $('#gaGoBtn').disabled = false; flipSync(); });
     const fw = flipWrap(c); fw.dataset.ga = id; box.appendChild(fw);
   }
-  $('#gaGoBtn').disabled = !gaPick || !PLAY_IDS.includes(gaPick);
+  $('#gaGoBtn').disabled = !gaPick || !USE_IDS.includes(gaPick);
   layoutCards(); flipSync();
 }
 // the team row: tap a critter to see it, or, on the TEAM and BAG pages, to switch to it
@@ -16389,10 +16403,10 @@ function gaRender(enter){
   $('#gaLv').textContent = `LV ${gaLv(m)}`;
   const mhp = gaMaxHp(m), hp = m.hp <= 0 ? 0 : Math.max(1, Math.round(mhp * m.hp));
   $('#gaHpBar').style.width = Math.round(hp / mhp * 100) + '%'; $('#gaHpBar').style.background = hpCol(m.hp);
-  $('#gaHp').textContent = m.hp <= 0 ? `FAINTED · HP 0 / ${mhp}` : `HP ${hp} / ${mhp}`;
+  $('#gaHp').textContent = sp.inf ? 'HP \u221e' : m.hp <= 0 ? `FAINTED · HP 0 / ${mhp}` : `HP ${hp} / ${mhp}`;
   gaStatRow(m); $('#gaMoves').innerHTML = gaMoveRows(m, gaLv(m)); $('#gaGrow').hidden = !$('#gaMoves .pwb:not(.full)');
   const lb = $('#gaLeadBtn'); lb.hidden = gaSel === 0 || m.hp <= 0; lb.textContent = `SEND ${sp.name} OUT FIRST`;
-  $('#gaFor').innerHTML = `For <b>${sp.name}</b><small>${m.hp <= 0 ? 'FAINTED' : `HP ${hp} / ${mhp}`}</small>`;
+  $('#gaFor').innerHTML = `For <b>${sp.name}</b><small>${sp.inf ? 'HP \u221e' : m.hp <= 0 ? 'FAINTED' : `HP ${hp} / ${mhp}`}</small>`;
   // the bag: items to use on the picked critter, and the held items working for the whole team
   clearTimeout(gaArmTm); const bag = $('#gaBag'); bag.innerHTML = '';
   for(const [k, n] of Object.entries(gaRun.bag).sort((x, y) => !!gaUseWhy(x[0], m) - !!gaUseWhy(y[0], m))){   // what helps right now comes first
@@ -16495,7 +16509,7 @@ function gaUse(k){
   else gaPlay(ufx, 0);   // the bar fills, the LV chip goes up
 }
 function gaStartRun(){
-  if(!gaPick || !PLAY_IDS.includes(gaPick)) return;
+  if(!gaPick || !USE_IDS.includes(gaPick)) return;
   gearLoad(); const ks = gear.ksOn || '';   // the keepsake picked for this run
   bcpLoad(); const storm = clamp(bcp.stormOn | 0, 0, bcp.storm);
   gaRun = {v:1, sl:1, seed: Date.now().toString(36) + (Math.random()*1e6|0), floor:1, team:[{id:gaPick, lv:Math.min(LEVEL.max, GA.startLv + (ks === 'journal' ? 3 : 0)), hp:1, rec:0}], coins:0, bag:{}, held:{}, reward:null, shop:null, tb:0, champ:0, ks, lant:0,
@@ -17107,7 +17121,7 @@ let sdSel = 0, sdPick = null, sdOut = null, sdFly = null, sdRaf = 0, sdSaid = ''
 const SD_LEG = 30;   // how often (%) one of a critter's scrolls is its legendary move
 // a line's moves in the Study: the last of its level-up moves is LEGENDARY; the two before it, and any other above COMMON, are RARE
 const SD_POOL = new Map();
-function sdPool(id){ if(SD_POOL.has(id)) return SD_POOL.get(id); const f = lineById(id).stages.filter(k => k && SPECIES[k]).pop(), L = lvMovesOf(f).map(x => x.move), n = L.length, out = gaPool(id).map(e => { const i = L.indexOf(e.move); return {...e, rar: i < 0 ? '' : i === n - 1 || moveRar(f, e.move) === 'L' ? 'L' : i >= n - 3 || moveRar(f, e.move) !== 'C' ? 'R' : ''}; }).filter(e => e.rar); SD_POOL.set(id, out); return out; }
+function sdPool(id){ if(SD_POOL.has(id)) return SD_POOL.get(id); const ln = lineById(id); if(!ln) return []; const f = ln.stages.filter(k => k && SPECIES[k]).pop(), L = lvMovesOf(f).map(x => x.move), n = L.length, out = gaPool(id).map(e => { const i = L.indexOf(e.move); return {...e, rar: i < 0 ? '' : i === n - 1 || moveRar(f, e.move) === 'L' ? 'L' : i >= n - 3 || moveRar(f, e.move) !== 'C' ? 'R' : ''}; }).filter(e => e.rar); SD_POOL.set(id, out); return out; }
 const sdRar = (id, k) => (sdPool(lineIdOf(id)).find(e => e.move === k) || {}).rar || 'R', sdTook = m => gaRun.study.took[lineIdOf(m.id)] || '';
 function sdAll(m){   // this visit's scrolls for a critter (rolled once, kept in the save)
   const st = gaRun.study, id = lineIdOf(m.id);
@@ -17999,7 +18013,7 @@ $('#copyBtn').addEventListener('click', e => {
    The host's also carries lob (the players in slot order: 'H' for the host, then guests by peer id), match, g (snapshot), res. */
 let brPick = null, brView = 'choice';
 const brMyLook = () => { const t = Object.assign({}, myLook()); delete t.title; return t; };
-function brAvail(){ return OUT_IDS.map(curForm).filter(isUnlocked); }
+function brAvail(){ return (glitchOk() ? OUT_IDS.concat([...GLITCHES]) : OUT_IDS).map(curForm).filter(isUnlocked); }
 /* COLISEUM SCENE: a little pixel picture over HOST and JOIN: the far wall of the arena at sunset, its crowd doing the wave,
    crimson banners flapping on top, torches flickering between the arches and dust drifting over the sand. It only animates while
    that view shows. */
@@ -18083,7 +18097,7 @@ async function brEnter(code, role){
   net.room = rm;
   net.unsub.push(rm.onPeers(brOnPeers, () => { if(net.room === rm) brMsg('The connection dropped. Go back and try again.'); }));
   if(!brPick || !brAvail().includes(brPick)) brPick = brAvail()[0] || pick;
-  pres({v:1, br:1, role, st:'lobby', ready:false, team:brPick, tr:brMyLook(), arm:armorMap(), eq:equipMap(), hd:heldMap(), in:null, lob: role==='host' ? ['H'] : null, bpub: role==='host' ? (net.brPub ? 1 : 0) : null, match:null, g:null, res:null, kick:null});
+  pres({v:1, br:1, dv: DEV ? 1 : 0, role, st:'lobby', ready:false, team:brPick, tr:brMyLook(), arm:armorMap(), eq:equipMap(), hd:heldMap(), in:null, lob: role==='host' ? ['H'] : null, bpub: role==='host' ? (net.brPub ? 1 : 0) : null, match:null, g:null, res:null, kick:null});
 }
 async function brHostStart(){
   try{ net.brPub = STORE.getItem('critterclash.brPublic') !== '0'; }catch(e){ net.brPub = true; }
@@ -18152,6 +18166,7 @@ function brPlayerLeft(id){
   say(`${f.trName} left the match.`); f.hp = 0; knockOut(f);
 }
 function brLobbyRender(){
+  if(net.br && net.room && !net.inMatch){ glitchGate(); const b = $('#brCards'); if(b.children.length && b._gl !== glitchOk()) brBuildCards(); }
   const list = $('#brList'); list.innerHTML = '';
   const slots = brSlots();
   slots.forEach((s, i) => {
@@ -18163,6 +18178,7 @@ function brLobbyRender(){
   });
   for(let i = slots.length; i < BR_MAX; i++){ const li = document.createElement('li'); li.className = 'brl empty'; li.innerHTML = `<span class="brs">${i + 1}</span><span class="brn">Waiting for a player...</span>`; list.appendChild(li); }
   const n = slots.length, all = n >= 2 && slots.every(s => s.pres.ready && SPECIES[s.pres.team]);
+  { const g = $('#brGlNote'); g.hidden = !(net.glNote && !net.me.ready); g.textContent = net.glNote || ''; }   // by the cards, where it can be seen
   if(net.br && net.room && !net.inMatch) brMsg(n < 2 ? 'Waiting for at least one more player to join...' : all ? 'Everyone is ready! Starting...' : net.me.ready ? 'You\'re ready. Waiting for the others...' : `Pick a critter, then ${tapW()} READY.`);
   const host = net.role === 'host', pub = host ? !!net.brPub : brHostPres().bpub !== 0;
   document.querySelectorAll('#brPubRow .mbtn').forEach(b => { b.setAttribute('aria-pressed', String((b.dataset.pub === '1') === pub)); b.disabled = !host || !!net.inMatch; });
@@ -18173,8 +18189,8 @@ function brLobbyRender(){
   flipSync();
 }
 function brBuildCards(){
-  flipReset(); const box = $('#brCards'); box.innerHTML = '';
-  for(const key of OUT_IDS.map(curForm).filter(k => isUnlocked(k) || isSoon(k))){
+  flipReset(); const box = $('#brCards'); box.innerHTML = ''; box._gl = glitchOk();
+  for(const key of (box._gl ? OUT_IDS.concat([...GLITCHES]) : OUT_IDS).map(curForm).filter(k => isUnlocked(k) || isSoon(k))){
     const c = makeCard(key, 'me'); c.setAttribute('aria-pressed', String(key === brPick));
     c.addEventListener('click', () => { if(net.me.ready) return; brPick = key; sfx.blip(); if(net.room) pres({team:key}); brLobbyRender(); });
     box.appendChild(flipWrap(c));
@@ -18182,7 +18198,7 @@ function brBuildCards(){
   layoutCards();
 }
 function brToggleReady(){
-  if(!net.room) return;
+  if(!net.room) return; if(glitchGate()){ sfx.blip(); brLobbyRender(); return; }
   const r = !net.me.ready;
   if(r && !SPECIES[brPick]) return;
   pres({ready:r, st: r ? 'ready' : 'lobby', team:brPick, tr:brMyLook(), arm:armorMap(), eq:equipMap(), hd:heldMap()});
@@ -18192,7 +18208,7 @@ function brToggleReady(){
 function brTryStart(){
   if(net.role!=='host' || net.inMatch || screens.royale.hidden || document.hidden) return;   // a hidden host can't run the match
   const slots = brSlots();
-  if(slots.length < 2 || !slots.every(s => s.pres.ready && s.pres.st==='ready' && SPECIES[s.pres.team])) return;
+  if(slots.length < 2 || !slots.every(s => s.pres.ready && s.pres.st==='ready' && SPECIES[s.pres.team]) || (!glitchOk() && slots.some(s => isGlitch(s.pres.team)))) return;
   const match = {id: Date.now().toString(36) + (Math.random()*1e4|0), h: H,
     ents: slots.map(s => ({peer: s.id, key: s.pres.team, tr: s.pres.tr || TR_DEFAULT, arm: s.pres.arm || {}, eq: s.pres.eq || {}, hd: s.pres.hd || {}}))};
   net.curMatch = match.id; net.ev = []; net.evId = 0;
@@ -18917,8 +18933,8 @@ function vsLobby(){ return !!(net.lob && net.room && !net.br && !net.inMatch); }
 // your picks must be unlocked critters
 function pickFix(){ if(!isUnlocked(pick)) pick = curForm(PLAY_IDS.find(isUnlocked) || PLAY_IDS[0]); pickTeam = pickTeam.filter(k => isUnlocked(k)); }
 function onBuildCards(){
-  noGlitch(); pickFix(); flipReset(); const box = $('#onCards'); box.innerHTML = '';
-  for(const id of OUT_IDS) box.appendChild(flipWrap(makeCard(id, 'me', curForm(id))));   // a tap goes through chooseCard, like the critter screen
+  glitchGate(); pickFix(); flipReset(); const box = $('#onCards'); box.innerHTML = ''; box._gl = glitchOk();
+  for(const id of box._gl ? OUT_IDS.concat([...GLITCHES]) : OUT_IDS) box.appendChild(flipWrap(makeCard(id, 'me', curForm(id))));   // a tap goes through chooseCard, like the critter screen
   lobbyCardsSync(); layoutCards();
 }
 // the lobby's cards: what's picked (numbered in 3V3) and locked while ready
@@ -18934,7 +18950,7 @@ function lobbyCardsSync(){
 }
 function onLobbyRender(){
   if(onView !== 'lobby' || net.inMatch) return;   // not during a match (the other player's updates arrive many times a second)
-  const host = net.role === 'host', o = net.other || {};
+  glitchGate(); const host = net.role === 'host', o = net.other || {};
   const theirN = net.peer ? (o.tr && typeof o.tr.n === 'string' && o.tr.n.trim() ? o.tr.n.slice(0, 16) : 'PLAYER') : '';
   const mine = {n:myLook().n, me:true, rd:!!net.me.ready}, theirs = net.peer ? {n:theirN, rd:!!(o.ready && o.st === 'ready')} : null;
   const rows = host ? [Object.assign(mine, {tag:'HOST'}), theirs] : [Object.assign(theirs || {n:'HOST'}, {tag:'HOST'}), Object.assign(mine, {tag:'YOU'})];
@@ -18961,8 +18977,8 @@ function onLobbyRender(){
   $('#onSetup').classList.toggle('ro', !host); if(!host) $('#onArenaLine').textContent = `${mode === 'team' ? '3V3' : '1V1'} · ${pub ? 'PUBLIC' : 'PRIVATE'} · ` + $('#onArenaLine').textContent;
   const rb = $('#onReadyBtn'), tm = isTeam(); rb.textContent = net.me.ready ? 'CANCEL READY' : 'READY'; rb.classList.toggle('alt', !!net.me.ready);
   rb.disabled = !net.room || (!net.me.ready && tm && pickTeam.length < 3);
-  if(!$('#onCards').children.length) onBuildCards(); else lobbyCardsSync();
-  if(net.room) netMsg(net.peer ? '' : net.lobNote || '');   // no instructions here: the player list shows who joined and who's ready
+  if(!$('#onCards').children.length || $('#onCards')._gl !== glitchOk()) onBuildCards(); else lobbyCardsSync();
+  if(net.room) netMsg(net.peer ? net.glNote || '' : net.lobNote || '');   // no instructions here: the player list shows who joined and who's ready
 }
 function leaveLobby(){ net.on = false; net.lobby = false; net.lob = false; net.setup = false; setScreenMode(); }
 // the host's setup, shared while waiting (the guest's lobby shows it); RANDOM is rolled when the match starts
@@ -19030,7 +19046,7 @@ async function enterRoom(code, role){
   const rm = await roomApi.join('cc-' + code.toLowerCase());
   net.room = rm;
   net.unsub.push(rm.onPeers(onNetPeers, () => { if(net.room === rm){ netMsg('The connection dropped. Go back and try again.'); } }));
-  pres({v:1, role, st: role==='host' ? 'wait' : 'join', team:null, ready:false, map:null, match:null, g:null, res:null, in:null, kick:null});
+  pres({v:1, dv: DEV ? 1 : 0, role, st: role==='host' ? 'wait' : 'join', team:null, ready:false, map:null, match:null, g:null, res:null, in:null, kick:null});
 }
 async function joinCode(raw){
   const code = (raw||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
@@ -19047,12 +19063,12 @@ function onNetPeers(ch){
   if(!net.peer){
     if(net.role==='host'){
       const g = others.find(p => p.presence && p.presence.role==='guest' && !(net.kicked || []).includes(p.peer));
-      if(g){ net.peer = g.peer; paired(); }
+      if(g){ net.peer = g.peer; net.other = g.presence; paired(); }
     } else if(net.role==='guest'){
       const h = others.find(p => p.presence && p.presence.role==='host');
       if(h){
         if(others.some(p => p.presence && p.presence.role==='guest')){ clearTimeout(net.joinTimer); joinFail('That match just filled up. Tap QUICK JOIN to find another.'); return; }
-        clearTimeout(net.joinTimer); net.peer = h.peer; paired();
+        clearTimeout(net.joinTimer); net.peer = h.peer; net.other = h.presence; paired();
       }
     }
   }
@@ -19066,7 +19082,7 @@ function paired(){
   $('#app').classList.add('net-on');
   setScreenMode();
   net.lastMode = null; net.swN = net.swN || 0; net.mySw = null;
-  noGlitch(); const tr = Object.assign({}, myLook()); delete tr.title; const card = myCard();
+  glitchGate(); const tr = Object.assign({}, myLook()); delete tr.title; const card = myCard();
   net.lobby = true; $('#app').classList.remove('net-on');   // both wait in the lobby until they're both ready
   if(net.role==='host') pres({st: net.me.ready ? 'ready' : 'lobby', team:pick, team3:pickTeam.slice(), mode:battleMode, lmap:mapPick, tr, card});   // the host may already be ready
   else { net.lob = true; $('#onCards').innerHTML = ''; pres({st:'lobby', ready:false, team:pick, team3:pickTeam.slice(), tr, card}); }
@@ -19137,6 +19153,7 @@ function confirmArena(){
   syncCards(); show('select');
 }
 function toggleReady(){
+  if(glitchGate()){ sfx.blip(); syncCards(); onLobbyRender(); return; }
   const r = !net.me.ready;
   if(r && isTeam() && pickTeam.length < 3) return;
   pres({ready:r, st: r ? 'ready' : vsLobby() ? 'lobby' : 'team', team:pick, team3:pickTeam.slice(), arm:armorMap(), eq:equipMap(), hd:heldMap()});
@@ -19149,7 +19166,7 @@ function tryStart(){
   const tm = battleMode==='team', ot = Array.isArray(o.team3) ? o.team3.filter(k => SPECIES[k]) : [];
   const lob = vsLobby() && !net.setup;
   if(lob && !net.map) net.map = mapPick==='RANDOM' ? MAP_ORDER[Math.random()*MAP_ORDER.length|0] : mapPick;
-  if(net.me.ready && o.ready && o.st==='ready' && SPECIES[o.team] && net.map && (state==='select' || lob) && (!tm || (pickTeam.length===3 && ot.length===3))){
+  if(net.me.ready && o.ready && o.st==='ready' && SPECIES[o.team] && net.map && (state==='select' || lob) && (!tm || (pickTeam.length===3 && ot.length===3)) && (glitchOk() || !(tm ? [...pickTeam, ...ot] : [pick, o.team]).some(isGlitch))){
     const match = {id: Date.now().toString(36) + (Math.random()*1e4|0), map: net.map, h: H, ht: pick, gt: o.team, mode: battleMode, ht3: pickTeam.slice(), gt3: ot, ha: armorMap(), ga: o.arm || {}, he: equipMap(), ge: o.eq || {}, hh: heldMap(), gh: o.hd || {}};
     net.curMatch = match.id; net.ev = []; net.evId = 0;
     pres({st:'fight', ready:false, match, res:null, g:null});
