@@ -11066,7 +11066,7 @@ function show(name){
   if(name==='selectFoe' || name==='select' || name==='collection' || (name==='setup' && suS.wide)){ refreshLevelBadges(); layoutCards(); }
   if(name === 'setup' || suTray(name)) suShow(name);
   if(name !== 'monster') monAnimStop();
-  if(ISLE) isleSync(name);
+  if(ISLE){ isleSync(name); if(name !== 'result') sparkEnd(); }
   if(name === 'title'){ try{ homeStart(); }catch(e){} setTimeout(homeStart, 0); }   // the home scene (it stops by itself when the screen changes)
   if(name && screens[name]){ const h = screens[name].querySelector('h1,h2'); if(h){ h.tabIndex = -1; try{ h.focus({preventScroll:true}); }catch(e){} } }
 }
@@ -13866,6 +13866,8 @@ function suPanels(){   // beside the field, as tall as it is
   for(const id of ['suL', 'suR']){ const st = $('#' + id).style; st.width = w + 'px'; st.top = top + 'px'; st.height = h + 'px'; st.left = (id === 'suL' ? OX/DPR - 14 - w : OX/DPR + W*S/DPR + 14) + 'px'; }
 }
 function suNudge(tray){ const el = $(tray === 'select' ? '#suL' : '#suR'); el.classList.remove('nudge'); void el.offsetWidth; el.classList.add('nudge'); clearTimeout(el._nt); el._nt = setTimeout(() => el.classList.remove('nudge'), 600); }
+// NEW FOE lands on the whole setup (foe, arena, 1V1 / 3V3 all in reach); a small hop shows where the foe is picked
+function suFoeHint(){ if(suS.wide){ suNudge('selectFoe'); return; } if(REDUCED) return; const t = $('#suFoe .wtag'); if(t) t.animate([{translate:'0 0'}, {translate:'0 -6px'}, {translate:'0 0'}, {translate:'0 -3px'}, {translate:'0 0'}], {duration:520, delay:320, easing:'ease-out'}); }
 addEventListener('resize', () => { if(!SU || !suOn()) return; const k = SU_TRAYS.concat('setup').find(n => !screens[n].hidden); if(!k) return;
   const w = suWide(); if(w && (k === 'select' || k === 'selectFoe')){ show('setup'); return; } if(w !== suS.wide) show(k); else if(w){ suPanels(); layoutCards(); } });
 function suOpen(tray){ sfx.blip(); if(suS.wide && tray !== 'selectMap'){ suNudge(tray); return; } if(tray === 'selectMap') buildMapTiles(); syncCards(); if(tray === 'selectMap') syncMaps(); show(tray); }
@@ -14052,8 +14054,8 @@ function resumeGame(){
   if(net.on && net.pauseOpen){ net.pauseOpen = false; show(null); if(['count','fight'].includes(state)) setControls(true); return; }
   if(state!=='paused') return; state = prevState; show(null); setControls(true);
 }
-function toSelect(scr = SU ? 'setup' : 'select'){ state = 'select'; const nf = scr === 'selectFoe' && suWide(); if(nf) scr = 'setup'; scarsReset(); fx=[]; parts=[]; projs=[]; floats=[]; msgQ=[]; msg.t=0; clampDiff(); if(SU) suEnter(); syncCards(); demoScene(); show(scr); if(nf) suNudge('selectFoe'); }
-// single player results: REMATCH (the same fight again), NEW FOE (keep your critters, pick another opponent) and MAIN MENU (home)
+function toSelect(scr = SU ? 'setup' : 'select'){ state = 'select'; const nf = SU && scr === 'selectFoe'; if(nf) scr = 'setup'; scarsReset(); fx=[]; parts=[]; projs=[]; floats=[]; msgQ=[]; msg.t=0; clampDiff(); if(SU) suEnter(); syncCards(); demoScene(); show(scr); if(nf) suFoeHint(); }
+// single player results: REMATCH (the same fight again), NEW FOE (back to the setup with your critters kept: change the foe, the arena or anything else) and MAIN MENU (home)
 function spResultBtns(){ const r = $('#rematchBtn'), c = $('#changeBtn'); r.textContent = 'REMATCH'; r.hidden = false; c.textContent = 'NEW FOE'; c.dataset.to = 'foe'; c.hidden = false; }
 
 function toModeSelect(){ state = 'select'; scarsReset(); fx=[]; parts=[]; projs=[]; floats=[]; msgQ=[]; msg.t=0; demoScene(); $('#recMode').textContent = recText(); show('selectMode'); }
@@ -14618,6 +14620,9 @@ function isleSync(name){
   const b = $('#mapBtn'), on = !!name && !MAP_OFF.has(name) && !(name === 'settings' && settingsFrom === 'pause');
   b.hidden = !on; mapAsk(false); if(name && screens[name]) screens[name].classList.toggle('top1', on && isleTop(name)); app.classList.toggle('ismap', on);
   if(name === 'result') { const R = screens.result; if(performance.now() - (R._field || -1e9) > 400) R.classList.remove('field'); }   // only a result shown on the field keeps its layout (isleResult, just before)
+  else if(cv.style.transform && name === 'setup' && !REDUCED){   // NEW FOE: the field slides back quickly, then its name tags and buttons come in, in place
+    cv.style.transition = 'transform .26s cubic-bezier(.4,0,.2,1)'; cv.style.transform = ''; setTimeout(() => { cv.style.transition = ''; if(screens.result.hidden) cv.classList.remove('lift'); }, 300);
+    $('#suWorld').animate([{opacity:0}, {opacity:1}], {duration:180, delay:210, easing:'ease-out', fill:'backwards'}); }
   else if(cv.style.transform){ cv.style.transform = ''; setTimeout(() => { if(screens.result.hidden) cv.classList.remove('lift'); }, 720); }
   placeSync(name);
   if(name === 'play') setTimeout(() => { if(screens.play.hidden) return; if(!mcRaf){ mcSet(); mcStart(); } isleIn(); }, 0);
@@ -14751,6 +14756,10 @@ function isleResult(win){
   const R = screens.result; R.classList.add('field'); R._field = performance.now(); $('#winScene').hidden = true; clearInterval(winTimer); winTimer = 0;
   R._win = win; isleLift(win);
   if(win && !REDUCED && E) setTimeout(() => { if(state === 'result' && !R.hidden) sparkFly(E); }, 450);
+}
+function sparkEnd(){   // leaving the results: sparks still in the air fade away
+  const box = $('#sparkfly'); if(!box.firstChild || box._end) return; box._end = 1;
+  const a = box.animate([{opacity:1}, {opacity:0}], {duration:140, fill:'forwards'}); a.onfinish = () => { box.innerHTML = ''; box._end = 0; a.cancel(); };
 }
 function isleLift(win){   // phones: the view slides so the winner stands in the open part above the panel
   const R = screens.result, f = win ? P : E, side = app.clientWidth >= 900 && app.clientWidth > app.clientHeight * 1.2; isle.lift = 0;
