@@ -1536,7 +1536,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 .bgw[aria-pressed="true"]{background:#fff4d8;box-shadow:0 0 0 2px #22110a,0 0 0 4px var(--volt)}
 .bgw i{position:absolute;right:-2px;top:-2px;width:20px;height:20px;background:#3a2410;box-shadow:0 0 0 1px #22110a} .bgw i img{display:block;width:20px;height:20px;image-rendering:pixelated}
 .bgline{display:flex;align-items:center;gap:9px;margin:7px 3px 0;font-family:var(--label);font-size:18px;line-height:1;color:#ffe9c0;white-space:nowrap}
-.bgline b{font-weight:400;font-size:20px;color:#fff} .bgline > i{flex:1;height:8px;background:#22110a;box-shadow:0 0 0 2px #22110a} .bgline > i > i{display:block;height:100%;background:linear-gradient(#a8f070 0 40%,#58c04a 40%)}
+.bgline #bagLv{min-width:7.4em;text-align:right;font-variant-numeric:tabular-nums} .bgline b{font-weight:400;font-size:20px;color:#fff} .bgline > i{flex:1;height:8px;background:#22110a;box-shadow:0 0 0 2px #22110a} .bgline > i > i{display:block;height:100%;background:linear-gradient(#a8f070 0 40%,#58c04a 40%)}
 .bgitems{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;padding:11px;background:repeating-linear-gradient(45deg,rgba(0,0,0,.07) 0 4px,transparent 4px 8px),#7c4c30;box-shadow:inset 0 0 0 2px #a86c44,inset 0 0 0 4px #5a3420,inset 0 0 0 5px rgba(255,214,150,.18),0 0 0 3px #22110a,0 6px 0 rgba(8,4,16,.45)}
 .bgi{position:relative;border:0;margin:0;padding:0;aspect-ratio:1;min-width:0;display:grid;place-items:center;font-family:var(--label);background:linear-gradient(#f4e4bc,#d8bc84);box-shadow:inset 2px 2px 0 rgba(255,255,255,.6),inset -2px -2px 0 rgba(120,76,30,.4),0 0 0 2px #22110a;cursor:var(--cur-hand,pointer);touch-action:pan-y}
 .bgi img{width:86%;height:86%;object-fit:contain;image-rendering:pixelated;translate:-2px -3px}
@@ -1847,6 +1847,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 .mon-lv{font-family:var(--label);font-size:16px;color:var(--volt);letter-spacing:.06em}
 .mon-xp{display:block;height:7px;background:#3a3150;box-shadow:0 0 0 2px var(--ink)}
 .mon-xp i{display:block;height:100%;background:#7fd6ff}
+#monHpBar{transition:width .45s cubic-bezier(.3,.7,.2,1)} :root.reduced #monHpBar{transition:none}
 .mon-xpt{font-family:var(--label);font-size:13px;color:var(--muted)}
 /* learnable moves: locked ones grey with their level; equipping highlights the slots */
 .mrow.locked{background:#4a4258;color:#8f86a3;box-shadow:inset 6px 0 0 #5b5466,var(--pb),var(--lip)}
@@ -13395,13 +13396,34 @@ $('#monBackBtn').addEventListener('click', () => {
   buildCollection(); show('collection'); });
 // under a locked critter: where it comes from (UNLOCK PACKS); nothing once it's unlocked
 // the level, XP bar and HP on a critter's page (also after FEED)
+function monLvShow(key, lv){   // the level and the HP that comes with it
+  const sp = armorSp(key, armorStage(key)), hpNow = Math.round(sp.hp * lvMult(lv));
+  $('#monLvB').textContent = `LV ${lv}`; $('#monLv').innerHTML = `LEVEL ${lv}${lv >= LEVEL.max ? ' MAX' : ''}<small>+${Math.round(lv*LEVEL.per*100)}% HP &amp; DMG</small>`;
+  $('#monHp').textContent = sp.inf ? '\u221e' : hpNow; Object.assign($('#monHpBar').style, {width: Math.min(100, Math.round(hpNow/200*100)) + '%', background:'#58d26b'});
+}
 function monLvSync(key){
-  const sp = armorSp(key, armorStage(key)), li = levelInfo(xpData[key] || 0), hpNow = Math.round(sp.hp * lvMult(li.lv)), stop = evoStopped(key);
-  $('#monLvB').textContent = `LV ${li.lv}`; $('#monLv').innerHTML = `LEVEL ${li.lv}${li.lv >= LEVEL.max ? ' MAX' : ''}<small>+${Math.round(li.lv*LEVEL.per*100)}% HP &amp; DMG</small>`;
+  xpStop('mon');
+  const li = levelInfo(xpData[key] || 0), stop = evoStopped(key); monLvShow(key, li.lv);
   $('#monXpBar').style.width = (li.lv >= LEVEL.max || stop ? 100 : Math.round(li.into/li.need*100)) + '%';
   $('#monXpTxt').textContent = li.lv >= LEVEL.max ? 'MAX LEVEL' : stop ? `NEEDS AN EVOLUTION CHARM` : `XP ${li.into} / ${li.need} TO LEVEL ${li.lv+1}`; $('#monXpTxt').hidden = li.lv >= LEVEL.max;
-  $('#monHp').textContent = sp.inf ? '\u221e' : hpNow; Object.assign($('#monHpBar').style, {width: Math.min(100, Math.round(hpNow/200*100)) + '%', background:'#58d26b'});
   monFeedSync(key); monDots(key);
+}
+/* An XP bar fills up smoothly after a snack (a critter's page and the camp BAG): it runs from what the bar shows now to the new XP, through the
+   top and round again for every level on the way, with its numbers. Another snack while it's still moving carries on from there. */
+const XPF = {};
+const xpShown = (slot, key) => XPF[slot] && XPF[slot].key === key ? XPF[slot].xp : xpData[key] || 0;
+function xpStop(slot){ const a = XPF[slot]; if(a){ cancelAnimationFrame(a.raf); delete XPF[slot]; } }
+function xpFill(slot, key, from, bar, draw, done){   // draw(li): the level and numbers on the way; done(levels gained): the end state
+  xpStop(slot); const to = xpData[key] || 0, lv0 = levelInfo(from).lv, end = levelInfo(to).lv, up = end - lv0; let lv = lv0;
+  const cheer = () => { if(SND.on) [523,659,784,1047].forEach((f, i) => tone(f, f, .12, 'square', .04, i*.09)); };
+  if(REDUCED || to <= from || !bar.getClientRects().length){ if(up > 0) cheer(); done(up); return; }
+  const a = XPF[slot] = {key, xp: from, raf: 0}, t0 = performance.now(), ms = Math.min(3000, 800 + up*380), glow = () => bar.parentElement.animate([{filter:'brightness(1.8)'}, {filter:'none'}], {duration:380, easing:'ease-out'}); let beat = 0;
+  const show = x => { const li = levelInfo(x); a.xp = x; if(li.lv > lv){ lv = li.lv; glow(); if(lv < end) tone(660, 990, .09, 'square', .03); else cheer(); }
+    li.f = li.need ? (li.into + x - Math.floor(x))/li.need : 1; bar.style.width = Math.min(100, li.f*100) + '%'; draw(li); };
+  const step = now => { const k = bar.getClientRects().length ? clamp((now - t0)/ms, 0, 1) : 1, e = k < .5 ? 2*k*k : 1 - (2 - 2*k)**2/2;
+    if(k >= 1){ xpStop(slot); if(end > lv){ glow(); cheer(); } done(up); return; }
+    show(from + (to - from)*e); if(now - beat > 75){ beat = now; tone(420 + 420*e, 440 + 420*e, .03, 'square', .012); } a.raf = requestAnimationFrame(step); };
+  show(from); a.raf = requestAnimationFrame(step);
 }
 // FEED: XP snacks from the bag
 function monFeedSync(key){
@@ -13417,12 +13439,11 @@ function monFeedSync(key){
 }
 function monFeed(key, t){
   coinLoad(); if(!(coins.bag[t] > 0)) return;
-  const b0 = levelOf(key), g = xpGive(key, BAG[t].xp); if(g <= 0){ sfx.blip(); return; }
-  coins.bag[t]--; coinSave(); saveXp(); refreshLevelBadges();
-  const b1 = levelOf(key); monLvSync(key);
-  if(b1 > b0){ if(SND.on) [523,659,784,1047].forEach((f,i) => tone(f, f, .12, 'square', .04, i*.09)); srSay(`${SPECIES[key].name} reached level ${b1}!`); renderMoveLists(key); renderEvoChain(key); }
-  else { sfx.go(); srSay(`+${g} XP`); }
-  $('#monXpBar').parentElement.animate([{scale:1.06}, {scale:1}], {duration:260, easing:'cubic-bezier(.2,.8,.2,1)'});
+  const from = xpShown('mon', key), b0 = levelOf(key), g = xpGive(key, BAG[t].xp); if(g <= 0){ sfx.blip(); return; }
+  coins.bag[t]--; coinSave(); saveXp(); refreshLevelBadges(); sfx.go();
+  const b1 = levelOf(key); srSay(b1 > b0 ? `${SPECIES[key].name} reached level ${b1}!` : `+${g} XP`); monLvSync(key); let lv = -1;
+  xpFill('mon', key, from, $('#monXpBar'), li => { $('#monXpTxt').hidden = false; $('#monXpTxt').textContent = `XP ${li.into} / ${li.need} TO LEVEL ${li.lv + 1}`; if(li.lv !== lv){ if(lv >= 0) gaPop($('#monLv'), 1.12); lv = li.lv; monLvShow(key, lv); } },
+    up => { if(monKey !== key) return; monLvSync(key); if(up > 0){ gaPop($('#monLv'), 1.18); renderMoveLists(key); renderEvoChain(key); } });
 }
 function monUpSync(key, note){
   const id = lineIdOf(key), b = $('#monUpBtn'), h = $('#monUpHint');
@@ -19842,6 +19863,11 @@ function bagUse(key, k){
   return bagTeach(key, k).length > 0;
 }
 function bagRender(){ mFlow($('#bagItems'), bagDraw, {items:'.bgi', size:false}); { const l = $('#bagName').parentElement; mFresh(l, bagWho); } }
+function bagLvSync(key){   // the picked critter's name, level and XP bar
+  xpStop('bag');
+  const li = levelInfo(xpData[key] || 0), stop = evoStopped(key); $('#bagName').textContent = SPECIES[key].name; $('#bagLv').textContent = li.lv >= LEVEL.max ? 'MAX LEVEL' : stop ? (armorDef(key) ? 'READY TO GROW ARMOR' : 'READY TO EVOLVE') : `LV ${li.lv} · ${li.into}/${li.need} XP`;
+  $('#bagXp').style.width = (li.lv >= LEVEL.max || stop ? 100 : Math.round(li.into/li.need*100)) + '%';
+}
 function bagDraw(){
   coinLoad(); gearLoad(); const key = bagKey();
   // packs to open
@@ -19857,8 +19883,7 @@ function bagDraw(){
     b.setAttribute('aria-pressed', String(id === bagWho)); b.setAttribute('aria-label', `${SPECIES[k].name}, level ${levelOf(k)}${GEAR.items[it] ? ', holding ' + GEAR.items[it].name : ''}`);
     b.addEventListener('click', () => { if(bagWho === id) return; sfx.blip(); bagWho = id; $('#bagMsg').textContent = ''; bagRender(); }); who.append(b); }
   who.scrollTop = keep;
-  const li = levelInfo(xpData[key] || 0), stop = evoStopped(key); $('#bagName').textContent = SPECIES[key].name; $('#bagLv').textContent = li.lv >= LEVEL.max ? 'MAX LEVEL' : stop ? (armorDef(key) ? 'READY TO GROW ARMOR' : 'READY TO EVOLVE') : `LV ${li.lv} · ${li.into}/${li.need} XP`;
-  $('#bagXp').style.width = (li.lv >= LEVEL.max || stop ? 100 : Math.round(li.into/li.need*100)) + '%';
+  bagLvSync(key);
   // the items
   const items = [...Object.keys(BAG), ...Object.keys(GEAR.items).filter(k => gear.own[k] > 0)], grid = $('#bagItems'); grid.innerHTML = '';
   if(!items.includes(bagSel) || (!bagHeld(bagSel) && !(coins.bag[bagSel] > 0))) bagSel = items.find(k => bagUse(key, k)) || items.find(k => bagHeld(k) || coins.bag[k] > 0) || 's';
@@ -19878,12 +19903,19 @@ function bagInfo(){
     else { const nx = poolOf(key).filter(e => e.move && MOVES[e.move] && !knownMoves(key).includes(e.move) && scrollsFor(key, e.move).includes(k)).sort((a, b) => a.lv - b.lv)[0]; note = nx ? `${nm} can learn ${MOVES[nx.move].name} with it at LV ${nx.lv}.` : `${nm} knows every move this one teaches.`; }
     if(m.length > 1) note = `Pick a move for ${nm} to learn:`; }
   box.innerHTML = `<span class="bcpic"><img alt="" src="${bagIcon(k)}"></span><span class="bctx"><b>${it.name}</b><p>${note}</p></span><span class="bgacts${acts.length > 1 ? ' many' : ''}"></span>`; box.classList.toggle('tall', acts.length > 1); mFresh(box, k + bagWho);
-  for(const [t, f] of acts){ const b = document.createElement('button'); b.type = 'button'; b.className = 'btn small'; b.textContent = t; b.addEventListener('click', () => { const m = f(); if(screens.bag.hidden || !m) return; if(!held && !it.xp) sfx.go(); srSay(m); bagRender(); $('#bagMsg').textContent = m; const w = $(`#bagWho [data-id="${bagWho}"] canvas`); if(w && !REDUCED) w.animate([{translate:'0 0'}, {translate:'0 -7px'}, {translate:'0 0'}, {translate:'0 -3px'}, {translate:'0 0'}], {duration:420, easing:'ease-out'}); const a = $('#bagInfo .bgacts button'); if(a) a.focus({preventScroll:true}); }); box.querySelector('.bgacts').append(b); }
+  for(const [t, f] of acts){ const b = document.createElement('button'); b.type = 'button'; b.className = 'btn small'; b.textContent = t; b.addEventListener('click', () => { const m = f(); if(screens.bag.hidden || !m) return; if(!held && !it.xp) sfx.go(); srSay(m); bagRender(); $('#bagMsg').textContent = m; if(bagFed) bagFill(); const w = $(`#bagWho [data-id="${bagWho}"] canvas`); if(w && !REDUCED) w.animate([{translate:'0 0'}, {translate:'0 -7px'}, {translate:'0 0'}, {translate:'0 -3px'}, {translate:'0 0'}], {duration:420, easing:'ease-out'}); const a = $('#bagInfo .bgacts button'); if(a) a.focus({preventScroll:true}); }); box.querySelector('.bgacts').append(b); }
+}
+let bagFed = null;   // what was just fed: the bar fills once the page is drawn again
+function bagFill(){
+  const {key, from, g} = bagFed, nm = SPECIES[key].name, chip = () => $(`#bagWho [data-id="${lineIdOf(key)}"] span`); bagFed = null; let lv = -1;
+  $('#bagMsg').textContent = `+${g} XP for ${nm}!`;
+  xpFill('bag', key, from, $('#bagXp'), li => { $('#bagLv').textContent = `LV ${li.lv} \u00b7 ${li.into}/${li.need} XP`; if(li.lv !== lv){ const c = chip(); if(c) c.textContent = `LV ${li.lv}`; if(lv >= 0){ gaPop($('#bagLv'), 1.15); if(c) gaPop(c, 1.25); } lv = li.lv; } },
+    up => { if(bagKey() !== key) return; bagLvSync(key); const c = chip(), n = levelOf(key); if(c) c.textContent = `LV ${n}`; if(up > 0){ $('#bagMsg').textContent = `${nm} grew to LV ${n}!`; gaPop($('#bagMsg'), 1.08); if(n !== lv){ gaPop($('#bagLv'), 1.15); if(c) gaPop(c, 1.25); } } });
 }
 function bagFeed(key, t){
-  coinLoad(); if(!(coins.bag[t] > 0)) return ''; const b0 = levelOf(key), g = xpGive(key, BAG[t].xp); if(g <= 0){ sfx.blip(); return ''; }
+  coinLoad(); if(!(coins.bag[t] > 0)) return ''; const from = xpShown('bag', key), b0 = levelOf(key), g = xpGive(key, BAG[t].xp); if(g <= 0){ sfx.blip(); return ''; }
   coins.bag[t]--; coinSave(); saveXp(); refreshLevelBadges(); const b1 = levelOf(key);
-  if(b1 > b0){ if(SND.on) [523,659,784,1047].forEach((f, i) => tone(f, f, .12, 'square', .04, i*.09)); return `${SPECIES[key].name} grew to LV ${b1}!`; } sfx.go(); return `+${g} XP for ${SPECIES[key].name}!`;
+  bagFed = {key, from, g}; sfx.go(); return b1 > b0 ? `${SPECIES[key].name} grew to LV ${b1}!` : `+${g} XP for ${SPECIES[key].name}!`;
 }
 $('#bagBtn').addEventListener('click', () => { ac(); sfx.blip(); openBag('title'); });
 $('#bagBackBtn').addEventListener('click', () => { sfx.blip(); if(bagFrom === 'store'){ openStore(); return; } demoScene(); state = 'title'; show('title'); });
