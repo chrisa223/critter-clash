@@ -508,6 +508,11 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* phones never enla
 .galv span:not(.gafx){display:inline-block;font-family:var(--display);font-size:9px;letter-spacing:.08em;color:var(--ink);background:#ffd23f;padding:4px 6px 3px;box-shadow:0 0 0 2px var(--ink)}
 .gahp{display:block;height:10px;background:#1a1020;box-shadow:0 0 0 2px var(--ink)}
 .gahp i{display:block;height:100%;background:#58d26b}
+.gaxp{display:block;height:7px;background:#1a1020;box-shadow:0 0 0 2px var(--ink)} .gaxp i{display:block;height:100%;width:0;background:#5fb8ff;box-shadow:inset 0 2px 0 #a9dcff} .gaxp.max i{background:#ffd23f;box-shadow:inset 0 2px 0 #fff0a8}
+.gaslot .gaxp{display:none;width:90%} #gaRun[data-pg=""] .gaslot .gaxp{display:block;margin-top:1px}
+/* THE FLOOR IS CLEARED: a card over the next encounter while the XP bars fill (gxStart); the encounter comes in once every level up is done */
+.gaclr{position:absolute;inset:0;z-index:1;display:flex;align-items:center;gap:14px;padding:inherit;background:inherit} .gaclr .gaart img{animation:gahop .5s steps(4) infinite alternate} @keyframes gahop{to{translate:0 -6px}}
+#gaRun #gaFightBtn{transition:opacity .25s ease} #gaRun.gxing #gaFightBtn{opacity:0}
 .gahpt{margin:0;font-family:var(--body);font-weight:700;font-size:13px;color:#bdb6cc;text-align:right;font-variant-numeric:tabular-nums}
 .ganext{position:relative;display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;background:#1b1430;box-shadow:0 0 0 2px var(--ink)}
 .ganext.boss{box-shadow:0 0 0 2px var(--ink),0 0 0 4px var(--volt)}
@@ -763,13 +768,13 @@ i.ixt{cursor:default} i.ixt::before{content:'';height:46px} i.ixt::after{content
 #gcCards .cwrap > .card{cursor:var(--cur-hand,pointer)}
 .gcbar .gcup{margin:4px 0 0;padding:8px 4px;font-size:10px}
 /* CARDS pop-up (YOU GOT): the card lands, its count fills and it bursts; tap to close */
-#gaLearn{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(4,8,22,.82);opacity:0;transition:opacity .2s ease;
+:is(#gaLearn,#gaRem){position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(4,8,22,.82);opacity:0;transition:opacity .2s ease;
   --volt:#ffd45a;--panel:#162246;--muted:#a9b8d8}
-#gaLearn.on{opacity:1}
+:is(#gaLearn,#gaRem).on{opacity:1}
 #gauntlet.hold *,#app:has(#gauntlet.hold) #mapBtn{visibility:hidden!important}   /* the page waits for the pop-ups (gaFirst) */
-#gaLearn[hidden]{display:none}
+:is(#gaLearn,#gaRem)[hidden]{display:none}
 .glbox{width:min(100%,360px);display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px 14px 14px;background:var(--panel);box-shadow:var(--pb),0 7px 0 0 rgba(8,4,16,.55);transform:translateY(10px) scale(.96);transition:transform .25s cubic-bezier(.2,.9,.25,1.3)}
-#gaLearn.on .glbox{transform:none}
+:is(#gaLearn,#gaRem).on .glbox{transform:none}
 /* EVOLVING in a climb: the lamp's light falls on the critter until it changes (gaEvoPlay) */
 #gaEvo{position:absolute;inset:0;z-index:31;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:calc(var(--st) + 16px) 16px calc(var(--sb) + 16px);background:#070b1c;opacity:0;transition:opacity .25s ease;outline:none;cursor:var(--cur-hand,pointer);--volt:#ffd45a}
 #gaEvo[hidden]{display:none} #gaEvo.on{opacity:1} #gaEvo > *{transition:opacity .12s ease} #gaEvo.out > *{opacity:0} :root.reduced #gaEvo{transition:none}
@@ -798,9 +803,12 @@ button.glrow:active{translate:0 1px}
 .glrow.out em{color:#ff8a96}
 .gldmg{flex:none;display:inline-flex;align-items:baseline;gap:4px;font-style:normal;font-family:var(--label);font-size:16px;line-height:1;padding:3px 6px 2px;background:#0f0a1c;color:#fff3c0;white-space:nowrap}
 .gldmg small{font-size:12px;letter-spacing:.04em;color:#b9a9e0} .gldmg.no{background:none;padding-inline:0} .glrow.new .gldmg.no small{color:#6a5f82} .glrow.out .gldmg{text-decoration:none;opacity:.7}
+.rmlist{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;max-height:calc(100dvh/var(--uiz,1) - var(--st) - var(--sb) - 290px);overflow-y:auto;overscroll-behavior:contain;padding:3px}
+.rmlist .glrow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 8px;padding:8px 8px 7px;font-size:15px} .rmlist .glrow .gldmg{grid-column:1/-1;justify-self:start;font-size:15px} .rmlist .glrow[aria-pressed="true"]{background:#fff8e6;color:var(--ink);box-shadow:0 0 0 2px var(--ink),0 0 0 4px var(--volt)}
+.rmlist .glrow[aria-pressed="true"]::after{content:'';position:absolute;right:11px;bottom:10px;width:6px;height:11px;border:solid #2f9a48;border-width:0 3px 3px 0;rotate:45deg} .rmlist .glrow{position:relative} .rmlist .glrow[aria-pressed="true"] .gldmg.no small{color:#6a5f82}
 .glask{margin:2px 0 0;font-family:var(--display);font-size:9px;letter-spacing:.1em;color:var(--muted);text-align:center}
-#gaLearn .gabtns{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;width:100%}
-:root.reduced #gaLearn *,:root.reduced #gaLearn{animation:none !important;transition:none !important}
+:is(#gaLearn,#gaRem) .gabtns{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;width:100%}
+:root.reduced :is(#gaLearn,#gaRem) *,:root.reduced :is(#gaLearn,#gaRem){animation:none !important;transition:none !important}
 #gcUp{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(10,6,20,.9);opacity:0;transition:opacity .25s ease;cursor:var(--cur-hand,pointer);--volt:#ff9a3c;--ch:0;overflow:hidden}
 #gcUp.on{opacity:1}
 #gcUp[hidden]{display:none}
@@ -2016,9 +2024,9 @@ html.reduced .drag-ghost{rotate:none}
 #gaRun .gaslot .gsi{font-family:var(--label);font-size:13px} #gaRun .gaslot .gsi img{width:20px;height:20px}
 #gaRun .gahold{display:grid;grid-template-columns:1fr} #gaRun .gahold .btn i{margin-left:auto}
 #gaRun{gap:14px;padding:16px;min-height:min(500px,calc(100dvh/var(--uiz,1) - 150px - var(--st) - var(--sb)))}
-#gaRun[data-pg=""] :is(#gaFor,#gaMon,#gaHoldBox,#gaLeadBtn,#gaBagBox,#gaDoneBtn),#gaRun[data-pg=""] #gaMovesBox{display:none}
+#gaRun[data-pg=""] :is(#gaFor,#gaMon,#gaHoldBox,#gaLeadBtn,#gaRemBtn,#gaBagBox,#gaDoneBtn),#gaRun[data-pg=""] #gaMovesBox{display:none}
 #gaRun:not([data-pg=""]) :is(.gatop,#gaTwist,#gaNextBox,#gaFightBtn,#gaRShopBtn,#gaQuitBtn){display:none}
-#gaRun[data-pg="mon"] :is(#gaFor,#gaBagBox),#gaRun[data-pg="bag"] :is(#gaMon,#gaMovesBox,#gaLeadBtn){display:none}
+#gaRun[data-pg="mon"] :is(#gaFor,#gaBagBox),#gaRun[data-pg="bag"] :is(#gaMon,#gaMovesBox,#gaLeadBtn,#gaRemBtn){display:none}
 #gaRun:not([data-pg=""]) #gaTeam:has(> :only-child){display:none}   /* nobody to switch to */
 #gaRun .gatop{align-items:center} .gahead{flex:1;min-width:0}
 #gaRun .gahead .gafloor{font-family:var(--label);font-size:26px;line-height:1;letter-spacing:.03em;color:var(--cream)} #gaRun .gahead .gafloor b{display:inline;margin:0;font-weight:400;font-size:26px;color:var(--volt)}
@@ -2138,6 +2146,15 @@ html.reduced .drag-ghost{rotate:none}
       <p class="glask" id="glAsk">IT KNOWS 3 MOVES. PICK ONE TO FORGET.</p>
       <div class="glmoves" id="glOld" role="group" aria-label="Moves it knows"></div>
       <div class="gabtns"><button class="btn" id="glLearnBtn" type="button" disabled>LEARN</button><button class="btn alt" id="glSkipBtn" type="button">DON'T LEARN</button></div>
+    </div>
+  </div>
+  <div id="gaRem" hidden role="dialog" aria-modal="true" aria-labelledby="rmTitle">
+    <div class="glbox">
+      <p class="gltop" id="rmTitle">REMEMBER MOVES</p>
+      <div class="glhead"><div class="glimg"><img id="rmImg" alt=""></div><p class="glsay" id="rmSay"></p></div>
+      <p class="glask" id="rmAsk" aria-live="polite"></p>
+      <div class="rmlist" id="rmList" role="group" aria-label="Moves it can remember"></div>
+      <div class="gabtns"><button class="btn" id="rmDoneBtn" type="button">TAKE THESE</button><button class="btn alt" id="rmLaterBtn" type="button">LATER</button></div>
     </div>
   </div>
   <div id="gaEvo" hidden tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="gvText">
@@ -2607,11 +2624,12 @@ html.reduced .drag-ghost{rotate:none}
       <p class="gatwist" id="gaTwist" hidden></p>
       <div class="ganext" id="gaNextBox"><div class="gaart"><img id="gaNextImg" alt=""></div><div class="ganinfo"><p class="galbl" id="gaNextL">NEXT</p><p class="gant" id="gaNextT"></p><p class="gans" id="gaNext"></p></div></div>
       <div class="gateam" id="gaTeam" aria-label="Your team"></div>
-      <div class="gamon" id="gaMon"><div class="gaart"><img id="gaImg" alt=""></div><div class="gainfo"><p class="ganame" id="gaName"></p><p class="galv"><span id="gaLv"></span></p><span class="gahp" aria-hidden="true"><i id="gaHpBar"></i></span><p class="gahpt" id="gaHp"></p></div></div>
+      <div class="gamon" id="gaMon"><div class="gaart"><img id="gaImg" alt=""></div><div class="gainfo"><p class="ganame" id="gaName"></p><p class="galv"><span id="gaLv"></span></p><span class="gahp" aria-hidden="true"><i id="gaHpBar"></i></span><p class="gahpt" id="gaHp"></p><span class="gaxp" id="gaXpBox" aria-hidden="true"><i id="gaXpBar"></i></span><p class="gahpt" id="gaXp"></p></div></div>
       <dl class="gast" id="gaStatRow" aria-label="Stats"></dl>
       <div class="gasec" id="gaMovesBox"><p class="galbl">MOVES</p><ul class="gamoves" id="gaMoves" aria-label="Moves"></ul><p class="gagrow" id="gaGrow" hidden><i class="pwb"><u></u></i>Still growing: gets stronger with levels.</p></div>
       <p class="gafor" id="gaFor"></p>
       <div class="gasec" id="gaHoldBox" hidden><p class="galbl" id="gaHoldL">HOLDING</p><div class="gahold" id="gaHold" role="group" aria-label="Held items"></div></div>
+      <button class="btn alt small" id="gaRemBtn" type="button" hidden>REMEMBER MOVES</button>
       <button class="btn alt small" id="gaLeadBtn" type="button" hidden>SEND OUT FIRST</button>
       <div class="gabag" id="gaBagBox"><div class="gaitems" id="gaBag"></div><p class="gaheld" id="gaHeld" hidden></p></div>
       <div class="gaact"><div class="gaicons"><button class="btn alt gaic" id="gaMonBtn" type="button" aria-pressed="false"><img alt="" data-ic="paw"><span>TEAM</span></button><button class="btn alt gaic" id="gaBagBtn" type="button" aria-pressed="false"><img alt="" data-ic="bag"><span>BAG</span><i class="gabadge" id="gaBagN" hidden></i></button><button class="btn alt gaic" id="gaQuitBtn" type="button"><img alt="" data-ic="flag"><span>GIVE UP</span></button></div>
@@ -11092,7 +11110,7 @@ function show(name){
     if(i >= 0){ mDir = i === scrStack.length - 1 ? 0 : -1; scrStack.length = i + 1; } else { mDir = 1; scrStack.push(name); }
   }
   if(Object.keys(screens).find(k => !screens[k].hidden) !== name) flipReset();
-  if(name !== 'gauntlet'){ gaUnhold(); gvStop(); glClose(); }   // a NEW MOVE pop-up waits for the next visit to the climb   // a card left flipped open closes when the screen changes (its moves are already saved)
+  if(name !== 'gauntlet'){ gxStop(); gaUnhold(); gvStop(); glClose(); rmClose(true); }   // a NEW MOVE pop-up waits for the next visit to the climb   // a card left flipped open closes when the screen changes (its moves are already saved)
   else flipHeal();
   suDock(name);
   for(const k of SU_TRAYS) if(k === name || screens[k].hidden) screens[k].classList.toggle('sheet', suOn());   // single player: the pickers are trays over the battlefield (one that's leaving stays a tray)
@@ -11261,6 +11279,7 @@ const BACK_BTN = {lights:'#liBackBtn', dumPick:'#dumBackBtn', bag:'#bagBackBtn',
 function goBack(){
   if(gv){ gvTap(); return; }
   if(gcu){ gcUpTap(); return; }   // the card upgrade pop-up: skip its animation, or close it
+  if(!$('#gaRem').hidden){ $('#rmLaterBtn').click(); return; }
   if(!$('#stPop').hidden){ stPopClose(); return; }   // a shop item's pop-up
   const k = Object.keys(screens).find(n => !screens[n].hidden);
   if(!k){ if(state === 'fight' || state === 'count') pauseGame(); return; }
@@ -14693,7 +14712,7 @@ function goMap(){
   beamNow(-1); openPlay();
 }
 function isleKeyM(){
-  if(gcu || gv || !$('#stPop').hidden || !$('#gaLearn').hidden) return false; const k = isleNow();
+  if(gcu || gv || !$('#stPop').hidden || !$('#gaLearn').hidden || !$('#gaRem').hidden) return false; const k = isleNow();
   if(k === 'result' && !net.room && !net.on && !$('#menuBtn').hidden){ $('#menuBtn').click(); return true; }
   if($('#mapBtn').hidden) return false; goMap(); return true;
 }
@@ -15116,7 +15135,7 @@ if(ISLE){
    (a win heals some of it). Every 5th floor is a trainer with a team; the champion waits on floor GA.boss; past it the
    climb goes on forever (ENDLESS) and keeps getting harder. When a run ends it pays EMBERS for the SHOP. */
 const GA = {
-  levels: 'run',   // 'run': each critter starts at startLv and gains 1 LV per floor cleared, battle or stop (its form follows the run level); 'real': its real level and form
+  levels: 'run',   // 'run': each critter starts at startLv and earns climb XP (m.xp, toward its next LV) on every floor cleared, battle or stop (its form follows the run level); 'real': its real level and form
   startLv: 0, heal: .3, team: 3,   // everyone starts a run at LV 0
   healAt: n => n <= 5 ? .5 : n <= 10 ? .4 : .3,   // wins heal more on the first floors, while the team is one small critter
   easeAt: n => n <= 4 ? .85 : n <= 9 ? .92 : 1,   // and the first foes hit a little softer
@@ -15126,6 +15145,9 @@ const GA = {
   boss: 30, bossPow: 1.25, bossEmbers: 100,
   // foes reach LV 20 on floor 19; from floor 21 they get +2% HP and damage per floor, and past the Keeper +2.5% per floor
   power: n => 1 + .02*Math.max(0, Math.min(n, 30) - 20) + .025*Math.max(0, n - 30),
+  // CLIMB XP: need(lv) takes a critter from lv to the next; a floor gives xp.base(foe LV) x its kind, +15% for every LV the critter is behind (up to 4).
+  // Tuned so a critter that keeps standing stays level with the foes, or a little ahead after a trainer
+  xp: {need: lv => 24 + 8*lv, base: f => 26 + 8*f, behind: .15, kind: {wild:1, defend:1, stop:.9, trainer:1.8, boss:2.5}},
   coins: (k, n) => k === 'wild' ? 8 + n : k === 'defend' ? 12 + n : k === 'trainer' ? 25 + 2*n : 120,
   trXp: (k, n) => k === 'boss' ? 150 : Math.round((10 + n) * (k === 'wild' ? 1 : 1.5)),
   critXp: (k, n) => k === 'boss' ? 100 : Math.round((15 + n) * (k === 'trainer' ? 1.5 : 1)),   // CRITTER XP for each win, to every unlocked critter on the team still standing (its real level, as in every mode)   // TRAINER XP for each win (shown on the run screen and the RUN OVER panel)
@@ -15639,10 +15661,10 @@ let gaBest0 = {seed:'', best:0};   // the best before this climb started (not sa
 function gaLoad(){
   try{ const r = JSON.parse(STORE.getItem('critterclash.gauntlet') || 'null');
     if(r && r.v === 1 && Number.isFinite(r.floor) && Array.isArray(r.team) && r.team.length && r.team.length <= GA.team && r.team.every(m => m && USE_IDS.includes(m.id))){
-      r.team.forEach(m => { m.lv = clamp(m.lv|0, 0, LEVEL.max); m.hp = clamp(+m.hp || 0, 0, 1); m.rec = m.rec ? 1 : 0; });
+      r.team.forEach(m => { m.lv = clamp(m.lv|0, 0, LEVEL.max); m.xp = m.lv >= LEVEL.max ? 0 : clamp(m.xp|0, 0, GA.xp.need(m.lv) - 1); m.hp = clamp(+m.hp || 0, 0, 1); m.rec = m.rec ? 1 : 0; });
       { const ok = o => { const out = {}; if(o && typeof o === 'object') for(const k in o) if(GA_ITEMS[k] && GA_ITEMS[k].held && o[k] > 0) out[k] = Math.min(GA_ITEMS[k].max, o[k]|0); return out; };
         r.team.forEach(m => { m.held = ok(m.held); if(!Object.keys(m.held).length) delete m.held; }); }
-      r.team.forEach(m => { if(!gaMvOk(m.mv)) delete m.mv; });
+      r.team.forEach(m => { if(!gaMvOk(m.mv)) delete m.mv; if(m.jl !== undefined) m.jl = clamp(m.jl|0, 0, m.lv); }); if(!r.team.some(m => m.id === r.rem)) delete r.rem;
       if(!(r.study && Number.isFinite(r.study.n) && r.study.offers && typeof r.study.offers === 'object')) delete r.study;   // THE KEEPER'S STUDY: this visit's scrolls   // its own moves (an older save's critters get theirs on first look)
       if(Array.isArray(r.learn)) r.learn = r.learn.filter(e => e && r.team.some(m => m.id === e.id) && MOVES[e.mv]).map(e => ({id: e.id, mv: e.mv})); if(!Array.isArray(r.learn) || !r.learn.length) delete r.learn;   // moves waiting to be learned
       if(Array.isArray(r.team)) r.team.forEach(m => { if(m && m.brew && !(GA_ITEMS[m.brew] && GA_ITEMS[m.brew].use === 'brew')) delete m.brew; });   // a brew waiting for its next battle   // held items attached to each critter
@@ -15983,6 +16005,7 @@ function gaMsg(t){ $('#gaMsg').textContent = t || ''; }
    critter. gaFx holds a battle's changes until the run screen shows (a reward pick can come first). */
 let gaFx = null, gaFxT = [], gaFxA = [];
 function gaFxStop(){
+  gxStop();
   for(const t of gaFxT) clearTimeout(t); gaFxT = [];
   for(const a of gaFxA) a.cancel(); gaFxA = [];
   for(const el of [$('#gaCoins'), $('#gaHp')]) cancelAnimationFrame(el._tick || 0);
@@ -16016,14 +16039,62 @@ function gaSwap(){   // picking another teammate: its details slide in
   if(REDUCED) return;
   for(const el of gaPg === 'bag' ? [$('#gaFor')] : [$('#gaMon'), $('#gaStatRow'), $('#gaMoves')]) el.animate([{opacity:.25, translate:'8px 0'}, {opacity:1, translate:'0 0'}], {duration:200, easing:MOTION.ease});
 }
+/* XP ON THE CLIMB PAGE. After a floor the page comes in with a FLOOR CLEARED card where the next encounter goes. Every critter's XP bar fills
+   up (through the top and round again for each level), its LV goes up, and whatever that level brings happens right there: evolutions, then
+   new moves. Only then the next encounter comes in. A tap skips the filling. With MOTION off it's all done before the page shows (gaFirst). */
+let gx = null;
+const gaXpDue = fx => !!(fx && fx.xg && Object.values(fx.xg).some(g => g > 0));
+const gxTot = (lv, xp) => { let t = xp; for(let l = 0; l < lv; l++) t += GA.xp.need(l); return t; };
+function gxStart(fx, D){
+  const box = $('#gaNextBox'), lead = fx.form[0] || gaForm(gaRun.team[0]), sub = [fx.txp ? `TRAINER +${fx.txp} XP` : '', fx.cxp ? `MY CRITTERS +${fx.cxp} XP` : ''].filter(Boolean).join(' \u00b7 '), card = document.createElement('div');
+  card.className = 'gaclr'; card.innerHTML = `<div class="gaart"><img alt="" src="${SPR[skinKey(lead, 0)].front.img.toDataURL()}"></div><div class="ganinfo"><p class="galbl">FLOOR ${gaRun.floor - 1}</p><p class="gant">CLEARED!</p><p class="gans">${sub || 'Your team learned something new.'}</p></div>`; box.append(card);
+  $('#gaRun').classList.add('gxing');
+  const rows = [...$('#gaTeam').querySelectorAll('.gaslot')].map((sl, k) => {
+    const m = gaRun.team[k], g = fx.xg[k] | 0; if(!m || !g) return null; const key = fx.form[k] || gaForm(m), a = gxTot(fx.lv[k], fx.xp[k] | 0);
+    if(key !== gaForm(m)){ sl.querySelector('img').src = SPR[skinKey(key, 0)].front.img.toDataURL(); sl.querySelector('.gsn').textContent = SPECIES[key].name; }   // still what it was, until it evolves
+    return {m, g, a, b: Math.min(a + g, gxTot(LEVEL.max, 0)), lv: fx.lv[k], sl, bar: sl.querySelector('.gaxp i'), box: sl.querySelector('.gaxp'), chip: sl.querySelector('.gsl')}; }).filter(Boolean);
+  gx = {fx, rows, card, raf:0, fired:false, t0: performance.now() + D + 450, ms: 850 + 350*Math.max(0, ...rows.map(r => r.m.lv - r.lv))};
+  for(const r of rows){ gxShow(r, r.a); gaLater(() => gaFloat(r.sl, `+${r.g} XP`, '#9fd6ff', {left:'-10px', right:'-10px', textAlign:'center', top:'14px', fontFamily:'var(--label)', fontSize:'18px'}), D + 450); }
+  gx.raf = requestAnimationFrame(gxTick);
+}
+function gxShow(r, x){   // one critter's bar at x XP in all
+  let lv = 0; while(lv < LEVEL.max && x >= GA.xp.need(lv)) x -= GA.xp.need(lv++);
+  r.bar.style.width = (lv >= LEVEL.max ? 100 : x/GA.xp.need(lv)*100) + '%'; r.box.classList.toggle('max', lv >= LEVEL.max); r.chip.textContent = `LV ${lv}`;
+  if(lv <= r.lv) return; r.lv = lv; gaPop(r.chip); r.box.animate([{filter:'brightness(2)'}, {filter:'none'}], {duration:380, easing:'ease-out'}); r.sl.querySelectorAll('.gaup').forEach(e => e.remove());
+  gaFloat(r.sl, 'LEVEL UP!', '#ffd23f', {left:'-20px', right:'-20px', textAlign:'center', top:'46px'}); r.sl.lastChild.classList.add('gaup'); gx.up = 1; const n = performance.now(); if(n - (gx.snd || 0) > 90){ gx.snd = n; tone(660, 1320, .16, 'square', .035); }
+}
+function gxTick(now){
+  if(!gx || gx.fired) return; const k = clamp((now - gx.t0)/gx.ms, 0, 1), e = k < .5 ? 2*k*k : 1 - (2 - 2*k)**2/2;
+  if(k > 0){ for(const r of gx.rows) gxShow(r, r.a + (r.b - r.a)*e); if(k < 1 && now - (gx.beat || 0) > 80){ gx.beat = now; tone(420 + 420*e, 440 + 420*e, .03, 'square', .01); } }
+  if(k < 1){ gx.raf = requestAnimationFrame(gxTick); return; }
+  gx.fired = true; const up = gx.rows.filter(r => r.m.lv > gx.fx.lv[gaRun.team.indexOf(r.m)]); if(up.length) srSay(up.map(r => `${SPECIES[gx.fx.form[gaRun.team.indexOf(r.m)] || gaForm(r.m)].name} grew to LV ${r.m.lv}.`).join(' '));
+  gaLater(gxFire, gx.skip ? 250 : gaNews(gx.fx) ? 750 : gx.up ? 500 : 250);
+}
+function gxFire(){   // what the new levels bring: evolutions, new moves
+  if(!gx || !gaRun) return; gx.went = true; const g = gx;
+  if(gvList(g.fx).length) gaLater(() => { if(gx !== g || !gaRun) return; const r = [...$('#gaTeam').querySelectorAll('.gaslot')]; gaRun.team.forEach((m, k) => { const s = SPR[skinKey(gaForm(m), 0)].front.img.toDataURL(); if(r[k]){ r[k].querySelector('img').src = s; r[k].querySelector('.gsn').textContent = SPECIES[gaForm(m)].name; } if(!k) g.card.querySelector('img').src = s; }); }, 300);   // under the evolution scene
+  gaFirst(g.fx, () => { if(gx === g) gxEnd(); });
+}
+function gxEnd(){   // the next encounter
+  const g = gx; if(!g) return; gx = null; cancelAnimationFrame(g.raf); $('#gaRun').classList.remove('gxing');
+  g.card.animate([{opacity:1}, {opacity:0}], {duration:260, easing:'ease-out', fill:'forwards'}).onfinish = () => g.card.remove();
+  for(const e of $('#gaNextBox').children) if(e !== g.card) e.animate([{opacity:0, translate:'0 6px'}, {opacity:1, translate:'0 0'}], {duration:320, delay:90, easing:MOTION.ease, fill:'backwards'});
+}
+function gxStop(){   // the page goes away or is drawn again: an evolution not seen yet waits for the next visit
+  const g = gx; if(!g) return; gx = null; cancelAnimationFrame(g.raf); g.card.remove(); $('#gaRun').classList.remove('gxing');
+  if(!g.went && gaRun) gaFx = {lv:{}, form: g.fx.form};
+}
+$('#gauntlet').addEventListener('click', e => {   // a tap on the page while the bars fill: straight to the end
+  if(!gx || gx.went || !e.target.closest('#gaRun')) return; e.preventDefault(); e.stopPropagation(); if(!gx.fired && !gx.skip){ gx.skip = 1; gx.t0 = performance.now() - gx.ms; } }, true);
 function gaPlay(fx, D){
   if(!fx || !gaRun || REDUCED) return;
+  const xs = !gaPg && fx.floor && gaXpDue(fx); if(xs) gxStart(fx, D);
   const i = gaSel, m = gaRun.team[i], mhp = gaMaxHp(m), slots = [...$('#gaTeam').querySelectorAll('.gaslot')], main = !gaPg, mon = main && slots[i] || $('#gaMon'), at = (o, top) => main ? {left:'-30px', right:'-30px', textAlign:'center', top} : o;
   if(fx.floor){ const el = $('#gaFloor'); el.textContent = gaRun.floor - 1; gaLater(() => { el.textContent = gaRun.floor; gaPop(el, 1.6); tone(500, 760, .1, 'square', .025); }, D); }
   if(fx.coins && fx.coins.n){ const el = $('#gaCoins'); cancelAnimationFrame(el._tick || 0); el.textContent = fx.coins.from;
     gaLater(() => { gaCount(el, fx.coins.from, gaRun.coins, 650); gaFloat(el.parentElement, '+' + fx.coins.n, '#ffd23f', {left:'0', right:'0', textAlign:'center', bottom:'-20px'}); tone(1100, 1500, .06, 'square', .02); }, D + 180); }
-  if(fx.txp){ gaLater(() => gaFloat(main ? $('#gaNextBox') : mon, `+${fx.txp} TRAINER XP`, '#9fd0ff', {right:'12px', top:'10px'}), D + 420); }
-  if(fx.cxp){ gaLater(() => gaFloat(mon, `+${fx.cxp} XP`, '#7fe08a', at({right:'12px', top:'30px'}, '22px')), D + 660); }
+  if(fx.txp && !xs){ gaLater(() => gaFloat(main ? $('#gaNextBox') : mon, `+${fx.txp} TRAINER XP`, '#9fd0ff', {right:'12px', top:'10px'}), D + 420); }
+  if(fx.cxp && !xs){ gaLater(() => gaFloat(mon, `+${fx.cxp} XP`, '#7fe08a', at({right:'12px', top:'30px'}, '22px')), D + 660); }
   if(fx.news && fx.news.length){ gaLater(() => { gaFloat(mon, fx.news[0].split('!')[0] + '!', '#ffd23f', at({left:'50%', top:'4px'}, '58px')); tone(780, 1560, .2, 'square', .03); }, D + 1100); }
   if(fx.bond){ gaLater(() => gaFloat(mon, `BOND +${fx.bond} CARDS`, '#ff9a3c', at({right:'12px', top:fx.cxp ? '50px' : '30px'}, '40px')), D + 900); }
   // the picked critter's HP bar and number
@@ -16036,7 +16107,7 @@ function gaPlay(fx, D){
   // the team row: every critter's bar, and a pop on the ones that grew or evolved
   slots.forEach((sl, k) => { const mk = gaRun.team[k], bar = sl.querySelector('.gahp i'); if(!mk) return;
     if(fx.hp && fx.hp[k] !== undefined && bar) { gaHpFill(bar, fx.hp[k], mk.hp, D + 300); const up = Math.round((mk.hp - fx.hp[k])*gaMaxHp(mk)); if(main && up > 0) gaLater(() => gaFloat(sl, `+${up} HP`, '#7fe08a', {left:'0', right:'0', textAlign:'center', bottom:'30px'}), D + 300); }
-    const grew = fx.lv && fx.lv[k] !== undefined && fx.lv[k] < mk.lv;
+    const grew = !xs && fx.lv && fx.lv[k] !== undefined && fx.lv[k] < mk.lv;
     if(grew){ const l = sl.querySelector('.gsl'); if(l){ l.textContent = `LV ${fx.lv[k]}`; gaLater(() => { l.textContent = `LV ${gaLv(mk)}`; gaPop(l); if(main){ gaFloat(sl, 'LEVEL UP!', '#ffd23f', {left:'-20px', right:'-20px', textAlign:'center', top:'46px'}); if(k === i) tone(660, 1320, .16, 'square', .035); } }, D + 520); } }
   });
   // the LV chip
@@ -16236,23 +16307,25 @@ const gaDisarm = () => { ga.armed = false; clearTimeout(ga.armT); $('#gaQuitBtn'
 // the climb screen's pages: '' = the climb, 'mon' = one critter up close, 'bag' = the items
 // TEAM on a stop (event, boat, study, reward): the team's page over it, stats, items and all; DONE goes back to the stop, just as it was
 const GA_PEEK = {event:'BACK TO THE EVENT', rshop:'BACK TO THE BOAT', study:'BACK TO THE STUDY', reward:'BACK TO THE REWARD'};
-function gaPeek(){ if(!gaRun || !GA_PEEK[gaV] || grFly || sdFly) return; ac(); sfx.blip(); gaRet = gaV; gaView('run', 'mon'); }
+function gaPeek(){ if(!gaRun || !GA_PEEK[gaV] || grFly) return; if(sdFly) sdFly.go(); ac(); sfx.blip(); if(gaV === 'study') gaSel = sdSel; gaRet = gaV; gaView('run', 'mon'); }   // from the study: the critter you're on there (a move still being learned is learned right away)
 function gaPage(p){
-  if(p === gaPg || !gaRun) return; if(!p && gaRet){ gaView(gaRet); return; } gaPg = p; gaDisarm(); gaFlow(gaRender, '.gaslot'); screens.gauntlet.scrollTop = 0;
+  if(p === gaPg || !gaRun) return; if(!p && gaRet){ if(gaRet === 'study' && sdSel !== gaSel){ sdSel = gaSel; sdPick = sdOut = null; sdSaid = ''; } gaView(gaRet); return; } gaPg = p; gaDisarm(); gaFlow(gaRender, '.gaslot'); screens.gauntlet.scrollTop = 0;
   if(!REDUCED) for(const c of $('#gaRun').children) if(c.id !== 'gaTeam' && !c.classList.contains('gaact') && c.getClientRects().length) c.animate([{opacity:0, translate:'0 8px'}, {opacity:1, translate:'0 0'}], {duration:200, easing:MOTION.ease});
 }
 /* FIRST THINGS FIRST: when a critter evolved or can learn a move, that comes before the page it's on the way to. The page stays hidden (only
    the lighthouse stairs show behind the pop-ups) until everything is answered, and then comes in, up to date, with its own animations. */
 let gaWait = false;
-const gaNews = fx => gvList(fx).length > 0 || !!(gaRun && gaRun.learn && glNext());
-function gaUnhold(){ gaSeq++; gaWait = false; gl.then = null; screens.gauntlet.classList.remove('hold'); }
-function gaFirst(fx, then){   // the evolutions, then the new moves, then the rest
+const gaNews = fx => gvList(fx).length > 0 || !!(gaRun && gaRun.learn && glNext()) || !!rmNext();
+function gaUnhold(){ gaSeq++; gaWait = false; gl.then = rm.then = null; screens.gauntlet.classList.remove('hold'); }
+function gaFirst(fx, done){   // the evolutions, then the new moves, then what a stray that joined remembers, then the rest
+  const then = () => { const m = rmNext(); if(m) rmOpen(m, done); else done(); };
   const learn = () => { if(gaRun && gaRun.learn && glNext()){ gl.then = then; gaLearnOpen(); } else then(); };
   if(!gvStart(fx, learn)) learn();
 }
 const GA_DRAW = {run:() => gaRender(true), reward:() => grRender(), rshop:() => rsRender(), event:() => geRender(), study:() => sdRender()};
 function gaView(v, pg = ''){
-  gaUnhold(); if(gv) gvStop(); const wait = !pg && !(gaRet && gaRet === v) && !!GA_DRAW[v] && gaNews(gaFx); if(wait){ gaWait = true; screens.gauntlet.classList.add('hold'); }
+  gaUnhold(); if(gv) gvStop(); const wait = !pg && !(gaRet && gaRet === v) && !!GA_DRAW[v] && !(gaXpDue(gaFx) && (v !== 'run' || !REDUCED)) && gaNews(gaFx);   // XP still to come in: the levels it brings play on the climb page (gxStart)
+  if(wait){ gaWait = true; screens.gauntlet.classList.add('hold'); }
   const back = !pg && gaRet === v; if(!pg) gaRet = '';
   const was = gaV, inner = viewOut(screens.gauntlet) && was !== v; gaV = v; screens.gauntlet.classList.toggle('worldscr', v === 'hub');
   for(const k in GA_VIEWS) $(GA_VIEWS[k]).hidden = k !== v;
@@ -16287,7 +16360,7 @@ function gaView(v, pg = ''){
   if(v === 'rshop') rsRender();
   if(v === 'event') geRender();
   if(v === 'study') sdRender();
-  glClose();
+  glClose(); rmClose(true);
   screens.gauntlet.scrollTop = 0;
   if(wait && gaWait && gaV === v){ gaFirst(gaFx, () => { if(gaV !== v || !gaRun || screens.gauntlet.hidden){ gaUnhold(); return; } gaUnhold(); GA_DRAW[v](); if(!REDUCED && gaV === v) viewIn(screens.gauntlet, 0); }); return; }
   if(inner) viewIn(screens.gauntlet, v === 'hub' || back ? -1 : was === 'hub' || pg ? 1 : 0);
@@ -16304,6 +16377,33 @@ function gaLearnOpen(){
   if(!glNext()) return; gl.slot = null; gl.done = null; const ov = $('#gaLearn'); ov.hidden = false; void ov.offsetWidth; ov.classList.add('on');
   tone(660, 990, .1, 'square', .03); tone(990, 1320, .12, 'square', .03, .1); glDraw(true);
 }
+/* REMEMBER MOVES: a stray that joins at LV 9 has lived 9 levels already, so you pick its 3 moves from everything its line learns up to the LV it
+   joined at (m.jl). Once per stray (m.rk): it opens when it joins (gaRun.rem), and LATER keeps it on its TEAM page until it's used. */
+const rm = {m: null, pick: [], then: null};
+const rmList = m => { const L = m.jl === undefined ? m.lv : m.jl, now = gaMoves(m); return [...new Set(gaPool(m.id).filter(e => e.lv <= L).sort((a, b) => a.lv - b.lv).map(e => e.move).concat(now))]; };
+const rmCan = m => !!(m && m.rec && !m.rk && !isGlitch(m.id) && rmList(m).length > 3);
+function rmNext(){ const id = gaRun && gaRun.rem; if(!id) return null; const m = gaRun.team.find(x => x.id === id); if(rmCan(m)) return m; delete gaRun.rem; gaSave(); return null; }
+function rmOpen(m, then){
+  rm.m = m; rm.pick = gaMoves(m).slice(); rm.then = then || null; delete gaRun.rem; gaSave(); const ov = $('#gaRem'), key = gaForm(m); $('#rmImg').src = SPR[skinKey(key, 0)].front.img.toDataURL();
+  $('#rmSay').innerHTML = `What does <b>${SPECIES[key].name}</b> remember from its first ${m.jl === undefined ? m.lv : m.jl} levels? You choose once.`;
+  $('#rmList').innerHTML = ''; for(const k of rmList(m)){ const b = document.createElement('button'), d = gaDmgOf(m, k); b.type = 'button'; b.className = 'glrow'; b.dataset.k = k; b.innerHTML = glRow(k, m); b.setAttribute('aria-label', `${MOVES[k].name}, ${MOVES[k].type}, ${dmgSay(d)}`); b.addEventListener('click', () => rmTap(k)); $('#rmList').append(b); }
+  rmSync(); ov.hidden = false; $('#rmList').scrollTop = 0; void ov.offsetWidth; ov.classList.add('on'); tone(660, 990, .1, 'square', .03); $('#rmDoneBtn').focus({preventScroll:true});
+}
+function rmSync(){
+  const n = rm.pick.length; for(const b of $('#rmList').children) b.setAttribute('aria-pressed', String(rm.pick.includes(b.dataset.k)));
+  $('#rmAsk').textContent = n < 3 ? `PICK ${3 - n} MORE` : 'THESE 3 MOVES'; $('#rmDoneBtn').disabled = n !== 3;
+}
+function rmTap(k){
+  const i = rm.pick.indexOf(k); if(i < 0 && rm.pick.length >= 3){ sfx.blip(); $('#rmAsk').textContent = 'TAKE ONE OFF FIRST'; if(!REDUCED) gaPop($('#rmAsk'), 1.12); return; }
+  if(i < 0) rm.pick.push(k); else rm.pick.splice(i, 1); sfx.blip(); rmSync();
+}
+function rmClose(quiet){ const ov = $('#gaRem'), then = rm.then; rm.then = null; rm.m = null; if(ov.hidden) return; ov.hidden = true; ov.classList.remove('on'); if(quiet) return; if(then) then(); else if(gaV === 'run' && gaRun && !screens.gauntlet.hidden) gaFlow(); }
+$('#gaRemBtn').addEventListener('click', () => { const m = gaRun && gaRun.team[gaSel]; if(rmCan(m)){ ac(); sfx.blip(); rmOpen(m); } });
+$('#rmLaterBtn').addEventListener('click', () => { sfx.blip(); rmClose(); });
+$('#rmDoneBtn').addEventListener('click', () => {
+  const m = rm.m; if(!m || !gaRun || !gaMvOk(rm.pick)) return; const was = gaMoves(m), same = rm.pick.every(k => was.includes(k)); m.mv = rm.pick.slice(); m.rk = 1; delete m.jl; gaSave();
+  [523, 659, 784].forEach((f, i) => tone(f, f, .09, 'square', .035, i*.07)); srSay(same ? `${SPECIES[gaForm(m)].name} keeps its moves.` : `${SPECIES[gaForm(m)].name} remembers ${m.mv.map(k => MOVES[k].name).join(', ')}.`); rmClose();
+});
 function glClose(){
   const ov = $('#gaLearn'), then = gl.then; gl.then = null; if(ov.hidden) return;
   ov.hidden = true; ov.classList.remove('on', 'done'); gl.slot = null; gl.done = null; if(then) then();
@@ -16410,13 +16510,14 @@ function gaBuildCards(){
   $('#gaGoBtn').disabled = !gaPick || !USE_IDS.includes(gaPick);
   layoutCards(); flipSync();
 }
+const gaXpPc = m => m.lv >= LEVEL.max ? 100 : Math.min(100, (m.xp | 0)/GA.xp.need(m.lv)*100);   // how full its XP bar is
 // the team row: tap a critter to see it, or, on the TEAM and BAG pages, to switch to it
 function gaTeamRow(el, onPick, selIdx, open){
   el.innerHTML = '';
   gaRun.team.forEach((m, i) => {
     const key = gaForm(m), b = document.createElement('button'), r = m.hp;
     b.type = 'button'; b.dataset.k = m.id; b.className = 'gaslot' + (i === selIdx ? ' sel' : '') + (m.hp <= 0 ? ' ko' : '');
-    b.innerHTML = `${i === 0 ? '<em>LEAD</em>' : ''}<img alt="" src="${SPR[skinKey(key, 0)].front.img.toDataURL()}"><span class="gsn">${SPECIES[key].name}</span><span class="gsl">LV ${gaLv(m)}</span><span class="gahp"><i style="width:${Math.round(r*100)}%;background:${hpCol(r)}"></i></span>${m.hp <= 0 ? '<span class="gsk">FAINTED</span>' : ''}`;
+    b.innerHTML = `${i === 0 ? '<em>LEAD</em>' : ''}<img alt="" src="${SPR[skinKey(key, 0)].front.img.toDataURL()}"><span class="gsn">${SPECIES[key].name}</span><span class="gsl">LV ${gaLv(m)}</span><span class="gahp"><i style="width:${Math.round(r*100)}%;background:${hpCol(r)}"></i></span><span class="gaxp${m.lv >= LEVEL.max ? ' max' : ''}"><i style="width:${gaXpPc(m)}%"></i></span>${m.hp <= 0 ? '<span class="gsk">FAINTED</span>' : ''}`;
     const hk = Object.keys(m.held || {}), hn = hk.reduce((a, k) => a + m.held[k], 0);
     if(hn) b.insertAdjacentHTML('beforeend', `<i class="gsi" aria-hidden="true"><img alt="" src="${gaItemIcon(hk[0])}">${hn > 1 ? '×' + hn : ''}</i>`);   // it holds something
     b.setAttribute('aria-pressed', String(i === selIdx)); b.setAttribute('aria-label', `${SPECIES[key].name}, LV ${gaLv(m)}, ${m.hp <= 0 ? 'fainted' : Math.round(r*100) + '% HP'}${i === 0 ? ', lead' : ''}${hn ? `, holding ${hk.map(k => GA_ITEMS[k].name).join(', ')}` : ''}`);
@@ -16442,10 +16543,12 @@ function gaRender(enter){
   $('#gaImg').src = SPR[skinKey(key, 0)].front.img.toDataURL();
   $('#gaName').textContent = sp.name;
   $('#gaLv').textContent = `LV ${gaLv(m)}`;
+  $('#gaXpBar').style.width = gaXpPc(m) + '%'; $('#gaXpBox').classList.toggle('max', m.lv >= LEVEL.max); $('#gaXp').textContent = m.lv >= LEVEL.max ? 'TOP LEVEL' : `XP ${m.xp | 0} / ${GA.xp.need(m.lv)}`;
   const mhp = gaMaxHp(m), hp = m.hp <= 0 ? 0 : Math.max(1, Math.round(mhp * m.hp));
   $('#gaHpBar').style.width = Math.round(hp / mhp * 100) + '%'; $('#gaHpBar').style.background = hpCol(m.hp);
   $('#gaHp').textContent = sp.inf ? 'HP \u221e' : m.hp <= 0 ? `FAINTED · HP 0 / ${mhp}` : `HP ${hp} / ${mhp}`;
   gaStatRow(m); $('#gaMoves').innerHTML = gaMoveRows(m, gaLv(m)); $('#gaGrow').hidden = !$('#gaMoves .pwb:not(.full)');
+  $('#gaRemBtn').hidden = !rmCan(m);
   const lb = $('#gaLeadBtn'); lb.hidden = gaSel === 0 || m.hp <= 0; lb.textContent = `SEND ${sp.name} OUT FIRST`;
   $('#gaFor').innerHTML = `For <b>${sp.name}</b><small>${sp.inf ? 'HP \u221e' : m.hp <= 0 ? 'FAINTED' : `HP ${hp} / ${mhp}`}</small>`;
   // the bag: items to use on the picked critter, and the held items working for the whole team
@@ -16543,7 +16646,7 @@ function gaUse(k){
   if(it.use === 'brew') m.brew = k;
   if(it.use === 'heal') m.hp = clamp(m.hp + it.amt, 0, 1);
   if(it.use === 'revive') m.hp = it.amt;
-  if(it.use === 'lv'){ m.lv++; gaLearnQ(m, m.lv - 1, m.lv); }
+  if(it.use === 'lv') gaLvUp(m);
   if(!--gaRun.bag[k]) delete gaRun.bag[k];
   gaSave(); sfx.go(); gaFlow();
   if(gaNews(ufx)) gaFirst(ufx, () => { if(!gaRun || gaV !== 'run') return; gaRender(); gaPlay(ufx, 200); });   // SEA GLASS: an evolution and a new move first
@@ -16657,7 +16760,20 @@ function gaShopStock(n, salt = ''){
   return out;
 }
 // a stop is passed: on to the next floor (it counts as cleared). A critter an event let join waits as a recruit pick.
-function gaLvUp(m){ if(GA.levels !== 'run' || m.lv >= LEVEL.max) return false; m.lv++; gaLearnQ(m, m.lv - 1, m.lv); return true; }
+function gaLvUp(m){ if(GA.levels !== 'run' || m.lv >= LEVEL.max) return false; m.lv++; if(m.lv >= LEVEL.max) m.xp = 0; gaLearnQ(m, m.lv - 1, m.lv); return true; }
+// XP for clearing a floor: to every critter still standing. Fills fx.lv / fx.xp (what they had) and fx.xg (what they got) for the climb page to play; the most anyone got
+function gaXpGive(fx, kind){
+  let top = 0; if(GA.levels !== 'run') return 0;
+  const F = Math.min(LEVEL.max - 1, GA.foeLv(gaRun.floor) + (gaRun.ks === 'journal' ? 3 : 0)), X = GA.xp;   // OLD SEA CHART: its 3 LV head start stays
+  fx.xp = {}; fx.xg = {};
+  gaRun.team.forEach((m, i) => {
+    fx.lv[i] = m.lv; fx.xp[i] = m.xp | 0; if(m.hp <= 0 || m.lv >= LEVEL.max) return;
+    const g = Math.round(X.base(F) * (X.kind[kind] || 1) * (1 + X.behind*clamp(F - m.lv, 0, 4)));
+    m.xp = (m.xp | 0) + g; while(m.lv < LEVEL.max && m.xp >= X.need(m.lv)){ m.xp -= X.need(m.lv); gaLvUp(m); }
+    fx.xg[i] = g; top = Math.max(top, g);
+  });
+  return top;
+}
 // once, for a climb started before stops gave a level: the team gets the levels its stops didn't give, up to the floor's own level
 function gaStopLvFix(){
   if(!gaRun || gaRun.sl) return; gaRun.sl = 1; let st = 0; for(let n = 2; n < gaRun.floor; n++) if(gaStop(n)) st++;
@@ -16666,7 +16782,7 @@ function gaStopLvFix(){
 }
 function gaPass(){
   const rw = gaRun.ev && gaRun.ev.rw ? gaRun.reward : null;
-  const fx = {floor:true, lv:{}, form:{}}; gaRun.team.forEach((m, i) => { fx.lv[i] = m.lv; fx.form[i] = gaForm(m); if(m.hp > 0) gaLvUp(m); });   // foes go up a level every floor, so a floor without a battle teaches your team just as much
+  const fx = {floor:true, lv:{}, form:{}}; gaRun.team.forEach((m, i) => { fx.form[i] = gaForm(m); }); gaXpGive(fx, 'stop');   // foes go up a level every floor, so a floor without a battle gives your team XP too
   gaRun.floor++; gaRun.reward = rw; gaRun.shop = null; gaRun.ev = null; geWin = null; gaSel = 0;
   const news = bcpCheck(); if(news.length) fx.news = news; gaFx = fx; gaSave();
   try{ if(gaRun.floor - 1 > gaBest()) STORE.setItem('critterclash.gbest', String(gaRun.floor - 1)); }catch(e){}
@@ -16756,15 +16872,14 @@ function gaResult(win){
   if(!win){ gaOver(`${foe[0].toUpperCase() + foe.slice(1)} beat your team.`); return; }
   for(const r of res) if(gaRun.team[r.i]) gaRun.team[r.i].hp = r.left;
   const rfx = {floor:true, coins:{from: gaRun.coins}, hp:{}, lv:{}, form:{}};   // the run screen counts these up instead of a message
-  gaRun.team.forEach((m, i) => { rfx.hp[i] = m.hp; rfx.lv[i] = m.lv; rfx.form[i] = before[i]; });
+  gaRun.team.forEach((m, i) => { rfx.hp[i] = m.hp; rfx.form[i] = before[i]; });
   const dawn = fl.kind === 'defend' && fl.w.defend === BC.waves;   // the last wave of the lamp defense: dawn
-  const heal = fl.kind === 'defend' && !dawn ? 0 : (dawn ? BC.dawnHeal : (gaRun.storm | 0) >= 2 ? .2 : GA.healAt(fl.n)), evos = [], solo = gaRun.team.length === 1; let up = 0;   // STORM 2: wins heal 20%
+  const heal = fl.kind === 'defend' && !dawn ? 0 : (dawn ? BC.dawnHeal : (gaRun.storm | 0) >= 2 ? .2 : GA.healAt(fl.n)), solo = gaRun.team.length === 1;   // STORM 2: wins heal 20%
   gaRun.team.forEach((m, i) => {
     if(m.hp <= 0) return;
     m.hp = clamp(m.hp + heal + (heal > 0 ? gaHeldOf(m).heal : 0), 0, 1);   // SEA MOSS: its holder heals more
-    if(gaLvUp(m)) up++;
-    if(gaForm(m) !== before[i]) evos.push(`${SPECIES[before[i]].name} evolved into ${SPECIES[gaForm(m)].name}!`);
   });
+  const got = gaXpGive(rfx, fl.kind === 'wild' && fl.lv > GA.foeLv(fl.n) ? 'trainer' : fl.kind);   // climb XP (a tougher wild critter pays like a trainer)
   const flint = gaRun.team.reduce((a, m) => a + (m.hp > 0 ? gaHeldOf(m).coin : 0), 0);   // FLINT STONE: only while its holder is still standing
   if(gaRun.ks === 'salt') gaRun.team.forEach(m => { if(m.hp <= 0) m.hp = .25; });   // SALT CRYSTAL: fainted critters wake up
   const coins = Math.round(GA.coins(fl.kind, fl.n) * (1 + gaHeld().coin + flint) * ((gaRun.storm | 0) >= 5 ? .75 : 1)); gaRun.coins += coins; rfx.coins.n = coins; gaFx = rfx;
@@ -16793,9 +16908,9 @@ function gaResult(win){
   gaStatsAdd(s => { if(fl.kind === 'wild' || fl.kind === 'defend') s.beaten += fl.foes.length; else s.trainers++; if(fl.kind === 'boss' && fl.w.lh === 1) s.champs++; if(fl.kind === 'boss' && fl.w.lh > 1) s.keepers = (s.keepers | 0) + 1;
     s.lh = Math.max(s.lh | 0, nx.lh); s.nights = Math.max(s.nights | 0, gaRun.dawns | 0); });
   try{ if(gaRun.floor - 1 > gaBest()) STORE.setItem('critterclash.gbest', String(gaRun.floor - 1)); }catch(e){}
-  const lead = gaRun.team[0], grow = !up ? '' : solo ? ` ${SPECIES[gaForm(lead)].name} grew to LV ${lead.lv}.` : ' Your team grew 1 LV.';
+  const grow = !got ? '' : solo ? ` +${got} XP.` : ` +${got} XP for your team.`;   // the levels, evolutions and new moves it brings come on the climb page
   gaSel = 0;
-  const said = `You beat ${foe}! +${coins} sparks.${grow}${evos.length ? ' ' + evos.join(' ') : ''}${cups.length ? ' ' + cups.join(' ') : ''}${heal > 0 ? ` Healed ${Math.round(heal*100)}% HP.` : ' No healing until dawn.'}${champ}`;
+  const said = `You beat ${foe}! +${coins} sparks.${grow}${cups.length ? ' ' + cups.join(' ') : ''}${heal > 0 ? ` Healed ${Math.round(heal*100)}% HP.` : ' No healing until dawn.'}${champ}`;
   if(geWin){ geWin.msg = said; gaView('event'); gaMsg(''); }   // an event's fight: the event screen says it all
   else { gaView(gaRun.reward ? 'reward' : 'run'); gaMsg(said); }
 }
@@ -17107,11 +17222,12 @@ function grTake(now){
   let t = '';
   if(rw.k === 'recruit'){
     const full = gaRun.team.length >= GA.team; if(full && (grOut === null || !gaRun.team[grOut])) return;
-    const lv = gaRecLv(), m = {id: grPick, lv, hp: 1, rec: 1, mv: gaStartMv(grPick, lv)}, name = SPECIES[gaForm(m)].name;
+    const lv = gaRecLv(), m = {id: grPick, lv, jl: lv, hp: 1, rec: 1, mv: gaStartMv(grPick, lv)}, name = SPECIES[gaForm(m)].name;
     if(full){ const old = gaRun.team[grOut], back = Object.keys(old.held || {});
       for(const k of back) gaRun.held[k] = (gaRun.held[k] | 0) + old.held[k];   // its held items go back in the bag
-      t = `${SPECIES[gaForm(old)].name} stays behind at the camp${back.length ? ' and gave back what it held' : ''}. ${name} joined your team!`; gaRun.team[grOut] = m; }
+      t = `${SPECIES[gaForm(old)].name} stays behind at the camp${back.length ? ' and gave back what it held' : ''}. ${name} joined your team!`; gaRun.team[grOut] = m; if(gaFx) for(const k of ['hp', 'lv', 'form', 'xp', 'xg']) if(gaFx[k]) delete gaFx[k][grOut]; }
     else { gaRun.team.push(m); t = `${name} joined your team!`; }
+    if(rmCan(m)) gaRun.rem = m.id; else { m.rk = 1; delete m.jl; }   // it remembers its moves (gaFirst)
     if(!gaRun.team.some(x => x.hp > 0)) gaRun.team[0].hp = .01;   // never possible in practice: a whole team only faints in a lost battle
   } else {
     const it = GA_ITEMS[grPick];
@@ -17300,10 +17416,10 @@ function sdPickIt(k){
 function sdTeach(){
   const m = gaRun && gaRun.team[sdSel]; if(!m || !sdPick || sdOut == null || sdFly) return;
   const l = gaMoves(m).slice(), old = l[sdOut], k = sdPick; if(l.includes(k) || !sdOffers(m).includes(k)) return;
-  const go = () => { sdAway = {ks: sdOffers(m).filter(x => x !== k), t0: performance.now()/1000, m}; l[sdOut] = k; m.mv = l; gaRun.study.took[lineIdOf(m.id)] = k; gaSave(); const nm = SPECIES[gaForm(m)].name;
-    sdSaid = `${nm} forgot ${MOVES[old].name} and learned <b>${MOVES[k].name}</b>!`; sdPick = null; sdOut = null; sdFly = null;
+  const go = () => { sdFly = null; sdAway = {ks: sdOffers(m).filter(x => x !== k), t0: performance.now()/1000, m}; l[sdOut] = k; m.mv = l; gaRun.study.took[lineIdOf(m.id)] = k; gaSave(); const nm = SPECIES[gaForm(m)].name;
+    sdSaid = `${nm} forgot ${MOVES[old].name} and learned <b>${MOVES[k].name}</b>!`; sdPick = null; sdOut = null;
     [523, 659, 784, 1047].forEach((f, i) => tone(f, f, .09, 'square', .035, i*.07)); srSay(`${nm} forgot ${MOVES[old].name} and learned ${MOVES[k].name}!`); sdRender(); };
-  if(!REDUCED){ sdFly = {k, t0: performance.now()/1000}; tone(660, 1320, .16, 'square', .03); sdRender(); setTimeout(() => { if(sdFly) go(); }, 420); }
+  if(!REDUCED){ const fly = sdFly = {k, t0: performance.now()/1000, go}; tone(660, 1320, .16, 'square', .03); sdRender(); setTimeout(() => { if(sdFly === fly) go(); }, 420); }
   else go();
 }
 $('#sdTeachBtn').addEventListener('click', sdTeach);
@@ -19710,8 +19826,8 @@ function gaSteps(){
   return [
     {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'Oh! Nobody comes to <b>the Beacon</b> anymore. I\'m Wick, I looked after the lamp. The front door is chained, but I know another way in. Choose one critter and climb, floor by floor.'},
     {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'Pace yourself. <b>HP carries over</b> from one battle to the next, and a win only heals some of it. If your whole team faints, the climb is over.'},
-    {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'It\'s a strange place, too. Everyone starts at <b>LV 0</b> in there and grows 1 LV with every floor you clear. When a critter could <b>learn a new move</b>, you decide which ones it keeps. <b>DMG</b> shows about how much each one does right now.'},
-    {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'You won\'t be alone for long. Critters by the <b>campfire</b> may join you, even ones you haven\'t unlocked, until you\'re a team of 3. Keep an eye out for <b>items</b> as well, and tap one to take it.'},
+    {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'It\'s a strange place, too. Everyone starts at <b>LV 0</b> in there. Every floor you clear gives <b>XP</b> to whoever is still standing, and tougher foes give more. When a critter could <b>learn a new move</b>, you decide which ones it keeps. <b>DMG</b> shows about how much each one does right now.'},
+    {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'You won\'t be alone for long. Critters by the <b>campfire</b> may join you, even ones you haven\'t unlocked, until you\'re a team of 3. They join with moves they already know for their level, and <b>you pick</b> which 3. Keep an eye out for <b>items</b> as well, and tap one to take it.'},
     {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'Some floors have no battle. The <b>supply boat</b> sells things for the <b>sparks</b> you win, and in the <b>study</b> each critter can learn <b>one</b> rare move, or now and then a legendary one. An <b>event</b> can go either way, so check your <b>TEAM</b> first and choose carefully.'},
     {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'Every 5th floor there\'s a <b>trainer</b> on the stairs. And at the top, <b>the Keeper</b>. Beat the Keeper and the lamp has its flame back. It will shine again once <b>every light on the island</b> is lit.'},
     ...(tutSeen.ga ? [...bcSteps(), ...wsSteps(), ...ixSteps()].map(x => Object.assign({}, x, {nextLabel: undefined})) : []),   // the first time these wait for the next visits; a replay has them all
