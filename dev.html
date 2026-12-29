@@ -342,8 +342,9 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* phones never enla
 .pdart img{position:relative;z-index:1;display:block;image-rendering:pixelated}
 .pdinfo{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;gap:4px;padding-top:3px}
 .pdkind{font-family:var(--label);font-size:11px;line-height:1;letter-spacing:.08em;color:#6a5f80;white-space:nowrap}
-.pdfacts{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:6px;flex:none;padding:3px 0;border-top:1px solid #d9d0bd;border-bottom:1px solid #d9d0bd}
+.pdfacts{display:grid;grid-template-columns:minmax(max-content,1.1fr) minmax(max-content,1fr);gap:6px;flex:none;padding:3px 0;border-top:1px solid #d9d0bd;border-bottom:1px solid #d9d0bd}
 .pdfacts small{display:block;font-family:var(--label);font-size:9.5px;line-height:1;letter-spacing:.07em;color:#6a5f80}
+.pdnm.sm{font-size:.88em} .pdfacts small{white-space:nowrap} .pdf b.sm{font-size:12.5px;padding:1.2px 0;letter-spacing:0}
 .pdf b{display:block;font-family:var(--label);font-weight:400;font-size:15px;line-height:1;letter-spacing:.02em;margin-top:2px;white-space:nowrap}
 .pdb > span{display:block;height:6px;margin:4px 1px 2px;background:#e6dfce;box-shadow:0 0 0 1px var(--ink)}
 .pdb i{display:block;height:100%}
@@ -584,7 +585,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* phones never enla
 .grinfo .mt{color:var(--ink)}
 .grinfo.empty{justify-content:center;text-align:center}
 .grinfo.empty .mt{color:#5a4f72}
-#gaReward.place{gap:10px}
+#gaReward.place,.gapath{gap:10px} .ptinfo{min-height:92px} .ptinfo .gt{gap:4px} .ptinfo small{display:block} .ptinfo .ptl{display:flex;flex-wrap:wrap;gap:4px 6px} .ptinfo .ptl i{font-style:normal;font-family:var(--label);font-size:15px;padding:2px 7px 1px;background:#2c4a34;color:#c8f7c0;box-shadow:0 0 0 2px var(--ink)} .ptinfo .ptl i.bad{background:#5a2430;color:#ffd0d0} .ptinfo .ptl i.loot{background:#6a4a10;color:#ffe9a8}
 .grinfo.rcinfo .chips{justify-content:flex-start}
 .grinfo.rcinfo .gt{gap:3px}
 .grinfo.rcinfo .rcst{flex:0 0 92px;display:flex;flex-direction:column;gap:2px}
@@ -738,7 +739,7 @@ i.ixt{cursor:default} i.ixt::before{content:'';height:46px} i.ixt::after{content
   #lbTower{width:66px;height:111px} .lbbest > b{font-size:30px} .lbpage{padding:10px 12px 8px} .lbrows{margin-top:4px} .lbrows > div{line-height:22px;font-size:17px} .lbrows dd{font-size:18px} .gamast img{width:32px;height:32px} .lbkey{margin-top:6px} }
 @media (min-width:900px) and (min-aspect-ratio:12/10){   /* on a computer: wider rooms, and the book shows both pages */
   .bcroom{max-width:700px} .bctabs button{display:flex;align-items:center;justify-content:center;gap:8px;font-size:20px;padding:6px 8px 5px} .bctabs button small{font-size:18px}
-  .ixroom{max-width:920px} .ixtabs button{font-size:13px;gap:3px;letter-spacing:.02em} .ixtabs button img{width:24px;height:24px} .ixtabs button span{display:inline} .ixtabs button small{display:none}
+  .ixroom{max-width:920px} .ixtabs button{font-size:11.5px;gap:3px;letter-spacing:0} .ixtabs button img{width:24px;height:24px} .ixtabs button span{display:inline} .ixtabs button small{display:none}
   .wsgrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;padding:18px} .wst > img{width:72px;height:72px} .wsn{font-size:19px;min-height:1.1em} .wsp{font-size:19px}
   .ixgrid{grid-template-columns:repeat(8,minmax(0,1fr))} .ixt .gi{height:66px} .ixt .gi img{width:60px;height:60px} i.ixt::before{height:66px} .ixt .ixn{font-size:17px;min-height:42px}
   .bcpic{width:80px;height:80px} .bcpic img{width:72px;height:72px} .bctx b{font-size:24px} .bctx p{font-size:20px} .bcplaque .btn{max-width:none;padding:14px 18px 12px;font-size:21px}
@@ -2652,6 +2653,13 @@ html.reduced .drag-ghost{rotate:none}
       <div class="panelbox" id="grSwap" hidden><p class="label">WHO STAYS BEHIND?</p><div class="gateam" id="grTeam"></div></div>
       <div class="gabtns"><button class="btn" id="grTakeBtn" type="button" disabled>TAKE</button><button class="btn alt" id="grSkipBtn" type="button">SKIP</button></div>
     </div>
+    <div class="gastart gapath" id="gaPath" hidden>
+      <p class="label" id="ptTitle">THE STAIRS SPLIT</p>
+      <p class="hint">Two ways up. Pick one.</p>
+      <div class="grscene" id="ptScene"><canvas id="ptCv" width="96" height="64" role="img" aria-label="A stone landing with two stairways: a warm one with a lantern, and a dark one."></canvas><div class="grhits" id="ptHits"></div></div>
+      <div class="gaitem grinfo ptinfo" id="ptInfo" aria-live="polite"></div>
+      <div class="gabtns"><button class="btn" id="ptGoBtn" type="button" disabled>PICK A STAIRWAY</button></div>
+    </div>
     <div class="gastart" id="gaStudy" hidden>
       <p class="label" id="sdTitle">THE KEEPER'S STUDY</p>
       <p class="hint" id="sdHint">The keeper's rarest moves. Each critter can learn one.</p>
@@ -3112,6 +3120,23 @@ const MOVES = {
   auroraVeil:  {name:'AURORA CURTAIN', type:'ICE',     cd:14,  power:0,  kind:'veil', dur:6, def:.7, eva:[.1,.2], wind:0.25, aiRange:999, poseWind:'cast', poseAct:['cast2']},
   blizzard:    {name:'BLIZZARD BLAST',    type:'ICE',     cd:9.0, power:2.6, kind:'storm', dur:3, hailDur:4.5, tick:.3, frost:.2, hailFrost:.3, iceEvery:.35, wind:0.45, aiRange:400, brR:80, poseWind:'inhale', poseAct:['blow']},
   hurricane:   {name:'HURRICANE SPIN',   type:'FLYING',   cd:5.5, power:22, kind:'shot',  proj:'gale', wind:0.35, spd:135, r:8, aiRange:180, status:{k:'conf', dur:3, chance:.3}, poseWind:'inhale', poseAct:['tackle']},
+  // BEACON MOVES (bx): one for every type, learned at LV 30 in a climb and nowhere else. They take long to recharge and start a
+  // battle half recharged. sum: how many times its power it does in all (for the damage shown). What each one does: THE BEACON MOVES.
+  thunderhead: {name:'THUNDERHEAD',      type:'ELECTRIC', cd:15, power:13,  sum:5,  kind:'bx', bx:1, wind:.45, radius:17, inv:.1, aiRange:220},
+  sunfall:     {name:'SUNFALL',          type:'FIRE',     cd:15, power:40,  sum:1.6,kind:'bx', bx:1, wind:.5,  radius:32, aiRange:200},
+  tidalWall:   {name:'TIDAL WALL',       type:'WATER',    cd:16, power:46,  kind:'bx', bx:1, wind:.6,  aiRange:320},
+  stormEye:    {name:'EYE OF THE STORM', type:'FLYING',   cd:15, power:54,  kind:'bx', bx:1, wind:.4,  radius:36, pull:125, aiRange:95},
+  lastStampede:{name:'LAST STAMPEDE',    type:'NORMAL',   cd:14, power:20,  sum:3,  kind:'bx', bx:1, wind:.4,  inv:.2, aiRange:150},
+  lightsOut:   {name:'LIGHTS OUT',       type:'GHOST',    cd:15, power:54,  kind:'bx', bx:1, wind:.35, aiRange:220},
+  blackBloom:  {name:'BLACK BLOOM',      type:'POISON',   cd:15, power:2.8, sum:21, kind:'bx', bx:1, wind:.45, range:170, aiRange:160},
+  mountainDrop:{name:'MOUNTAIN DROP',    type:'ROCK',     cd:15, power:54,  kind:'bx', bx:1, wind:.5,  radius:28, aiRange:200},
+  nightmareMaw:{name:'NIGHTMARE MAW',    type:'DARK',     cd:16, power:48,  kind:'bx', bx:1, wind:.45, radius:26, drain:.5, aiRange:180},
+  hundredFists:{name:'HUNDRED FISTS',    type:'FIGHTING', cd:14, power:3.2, sum:19, kind:'bx', bx:1, wind:.3,  range:44, aiRange:46},
+  absoluteZero:{name:'ABSOLUTE ZERO',    type:'ICE',      cd:16, power:42,  kind:'bx', bx:1, wind:.6,  radius:66, frz:2.2, aiRange:62},
+  faultline:   {name:'FAULTLINE',        type:'GROUND',   cd:15, power:44,  sum:1.4,kind:'bx', bx:1, wind:.5,  radius:14, aiRange:260},
+  overgrowth:  {name:'OVERGROWTH',       type:'GRASS',    cd:16, power:4.6, sum:11, kind:'bx', bx:1, wind:.5,  aiRange:320},
+  mindCrush:   {name:'MIND CRUSH',       type:'PSYCHIC',  cd:15, power:27,  sum:2,  kind:'bx', bx:1, wind:.45, range:150, aiRange:140},
+  starfall:    {name:'STARFALL',         type:'FAIRY',    cd:16, power:11,  sum:5,  kind:'bx', bx:1, wind:.4,  radius:15, heal:.02, inv:.08, aiRange:240},
 };
 for(const k in MOVES) MOVES[k].key = k;   // each move knows its own name (the showcase effects look it up)
 /* ROSTER: the master table of every critter, move and class lives at https://claude.ai/artifact/L7xTSUrGg88dZvozzvBGHY
@@ -6160,6 +6185,21 @@ MUS.want = 'title';
 
 /* ---- one sound per move, and a cry for each critter ---- */
 const MOVE_SFX = {
+  thunderhead: () => { noise(.7,.09,240,.6); tone(90,50,.6,'sawtooth',.04); },
+  sunfall:     () => { tone(220,880,.8,'triangle',.05); noise(.8,.05,900,.5); },
+  tidalWall:   () => { noise(1.4,.12,700,.5); tone(160,70,1.1,'sine',.06); },
+  stormEye:    () => { noise(1.5,.09,1500,.7); tone(300,900,1.4,'sine',.03); },
+  lastStampede:() => { tone(140,60,.4,'sawtooth',.05); [0,.12,.24].forEach(d => noise(.1,.09,300,.7,d)); },
+  lightsOut:   () => { tone(440,55,.8,'sine',.06); noise(.6,.04,260,.5); },
+  blackBloom:  () => { tone(200,90,.6,'triangle',.05); [0,.1,.2].forEach((d,i) => tone(330 - i*50, 200, .12, 'sine', .03, d)); },
+  mountainDrop:() => { noise(.7,.09,300,.5); tone(80,45,.7,'sawtooth',.05); },
+  nightmareMaw:() => { tone(120,50,.7,'sawtooth',.055); noise(.6,.06,420,.5); },
+  hundredFists:() => { tone(300,900,.18,'square',.04); noise(.12,.06,1400,.8); },
+  absoluteZero:() => { tone(2600,1200,.5,'sine',.035); tone(1900,3000,.4,'triangle',.025,.08); noise(.6,.05,5200,.9); },
+  faultline:   () => { noise(.9,.13,240,.5); tone(70,38,.8,'sawtooth',.06); },
+  overgrowth:  () => { noise(.8,.06,1900,.6); tone(180,360,.6,'triangle',.04); },
+  mindCrush:   () => { tone(300,1200,.5,'sine',.05); tone(450,1500,.5,'sine',.03,.06); },
+  starfall:    () => { [1568,1318,1760,1175].forEach((h, i) => tone(h*1.3, h, .25, 'triangle', .028, i*.09)); },
   segfault: () => { tone(90,2400,.06,'square',.04); noise(.06,.05,5000,2,.03); },
   nullShot: () => { tone(1400,200,.09,'sawtooth',.035); tone(300,1900,.07,'square',.03,.07); },
   crashBeam: () => { for(let i=0;i<6;i++) tone(i % 2 ? 180 : 700, i % 2 ? 170 : 720, .06, 'square', .04, i*.06); noise(.5,.06,900,.6); },
@@ -6690,6 +6730,7 @@ function endAct(f){ f.act = null; }
 function clawNet(m){ return m.feather ? {c:4} : !m.tint ? {c:0} : m.tint.soft ? {c:3, t1:m.tint.c1, t2:m.tint.c2} : {c:2}; }
 function windFx(f, a){
   const k = a.m.kind, cx = f.x, cy = f.y-12;
+  if(k==='bx') bxWind(f, a);
   ultWind(f, a);
   if(a.m.proj==='slab' && !a.dug){ a.dug = true;
     fx.push({k:'crater', x:f.x, y:f.y+1, t:0, d:1.8, z:szOf(f)}); shake = Math.max(shake, 2); sfx.dig();
@@ -6726,6 +6767,7 @@ function onActive(f, a){
   if(m.kind==='beam'){ a.tickT = 0; a.sndT = 0; if(a.full) a.dur = m.dur*1.5; }   // MOONBEAM at full moon: lasts longer
   if(m.kind==='barrage'){ a.tickT = 0; a.fistT = 0; }
   if(LUNA_KINDS.includes(m.kind) || (a.full && m.kind==='beam')) lunaActive(f, a);
+  if(m.kind==='bx') bxGo(f, a);
   if(m.type==='ICE' && MELEE_KINDS.includes(m.kind)) iceBurst(f);   // PERMAFROST: an Ice move up close bursts ice around it
   if(m.kind==='sap'){   // BLISTER SAP: a short cone of oily sap in front of the user
     sapFx(cx, cy, ang, m.range, m.cone); netEvent({k:'sa', x:r1(cx), y:r1(cy), dx:+a.dir.x.toFixed(2), dy:+a.dir.y.toFixed(2), r:m.range, c:m.cone});
@@ -7021,6 +7063,7 @@ function updateAct(f, dt){
   }
   ultTick(f, a, dt);
   switch(m.kind){
+    case 'bx': bxAct(f, a, dt); break;
     case 'dash': case 'claw': {
       if(a.hunt && !a.hit && !a.hunt.ko){   // RAZOR FEATHERS: bend toward the marked foe
         const cur = Math.atan2(a.dir.y, a.dir.x), want = Math.atan2(a.hunt.y - f.y, a.hunt.x - f.x);
@@ -7274,6 +7317,7 @@ function hitF(att, tgt, m, kx, ky, o={}){
   if(tgt.gear && tgt.gear.take) dmg *= 1 - tgt.gear.take;   // STEELBARK
   if(att.trk) dmg *= trkOut(att, tgt, o.tick);
   if(tgt.trk && tgt.trk.helm && !(tgt.trkT > 8)) dmg *= 1 - tgt.trk.helm;   // DIVING HELMET
+  if(tgt === E && kpOn('aurora')) dmg *= .4;   // KEEPER TRICK: the curtain of lights
   if(tgt.trkS && time - tgt.trkS < .9) return false;   // LIFE RING: just hung on
   dmg = att.sp.inf ? INF_DMG : Math.max(1, Math.round(dmg));
   dummyHit(tgt, dmg, true); tgt.hp = Math.max(0, tgt.hp - dmg); tgt.hurtAt = time;
@@ -7287,6 +7331,7 @@ function hitF(att, tgt, m, kx, ky, o={}){
     const r = Math.min(Math.max(1, Math.round(dmg*m.recoil)), Math.ceil(att.hp) - 1);
     if(r > 0){ att.hp -= r; att.flash = .3; const ty = att.y-4-30*szOf(att); floats.push({x:att.x, y:ty, t:0, txt:String(r), col:'#ffffff', size:6}); netEvent({k:'ft', x:r1(att.x), y:r1(ty), txt:String(r)}); sayF('% is hit with recoil!', att); }
   }
+  if(att === E && kpOn('blood')) bxHeal(E, dmg*.5);   // KEEPER TRICK: the red moon
   if(att.trk || tgt.trk) trkHit(att, tgt, dmg, o.tick);
   if(att===P) tutEvent('hit');
   tgt.flash = .42;
@@ -7909,12 +7954,14 @@ const BIG = new Set(['thunder','voltTackle','flamethrower','dragonClaw','dreamEa
   'thunderbolt','nuzzle','ironTail','aquaTail','steelWing','airCutter','spikes','nightShade','confuseRay','shadowPunch','hex','sandstorm','ironDefense',
   'seismicToss','revenge','rollout','flail','agility','rest','bulldoze','graspingRoot','leavesOfThree','stranglehold','blisterSap','fester','taprootBarrage','creepingBlight','stranglerFig',
   'moonstep','dreamDust','lunarBlessing','lunarPulse','moonbeam','moonSwap','newMoon','moonfall','eclipse']);
+for(const k in MOVES) if(MOVES[k].bx) BIG.add(k);
 // MOVE NAMES at the top of the arena (over the user in the coliseum), in three sizes:
 //   3: the showcase late unlocks: big, with a dark band across the arena;  2: every other move that does something special (BIG);
 //   1: the plain hits and stat drops: small, in the move's type color.
 // One name at a time: a new one only replaces the one showing if it's at least as big, or the old one is nearly done.
 const HUGE = new Set(['voltTackle','thunder','dragonClaw','flamethrower','dreamEater','rockSlide','earthquake','crunch','hyperBeam','heavySlam','drillPeck','braveBird',
   'hydroPump','hurricane','hail','blizzard','creepingBlight','stranglerFig','newMoon','moonfall','eclipse','closeCombat','rockBlast']);
+for(const k in MOVES) if(MOVES[k].bx) HUGE.add(k);
 const CALL_D = [0, .85, 1.2, 1.6];
 const CALL_PLAIN = false;   // plain moves already have their name, in their type's color, in the "X used Y!" line at the top: no second label
 const callTier = key => HUGE.has(key) ? 3 : BIG.has(key) ? 2 : 1;
@@ -8120,6 +8167,7 @@ function vanishFx(x, y, z, out){   // NEW MOON: it fades into the dark (out = fa
   shakeFx(3);
 }
 function moonEmerge(f){   // NEW MOON ends: it bursts out of the dark, hitting every foe close by
+  if(f.vanishBx){ f.vanishBx = false; f.vanishT = 0; return; }   // LIGHTS OUT was broken off
   const m = MOVES.newMoon, full = f.vanishFull; f.vanishT = 0; f.vanishFull = false;
   vanishFx(f.x, f.y, szOf(f), true); sfx.emerge(); netEvent({k:'lv', x:r1(f.x), y:r1(f.y), z:+szOf(f).toFixed(2), e:1});
   for(const t of foesOf(f)){ const dx = t.x - f.x, dy = t.y - f.y, d = hyp(dx, dy) || 1;
@@ -8672,6 +8720,8 @@ function aiUpdate(f, dt){
   for(const p of projs){ if((p.k!=='cloud' && p.k!=='icl' && p.k!=='rfall' && p.k!=='root' && p.k!=='mfall') || p.o===f || p.aiCloud || p.t < (p.k==='icl' ? MOVES.icicleCrash.track : p.k==='rfall' ? MOVES.rockSlide.track : p.k==='mfall' ? MOVES.moonfall.track : p.k==='root' ? MOVES.graspingRoot.track : MOVES.thunder.track) - .05) continue;
     const rx = f.x-p.x, ry = (f.y-12)-p.y, rd = hyp(rx,ry); p.aiCloud = true;
     if(rd < (p.r||15) + f.r + 6 && Math.random() < DF.dodge){ const s = rd > .5 ? rd : 1; ai.dodge = .4; ai.dx = rd > .5 ? rx/s : 1; ai.dy = rd > .5 ? ry/s : 0; } }
+  for(const p of projs){ if(p.k !== 'bx' || p.o === f || p.aiSeen || !bxFalls(p)) continue; const rx = f.x - p.x, ry = f.y - p.y, rd = hyp(rx, ry); p.aiSeen = true;   // something big about to come down here
+    if(rd < (p.r || 20) + f.r + 6 && Math.random() < DF.dodge*.8){ const q = rd > .5 ? rd : 1; ai.dodge = .5; ai.dx = rd > .5 ? rx/q : 1; ai.dy = rd > .5 ? ry/q : 0; } }
   const avR = diff==='easy' ? 0 : diff==='medium' ? 18 : 30;   // Easy ignores traps, Medium only notices them up close
   if(avR) for(const q of traps){ if(q.o === f || q.t < q.land) continue; const rx = f.x-q.x, ry = f.y-q.y, rd = hyp(rx,ry); if(rd < avR && rd > .01){ mx += rx/rd*1.4*(1-rd/avR); my += ry/rd*1.4*(1-rd/avR); } }
   if(avR) for(const q of blights){ if(q.o === f) continue; const c = Math.cos(q.ang), sn = Math.sin(q.ang), dx = f.x - q.x, dy = f.y - q.y, u = dx*c + dy*sn, v = -dx*sn + dy*c;
@@ -8698,6 +8748,7 @@ function aiUpdate(f, dt){
       const mv = MOVES[mk]; if(cdv > 0) return;
       if(!mayTp && TP_KINDS.includes(mv.kind)) return;
       if(isStuck(f) || f.enterT > 0) return;
+      if(mv.kind==='bx'){ const w = d <= mv.aiRange && !isVanished(t) && !(t.liftT > 0) && !(t.enterT > 0) ? 3*multOf(mv, f.sp, t.sp).mult**2 : 0; if(w){ opts.push(i); wts.push(w); } return; }   // a BEACON MOVE: as soon as it's in reach
       if(mv.kind==='whip' && mv.weak){ if(d <= mv.aiRange && !(t.weak && t.weak.t > 1.5)){ opts.push(i); wts.push(1.4); } return; }
       if(mv.kind==='harden'){ if(!f.shell && d < 120){ opts.push(i); wts.push((smart && t.act && aiThreat(t.act, f, d) ? 5 : 1)*(mv.curl && f.sp.moves.some(q => MOVES[q].roll) ? 2 : 1.3)); } return; }
       if(mv.kind==='haste'){ if(!(f.hasteT > 0)){ opts.push(i); wts.push(1.2); } return; }
@@ -9061,7 +9112,7 @@ function liftTick(f, dt){
   if(!L || f.ko || L.by.ko || !inFight()){ f.liftT = 0; f.lift = null; return; }
   const e = FIG.dur - f.liftT;
   while(L.n < FIG.slam.length && e >= FIG.slam[L.n]){ const last = ++L.n === FIG.slam.length;
-    figSlamFx(f, last); netEvent({k:'fgs', w:netWho(f), b:last ? 1 : 0});
+    if(L.m.bx) bxSlamFx(f, last); else figSlamFx(f, last); netEvent({k:'fgs', w:netWho(f), b:last ? 1 : 0});
     hitF(L.by, f, L.m, 0, 0, {tick:true}); if(f.ko) break; }
   if(!(f.liftT > 0) || f.ko) f.lift = null;
 }
@@ -9228,6 +9279,186 @@ function dodgeFx(x, y){
   sfx.dodge();
 }
 
+
+/* ================= THE BEACON MOVES =================
+   One for every type, learned at LV 30 in a climb (bxNext) and only there. Each one is a projectile of kind 'bx' (p.ty) that runs its own
+   show (bxTick, drawBx), except the ones the user does itself (bxAct). The Beacon is never online, so nothing here is sent. */
+const BX_LINE = {thunderhead:'A storm cloud follows the foe and strikes 5 times.', sunfall:'A small sun drops on the foe and leaves the ground burning.', tidalWall:'A wave sweeps the whole arena.',
+  stormEye:'Pulls the foe in, then throws it.', lastStampede:'Three charges in a row that nothing can stop.', lightsOut:'The arena goes dark, then the user strikes from behind.', blackBloom:'A flower of poison that gets worse every second.',
+  mountainDrop:'A huge boulder that stays as a wall and stops shots.', nightmareMaw:'Giant jaws that heal the user for half the damage.', hundredFists:'A flurry of punches with a big last one.', absoluteZero:'Freezes everything near the user.',
+  faultline:'Splits the arena in two. The crack hurts and slows the foe.', overgrowth:'Vines take over the whole floor, hurting and slowing the foe.', mindCrush:'Lifts the foe and slams it down twice.', starfall:'Falling stars that hurt the foe and heal the user.'};
+const BX_KEYS = Object.keys(MOVES).filter(k => MOVES[k].bx), bxOf = types => BX_KEYS.filter(k => types.includes(MOVES[k].type));
+const BX_COL = {thunderhead:['#ffe95c','#ffffff','#7a86a8'], sunfall:['#ff7a1a','#ffd23a','#fff6c8'], tidalWall:['#2f7ad8','#7fd0ff','#ffffff'], stormEye:['#9fc8ff','#ffffff','#7fa0c8'], lastStampede:['#ffb347','#ffffff','#e8dcc4'],
+  lightsOut:['#9a6bff','#2a1748','#f0e0ff'], blackBloom:['#a44fd6','#2a1038','#e08aff'], mountainDrop:['#c9a66b','#8d8577','#f4ecd8'], nightmareMaw:['#d0304a','#24060f','#ffb0b8'], hundredFists:['#ff7a3a','#fff0d0','#ffd23a'],
+  absoluteZero:['#9fe8ff','#ffffff','#5ab0ff'], faultline:['#ffb050','#7a5232','#f4d08a'], overgrowth:['#7fd63a','#3a8a3a','#d8423c'], mindCrush:['#ff5fb8','#ffffff','#c86bff'], starfall:['#ffd84a','#ffffff','#ff9ae0']};
+const bxPut = (f, m, ty, o) => projs.push(Object.assign({k:'bx', ty, o:f, m, x:f.x, y:f.y, vx:0, vy:0, r:m.radius || 0, t:0, s:Math.random()*999 | 0}, o));
+const bxFalls = p => (p.ty === 'sun' && p.t > .35 && p.t < 1) || (p.ty === 'rock' && p.t > .4 && p.t < .95) || (p.ty === 'maw' && p.t > .45 && p.t < .85);   // its spot is set, it hasn't come down yet
+function bxHeal(f, h){ h = Math.min(Math.round(h), Math.floor(f.maxHp - f.hp)); if(h <= 0 || f.ko) return; f.hp += h; floats.push({x:f.x + rand(-5, 5), y:f.y - 4 - 30*szOf(f), t:0, txt:'+' + h, col:'#7be07b', size:7}); }
+function bxWind(f, a){   // it gathers itself: its colors stream in, the ground trembles
+  const c = BX_COL[a.key], z = szOf(f), cy = f.y - 12*z;
+  if(!a.bxW){ a.bxW = true; fx.push({k:'implode', x:f.x, y:cy, R:40, cols:[c[0], c[1]], t:0, d:a.m.wind}); fx.push({k:'tint', col:'#05060f', a:.3, t:0, d:a.m.wind + .5}); tone(140, 420, a.m.wind, 'triangle', .035); }
+  for(let i = 0; i < 2; i++){ const an = rand(0, 6.28), r = rand(20, 34); parts.push({k:'glow', x:f.x + Math.cos(an)*r, y:cy + Math.sin(an)*r*.8, vx:-Math.cos(an)*70, vy:-Math.sin(an)*56, t:0, life:.34, s:i ? 1 : 2, col:c[Math.random()*3 | 0]}); }
+  shakeFx(1);
+}
+function bxSlamFx(t, last){ shakeFx(last ? 9 : 5); dust(t.x, t.y); shockFx(t.x, t.y, last ? 42 : 26, ['#ff5fb8','#ffffff','#c86bff'], .45); raysFx(t.x, t.y - 8, last ? 30 : 18, 10, ['#ff5fb8','#ffffff'], .3); chunksFx(t.x, t.y, last ? 14 : 7); if(last) flashFx(.25, '#ffd0ee'); sfx.slab(); }
+function bxGo(f, a){   // the moment it goes off
+  const m = a.m, t = opp(f), live = t && !t.ko && !isVanished(t), d = t ? hyp(t.x - f.x, t.y - f.y) : 999, c = BX_COL[a.key];
+  const miss = () => { say('But it missed!'); const i = f.sp.moves.indexOf(a.key); if(i >= 0) f.cd[i] *= .4; burstFx(f.x, f.y - 12, 10, c, 60); };
+  shakeFx(4); burstFx(f.x, f.y - 14, 14, c, 110, {glow:1}); shockFx(f.x, f.y, 26, [c[0], c[1]], .4);
+  switch(a.key){
+    case 'thunderhead': if(!live) return miss(); bxPut(f, m, 'head', {x:t.x, y:t.y, tg:t, n:0}); break;
+    case 'sunfall': if(!live) return miss(); bxPut(f, m, 'sun', {x:t.x, y:t.y, tg0:t}); break;
+    case 'tidalWall': { const s = live && t.y > f.y ? 1 : -1; bxPut(f, m, 'wave', {x:A.x + A.w/2, y:s < 0 ? A.y + A.h + 8 : A.y - 8, s, hit:[]}); break; }
+    case 'stormEye': bxPut(f, m, 'eye', {x:clamp(f.x + a.dir.x*36, A.x + 20, A.x + A.w - 20), y:clamp(f.y + a.dir.y*36, A.y + 34, A.y + A.h - 14)}); break;
+    case 'lastStampede': a.n = 0; a.run = 0; a.turn = .01; break;
+    case 'lightsOut': fx.push({k:'tint', col:'#04020c', a:.82, t:0, d:1.35}); vanishFx(f.x, f.y, szOf(f), false); f.vanishT = 1.6; f.vanishBx = true; break;
+    case 'blackBloom': if(!live || d > m.range + t.r) return miss(); bxPut(f, m, 'bloom', {x:t.x, y:t.y, tg:t, n:0}); break;
+    case 'mountainDrop': if(!live) return miss(); bxPut(f, m, 'rock', {x:t.x, y:t.y, tg0:t}); break;
+    case 'nightmareMaw': if(!live) return miss(); bxPut(f, m, 'maw', {x:t.x, y:t.y, tg0:t}); break;
+    case 'hundredFists': a.n = 0; a.tk = 0; break;
+    case 'absoluteZero': bxPut(f, m, 'nova', {}); flashFx(.45, '#e6faff'); shakeFx(7); for(let i = 0; i < 26; i++){ const an = i/26*6.283; parts.push({k:'spark', x:f.x, y:f.y - 8, vx:Math.cos(an)*rand(120, 190), vy:Math.sin(an)*rand(80, 130), t:0, life:.5, s:i % 3 ? 1 : 2, col:i % 2 ? '#ffffff' : '#9fe8ff', drag:3}); }
+      if(live && d <= m.radius + t.r){ hitF(f, t, m, (t.x - f.x)/(d || 1)*40, (t.y - f.y)/(d || 1)*40); if(!t.ko && canFreeze(t)) applyStatus(t, {k:'frz', dur:m.frz}); }
+      break;
+    case 'faultline': { const L = [], ux = a.dir.x, uy = a.dir.y; for(const s of [-1, 1]){ let u = 0; while(u < 420){ const x = f.x + ux*u*s, y = f.y + uy*u*s; if(x < A.x || x > A.x + A.w || y < A.y || y > A.y + A.h) break; u += 9; } L.push(u); }
+      const pts = []; for(let u = -L[0]; u <= L[1]; u += 9){ const w = Math.abs(u) < 10 ? 0 : rand(-4, 4); pts.push([clamp(f.x + ux*u - uy*w, A.x, A.x + A.w), clamp(f.y + uy*u + ux*w, A.y, A.y + A.h), Math.abs(u), rand(2.5, 5)]); }
+      bxPut(f, m, 'rift', {pts, tk:0}); break; }
+    case 'overgrowth': { const v = []; for(let i = 0; i < 70; i++) v.push([rand(A.x + 5, A.x + A.w - 5), rand(A.y + 8, A.y + A.h - 4), rand(0, 6.28), i % 4]); for(const q of v) q[4] = hyp(q[0] - f.x, q[1] - f.y)/300; bxPut(f, m, 'vines', {v, tk:.35}); break; }
+    case 'mindCrush': if(!live || d > m.range + t.r || t.liftT > 0 || t.hop > 0) return miss(); for(const h of fighters()) if(h && h.grip && h.grip.g === t) releaseGrip(h); t.act = null; t.lift = {by:f, m, n:0}; t.liftT = FIG.dur; bxPut(f, m, 'mind', {tg:t}); sayF('% is lifted into the air!', t); break;
+    case 'starfall': bxPut(f, m, 'stars', {n:0, tk:.05, L:[]}); break;
+  }
+}
+function bxAct(f, a, dt){   // the ones the user does with its own body
+  const m = a.m, t = opp(f), live = t && !t.ko;
+  if(a.key === 'lastStampede'){
+    f.inv = Math.max(f.inv || 0, .1);   // nothing stops it
+    if(a.run > 0){ a.run -= dt; f.x += a.dir.x*330*dt; f.y += a.dir.y*330*dt; clampF(f); if(Math.random() < .8) dust(f.x, f.y); f.ghostT = (f.ghostT || 0) - dt; if(f.ghostT <= 0){ f.ghostT = .03; fx.push({k:'ghost', s:sprOf(f), face:flipOf(f), z:szOf(f), x:f.x, y:f.y, t:0, d:.2, white:a.n > 2}); }
+      if(!a.hitB && live && hyp(t.x - f.x, t.y - f.y) < f.r + t.r + 5){ a.hitB = true; hitF(f, t, m, a.dir.x*(a.n > 2 ? 300 : 120), a.dir.y*(a.n > 2 ? 300 : 120)); shakeFx(a.n > 2 ? 9 : 5); shockFx(t.x, t.y, a.n > 2 ? 34 : 22, ['#ffb347','#ffffff'], .35); raysFx(t.x, t.y - 12, 22, 9, ['#ffffff','#ffb347'], .3); sfx.punch(); a.run = Math.min(a.run, .12); } }
+    else if((a.turn -= dt) <= 0){ if(++a.n > 3 || !live){ endAct(f); return; } a.dir = aimMove(f); a.run = .36; a.turn = .16; a.hitB = false; sfx.rumble(); shakeFx(3); }
+    return; }
+  if(a.key === 'lightsOut'){
+    if(!a.out && a.t >= .95){ a.out = true; f.vanishT = 0; f.vanishBx = false;
+      if(live){ const v = viewOf(t), s = v === 'front' ? -1 : v === 'back' ? 1 : 0, bx = v === 'side' ? -t.face : 0; f.x = t.x + bx*24; f.y = t.y + s*24; clampF(f); const dx = t.x - f.x, dy = t.y - f.y, d = hyp(dx, dy) || 1; a.dir = {x:dx/d, y:dy/d};
+        vanishFx(f.x, f.y, szOf(f), true); slashFx(t.x, t.y, Math.atan2(dy, dx), 3, 26, ['#9a6bff','#f0e0ff','#ffffff']); hitF(f, t, m, dx/d*200, dy/d*200); flashFx(.3, '#c9b0ff'); shakeFx(8); sfx.shadow(); } }
+    if(a.t >= 1.35) endAct(f); return; }
+  if(a.key === 'hundredFists'){
+    const dx = live ? t.x - f.x : 0, dy = live ? t.y - f.y : 0, d = hyp(dx, dy) || 1; if(live){ a.dir = {x:dx/d, y:dy/d}; if(d > f.r + t.r + 4 && !isStuck(f)){ f.x += dx/d*95*dt; f.y += dy/d*95*dt; clampF(f); } }
+    a.tk -= dt; if(a.tk > 0) return;
+    if(a.n < 12){ a.n++; a.tk = .085; const an = Math.atan2(a.dir.y, a.dir.x) + rand(-.5, .5); fistFx(f.x + a.dir.x*24 + rand(-7, 7), f.y + a.dir.y*20 + rand(-7, 7), an, ['#ff7a3a','#c84818','#fff0d0','#ffffff'], .75); if(live && d <= m.range + t.r){ hitF(f, t, m, 0, 0, {tick:true}); shakeFx(2); } sfx.jab(); if(a.n === 12) a.tk = .28; }
+    else { fistFx(f.x + a.dir.x*26, f.y + a.dir.y*22, Math.atan2(a.dir.y, a.dir.x), ['#ffd23a','#ff7a3a','#fff0d0','#ffffff'], 2.4); if(live && d <= m.range + t.r + 4){ t.inv = 0; hitF(f, t, m, a.dir.x*320, a.dir.y*320, {scale:7}); shockFx(t.x, t.y, 40, ['#ffd23a','#ffffff','#ff7a3a'], .45); raysFx(t.x, t.y - 12, 32, 12, ['#ffffff','#ffd23a'], .35); } flashFx(.3, '#fff0d0'); shakeFx(9); sfx.punch(); endAct(f); }
+    return; }
+  if(a.t >= .4) endAct(f);
+}
+function bxTick(p, dt){
+  const o = p.o, m = p.m, t = opp(o), z = t ? szOf(t) : 1;
+  if(!inFight()) return; p.t += dt;
+  if(o.ko || (o !== P && o !== E) || (p.tg && (p.tg.ko || p.tg !== t))){ p.dead = true; return; }
+  const live = t && !t.ko && !isVanished(t), near = r => live && hyp(t.x - p.x, t.y - p.y) <= r + t.r, follow = sp => { if(!live) return; const dx = t.x - p.x, dy = t.y - p.y, d = hyp(dx, dy); if(d > .5){ const q = Math.min(d, sp*dt); p.x += dx/d*q; p.y += dy/d*q; } };
+  switch(p.ty){
+    case 'head': {   // THUNDERHEAD: drifts after the foe, stops for a blink, strikes
+      const at = 1 + p.n*.8; if(p.t < at - .3) follow(82);
+      if(p.t >= at){ p.n++; p.z0 = p.t; const h = 34 + 20*z; fx.push({k:'strike', x:p.x, y:p.y, y0:p.y - h, t:0, d:.3, re:0}); shockFx(p.x, p.y, 24, ['#ffe95c','#ffffff'], .35); fx.push({k:'arcs', x:p.x, y:p.y - 4, R:20, n:4, cols:['#ffe95c','#ffffff'], t:0, d:.25}); burstFx(p.x, p.y - 4, 12, ['#ffe95c','#ffffff','#7fe3ff'], 90); flashFx(p.n > 4 ? .4 : .2, '#fff7b0'); shakeFx(p.n > 4 ? 7 : 4); sfx.thunder(); if(near(m.radius)) hitF(o, t, m, 0, 0); }
+      if(p.n >= 5 && p.t > p.z0 + .35) p.dead = true; break; }
+    case 'sun': {   // SUNFALL: falls, bursts, and the ground burns for a while
+      if(p.t < .35) follow(60);
+      if(p.t >= 1 && !p.hit){ p.hit = true; p.tk = .5; if(near(m.radius)) hitF(o, t, m, 0, 0); flashFx(.55, '#ffe9b0'); shakeFx(10); shockFx(p.x, p.y, 58, ['#ffd23a','#ff7a1a','#ffffff'], .6); raysFx(p.x, p.y - 6, 40, 16, ['#ffd23a','#ffffff','#ff7a1a'], .45); burstFx(p.x, p.y - 6, 40, ['#ffd23a','#ff7a1a','#fff6c8'], 150, {glow:1}); chunksFx(p.x, p.y, 10); sfx.thunder(); }
+      if(p.hit){ p.tk -= dt; if(p.tk <= 0){ p.tk = .5; if(near(m.radius - 4)) hitF(o, t, m, 0, 0, {tick:true, scale:.1}); } const an = rand(0, 6.28), r = m.radius*Math.sqrt(Math.random()); parts.push({k:'ember', x:p.x + Math.cos(an)*r, y:p.y + Math.sin(an)*r*.6, vx:rand(-6, 6), vy:rand(-36, -16), t:0, life:rand(.3, .6), s:1}); }
+      if(p.t > 5) p.dead = true; break; }
+    case 'wave': {   // TIDAL WALL
+      p.y += p.s*165*dt; shakeFx(1.5); for(let i = 0; i < 3; i++) parts.push({k:'drop', x:rand(A.x + 2, A.x + A.w - 2), y:p.y + rand(-14, 2), vx:rand(-14, 14), vy:rand(-50, -20) + p.s*40, t:0, life:.4, s:Math.random() < .4 ? 2 : 1, g:160});
+      if(live && !p.hit.includes(t) && Math.abs(t.y - p.y) < 13){ p.hit.push(t); hitF(o, t, m, 0, p.s*330); splash(t.x, t.y); shakeFx(6); }
+      if(p.s < 0 ? p.y < A.y - 12 : p.y > A.y + A.h + 14) p.dead = true; break; }
+    case 'eye': {   // EYE OF THE STORM: draws the foe in, then flings it across the arena
+      const dx = live ? p.x - t.x : 0, dy = live ? p.y - t.y : 0, d = hyp(dx, dy) || 1;
+      if(p.t < 1.5){ if(live && d < m.pull && d > 5 && !(t.liftT > 0)){ const q = (34 + 62*(1 - d/m.pull))*dt*(roleOf(t).weight > 1.1 ? .85 : 1); t.x += dx/d*q; t.y += dy/d*q; clampF(t); } const an = rand(0, 6.28), r = rand(40, 95); parts.push({k:'spark', x:p.x + Math.cos(an)*r, y:p.y - 8 + Math.sin(an)*r*.6, vx:-Math.cos(an)*r*1.6 - Math.sin(an)*60, vy:-Math.sin(an)*r + Math.cos(an)*36, t:0, life:.45, s:1, col:Math.random() < .5 ? '#ffffff' : '#9fc8ff'}); }
+      else if(!p.hit){ p.hit = true; if(near(m.radius)){ const ax = t.x - o.x, ay = t.y - o.y, q = hyp(ax, ay) || 1; hitF(o, t, m, ax/q*430, ay/q*430); } shockFx(p.x, p.y, 56, ['#ffffff','#9fc8ff'], .5); burstFx(p.x, p.y - 10, 30, ['#ffffff','#9fc8ff'], 150); shakeFx(8); flashFx(.2, '#e8f4ff'); sfx.whoosh(); }
+      if(p.t > 1.85) p.dead = true; break; }
+    case 'bloom': {   // BLACK BLOOM: grows on the foe; every second hurts more than the last
+      p.x = t.x; p.y = t.y; if(Math.random() < .3 + p.n*.1) parts.push({k:'bubble', x:p.x + rand(-12, 12), y:p.y - rand(2, 22), vx:rand(-6, 6), vy:rand(-26, -10), t:0, life:.5, col:Math.random() < .5 ? '#a44fd6' : '#e08aff'});
+      if(p.t >= p.n + 1){ p.n++; hitF(o, t, m, 0, 0, {tick:true, scale:p.n}); fx.push({k:'ring', x:p.x, y:p.y - 10, t:0, d:.35, col:'#a44fd6'}); burstFx(p.x, p.y - 12, 4 + p.n*3, ['#a44fd6','#2a1038','#e08aff'], 50 + p.n*12); shakeFx(p.n); sfx.psn(); }
+      if(p.n >= 6) p.dead = true; break; }
+    case 'rock': {   // MOUNTAIN DROP: comes down, then stands in the way
+      if(p.t < .4) follow(70);
+      if(p.t >= .95 && !p.hit){ p.hit = true; if(near(m.radius)){ const dx = t.x - p.x, dy = t.y - p.y, d = hyp(dx, dy) || 1; hitF(o, t, m, dx/d*170, dy/d*170); } shakeFx(12); shockFx(p.x, p.y, 48, ['#f4ecd8','#c9a66b'], .5); chunksFx(p.x, p.y, 20, undefined, 120); for(let i = 0; i < 14; i++) dust(p.x + rand(-22, 22), p.y + rand(-4, 6)); sfx.slab(); sfx.rumble(); }
+      if(p.hit){ for(const f of [P, E]) if(f && !f.ko && !(f.hop > 0)){ const dx = f.x - p.x, dy = f.y - p.y, d = hyp(dx, dy) || 1, q = 19 + f.r*.6; if(d < q){ f.x = p.x + dx/d*q; f.y = p.y + dy/d*q; clampF(f); } }
+        for(const q of projs) if(q !== p && q.k !== 'bx' && q.o !== o && !q.dead && (q.vx || q.vy) && hyp(q.x - p.x, q.y - (p.y - 12)) < 22){ q.dead = true; burstFx(q.x, q.y, 6, ['#c9a66b','#8d8577'], 60); } }
+      if(p.t > 6){ p.dead = true; chunksFx(p.x, p.y - 6, 18); shakeFx(3); sfx.shatter(); } break; }
+    case 'maw': {   // NIGHTMARE MAW: the jaws snap shut, and half of what they take goes to the user
+      if(p.t < .45) follow(80);
+      if(p.t >= .85 && !p.hit){ p.hit = true; if(near(m.radius)){ const was = t.hp; hitF(o, t, m, 0, 0); const got = was - t.hp; if(got > 0){ bxHeal(o, got*m.drain); for(let i = 0; i < 14; i++) parts.push({k:'bubble', to:o, x:p.x + rand(-10, 10), y:p.y - 10 + rand(-8, 8), vx:rand(-40, 40), vy:rand(-50, 0), t:-rand(0, .2), life:rand(.45, .7), col:i % 2 ? '#ff5a6a' : '#7be07b'}); } } shakeFx(9); flashFx(.25, '#ff9aa8'); burstFx(p.x, p.y - 8, 18, ['#d0304a','#24060f','#ffb0b8'], 110); sfx.bite(); sfx.growl(); }
+      if(p.t > 1.2) p.dead = true; break; }
+    case 'nova': if(p.t > .9) p.dead = true; break;
+    case 'rift': {   // FAULTLINE: tears open from the user outwards, and stays open for a while
+      const hd = live ? Math.min(...p.pts.map(q => hyp(t.x - q[0], t.y - q[1]))) : 999;
+      if(p.t < .5){ shakeFx(6); for(const q of p.pts) if(q[2] < p.t*900 && q[2] > p.t*900 - 40 && Math.random() < .6) chunksFx(q[0], q[1], 2); }
+      if(p.t >= .16 && !p.hit){ p.hit = true; if(hd < m.radius + t.r){ hitF(o, t, m, 0, 0); shockFx(t.x, t.y, 28, ['#ffb050','#f4d08a'], .4); } }
+      p.tk -= dt; if(p.t > .7 && p.t < 5 && p.tk <= 0 && hd < 9 + t.r*.5){ p.tk = .5; hitF(o, t, m, 0, 0, {tick:true, scale:.13}); if(!t.ko) weaken(t, {dur:.7, spd:.55, pow:1}); }
+      if(p.t > 5.4) p.dead = true; break; }
+    case 'vines': {   // OVERGROWTH
+      p.tk -= dt; if(p.t > .8 && p.t < 6.4 && p.tk <= 0){ p.tk = .5; if(live && !(t.hop > 0)){ hitF(o, t, m, 0, 0, {tick:true}); if(!t.ko) t.weak = {t:.7, spd:.6, pow:1}; for(let i = 0; i < 5; i++) parts.push({k:'spark', x:t.x + rand(-9, 9), y:t.y - rand(0, 10), vx:rand(-20, 20), vy:rand(-50, -20), t:0, life:.35, s:1, col:i % 2 ? '#7fd63a' : '#d8423c', g:120}); } }
+      if(p.t > 6.8) p.dead = true; break; }
+    case 'mind': p.x = t.x; p.y = t.y; if(!(t.liftT > 0)) p.dead = true; break;
+    case 'stars': {   // STARFALL: five come down on the foe, five land around it; every one that lands gives the user a little HP
+      p.tk -= dt; if(p.n < 10 && p.tk <= 0){ p.tk = .27; const cl = p.n % 2 === 0 && live, c = live ? t : o; p.n++; p.L.push({x:clamp(c.x + (cl ? rand(-7, 7) : rand(-46, 46)), A.x + 8, A.x + A.w - 8), y:clamp(c.y + (cl ? rand(-6, 6) : rand(-40, 40)), A.y + 20, A.y + A.h - 6), t:0}); }
+      for(const q of p.L){ q.t += dt; if(q.t >= .5 && !q.hit){ q.hit = true; if(live && hyp(t.x - q.x, t.y - q.y) < m.radius + t.r) hitF(o, t, m, 0, 0); bxHeal(o, o.maxHp*m.heal); shockFx(q.x, q.y, 18, ['#ffd84a','#ff9ae0'], .3); burstFx(q.x, q.y - 4, 9, ['#ffd84a','#ffffff','#ff9ae0'], 80, {glow:1}); parts.push({k:'bubble', to:o, x:q.x, y:q.y - 6, vx:rand(-20, 20), vy:-40, t:0, life:.55, col:'#ffd84a'}); shakeFx(2); tone(1400 + rand(0, 500), 900, .12, 'triangle', .025); } }
+      if(p.n >= 10 && p.L.every(q => q.t > .7)) p.dead = true; break; }
+  }
+}
+// ---- how they look: ring and disc are flat on the floor
+function bxRing(x, y, r, c, n = 24, sp = 0){ for(let i = 0; i < n; i++){ const an = i/n*6.283 + sp; px(x + Math.cos(an)*r - .5, y + Math.sin(an)*r*.6 - .5, 2, 1, c); } }
+function bxDisc(x, y, r, c, al){ ctx.globalAlpha = al; const h = r*.6; for(let dy = -Math.floor(h); dy <= h; dy++){ const w = r*Math.sqrt(1 - (dy/(h + .5))**2); px(x - w, y + dy, Math.round(w*2), 1, c); } ctx.globalAlpha = 1; }
+function bxBall(x, y, r, cols){ for(let dy = -r; dy <= r; dy++) for(const [k, c] of cols){ const q = r*k; if(Math.abs(dy) > q) continue; const w = Math.round(Math.sqrt(q*q - dy*dy)); px(x - w, y + dy, w*2 + 1, 1, c); } }
+function drawBx(p, layer){
+  const t = p.t, m = p.m, x = Math.round(p.x), y = Math.round(p.y), u = layer === 'under', warn = (r, c, k) => { bxDisc(x, y, r*(.4 + .6*k), c, .16 + .2*k); ctx.globalAlpha = .55 + .4*Math.sin(time*22); bxRing(x, y, r, c, 28, time*2); ctx.globalAlpha = 1; };
+  switch(p.ty){
+    case 'head': { const at = 1 + p.n*.8, k = clamp((t - at + .8)/.8, 0, 1);
+      if(u){ if(p.n < 5) warn(m.radius, t > at - .3 ? '#ffe95c' : '#5a6484', k); break; }
+      const tg = p.tg, cy = y - 34 - Math.round(20*szOf(tg)) + Math.round(Math.sin(time*3)*1.5), g = clamp(t/.35, 0, 1), dk = t > at - .3 && p.n < 5 && Math.floor(time*20) % 2;
+      for(const [ox, oy, r] of [[-13, 2, 6], [13, 2, 6], [-6, -2, 8], [6, -3, 9], [0, 1, 8]]) bxBall(x + Math.round(ox*g), cy + oy, Math.max(1, Math.round(r*g)), [[1, '#1c2238']]);
+      for(const [ox, oy, r] of [[-13, 2, 5], [13, 2, 5], [-6, -2, 7], [6, -3, 8], [0, 1, 7]]) bxBall(x + Math.round(ox*g), cy + oy, Math.max(1, Math.round(r*g)), [[1, dk ? '#a8b0cc' : '#4a5474']]);
+      for(const [ox, oy, r] of [[-7, -5, 4], [5, -7, 5]]) bxBall(x + Math.round(ox*g), cy + oy, Math.max(1, Math.round(r*g)), [[1, dk ? '#ffffff' : '#7a86a8']]);
+      for(let i = 0; i < 5; i++) px(x - 8 + i*4, cy + 13, 2, 2, i < 5 - p.n ? '#ffe95c' : '#2a3048'); break; }
+    case 'sun': if(!p.hit){ if(u){ warn(m.radius, '#ff9a3a', clamp(t, 0, 1)); break; }
+        const k = clamp(t, 0, 1), sy = y - Math.round((1 - k*k)*170) - 6, r = 9 + Math.round(k*4); for(let i = 0; i < 12; i++){ const an = i/12*6.283 + time*3, L = r + 4 + (i % 2)*3 + Math.sin(time*18 + i)*1.5; pline(x + Math.cos(an)*r, sy + Math.sin(an)*r, x + Math.cos(an)*L, sy + Math.sin(an)*L, i % 2 ? '#ff7a1a' : '#ffd23a', 2); }
+        for(let i = 1; i < 6; i++){ ctx.globalAlpha = .4 - i*.06; bxBall(x, sy - i*7, Math.max(2, r - i), [[1, '#ff7a1a']]); } ctx.globalAlpha = 1; bxBall(x, sy, r, [[1, '#ff7a1a'], [.8, '#ffb02a'], [.55, '#ffe27a'], [.3, '#fffbe0']]); }
+      else if(u){ const k = t > 4.3 ? clamp((5 - t)/.7, 0, 1) : 1; bxDisc(x, y, m.radius, '#2a0e06', .55*k); bxDisc(x, y, m.radius - 4, '#7a1e08', .55*k); ctx.globalAlpha = k;
+        for(let i = 0; i < 22; i++){ const an = i*2.4 + p.s, r = m.radius*Math.sqrt((i + .5)/22)*.92, fx_ = x + Math.cos(an)*r, fy = y + Math.sin(an)*r*.6, h = 3 + Math.floor((Math.sin(time*11 + i*1.7) + 1)*2.5); px(fx_ - 1, fy - h, 3, h + 1, '#ff5a1a'); px(fx_, fy - h - 1, 1, h, '#ffb02a'); px(fx_, fy - 1, 1, 2, '#fff1a0'); } ctx.globalAlpha = 1; } break;
+    case 'wave': { if(u){ ctx.globalAlpha = .3; const h = 44; px(A.x, p.s < 0 ? y : y - h, A.w, h, '#2f7ad8'); ctx.globalAlpha = 1; break; }
+      ctx.save(); ctx.beginPath(); ctx.rect(A.x, A.y, A.w, A.h); ctx.clip();
+      for(let i = 0; i < A.w; i += 3){ const wx = A.x + i, b = Math.sin(i*.09 + time*5)*2.5 + Math.sin(i*.21 - time*7)*1.5, top = Math.round(y - 24 + b), foot = y + 6; px(wx, top, 3, foot - top, '#1f5ab0'); px(wx, top + 3, 3, 13, '#2f7ad8'); px(wx, top + 5, 3, 5, '#5ab0f0'); px(wx, top - 1, 3, 4, '#ffffff'); if((i/3 | 0) % 3 === 0) px(wx, top + 2, 2, 4, '#dff4ff'); if((i/3 | 0) % 5 === 1) px(wx, top + 12 + (Math.floor(time*10 + i) % 6), 1, 4, '#7fd0ff'); px(wx, foot - 2, 3, 2, (i/3 | 0) % 2 ? '#dff4ff' : '#7fd0ff'); }
+      ctx.restore(); break; }
+    case 'eye': { const k = t < 1.5 ? clamp(t/.3, 0, 1) : clamp((1.85 - t)/.35, 0, 1);
+      if(u){ bxDisc(x, y, 40*k, '#0e1830', .4*k); ctx.globalAlpha = .8*k; for(let j = 0; j < 4; j++) for(let i = 0; i < 26; i++){ const f = i/26, an = j*1.571 + f*4.2 - time*7, r = 6 + f*56*k; px(x + Math.cos(an)*r, y + Math.sin(an)*r*.6, 2, 1, i % 3 ? '#9fc8ff' : '#ffffff'); } ctx.globalAlpha = 1; break; }
+      drawTwister(x, y, 38*k, 8 + 12*k, time, .85*k); break; }
+    case 'bloom': { const q = clamp(t/6, 0, 1), z = szOf(p.tg);
+      if(u){ bxDisc(x, y, 9 + q*17, '#1a0826', .5); const n = 7; for(let i = 0; i < n; i++){ const an = i/n*6.283 + Math.sin(time*1.5)*.1, L = 7 + q*17; for(let j = 0; j < L; j += 2){ const w = Math.max(1, Math.round(4*Math.sin(j/L*3.1))); px(x + Math.cos(an)*j - w/2, y + Math.sin(an)*j*.6 - w/2, w + 1, w, j > L*.6 ? '#a44fd6' : '#3a1250'); } } bxRing(x, y, 5 + q*4, '#e08aff', 12, -time*2); break; }
+      for(let i = 0; i < p.n; i++){ const an = i/6*6.283 + time*1.2; px(x + Math.cos(an)*13*z - 1, y - 14*z + Math.sin(an)*5 - 1, 3, 3, '#2a1038'); px(x + Math.cos(an)*13*z, y - 14*z + Math.sin(an)*5, 1, 1, '#e08aff'); } break; }
+    case 'rock': { const k = clamp(t/.95, 0, 1); if(!p.hit){ if(u){ warn(m.radius, '#c9a66b', k); break; } } else if(u){ bxDisc(x, y + 2, 25, '#1a120a', .45); break; }
+      const h = p.hit ? 0 : Math.round((1 - k*k)*190), sk = p.hit && t > 5.3 ? Math.round(Math.sin(time*60)) : 0, by = y - h; if(!p.hit && k < .1) break;
+      const W = [12, 16, 19, 21, 22, 23, 23, 22, 21, 21, 20, 19, 18, 17, 15, 13, 11, 8]; W.forEach((w, i) => { const yy = by + 6 - i*2, sh = Math.round(Math.sin(i*1.9 + p.s)*1.4) + sk; px(x - w - 1 + sh, yy, w*2 + 2, 2, K); px(x - w + sh, yy, w*2, 2, '#7a7264'); px(x - w + sh, yy, Math.round(w*1.35), 2, '#948b7a'); if(i > 8) px(x - w + 2 + sh, yy, Math.round(w*.8), 2, '#b4aa94'); });
+      px(x - 10 + sk, by - 29, 13, 1, '#d8cfb8'); for(const [ax, ay, L] of [[4, -8, 8], [-8, -14, 6], [9, -18, 5], [-3, -2, 7]]) for(let j = 0; j < L; j++) px(x + ax + (j % 3 === 2 ? 1 : 0) + (j >> 2) + sk, by + ay + j, 1, 1, '#4a4338'); for(const [ax, ay] of [[-15, 0], [-12, 2], [14, 3], [10, 1]]) px(x + ax, by + ay, 3, 2, '#5f8a3e'); break; }
+    case 'maw': { const k = clamp((t - .15)/.35, 0, 1), sn = clamp((t - .78)/.07, 0, 1), out = t > 1 ? clamp((1.2 - t)/.2, 0, 1) : 1;
+      if(u){ bxDisc(x, y, 30*k, '#0a0208', .7*out); if(!p.hit) warn(m.radius, '#d0304a', clamp(t/.85, 0, 1)); break; }
+      ctx.globalAlpha = k*out; const gap = 34*(1 - sn) + 1, jaw = (s) => { const by = y - 12 + s*gap; for(let i = -26; i <= 26; i += 2){ const cv = Math.round(Math.sqrt(1 - (i/27)**2)*13), top = s < 0 ? by - cv : by; px(x + i, top, 2, cv, '#24060f'); px(x + i, s < 0 ? by - cv : by + cv - 2, 2, 2, '#d0304a'); px(x + i, s < 0 ? by - 2 : by, 2, 2, '#7a1828'); }
+        for(let i = -24; i <= 20; i += 7) for(let j = 0; j < 8; j++){ const w = 6 - Math.floor(j*.75); if(w > 0) px(x + i + (6 - w)/2, s < 0 ? by + j : by - 1 - j, w, 1, j < 2 ? '#d8c8b8' : '#ffffff'); } }; jaw(-1); jaw(1);
+      const ey = y - 12 - gap - 20; for(const s of [-1, 1]){ px(x + s*11 - 3, ey, 7, 3, '#ff3b52'); px(x + s*11 - 1, ey, 2, 3, '#fff0a0'); } ctx.globalAlpha = 1; break; }
+    case 'nova': { const k = clamp(t/.3, 0, 1), al = 1 - clamp((t - .4)/.5, 0, 1); if(u){ bxDisc(x, y, m.radius*k, '#cfefff', .5*al); ctx.globalAlpha = al; bxRing(x, y, m.radius*k, '#ffffff', 40); bxRing(x, y, m.radius*k*.7, '#9fe8ff', 30, .1); ctx.globalAlpha = 1; break; }
+      ctx.globalAlpha = al; for(let i = 0; i < 16; i++){ const an = i/16*6.283 + .2, r = m.radius*k*(i % 2 ? .95 : .62), h = Math.round((i % 2 ? 15 : 21)*k), ix = x + Math.cos(an)*r, iy = y + Math.sin(an)*r*.6; for(let j = 0; j < h; j++){ const w = Math.max(1, Math.round(5*(1 - j/h))); px(ix - w/2 - 1, iy - j, w + 2, 1, '#2a6aa8'); px(ix - w/2, iy - j, w, 1, j % 5 < 2 ? '#ffffff' : '#9fe8ff'); } } ctx.globalAlpha = 1; break; }
+    case 'rift': { if(!u) break; const L = t*900, k = t > 4.8 ? clamp((5.4 - t)/.6, 0, 1) : 1, P_ = p.pts.filter(q => q[2] < L); if(P_.length < 2) break;
+      for(const [ex, c] of [[3, '#4a2e18'], [1.5, '#1a0c06'], [-.8, '#ff7a2a'], [-2, '#ffd07a']]) for(let i = 1; i < P_.length; i++){ const w = (P_[i][3] + ex)*k; if(w < .5) continue; pline(P_[i-1][0], P_[i-1][1], P_[i][0], P_[i][1], c, Math.max(1, Math.round(w*(ex < 0 ? .8 + .2*Math.sin(time*6 + i) : 1)))); }
+      break; }
+    case 'vines': { const out = t > 6 ? clamp((6.8 - t)/.8, 0, 1) : 1; if(u){ ctx.globalAlpha = .2*clamp(t, 0, 1)*out; px(A.x, A.y, A.w, A.h, '#1d4a12'); ctx.globalAlpha = 1; }
+      for(const q of p.v){ const g = clamp((t - q[4])/.45, 0, 1)*out; if(g <= 0) continue; const [vx, vy, an, ty] = q;
+        if(u){ let ax = vx, ay = vy, b = an; for(let j = 0; j < 14*g; j++){ b += Math.sin(j*.7 + an*3)*.35; ax += Math.cos(b)*2.4; ay += Math.sin(b)*1.5; if(ax < A.x + 1 || ax > A.x + A.w - 3 || ay < A.y + 1 || ay > A.y + A.h - 3) break; px(ax, ay + 1, 3, 2, '#1d3a10'); px(ax, ay, 3, 2, j % 4 === 1 ? '#7fd63a' : '#3f8a2c'); if(j % 4 === 2) px(ax + 1, ay - 2, 1, 2, '#e8e0c8'); } }
+        else if(ty === 0){ const h = Math.round((11 + Math.sin(time*3 + an)*2)*g); for(let j = 0; j < h; j++){ const w = j < h*.6 ? 3 : 2, ox = Math.round(Math.sin(j*.45 + time*2 + an)*2.2); px(vx + ox - 1, vy - j, w + 2, 1, '#1d3a10'); px(vx + ox, vy - j, w, 1, j % 3 ? '#4f9a34' : '#8ae04a'); } if(g > .8){ const ox = Math.round(Math.sin(h*.45 + time*2 + an)*2.2); px(vx + ox - 1, vy - h - 3, 4, 4, '#8a1a2a'); px(vx + ox, vy - h - 2, 2, 2, '#ff6a7a'); } } }
+      break; }
+    case 'mind': { const tg = p.tg, h = liftH(tg); if(u){ bxDisc(x, y, 15, '#3a0a4a', .45); bxRing(x, y, 17, '#ff5fb8', 22, time*5); bxRing(x, y, 12, '#ffffff', 14, -time*7); break; }
+      for(let i = 0; i < 3; i++){ ctx.globalAlpha = .85 - i*.2; bxRing(x, y - h - 4 - i*10, 16 - i*2 + Math.sin(time*9 + i)*1.5, i % 2 ? '#ffffff' : '#ff5fb8', 22, time*(6 + i)*(i % 2 ? -1 : 1)); } ctx.globalAlpha = 1; break; }
+    case 'stars': for(const q of p.L){ if(q.hit) continue; const k = clamp(q.t/.5, 0, 1); if(u){ bxDisc(q.x, q.y, m.radius*(.35 + .65*k), '#ffd84a', .2 + .2*k); ctx.globalAlpha = .8; bxRing(q.x, q.y, m.radius, '#ff9ae0', 18, time*3); ctx.globalAlpha = 1; continue; }
+        const h = (1 - k)*130, sx = Math.round(q.x + h*.35), sy = Math.round(q.y - h - 6); for(let i = 1; i < 7; i++){ ctx.globalAlpha = .7 - i*.1; px(sx + i*2.4, sy - i*6, i < 4 ? 3 : 2, 6, i % 2 ? '#ff9ae0' : '#ffd84a'); } ctx.globalAlpha = 1; star4(sx, sy, 7, '#ffd84a'); star4(sx, sy, 4, '#ffffff'); px(sx - 2, sy - 2, 5, 5, '#ffd84a'); px(sx - 1, sy - 1, 3, 3, '#ffffff'); }
+      break;
+  }
+}
+
 /* ================= SIM ================= */
 function moveFighter(f, ix, iy, dt){
   if(isAsleep(f) || f.enterT > 0 || isFrozen(f)){ ix = 0; iy = 0; }
@@ -9240,7 +9471,7 @@ function moveFighter(f, ix, iy, dt){
   const dashing = a && (a.m.kind==='dash'||a.m.kind==='claw') && a.phase==='active';
   if(!dashing){
     let mult = 1;
-    if(a){ if(a.phase==='wind') mult=.4; else if(a.m.kind==='stream') mult=.35; else if(a.m.kind==='swing' || a.m.kind==='bite' || a.m.kind==='lick' || a.m.kind==='lash') mult=.5; else if(a.m.kind==='groot') mult=.2; else if(a.m.kind==='grab' || a.m.kind==='fig') mult=0; else if(a.m.kind==='sap' || a.m.kind==='fester' || a.m.kind==='blight') mult=.3; else if(a.m.kind==='taproot') mult = a.phase==='wind' ? .3 : 0; else if(a.m.kind==='whip') mult=.6; else if(a.m.kind==='barrage') mult=.8; else if(a.m.kind==='beam') mult=.08; if(a.m.kind==='beam' && a.phase==='wind') mult=.3; }
+    if(a){ if(a.phase==='wind') mult=.4; else if(a.m.kind==='bx') mult = a.key==='lightsOut' || a.key==='lastStampede' || a.key==='hundredFists' ? 0 : .5; else if(a.m.kind==='stream') mult=.35; else if(a.m.kind==='swing' || a.m.kind==='bite' || a.m.kind==='lick' || a.m.kind==='lash') mult=.5; else if(a.m.kind==='groot') mult=.2; else if(a.m.kind==='grab' || a.m.kind==='fig') mult=0; else if(a.m.kind==='sap' || a.m.kind==='fester' || a.m.kind==='blight') mult=.3; else if(a.m.kind==='taproot') mult = a.phase==='wind' ? .3 : 0; else if(a.m.kind==='whip') mult=.6; else if(a.m.kind==='barrage') mult=.8; else if(a.m.kind==='beam') mult=.08; if(a.m.kind==='beam' && a.phase==='wind') mult=.3; }
     const sp = f.sp.speed*mult*(f.isPlayer ? 1 : DIFF.spd)*(f.rush && !a ? f.sp.passive.speed : 1)*(inDread(f) ? dreadOf(f).sp.passive.slow : 1)*vineSlow(f)*(f.weak && f.weak.t > 0 ? f.weak.spd : 1)*(f.after ? f.sp.passive.speed : 1)*(f.snareT > 0 ? (f.snareK || SPECIES.armaven.passive.slow) : 1)*(f.rootT > 0 || f.gripping ? 0 : 1)*(f.hasteT > 0 ? f.hasteK : 1);
     const own = iceAt(f, true), sp2 = own ? sp*permaOf(f).grip : sp;
     let vx = ix*sp2, vy = iy*sp2;
@@ -9321,6 +9552,7 @@ function update1(dt){
   goT = Math.max(0, goT-dt);
   const amb = (ga.on && ga.tw && BC_AMB[ga.tw]) || MAPS[curMap].amb;
   if(ga.on && ga.tw === 'storm' && state === 'fight') bcStormTick(dt);
+  if(ga.on && ga.boss && state === 'fight') kpTick(dt);
   if(amb){ ambAcc += amb.rate*dt; while(ambAcc >= 1){ ambAcc -= 1; spawnAmb(amb); } }
   updateProjs(dt); updateTraps(dt); updateIce(dt); updatePuddles(dt); updateBlights(dt); updateParts(dt);
   for(const e of fx){ e.t += e.k==='tint' ? rawDt : dt; if(e.re!==undefined) e.re -= dt; }
@@ -9636,6 +9868,7 @@ function updateProjs(dt){
     if(p.k==='root'){ graspTick(p, dt); continue; }
     if(p.k==='troot'){ taprootTick(p, dt); continue; }
     if(p.k==='rfall'){ rockfallTick(p, dt); continue; }
+    if(p.k==='bx'){ bxTick(p, dt); continue; }
     if(p.k==='mfall'){ moonfallTick(p, dt); continue; }
     if(p.k==='crescent'){ crescentTick(p, dt); continue; }
     if(p.k==='dpatch'){ dustPatchTick(p, dt); continue; }
@@ -10014,6 +10247,7 @@ function drawSlab(x0, y0, t){
   ctx.restore();
 }
 function drawProj(p){
+  if(p.k==='bx'){ drawBx(p, 'over'); return; }
   if(p.k==='crescent'){ drawCrescent(p); return; }
   if(p.k==='ddust'){ drawDreamDust(p); return; }
   if(p.k==='dpatch') return;   // drawn on the ground, under everyone
@@ -11094,11 +11328,11 @@ function render0(){
   drawScars(); drawLandLight();
   drawTrails();
   drawIce();
-  drawPuddles(); drawBlights(); for(const p of projs) if(p.k==='dpatch') drawDustPatch(p);
+  drawPuddles(); drawBlights(); for(const p of projs) if(p.k==='dpatch') drawDustPatch(p); else if(p.k==='bx') drawBx(p, 'under');
   drawTraps();
   for(const e of fx) drawFx(e,'under');
   if(!suOn()) for(const f of fighters()) if(f){ drawDread(f); drawVines(f); drawSand(f); drawVeil(f); }
-  drawWeather(); drawNight('under');
+  drawWeather(); drawNight('under'); drawKp(true);
   if(suOn()) suBeam();
   const fs = (suOn() ? suCast() : fighters().filter(Boolean)).sort((a,b)=>a.y-b.y);
   for(const f of fs){ drawFighter(f); drawIceBlock(f); }
@@ -11109,7 +11343,7 @@ function render0(){
   drawParts();
   for(const p of projs) drawProj(p);
   for(const f of fighters()) if(f && !f.ko && f.act && f.act.m.kind==='beam' && f.act.phase==='active') drawBeam(f, f.act);
-  drawNight('over');
+  drawNight('over'); drawKp(false);
   if(br) drawBrTags();
   if(state==='intro'){ if(br) brDrawIntro(); else drawIntro(); }
   for(const e of fx) if(e.k !== 'callout') drawFx(e,'over');
@@ -11817,28 +12051,28 @@ const TITLES = {};
    row without one always does; at least 1 pack in 8 holds an EVOLUTION CHARM.
    COSMETIC PACKS (1500; the BIG one 4000 with 5 drops and a LEGENDARY for sure) roll from COSMETICS; while that list is empty
    they're COMING SOON. A cosmetic you already have turns into coins (COS_DUPE).
-   SNACKS give a critter XP. A SCROLL teaches a critter a level-up move whose level it has reached; there's no other way to learn one (COMMON: its first 3, RARE: the next 3,
-   LEGENDARY: any of the last 3, and the 7th on). A critter can't level past its next evolution (or armor stage) until it uses an EVOLUTION CHARM.
+   SNACKS give a critter XP. A SCROLL teaches a critter a level-up move whose level it has reached; there's no other way to learn one. Each move has one
+   rarity (moveRar) and only the scroll of that rarity teaches it. A critter can't level past its next evolution (or armor stage) until it uses an EVOLUTION CHARM.
    Critters that could already evolve when charms came in got one charm each (once a free evolution, coins.free: turned into charms).
    Saved under critterclash.coins: {v:1, c: coins now, earned, packs: unlock packs, cpk / bcpk: cosmetic packs, bought, opened,
-   lvPaid: the trainer level packs are paid up to, pity:{crit, charm}, bag:{s,m,l,sc,sr,sl,ch}, taught:{line:[moves]},
+   lvPaid: the trainer level packs are paid up to, pity:{crit, charm, sl}, bag:{s,m,l,sc,sr,sl,ch}, taught:{line:[moves]},
    free:[] (old saves: forms that could evolve once without a charm), evoMig, mvMig: moves learned before scrolls were needed are kept, cos:{id:true}} */
 const COIN = {pack:750, everyOtherTo:20, dev:1000};
 const PACKS = {
-  unlock:{name:'UNLOCK PACK', cost:750, n:3, ic:'packU', desc:'3 drops: XP snacks, move scrolls, evolution charms, maybe a new critter. At least 1 RARE.'},
+  unlock:{name:'UNLOCK PACK', cost:750, n:6, rares:2, ic:'packU', desc:'6 drops: XP snacks, move scrolls, evolution charms, maybe a new critter. At least 2 RARES.'},
   bundle:{name:'UNLOCK BUNDLE', cost:3000, give:5, ic:'packU', desc:'5 UNLOCK PACKS for the price of 4.'},
-  cos:{name:'COSMETIC PACK', cost:1500, n:3, ic:'packC', desc:'3 cosmetics. At least 1 RARE.'},
-  bigcos:{name:'BIG COSMETIC PACK', cost:4000, n:5, legend:true, ic:'packCB', desc:'5 cosmetics. 1 LEGENDARY for sure.'},
-  odds:{L:.01, E:.07, R:.22}, big:.03, god:.001, crit:.05, critPity:20, charmPity:8, critCoins:1500,
+  cos:{name:'COSMETIC PACK', cost:1500, n:5, ic:'packC', desc:'5 cosmetics. At least 1 RARE.'},
+  bigcos:{name:'BIG COSMETIC PACK', cost:4000, n:8, legend:true, ic:'packCB', desc:'8 cosmetics. 1 LEGENDARY for sure.'},
+  odds:{L:.02, E:.08, R:.25}, big:.03, god:.001, crit:.05, critPity:20, charmPity:8, scrollPity:10, critCoins:1500,
 };
 const RARITY = {C:{name:'COMMON', col:'#9a94b8'}, R:{name:'RARE', col:'#4fa3f7'}, E:{name:'EPIC', col:'#c58bff'}, L:{name:'LEGENDARY', col:'#f4b400'}};
 const BAG = {
   s: {name:'SMALL XP SNACK', xp:60, rar:'C', ic:'snackS', desc:'Gives a critter 60 XP.'},
   m: {name:'MEDIUM XP SNACK', xp:200, rar:'R', ic:'snackM', desc:'Gives a critter 200 XP.'},
   l: {name:'LARGE XP SNACK', xp:600, rar:'E', ic:'snackL', desc:'Gives a critter 600 XP.'},
-  sc:{name:'COMMON SCROLL', rar:'C', ic:'scrollC', from:0, to:3, desc:"Teaches a critter one of its first 3 level-up moves, once it reaches the move's level."},
-  sr:{name:'RARE SCROLL', rar:'R', ic:'scrollR', from:3, to:6, desc:"Teaches a critter its 4th, 5th or 6th level-up move, once it reaches the move's level."},
-  sl:{name:'LEGENDARY SCROLL', rar:'L', ic:'scrollL', from:6, to:99, last:3, desc:"Teaches a critter one of its last 3 level-up moves, once it reaches the move's level."},
+  sc:{name:'COMMON SCROLL', rar:'C', ic:'scrollC', desc:"Teaches a critter one of its COMMON moves, once it reaches the move's level."},
+  sr:{name:'RARE SCROLL', rar:'R', ic:'scrollR', desc:"Teaches a critter one of its RARE moves, once it reaches the move's level."},
+  sl:{name:'LEGENDARY SCROLL', rar:'L', ic:'scrollL', desc:"Teaches a critter a LEGENDARY move, its strongest, once it reaches the move's level."},
   ch:{name:'EVOLUTION CHARM', rar:'E', ic:'charm', desc:'Lets a critter evolve, or grow its armor, once it reaches the level.'},
 };
 const HELD_PRICE = {thorn:3000, oak:3000, wind:3000, bark:3000, root:4000, clover:4000}, SHELF_N = 3;
@@ -11847,7 +12081,7 @@ const COSMETICS = {color:[], frame:[], outfit:[], bg:[]};
 const COS_KIND = {color:'CRITTER COLORS', frame:'CARD FRAMES', outfit:'TRAINER OUTFITS', bg:'CARD BACKGROUNDS'};
 const COS_DUPE = {C:100, R:300, E:800, L:2000};
 const cosAll = () => Object.values(COSMETICS).flat();
-const coin0 = () => ({v:1, c:0, earned:0, packs:0, cpk:0, bcpk:0, bought:0, opened:0, lvPaid:1, pity:{crit:0, charm:0}, bag:{s:0, m:0, l:0, sc:0, sr:0, sl:0, ch:0}, taught:{}, free:[], evoMig:0, mvMig:0, cos:{}});
+const coin0 = () => ({v:1, c:0, earned:0, packs:0, cpk:0, bcpk:0, bought:0, opened:0, lvPaid:1, pity:{crit:0, charm:0, sl:0}, bag:{s:0, m:0, l:0, sc:0, sr:0, sl:0, ch:0}, taught:{}, free:[], evoMig:0, mvMig:0, cos:{}});
 let coins = coin0();
 function coinLoad(){ let o = null; try{ o = JSON.parse(STORE.getItem('critterclash.coins') || 'null'); }catch(e){}
   const z = coin0(); o = o && typeof o === 'object' ? o : {};
@@ -12932,11 +13166,12 @@ function saveLoadouts(){ try{ STORE.setItem('critterclash.loadout', JSON.stringi
 const taughtOf = key => coins.taught[lineIdOf(key)] || [];
 // The moves it can equip: its starting moves (LV 0) and every move a scroll taught it. Reaching a move's level only makes it
 // READY (moveReady); evolving doesn't teach the new form's level-up moves either. A move taught before its level (older saves)
-// sits out online (solo === false) until the level is there. Dev mode plays by the same rules, with a stocked bag (devStock).
+// sits out online (solo === false) until the level is there. In dev mode every critter
+// knows every move of its line, no levels or scrolls (its own saves only).
 function knownMoves(key, solo){
   if(!coins.mvMig) moveMigrate();
   const lv = levelOf(key), t = taughtOf(key), own = SPECIES[key].moves;
-  const k = poolOf(key).filter(e => e.move && MOVES[e.move] && (!e.lv || t.includes(e.move) && (solo !== false || lv >= e.lv || own.includes(e.move)))).map(e => e.move);
+  const k = poolOf(key).filter(e => e.move && MOVES[e.move] && (DEV || !e.lv || t.includes(e.move) && (solo !== false || lv >= e.lv || own.includes(e.move)))).map(e => e.move);
   return [...own.filter(m => k.includes(m)), ...k.filter(m => !own.includes(m))];
 }
 const moveReady = (key, e) => !!(e.move && MOVES[e.move]) && levelOf(key) >= e.lv && !knownMoves(key).includes(e.move);   // the level is there: a scroll can teach it
@@ -12949,13 +13184,13 @@ function moveMigrate(){   // once: moves learned by leveling before scrolls were
 }
 // a line's level-up moves in order (what the scrolls go by)
 function lvMovesOf(key){ const id = lineIdOf(key), ll = LINE_LEARN[id]; return (ll ? ll.slice().sort((a, b) => a.lv - b.lv) : learnsetOf(curForm(id))).filter(x => x.move && MOVES[x.move]); }
-// the scrolls that can teach a move, cheapest first: by its place in the line's level-up moves (a LEGENDARY one also teaches any of the last 3)
-function scrollsFor(key, move){ const L = lvMovesOf(key), i = L.findIndex(x => x.move === move); if(i < 0) return [];
-  return Object.keys(BAG).filter(k => BAG[k].from !== undefined && ((i >= BAG[k].from && i < BAG[k].to) || (BAG[k].last && i >= L.length - BAG[k].last))); }
-// the one a TEACH would use: the cheapest you have, else the cheapest that works
-function scrollFor(key, move){ const a = scrollsFor(key, move); coinLoad(); return a.find(k => coins.bag[k] > 0) || a[0] || null; }
+// every level-up move has ONE rarity, by its place in its line: the first 2 (3 in a line of 6 or more) are COMMON, the last one (last 2 in a
+// line of 7 or more) LEGENDARY, and everything between them RARE. Only the scroll of that rarity teaches it.
+function moveRar(key, move){ const L = lvMovesOf(key), n = L.length, i = L.findIndex(x => x.move === move); if(i < 0) return ''; return i < (n >= 6 ? 3 : 2) ? 'C' : i >= n - (n >= 7 ? 2 : 1) ? 'L' : 'R'; }
+const RAR_BAG = {C:'sc', R:'sr', L:'sl'};
+function scrollFor(key, move){ return RAR_BAG[moveRar(key, move)] || null; }
 function teachMove(key, move, use){
-  const t = use && scrollsFor(key, move).includes(use) ? use : scrollFor(key, move); coinLoad(); if(!t || !(coins.bag[t] > 0) || !moveReady(key, poolOf(key).find(e => e.move === move) || {})) return false;
+  const t = scrollFor(key, move); coinLoad(); if(!t || (use && use !== t) || !(coins.bag[t] > 0) || !moveReady(key, poolOf(key).find(e => e.move === move) || {})) return false;
   coins.bag[t]--; const id = lineIdOf(key); (coins.taught[id] ||= []).push(move); coinSave(); return true;
 }
 // online: the equipped moves each player brings (only for the critters they picked), checked on arrival
@@ -13172,7 +13407,7 @@ const MOVE_INFO = {
 };
 const KIND_NAME = {whip:'Status', thunder:'Sky strike', icicle:'Sky strike', eball:'Projectile', dash:'Dash', claw:'Dash', bolt:'Projectile', gust:'Projectile', orb:'Projectile', snore:'Projectile', hypno:'Projectile', swing:'Melee', bite:'Melee', lick:'Melee',
   barrage:'Melee flurry', beam:'Beam', stream:'Stream', spikes:'Trap', quake:'Area', rest:'Support', shot:'Projectile', sand:'Area', harden:'Support', splash:'Support', haste:'Support',
-  boom:'Projectile', blink:'Teleport', ddust:'Projectile', blessing:'Heal', pulse:'Area', swap:'Teleport', vanish:'Teleport', moonfall:'Area', eclipse:'Area'};
+  boom:'Projectile', blink:'Teleport', ddust:'Projectile', blessing:'Heal', pulse:'Area', swap:'Teleport', vanish:'Teleport', moonfall:'Area', eclipse:'Area', bx:'Beacon'};
 let monKey = null, monFrame = 0, monTimer = 0, monCheer = 0, monEquip = null;
 // put a move into an equipped slot; only the move lists are redrawn, so the page doesn't scroll
 function equipInto(slot, move){
@@ -13265,7 +13500,7 @@ function colDmg(key, k, lv = levelOf(key), pow = 1, per = LEVEL.per){   // lv, p
   if(!(m.power > 0) && m.path > 0) m = Object.assign({}, m, {power:m.path});   // MOONSTEP: its moonlit path
   if(!(m.power > 0)) return null;
   if(m.fixed){ const n = Math.round(m.power * lvMult(lv, per) * pow); return {n, txt:String(n), say:`${n} damage`}; }
-  const n = Math.max(1, Math.round(m.power * .925 * multOf(m, sp, {types:[]}).mult * ROLES[sp.role].pow * lvPow(m, lv, per) * pow));
+  const n = Math.max(1, Math.round(m.power * (m.sum || 1) * .925 * multOf(m, sp, {types:[]}).mult * ROLES[sp.role].pow * lvPow(m, lv, per) * pow));
   const many = ['beam','stream','barrage','sand','storm'].includes(m.kind);
   return {n, txt: many ? `${n}/HIT` : m.shots > 1 ? `${n}\u00d7${m.shots}` : String(n), say: `about ${n} damage${many ? ' per hit' : m.shots > 1 ? `, ${m.shots} times` : ''}`};
 }
@@ -13276,7 +13511,6 @@ function moveRow(k){
   b.setAttribute('aria-label', `${m.name}, ${m.type}${d ? ', ' + d.say : ''}`); b.setAttribute('aria-expanded', 'false'); return b;
 }
 // the rarity of a move: the plainest scroll that teaches it (nothing for the moves it starts with)
-const moveRar = (key, move) => { const a = scrollsFor(key, move); return a.length ? BAG[a[0]].rar : ''; };
 const RAR_SCROLL = {C:'scrollC', R:'scrollR', L:'scrollL'};
 function rarMark(b, key, move){ const r = moveRar(key, move); if(!r) return; b.dataset.rar = r; b.insertAdjacentHTML('afterbegin', `<i class="mrar" title="${RARITY[r].name} SCROLL"><img alt="" src="${gaItemIcon(RAR_SCROLL[r])}"></i>`); b.setAttribute('aria-label', `${b.getAttribute('aria-label')}, ${RARITY[r].name.toLowerCase()} scroll move`); }
 function renderMoveLists(key){
@@ -13493,7 +13727,7 @@ function showMonInfo(btn, what, k, keyboard){
   let html;
   if(what === 'locked'){
     const lv = levelOf(monKey), left = k.lv - lv;
-    const st = k.move && MOVES[k.move] ? scrollsFor(monKey, k.move) : [];
+    const st = k.move && MOVES[k.move] ? [scrollFor(monKey, k.move)].filter(Boolean) : [];
     const need = st.map(t => `a <b>${BAG[t].name}</b> (you have ${coins.bag[t] | 0})`).join(' or '), has = st.some(t => coins.bag[t] > 0);
     html = `<p class="mi-t">${st.length ? MOVES[k.move].name : '??? NEW MOVE'}</p><p class="mi-s">${st.length ? `${RARITY[moveRar(monKey, k.move)].name} \u00b7 ` : ''}${left > 0 || !st.length ? `LOCKED \u00b7 OPENS AT LEVEL ${k.lv}` : 'READY TO LEARN'}</p><p>${left > 0
       ? `${left} more level${left > 1 ? 's' : ''} to go${evoStopped(monKey) && evoStop(monKey) < k.lv ? ` (after it ${armorDef(monKey) ? 'grows its armor' : 'evolves'})` : ''}.${st.length ? ` Then teach it with ${need}.` : ''}`
@@ -15296,6 +15530,7 @@ if(ISLE){
 const GA = {
   levels: 'run',   // 'run': each critter starts at startLv and earns climb XP (m.xp, toward its next LV) on every floor cleared, battle or stop (its form follows the run level); 'real': its real level and form
   startLv: 0, heal: .3, team: 3,   // everyone starts a run at LV 0
+  bxLv: 30,    // from this level a critter can learn a BEACON MOVE
   maxLv: 50,   // the Beacon's own top level (MY CRITTERS stops at LEVEL.max): foes and critters keep growing through the Keeper and the first nights
   healAt: n => n <= 5 ? .5 : n <= 10 ? .4 : .3,   // wins heal more on the first floors, while the team is one small critter
   easeAt: n => n <= 4 ? .85 : n <= 9 ? .92 : 1,   // and the first foes hit a little softer
@@ -15830,6 +16065,12 @@ const GA_EV_IDX = {
   ghost:'Answer a riddle for battle gear. Get it wrong and a critter attacks.',
 };
 const ixArtUrl = {};
+function bxIcon(k){   // a Beacon move's picture: a little flame in its colors, on a lamp
+  if(bxIcon[k]) return bxIcon[k]; const c = document.createElement('canvas'); c.width = c.height = 144; const g = c.getContext('2d'), C = BX_COL[k], tc = TYPES[MOVES[k].type].c, r = (x, y, w, h, q) => { g.fillStyle = q; g.fillRect(x*6, y*6, w*6, h*6); };
+  const F = [2, 4, 5, 7, 8, 10, 11, 12, 12, 11, 9]; F.forEach((w, i) => { const x = 12 - (w >> 1) + (i < 4 ? 1 - (i % 2) : 0); r(x - 1, 2 + i, w + 2, 1, '#1a1020'); r(x, 2 + i, w, 1, tc); if(w > 5) r(x + 2, 2 + i, w - 4, 1, i > 6 ? '#ffffff' : C[0]); if(i > 5) r(11, 2 + i, 3, 1, '#ffffff'); });
+  r(11, 1, 3, 1, '#1a1020'); r(5, 13, 14, 1, '#1a1020'); r(4, 14, 16, 3, '#1a1020'); r(5, 14, 14, 2, '#e8ac38'); r(5, 14, 14, 1, '#ffe07a'); r(6, 17, 12, 4, '#1a1020'); r(7, 17, 10, 3, '#8a5a24'); r(7, 17, 3, 3, '#c88a34'); r(4, 21, 16, 2, '#1a1020'); r(5, 21, 14, 1, '#e8ac38');
+  return bxIcon[k] = c.toDataURL();
+}
 function ixEvIcon(k){   // an event's picture, as in the climb
   if(ixArtUrl[k]) return ixArtUrl[k];
   const art = GA_EVENTS[k].art; let u = '';
@@ -15856,6 +16097,7 @@ function ixList(){
     {id:'it', name:'CLIMB ITEMS', list: Object.keys(GA_ITEMS).map(k => { const it = GA_ITEMS[k]; return {k, icon: gaItemIcon(k), name: it.name, got: bcp.it.includes(k), kind: it.held ? 'HELD ITEM' : 'BAG ITEM',
       desc: it.held ? `${it.desc} Works for the whole climb${it.max > 1 ? ` and stacks up to ${it.max}` : ''}.` : `${it.desc} Used from your bag during a climb.`, how:'The supply boat sells them, and rewards and events can give them.'}; })},
     {id:'rel', name:'RELICS', list: Object.keys(GA_REL).map(k => ({k, icon: gaItemIcon(k), name: GA_REL[k].name, got: bcp.rl.includes(k), kind:'RELIC', desc: `${GA_REL[k].desc} Works for the whole climb.`, how:'Beat a Keeper and look in the chest.'}))},
+    {id:'bm', name:'BEACON MOVES', list: BX_KEYS.map(k => ({k, icon: bxIcon(k), name: MOVES[k].name, got: bcp.bm.includes(k), kind:'BEACON MOVE', desc: `${MOVES[k].type}. ${BX_LINE[k]}`, how:`A ${MOVES[k].type.toLowerCase()} critter can learn it at LV ${GA.bxLv} in a climb.`}))},
     {id:'perk', name:'PERKS', list: Object.keys(BC_WS).filter(k => BC_WS[k].t === 'perk').map(k => ({k, icon: gaItemIcon(k), name: BC_WS[k].name, got: bcp.ws.includes(k), kind:'PERK',
       desc: `${BC_WS[k].desc} Always on.`, how: wsCost(k)}))},
     {id:'ev', name:'EVENTS', list: Object.keys(GA_EVENTS).map(k => { const E = GA_EVENTS[k], c = Object.keys(BC_WS).find(x => BC_WS[x].ev === k);
@@ -15867,7 +16109,7 @@ function ixList(){
   ];
 }
 const ixCount = () => { let a = 0, b = 0; for(const sec of ixList()) for(const x of sec.list){ b++; if(x.got) a++; } return [a, b]; };
-const IX_IC = {ks:'crown', it:'potion', rel:'rheart', perk:'tonic', ev:'chest', ms:'msflag', storm:'cloud', ti:'tiribbon'};
+const IX_IC = {ks:'crown', it:'potion', rel:'rheart', bm:'rflame', perk:'tonic', ev:'chest', ms:'msflag', storm:'cloud', ti:'tiribbon'};
 let ixSel = '', ixTab = 'ks';   // the open one: "section:key"
 // a display case per kind: shelves with everything on them, a dark shape for what you haven't found; the plaque below tells about the one you tap
 function ixRender(){ mFlow($('#ixSecs'), ixDraw, {items:'.ixt[data-k]', size:false, dx: () => $('#ixTabs')._dir}); mFresh($('#ixInfo'), ixTab + ixSel); }
@@ -15900,16 +16142,68 @@ function gaStSync(){
 }
 let gaRet = '', gaPg = '', gaRun = null, gaPick = null, gaV = 'hub', gaSel = 0, grPick = null, grOut = null;
 let gaBest0 = {seed:'', best:0};   // the best before this climb started (not saved): a tie is not a new best
+/* KEEPER TRICKS: a Keeper uses its lighthouse (its lamp, or its night's weather) in the fight. One trick at a time (kp.act), always with a
+   warning first and a place to stand. Only the Keeper's battle has them (ga.boss). hurt: how much of your critter's max HP one hit takes. */
+const KP_TRICKS = {
+  beam:   {say:'The Keeper swings the lamp around!', tip:'SLIP PAST THE LIGHT', dur:3.5, hurt:.1, col:['#fff6c8','#ffd23a','#5a3a06']},
+  fog:    {say:'The Keeper sounds the foghorn!',      tip:'FIND THE GAP',        dur:4.6, hurt:.1, col:['#ffffff','#a8c0d8','#1c2a3a']},
+  snow:   {say:'The Keeper shakes the ice loose!',    tip:'WATCH THE SHADOWS',   dur:3.2, hurt:.08, col:['#ffffff','#8fdcff','#123a5a']},
+  storm:  {say:'The Keeper calls down the storm!',    tip:'KEEP MOVING',         dur:3.2, hurt:.07, col:['#fffbd0','#ffd23a','#4a3a08']},
+  blood:  {say:"The Keeper wakes the red moon! %'s hits heal it!", tip:'KEEP YOUR DISTANCE', dur:6, col:['#ffd6d6','#e02a3a','#2a0408']},
+  aurora: {say:'The Keeper draws the lights around %!', tip:'SAVE YOUR BIG MOVES', dur:5, col:['#eafff4','#6affb8','#0a3a3a']},
+};
+const kp = {t:7, act:null}, kpKey = () => ga.tw && KP_TRICKS[ga.tw] ? ga.tw : 'beam';
+function kpHurt(pc, col){   // your critter is caught by a trick
+  const f = P; if(!f || f.ko || isVanished(f) || f.hop > 0 || f.enterT > 0) return false;
+  const dmg = Math.max(1, Math.round(f.maxHp*pc)); f.hp = Math.max(0, f.hp - dmg); f.hurtAt = time; f.flash = .35; floats.push({x:f.x + rand(-5, 5), y:f.y - 4 - 30*szOf(f), t:0, txt:String(dmg), col, size:7}); shakeFx(5); sfx.hit(); if(f.hp <= 0) knockOut(f); return true;
+}
+function kpStart(){
+  const k = kpKey(), T = KP_TRICKS[k], a = kp.act = {k, T, t:0}, cx = v => clamp(v, A.x + 12, A.x + A.w - 12), cy = v => clamp(v, A.y + 34, A.y + A.h - 8);
+  say(T.say.replace('%', E.name)); fx = fx.filter(e => e.k !== 'callout'); fx.push({k:'callout', f:E, txt:T.tip + '!', c:T.col, tc:T.col[1], tier:2, t:0, d:1.4});
+  if(k === 'beam'){ a.dir = Math.random() < .5 ? 1 : -1; a.n = 0; tone(180, 520, .8, 'triangle', .05); }
+  if(k === 'fog'){ const g1 = rand(A.x + 34, A.x + A.w - 34); a.W = [{at:1, gap:g1}, {at:2.2, gap: g1 < A.x + A.w/2 ? g1 + rand(38, 58) : g1 - rand(38, 58)}]; tone(82, 78, 1, 'sawtooth', .06); tone(110, 104, 1, 'square', .03); }
+  if(k === 'snow'){ a.L = []; for(let i = 0; i < 9; i++) a.L.push({at:1.1 + i*.17, x: i % 3 ? rand(A.x + 14, A.x + A.w - 14) : null, y: i % 3 ? rand(A.y + 40, A.y + A.h - 14) : null, near: i % 3 === 0}); for(const q of a.L) if(q.near && P){ q.x = cx(P.x + rand(-14, 14)); q.y = cy(P.y + rand(-14, 14)); } noise(.8, .05, 3600, .8); }
+  if(k === 'storm'){ a.L = []; a.n = 0; tone(60, 40, .8, 'sawtooth', .05); }
+  if(k === 'blood') tone(70, 140, 1, 'sawtooth', .05);
+  if(k === 'aurora'){ tone(880, 1320, .6, 'sine', .035); tone(1320, 1760, .6, 'sine', .025, .15); }
+}
+const KP_COLS = 5, kpX = (a, i) => { const w = A.w/KP_COLS, j = a.dir > 0 ? i : KP_COLS - 1 - i; return [A.x + j*w, w]; };   // the lamp's light: five strips, one after the other
+function kpTick(dt){
+  if(!kp.act){ if(P && !P.ko && E && !E.ko && !(E.enterT > 0) && (kp.t -= dt) <= 0) kpStart(); return; }
+  const a = kp.act, T = a.T; a.t += dt;
+  if(a.k === 'beam'){ while(a.n < KP_COLS && a.t >= 1.15 + a.n*.42){ const [x, w] = kpX(a, a.n); a.n++; a.lit = a.t; a.lx = [x, w]; if(P && P.x > x - 1 && P.x < x + w + 1) kpHurt(T.hurt, '#ffe95c'); flashFx(.16, '#fff6c8'); shakeFx(2); tone(700 + a.n*90, 420, .16, 'square', .03); for(let i = 0; i < 12; i++) parts.push({k:'glow', x:rand(x, x + w), y:rand(A.y + 10, A.y + A.h), vx:0, vy:rand(-30, -10), t:0, life:.45, s:i % 3 ? 1 : 2, col:i % 2 ? '#fff6c8' : '#ffd23a'}); } }
+  if(a.k === 'fog') for(const w of a.W){ if(a.t < w.at){ continue; } if(!w.snd){ w.snd = 1; tone(98, 90, .7, 'sawtooth', .06); shakeFx(3); } const was = w.y ?? A.y; w.y = A.y + (a.t - w.at)*125; if(!w.hit && P && P.y - 6 >= was - 4 && P.y - 6 <= w.y + 4){ w.hit = 1; if(Math.abs(P.x - w.gap) > 23 && kpHurt(T.hurt, '#cfe0f0') && !P.ko){ P.ky += 180; weaken(P, {dur:1.6, spd:.6, pow:1}); } } }
+  if(a.k === 'snow') for(const q of a.L) if(!q.hit && a.t >= q.at){ q.hit = 1; if(P && hyp(P.x - q.x, P.y - q.y) < 15 + P.r*.6) kpHurt(T.hurt, '#bfeaff'); iceShatterFx(q.x, q.y, 1); shakeFx(2); sfx.shatter(); }
+  if(a.k === 'storm'){ if(a.n < 5 && a.t >= .35 + a.n*.38){ a.n++; if(P && !P.ko) a.L.push({x:P.x, y:P.y, t:0}); } for(const q of a.L){ q.t += dt; if(!q.hit && q.t >= .8){ q.hit = 1; fx.push({k:'strike', x:q.x, y:q.y, y0:A.y - 4, t:0, d:.3, re:0}); flashFx(.2, '#fff7b0'); shakeFx(3); sfx.thunder(); if(P && hyp(P.x - q.x, P.y - q.y) < 16 + P.r*.5) kpHurt(T.hurt, '#ffe95c'); } } }
+  if((a.k === 'blood' || a.k === 'aurora') && E && !E.ko && Math.random() < .5) parts.push({k:'glow', x:E.x + rand(-13, 13)*szOf(E), y:E.y - rand(0, 26)*szOf(E), vx:rand(-6, 6), vy:rand(-28, -10), t:0, life:.5, s:1, col:a.k === 'blood' ? (Math.random() < .5 ? '#ff3a4a' : '#8a0818') : ['#6affb8','#9a8aff','#6ae0ff'][Math.random()*3 | 0]});
+  if(a.t >= T.dur){ kp.act = null; kp.t = rand(8, 11); }
+}
+const kpOn = k => ga.on && ga.boss && kp.act && kp.act.k === k && state === 'fight';
+function drawKp(under){
+  const a = kp.act; if(!ga.on || !ga.boss || !a || (state !== 'fight' && state !== 'paused')) return; const t = a.t;
+  if(a.k === 'beam'){ const nx = a.n < KP_COLS ? kpX(a, a.n) : null, top = A.x + A.w/2;
+    if(under){ if(nx){ const k = a.n ? 1 : clamp(t/1.15, 0, 1); ctx.globalAlpha = .1 + .16*k*(.6 + .4*Math.sin(time*22)); px(nx[0], A.y, nx[1], A.h, '#ffd23a'); ctx.globalAlpha = .75; px(nx[0], A.y, 1, A.h, '#ffe95c'); px(nx[0] + nx[1] - 1, A.y, 1, A.h, '#ffe95c'); for(let i = 0; i < 5; i++){ const ay = A.y + 24 + ((i*60 + time*70) % (A.h - 40)), m_ = nx[0] + nx[1]/2; for(let j = 0; j < 4; j++){ px(m_ + a.dir*(j - 2), ay - 3 + j, 2, 1, '#fff6c8'); px(m_ + a.dir*(j - 2), ay + 3 - j, 2, 1, '#fff6c8'); } } ctx.globalAlpha = 1; } return; }
+    const q = a.lx && t - a.lit < .34 ? {x:a.lx[0], w:a.lx[1], al:.85*(1 - (t - a.lit)/.34)} : nx ? {x:nx[0], w:nx[1], al:.13} : null; if(q){ ctx.save(); ctx.beginPath(); ctx.rect(A.x, A.y, A.w, A.h); ctx.clip(); const g = ctx.createLinearGradient(0, A.y, 0, A.y + A.h); g.addColorStop(0, '#ffffff'); g.addColorStop(.35, '#fff0a8'); g.addColorStop(1, '#ffd23a'); ctx.globalAlpha = q.al; ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(top - 5, A.y - 2); ctx.lineTo(top + 5, A.y - 2); ctx.lineTo(q.x + q.w, A.y + 60); ctx.lineTo(q.x + q.w, A.y + A.h); ctx.lineTo(q.x, A.y + A.h); ctx.lineTo(q.x, A.y + 60); ctx.closePath(); ctx.fill(); ctx.restore(); ctx.globalAlpha = 1; } return; }
+  if(a.k === 'fog'){ for(const w of a.W){ if(under){ if(w.y === undefined || w.y < A.y + A.h){ const gy0 = w.y === undefined ? A.y : w.y; if(w !== a.W[1] || a.t > 1.5){ ctx.globalAlpha = .16 + .08*Math.sin(time*10); px(w.gap - 23, gy0, 46, A.y + A.h - gy0, '#8affc8'); ctx.globalAlpha = .7; for(let y = gy0 + ((time*40) % 24); y < A.y + A.h - 6; y += 24) for(let j = 0; j < 5; j++){ px(w.gap - 4 + j, y + j*.8, 1, 2, '#d8fff0'); px(w.gap + 4 - j, y + j*.8, 1, 2, '#d8fff0'); } ctx.globalAlpha = 1; } } continue; }
+      if(w.y === undefined || w.y > A.y + A.h) continue; for(let x = A.x; x < A.x + A.w; x += 3){ if(Math.abs(x + 1 - w.gap) < 23) continue; const b = Math.sin(x*.12 + time*9)*2, y = Math.round(w.y + b); ctx.globalAlpha = .3; px(x, y - 16, 3, 7, '#c8d8e8'); ctx.globalAlpha = .55; px(x, y - 9, 3, 6, '#dfe9f4'); ctx.globalAlpha = .95; px(x, y - 3, 3, 5, '#ffffff'); px(x, y + 2, 3, 1, '#7a94b0'); } ctx.globalAlpha = 1; for(const s of [-1, 1]){ px(w.gap + s*23 - 1, w.y - 12, 2, 15, '#8affc8'); } } return; }
+  if(a.k === 'snow'){ for(const q of a.L){ if(q.hit) continue; const k = clamp(1 - (q.at - t)/1.1, 0, 1); if(under){ bxDisc(q.x, q.y, 15*(.3 + .7*k), '#08203a', .2 + .25*k); ctx.globalAlpha = .5 + .4*k; bxRing(q.x, q.y, 15, '#bfeaff', 20); ctx.globalAlpha = 1; } else if(q.at - t < .34){ const h = (q.at - t)/.34*150, iy = q.y - h; for(let j = 0; j < 20; j++){ const w = Math.max(1, Math.round(9*(j/20))); px(q.x - w/2 - 1, iy - j, w + 2, 1, '#2a6aa8'); px(q.x - w/2, iy - j, w, 1, j % 6 < 2 ? '#ffffff' : '#9fe8ff'); } } } return; }
+  if(a.k === 'storm'){ if(under) for(const q of a.L) if(!q.hit){ const k = q.t/.8; bxDisc(q.x, q.y, 16*(.4 + .6*k), '#ffe95c', .15 + .3*k); ctx.globalAlpha = .9; bxRing(q.x, q.y, 16, '#fff59a', 20, time*4); ctx.globalAlpha = 1; } return; }
+  if(!E || E.ko) return; const z = szOf(E), x = E.x, y = E.y, al = clamp(Math.min(t*3, (a.T.dur - t)*3), 0, 1), blood = a.k === 'blood';
+  if(under){ bxDisc(x, y, 19*z, blood ? '#8a0818' : '#1a6a6a', .45*al); ctx.globalAlpha = al; bxRing(x, y, 20*z + Math.sin(time*6), blood ? '#ff3a4a' : '#6affb8', 28, time*(blood ? 2 : -2)); ctx.globalAlpha = 1; return; }
+  if(blood){ ctx.globalAlpha = .9*al; const my = y - 44*z - 6; bxBall(Math.round(x), Math.round(my), 7, [[1, '#2a0408'], [.85, '#c81a2a'], [.5, '#ff5a5a']]); ctx.globalAlpha = 1; }
+  else for(let i = 0; i < 22; i++){ const an = i/22*6.283 + time*.8, sx = Math.cos(an)*19*z, fr = Math.sin(an) > 0; const h = 24*z + Math.sin(time*3 + i*1.3)*4; ctx.globalAlpha = (fr ? .5 : .25)*al; px(x + sx - 1, y + Math.sin(an)*7 - h, 3, h, ['#6affb8','#9a8aff','#6ae0ff'][i % 3]); ctx.globalAlpha = al*.9; px(x + sx - 1, y + Math.sin(an)*7 - h, 3, 1, '#ffffff'); } ctx.globalAlpha = 1;
+}
 function gaLoad(){
   try{ const r = JSON.parse(STORE.getItem('critterclash.gauntlet') || 'null');
     if(r && r.v === 1 && Number.isFinite(r.floor) && Array.isArray(r.team) && r.team.length && r.team.length <= GA.team && r.team.every(m => m && USE_IDS.includes(m.id))){
       r.team.forEach(m => { m.lv = clamp(m.lv|0, 0, GA.maxLv); m.xp = m.lv >= GA.maxLv ? 0 : clamp(m.xp|0, 0, gaNeed(m.id, m.lv) - 1); m.hp = clamp(+m.hp || 0, 0, 1); m.rec = m.rec ? 1 : 0; });
       { const ok = o => { const out = {}; if(o && typeof o === 'object') for(const k in o) if(GA_ITEMS[k] && GA_ITEMS[k].held && o[k] > 0) out[k] = Math.min(GA_ITEMS[k].max, o[k]|0); return out; };
         r.team.forEach(m => { m.held = ok(m.held); if(!Object.keys(m.held).length) delete m.held; }); }
-      r.team.forEach(m => { if(!gaMvOk(m.mv)) delete m.mv; if(m.jl !== undefined) m.jl = clamp(m.jl|0, 0, m.lv); }); if(!r.team.some(m => m.id === r.rem)) delete r.rem;
+      r.team.forEach(m => { if(!gaMvOk(m.mv)) delete m.mv; if(m.bx !== undefined && m.bx !== '' && !(MOVES[m.bx] && MOVES[m.bx].bx)) delete m.bx; if(m.jl !== undefined) m.jl = clamp(m.jl|0, 0, m.lv); }); if(!r.team.some(m => m.id === r.rem)) delete r.rem;
       if(!(r.study && Number.isFinite(r.study.n) && r.study.offers && typeof r.study.offers === 'object')) delete r.study;   // THE KEEPER'S STUDY: this visit's scrolls   // its own moves (an older save's critters get theirs on first look)
       if(Array.isArray(r.learn)) r.learn = r.learn.filter(e => e && r.team.some(m => m.id === e.id) && MOVES[e.mv]).map(e => ({id: e.id, mv: e.mv})); if(!Array.isArray(r.learn) || !r.learn.length) delete r.learn;   // moves waiting to be learned
       if(Array.isArray(r.team)) r.team.forEach(m => { if(m && m.brew && !(GA_ITEMS[m.brew] && GA_ITEMS[m.brew].use === 'brew')) delete m.brew; });   // a brew waiting for its next battle   // held items attached to each critter
+      if(!(r.path && r.path.n === (r.floor|0) && GA_WAY[r.path.k])) delete r.path;   // the stairway taken on this floor
       r.floor = Math.max(1, r.floor|0); r.coins = Math.max(0, r.coins|0); r.tb = Math.max(0, r.tb|0); r.txp = Math.max(0, r.txp|0); r.champ = r.champ ? 1 : 0;
       r.ks = GEAR.ks[r.ks] ? r.ks : ''; r.lant = r.lant ? 1 : 0; r.dawns = Math.max(0, r.dawns|0);   // the run's keepsake, and whether the OLD LANTERN was used
       r.rel = Array.isArray(r.rel) ? [...new Set(r.rel.filter(k => GA_REL[k]))] : []; r.fin = r.fin === 1 && r.reward && r.reward.g === 'chest' ? 1 : r.fin ? 2 : 0; for(const k of ['strike', 'tmap']) if(r[k]) r[k] = 1; else delete r[k];   // relics, the finale, what's set for the next battle
@@ -16035,7 +16329,7 @@ const bcLast = id => { const L = lineById(id), st = L ? L.stages.filter(k => k &
 for(const id of PLAY_IDS) TITLES['m_' + id] = {name: `${SPECIES[bcLast(id)].name} MASTER`, how:`Get all 3 Beacon mastery stars with ${SPECIES[gaBase(id)].name}.`};
 let bcp = null;
 function bcpLoad(){
-  const o = {v:1, oil:0, earned:0, ms:[], mast:{}, storm:0, stormOn:0, sc:[], ws:[], ti:[], ev:[], it:[], rl:[]};   // ev, it: events met and climb items got (for the INDEX)
+  const o = {v:1, oil:0, earned:0, ms:[], mast:{}, storm:0, stormOn:0, sc:[], ws:[], ti:[], ev:[], it:[], rl:[], bm:[]};   // ev, it: events met and climb items got (for the INDEX)
   try{ const b = JSON.parse(STORE.getItem('critterclash.beacon') || 'null');
     if(b && typeof b === 'object'){
       o.oil = Math.max(0, b.oil|0); o.earned = Math.max(o.oil, b.earned|0);
@@ -16048,6 +16342,7 @@ function bcpLoad(){
       if(Array.isArray(b.ti)) o.ti = b.ti.filter(k => TITLES[k]);
       if(Array.isArray(b.ev)) o.ev = b.ev.filter(k => GA_EVENTS[k]);
       if(Array.isArray(b.it)) o.it = b.it.filter(k => GA_ITEMS[k]);
+      if(Array.isArray(b.bm)) o.bm = b.bm.filter(k => MOVES[k] && MOVES[k].bx);
       if(Array.isArray(b.rl)) o.rl = b.rl.filter(k => GA_REL[k]);
     } }catch(e){}
   return bcp = o;
@@ -16231,16 +16526,87 @@ function gaFloor(n){   // what waits on floor n of this run
   const r = gaRng(gaRun.seed + ':' + n), stop = gaStop(n); let w = bcWhere(n);
   const ev = stop === 'event' && gaRun.ev && gaRun.ev.n === n ? gaRun.ev.fight || '' : '';   // an event that turned into a fight
   const st = gaRun.storm | 0, tough = ev === 'tough';
-  const kind = ev ? (ev === 'trainer' || tough ? 'trainer' : 'wild') : stop || gaKind(n), brute = ev === 'brute' || (stop === 'event' && !ev && gaEvId(n) === 'sleeper');
+  const fork = gaForkAt(n), way = fork && gaRun.path && gaRun.path.n === n ? gaRun.path.k : '';   // the stairs split here, and the way you took
+  const kind = way === 'ace' ? 'trainer' : ev ? (ev === 'trainer' || tough ? 'trainer' : 'wild') : stop || gaKind(n), brute = way === 'guard' || ev === 'brute' || (stop === 'event' && !ev && gaEvId(n) === 'sleeper');
   if(st >= 3 && w.lh === 1){ const tw = BC.nights.filter(x => x.k !== 'aurora'); w = Object.assign({}, w, {tw: tw[gaRng(gaRun.seed + ':sw')(tw.length)]}); }   // STORM 3: one night's weather over the whole first lighthouse
   const lv = Math.min(GA.maxLv, GA.foeLv(n) + (kind === 'boss' ? 1 : brute ? 2 : 0));   // a keeper is a level above its floor
-  const pool = PLAY_IDS.slice(), size = kind === 'wild' || stop && !ev ? 1 : kind === 'defend' ? w.defend : kind === 'boss' || n >= 10 || st >= 4 ? 3 : 2, ids = [];
+  const pool = PLAY_IDS.slice(), size = way === 'pair' ? 2 : way === 'ace' ? 3 : kind === 'wild' || stop && !ev ? 1 : kind === 'defend' ? w.defend : kind === 'boss' || n >= 10 || st >= 4 ? 3 : 2, ids = [];
   for(let i = 0; i < size && pool.length; i++) ids.push(pool.splice(r(pool.length), 1)[0]);
   const foes = ids.map(id => ({id, lv, key: foeForm(id, lv)}));
+  if(w.lh > 1 && lv >= GA.bxLv && (kind === 'boss' || kind === 'trainer')) foes.forEach((o, i) => { if(kind === 'boss' || i === foes.length - 1){ const l = bxOf(SPECIES[o.key].types); if(l.length) o.bx = l[(n + i) % l.length]; } });   // past the first lighthouse, Keepers (and each trainer's last critter) know BEACON MOVES too
   const dk = kind === 'boss' || kind === 'defend' || brute || tough || (st >= 4 && kind === 'trainer') ? 'hard' : kind === 'trainer' ? GA.ai(n + 5) : GA.ai(n);   // trainers fight a step smarter than the wild critters around them
   const mult = GA.power(n) * GA.easeAt(n) * (kind === 'boss' ? (st >= 5 ? 1.5 : GA.bossPow) : 1) * (brute || tough ? 1.2 : 1) * (st >= 1 ? 1.1 : 1) * (gaRun.ks === 'jar' ? 1.1 : gaRun.ks === 'curse' ? 1.08 : 1);   // STORM 1 and the STORM JAR: +10% each
   return {n, kind, foes, id: ids[0], key: foes[0].key, lv, dk, mult, w, map: BC.parts[w.part].k, tr: kind === 'wild' || kind === 'defend' || kind === 'shop' ? null : gaRun.seed + ':tr' + n,
-    stop, ev, evId: stop === 'event' ? gaEvId(n) : ''};
+    stop, ev, way, fork: fork && !way ? fork : null, evId: stop === 'event' ? gaEvId(n) : ''};
+}
+/* CHOOSE YOUR PATH: once in every five floors (from floor 7) the stairs split in two. One way is safe, the other is harder and pays more. What each
+   one is comes from the climb's seed; the pick is saved (gaRun.path: {n, k}). SAFE: the floor as it is, or a quiet landing with no battle (your
+   team heals and still gets the floor's XP). RISKY: a tougher critter (a battle item), two at once (3 times the sparks) or a trainer (double XP). */
+const GA_WAY = {
+  main:  {name:'THE MAIN STAIRS',   safe:1, line:'Dry steps and a lit lantern. One wild critter, nothing special.', tags:[['EASIER FIGHT']]},
+  quiet: {name:'THE QUIET LANDING', safe:1, line:'A warm corner to rest in. No battle here, and no reward either.', heal:.35, tags:[['NO BATTLE'], ['HEAL 35% HP']]},
+  guard: {name:'THE GUARDED STAIRS',line:'Something big is breathing in the dark.', tags:[['1 TOUGH CRITTER', 'bad'], ['+1 BATTLE ITEM', 'loot']]},
+  pair:  {name:'THE CROWDED STAIRS',line:'Too many eyes up there to count. Well, four.', coins:3, tags:[['2 WILD CRITTERS', 'bad'], ['3× SPARKS', 'loot']]},
+  ace:   {name:'THE CHALLENGER',    line:'A trainer with a full team waits on the next landing.', xp:2, tags:[['TRAINER · 3 CRITTERS', 'bad'], ['2× XP', 'loot']]},
+};
+function gaForkAt(n){   // [safe, risky] on a floor where the stairs split, else null
+  if(n < 7) return null; const w = bcWhere(n); if(w.defend || w.step % 5 !== 2 || gaStop(n) || gaKind(n) !== 'wild') return null;
+  const r = gaRng(gaRun.seed + ':fk' + n); r(7); return [['main', 'main', 'quiet'][r(3)], ['guard', 'pair', 'ace'][r(3)]];
+}
+let ptSel = '', ptRaf = 0;
+function ptIcon(){   // the climb page's picture for it: a signpost pointing both ways
+  if(ptIcon.u) return ptIcon.u; const c = document.createElement('canvas'); c.width = c.height = 16; const g = c.getContext('2d'), r = (x, y, w, h, q) => { g.fillStyle = q; g.fillRect(x, y, w, h); };
+  r(7, 1, 3, 14, '#2a1a10'); r(8, 2, 1, 13, '#8a5a32'); r(1, 3, 11, 5, '#2a1a10'); r(0, 5, 1, 1, '#2a1a10'); r(2, 4, 9, 3, '#e0b070'); r(1, 5, 1, 1, '#e0b070'); r(2, 4, 9, 1, '#ffd89a'); r(5, 8, 10, 5, '#2a1a10'); r(15, 10, 1, 1, '#2a1a10'); r(6, 9, 8, 3, '#a83a4a'); r(14, 10, 1, 1, '#a83a4a'); r(6, 9, 8, 1, '#d86a72'); r(5, 15, 7, 1, '#2a1a10');
+  return ptIcon.u = c.toDataURL();
+}
+function ptRender(){ const f = gaRun && gaFloor(gaRun.floor); if(!f || !f.fork){ ptSel = ''; gaView('run'); return; } mFlow($('#gaPath'), ptSync, {items:'.none'}); }
+function ptSync(){
+  const f = gaFloor(gaRun.floor), F = f.fork; if(!F) return; if(!F.includes(ptSel)) ptSel = '';
+  const h = $('#ptHits'); if(h.dataset.k !== F.join() + f.n){ h.dataset.k = F.join() + f.n; h.innerHTML = ''; F.forEach((k, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'grhit'; b.dataset.k = k; Object.assign(b.style, {left:(i ? 52 : 4)/96*100 + '%', top:'8%', width:40/96*100 + '%', height:'86%'}); b.setAttribute('aria-label', `${GA_WAY[k].name}. ${GA_WAY[k].line} ${GA_WAY[k].tags.map(t => t[0]).join(', ')}`); b.addEventListener('click', () => { ptSel = ptSel === k ? '' : k; sfx.blip(); if(ptSel) tone(GA_WAY[k].safe ? 520 : 260, GA_WAY[k].safe ? 780 : 200, .14, 'triangle', .035); ptRender(); }); h.append(b); }); }
+  for(const b of h.children) b.setAttribute('aria-pressed', String(b.dataset.k === ptSel));
+  const W = GA_WAY[ptSel], box = $('#ptInfo'); box.classList.toggle('empty', !W); if(box.dataset.k !== ptSel || !box.innerHTML){ box.dataset.k = ptSel; box.innerHTML = W ? `<span class="gt"><span class="mt">${W.name}</span><small>${W.line}</small><span class="ptl">${W.tags.map(([t, c]) => `<i class="${c || ''}">${t}</i>`).join('')}</span></span>` : `<span class="gt"><span class="mt">${TOUCH ? 'Tap' : 'Click'} a stairway to look up it.</span></span>`; mFresh(box, 'pt' + ptSel); }
+  const g = $('#ptGoBtn'); g.disabled = !W; g.textContent = !W ? 'PICK A STAIRWAY' : W.heal ? 'REST HERE' : 'GO THIS WAY'; ptStart();
+}
+function ptGo(){
+  const f = gaRun && gaFloor(gaRun.floor), k = ptSel; if(!f || !f.fork || !f.fork.includes(k)) return; const W = GA_WAY[k];
+  gaRun.path = {n: f.n, k}; ptSel = ''; sfx.go(); gaMsg('');
+  if(!W.heal){ gaSave(); gaView('run'); return; }
+  const hp = {}; gaRun.team.forEach((m, i) => { hp[i] = m.hp; if(m.hp > 0) m.hp = clamp(m.hp + W.heal, 0, 1); }); gaPass(hp);   // the quiet landing: a rest, then on up
+}
+$('#ptGoBtn').addEventListener('click', ptGo);
+function ptTick(now){ ptRaf = 0; if(gaV !== 'path' || screens.gauntlet.hidden || !gaRun) return; ptDraw(now/1000); if(!REDUCED) ptRaf = requestAnimationFrame(ptTick); }
+function ptStart(){ ptDraw(performance.now()/1000); if(!ptRaf && !REDUCED) ptRaf = requestAnimationFrame(ptTick); }
+function ptDraw(t){   // a round landing in the tower: two arches with steps going up, one lit, one dark
+  const f = gaFloor(gaRun.floor), cv = $('#ptCv'); if(!f.fork || !cv) return; const Z = 3; if(cv.width !== 96*Z){ cv.width = 96*Z; cv.height = 64*Z; }
+  const g = cv.getContext('2d'), r = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); }; g.setTransform(Z, 0, 0, Z, 0, 0); g.globalAlpha = 1; if(REDUCED) t = 1;
+  r(0, 0, 96, 64, '#3a3550'); for(let y = 0, j = 0; y < 52; y += 6, j++) for(let x = (j % 2)*-6; x < 96; x += 12){ const q = (x*7 + y*13 + 99) % 5; r(x, y, 11.67, 5.67, q === 0 ? '#4a4466' : q === 1 ? '#433d5e' : '#403a58'); r(x, y, 11.67, .67, '#564f74'); }
+  r(0, 51, 96, 13, '#2a2540'); for(let x = 0; x < 96; x += 16){ r(x, 51, 15.67, 6, '#4f4868'); r(x, 51, 15.67, .67, '#6a6288'); r(x - 8, 57.33, 15.67, 6.67, '#453f5c'); }   // the landing's floor
+  f.fork.forEach((k, i) => { const cx = i ? 72 : 24, W = GA_WAY[k], on = ptSel === k, lit = !!W.safe, fl = .85 + .15*Math.sin(t*9 + i*2)*Math.sin(t*5.3);
+    if(on){ const gr = g.createRadialGradient(cx, 32, 8, cx, 32, 32); gr.addColorStop(0, lit ? 'rgba(255,220,120,.6)' : 'rgba(255,90,90,.5)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(cx - 34, 0, 68, 64); }
+    for(let y = -17; y <= 17; y += .33){ const yy = 25 + y; if(y > 0) break; const w = Math.sqrt(289 - y*y); r(cx - w, yy, w*2, .5, '#8a80a8'); } r(cx - 17, 25, 34, 27, '#8a80a8');   // the arch's frame
+    for(let a = 0; a < 9; a++){ const an = Math.PI + a/8*Math.PI; g.save(); g.translate(cx + Math.cos(an)*15.5, 25 + Math.sin(an)*15.5); g.rotate(an); r(-1.7, -.17, 3.4, .5, '#5a5276'); g.restore(); } for(let y = 29; y < 52; y += 6){ r(cx - 17, y, 3.4, .4, '#5a5276'); r(cx + 13.6, y, 3.4, .4, '#5a5276'); }
+    g.save(); g.beginPath(); g.arc(cx, 25, 13.6, Math.PI, 0); g.lineTo(cx + 13.6, 52); g.lineTo(cx - 13.6, 52); g.closePath(); g.clip();
+    r(cx - 14, 10, 28, 42, lit ? '#5a3c22' : '#0c0818'); if(lit) for(let y = 10; y < 50; y += 5) for(let x = -14 + (y % 2)*3; x < 14; x += 7) r(cx + x, y, 6.6, 4.6, (x + y) % 3 ? '#6a4828' : '#74502e');
+    for(let j = 6; j >= 0; j--){ const y = 50 - j*4.4, w = 13.6 - j*1.25, x = cx - w + (lit ? 0 : 0), a = lit ? ['#d8a868','#b8844a','#8a5c30'] : ['#4a4060','#332a48','#1e1830'], br = !lit && (j === 1 || j === 4) ? 5 : 0;   // the steps, smaller as they go up
+      r(x, y, w*2, 4.6, a[2]); r(x + br, y, w*2 - br*(j === 4 ? 2 : 1), 1.5, a[0]); r(x + br, y + 1.5, w*2 - br, .7, a[1]); if(br) r(x + br, y, 1, 3, '#14101f'); }
+    if(k === 'main'){ const gr = g.createRadialGradient(cx, 21, 1, cx, 21, 20); gr.addColorStop(0, `rgba(255,226,140,${.75*fl})`); gr.addColorStop(1, 'rgba(255,190,80,0)'); g.fillStyle = gr; g.fillRect(cx - 14, 8, 28, 44); }
+    if(k === 'quiet'){ const gr = g.createRadialGradient(cx, 40, 2, cx, 40, 24); gr.addColorStop(0, `rgba(255,170,80,${.7*fl})`); gr.addColorStop(1, 'rgba(255,150,60,0)'); g.fillStyle = gr; g.fillRect(cx - 14, 8, 28, 44);
+      r(cx - 7, 47.3, 14, 2.4, '#5a4a48'); r(cx - 6, 46.4, 12, 1.4, '#8a5a32'); r(cx - 4, 45.4, 8, 1.4, '#a8703c'); for(let q = 0; q < 5; q++){ const h = 4 + Math.sin(t*10 + q*2)*1.6; r(cx - 4 + q*1.7, 45.4 - h, 1.6, h, q % 2 ? '#ffb030' : '#ff7a2a'); r(cx - 3.6 + q*1.7, 45.4 - h*.5, .8, h*.5, '#fff3a8'); } r(cx - 12, 45, 3.4, 4.6, '#7a3a4a'); r(cx - 12.6, 48, 5, 1.8, '#a85a68'); }
+    if(!lit){ const eye = (ex, ey, s, c) => { if((t*.7 + ex*.13) % 3 < .12) return; r(cx + ex - 2*s, ey, 1.8*s, 1.3*s, c); r(cx + ex + .4*s, ey, 1.8*s, 1.3*s, c); r(cx + ex - 1.4*s, ey + .2*s, .6*s, .9*s, '#1a0408'); r(cx + ex + 1*s, ey + .2*s, .6*s, .9*s, '#1a0408'); };
+      const gr = g.createRadialGradient(cx, 24, 2, cx, 24, 18); gr.addColorStop(0, 'rgba(140,40,90,.45)'); gr.addColorStop(1, 'rgba(60,10,60,0)'); g.fillStyle = gr; g.fillRect(cx - 14, 8, 28, 44);
+      if(k === 'guard'){ const b = Math.sin(t*1.6)*.7; g.fillStyle = '#05030c'; g.beginPath(); g.ellipse(cx, 27 - b, 10, 9 + b, 0, 0, 7); g.fill(); r(cx - 8.6, 16 - b, 2.6, 5, '#05030c'); r(cx + 6, 16 - b, 2.6, 5, '#05030c'); eye(0, 23 - b, 1.7, '#ff4a4a'); for(let q = 0; q < 5; q++) r(cx - 4.6 + q*2, 29.5 - b, 1.1, 1.7, '#f0e8d8'); }
+      if(k === 'pair'){ for(const [ox, oy] of [[-5.4, 25], [5, 21]]){ g.fillStyle = '#05030c'; g.beginPath(); g.ellipse(cx + ox, oy + 4, 5, 6, 0, 0, 7); g.fill(); eye(ox, oy, .95, '#ffd23a'); } }
+      if(k === 'ace'){ const y0 = 15; r(cx - 3, y0 + 1, 6, 5.4, '#e8b890'); r(cx - 4, y0 - 1.4, 8, 3, '#a82a3a'); r(cx - 5.4, y0 + 1.2, 10.8, 1.1, '#7a1a2a'); r(cx - 2, y0 + 3.4, 1, 1.2, '#1a1020'); r(cx + 1, y0 + 3.4, 1, 1.2, '#1a1020'); r(cx - 4.4, y0 + 6.4, 8.8, 9, '#3a3f7a'); r(cx - .5, y0 + 6.4, 1, 9, '#6a72b8'); r(cx - 6, y0 + 7, 1.8, 7, '#3a3f7a'); r(cx + 4.2, y0 + 7, 1.8, 7, '#3a3f7a'); r(cx - 3.4, y0 + 15.4, 2.6, 3.6, '#7a6a58'); r(cx + .8, y0 + 15.4, 2.6, 3.6, '#7a6a58'); r(cx - 3.8, y0 + 18.4, 3.2, 1.6, '#2a1a10'); r(cx + .6, y0 + 18.4, 3.2, 1.6, '#2a1a10'); } }
+    g.restore();
+    // over the arch: a lantern that's lit, or a broken one with cobwebs; in front of it, a hint of what it pays
+    r(cx - .33, 0, .67, 5, '#1a1428'); r(cx - 2.2, 4.6, 4.4, 5, '#1a1428'); r(cx - 1.5, 5.3, 3, 3.6, lit ? '#ffd86a' : '#2e2840'); if(lit){ r(cx - .7, 6, 1.4, 2.4, '#fff8d8'); const lg = g.createRadialGradient(cx, 7, 1, cx, 7, 13); lg.addColorStop(0, `rgba(255,216,106,${.5*fl})`); lg.addColorStop(1, 'rgba(255,200,90,0)'); g.fillStyle = lg; g.fillRect(cx - 13, 0, 26, 20); } else { r(cx - 1.2, 6.2, .5, 2, '#5a5276'); for(let q = 0; q < 6; q++){ r(cx - 17 + q*1.1, 13 + q*.9 - 5, .33, 5 - q*.7, '#7a7296'); r(cx - 17, 9 + q*1.2, 6 - q, .33, '#7a7296'); } }
+    if(k === 'guard'){ r(cx + 10, 53, 9, 5.6, '#1a1020'); r(cx + 10.6, 53.6, 7.8, 4.4, '#8a5a24'); r(cx + 10.6, 53.6, 7.8, 1.4, '#c88a34'); r(cx + 13.8, 54.4, 1.6, 1.8, '#ffd86a'); }
+    if(k === 'pair') for(const [ox, oy] of [[8, 56], [11, 57], [14, 55.6], [10, 54.6], [13, 54]]){ r(cx + ox, oy, 2.4, 2, '#8a5a10'); r(cx + ox + .3, oy, 1.8, 1.5, '#ffd84a'); if((t*2 + ox) % 3 < .3) r(cx + ox + .6, oy - .8, .6, 1.8, '#ffffff'); }
+    if(k === 'ace'){ r(cx + 12, 50, .8, 9, '#5a3a1e'); r(cx + 12.8, 50.4, 6.4, 4, '#c02a3a'); r(cx + 14.8, 51.2, 1.6, 2.4, '#ffd84a'); r(cx + 14, 52, 3.2, .8, '#ffd84a'); }
+    if(on){ const b = Math.round(Math.sin(t*5)*1.2*3)/3; for(let q = 0; q < 4; q++) r(cx - 3.4 + q*.85, 59.5 + b - q*.9 + 1, 6.8 - q*1.7, .95, '#ffe36a'); }
+    if(!lit){ for(let q = 0; q < 3; q++){ const u = (t*.12 + q*.33) % 1; g.globalAlpha = .16*Math.sin(u*3.14); r(cx - 18 + u*26, 48 + q*2, 14, 2, '#b8a8e0'); } g.globalAlpha = 1; }
+  });
+  r(47, 12, 2, 40, '#2e2944'); r(46, 10, 4, 2, '#6a6288'); r(46, 51, 4, 1.4, '#6a6288');
 }
 const gaTrName = f => f.kind === 'boss' ? 'KEEPER' : npcLook(f.tr).n, gaTrLook = f => f.kind === 'boss' ? keeperLook(f.w) : npcLook(f.tr);
 function openBeacon(){
@@ -16418,7 +16784,7 @@ function gvTap(){
 function gvStop(soft){ if(!gv) return; cancelAnimationFrame(gv.raf || 0); gv = null; musicDuck(1); if(!soft){ const ov = $('#gaEvo'); ov.classList.remove('on', 'done', 'out'); ov.hidden = true; } }
 $('#gaEvo').addEventListener('click', e => { e.stopPropagation(); gvTap(); });
 $('#gaEvo').addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' ' || e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); if(!e.repeat) gvTap(); } });
-const GA_VIEWS = {hub:'#gaHub', rec:'#gaRec', cards:'#gaCardsView', start:'#gaStart', run:'#gaRun', reward:'#gaReward', rshop:'#gaRShop', study:'#gaStudy', event:'#gaEvent', ws:'#gaWs', idx:'#gaIdx', over:'#gaOver'};
+const GA_VIEWS = {hub:'#gaHub', rec:'#gaRec', cards:'#gaCardsView', start:'#gaStart', run:'#gaRun', reward:'#gaReward', rshop:'#gaRShop', study:'#gaStudy', event:'#gaEvent', path:'#gaPath', ws:'#gaWs', idx:'#gaIdx', over:'#gaOver'};
 /* BEACON HUB SCENE: the hub's big picture, and it shows how far you have come. The lighthouse on its cliff at night with
    the keeper's cottage, stars, waves and the supply boat. Its lamp stays dark until you first beat the Keeper, then its
    beam sweeps the sea; one more far-off light on the horizon for every lighthouse reached; the STORM you picked brings
@@ -16556,7 +16922,7 @@ function bcHeroStart(){ bchRefit(); if(REDUCED) bcHeroDraw(0); else if(!bchRaf) 
 const gaDisarm = () => { ga.armed = false; clearTimeout(ga.armT); $('#gaQuitBtn').classList.remove('arm'); $('#gaQuitBtn span').textContent = 'GIVE UP'; };
 // the climb screen's pages: '' = the climb, 'mon' = one critter up close, 'bag' = the items
 // TEAM on a stop (event, boat, study, reward): the team's page over it, stats, items and all; DONE goes back to the stop, just as it was
-const GA_PEEK = {event:'BACK TO THE EVENT', rshop:'BACK TO THE BOAT', study:'BACK TO THE STUDY', reward:'BACK TO THE REWARD'};
+const GA_PEEK = {path:'BACK TO THE STAIRS', event:'BACK TO THE EVENT', rshop:'BACK TO THE BOAT', study:'BACK TO THE STUDY', reward:'BACK TO THE REWARD'};
 function gaPeek(){ if(!gaRun || !GA_PEEK[gaV] || grFly) return; if(sdFly) sdFly.go(); ac(); sfx.blip(); if(gaV === 'study') gaSel = sdSel; gaRet = gaV; gaView('run', 'mon'); }   // from the study: the critter you're on there (a move still being learned is learned right away)
 function gaPage(p){
   if(p === gaPg || !gaRun) return; if(!p && gaRet){ if(gaRet === 'study' && sdSel !== gaSel){ sdSel = gaSel; sdPick = sdOut = null; sdSaid = ''; } gaView(gaRet); return; } gaPg = p; gaDisarm(); gaFlow(gaRender, '.gaslot'); screens.gauntlet.scrollTop = 0;
@@ -16565,14 +16931,14 @@ function gaPage(p){
 /* FIRST THINGS FIRST: when a critter evolved or can learn a move, that comes before the page it's on the way to. The page stays hidden (only
    the lighthouse stairs show behind the pop-ups) until everything is answered, and then comes in, up to date, with its own animations. */
 let gaWait = false;
-const gaNews = fx => gvList(fx).length > 0 || !!(gaRun && gaRun.learn && glNext()) || !!rmNext();
+const gaNews = fx => gvList(fx).length > 0 || !!glNext() || !!rmNext();
 function gaUnhold(){ gaSeq++; gaWait = false; gl.then = rm.then = null; screens.gauntlet.classList.remove('hold'); }
 function gaFirst(fx, done){   // the evolutions, then the new moves, then what a stray that joined remembers, then the rest
   const then = () => { const m = rmNext(); if(m) rmOpen(m, done); else done(); };
-  const learn = () => { if(gaRun && gaRun.learn && glNext()){ gl.then = then; gaLearnOpen(); } else then(); };
+  const learn = () => { if(glNext()){ gl.then = then; gaLearnOpen(); } else then(); };
   if(!gvStart(fx, learn)) learn();
 }
-const GA_DRAW = {run:() => gaRender(true), reward:() => grRender(), rshop:() => rsRender(), event:() => geRender(), study:() => sdRender()};
+const GA_DRAW = {run:() => gaRender(true), reward:() => grRender(), rshop:() => rsRender(), event:() => geRender(), study:() => sdRender(), path:() => ptRender()};
 function gaView(v, pg = ''){
   if(gaRun && gaRun.fin === 1 && (v === 'reward' || v === 'run')){ if(!sy.end) gaFinale(); return; }   // the first Keeper has just fallen: the story first
   gaUnhold(); if(gv) gvStop(); const wait = !pg && !(gaRet && gaRet === v) && !!GA_DRAW[v] && !(gaXpDue(gaFx) && (v !== 'run' || !REDUCED)) && gaNews(gaFx);   // XP still to come in: the levels it brings play on the climb page (gxStart)
@@ -16580,7 +16946,7 @@ function gaView(v, pg = ''){
   const back = !pg && gaRet === v; if(!pg) gaRet = '';
   const was = gaV, inner = viewOut(screens.gauntlet) && was !== v; gaV = v; screens.gauntlet.classList.toggle('worldscr', v === 'hub');
   for(const k in GA_VIEWS) $(GA_VIEWS[k]).hidden = k !== v;
-  $('#gaTitle').textContent = {over:'LIGHTS OUT', rec:'LOGBOOK', start:'CLIMB', run:'CLIMB', reward:'REWARD', rshop:'SUPPLY BOAT', study:'STUDY', event:'EVENT', ws:'WORKSHOP', idx:'INDEX', cards:'CARDS', shop:'SHOP'}[v] || 'BEACON';
+  $('#gaTitle').textContent = {over:'LIGHTS OUT', rec:'LOGBOOK', start:'CLIMB', run:'CLIMB', reward:'REWARD', rshop:'SUPPLY BOAT', study:'STUDY', event:'EVENT', path:'CLIMB', ws:'WORKSHOP', idx:'INDEX', cards:'CARDS', shop:'SHOP'}[v] || 'BEACON';
   $('#gaStep').textContent = v === 'hub' ? 'PLAY' : 'BEACON';
   $('#gaGoBtn').hidden = v !== 'start'; gaSpdSync(); $('#gaMsg').hidden = $('#gaBackBtn').hidden = v === 'run';   // the run screen has no message line and no BACK (the back gesture still goes to the hub)
   if(ISLE) isleSync();   // (all of this before the hub's scene is measured: measured too early, it came in small and then grew)
@@ -16611,6 +16977,7 @@ function gaView(v, pg = ''){
   if(v === 'rshop') rsRender();
   if(v === 'event') geRender();
   if(v === 'study') sdRender();
+  if(v === 'path') ptRender();
   glClose(); rmClose(true);
   screens.gauntlet.scrollTop = 0;
   if(wait && gaWait && gaV === v){ gaFirst(gaFx, () => { if(gaV !== v || !gaRun || screens.gauntlet.hidden){ gaUnhold(); return; } gaUnhold(); GA_DRAW[v](); if(!REDUCED && gaV === v) viewIn(screens.gauntlet, 0); }); return; }
@@ -16618,20 +16985,26 @@ function gaView(v, pg = ''){
 }
 /* NEW MOVE: a critter that reaches a move's level in a climb can learn it. gaRun.learn: [{id, mv}] (saved), answered one
    at a time over the climb screens. It knows 3 moves: pick one to forget, or don't learn it. */
-const gl = {slot: null, done: null, then: null};
+const gl = {slot: null, pick: null, done: null, then: null};
 function glNext(){   // the first waiting move that still makes sense: its critter is on the team and doesn't know it yet
-  const q = gaRun && gaRun.learn; if(!q) return null;
-  while(q.length){ const e = q[0], m = gaRun.team.find(x => x.id === e.id); if(m && MOVES[e.mv] && !gaMoves(m).includes(e.mv)) return {e, m}; q.shift(); }
-  delete gaRun.learn; gaSave(); return null;
+  if(!gaRun) return null; const q = gaRun.learn;
+  if(q){ while(q.length){ const e = q[0], m = gaRun.team.find(x => x.id === e.id); if(m && MOVES[e.mv] && !gaMoves(m).includes(e.mv)) return {e, m}; q.shift(); }
+    delete gaRun.learn; gaSave(); }
+  return bxNext();
 }
+/* A BEACON MOVE: from LV 30 (GA.bxLv) a critter can learn its type's own (BX_KEYS), once per climb. One with two types picks one of two.
+   m.bx: the one it learned, or '' for none; not set until it has been asked (so a critter already past LV 30 is asked too). */
+const bxFor = m => bxOf(SPECIES[gaForm(m)].types).filter(k => !gaMoves(m).includes(k));
+function bxNext(){ if(GA.levels !== 'run') return null; for(const m of gaRun.team){ if(m.lv < GA.bxLv || m.bx !== undefined || isGlitch(m.id)) continue; const o = bxFor(m); if(!o.length){ m.bx = ''; continue; } return {e:{id:m.id, bx:o, mv: o.length < 2 ? o[0] : o.includes(gl.pick) ? gl.pick : null}, m}; } return null; }
+const glDone = (n, k) => { gl.pick = null; if(n.e.bx) n.m.bx = k || ''; else { gaRun.learn.shift(); if(!gaRun.learn.length) delete gaRun.learn; } if(k && n.e.bx){ bcpLoad(); if(!bcp.bm.includes(k)){ bcp.bm.push(k); bcpSave(); } } gaSave(); };
 function gaLearnOpen(){
-  if(!glNext()) return; gl.slot = null; gl.done = null; const ov = $('#gaLearn'); ov.hidden = false; void ov.offsetWidth; ov.classList.add('on');
+  if(!glNext()) return; gl.slot = null; gl.done = null; gl.pick = null; const ov = $('#gaLearn'); ov.hidden = false; void ov.offsetWidth; ov.classList.add('on');
   tone(660, 990, .1, 'square', .03); tone(990, 1320, .12, 'square', .03, .1); glDraw(true);
 }
 /* REMEMBER MOVES: a stray that joins at LV 9 has lived 9 levels already, so you pick its 3 moves from everything its line learns up to the LV it
    joined at (m.jl). Once per stray (m.rk): it opens when it joins (gaRun.rem), and LATER keeps it on its TEAM page until it's used. */
 const rm = {m: null, pick: [], then: null};
-const rmList = m => { const L = m.jl === undefined ? m.lv : m.jl, now = gaMoves(m); return [...new Set(gaPool(m.id).filter(e => e.lv <= L).sort((a, b) => a.lv - b.lv).map(e => e.move).concat(now))]; };
+const rmList = m => { const L = m.jl === undefined ? m.lv : m.jl, now = gaMoves(m).concat(m.bx ? [m.bx] : []); return [...new Set(gaPool(m.id).filter(e => e.lv <= L).sort((a, b) => a.lv - b.lv).map(e => e.move).concat(now))]; };
 const rmCan = m => !!(m && m.rec && !m.rk && !isGlitch(m.id) && rmList(m).length > 3);
 function rmNext(){ const id = gaRun && gaRun.rem; if(!id) return null; const m = gaRun.team.find(x => x.id === id); if(rmCan(m)) return m; delete gaRun.rem; gaSave(); return null; }
 function rmOpen(m, then){
@@ -16673,7 +17046,7 @@ function glDraw(focus){
   const m = d ? null : n.m, key = d ? d.key : gaForm(m), name = SPECIES[key].name;
   ov.classList.toggle('done', !!d);
   $('#glImg').src = SPR[skinKey(key, 0)].front.img.toDataURL();
-  $('#glTitle').textContent = d ? 'LEARNED!' : 'NEW MOVE!';
+  $('#glTitle').textContent = d ? 'LEARNED!' : n.e.bx ? 'BEACON MOVE!' : 'NEW MOVE!'; ov.classList.toggle('bx', d ? !!MOVES[d.mv].bx : !!n.e.bx);
   const nb = $('#glNew'), ob = $('#glOld'), lb = $('#glLearnBtn'), sb = $('#glSkipBtn');
   nb.innerHTML = ''; ob.innerHTML = '';
   if(d){
@@ -16684,28 +17057,29 @@ function glDraw(focus){
     if(focus) lb.focus({preventScroll:true}); return;
   }
   const mv = n.e.mv, l = gaMoves(m);
-  $('#glSay').innerHTML = `${name} wants to learn <b>${MOVES[mv].name}</b>!`;
+  const two = n.e.bx && n.e.bx.length > 1; $('#glSay').innerHTML = two ? `${name} can learn one of the lamp's own moves. Pick one!` : n.e.bx ? `${name} can learn <b>${MOVES[mv].name}</b>, one of the lamp's own moves!` : `${name} wants to learn <b>${MOVES[mv].name}</b>!`;
   nb.hidden = false; $('#glAsk').hidden = false;
-  { const r = document.createElement('div'); r.dataset.k = mv; r.className = 'glrow new'; r.innerHTML = glRow(mv, m, 'NEW'); r.setAttribute('aria-label', `New move: ${MOVES[mv].name}, ${MOVES[mv].type}, ${dmgSay(gaDmgOf(m, mv))}`); nb.appendChild(r); }
+  if(two) n.e.bx.forEach(k => { const b = document.createElement('button'), on = k === mv; b.type = 'button'; b.dataset.k = k; b.className = 'glrow' + (on ? ' new' : ''); b.innerHTML = glRow(k, m, on ? 'NEW' : ''); b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', `New move: ${MOVES[k].name}, ${MOVES[k].type}, ${dmgSay(gaDmgOf(m, k))}`); b.addEventListener('click', () => { gl.pick = k; sfx.blip(); glRender(); const f = nb.querySelector(`[data-k="${k}"]`); if(f) f.focus({preventScroll:true}); }); nb.appendChild(b); });
+  else { const r = document.createElement('div'); r.dataset.k = mv; r.className = 'glrow new'; r.innerHTML = glRow(mv, m, 'NEW'); r.setAttribute('aria-label', `New move: ${MOVES[mv].name}, ${MOVES[mv].type}, ${dmgSay(gaDmgOf(m, mv))}`); nb.appendChild(r); }
   l.forEach((k, i) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.k = k; b.className = 'glrow' + (gl.slot === i ? ' out' : '');
     b.innerHTML = glRow(k, m, gl.slot === i ? 'FORGET' : ''); b.setAttribute('aria-pressed', String(gl.slot === i)); b.setAttribute('aria-label', `${MOVES[k].name}, ${MOVES[k].type}, ${dmgSay(gaDmgOf(m, k))}. Forget it`);
     b.addEventListener('click', () => { gl.slot = gl.slot === i ? null : i; sfx.blip(); glRender(); const f = ob.children[i]; if(f) f.focus({preventScroll:true}); });
     ob.appendChild(b); });
-  lb.disabled = gl.slot == null; lb.textContent = `LEARN ${MOVES[mv].name}`; sb.hidden = false;
-  if(focus) (ob.firstChild || sb).focus({preventScroll:true});
+  lb.disabled = !mv || gl.slot == null; lb.textContent = mv ? `LEARN ${MOVES[mv].name}` : 'PICK A NEW MOVE'; sb.hidden = false;
+  if(focus) ((two && nb.firstChild) || ob.firstChild || sb).focus({preventScroll:true});
 }
 $('#glLearnBtn').addEventListener('click', () => {
   if(gl.done){ gl.done = null; sfx.blip(); if(glNext()){ glRender(true); } else glClose(); return; }
-  const n = glNext(); if(!n || gl.slot == null) return;
-  const l = gaMoves(n.m).slice(), old = l[gl.slot]; l[gl.slot] = n.e.mv; n.m.mv = l; gaRun.learn.shift(); if(!gaRun.learn.length) delete gaRun.learn; gaSave();
+  const n = glNext(); if(!n || !n.e.mv || gl.slot == null) return;
+  const l = gaMoves(n.m).slice(), old = l[gl.slot]; l[gl.slot] = n.e.mv; n.m.mv = l; glDone(n, n.e.mv);
   gl.done = {m: n.m, key: gaForm(n.m), mv: n.e.mv, old, l}; gl.slot = null;
   [523, 659, 784, 1047].forEach((f, i) => tone(f, f, .09, 'square', .035, i*.07));
   srSay(`${SPECIES[gl.done.key].name} forgot ${MOVES[old].name} and learned ${MOVES[n.e.mv].name}!`); glRender(true);
 });
 $('#glSkipBtn').addEventListener('click', () => {
   const n = glNext(); if(!n) return glClose();
-  gaRun.learn.shift(); if(!gaRun.learn.length) delete gaRun.learn; gaSave(); sfx.blip();
-  srSay(`${SPECIES[gaForm(n.m)].name} did not learn ${MOVES[n.e.mv].name}.`); gl.slot = null;
+  glDone(n, ''); sfx.blip();
+  srSay(`${SPECIES[gaForm(n.m)].name} did not learn ${n.e.mv ? MOVES[n.e.mv].name : 'a Beacon move'}.`); gl.slot = null;
   if(glNext()) glRender(true); else glClose();
 });
 function lbPage(t){ $('#lbPages').dataset.t = t; document.querySelectorAll('#lbTabs button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === t))); }
@@ -16847,12 +17221,13 @@ function gaRender(enter){
   if(f.kind === 'defend'){ ni.className = ''; ni.src = SPR[skinKey(f.key, 0)].front.img.toDataURL(); }
   const evw = f.stop === 'event' && !f.ev ? GA_EVENTS[f.evId] : null;   // a stop: the supply boat, or an event before it turns into a fight
   if(f.stop === 'shop' || f.stop === 'study' || evw) gaArt(ni, f);
-  $('#gaNextT').textContent = f.stop === 'shop' ? 'SUPPLY BOAT' : f.stop === 'study' ? "THE KEEPER'S STUDY" : evw ? evw.who : f.kind === 'wild' ? `WILD ${SPECIES[f.key].name}` : f.kind === 'defend' ? (n > 1 ? `${n} WILD CRITTERS` : `WILD ${SPECIES[f.key].name}`) : f.kind === 'boss' ? bcKeeper(w) : `TRAINER ${gaTrName(f)}`;
-  $('#gaNext').textContent = f.stop === 'shop' ? 'A few things for sale. Pay with sparks.' : f.stop === 'study' ? 'Rare moves in old logbooks. One for each critter.' : evw ? (gaRun.ev && gaRun.ev.pick !== null ? 'You made your choice. Climb on.' : 'Something waits on the stairs. What will you do?') : f.kind === 'wild' ? `LV ${f.lv}${pw}` : f.kind === 'defend' ? `LV ${f.lv}${pw}. No healing until dawn.`
+  if(f.fork){ ni.className = 'ic'; ni.src = ptIcon(); }
+  $('#gaNextT').textContent = f.fork ? 'THE STAIRS SPLIT' : f.way === 'pair' ? '2 WILD CRITTERS' : f.stop === 'shop' ? 'SUPPLY BOAT' : f.stop === 'study' ? "THE KEEPER'S STUDY" : evw ? evw.who : f.kind === 'wild' ? `WILD ${SPECIES[f.key].name}` : f.kind === 'defend' ? (n > 1 ? `${n} WILD CRITTERS` : `WILD ${SPECIES[f.key].name}`) : f.kind === 'boss' ? bcKeeper(w) : `TRAINER ${gaTrName(f)}`;
+  $('#gaNext').textContent = f.fork ? 'Two ways up: one safer, one that pays more.' : f.stop === 'shop' ? 'A few things for sale. Pay with sparks.' : f.stop === 'study' ? 'Rare moves in old logbooks. One for each critter.' : evw ? (gaRun.ev && gaRun.ev.pick !== null ? 'You made your choice. Climb on.' : 'Something waits on the stairs. What will you do?') : f.kind === 'wild' ? `LV ${f.lv}${pw}` : f.kind === 'defend' ? `LV ${f.lv}${pw}. No healing until dawn.`
     : `${n} critters · LV ${f.lv}${pw}${f.kind === 'boss' ? (w.lh === 1 ? '. Win to light the lamp.' : '. Win to light the lamp, then defend it.') : ''}`;
   const fb = $('#gaFightBtn'), rw = !!gaRun.reward;
-  fb.textContent = rw ? 'CHOOSE YOUR REWARD' : f.stop === 'shop' ? 'BOARD THE BOAT' : f.stop === 'study' ? 'ENTER THE STUDY' : evw ? (gaRun.ev && gaRun.ev.pick !== null ? 'CONTINUE' : 'SEE WHAT IT IS') : f.ev ? 'FIGHT' : first ? 'BEGIN' : f.kind === 'boss' ? 'FACE THE KEEPER' : f.kind === 'defend' ? 'DEFEND THE LAMP' : 'NEXT BATTLE';
-  fb.dataset.rw = rw ? '1' : ''; fb.dataset.go = rw ? '' : f.stop === 'shop' ? 'rshop' : f.stop === 'study' ? 'study' : evw ? 'event' : '';
+  fb.textContent = rw ? 'CHOOSE YOUR REWARD' : f.fork ? 'CHOOSE YOUR PATH' : f.stop === 'shop' ? 'BOARD THE BOAT' : f.stop === 'study' ? 'ENTER THE STUDY' : evw ? (gaRun.ev && gaRun.ev.pick !== null ? 'CONTINUE' : 'SEE WHAT IT IS') : f.ev ? 'FIGHT' : first ? 'BEGIN' : f.kind === 'boss' ? 'FACE THE KEEPER' : f.kind === 'defend' ? 'DEFEND THE LAMP' : 'NEXT BATTLE';
+  fb.dataset.rw = rw ? '1' : ''; fb.dataset.go = rw ? '' : f.fork ? 'path' : f.stop === 'shop' ? 'rshop' : f.stop === 'study' ? 'study' : evw ? 'event' : '';
   const sb = $('#gaRShopBtn'); sb.hidden = !gaRun.shop || gaRun.shop.n !== undefined; if(gaRun.shop) sb.textContent = `SUPPLY BOAT (${gaRun.coins} SPARKS)`;   // an old save's boat after a trainer (stops have their own button)
   if(enter) gaEnter();
   if(enter && !gaRet && !tut.on && !tutSeen.hold && Object.keys(gaRun.held).length) setTimeout(() => { if(gaV === 'run' && !gaRet && !gv && gaRun && !tut.on && !tutSeen.hold && !screens.gauntlet.hidden && $('#gaBag .give')) tutStart('hold'); }, 600);   // the first held item in the bag: how to GIVE it
@@ -16942,6 +17317,7 @@ function gaStatRow(m){
   const b = gaBoost(m), k = gaForm(m), sp = armorDef(k) ? armorSp(k, armorStage(k)) : SPECIES[k], pc = v => { const n = Math.round(v*100); return [`${n > 0 ? '+' : ''}${n}%`, n]; };
   $('#gaStatRow').innerHTML = [['SPEED', [Math.round(sp.speed * b.spd), Math.round((b.spd - 1)*100)]], ['DAMAGE', pc(b.dmg - 1)], ['DEFENSE', pc(b.take)], ['RECHARGE', pc(b.cd)]].map(([t, [v, n]]) => `<div class="${n > 0 ? 'up' : n < 0 ? 'dn' : ''}"><dt>${t}</dt><dd>${v}</dd></div>`).join('');
 }
+const bxRest = f => f.sp.moves.forEach((k, i) => { if(MOVES[k].bx) f.cd[i] = Math.max(f.cd[i] || 0, MOVES[k].cd*.4); });   // BEACON MOVES start a battle part way recharged
 function gaMakeP(m, i){
   ga.plv = gaLv(m); ga.pmoves = gaMoves(m);
   const f = makeFighter(gaForm(m), true), pb = {hp:0, dmg:0, spd:0}, h = gaHeld(), o = gaHeldOf(m);   // no power from the real level (every climb starts even); keepsakes + its own held items
@@ -16955,12 +17331,12 @@ function gaMakeP(m, i){
   f.hp = f.dispHp = Math.max(1, Math.round(f.maxHp * m.hp));
   f.gaPct = {}; f.gaPow = new Map();
   for(const k of f.sp.moves){ const pc = GA.levels === 'run' ? gaPct(m.id, k, ga.plv) : 100; f.gaPct[k] = pc; f.gaPow.set(MOVES[k], pc/100); }
-  f.gaIdx = i; return f;
+  bxRest(f); f.gaIdx = i; return f;
 }
 function gaMakeE(o, fl){
   ga.elv = o.lv; const e = makeFighter(o.key, false);
   e.sp = Object.assign({}, e.sp, {moves: gaFoeMoves(o.id, o.lv), speed: e.sp.speed * (ga.tw === 'snow' ? BC_TW.snow : 1)});
-  e.ai.calm = GA_CALM[o.id];
+  if(o.bx){ const l = e.sp.moves.slice(); l[1] = o.bx; e.sp.moves = l; } bxRest(e); e.ai.calm = GA_CALM[o.id];
   { const q = fl.mult * (gaRel('rsiren') ? .92 : 1); if(q !== 1) e.maxHp = e.hp = e.dispHp = Math.round(e.maxHp * q); }   // SIREN'S HARP
   if(gaRun.strike) e.hp = Math.round(e.maxHp*.75);   // BOTTLED LIGHTNING
   return e;
@@ -16968,11 +17344,11 @@ function gaMakeE(o, fl){
 function gaBattle(){
   if(!gaRun) return;
   const f = gaFloor(gaRun.floor), alive = gaRun.team.map((m, i) => ({m, i})).filter(o => o.m.hp > 0);
-  if(!alive.length || (f.stop && !f.ev)) return;   // a stop has no battle (unless its event turned into one)
+  if(!alive.length || (f.stop && !f.ev) || f.fork) return;   // a stop has no battle (unless its event turned into one)
   gaRun.shop = null; gaSave();   // the run shop closes once the next battle starts
   ga.on = true; ga.prevDiff = diff; diff = f.dk; DIFF = Object.assign({}, DIFFS[f.dk], {dmg: DIFFS[f.dk].dmg * f.mult * (gaRel('rsiren') ? .92 : 1)});
   ga.tr = f.tr; ga.boss = f.kind === 'boss'; ga.look = ga.boss ? keeperLook(f.w) : null; ga.bossName = ga.boss ? (f.w.lh === 1 ? 'OF THE BEACON' : `OF ${bcLh(f.w)}`) : '';
-  ga.tw = f.w.tw ? f.w.tw.k : null; bcStorm.t = 3; bcStorm.marks = []; ga.dark = f.w.lh === 1 ? f.w.part*.035 : .14;   // the night's weather
+  ga.tw = f.w.tw ? f.w.tw.k : null; bcStorm.t = 3; bcStorm.marks = []; kp.t = 6; kp.act = null; ga.dark = f.w.lh === 1 ? f.w.part*.035 : .14;   // the night's weather
   if(ga.tw === 'blood') DIFF.dmg *= BC_TW.blood;
   endBr(); tut.practice = false; tut.data.foeActive = tut.data.allowKO = false;
   setMap(f.map); musicDuck(1); musicPlay(battleMusic(curMap));
@@ -16988,7 +17364,7 @@ function gaBattle(){
   startIntro();
   say(`Floor ${gaRun.floor}`); if(gaRun.strike) say('Lightning cracks out of the bottle! Every foe lost 25% HP.');
   if(f.w.tw && (f.w.step === 1 || f.kind === 'defend')) say(f.w.tw.line);
-  say(f.kind === 'wild' ? `A wild ${E.name} appeared!` : f.kind === 'defend' ? `Wave ${f.w.defend}: wild critters rush the lamp!` : f.kind === 'boss' ? `${bcKeeper(f.w)} leads with ${E.name}!` : `Trainer ${gaTrName(f)} sends out ${E.name}!`);
+  say(f.way === 'pair' ? 'Two wild critters block the stairs!' : f.kind === 'wild' ? `A wild ${E.name} appeared!` : f.kind === 'defend' ? `Wave ${f.w.defend}: wild critters rush the lamp!` : f.kind === 'boss' ? `${bcKeeper(f.w)} leads with ${E.name}!` : `Trainer ${gaTrName(f)} sends out ${E.name}!`);
 }
 function gaEndBattle(){ ga.on = false; ga.pmoves = null; ga.tr = null; ga.boss = false; ga.look = null; ga.bossName = ''; ga.tw = null; ga.dark = 0; bcStorm.marks = []; if(ga.prevDiff) diff = ga.prevDiff; DIFF = DIFFS[diff]; ga.prevDiff = null; }
 const gaPickN = (r, arr, n) => { const pool = arr.slice(), out = []; while(out.length < n && pool.length) out.push(pool.splice(r(pool.length), 1)[0]); return out; };
@@ -17040,13 +17416,13 @@ function gaShopStock(n, salt = ''){
 // a stop is passed: on to the next floor (it counts as cleared). A critter an event let join waits as a recruit pick.
 function gaLvUp(m){ if(GA.levels !== 'run' || m.lv >= GA.maxLv) return false; m.lv++; if(m.lv >= GA.maxLv) m.xp = 0; gaLearnQ(m, m.lv - 1, m.lv); return true; }
 // XP for clearing a floor: to every critter still standing. Fills fx.lv / fx.xp (what they had) and fx.xg (what they got) for the climb page to play; the most anyone got
-function gaXpGive(fx, kind){
+function gaXpGive(fx, kind, more = 1){
   let top = 0; if(GA.levels !== 'run') return 0;
   const F = Math.min(GA.maxLv - 1, GA.foeLv(gaRun.floor) + (gaRun.ks === 'journal' ? 3 : 0)), X = GA.xp;   // OLD SEA CHART: its 3 LV head start stays
   fx.xp = {}; fx.xg = {};
   gaRun.team.forEach((m, i) => {
     fx.lv[i] = m.lv; fx.xp[i] = m.xp | 0; if(m.hp <= 0 || m.lv >= GA.maxLv) return;
-    const due = Math.round(F / Math.sqrt(gaGrow(m.id).need)), g = Math.round(X.base(F) * (X.kind[kind] || 1) * (1 + X.behind*clamp(due - m.lv, 0, 4)) * (gaRel('rstar') ? 1.4 : 1));   // due: where its line should be by this floor
+    const due = Math.round(F / Math.sqrt(gaGrow(m.id).need)), g = Math.round(X.base(F) * (X.kind[kind] || 1) * (1 + X.behind*clamp(due - m.lv, 0, 4)) * (gaRel('rstar') ? 1.4 : 1) * more);   // due: where its line should be by this floor
     m.xp = (m.xp | 0) + g; while(m.lv < GA.maxLv && m.xp >= gaNeed(m.id, m.lv)){ m.xp -= gaNeed(m.id, m.lv); gaLvUp(m); }
     fx.xg[i] = g; top = Math.max(top, g);
   });
@@ -17064,9 +17440,9 @@ function gaCapFix(){
   for(const m of gaRun.team) for(let i = GA.foeLv(gaRun.floor) - 20; i > 0; i--) gaLvUp(m);
   gaSave();
 }
-function gaPass(){
+function gaPass(hp){   // hp: what everyone had before a rest (the bars fill from there)
   const rw = gaRun.ev && gaRun.ev.rw ? gaRun.reward : null;
-  const fx = {floor:true, lv:{}, form:{}}; gaRun.team.forEach((m, i) => { fx.form[i] = gaForm(m); }); gaXpGive(fx, 'stop');   // foes go up a level every floor, so a floor without a battle gives your team XP too
+  const fx = {floor:true, lv:{}, form:{}}; gaRun.team.forEach((m, i) => { fx.form[i] = gaForm(m); }); gaXpGive(fx, 'stop'); if(hp) fx.hp = hp;   // foes go up a level every floor, so a floor without a battle gives your team XP too
   gaRun.floor++; gaRun.reward = rw; gaRun.shop = null; gaRun.ev = null; geWin = null; gaSel = 0;
   const news = bcpCheck(); if(news.length) fx.news = news; gaFx = fx; gaSave();
   try{ if(gaRun.floor - 1 > gaBest()) STORE.setItem('critterclash.gbest', String(gaRun.floor - 1)); }catch(e){}
@@ -17145,7 +17521,7 @@ function geChoose(i){
 function gaResult(win){
   const fl = gaFloor(gaRun.floor), list = team ? team.P.list : [P], before = gaRun.team.map(gaForm);
   const res = list.map(x => ({i: x.gaIdx, left: x.ko ? 0 : clamp(x.hp / x.maxHp, 0, 1)}));   // read before demoScene replaces P and E
-  const foe = fl.kind === 'wild' ? `the wild ${E.name}` : fl.kind === 'defend' ? 'the wild critters' : fl.kind === 'boss' ? bcKeeper(fl.w).replace(/^THE/, 'the') : `trainer ${gaTrName(fl)}`;
+  const foe = fl.way === 'pair' ? 'both wild critters' : fl.kind === 'wild' ? `the wild ${E.name}` : fl.kind === 'defend' ? 'the wild critters' : fl.kind === 'boss' ? bcKeeper(fl.w).replace(/^THE/, 'the') : `trainer ${gaTrName(fl)}`;
   gaEndBattle(); countBattle(list.map(x => x.key), curMap);
   gaRun.team.forEach(m => { delete m.brew; }); delete gaRun.strike;   // brews last one battle
   scarsReset(); fx=[]; parts=[]; projs=[]; floats=[]; msgQ=[]; msg.t=0; setControls(false);
@@ -17166,10 +17542,10 @@ function gaResult(win){
     if(m.hp <= 0) return;
     m.hp = clamp(m.hp + heal + (heal > 0 ? gaHeldOf(m).heal : 0), 0, 1);   // SEA MOSS: its holder heals more
   });
-  const got = gaXpGive(rfx, fl.kind === 'wild' && fl.lv > GA.foeLv(fl.n) ? 'trainer' : fl.kind);   // climb XP (a tougher wild critter pays like a trainer)
+  const way = GA_WAY[fl.way] || {}, got = gaXpGive(rfx, fl.kind === 'wild' && fl.lv > GA.foeLv(fl.n) ? 'trainer' : fl.kind, way.xp);   // climb XP (a tougher wild critter pays like a trainer)
   const flint = gaRun.team.reduce((a, m) => a + (m.hp > 0 ? gaHeldOf(m).coin : 0), 0);   // FLINT STONE: only while its holder is still standing
   if(gaRun.ks === 'salt') gaRun.team.forEach(m => { if(m.hp <= 0) m.hp = .25; });   // SALT CRYSTAL: fainted critters wake up
-  const coins = Math.round(GA.coins(fl.kind, fl.n) * (1 + gaHeld().coin + flint) * ((gaRun.storm | 0) >= 5 ? .75 : 1) * (gaRun.tmap ? 3 : 1) * (gaRun.ks === 'black' && (fl.kind === 'trainer' || fl.kind === 'boss') ? 2 : 1)); delete gaRun.tmap; gaRun.coins += coins; rfx.coins.n = coins; gaFx = rfx;
+  const coins = Math.round(GA.coins(fl.kind, fl.n) * (1 + gaHeld().coin + flint) * ((gaRun.storm | 0) >= 5 ? .75 : 1) * (gaRun.tmap ? 3 : 1) * (way.coins || 1) * (gaRun.ks === 'black' && (fl.kind === 'trainer' || fl.kind === 'boss') ? 2 : 1)); delete gaRun.tmap; gaRun.coins += coins; rfx.coins.n = coins; gaFx = rfx;
   const txp = awardTrainerXp(GA.trXp(fl.kind, fl.n), true, 1).gain; gaRun.txp = (gaRun.txp | 0) + txp; rfx.txp = txp;   // trainer XP: the same pool as every other mode
   const cups = [];   // critter XP: the levels in MY CRITTERS (not the run's LV)
   { const cx = GA.critXp(fl.kind, fl.n); let any = false;
@@ -17180,6 +17556,7 @@ function gaResult(win){
   if(fl.kind === 'trainer' || fl.kind === 'boss') gaRun.tb++;
   if(fl.kind === 'boss') gaRun.lamps = (gaRun.lamps | 0) + 1;   // lamps lit (lamp oil)
   if(gaRun.ks === 'trap' && (gaRun.trap = (gaRun.trap | 0) + 1) % 4 === 0){ const k = gaWeighted(gaRng(gaRun.seed + ':ct' + gaRun.floor), gaItemPool(), 1)[0]; if(k){ if(GA_ITEMS[k].held) gaGotHeld(k); else gaRun.bag[k] = (gaRun.bag[k] | 0) + 1; rfx.trap = GA_ITEMS[k].name; } }   // CRAB TRAP
+  const loot = fl.way === 'guard' ? ' ' + gaPrize('battle') : '';   // THE GUARDED STAIRS
   geWin = null;   // an event's fight won: its prize, shown on the event screen before the run screen
   if(fl.ev && gaRun.ev){ const o = gaEvOut(gaRun.ev); geWin = {id: gaRun.ev.id, tr: fl.tr, key: fl.key, foe, got: o && o.prize ? gaPrize(o.prize) : ''}; }
   gaRun.floor++; gaRun.reward = null; gaRun.shop = null; gaRun.ev = null;   // the supply boat is a stop of its own now (an old save's boat closes here)
@@ -17199,7 +17576,7 @@ function gaResult(win){
   try{ if(gaRun.floor - 1 > gaBest()) STORE.setItem('critterclash.gbest', String(gaRun.floor - 1)); }catch(e){}
   const grow = !got ? '' : solo ? ` +${got} XP.` : ` +${got} XP for your team.`;   // the levels, evolutions and new moves it brings come on the climb page
   gaSel = 0;
-  const said = `You beat ${foe}! +${coins} sparks.${grow}${cups.length ? ' ' + cups.join(' ') : ''}${heal > 0 ? ` Healed ${Math.round(heal*100)}% HP.` : ' No healing until dawn.'}${champ}`;
+  const said = `You beat ${foe}! +${coins} sparks.${grow}${cups.length ? ' ' + cups.join(' ') : ''}${heal > 0 ? ` Healed ${Math.round(heal*100)}% HP.` : ' No healing until dawn.'}${loot}${champ}`;
   if(geWin){ geWin.msg = said; gaView('event'); gaMsg(''); }   // an event's fight: the event screen says it all
   else { gaView(gaRun.reward ? 'reward' : 'run'); gaMsg(gaRun.reward && gaRun.reward.g === 'chest' ? '' : said); }
 }
@@ -17593,7 +17970,7 @@ let sdSel = 0, sdPick = null, sdOut = null, sdFly = null, sdRaf = 0, sdSaid = ''
 const SD_LEG = 30;   // how often (%) one of a critter's scrolls is its legendary move
 // a line's moves in the Study: the last of its level-up moves is LEGENDARY; the two before it, and any other above COMMON, are RARE
 const SD_POOL = new Map();
-function sdPool(id){ if(SD_POOL.has(id)) return SD_POOL.get(id); const ln = lineById(id); if(!ln) return []; const f = ln.stages.filter(k => k && SPECIES[k]).pop(), L = lvMovesOf(f).map(x => x.move), n = L.length, out = gaPool(id).map(e => { const i = L.indexOf(e.move); return {...e, rar: i < 0 ? '' : i === n - 1 || moveRar(f, e.move) === 'L' ? 'L' : i >= n - 3 || moveRar(f, e.move) !== 'C' ? 'R' : ''}; }).filter(e => e.rar); SD_POOL.set(id, out); return out; }
+function sdPool(id){ if(SD_POOL.has(id)) return SD_POOL.get(id); const ln = lineById(id); if(!ln) return []; const f = ln.stages.filter(k => k && SPECIES[k]).pop(), L = lvMovesOf(f).map(x => x.move), out = gaPool(id).map(e => { const i = L.indexOf(e.move); return {...e, rar: i < 0 || moveRar(f, e.move) === 'C' ? '' : moveRar(f, e.move)}; }).filter(e => e.rar); SD_POOL.set(id, out); return out; }
 const sdRar = (id, k) => (sdPool(lineIdOf(id)).find(e => e.move === k) || {}).rar || 'R', sdTook = m => gaRun.study.took[lineIdOf(m.id)] || '';
 function sdAll(m){   // this visit's scrolls for a critter (rolled once, kept in the save)
   const st = gaRun.study, id = lineIdOf(m.id);
@@ -17763,7 +18140,7 @@ $('#gaQuitBtn').addEventListener('click', () => {
   sfx.blip(); gaOver('Climb abandoned.');
 });
 // BACK: the hub goes to PLAY; a reward, the supply boat or an event goes to the run; every other view goes to the hub
-$('#gaBackBtn').addEventListener('click', () => { sfx.blip(); gaMsg(''); if(gaV === 'hub') openPlay(); else if(gaV === 'event' && geWin){ geWin = null; gaView(gaRun && gaRun.reward ? 'reward' : 'run'); } else gaView((gaV === 'reward' || gaV === 'rshop' || gaV === 'event' || gaV === 'study') && gaRun ? 'run' : 'hub'); });
+$('#gaBackBtn').addEventListener('click', () => { sfx.blip(); gaMsg(''); if(gaV === 'hub') openPlay(); else if(gaV === 'event' && geWin){ geWin = null; gaView(gaRun && gaRun.reward ? 'reward' : 'run'); } else gaView((gaV === 'reward' || gaV === 'rshop' || gaV === 'event' || gaV === 'study' || gaV === 'path') && gaRun ? 'run' : 'hub'); });
 $('#gaCardsBtn').addEventListener('click', () => { if(!CARDS_ON) return; sfx.blip(); gaMsg(''); gaView('cards'); gcGift(); });
 /* ---- CARDS: every critter line collects copies of its card (packs from the SHOP, the SHOP's daily cards, bond cards).
    Cards don't level critters: critters level up by battling (critterclash.xp). What cards unlock is still to come. A
@@ -18129,15 +18506,15 @@ function pkTrim(cv){
   for(let y = 0; y < cv.height; y++) for(let x = 0; x < cv.width; x++) if(d[(y*cv.width + x)*4 + 3]){ x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
   if(x1 < 0) return cv; const o = document.createElement('canvas'); o.width = x1 - x0 + 1; o.height = y1 - y0 + 1; o.getContext('2d').drawImage(cv, -x0, -y0); return o;
 }
-const PK_SCROLL = {sc:'MOVES 1-3', sr:'MOVES 4-6', sl:'LAST 3'};
+const PK_SCROLL = {sc:'COMMON', sr:'RARE', sl:'LEGENDARY'};
 const PK_TEXT = {s:'One sweet berry. A quick bite for any critter.', m:'Two ripe berries. A good meal for any critter.', l:'A full basket. A feast for one lucky critter.',
-  sc:'Teaches an early move, at the right level.', sr:'Teaches a middle move, at the right level.', sl:'Teaches a final move, at the right level.', ch:'Evolves a critter, or grows its armor.'};
+  sc:'Teaches a COMMON move, at the right level.', sr:'Teaches a RARE move, at the right level.', sl:'Teaches a LEGENDARY move, at the right level.', ch:'Evolves a critter, or grows its armor.'};
 function pkBlurb(t, max){ let o = ''; for(const p of t.match(/[^.!?]+[.!?]+\s*/g) || [t]){ if(o && (o + p).trim().length > max) break; o += p; } return o.trim(); }   // as many whole sentences as the card has room for
 // a card out of a pack: name and types, the picture in a window, a line on what it is, its facts, a short text, and its rarity and number
 function pkShopCard(c){
   const d = c.drop, f = dropFace(d), el = document.createElement('div'), ri = clamp(c.r.i | 0, 0, 3), crit = d.kind === 'crit';
   let suit = c.r.c, kind = 'COSMETIC', desc = 'A new look for your collection.', cv, facts = '', side = '', no = '', art = '';
-  const fact = (l, v) => `<span class="pdf"><small>${l}</small><b>${v}</b></span>`, bar = (l, k, col) => `<span class="pdb"><small>${l}</small><span><i style="width:${Math.round(clamp(k, 0, 1)*100)}%;background:${col}"></i></span></span>`;
+  const fact = (l, v) => `<span class="pdf"><small>${l}</small><b${String(v).length > 8 ? ' class="sm"' : ''}>${v}</b></span>`, bar = (l, k, col) => `<span class="pdb"><small>${l}</small><span><i style="width:${Math.round(clamp(k, 0, 1)*100)}%;background:${col}"></i></span></span>`;
   const have = n => fact('YOU HAVE', (c.have == null ? n : c.have).toLocaleString('en-US'));
   if(crit){ const k = curForm(d.id), sp = SPECIES[k], e = evoLineOf(k), n = OUT_IDS.indexOf(lineIdOf(k)) + 1; suit = TYPES[sp.types[0]].c; art = CARD_ART[k] || ''; cv = SPR[skinKey(k, 0)].front.img;
     kind = `${ROLES[sp.role].label} · ` + (e && e.L.stages.length > 1 ? `STAGE ${e.i + 1} OF ${e.L.stages.length}` : 'ONE FORM');
@@ -18149,7 +18526,7 @@ function pkShopCard(c){
   else { cv = pkPic('cos'); facts = fact('FIND IT IN', 'WARDROBE') + fact('KIND', 'LOOK'); }
   const t = pkTrim(cv), z = Math.max(1, Math.min(Math.floor(97/t.height), Math.floor(158/t.width)))/1.25;   // whole pixels at the size a card is revealed
   el.className = `card pkdrop r${ri}` + (crit ? ' crit' : '') + (art ? ' full' : ''); el.style.setProperty('--suit', suit); el.style.setProperty('--rc', c.r.c);
-  el.innerHTML = `<span class="pdtop"><span class="pdnm">${f.name}</span>${side}</span>`
+  el.innerHTML = `<span class="pdtop"><span class="pdnm${f.name.length > 14 ? ' sm' : ''}">${f.name}</span>${side}</span>`
     + `<span class="pdart">${art ? `<img class="pdfull" alt="" src="${art}">` : `<img alt="" src="${t.toDataURL()}" style="width:${t.width*z}px;height:${t.height*z}px">`}</span>`
     + `<span class="pdinfo"><span class="pdkind">${kind}</span><span class="pdfacts">${facts}</span><span class="pdtx">${desc}</span></span>`
     + `<span class="pdft"><b>${c.r.k}</b>${no ? `<span>${no}</span>` : ''}<span class="pdpip" aria-hidden="true">${[0, 1, 2, 3].map(i => `<i${i > ri ? ' class="off"' : ''}></i>`).join('')}</span></span>`;
@@ -18180,7 +18557,7 @@ function openPack(kind, cost){
   $('#pkName').textContent = nm; $('#pkN').textContent = `${P.n} ${shop ? 'DROPS' : 'CARDS'}`;
   pack.setAttribute('aria-label', `${nm}${cost ? `, ${cost} embers` : ''}. Swipe across it or tap it to tear it open.`);
   $('#pkHint').textContent = pkCoarse() ? 'Swipe across the pack (or tap it) to tear it open.' : 'Click the pack, or drag across it, to tear it open.';
-  if(shop){ const o = PACKS.odds; $('#pkOdds').textContent = [['C', 1 - o.R - o.E - o.L], ['R', o.R], ['E', o.E], ['L', o.L]].map(([k, w]) => `${RARITY[k].name} ${Math.round(w * 100)}%`).join(' · ') + (P.legend ? '. One LEGENDARY for sure.' : '. At least one RARE in every pack.'); }
+  if(shop){ const o = PACKS.odds; $('#pkOdds').textContent = [['C', 1 - o.R - o.E - o.L], ['R', o.R], ['E', o.E], ['L', o.L]].map(([k, w]) => `${RARITY[k].name} ${Math.round(w * 100)}%`).join(' · ') + (P.legend ? '. One LEGENDARY for sure.' : P.rares > 1 ? '. At least two RARES in every pack.' : '. At least one RARE in every pack.'); }
   else $('#pkOdds').textContent = GC.rar.map(r => `${r.k} ${r.w}%`).join(' · ') + (kind === 'mega' ? '. At least one EPIC.' : '. At least one RARE in every pack.') + (cost ? ` Paid when it opens: ${cost} embers.` : '');
   $('#pkOdds').hidden = false; $('#pkOdds').style.visibility = '';
   state = 'title'; show('pack');
@@ -20141,10 +20518,10 @@ function gaSteps(){
   return [
     {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'Oh! Nobody comes to <b>the Beacon</b> anymore. I\'m Wick, I looked after the lamp. The front door is chained, but I know another way in. Choose one critter and climb, floor by floor.'},
     {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'Pace yourself. <b>HP carries over</b> from one battle to the next, and a win only heals some of it. If your whole team faints, the climb is over.'},
-    {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'It\'s a strange place, too. Everyone starts at <b>LV 0</b> in there. Every floor you clear gives <b>XP</b> to whoever is still standing, and tougher foes give more. Some critters are <b>quick learners</b>; slow ones get more out of every level. When a critter could <b>learn a new move</b>, you decide which ones it keeps. <b>DMG</b> shows about how much each one does right now.'},
+    {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'It\'s a strange place, too. Everyone starts at <b>LV 0</b> in there. Every floor you clear gives <b>XP</b> to whoever is still standing, and tougher foes give more. Some critters are <b>quick learners</b>; slow ones get more out of every level. When a critter could <b>learn a new move</b>, you decide which ones it keeps. And at <b>LV 30</b> the lamp teaches it a <b>Beacon move</b>, stronger than anything you\'ll find outside. <b>DMG</b> shows about how much each one does right now.'},
     {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'You won\'t be alone for long. Critters by the <b>campfire</b> may join you, even ones you haven\'t unlocked, until you\'re a team of 3. They join with moves they already know for their level, and <b>you pick</b> which 3. Keep an eye out for <b>items</b> as well, and tap one to take it. Some only work while a critter <b>holds</b> them: open your <b>BAG</b> and give them out.'},
-    {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'Some floors have no battle. The <b>supply boat</b> sells things for the <b>sparks</b> you win, and in the <b>study</b> each critter can learn <b>one</b> rare move, or now and then a legendary one. An <b>event</b> can go either way, so check your <b>TEAM</b> first and choose carefully.'},
-    {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'Every 5th floor there\'s a <b>trainer</b> on the stairs. And at the top, <b>the Keeper</b>. Beat the Keeper and the lamp has its flame back, and the <b>chest</b> up there holds <b>relics</b> that help your whole team. It will shine again once <b>every light on the island</b> is lit.'},
+    {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'Some floors have no battle. The <b>supply boat</b> sells things for the <b>sparks</b> you win, and in the <b>study</b> each critter can learn <b>one</b> rare move, or now and then a legendary one. An <b>event</b> can go either way, so check your <b>TEAM</b> first and choose carefully. Now and then the <b>stairs split</b>: one way is safer, the other pays more.'},
+    {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'Every 5th floor there\'s a <b>trainer</b> on the stairs. And at the top, <b>the Keeper</b>, who fights with the lamp itself. Keepers have <b>tricks</b>, but there\'s always a warning and a safe spot. Beat the Keeper and the lamp has its flame back, and the <b>chest</b> up there holds <b>relics</b> that help your whole team. It will shine again once <b>every light on the island</b> is lit.'},
     ...(tutSeen.ga ? [...bcSteps(), ...wsSteps(), ...ixSteps()].map(x => Object.assign({}, x, {nextLabel: undefined})) : []),   // the first time these wait for the next visits; a replay has them all
     {screen:'gauntlet', target:()=>$(CARDS_ON ? '#gaCardsBtn' : '#gaRecBtn'), place:'top', ...(CARDS_ON ? {} : {nextLabel:'GOT IT'}), text:'What you learn in there follows you out: every win gives <b>XP</b> to you and to your critters back at camp. ' + (CARDS_ON ? '' : 'You can change a starter&rsquo;s <b>MOVES</b> before you set off. ') + (SHOP_OPEN ? 'When a climb ends, you earn <b>embers</b>. Spend them in the <b>SHOP</b> on the home screen on card packs and the daily cards. ' : '') + (CARDS_ON ? '' : 'Mind the third step!')},
     ...(CARDS_ON ? [{screen:'gauntlet', target:()=>$('#gaCardsBtn'), place:'top', nextLabel:'GOT IT', text:`In <b>CARDS</b>, see the cards you've collected from packs and wins. ${tapW(true)} a card to see the moves it learns in a climb.`}] : []),
@@ -20153,7 +20530,7 @@ function gaSteps(){
 function colSteps(){   // June
   return [
     {screen:'collection', target:()=>$('#colCount'), place:'bottom', text:`Here's everyone, including the ones you haven't met. ${tapW(true)} a critter to bring up its <b>card</b>. Its three moves are on it: <b>drag</b> any move it knows onto the card to swap one out. The tabs show how it grows and what it holds.`},
-    {screen:'collection', target:()=>$('#colCount'), place:'bottom', text:'As they level up, new moves open, and each one takes a <b>MOVE SCROLL</b> to learn. If one stops leveling, it\'s ready to <b>evolve</b> and only needs an <b>EVOLUTION CHARM</b>.'},
+    {screen:'collection', target:()=>$('#colCount'), place:'bottom', text:'As they level up, new moves open: COMMON, RARE or LEGENDARY. Each one takes a <b>SCROLL</b> of its own rarity to learn. If one stops leveling, it\'s ready to <b>evolve</b> and only needs an <b>EVOLUTION CHARM</b>.'},
     {screen:'collection', target:()=>$('#colCount'), place:'bottom', nextLabel:'GOT IT', text:'The <b>locked</b> ones? They come in <b>UNLOCK PACKS</b>. Marlow at the SHOP swears that if you keep opening them, a new critter is sure to show up.'},
   ];
 }
@@ -20352,7 +20729,7 @@ function openBag(from, sel){
 }
 const bagKey = () => curForm(bagWho);
 const bagHeld = k => !!GEAR.items[k], bagPic = {}, bagIcon = k => bagHeld(k) ? gaItemIcon(k) : bagPic[k] ||= pkPic(k).toDataURL();
-const bagTeach = (key, k) => poolOf(key).filter(e => e.move && moveReady(key, e) && scrollsFor(key, e.move).includes(k));   // the moves this scroll can teach it now
+const bagTeach = (key, k) => poolOf(key).filter(e => e.move && moveReady(key, e) && scrollFor(key, e.move) === k);   // the moves this scroll can teach it now
 // does it do anything for the chosen critter right now?
 function bagUse(key, k){
   if(bagHeld(k)) return true; if(!(coins.bag[k] > 0) || isSoon(key)) return false;
@@ -20398,7 +20775,7 @@ function bagInfo(){
   else if(it.xp){ if(levelOf(key) >= LEVEL.max) note = `${nm} is at the top level and can't eat any more.`; else if(evoStopped(key)) note = `${nm} has to ${armorDef(key) ? 'grow its armor' : 'evolve'} before it can level up again.`; else acts.push(['FEED', () => bagFeed(key, k)]); }
   else if(k === 'ch'){ if(canEvolve(key)) acts.push([armorDef(key) ? 'GROW ARMOR' : 'EVOLVE', () => { openMonster(key); monTab('grow'); return ''; }]); else note = `${it.desc} ${nm} isn't ready for it yet.`; }
   else { const m = bagTeach(key, k); if(m.length) for(const e of m.slice(0, 3)) acts.push([(m.length > 1 ? '' : 'TEACH ') + MOVES[e.move].name, () => teachMove(key, e.move, k) ? `${nm} learned ${MOVES[e.move].name}!` : '']);
-    else { const nx = poolOf(key).filter(e => e.move && MOVES[e.move] && !knownMoves(key).includes(e.move) && scrollsFor(key, e.move).includes(k)).sort((a, b) => a.lv - b.lv)[0]; note = nx ? `${nm} can learn ${MOVES[nx.move].name} with it at LV ${nx.lv}.` : `${nm} knows every move this one teaches.`; }
+    else { const nx = poolOf(key).filter(e => e.move && MOVES[e.move] && !knownMoves(key).includes(e.move) && scrollFor(key, e.move) === k).sort((a, b) => a.lv - b.lv)[0]; note = nx ? `${nm} can learn ${MOVES[nx.move].name} with it at LV ${nx.lv}.` : `${nm} knows every move this one teaches.`; }
     if(m.length > 1) note = `Pick a move for ${nm} to learn:`; }
   box.innerHTML = `<span class="bcpic"><img alt="" src="${bagIcon(k)}"></span><span class="bctx"><b>${it.name}</b><p>${note}</p></span><span class="bgacts${acts.length > 1 ? ' many' : ''}"></span>`; box.classList.toggle('tall', acts.length > 1); mFresh(box, k + bagWho);
   for(const [t, f] of acts){ const b = document.createElement('button'); b.type = 'button'; b.className = 'btn small'; b.textContent = t; b.addEventListener('click', () => { const m = f(); if(screens.bag.hidden || !m) return; if(!held && !it.xp) sfx.go(); srSay(m); bagRender(); $('#bagMsg').textContent = m; if(bagFed) bagFill(); const w = $(`#bagWho [data-id="${bagWho}"] canvas`); if(w && !REDUCED) w.animate([{translate:'0 0'}, {translate:'0 -7px'}, {translate:'0 0'}, {translate:'0 -3px'}, {translate:'0 0'}], {duration:420, easing:'ease-out'}); const a = $('#bagInfo .bgacts button'); if(a) a.focus({preventScroll:true}); }); box.querySelector('.bgacts').append(b); }
@@ -20682,7 +21059,7 @@ function packRoll(type){
   if(god) rars = rars.map(() => 'L');
   else {
     if(P.legend && !rars.includes('L')) rars[n - 1] = 'L';
-    if(!rars.some(x => x !== 'C')) rars[n - 1] = 'R';   // at least 1 RARE
+    for(let i = n - 1, want = (P.rares || 1) - rars.filter(x => x !== 'C').length; i >= 0 && want > 0; i--) if(rars[i] === 'C'){ rars[i] = 'R'; want--; }   // at least 1 RARE (UNLOCK PACK: 2)
     if(Math.random() < PACKS.big){ const i = rars.findIndex(x => x !== 'L'); if(i >= 0){ rars[i] = 'L'; big = true; } }
   }
   const drops = type === 'unlock' ? unlockDrops(rars, god) : cosDrops(rars);
@@ -20700,13 +21077,15 @@ function unlockDrops(rars, god){
   }
   if(coins.pity.charm >= PACKS.charmPity - 1 && !drops.some(d => d.k === 'ch')){   // the charm pity: turn the plainest drop into a charm
     const d = drops.filter(x => x.kind === 'bag').sort((a, b) => 'CREL'.indexOf(a.rar) - 'CREL'.indexOf(b.rar))[0]; if(d){ if(d.rar !== 'L') d.rar = 'E'; d.k = 'ch'; } }
+  if((coins.pity.sl | 0) >= PACKS.scrollPity - 1 && !drops.some(d => d.k === 'sl')){   // and a LEGENDARY SCROLL
+    const d = drops.filter(x => x.kind === 'bag' && x.k !== 'ch').sort((a, b) => 'CREL'.indexOf(a.rar) - 'CREL'.indexOf(b.rar))[0]; if(d){ d.rar = 'L'; d.k = 'sl'; } }
   for(const d of drops){
     if(d.kind === 'crit') unlockFree(d.id);
     else if(d.kind === 'coins'){ coins.c += d.n; coins.earned += d.n; }
     else coins.bag[d.k] = (coins.bag[d.k] | 0) + 1;
   }
   coins.pity.crit = !anyLocked || drops.some(d => d.kind === 'crit') ? 0 : coins.pity.crit + 1;
-  coins.pity.charm = drops.some(d => d.k === 'ch') ? 0 : coins.pity.charm + 1;
+  coins.pity.charm = drops.some(d => d.k === 'ch') ? 0 : coins.pity.charm + 1; coins.pity.sl = drops.some(d => d.k === 'sl') ? 0 : (coins.pity.sl | 0) + 1;
   return drops;
 }
 function cosDrops(rars){
