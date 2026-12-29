@@ -590,6 +590,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* phones never enla
 .grinfo.rcinfo .rcst{flex:0 0 92px;display:flex;flex-direction:column;gap:2px}
 .grinfo.rcinfo .stat{margin-right:0;color:var(--ink)}
 #gaReward.camp .grscene{background:#0b1028}
+.grgot{display:flex;flex-wrap:wrap;justify-content:center;gap:6px} .grgot[hidden]{display:none} .grgot span{display:flex;align-items:baseline;gap:5px;padding:5px 10px;background:linear-gradient(#5a4020,#46301a);box-shadow:0 0 0 2px var(--ink),inset 0 1px 0 #a87c38;font-family:var(--label);font-size:12px;letter-spacing:.05em;color:#ffe3a8;animation:grGot .35s ease-out both} .grgot b{color:var(--volt);font-weight:400;font-size:15px}
+@keyframes grGot{from{opacity:0;transform:translateY(6px)}} :root.reduced .grgot span{animation:none}
 #gaReward.camp #grSwap{width:min(100%,460px);padding:8px 10px 10px;background:linear-gradient(#6a4a2e,#5a3e26);box-shadow:0 0 0 3px var(--ink),inset 0 2px 0 #8a6440}
 #gaReward.camp #grSwap .label{margin:0 0 6px;color:#ffe3a8}
 #gaReward.camp.full .grscene{width:min(100%,460px,calc((calc(100dvh/var(--uiz,1)) - 500px)*1.5));min-width:min(100%,165px)}
@@ -736,7 +738,7 @@ i.ixt{cursor:default} i.ixt::before{content:'';height:46px} i.ixt::after{content
   #lbTower{width:66px;height:111px} .lbbest > b{font-size:30px} .lbpage{padding:10px 12px 8px} .lbrows{margin-top:4px} .lbrows > div{line-height:22px;font-size:17px} .lbrows dd{font-size:18px} .gamast img{width:32px;height:32px} .lbkey{margin-top:6px} }
 @media (min-width:900px) and (min-aspect-ratio:12/10){   /* on a computer: wider rooms, and the book shows both pages */
   .bcroom{max-width:700px} .bctabs button{display:flex;align-items:center;justify-content:center;gap:8px;font-size:20px;padding:6px 8px 5px} .bctabs button small{font-size:18px}
-  .ixroom{max-width:860px} .ixtabs button{font-size:17px;gap:5px} .ixtabs button span{display:inline} .ixtabs button small{display:none}
+  .ixroom{max-width:920px} .ixtabs button{font-size:13px;gap:3px;letter-spacing:.02em} .ixtabs button img{width:24px;height:24px} .ixtabs button span{display:inline} .ixtabs button small{display:none}
   .wsgrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;padding:18px} .wst > img{width:72px;height:72px} .wsn{font-size:19px;min-height:1.1em} .wsp{font-size:19px}
   .ixgrid{grid-template-columns:repeat(8,minmax(0,1fr))} .ixt .gi{height:66px} .ixt .gi img{width:60px;height:60px} i.ixt::before{height:66px} .ixt .ixn{font-size:17px;min-height:42px}
   .bcpic{width:80px;height:80px} .bcpic img{width:72px;height:72px} .bctx b{font-size:24px} .bctx p{font-size:20px} .bcplaque .btn{max-width:none;padding:14px 18px 12px;font-size:21px}
@@ -1117,7 +1119,7 @@ button.glrow:active{translate:0 1px}
   #app.isle .brlobby > .brcodebox{grid-row:1}#app.isle .brlobby > .brlist{grid-row:2}#app.isle .brlobby > .onsetup{grid-row:3}
 }
 /* the opening: a picture and one line at a time */
-#story{padding:0;justify-content:flex-end}
+#story{padding:0;justify-content:flex-end} #story.mute .sycard{display:none}
 .sycard{width:min(560px,calc(100% - 24px));margin:0 0 max(16px,calc(var(--sb) + 10px));padding:14px 14px 10px;background:linear-gradient(rgba(26,32,66,.96),rgba(12,16,38,.97));box-shadow:0 0 0 2px #c89a3a,0 0 0 4px #120d1c,0 6px 0 3px rgba(4,4,12,.45);display:flex;flex-direction:column;gap:10px}
 .sycard p > span{grid-area:1/1}
 .sycard p{margin:0;min-height:4.2em;display:grid;place-items:center;font-size:18px;line-height:1.4;color:#fff3d6;text-wrap:balance}
@@ -1349,6 +1351,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 .cele img{width:96px;height:96px;image-rendering:pixelated;animation:celeHop .9s ease-in-out .35s 2}
 .cele h3{margin:0;font-family:var(--label);font-weight:400;font-size:22px;letter-spacing:.06em;color:var(--volt)}
 .cele p{margin:0;font-family:var(--label);font-size:14px;letter-spacing:.04em;color:var(--cream)}
+.cele.read .cc{gap:10px;max-width:min(400px,calc(88vw/var(--uiz,1)))} .cele.read p{line-height:1.45;text-align:center;text-wrap:balance}
 .cele p.hint{color:var(--muted);font-size:11px;margin-top:4px}
 .cele i{position:absolute;top:-12px;width:8px;height:12px;background:var(--c);animation:celeFall var(--t) linear var(--w) forwards}
 @keyframes celeIn{from{opacity:0}}
@@ -2054,7 +2057,7 @@ html.reduced .drag-ghost{rotate:none}
 #gaBag .gaitem.arm{background:#ffe9a8;box-shadow:var(--pb),0 0 0 6px var(--volt)} #gaBag .gaitem.arm .gp{background:#c2571a}
 #gaRun .gaheld{font-family:var(--label);font-size:15px;line-height:1.1}
 #gaRun .gaact{display:flex;flex-direction:column;align-items:stretch;gap:12px;width:100%;margin-top:auto} #gaRun .gaact .btn{margin:0}
-#gaRun:not([data-pg=""]) .gaact{position:sticky;bottom:-24px;z-index:3;padding:10px 0 2px;background:#16234a;box-shadow:0 60px 0 3px #16234a}   /* a full bag scrolls under the buttons */
+#gaRun:not([data-pg=""]) .gaact{position:sticky;bottom:-12px;z-index:3;padding:10px 0 2px;background:#16234a;box-shadow:0 60px 0 3px #16234a}   /* a full bag scrolls under the buttons */
 #gaRun:not([data-pg=""]){overflow:clip}
 .gaicons{display:flex;justify-content:center;gap:12px} #gaRun .gaic{position:relative;flex:1 1 0;max-width:112px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px 6px;font-size:15px;line-height:1;min-height:0;white-space:nowrap} .gaic img{width:32px;height:32px;image-rendering:pixelated}
 #gaRun .gaic[aria-pressed="true"]{background:#ffe08a;box-shadow:var(--pb),0 0 0 4px var(--volt)} #gaRun .gaic.arm{background:#ef7a6a}
@@ -2641,6 +2644,7 @@ html.reduced .drag-ghost{rotate:none}
     <div class="gastart" id="gaReward" hidden>
       <p class="label" id="grTitle">REWARD</p>
       <p class="hint" id="grHint"></p>
+      <div class="grgot" id="grGot" hidden></div>
       <div class="cards" id="grCards"></div>
       <div class="gaitems wide" id="grItems"></div>
       <div class="grscene" id="grScene" hidden><canvas id="grCv" width="96" height="64" role="img" aria-label=""></canvas><div class="grhits" id="grHits"></div></div>
@@ -7192,6 +7196,39 @@ function hasteTick(f, dt){
 function glitchFx(x, y){   // NULLCRIT's hits: the picture tears into colored blocks
   for(let n=0;n<16;n++) parts.push({k:'spark', x:x+rand(-14,14), y:y+rand(-16,12), vx:rand(-90,90), vy:rand(-14,14), t:0, life:rand(.18,.5), s:[1,2,3][n % 3], col:['#ff3fd0','#3cf0ff','#ffffff','#1a1020','#8aff5a'][n % 5], drag:5});
   flashFx(.35, ['#ff3fd0','#3cf0ff'][Math.random()*2|0]); }
+// the Beacon's TRICKS (see gaTricks)
+function trkSay(f, txt, col){ floats.push({x:f.x, y:f.y - 16 - 30*szOf(f), t:0, txt, col, size:6}); }
+function trkSpark(x, y, cols, n = 10){ for(let i = 0; i < n; i++){ const a = rand(0, 6.28), v = rand(30, 90); parts.push({k:'spark', x, y, vx:Math.cos(a)*v, vy:Math.sin(a)*v, t:0, life:rand(.2, .45), s:i % 3 ? 1 : 2, col:cols[i % cols.length], drag:5}); } }
+function trkOut(att, tgt, tick){   // what its own tricks do to a hit's damage
+  const k = att.trk; let q = 1;
+  if(k.exec && tgt.hp < tgt.maxHp*.4) q *= 1 + k.exec;
+  if(k.rage) q *= 1 + k.rage*(1 - clamp(att.hp/att.maxHp, 0, 1));
+  if(k.relay && team) q *= 1 + k.relay*team.P.list.filter(f => f.ko).length;
+  if(k.dice) q *= rand(.6, 1.8);
+  if(tick) return q;
+  if(k.first && !att.trkF){ att.trkF = true; q *= 1 + k.first; trkSay(att, 'FLARE!', '#ff8a5c'); trkSpark(tgt.x, tgt.y - 14, ['#ff5a3c','#ffd23f','#ffffff'], 18); }
+  if(k.fifth){ att.trkN = (att.trkN | 0) + 1; if(att.trkN % 5 === 0){ q *= 1 + k.fifth; trkSay(att, 'ZAP!', '#ffe36a'); trkSpark(tgt.x, tgt.y - 14, ['#ffe36a','#fffbd0','#7fd4ff'], 16); } }
+  if(k.echo && Math.random() < k.echo){ q *= 2; trkSay(att, 'TWICE!', '#7fd4ff'); }
+  return q;
+}
+function trkHit(att, tgt, dmg, tick){   // what a hit that landed sets off
+  const a = att.trk, d = tgt.trk;
+  if(a && a.drain && !att.ko){ att.trkH = (att.trkH || 0) + dmg*a.drain; const h = Math.min(Math.floor(att.trkH), Math.floor(att.maxHp - att.hp)); att.trkH -= Math.floor(att.trkH); if(h > 0){ att.hp += h; floats.push({x:att.x + rand(-5, 5), y:att.y - 4 - 30*szOf(att), t:0, txt:'+' + h, col:'#7be07b', size:6}); } }
+  if(a && a.chill && !tick && tgt.hp > 0 && !(tgt.weak && tgt.weak.t > 0 && tgt.weak.spd < 1 - a.chill)) weaken(tgt, {dur:2, spd:1 - a.chill, pow: tgt.weak && tgt.weak.t > 0 ? tgt.weak.pow : 1});
+  if(d && d.thorn && !att.ko && att.hp > 1){ const r = Math.min(Math.max(1, Math.round(dmg*d.thorn)), Math.ceil(att.hp) - 1); if(r > 0){ att.hp -= r; att.flash = .25; floats.push({x:att.x + rand(-6, 6), y:att.y - 4 - 30*szOf(att), t:0, txt:String(r), col:'#c58bff', size:6}); } }
+}
+function trkTick(f, dt){
+  if(!f.trk || !f.trk.helm || f.ko || !inFight() || f.trkT > 8) return;
+  f.trkT = (f.trkT || 0) + dt; if(Math.random() < dt*14) parts.push({k:'spark', x:f.x + rand(-13, 13)*szOf(f), y:f.y - rand(2, 26)*szOf(f), vx:0, vy:-rand(14, 30), t:0, life:.5, s:1, col:'#a8e4ff', drag:1});
+  if(f.trkT > 8) trkSay(f, 'HELMET OFF', '#a8e4ff');
+}
+function trkSave(f){   // LIFE RING: hangs on once per battle (and nothing gets it for a moment)
+  if(!f.trk || !f.trk.save || !inFight()) return false; if(f.trkS){ if(time - f.trkS > .9) return false; f.hp = 1; return true; }
+  f.trkS = time || .001; f.hp = 1; f.inv = .9; f.status = null; trkSay(f, 'HANGS ON!', '#ff8a5c'); trkSpark(f.x, f.y - 14, ['#ffffff','#ff6a4a','#ffd23f'], 20); sayF('% hangs on!', f); return true;
+}
+function trkKo(f){   // VICTORY CONCH: a foe down, everything's ready
+  const o = opp(f); if(!o || !o.trk || !o.trk.horn || o.ko) return; o.cd = o.cd.map(() => 0); o.hasteT = 6; o.hasteK = Math.max(1.25, o.hasteT > 0 && o.hasteK || 0); trkSay(o, 'READY!', '#ffd23f'); trkSpark(o.x, o.y - 14, ['#ffd23f','#ffffff'], 14);
+}
 function hitF(att, tgt, m, kx, ky, o={}){
   if(tgt.ko || !inFight() || net.flip) return false;
   if(isVanished(tgt)) return false;   // NEW MOON: gone into the dark
@@ -7207,7 +7244,7 @@ function hitF(att, tgt, m, kx, ky, o={}){
     dmg = m.power * (eff0 === 0 ? TIER[0] : 1) * (att.isPlayer ? 1 : DIFF.dmg) * (att.lvMult || 1) * gaMovePow(att, m);
   } else {
     dmg = m.power * rand(.85, 1) * mult * roleOf(att).pow * (att.isPlayer ? 1 : DIFF.dmg);
-    if(!o.tick && Math.random() < (m.crit || .0625)){ dmg *= 1.5; crit = true; }
+    if(!o.tick && Math.random() < (m.crit || .0625) + (att.trk && att.trk.crit || 0)){ dmg *= 1.5; crit = true; }
     if(o.scale) dmg *= o.scale;
     dmg *= gaMovePow(att, m);   // BEACON: a move grows to full power at the level it's normally learned
     if(m.shatter && !o.tick && isFrozen(tgt)){ dmg *= m.shatter; shat = true; }   // Groundbreaker, Icicle Drop: shatter a frozen foe
@@ -7235,6 +7272,9 @@ function hitF(att, tgt, m, kx, ky, o={}){
   if(att.stepAmp && time < att.stepAmp.until && m.name === att.stepAmp.name) dmg *= att.stepAmp.mult;   // MOONSTEP's follow-up move
   if(att.gear && att.gear.dmg) dmg *= 1 + att.gear.dmg;     // held items: THORNBAND
   if(tgt.gear && tgt.gear.take) dmg *= 1 - tgt.gear.take;   // STEELBARK
+  if(att.trk) dmg *= trkOut(att, tgt, o.tick);
+  if(tgt.trk && tgt.trk.helm && !(tgt.trkT > 8)) dmg *= 1 - tgt.trk.helm;   // DIVING HELMET
+  if(tgt.trkS && time - tgt.trkS < .9) return false;   // LIFE RING: just hung on
   dmg = att.sp.inf ? INF_DMG : Math.max(1, Math.round(dmg));
   dummyHit(tgt, dmg, true); tgt.hp = Math.max(0, tgt.hp - dmg); tgt.hurtAt = time;
   practiceFloor(tgt);
@@ -7247,6 +7287,7 @@ function hitF(att, tgt, m, kx, ky, o={}){
     const r = Math.min(Math.max(1, Math.round(dmg*m.recoil)), Math.ceil(att.hp) - 1);
     if(r > 0){ att.hp -= r; att.flash = .3; const ty = att.y-4-30*szOf(att); floats.push({x:att.x, y:ty, t:0, txt:String(r), col:'#ffffff', size:6}); netEvent({k:'ft', x:r1(att.x), y:r1(ty), txt:String(r)}); sayF('% is hit with recoil!', att); }
   }
+  if(att.trk || tgt.trk) trkHit(att, tgt, dmg, o.tick);
   if(att===P) tutEvent('hit');
   tgt.flash = .42;
   if(!o.tick) tgt.inv = m.inv ?? .28;
@@ -7285,6 +7326,7 @@ function hitF(att, tgt, m, kx, ky, o={}){
 let koN = 0;   // the order critters faint in (a double KO goes to the one that fainted last, like recoil in the originals)
 function knockOut(f){
   if(f.sp.dummy){ f.hp = Math.max(1, f.hp); return; }   // TARGET DUMMY: can't faint
+  if(trkSave(f)) return; if(!demo.on && !br) trkKo(f);
   if(demo.on){ f.koN = ++koN; f.ko = true; f.act = null; f.koT = 0; f.defDown = null; f.accDown = null; f.frost = 0; const o = opp(f); if(o) o.act = null; demo.endT = 2.4; return; }   // a menu battle: the next round starts soon
   f.koN = ++koN; f.ko = true; f.act = null; f.koT = 0; f.defDown = null; f.accDown = null; f.frost = 0;
   if(!br){ const o = opp(f); if(o) o.act = null; }
@@ -9236,7 +9278,7 @@ function update1(dt){
       fx.push({k:'ring', x:f.x, y:f.y-12, t:0, d:.35, col:'#ffffff'});
       for(let n=0;n<12;n++){ const an = n/12*6.28; parts.push({k:'spark', x:f.x, y:f.y-12, vx:Math.cos(an)*70, vy:Math.sin(an)*70, t:0, life:.3, s:n%2?1:2, col:n%3 ? '#ffffff' : '#ffe04a', drag:5}); } } }
     if(f.popT > 0) f.popT = Math.max(0, f.popT - dt);
-    rushTick(f, dt); defTick(f, dt); sandTick(f, dt); weatherTick(f, dt); veilTick(f, dt); dreadTick(f, dt); wrathTick(f, dt); shellTick(f, dt); hunterTick(f, dt); rootedTick(f, dt); gripTick(f, dt); liftTick(f, dt); thornTick(f, dt); comboTick(f, dt); hangryTick(f, dt); hopTick(f, dt); hasteTick(f, dt); lunaTick(f, dt); vineTick(f, dt);
+    trkTick(f, dt); rushTick(f, dt); defTick(f, dt); sandTick(f, dt); weatherTick(f, dt); veilTick(f, dt); dreadTick(f, dt); wrathTick(f, dt); shellTick(f, dt); hunterTick(f, dt); rootedTick(f, dt); gripTick(f, dt); liftTick(f, dt); thornTick(f, dt); comboTick(f, dt); hangryTick(f, dt); hopTick(f, dt); hasteTick(f, dt); lunaTick(f, dt); vineTick(f, dt);
     if(f.dropT > 0){ f.dropT -= dt; if(f.dropT <= 0){ f.dropT = 0; for(let n=0;n<8;n++) dust(f.x, f.y); shake = Math.max(shake, 2); } }
     f.dispHp += (f.hp-f.dispHp)*Math.min(1,dt*5);
     if(inFight()){ const w = isWrath(f) ? f.sp.passive : null; for(let i=0;i<3;i++){ const cr = (w ? wrathRate(w, f.sp.moves[i]) : 1) * (f.gear && f.gear.cd ? 1 + f.gear.cd : 1); f.cd[i] = Math.max(0,f.cd[i]-dt*cr); } }
@@ -11609,6 +11651,12 @@ const TR_W = 32, TR_H = 42;            // sprite size; the figure sits 3 px in a
 const TR_HAND = {x:21, y:4};           // where the ball is in the raised hand (wind pose), in sprite pixels
 function trMix(a, b, k){ const p = h => [1,3,5].map(i => parseInt(h.slice(i, i+2), 16)), A = p(a), B = p(b); return '#' + A.map((v,i) => Math.round(v + (B[i]-v)*k).toString(16).padStart(2,'0')).join(''); }
 const trSh = (c, k=.3) => trMix(c, '#2a1840', k), trHi = (c, k=.32) => trMix(c, '#fffbe8', k);
+/* THE KEEPERS (Beacon bosses): an old lighthouse keeper with a white beard, a long brass-buttoned coat, a cap with the lamp on its
+   badge and a lit lantern in hand. L.kp picks which lighthouse's: coat color and hat fit its weather. */
+const KEEPERS = {
+  beacon:{c:'#2c3c74', hat:'cap'}, fog:{c:'#66758a', hat:'cap'}, snow:{c:'#5f8fc0', hat:'fur'}, storm:{c:'#e2b02e', hat:'rain'}, blood:{c:'#8e2738', hat:'cap'}, aurora:{c:'#1f7f7a', hat:'fur'},
+};
+const keeperLook = w => ({b:0, sk:1, h:0, h2:5, ht:0, hc:6, t:2, tc:6, bt:0, bc:11, sc:11, n:'KEEPER', kp: w && w.lh > 1 && w.tw && KEEPERS[w.tw.k] ? w.tw.k : 'beacon'});
 function trainerArt(L, pose, ballTop){
   const g = Array.from({length:TR_H}, () => new Array(TR_W).fill(null));
   const OX = 3, OY = 5;
@@ -11619,7 +11667,8 @@ function trainerArt(L, pose, ballTop){
   const fem = L.b === 1, p = pose || 'stand';
   const [skH, sk, skS] = tone(TR_SKIN[L.sk] || TR_SKIN[1]);
   const [haH, ha, haS, haD] = tone(TR_HAIR[L.h2] || TR_HAIR[0]);
-  const [toH, to, toS, toD] = tone(TR_COL[L.tc] ?? TR_COL[4]);
+  const KP = L.kp && KEEPERS[L.kp];
+  const [toH, to, toS, toD] = tone(KP ? KP.c : TR_COL[L.tc] ?? TR_COL[4]);
   const [boH, bo, boS, boD] = tone(TR_COL[L.bc] ?? TR_COL[6]);
   const [hhH, hh, hhS, hhD] = tone(TR_COL[L.hc] ?? TR_COL[2]);
   const [shH, sh, shS, shD] = tone(TR_COL[L.sc] ?? TR_COL[11]);
@@ -11686,6 +11735,30 @@ function trainerArt(L, pose, ballTop){
     rect(4, 4, 16, 2, hhS); for(let x=5;x<20;x+=2) rect(x, 4, 1, 2, hh); rect(4, 5, 16, 1, hhD); }
   if(hat === 'HEADBAND'){ rect(4, 4, 16, 2, hh); rect(4, 5, 16, 1, hhS); rect(5, 4, 4, 1, hhH); rect(20, 5, 2, 2, hh); rect(21, 7, 2, 2, hhS); }
 
+  // ---- a Keeper: long coat, beard, hat and lantern
+  if(KP){
+    const G0 = '#fff0a8', G1 = '#ffd23f', G2 = '#b8801e', W0 = '#ffffff', W1 = '#e9e6f0', W2 = '#bdb8cc', W3 = '#918ba6', fur = KP.hat === 'fur', rain = KP.hat === 'rain';
+    // the coat hangs to the shins, open at the front below the belt
+    rect(7, 14, 10, 9, to); rect(15, 15, 2, 8, toS); rect(7, 15, 1, 8, toH); rows(to, [[23,6,17],[24,6,17],[25,6,17],[26,5,18],[27,5,18]]); rect(6, 23, 1, 3, toH); set(5, 26, toH); set(5, 27, toH); rect(15, 23, 3, 5, toS); set(18, 26, toS); set(18, 27, toS); rect(11, 24, 2, 4, toD); rect(5, 27, 6, 1, toS); rect(13, 27, 6, 1, toD);
+    rect(7, 21, 10, 2, '#3a2418'); rect(7, 21, 10, 1, '#5a3a26'); rect(10, 21, 4, 2, G1); rect(11, 21, 2, 2, '#3a2418'); set(10, 21, G0);
+    for(const y of [18, 24]) for(const x of [8, 14]){ rect(x, y, 2, 2, G1); set(x, y, G0); set(x+1, y+1, G2); }
+    if(fur){ rect(6, 14, 12, 2, W1); rect(6, 15, 12, 1, W2); rect(5, 27, 14, 1, W2); rect(5, 26, 6, 1, W1); rect(13, 26, 6, 1, W1); } else { rect(6, 14, 3, 2, toH); rect(15, 14, 3, 2, toS); }
+    rect(5, 15, 2, 6, to); set(5, 15, toH); rect(5, 19, 2, 2, fur ? W1 : G1); if(!fur) rect(5, 20, 2, 1, G2);   // the sleeve and its cuff
+    // the beard: bushy, down over the chest, with a big moustache
+    rect(4, 5, 2, 6, W1); rect(18, 5, 2, 6, W2); rows(W1, [[10,4,8],[10,15,19],[11,4,19],[12,4,19],[13,5,18],[14,5,18],[15,6,17],[16,7,16],[17,8,15],[18,9,14],[19,11,13]]);
+    rows(W2, [[12,16,19],[13,16,18],[14,15,18],[15,15,17],[16,14,16],[17,13,15],[18,12,14],[19,12,13]]); for(const [x, y] of [[7,14],[10,16],[13,15],[9,18],[15,13],[6,12]]) rect(x, y, 1, 2, W2); for(const [x, y] of [[16,15],[14,17],[17,13]]) set(x, y, W3);
+    rows(W0, [[10,8,11],[10,12,15],[11,6,10],[11,13,17]]); set(5, 12, W0); set(18, 12, W1); rect(11, 12, 2, 1, p === 'cheer' ? '#a8485a' : '#6a3a44'); if(p === 'cheer') rect(11, 13, 2, 1, '#6a2238');
+    rect(11, 9, 2, 2, trMix(sk, '#e0605a', .4)); set(12, 10, trMix(skS, '#c04a4a', .4));   // a nose red from the wind
+    rows(W0, [[7,7,10],[7,13,16]]); set(6, 8, W1); set(17, 8, W2); set(6, 9, skS); set(17, 9, trSh(skS));
+    // the hat
+    if(rain){ const [h0, h1, h2, h3] = tone(KP.c); rows(h1, [[-3,9,14],[-2,7,16],[-1,6,17],[0,6,17],[1,6,17],[2,5,18],[3,4,19],[4,2,21],[5,1,22]]); rect(15, -2, 2, 5, h2); rect(8, -2, 3, 1, h0); rect(7, -1, 1, 3, h0); rect(4, 3, 15, 1, h2); rect(2, 4, 8, 1, h0); rect(1, 5, 22, 1, h2); rect(1, 6, 3, 1, h3); rect(20, 6, 3, 1, h3); }
+    else if(fur){ rows(to, [[-3,8,15],[-2,6,17],[-1,5,18],[0,5,18],[1,5,18]]); rect(7, -2, 3, 1, toH); rect(16, -2, 2, 4, toS); rows(W1, [[1,4,19],[2,3,20],[3,3,20],[4,3,20]]); rect(4, 1, 6, 1, W0); rect(3, 4, 18, 1, W2); for(let x = 4; x < 20; x += 3) set(x, 3, W2); rect(3, 5, 2, 5, W1); rect(19, 5, 2, 5, W2); }
+    else { rows(to, [[-4,6,17],[-3,4,19],[-2,3,20],[-1,4,19]]); rect(5, -4, 5, 1, toH); rect(4, -3, 2, 1, toH); rect(16, -3, 4, 2, toS); rect(4, -1, 16, 1, toD); rows(trSh(to, .5), [[0,5,18],[1,5,18],[2,5,18]]); rect(5, 2, 14, 1, G2); rect(5, 2, 7, 1, G1); rows('#1c1626', [[3,4,19],[4,4,19],[5,6,17]]); rect(6, 3, 6, 1, '#5a5470'); }
+    if(!rain){ const by = fur ? 0 : -2; rect(10, by, 4, 4, G2); rect(10, by, 3, 3, G1); rect(11, by+1, 2, 2, '#fffbe0'); set(10, by, G0); }   // the badge: a little lamp
+    // the lantern in his other hand
+    rect(2, 22, 4, 1, G2); set(1, 23, G2); set(6, 23, G2); rect(1, 24, 6, 1, G1); set(1, 24, G0); rect(1, 25, 6, 4, '#ffd98a'); rect(2, 25, 4, 4, '#fff3b0'); rect(3, 26, 2, 2, '#ffffff'); rect(1, 25, 1, 4, G2); rect(6, 25, 1, 4, G2); rect(0, 29, 8, 1, G1); rect(0, 30, 8, 1, G2); rect(3, 21, 3, 1, sk);
+  }
+
   // ---- the throwing arm (image right) in each pose
   const ax = fem ? 16 : 17;
   if(p === 'stand') armDown(ax, true);
@@ -11712,7 +11785,7 @@ function trainerArt(L, pose, ballTop){
 }
 const TR_CACHE = new Map();
 function trainerCanvas(L, pose, ballTop){
-  const key = JSON.stringify([L.b, L.sk, L.h, L.h2, L.ht, L.hc, L.t, L.tc, L.bt, L.bc, L.sc, pose, ballTop ? ballTop[0] : 0]);
+  const key = JSON.stringify([L.b, L.sk, L.h, L.h2, L.ht, L.hc, L.t, L.tc, L.bt, L.bc, L.sc, L.kp || 0, pose, ballTop ? ballTop[0] : 0]);
   let c = TR_CACHE.get(key); if(c) return c;
   c = document.createElement('canvas'); c.width = TR_W; c.height = TR_H;
   const x2 = c.getContext('2d'), art = trainerArt(L, pose, ballTop);
@@ -11781,6 +11854,7 @@ function coinLoad(){ let o = null; try{ o = JSON.parse(STORE.getItem('crittercla
   coins = Object.assign(z, o, {pity: Object.assign(z.pity, o.pity || {}), bag: Object.assign(z.bag, o.bag || {}), taught: o.taught && typeof o.taught === 'object' ? o.taught : {}, free: Array.isArray(o.free) ? o.free : [], cos: o.cos && typeof o.cos === 'object' ? o.cos : {}});
   return coins; }
 function coinSave(){ try{ STORE.setItem('critterclash.coins', JSON.stringify(coins)); }catch(e){} }
+function packGift(n){ coinLoad(); coins.packs += n; coinSave(); }
 function coinAdd(n){ n = Math.round(+n || 0); if(n <= 0) return 0; coinLoad(); coins.c += n; coins.earned += n; coinSave(); return n; }
 const lvPacks = L => { let n = 0; for(let l = 2; l <= L; l++) if(l > COIN.everyOtherTo || l % 2 === 0) n++; return n; };   // packs earned by reaching trainer level L
 function packsFromLevels(){   // pays the packs for every trainer level reached since the last time; returns how many
@@ -11890,7 +11964,7 @@ function npcCard(seed){
 }
 function setFoeTrainer(){
   if(net.on){ const o = (net.other || {}).tr; trs.E = o ? cleanLook(o) : npcLook('online' + (net.code || '')); cards.E = cleanCard((net.other || {}).card) || {lv:1, w:0, l:0, ti:'NO TITLE', bg:''}; }
-  else if(ga.on && ga.tr){ trs.E = npcLook(ga.tr); cards.E = npcCard(ga.tr); if(ga.boss){ trs.E = Object.assign({}, trs.E, {n:'KEEPER'}); cards.E = Object.assign({}, cards.E, {ti: ga.bossName || 'THE KEEPER'}); } }   // BEACON: a trainer floor
+  else if(ga.on && ga.tr){ trs.E = ga.look || npcLook(ga.tr); cards.E = npcCard(ga.tr); if(ga.look) cards.E = Object.assign({}, cards.E, {ti: ga.bossName}); }   // BEACON: a trainer floor
   else if(ga.on){ trs.E = null; cards.E = null; }   // BEACON: a wild critter has no trainer
   else { const seed = battleMode==='team' && foeTeam.length ? foeTeam.map(lineIdOf).join() + diff : lineIdOf(foePick) + diff; trs.E = npcLook(seed); cards.E = npcCard(seed); }
   trs.P = myLook(); cards.P = myCard();
@@ -11918,6 +11992,9 @@ function drawIntroCard(side, b, x0, w){
     ctx.lineWidth = Math.max(2, size*.42); ctx.strokeStyle = K; ctx.strokeText(str, tx, yy); ctx.restore();   // outline
     text(str, tx, y, size, col);
   };
+  if(ga.on){   // BEACON: just who it is, no level or record
+    const ti = c.ti && c.ti !== 'NO TITLE' ? c.ti : ''; pop(L.n, by + (ti ? 16 : 22), ns + 2, '#ffffff'); if(ti) pop(ti, by + 32, ti.length > 14 ? 5 : 6, mine ? '#d9ccff' : '#ffd98a'); return;
+  }
   pop(L.n, by + 5, ns, '#ffffff');
   pop(c.ti, by + 17, 5, mine ? '#d9ccff' : '#b8f0e4');
   pop(`LEVEL ${c.lv}${c.lv >= TRAINER_LV.max ? ' MAX' : ''}`, by + 28, 7, '#ffd23f');
@@ -13543,8 +13620,8 @@ function celebrate(o){
   const cols = ['#f7cf2e','#ff6b6b','#58d26b','#4fa3f7','#c58bff','#ffffff'];
   let bits = ''; if(motionOK() && !document.documentElement.classList.contains('reduced')) for(let i = 0; i < 36; i++) bits += `<i style="left:${Math.random()*100}%;--c:${cols[i % cols.length]};--t:${(1.6 + Math.random()*1.4).toFixed(2)}s;--w:${(Math.random()*.6).toFixed(2)}s;--dx:${Math.round((Math.random()-.5)*120)}px;--r:${Math.round((Math.random()-.5)*900)}deg"></i>`;
   el.innerHTML = `${bits}<div class="cc">${o.img ? `<img alt="" src="${o.img}">` : ''}<h3>${esc(o.title)}</h3>${(o.lines || []).map(t => `<p>${esc(t)}</p>`).join('')}<p class="hint">TAP TO CONTINUE</p></div>`;
-  const close = e => { if(e){ e.preventDefault(); e.stopPropagation(); } clearTimeout(el._t); el.remove(); };
-  el.addEventListener('pointerdown', close); el._t = setTimeout(close, o.ms || 3200);
+  const t0 = performance.now(), close = e => { if(e){ e.preventDefault(); e.stopPropagation(); if(o.stay && performance.now() - t0 < 500) return; } clearTimeout(el._t); if(!el.isConnected) return; el.remove(); if(o.done) o.done(); };
+  el.addEventListener('pointerdown', close); if(!o.stay) el._t = setTimeout(close, o.ms || 3200); else el.classList.add('read');
   document.body.appendChild(el); sfx.chime(); buzz([18, 30, 26]); srSay(o.title + '. ' + (o.lines || []).join(' '));
 }
 function refreshLevelBadges(){ document.querySelectorAll('.card .lvb[data-lvk]').forEach(b => { b.textContent = 'LV ' + levelOf(b.dataset.lvk); }); }
@@ -14531,7 +14608,7 @@ $('#playBackBtn').addEventListener('click', () => { sfx.blip(); state = 'title';
    critterclash.story: {v, seen (the opening was watched), lit (island lights that have come on),
    dv (dev mode's preview: how many lights to show; -1 = the real ones)}. */
 let story = {v:1, seen:false, lit:0, dv:-1};
-try{ const o = JSON.parse(STORE.getItem('critterclash.story') || 'null'); if(o && typeof o === 'object') story = {v:1, seen:!!o.seen, lit:clamp(o.lit | 0, 0, 20), dv: Number.isInteger(o.dv) ? clamp(o.dv, -1, 20) : -1}; else if(o) story.seen = true; }catch(e){}
+try{ const o = JSON.parse(STORE.getItem('critterclash.story') || 'null'); if(o && typeof o === 'object') story = {v:1, seen:!!o.seen, end:!!o.end, lit:clamp(o.lit | 0, 0, 20), dv: Number.isInteger(o.dv) ? clamp(o.dv, -1, 20) : -1}; else if(o) story.seen = true; }catch(e){}
 function storySave(){ try{ STORE.setItem('critterclash.story', JSON.stringify(story)); }catch(e){} }
 /* THE ISLAND'S LIGHTS. Every player level past the first lights the next one, always in this order, so the lighthouse,
    the last of the twenty, shines again at level 21. The island never shows the level number itself (that's MY TRAINER's). */
@@ -14858,7 +14935,22 @@ const STORY = ['No one here used to mind the dark. One great lamp burned above t
 // comes through. sy.old is the picture that is leaving ({i, t0}, or {snap} when NEXT is pressed during a change).
 const SY_FADE = .4, SY_LEAD = .12;
 let sy = {i:0, t0:0, raf:0, fit:null, old:null, f0:0};
-function storyOpen(){ sy.i = 0; sy.old = null; sy.t0 = performance.now()/1000; show('story'); mcSet(); storyLine(); if(!sy.raf) sy.raf = requestAnimationFrame(storyTick); try{ $('#syNext').focus({preventScroll:true}); }catch(e){} }
+/* THE LIGHT TRAVELS ON: three pictures and not a word, after the first Keeper (scenes 5 to 7 of SYART). It plays by itself; a tap goes
+   to the next picture, BACK ends it. Then it calls back (the Keeper's chest). */
+const END_AT = [5, 6, 7], END_T = [4.3, 4.6, 5.6];
+function endOpen(cb){ sy.end = cb; sy.i = END_AT[0]; sy.old = null; sy.fit = null; sy.t0 = performance.now()/1000; screens.story.classList.add('mute'); show('story'); mcSet(); endCue(); if(!sy.raf) sy.raf = requestAnimationFrame(storyTick); }
+function endCue(){   // when the next picture comes, and this one's sounds
+  clearTimeout(sy.auto); const j = END_AT.indexOf(sy.i), at = sy.t0, cue = (s, f) => setTimeout(() => { if(sy.end && sy.t0 === at) f(); }, s*1000); sy.auto = setTimeout(endNext, END_T[j]*1000);
+  if(REDUCED) setTimeout(() => storyDraw(performance.now()/1000), 0); else { clearTimeout(sy.pre); sy.pre = setTimeout(() => { if(sy.end && sy.fit && sy.i < END_AT[2]) syScene(sy.i + 1, sy.fit); }, 700); }
+  if(j === 0){ cue(1.45, () => tone(520, 1040, .3, 'triangle', .04)); cue(2.05, () => { sfx.chime(); buzz([20, 30, 60]); }); } if(j === 1){ cue(.5, () => tone(196, 392, 1.2, 'triangle', .04)); cue(2.2, sfx.chime); } if(j === 2) for(let k = 0; k < 5; k++) cue(.9 + k*.55, () => tone(440 + k*90, 440 + k*90, .18, 'triangle', .03));
+}
+function endNext(){
+  if(!sy.end) return; if(sy.i >= END_AT[2]){ endDone(); return; }
+  if(!REDUCED){ const c = $('#syCv'); if(sy.old){ const k = document.createElement('canvas'); k.width = c.width; k.height = c.height; k.getContext('2d').drawImage(c, 0, 0); sy.old = {snap:k}; } else sy.old = {i:sy.i, t0:sy.t0}; if(sy.fit) syScene(sy.i + 1, sy.fit); }
+  sy.i++; sy.f0 = performance.now()/1000; sy.t0 = sy.f0 + (REDUCED ? 0 : SY_LEAD); endCue();
+}
+function endDone(){ const f = sy.end; if(!f) return; sy.end = null; clearTimeout(sy.auto); f(); }
+function storyOpen(){ sy.end = null; clearTimeout(sy.auto); screens.story.classList.remove('mute'); sy.i = 0; sy.old = null; sy.t0 = performance.now()/1000; show('story'); mcSet(); storyLine(); if(!sy.raf) sy.raf = requestAnimationFrame(storyTick); try{ $('#syNext').focus({preventScroll:true}); }catch(e){} }
 function storyLine(){
   const p = $('#syText'), n = document.createElement('span'); n.innerHTML = STORY[sy.i];
   if(REDUCED || !p.firstElementChild || screens.story._mIn > performance.now() - 200) p.replaceChildren(n);
@@ -14867,7 +14959,7 @@ function storyLine(){
   $('#syDots').innerHTML = STORY.map((_, i) => `<i class="${i === sy.i ? 'on' : ''}"></i>`).join(''); $('#syNext').textContent = sy.i === STORY.length - 1 ? 'STEP ASHORE' : 'NEXT'; $('#sySkip').style.visibility = sy.i === STORY.length - 1 ? 'hidden' : '';
   if(REDUCED) storyDraw(performance.now()/1000); else { clearTimeout(sy.pre); sy.pre = setTimeout(() => { if(!screens.story.hidden && sy.fit && sy.i < STORY.length - 1) syScene(sy.i + 1, sy.fit); }, 700); }   // the next painting is ready before it's needed
 }
-function storyEnd(){ if(screens.story.hidden) return; story.seen = true; storySave(); beamNow(0); if(!trainer){ afterTrainer = () => {}; openTrainerEdit(true); $('#teWhy').textContent = 'June opens the ferry log. \u201cName? And hold still, I draw everyone who comes across.\u201d'; $('#teWhy').hidden = false; return; } openPlay(); }
+function storyEnd(){ if(sy.end){ endDone(); return; } if(screens.story.hidden) return; story.seen = true; storySave(); beamNow(0); if(!trainer){ afterTrainer = () => {}; openTrainerEdit(true); $('#teWhy').textContent = 'June opens the ferry log. \u201cName? And hold still, I draw everyone who comes across.\u201d'; $('#teWhy').hidden = false; return; } openPlay(); }
 function storyNext(){
   if(screens.story.hidden) return; sfx.blip(); if(sy.i >= STORY.length - 1){ storyEnd(); return; }
   if(!REDUCED){
@@ -15019,8 +15111,37 @@ const SYART = (() => {
     r(40, 34, 84, 29, K0); r(41, 35, 82, 27, '#f6ecd8'); r(41, 58, 82, 4, '#d8c8ac'); for(let x = 48; x < 118; x += 15){ r(x, 41, 10, 10, K0); r(x + 1, 42, 8, 8, '#ffd98a'); r(x + 1, 42, 3, 3, '#fff6d8'); } r(36, 31, 92, 4, K0); r(37, 31, 90, 2, '#4a78c0');
     r(56, 12, 34, 20, K0); r(57, 13, 32, 18, '#fff6e4'); r(60, 16, 26, 8, K0); r(61, 17, 24, 6, '#9ad4f4'); r(72, 17, 1, 6, K0); r(52, 9, 42, 4, K0); r(53, 9, 40, 2, '#4a78c0'); r(102, 8, 13, 24, K0); r(103, 9, 11, 22, '#d0483c'); r(103, 9, 3, 22, '#ee6a55'); r(103, 14, 11, 4, '#fff6e4'); r(101, 6, 15, 3, K0);
     for(let x = 6; x < 40; x += 6) r(x, 53, 1, 10, '#5a4a5a'); r(5, 53, 36, 2, '#8a7a8a'); disc(r, 33, 71, 6, 6, K0); disc(r, 33, 71, 5, 5, '#ffffff'); disc(r, 33, 71, 2, 2, '#ece4d8'); for(const [x, y] of [[32,66],[32,75],[28,70],[37,70]]) r(x, y, 2, 2, '#e8483c'); return c; }
+  // ---- THE LIGHT TRAVELS ON (scenes 5 to 7, after the first Keeper): the lamp room, the island lit again, and the ferry out to sea ----
+  const lampRoof = V => Math.min(30, V.T + 34);
+  function lampRoom(g, r, V){ const RF = lampRoof(V);
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); grad(g, V.W, 0, V.H, ['#060818','#0c1230','#141d48','#1e2a5c','#2c3a70','#3a4a80']); g.restore();
+    for(const [x, y, w, s] of [[-90,58,90,3],[-10,40,70,8],[96,52,84,5],[176,70,90,14]]) cloud(r, x, y, w, ['#12183a','#1c2550','#2a3568'], s);
+    for(let x = V.L; x < V.R; x++){ const y = 132 - Math.sin(x*.03 + 2)*2; r(x, y, 1, 40, '#131c40'); if(hs(x*7) > .8) r(x, y + 4 + hs(x)*20, 6, 1, '#223062'); }   // the sea a long way down
+    for(let x = 88 - 34*6; x <= 88 + 34*6; x += 34){ r(x - 2, V.T, 5, 160 - V.T, K0); r(x - 1, V.T, 3, 160 - V.T, '#5a4632'); r(x - 1, V.T, 1, 160 - V.T, '#a07a44'); }   // the glass all around, in brass frames
+    for(let y = 112; y > RF; y -= 48){ r(V.L, y, V.W, 3, K0); r(V.L, y, V.W, 2, '#6a5236'); r(V.L, y, V.W, 1, '#b08a4c'); }
+    for(let y = V.T; y < RF; y++) for(let x = V.L; x < V.R; x++){ const n = hs((x >> 3)*5 + (y >> 2)*17); r(x, y, 1, 1, y > RF - 3 ? K0 : y > RF - 5 ? '#8a6a3c' : n > .6 ? '#3a2c34' : '#322630'); }   // the roof
+    for(let x = 88 - 34*6; x <= 88 + 34*6; x += 34) r(x - 1, V.T, 3, RF - 4 - V.T, '#4c3a3c');
+    r(V.L, 150, V.W, 14, K0); for(let x = V.L; x < V.R; x++){ const e = (x + 600) % 17 === 0; r(x, 151, 1, 12, e ? '#2a2234' : hs(x >> 4) > .5 ? '#5a4a56' : '#524450'); } r(V.L, 151, V.W, 1, '#8a7480');   // the wall under it
+    for(let y = 164; y < V.B; y++) for(let x = V.L; x < V.R; x++){ const d = y - 164, row = Math.floor(Math.sqrt(d)*1.6), k = 10 + row*3, e = Math.abs(((x - 88)*(20/(20 + d*.55)) + 600) % 14) < 1 || (Math.floor(Math.sqrt(d + 1)*1.6) !== row); r(x, y, 1, 1, e ? '#261c2a' : hs(row*13 + Math.floor(((x - 88)*(20/(20 + d*.55)) + 600)/14)) > .5 ? '#6a4a40' : '#5e4038'); }   // planks
+    disc(r, 88, 190, 62, 15, '#2c2030'); disc(r, 88, 189, 60, 14, '#4a3a4e'); disc(r, 88, 189, 52, 11, '#54435a'); disc(r, 88, 189, 40, 8, '#4a3a4e');   // the iron platform
+    for(let i = 0; i < 30; i++){ const a = i/30*6.283; r(88 + Math.cos(a)*56, 189 + Math.sin(a)*12.5, 1, 1, '#8a7a94'); }
+    // the pedestal and the great lens on it
+    r(68, 158, 40, 30, K0); for(let x = 69; x < 107; x++){ const u = (x - 69)/38; r(x, 159, 1, 28, u < .14 ? '#8a6a34' : u < .4 ? '#c89a4a' : u < .7 ? '#a87c38' : '#6e4c24'); } r(64, 152, 48, 7, K0); r(65, 153, 46, 4, '#c89a4a'); r(65, 153, 46, 1, '#ffe08a'); r(62, 184, 52, 6, K0); r(63, 185, 50, 3, '#8a6430'); r(63, 185, 50, 1, '#d8aa58'); for(const x of [74, 86, 98]){ r(x, 165, 4, 14, '#6a4822'); r(x, 165, 1, 14, '#4a3018'); }
+    for(const y of [62, 150]){ r(72, y, 32, 4, K0); r(73, y, 30, 2, '#d8aa58'); r(73, y, 12, 1, '#ffe9a8'); } r(84, RF, 8, 62 - RF, K0); r(85, RF, 6, 62 - RF, '#8a6430'); r(85, RF, 2, 62 - RF, '#c89a4a'); }
+  function lens(r, k){   // the glass: rings of prisms; k: 0 dark .. 1 burning
+    for(let y = -42; y <= 42; y++){ const w = Math.round(26*Math.sqrt(Math.max(0, 1 - y*y/1900))), q = Math.abs(y), band = q < 13 ? 0 : 1 + ((q - 13) >> 2); r(88 - w - 1, 108 + y, w*2 + 2, 1, K0);
+      for(let d = -w; d < w; d++){ const u = (d + w)/(w*2), a = Math.sqrt(d*d + y*y)/42, ring = band ? ((q - 13) & 3) === 0 : Math.abs(Math.sqrt(d*d + y*y) - 11) < .7, base = ring ? '#1c2a50' : u < .2 ? '#4a6494' : u < .34 ? '#6a88b8' : u < .75 ? '#3a5080' : '#2a3c68'; r(88 + d, 108 + y, 1, 1, k > 0 ? trMix(base, ring ? '#ffc85a' : a < .35 ? '#ffffff' : a < .7 ? '#fff6cc' : '#ffe08a', k*(ring ? .8 : 1)) : base); } }
+    r(87, 66, 1, 84, k > .5 ? '#ffd45a' : '#2a3458'); }
+  const CLR = [['fog','#c8d4e8'],['snow','#a8e4ff'],['storm','#ffe36a'],['blood','#ff6a5a'],['aurora','#7affc8']];   // the other lighthouses' lights, by their weather
+  function farSea(g, r, V){
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); grad(g, V.W, 0, V.oy + 124, ['#070a22','#0e1536','#18224e','#2a3468','#46487c','#6a5a86']); grad(g, V.W, V.oy + 124, V.H, ['#3a4478','#26346a','#182550','#0e1738','#0a1028']); g.restore();
+    for(let i = 0; i < 70; i++) r(V.L + hs(i*3)*V.W, V.T + hs(i*7 + 2)*Math.max(30, 96 - V.T), 1, 1, i % 4 ? '#8a9ad0' : '#e8eeff');
+    for(let i = 0; i < 9; i++) r(V.L + hs(i*31 + 4)*V.W, 125 + hs(i)*4, 8 + hs(i*5)*18, 1, '#56609a'); }
+  function farTower(r, x, h, lit, c){   // a lighthouse on its own rock, far across the water
+    for(let d = -9; d <= 9; d++){ const y = Math.round(3.4*(1 - (d/9)**2)) + (hs(d*3 + x) > .6 ? 1 : 0); r(x + d, 125 - y, 1, y + 1, '#141a3a'); } for(let y = 0; y < h; y++){ const w = 1 + Math.round(y/h*1.6); r(x - w, 122 - h + y, w*2 + 1, 1, Math.floor(y/4) % 2 ? '#2a2f58' : '#1c2148'); }
+    r(x - 2, 121 - h, 5, 1, '#3a4070'); r(x - 1, 118 - h, 3, 3, lit ? c : '#0c1026'); r(x - 1, 117 - h, 3, 1, '#2a2f58'); r(x, 116 - h, 1, 1, '#2a2f58'); return 119 - h; }
   let boat = null;
-  function build(i, V){ const c = document.createElement('canvas'); c.width = V.W; c.height = V.H; const g = c.getContext('2d'); g.translate(V.ox, V.oy); const r = pen(g); if(i < 2) headland(g, r, V, i === 1); else if(i === 2) gate(g, r, V); else if(i === 3) meadow(g, r, V); else pier(g, r, V); return c; }
+  function build(i, V){ const c = document.createElement('canvas'); c.width = V.W; c.height = V.H; const g = c.getContext('2d'); g.translate(V.ox, V.oy); const r = pen(g); if(i < 2) headland(g, r, V, i === 1); else if(i === 2) gate(g, r, V); else if(i === 3) meadow(g, r, V); else if(i === 4) pier(g, r, V); else if(i === 5) lampRoom(g, r, V); else if(i === 6){ headland(g, r, V, false); V.day = document.createElement('canvas'); V.day.width = V.W; V.day.height = V.H; V.day.getContext('2d').drawImage(c, 0, 0); headland(g, r, V, true); } else farSea(g, r, V); return c; }
   const step2 = (t, n = 0) => REDUCED ? 'walk0' : Math.floor(t*7 + n) % 2 ? 'walk1' : 'walk0', flap = (t, n = 0) => REDUCED || Math.floor(t*5 + n) % 2 ? 'flapUp' : 'flapDown';
   const beat = (t, n) => REDUCED ? 0 : Math.floor(t/.5 + n) % 2, idle = (t, n) => beat(t, n) ? 'idle1' : 'idle0';
   function live(i, g, t, q, V){
@@ -15071,6 +15192,41 @@ const SYART = (() => {
       for(let k = 0; k < 4; k++){ const x = V.L + ((t*(9 + k*3) + k*83) % (V.R - V.L + 40)) - 20, y = 44 + k*13 + Math.sin(t*1.5 + k)*4, u = Math.sin(t*7 + k) > 0 ? 1 : -1; r(x - 4, y - u, 3, 1, '#ffffff'); r(x - 1, y, 3, 1, '#fff6ea'); r(x + 2, y - u, 3, 1, '#ffffff'); r(x - 5, y - u*2, 1, 1, '#d8c8d0'); r(x + 5, y - u*2, 1, 1, '#d8c8d0'); }
       glow(g, -20.5, 134, 12, .1); r(-24, 128, 7, 10, K0); r(-23, 129, 5, 8, '#ffd45a');
       const k = REDUCED ? 1 : clamp((q - .3)/2, 0, 1), x = 108 - k*44, st = k > 0 && k < 1 ? Math.abs(Math.round(Math.sin(t*13))) : 0; shade(g, x, 177, 20); if(pmTr) g.drawImage(pmTr, Math.round(x) - 16, 177 - 38 - st); }
+    const ME = (x, y, up) => g.drawImage(trainerCanvas(myLook(), up ? 'cheer' : 'stand'), Math.round(x) - 16, Math.round(y) - 38), pal = petForm(), KEEP = (x, y, up) => g.drawImage(trainerCanvas(keeperLook(null), up ? 'cheer' : 'stand'), Math.round(x) - 16, Math.round(y) - 38);
+    if(i === 5){   // the Keeper walks up to the dark lens and gives it the flame from his lantern
+      const walk = REDUCED ? 1 : clamp((q - .3)/1, 0, 1), fly = REDUCED ? 1 : clamp((q - 1.45)/.6, 0, 1), k = REDUCED ? 1 : clamp((q - 2.05)/.5, 0, 1), on = k > 0;
+      if(!on || k < 1) rain(g, r, t, {...V, T: lampRoof(V), B: 150}, 60, .3*(1 - k)); lens(r, k*(REDUCED ? 1 : .94 + .06*Math.sin(t*11)));
+      if(on){ g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = '#ffe6a0'; const a = REDUCED ? .3 : t*.7; for(let j = 0; j < 4; j++){ const an = a + j*Math.PI/2, c = Math.cos(an), wd = 16 + 22*Math.abs(Math.sin(an)); g.globalAlpha = .13*k; g.beginPath(); g.moveTo(88, 102); g.lineTo(88 + c*700, 98 - wd*3.4); g.lineTo(88 + c*700, 118 + wd*3.4); g.lineTo(88, 114); g.closePath(); g.fill(); } g.restore();
+        glow(g, 88, 108, 40 + k*46, .13*k); glow(g, 88, 190, 70, .05*k); }
+      const kx = 6 + walk*46, st = walk > 0 && walk < 1 ? Math.abs(Math.round(Math.sin(t*11))) : 0; shade(g, kx, 192, 22); KEEP(kx, 191 - st, on && Math.floor(q*2.4) % 2 === 0 && !REDUCED);
+      const jy = on && !REDUCED ? Math.abs(Math.round(Math.sin(t*7)*4)) : 0; shade(g, 126, 196, 20); ME(126, 195, on); shade(g, 150, 202, 20); mon(g, pal, 'front', 150, 202 - jy, on && Math.floor(t*4) % 2 ? 'cheer' : idle(t, 1), true);
+      if(q > 1.45 && !on || fly > 0 && fly < 1){ const e = fly*fly*(3 - 2*fly), x = kx - 12 + (88 - kx + 12)*e, y = 184 + (108 - 184)*e - Math.sin(fly*Math.PI)*26; for(let j = 5; j >= 0; j--){ const f = Math.max(0, fly - j*.045), h = f*f*(3 - 2*f); g.globalAlpha = 1 - j*.16; r(kx - 12 + (100 - kx)*h - 1, 184 - 76*h - Math.sin(f*Math.PI)*26 - 1, 3, 3, j ? '#ff9a3c' : '#ffe36a'); } g.globalAlpha = 1; r(x, y, 1, 1, '#ffffff'); glow(g, x, y, 14, .16); }
+      if(on && q < 3.4 && !REDUCED) for(let j = 0; j < 26; j++){ const an = hs(j)*6.283, u = clamp((q - 2.05)/(.6 + hs(j*3)*.7), 0, 1), d = 14 + u*(50 + hs(j*7)*50); g.globalAlpha = 1 - u; r(88 + Math.cos(an)*d, 108 + Math.sin(an)*d*.8, 2, 2, j % 3 ? '#ffe36a' : '#ffffff'); } g.globalAlpha = 1;
+      if(!REDUCED && q > 2.05 && q < 2.3){ g.globalAlpha = .75*(1 - (q - 2.05)/.25); r(V.L, V.T, V.W, V.H, '#fff8dc'); g.globalAlpha = 1; } }
+    if(i === 6){   // the light rolls out over the island: the storm goes and the color comes back
+      const y = V.lamp, u = REDUCED ? 1 : clamp((q - .5)/1.9, 0, 1), R = u*u*(3 - 2*u)*(Math.hypot(V.W, V.H) + 20);
+      if(u < 1){ sea(g, r, t, {...V, B: 188}, 146, ['#33457c','#5a70ac','#26366a'], n, 3); for(let k = 0; k < 7; k++){ const w = 70 + hs(k)*60, x = V.L + hs(k*5)*(V.R - V.L) - 40, yy = V.T + 8 + hs(k + 20)*40; cloud(r, x + (x < 88 ? -1 : 1)*u*160, yy, w, ['#10142e','#1a2042','#28305a'], k*9); } rain(g, r, t, V, Math.round(n*1.6*(1 - u)), .45); }
+      if(R > 0){ g.save(); g.beginPath(); if(u < 1) g.arc(114, y, R, 0, 7); else g.rect(V.L, V.T, V.W, V.H); g.clip(); g.drawImage(V.day, V.L, V.T); sea(g, r, t, {...V, B: 188}, 150, ['#8a86c0','#f0a890','#5a6cae'], n, 1); g.restore(); if(u < 1){ g.save(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = '#ffe6a0'; for(const [w, a] of [[14, .12], [7, .2], [2, .4]]){ g.globalAlpha = a*(1 - u*.6); g.lineWidth = w; g.beginPath(); g.arc(114, y, R, 0, 7); g.stroke(); } g.restore(); } }
+      const a = REDUCED ? .2 : Math.sin(t*.8)*.8; g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = '#ffe6a0'; for(const [w, al] of [[17, .12], [9, .18]]) for(const d of [1, -1]){ g.globalAlpha = al; g.beginPath(); g.moveTo(114, y); g.lineTo(114 + d*420, y + a*110*d - w*3); g.lineTo(114 + d*420, y + a*110*d + w*3); g.closePath(); g.fill(); } g.restore(); r(108, y - 3, 12, 6, '#fff6c8'); glow(g, 114, y, 26, .2);
+      if(u > .6) for(let k = 0; k < 5; k++){ const v = (t*.25 + k/5) % 1; g.globalAlpha = .5*(1 - v); disc(r, 41 + Math.sin(t + k)*2 + v*6, 118 - v*22, 1.5 + v*2, 1.5 + v*2, '#e8d8e8'); } g.globalAlpha = 1;
+      if(u > .7){ const f = REDUCED ? .5 : clamp((q - 1.9)/4, 0, 1); mon(g, 'armaven', 'front', V.R - 10 - f*110, 62 + Math.sin(t*2)*3, flap(t)); }
+      const joy = u > .5 && !REDUCED; [['patbud', 50, 0], ['voltlet', 76, 1], ['melokid', 24, 2], ['lunibun', 100, 3]].forEach(([k, x, j]) => { const yy = bluff(x) + 8 + (j % 2)*3, h = joy ? Math.abs(Math.round(Math.sin(t*6 + j*1.3)*5)) : 0; shade(g, x, yy, 20); mon(g, k, 'back', x, yy - h, idle(t, j)); });
+      if(u >= 1) for(let j = 0; j < 14; j++){ const v = REDUCED ? hs(j) : (t*.3 + hs(j)) % 1; g.globalAlpha = Math.sin(v*Math.PI); r(V.L + hs(j*5)*V.W, bluff(0) + 6 - v*44, 1, 1, '#fff2b0'); } g.globalAlpha = 1; }
+    if(i === 7){   // and far across the water, the other lighthouses are still dark. One calls; the ferry goes
+      sea(g, r, t, V, 126, ['#4a5a98','#2c3c78','#7a84b8'], n*2, 1.6);
+      const go = REDUCED ? .6 : clamp(q/5.4, 0, 1), xs = [32, 12, 54, 74, 95].map((x, j) => [x, CLR[j], [27, 20, 21, 17, 17][j]]);
+      { const hx = 150 + go*10, by = 124; for(let d = -26; d <= 26; d++){ const y = Math.round(9*Math.sqrt(1 - (d/26.5)**2)*(d > 0 ? 1 : .7)); r(hx + d, by - y, 1, y + 2, d*3 % 5 ? '#2c4a50' : '#35585a'); r(hx + d, by - y, 1, 1, '#5a8a72'); } const ly = tower(r, hx + 8, by - 6, 30, false); g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = '#ffe6a0'; const a = REDUCED ? .1 : Math.sin(t*.7)*.25; for(const [w, al] of [[12, .1], [6, .16]]) for(const d of [1, -1]){ g.globalAlpha = al; g.beginPath(); g.moveTo(hx + 8, ly); g.lineTo(hx + 8 + d*360, ly + a*90*d - w*3); g.lineTo(hx + 8 + d*360, ly + a*90*d + w*3); g.closePath(); g.fill(); } g.restore(); r(hx + 5, ly - 2, 6, 4, '#fff6c8'); glow(g, hx + 8, ly, 16, .2); for(const d of [-16, -9]){ r(hx + d, by - 9, 5, 4, '#e8d8c0'); r(hx + d - 1, by - 11, 7, 2, '#b85048'); r(hx + d + 1, by - 8, 2, 2, '#ffd45a'); } }
+      xs.forEach(([x, [w, c], h], j) => { const at = .9 + j*.55, lit = REDUCED || q > at && (q > at + .5 || Math.floor((q - at)*12) % 2 === 0), ly = farTower(r, x, h, lit, c);
+        if(w === 'fog'){ g.globalAlpha = .3; for(let k = 0; k < 4; k++) disc(r, x + Math.sin(t*.4 + k*2)*7 + (k - 1.5)*7, 121 - k*3, 12, 2, '#9aa8c8'); g.globalAlpha = 1; }
+        if(w === 'snow') for(let k = 0; k < 12; k++) r(x - 10 + hs(k)*20 + Math.sin(t + k)*2, 96 + (hs(k*3)*28 + t*8) % 28, 1, 1, '#dff2ff');
+        if(w === 'storm'){ cloud(r, x - 11, 97, 24, ['#1a1e3c','#2a3058','#3c4474'], 4); if(!REDUCED && (t*1.1 % 1) < .12){ r(x + 6, 99, 1, 8, '#fff6b0'); r(x + 7, 106, 1, 9, '#fff6b0'); r(x + 5, 113, 1, 8, '#fff6b0'); } }
+        if(w === 'blood'){ disc(r, x + 5, 92, 6, 6, '#a83a40'); disc(r, x + 4, 91, 4, 4, '#d85a54'); }
+        if(w === 'aurora') for(let k = 0; k < 14; k++){ const hh = 10 + Math.sin(k*.7 + t)*5; g.globalAlpha = .22; r(x - 14 + k*2, 92 - hh + Math.sin(k*.5 + t*.8)*3, 2, hh + 8, k % 3 ? '#4affb0' : '#7ac8ff'); g.globalAlpha = 1; }
+        if(lit){ glow(g, x, ly, 9 + (j ? 0 : 3), .2, c); if(!REDUCED && j === 0){ g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = c; g.globalAlpha = .1; const b = Math.sin(t*.9)*16; g.beginPath(); g.moveTo(x, ly); g.lineTo(x + 620, ly + b*3 - 48); g.lineTo(x + 620, ly + b*3 + 48); g.closePath(); g.fill(); g.restore(); } r(x - 1, 127, 3, 1, c); g.globalAlpha = .5; for(let k = 0; k < 6; k++) r(x - 1 + Math.sin(t*3 + k)*2, 129 + k*3, 3, 1, c); g.globalAlpha = 1; } });
+      // the ferry, with you and your critter at the bow, looking ahead
+      boat = boat || ferry(); const bob = REDUCED ? 0 : Math.round(Math.sin(t*1.7)*1.6), bx = Math.round(66 - go*44), by = 121 + bob; for(let k = 0; k < 6; k++){ const u = REDUCED ? k/6 : (t*.3 + k/6) % 1; g.globalAlpha = .6*(1 - u); disc(r, bx + 108 + u*34, by - 2 - u*26, 3 + u*6, 2 + u*4, k % 2 ? '#6a6a90' : '#8a8ab0'); } g.globalAlpha = 1;
+      g.drawImage(trainerCanvas(myLook(), 'stand'), bx + 14, by + 25); mon(g, pal, 'side', bx + 16, by + 62, idle(t, 1), true); g.drawImage(boat, bx, by); glow(g, bx + 30, by + 46, 22, .1);
+      for(let x = -6; x < 132; x += 5){ const w = Math.sin(t*3 + x*.4); r(bx + x + w*2, by + 85 + (w > 0 ? 1 : 0), 6, 1, '#c8d4ff'); if(x % 3 === 0) r(bx + x - 3, by + 89 + w, 9, 1, '#5a6cae'); } for(let k = 0; k < 8; k++){ const u = REDUCED ? .5 : (t*1.4 + k/8) % 1; g.globalAlpha = 1 - u; r(bx + 4 - u*16, by + 84 - Math.sin(u*Math.PI)*8 + u*3, 2, 1, '#e8f0ff'); } g.globalAlpha = 1; }
   }
   return {build, live};
 })();
@@ -15121,7 +15277,7 @@ if(ISLE){
   $('#isleSetBtn').addEventListener('click', () => { ac(); sfx.blip(); openSettings('play'); });
   $('#setStory').addEventListener('click', () => { ac(); sfx.go(); tutSeen = {}; try{ STORE.setItem('critterclash.tutorial', '{}'); }catch(e){} beamNow(0); storyOpen(); });   // the tips come back as each place is visited; progress isn't touched
   $('#mapBtn').addEventListener('click', goMap); $('#isleIntro').addEventListener('click', isleStart);
-  $('#syNext').addEventListener('click', () => { ac(); storyNext(); }); $('#sySkip').addEventListener('click', () => { sfx.blip(); storyEnd(); });
+  $('#syNext').addEventListener('click', () => { ac(); storyNext(); }); screens.story.addEventListener('click', () => { if(sy.end && performance.now()/1000 - sy.t0 > .5) endNext(); }); $('#sySkip').addEventListener('click', () => { sfx.blip(); storyEnd(); });
   { const g = $('#mapIc').getContext('2d'), p = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };   // the MAP icon: the island and its lighthouse
     p(0, 9, 16, 6, '#2a72b8'); p(2, 14, 4, 1, '#7ab4ea'); p(11, 13, 3, 1, '#7ab4ea'); p(2, 9, 12, 3, '#e8d49a'); p(3, 8, 10, 3, '#6cbf5c'); p(4, 7, 5, 1, '#6cbf5c'); p(4, 5, 3, 3, '#3f8a3c'); p(5, 8, 1, 1, '#6a4020');
     p(9, 3, 4, 7, '#1a1020'); p(10, 3, 2, 7, '#f4efe2'); p(10, 5, 2, 1, '#d0483c'); p(10, 8, 2, 1, '#d0483c'); p(9, 1, 4, 2, '#ffe36a'); p(9, 0, 4, 1, '#a83a30'); p(13, 1, 3, 1, '#fff2b0'); p(6, 1, 3, 1, '#fff2b0');
@@ -15203,9 +15359,40 @@ const GA_ITEMS = {
   lucky:   {name:'FLINT STONE',    held:'coin', amt:.5,  cost:90,  w:2, max:3, desc:'50% more sparks from a win while the critter holding it is still standing.'},
   plate:   {name:'BARNACLE PLATE', held:'take', amt:.12, cost:100, w:2, max:3, desc:'The critter holding it takes 12% less damage.'},
   clock:   {name:'TIDE CLOCK',     held:'cd',   amt:.12, cost:100, w:2, max:3, desc:'The critter holding it recharges its moves 12% faster.'},
+  // held items with a trick of their own (trt: see TRICKS)
+  flare:   {name:'SIGNAL FLARE',   held:'trick', trt:{first:1},    cost:90,  w:2, max:1, desc:'The first hit its holder lands each battle deals double damage.'},
+  gaff:    {name:'GAFF HOOK',      held:'trick', trt:{exec:.4},    cost:100, w:2, max:1, desc:'Its holder deals 40% more damage to foes below 40% HP.'},
+  eel:     {name:'EEL IN A JAR',   held:'trick', trt:{fifth:.8},   cost:100, w:2, max:1, desc:'Every 5th hit its holder lands is a shock with 80% more damage.'},
+  leech:   {name:'LAMPREY LOCKET', held:'trick', trt:{drain:.12},  cost:110, w:2, max:2, desc:'Its holder heals 12% of the damage it deals.'},
+  urchin:  {name:'URCHIN ARMOR',   held:'trick', trt:{thorn:.2},   cost:90,  w:2, max:2, desc:'Foes that hit its holder take 20% of that damage back.'},
+  ring:    {name:'LIFE RING',      held:'trick', trt:{save:1},     cost:120, w:1, max:1, desc:'Once per battle its holder hangs on with 1 HP instead of fainting.'},
+  horn:    {name:'VICTORY CONCH',  held:'trick', trt:{horn:1},     cost:100, w:2, max:1, desc:'When its holder makes a foe faint, all its moves are ready at once and it speeds up for 6 seconds.'},
+  dice:    {name:"GAMBLER'S DICE", held:'trick', trt:{dice:1},     cost:80,  w:2, max:1, desc:'Each hit of its holder deals anywhere from 60% to 180% of its damage.'},
+  flag:    {name:'TATTERED FLAG',  held:'trick', trt:{rage:.6},    cost:100, w:2, max:1, desc:'The lower its holder\'s HP, the harder it hits: up to 60% more damage.'},
+  helm:    {name:'DIVING HELMET',  held:'trick', trt:{helm:.6},    cost:90,  w:2, max:1, desc:'Its holder takes 60% less damage for its first 8 seconds on the field.'},
+  frost:   {name:'FROST PEARL',    held:'trick', trt:{chill:.18},  cost:90,  w:2, max:1, desc:'Hits of its holder slow the foe by 18% for 2 seconds.'},
+  echo:    {name:'ECHO SHELL',     held:'trick', trt:{echo:.2},    cost:110, w:2, max:2, desc:'Hits of its holder have a 20% chance to count twice.'},
+  // more things to use
+  moon:    {name:'MOON MILK',      use:'brew', fx:{}, trt:{drain:.3}, cost:45, w:3, desc:'Next battle only: this critter heals 30% of the damage it deals.'},
+  whet:    {name:'WHETSTONE',      use:'perm', st:'dmg', amt:.06, cost:70, w:2, desc:'This critter deals 6% more damage for the rest of the climb. Up to 3 per critter.'},
+  pearl:   {name:'BLACK PEARL',    use:'perm', st:'hp',  amt:.08, cost:70, w:2, desc:'This critter gets 8% more max HP for the rest of the climb. Up to 3 per critter.'},
+  bolt:    {name:'BOTTLED LIGHTNING', use:'next', fl:'strike', cost:60, w:2, desc:'In your next battle, lightning takes 25% HP from every foe before it starts.'},
+  tmap:    {name:'TREASURE MAP',   use:'next', fl:'tmap', cost:35, w:2, desc:'Your next win pays 3 times the sparks.'},
   tooth:   {name:'SHARK TOOTH',    held:'fx', fx:{dmg:.3, hp:-.15}, cost:90, w:2, max:3, desc:'The critter holding it deals 30% more damage but has 15% less max HP.'},
 };
-const GA_GRP = {heal:['potion', 'superp', 'broth', 'revive', 'herb', 'candy', 'pepper', 'brine', 'squall'], battle:['band', 'shell', 'feather', 'lucky', 'plate', 'clock', 'tooth']};   // ITEM GROUPS (see gaItemReward)
+const GA_GRP = {heal:['potion', 'superp', 'broth', 'revive', 'herb', 'candy', 'pepper', 'brine', 'squall', 'moon', 'whet', 'pearl'], battle:['band', 'shell', 'feather', 'lucky', 'plate', 'clock', 'tooth', 'flare', 'gaff', 'eel', 'leech', 'urchin', 'ring', 'horn', 'dice', 'flag', 'helm', 'frost', 'echo', 'bolt', 'tmap']};   // ITEM GROUPS (see gaItemReward)
+/* RELICS: only a Keeper's chest has them. You take one of three after every Keeper; it works for the whole team until the climb ends. */
+const GA_REL = {
+  rheart: {name:'HEART OF THE LAMP', fx:{hp:.2},   desc:'Your team has 20% more max HP.'},
+  rflame: {name:'EVERFLAME',         fx:{dmg:.15}, desc:'Your team deals 15% more damage.'},
+  rcoat:  {name:"KEEPER'S COAT",     fx:{take:.12}, desc:'Your team takes 12% less damage.'},
+  rgear:  {name:'TIDE ENGINE',       fx:{cd:.15},  desc:'Your team\'s moves recharge 15% faster.'},
+  rdawn:  {name:'SECOND DAWN',       fx:{}, desc:'Once every night, a lost battle ends with your team back on its feet with full HP.'},
+  rbuoy:  {name:'GOLDEN BUOY',       fx:{}, desc:'Every win heals your team 12% more HP, even while you defend the lamp.'},
+  rstar:  {name:"NAVIGATOR'S STAR",  fx:{}, desc:'Your team gets 40% more XP on this climb.'},
+  rsiren: {name:"SIREN'S HARP",      fx:{}, desc:'Foes have 8% less HP and deal 8% less damage.'},
+};
+const gaRel = k => !!(gaRun && Array.isArray(gaRun.rel) && gaRun.rel.includes(k));
 /* ITEM ICONS: 12 × 12 pixel art for each run item (drawn once, shown at 30 px) */
 const GA_ICON_PAL = {K:'#1a1020', c:'#a0703a', w:'#cfe8f0', W:'#ffffff', r:'#e8483c', b:'#5a7bea', y:'#f4c430', Y:'#fff3a8', d:'#a06a1a', p:'#f07cb4', P:'#ffd0e6',
   o:'#ff9a3c', O:'#ffd6a8', s:'#4fc3b8', S:'#bff2ec', D:'#2a8a80', f:'#e3ebf8', F:'#ffffff', q:'#a0703a', g:'#58c04a', G:'#b8f08a'};
@@ -15394,6 +15581,44 @@ function iaDraw(k){   // the picture as a 24 × 24 canvas
   for(const [x, y, col] of A.free) if(x >= 0 && y >= 0 && x < W && y < W){ g.fillStyle = col; g.fillRect(x, y, 1, 1); }
   return c;
 }
+// the clever held items, the new things to use, the newer keepsakes and the Keeper's relics
+Object.assign(IA, {
+  flare(A){ A.rod(5, 20, 12, 13, 5, IA_R.red); A.rod(11, 14, 13, 12, 5, IA_R.cream); A.r(6, 18, 2, 1, '#ffd8c8'); A.ball(16, 8, 5.4, 5.4, IA_R.yellow, .2); A.ball(16, 8, 3, 3, IA_R.white, .4); for(const [x, y] of [[16,1],[22,3],[23,9],[21,14],[10,3],[9,8]]){ A.over(x, y, '#ff9a3c'); } for(const [x, y] of [[19,2],[22,6],[12,2]]) A.over(x, y, '#ffe36a'); },
+  gaff(A){ A.rod(4, 21, 14, 9, 2.6, IA_R.wood); A.rod(4, 21, 7, 17.4, 3.6, IA_R.hide); for(const t of [[5,19],[7,17]]) A.p(t[0], t[1], IA_R.rope[0]); A.rod(13, 10, 15, 7.6, 3.4, IA_R.brass); A.ring(16.5, 6.5, 5, 2.9, IA_R.silver, .45, 1.2); A.map(18, 8, ['.aa','aa.','a..'], {a: IA_R.silver[1]}); A.p(12, 5, '#ffffff'); },
+  eel(A){ IA_JAR(A); A.r(7, 3, 10, 3, IA_R.wood[2]); A.r(7, 3, 10, 1, IA_R.wood[1]); A.r(14, 4, 3, 2, IA_R.wood[3]); A.fill((x, y) => y > 9 && y < 19 && x > 3 && x < 20 ? (y === 10 ? '#bff2ec' : y < 15 ? '#40b4b0' : '#1f7c88') : 0); A.map(5, 11, ['.........ggg..','.lgg....gggGkg','lggggg..gggggg','gg.dggggggddd.','g...dggggd....','.....dddd.....'], {g:'#e8c83a', l:'#fff6a8', G:'#fff6a8', d:'#9a6a14', k:'#16240e'}); A.r(5, 8, 1, 9, '#ffffff'); for(const [x, y] of [[1,9],[2,8],[22,8],[21,9],[23,13],[0,14]]) A.over(x, y, '#ffe36a'); },
+  leech(A){ A.ring(12, 7, 6.4, 5, IA_R.brass, .5, 1); A.ball(12, 14.5, 7, 7, IA_R.brass); A.ball(12, 14.5, 5, 5, IA_R.red, .1); A.ring(12, 14.5, 3.3, 2.2, IA_R.pink); for(let i = 0; i < 8; i++){ const a = i/8*6.283; A.p(11.5 + Math.cos(a)*2.1, 14 + Math.sin(a)*2.1, '#ffffff'); } A.r(11, 14, 2, 2, '#3a0a18'); A.p(8, 11, '#fffbd0'); A.r(11, 6, 3, 2, IA_R.brass[1]); },
+  urchin(A){ for(let i = 0; i < 16; i++){ const a = i/16*6.283 + .1, l = i % 2 ? 10.6 : 9; A.rod(12 + Math.cos(a)*5, 12.5 + Math.sin(a)*5, 12 + Math.cos(a)*l, 12.5 + Math.sin(a)*l, 1.7, [,'#c58bff','#8a4ad0','#4a2a80']); } A.ball(12, 12.5, 6.6, 6.4, ['#f0d8ff','#c58bff','#8a4ad0','#5a2a98','#341458']); for(const [x, y] of [[9,10],[13,9],[11,13],[15,13],[8,14],[12,16]]) A.p(x, y, '#e0b8ff'); A.p(9, 9, '#ffffff'); },
+  ring(A){ A.ring(12, 12, 10, 5, IA_R.white); A.fill((x, y) => { const u = x - 11.5, v = y - 11.5, d = Math.hypot(u, v); return d < 10 && d > 5 && Math.abs(Math.abs(u) - Math.abs(v)) < 3.4 ? IA_R.red[u + v < -4 ? 1 : u + v > 8 ? 3 : 2] : 0; }); for(const [x, y] of [[11,1],[11,21],[1,11],[21,11]]) A.r(x, y, 2, 2, IA_R.rope[1]); A.p(6, 4, '#ffffff'); A.p(5, 5, '#ffffff'); },
+  horn(A){ A.ball(9, 13, 7.5, 7, IA_R.coral); A.ball(14, 9, 5.5, 5, IA_R.coral, .1); A.ball(17.6, 6, 3.4, 3.2, IA_R.coral, .15); A.ball(20, 4, 1.8, 1.8, IA_R.cream); for(const [x, y] of [[12,7],[13,8],[14,10],[14,12],[17,5],[18,7]]) A.p(x, y, IA_R.coral[3]); A.ball(7.5, 14.5, 5, 4.4, IA_R.pink, .2); A.ball(7, 15, 3, 2.6, ['#c05c84','#a04468','#803458','#5a2040','#3a1028'], 0); A.p(6, 8, '#ffffff'); A.p(7, 7, '#ffffff'); for(const [x, y] of [[1,9],[0,13],[1,19],[3,22]]) A.over(x, y, '#ffe36a'); },
+  dice(A){ const D = (x, y, R, pts) => { A.r(x, y, 11, 11, R[2]); A.r(x, y, 11, 2, R[0]); A.r(x, y, 2, 11, R[1]); A.r(x + 9, y + 1, 2, 10, R[3]); A.r(x, y + 9, 11, 2, R[3]); for(const [a, b] of pts) A.r(x + a, y + b, 2, 2, '#2a1a24'); }; D(11, 2, IA_R.red, []); for(const [a, b] of [[2,2],[7,2],[2,7],[7,7],[4.5,4.5]]) A.r(11 + a, 2 + b, 2, 2, '#fff4d8'); D(2, 10, IA_R.cream, [[2,2],[7,2],[2,7],[7,7]]); },
+  flag(A){ A.rod(5, 22, 5, 2, 2.4, IA_R.wood); A.ball(5, 2.5, 1.9, 1.9, IA_R.brass); A.fill((x, y) => { if(x < 6 || x > 21) return 0; const w = Math.sin(x*.5)*1.2, a = 4 + w, b = 16 + w - ((x*7) % 5 > 3 ? 3 : 0) - (x > 18 ? (x - 18)*1.4 : 0); if(y < a || y > b || (x === 13 && y > 11 && y < 14) || (x === 17 && y > 6 && y < 9)) return 0; return IA_R.red[Math.cos(x*.5) > .4 ? 1 : Math.cos(x*.5) < -.4 ? 3 : 2]; }); A.map(9, 7, ['.www.','wkwkw','wwwww','.wkw.'], {w:'#fff4d8', k:'#601420'}); },
+  helm(A){ A.ball(12, 11, 9, 9.4, IA_R.brass); A.ball(12, 11, 5.4, 5.4, IA_R.wood); A.ball(12, 11, 4.4, 4.4, IA_R.blue, .1); A.r(9, 8, 2, 3, '#e0f0ff'); A.p(11, 8, '#e0f0ff'); A.r(4, 19, 17, 3, IA_R.brass[2]); A.r(4, 19, 17, 1, IA_R.brass[1]); A.r(4, 21, 17, 1, IA_R.brass[3]); for(const x of [6, 10, 14, 18]) A.p(x, 20, IA_R.brass[4]); A.r(10, 1, 4, 2, IA_R.brass[3]); for(const [x, y] of [[12,5],[7,11],[17,11],[12,17]]) A.p(x, y, IA_R.brass[4]); A.over(21, 5, '#a8e4ff'); A.over(22, 2, '#dff2ff'); },
+  frost(A){ A.fill((x, y) => { const u = (x - 11.5)/10, v = (y - 17)/5; return u*u + v*v <= 1 ? IA_R.blue[v < -.3 ? 1 : v < .4 ? 2 : 3] : 0; }); for(const x of [5, 9, 14, 18]) A.r(x, 18, 1, 3, IA_R.blue[3]); A.ball(12, 11, 6.6, 6.6, ['#ffffff','#e6fbff','#a8e4ff','#6ab4e8','#3a78b8'], .1); A.map(9, 8, ['..w..','w.w.w','.www.','w.w.w','..w..'], {w:'#ffffff'}); A.overs(20, 5, 2, '#ffffff', '#a8e4ff'); A.overs(3, 8, 1, '#dff2ff'); },
+  echo(A){ A.ball(9, 13, 7.6, 8, IA_R.teal); A.ring(9.5, 13.5, 5.6, 4.4, IA_R.cream, .2, 1.05); A.ring(9.8, 14, 3, 1.8, IA_R.cream, 0, .9); A.r(9, 13, 2, 2, IA_R.teal[4]); A.p(5, 8, '#ffffff'); A.p(6, 7, '#ffffff'); for(let k = 0; k < 2; k++) for(let i = -4; i <= 4; i++){ const a = i*.16, R = 11 + k*3.6; A.over(Math.round(8 + Math.cos(a)*R), Math.round(12 + Math.sin(a)*R), k ? '#8ae8dc' : '#e0fffa'); } },
+  moon(A){ A.turn(12, 1, [6,6], IA_R.rope); A.turn(12, 3, [6,6,8,10,12,14,14,14,14,14,14,14,14,14,14,14,12], IA_R.glass); A.turn(12, 9, [12,12,12,12,12,12,12,12,12,12,10], ['#ffffff','#f4f0ff','#dcd4f8','#b4a8e0','#8478b8']); A.r(6, 9, 12, 1, '#ffffff'); A.ring(12.5, 14.5, 3.8, 0, [,'#ffe98a','#ffd45a','#e8ac38']); A.fill((x, y) => (x - 13.6)**2 + (y - 13.4)**2 < 9 && y > 9 ? '#e6e0fa' : 0); A.r(6, 8, 1, 9, '#ffffff'); A.overs(20, 4, 1); },
+  whet(A){ A.fill((x, y) => { const u = x - y*.3; return y > 11 && y < 21 && u > -1 && u < 15 ? IA_R.stone[y < 13 ? 0 : y < 16 ? 1 : y < 19 ? 2 : 3] : 0; }); A.r(6, 16, 5, 1, IA_R.stone[3]); A.r(11, 18, 5, 1, IA_R.stone[4]); A.rod(9, 13, 19, 3, 4, IA_R.silver); A.rod(9, 13, 18, 4, 1.2, [,'#ffffff','#ffffff','#dde4f0']); A.rod(5, 17, 9, 13, 3, IA_R.hide); for(const [x, y] of [[13,14],[16,12],[18,14],[15,10],[20,11]]) A.over(x, y, x % 2 ? '#ffe36a' : '#ff9a3c'); },
+  pearl(A){ A.fill((x, y) => { const u = (x - 11.5)/10.2, v = (y - 8)/6.4; return u*u + v*v <= 1 && y < 10 ? IA_R.stone[(x + 20) % 4 === 0 ? 3 : v < -.5 ? 1 : 2] : 0; }); A.fill((x, y) => { const u = (x - 11.5)/10.2, v = (y - 16)/5.6; return u*u + v*v <= 1 && y > 12 ? IA_R.stone[(x + 20) % 4 === 0 ? 4 : v < .2 ? 2 : 3] : 0; }); A.fill((x, y) => { const u = (x - 11.5)/8.6, v = (y - 13.5)/3.2; return u*u + v*v <= 1 ? IA_R.pink[v < 0 ? 2 : 1] : 0; }); A.ball(12, 12, 4.6, 4.6, ['#ffffff','#a8a0d0','#5a5288','#322a58','#1a1436'], .05); A.p(10, 9, '#ffffff'); A.p(10, 10, '#ffffff'); A.p(11, 9, '#ffffff'); A.p(14, 14, '#8ae8dc'); },
+  bolt(A){ IA_FLASK(A, IA_R.storm); A.map(8, 9, ['...yyy.','..yyy..','.yyy...','yyyyyy.','..yyy..','.yyy...','.yy....','.y.....'], {y:'#ffee70'}); A.map(10, 10, ['.w','w.'], {w:'#ffffff'}); for(const [x, y] of [[2,8],[1,11],[22,9],[21,6],[3,19],[21,19]]) A.over(x, y, '#ffe36a'); A.r(6, 12, 1, 4, '#ffffff'); },
+  tmap(A){ A.fill((x, y) => x > 1 && x < 22 && y > 3 + (x % 7 === 0 ? 1 : 0) && y < 20 - (x % 5 === 0 ? 1 : 0) ? IA_R.paper[x < 8 ? 1 : x < 15 ? 2 : 1] : 0); A.r(8, 4, 1, 16, IA_R.paper[3]); A.r(15, 4, 1, 16, IA_R.paper[3]); A.ball(6, 9, 3, 2.4, IA_R.green); for(const [x, y] of [[6,12],[7,14],[9,15],[11,15],[12,13],[13,11]]) A.p(x, y, '#a02028'); A.map(15, 7, ['r...r','.r.r.','..r..','.r.r.','r...r'], {r:'#e0402e'}); A.r(3, 17, 4, 1, IA_R.paper[3]); A.ball(20, 19, 3, 3, IA_R.brass); A.p(19, 18, '#fffbd0'); },
+  // keepsakes
+  relay(A){ for(const [cx, cy, R] of [[8, 9, IA_R.rope], [15, 14, IA_R.coral]]) A.ring(cx, cy, 6.8, 4.2, R); A.ring(8, 9, 6.8, 4.2, IA_R.rope, .1, .35); for(let i = 0; i < 12; i++){ const a = i/12*6.283; A.p(7.5 + Math.cos(a)*5.5, 8.5 + Math.sin(a)*5.5, IA_R.rope[3]); A.p(14.5 + Math.cos(a + .2)*5.5, 13.5 + Math.sin(a + .2)*5.5, IA_R.coral[3]); } A.rod(3, 14, 1.5, 21, 2, IA_R.rope); A.rod(20, 9, 22, 3, 2, IA_R.coral); },
+  hermit(A){ A.ball(10, 10, 8, 8, IA_R.coral); A.ring(10, 10, 5.4, 4, IA_R.cream, .3, 1.15); A.ring(10, 10, 2.6, 1.4, IA_R.cream, 0, .8); A.p(5, 5, '#ffffff'); A.p(6, 4, '#ffffff'); A.ball(16, 17, 5, 3.6, IA_R.red); A.ball(20.4, 14.6, 2.4, 2.6, IA_R.red); A.r(20, 11, 1, 2, IA_R.red[1]); A.r(22, 12, 1, 2, IA_R.red[1]); for(const x of [11, 14, 17]) A.rod(x, 19, x - 2, 22, 1.6, IA_R.red); A.r(14, 11, 1, 4, IA_R.red[2]); A.r(17, 11, 1, 4, IA_R.red[2]); A.r(13, 10, 2, 2, '#ffffff'); A.r(17, 10, 2, 2, '#ffffff'); A.p(14, 11, '#1a1020'); A.p(18, 11, '#1a1020'); },
+  prism(A){ A.fill((x, y) => { const h = (y - 3)/16, w = h*8.6; if(y < 3 || y > 19 || Math.abs(x - 10) > w) return 0; const e = w - Math.abs(x - 10) < 1.4 || y > 17; return e ? IA_R.glass[x < 10 ? 0 : 2] : IA_R.glass[x < 10 ? 1 : x < 12 ? 2 : 3]; }); for(let x = 0; x < 9; x++) A.over(x, Math.round(14 - x*.35), '#ffffff'); ['#ff5a5a','#ffb03c','#ffee70','#58d26b','#4fa3f7','#b06aff'].forEach((c, i) => { for(let x = 12; x < 24; x++) A.over(x, Math.round(10 + (x - 12)*(i*.2 + .02) + i*.4), c); }); },
+  knots(A){ A.ring(7.5, 12, 6.4, 3.4, IA_R.rope); A.ring(16.5, 12, 6.4, 3.4, IA_R.rope); A.rod(9, 7.6, 15, 16.4, 3.2, IA_R.rope); for(let i = 0; i < 14; i++){ const a = i/14*6.283; A.p(7 + Math.cos(a)*4.9, 11.5 + Math.sin(a)*4.9, IA_R.rope[3]); A.p(16 + Math.cos(a)*4.9, 11.5 + Math.sin(a)*4.9, IA_R.rope[3]); } A.rod(5, 17, 3, 21, 3, IA_R.rope); A.rod(19, 7, 21, 3, 3, IA_R.rope); A.r(1, 20, 4, 2, IA_R.red[2]); A.r(20, 2, 3, 2, IA_R.red[2]); A.p(1, 20, IA_R.red[1]); A.p(20, 2, IA_R.red[1]); },
+  trap(A){ A.fill((x, y) => { const u = (x - 11.5)/10, v = (y - 19)/15; if(y > 20 || u*u + v*v > 1) return 0; const e = u*u + v*v > .8 || y > 18; return e ? IA_R.wood[x < 8 ? 1 : x > 16 ? 3 : 2] : '#2a1c22'; }); A.ball(12, 15, 4.6, 3, IA_R.red); A.r(8, 11, 2, 2, IA_R.red[1]); A.r(14, 11, 2, 2, IA_R.red[2]); A.p(10, 14, '#ffffff'); A.p(13, 14, '#ffffff'); for(let x = 4; x < 20; x += 4) A.fill((a, y) => a === x && y > 5 + Math.abs(x - 11.5)*.6 && y < 19 ? IA_R.rope[2] : 0); A.r(3, 14, 18, 1, IA_R.rope[2]); A.r(4, 9, 16, 1, IA_R.rope[1]); A.r(11, 1, 2, 4, IA_R.rope[1]); A.r(10, 1, 4, 1, IA_R.rope[0]); A.r(1, 19, 22, 2, IA_R.wood[2]); A.r(1, 19, 22, 1, IA_R.wood[1]); },
+  eye(A){ A.ball(12, 12, 9.4, 9.4, IA_R.white, .1); A.ball(13, 12, 5.4, 5.4, IA_R.green); A.ball(13, 12, 4, 4, IA_R.teal); A.ball(13.4, 12, 2.2, 2.6, ['#4a4460','#2a2438','#120e1c','#0a0810','#0a0810']); A.r(10, 8, 2, 2, '#ffffff'); A.p(15, 15, '#e0fffa'); for(const [x, y] of [[4,10],[5,11],[4,15],[5,14],[17,20],[16,19]]) A.p(x, y, '#ff8a8a'); A.overs(20, 3, 2); },
+  black(A){ A.rod(4, 22, 4, 2, 2.4, IA_R.wood); A.ball(4, 2.5, 1.9, 1.9, IA_R.brass); A.fill((x, y) => { if(x < 5 || x > 22) return 0; const w = Math.sin(x*.45)*1.4, a = 4 + w, b = 17 + w; return y < a || y > b ? 0 : ['#4a4460','#322c44','#221c30'][Math.cos(x*.45) > .4 ? 0 : Math.cos(x*.45) < -.4 ? 2 : 1]; }); A.map(9, 6, ['..www..','.wwwww.','.wkwkw.','.wwwww.','w.www.w','.w...w.','..www..','.w...w.'], {w:'#fff4d8', k:'#221c30'}); },
+  curse(A){ A.ball(12, 12, 9.6, 9.6, IA_R.brass); A.ring(12, 12, 8, 7, [IA_R.brass[4], IA_R.brass[3], IA_R.brass[3], IA_R.brass[4]]); A.map(8, 7, ['.kkkkk.','kkkkkkk','kggkggk','kggkggk','kkkgkkk','.kkkkk.','.k.k.k.'], {k: IA_R.brass[4], g:'#7affc8'}); A.p(6, 6, '#ffffff'); A.p(7, 5, '#ffffff'); for(const [x, y] of [[2,4],[4,2],[21,3],[22,18],[1,19],[20,21]]) A.over(x, y, '#5affa8'); },
+  // relics
+  rheart(A){ A.ball(8, 9, 5.8, 5.6, IA_R.red, .1); A.ball(16, 9, 5.8, 5.6, IA_R.red, 0); A.fill((x, y) => y > 9 && y < 22 && Math.abs(x - 11.5) < (21.5 - y)*.86 && Math.abs(x - 11.5) < 9.6 ? IA_R.red[x < 9 ? 1 : x < 15 ? 2 : 3] : 0); A.ball(12, 12, 4, 4.4, IA_R.yellow, .3); A.ball(12, 12.4, 2, 2.4, IA_R.white, .4); A.r(5, 6, 3, 1, '#ffffff'); A.p(4, 7, '#ffffff'); A.overs(21, 3, 1); A.over(2, 17, '#ffe36a'); },
+  rflame(A){ A.turn(12, 18, [8,12,14,12], IA_R.brass); A.ball(12, 13, 6, 6.6, ['#ffe36a','#ffb03c','#ff7a2a','#e0402e','#a02028'], .1); A.fill((x, y) => { const h = 12 - y; return y > 0 && y < 13 && Math.abs(x - 12 - Math.sin(y*.8)*1.6) < 5.2 - h*.45 ? (Math.abs(x - 12 - Math.sin(y*.8)*1.6) < 3 - h*.35 ? '#ffb03c' : '#ff7a2a') : 0; }); A.ball(12, 14.4, 3.2, 3.8, ['#ffffff','#fffbd0','#ffee70','#ffc83c','#ffb03c'], .3); A.over(4, 6, '#ff9a3c'); A.over(20, 4, '#ffe36a'); A.over(19, 9, '#ff9a3c'); },
+  rcoat(A){ A.fill((x, y) => { const w = y < 5 ? 0 : 6 + (y - 5)*.22; return y > 4 && y < 22 && Math.abs(x - 11.5) < w ? IA_R.blue[x < 8 ? 2 : x > 15 ? 4 : 3] : 0; }); A.rod(6.5, 7.5, 3.5, 16, 4, IA_R.blue); A.rod(16.5, 7.5, 19.5, 16, 4, [0,'#2c50a8','#2c50a8','#1a2e6c']); A.fill((x, y) => y > 2 && y < 9 && Math.abs(x - 11.5) < 5 - Math.abs(y - 5)*.7 ? IA_R.blue[x < 11 ? 1 : 2] : 0); A.r(11, 5, 2, 4, '#fff4d8'); A.r(11, 9, 1, 12, IA_R.blue[4]); for(const y of [10, 13, 16]) for(const x of [9, 13]) A.r(x, y, 2, 2, IA_R.brass[1]); A.r(2, 15, 4, 1, IA_R.brass[1]); A.r(18, 15, 4, 1, IA_R.brass[2]); A.r(5, 20, 14, 1, IA_R.brass[2]); },
+  rgear(A){ for(let i = 0; i < 8; i++){ const a = i/8*6.283 + .2; A.rod(12 + Math.cos(a)*6, 12 + Math.sin(a)*6, 12 + Math.cos(a)*9.6, 12 + Math.sin(a)*9.6, 4, IA_R.brass); } A.ball(12, 12, 8, 8, IA_R.brass); A.ball(12, 12, 5, 5, IA_R.teal, .1); A.fill((x, y) => { const u = x - 11.5, v = y - 11.5, d = Math.hypot(u, v); return d < 4.6 && v > Math.sin(u*1.3)*1.2 ? '#1f7c88' : 0; }); A.p(9, 9, '#ffffff'); A.p(10, 8, '#ffffff'); },
+  rdawn(A){ A.fill((x, y) => { const d = Math.hypot(x - 11.5, y - 14); return y < 15 && d < 7 ? IA_R.yellow[d < 3 ? 0 : d < 5.4 ? 1 : 2] : 0; }); for(let i = 0; i < 7; i++){ const a = -Math.PI + (i + .5)*Math.PI/7; A.rod(11.5 + Math.cos(a)*8.6, 14 + Math.sin(a)*8.6, 11.5 + Math.cos(a)*11, 14 + Math.sin(a)*11, 1.7, [,'#ffe36a','#ff9a3c','#ff7a2a']); } A.r(1, 15, 22, 2, IA_R.blue[1]); A.r(1, 17, 22, 2, IA_R.blue[2]); A.r(2, 19, 20, 2, IA_R.blue[3]); for(const [x, y, w] of [[8,15,7],[9,17,5],[10,19,3]]) A.r(x, y, w, 1, '#ffee70'); },
+  rbuoy(A){ A.turn(12, 1, [2,2,4,6], IA_R.yellow); A.p(11, 1, '#ffffff'); A.rod(9, 5, 6, 14, 2, IA_R.brass); A.rod(15, 5, 18, 14, 2, IA_R.brass); A.rod(8, 9, 16, 9, 1.6, IA_R.brass); A.turn(12, 6, [4,6,6], IA_R.brass); A.turn(12, 14, [16,20,20,18,14], IA_R.brass); A.r(3, 16, 18, 1, '#ffffff'); A.r(1, 19, 22, 2, IA_R.teal[1]); A.r(2, 21, 20, 1, IA_R.teal[2]); A.overs(20, 4, 2); A.over(3, 6, '#ffe07a'); },
+  rstar(A){ A.fill((x, y) => { const u = x - 11.5, v = y - 11.5, a = Math.atan2(v, u), d = Math.hypot(u, v), k = Math.abs(Math.sin(a*2)), R = 11 - k*7.4, q = Math.abs(Math.cos(a*2)), R2 = 6.6 - q*2.6; if(d > R && d > R2) return 0; return IA_R.yellow[d < 2.4 ? 0 : (u*v > 0) === (Math.abs(u) > Math.abs(v)) ? 1 : 3]; }); A.ball(12, 12, 2.4, 2.4, IA_R.white, .3); for(const [x, y] of [[3,4],[20,4],[4,20],[20,20]]) A.over(x, y, '#ffffff'); },
+  rsiren(A){ A.ring(12, 9, 9, 6.6, IA_R.brass, 0, .5, 1.3); A.r(3, 3, 3, 7, IA_R.brass[1]); A.r(18, 3, 3, 7, IA_R.brass[3]); A.ball(4.5, 3.4, 2.3, 2.3, IA_R.pink); A.ball(19.5, 3.4, 2.3, 2.3, IA_R.pink); A.r(5, 6, 14, 2, IA_R.brass[1]); A.r(5, 7, 14, 1, IA_R.brass[3]); for(const x of [8, 10, 12, 14, 16]) A.r(x, 8, 1, 10 - Math.abs(x - 12), '#e0fffa'); A.turn(12, 20, [6,10], IA_R.brass); A.over(22, 12, '#f090ac'); A.over(1, 13, '#8ae8dc'); A.over(23, 9, '#8ae8dc'); },
+});
 const gaIconUrl = {};
 setTimeout(() => { for(const im of document.querySelectorAll('img[data-ic]')) if(!im.getAttribute('src')) im.src = gaItemIcon(im.dataset.ic); }, 0);   // the hub and home icon tiles
 const gaIconCvs = {};
@@ -15437,6 +15662,14 @@ const GEAR = {
     bottle:  {name:'MESSAGE BOTTLE',    src:'ws', cost:250, desc:'Item rewards offer 4 choices.'},
     tidejar: {name:'TIDE JAR',          src:'ws', cost:250, desc:'Start each climb with a random item.'},
     bell:    {name:"MERCHANT'S BELL",   src:'ws', cost:300, desc:'The supply boat brings 1 more item, and everything costs 10% less.'},
+    relay:   {name:'RELAY ROPE',        src:'ws', cost:250, desc:'When a critter of yours faints, the others deal 25% more damage for the rest of that battle.'},
+    hermit:  {name:'HERMIT SHELL',      src:'ws', cost:250, desc:'A small team is a tough one. Alone: 30% more damage, 20% less taken. In a pair: 12% and 8%.'},
+    prism:   {name:'PRISM LENS',        src:'ws', cost:300, desc:'Your team deals 5% more damage for each different type in it.'},
+    knots:   {name:'UNBROKEN ROPE',     src:'ws', cost:300, desc:'Each win in a row with no one fainting adds 3% damage, up to 24%. A faint starts it over.'},
+    trap:    {name:'CRAB TRAP',         src:'ws', cost:300, desc:'After every 4th battle won there is a random item in it.'},
+    eye:     {name:'GLASS EYE',         src:'ws', cost:350, desc:'Your team lands critical hits 15% more often.'},
+    black:   {name:'BLACK FLAG',        src:'ws', cost:250, desc:'Trainers and Keepers pay double sparks, but wins heal 10% less HP.'},
+    curse:   {name:'CURSED DOUBLOON',   src:'ws', cost:250, desc:'Start each climb with 150 sparks, but foes have 8% more power.'},
     jar:     {name:'STORM JAR',         src:'ws', cost:400, desc:'Foes have 10% more power, and you earn 50% more lamp oil.'},
   },
 };
@@ -15621,7 +15854,8 @@ function ixList(){
     {id:'ks', name:'KEEPSAKES', list: Object.keys(GEAR.ks).map(k => ({k, icon: gaItemIcon(k), name: GEAR.ks[k].name, got: gear.ks.includes(k), kind:'KEEPSAKE',
       desc: `${GEAR.ks[k].desc} Pick one before a climb; it works for the whole climb.`, how: ksHow(k)}))},
     {id:'it', name:'CLIMB ITEMS', list: Object.keys(GA_ITEMS).map(k => { const it = GA_ITEMS[k]; return {k, icon: gaItemIcon(k), name: it.name, got: bcp.it.includes(k), kind: it.held ? 'HELD ITEM' : 'BAG ITEM',
-      desc: it.held ? `${it.desc} Works for the whole climb and stacks up to ${it.max}.` : `${it.desc} Used from your bag during a climb.`, how:'The supply boat sells them, and rewards and events can give them.'}; })},
+      desc: it.held ? `${it.desc} Works for the whole climb${it.max > 1 ? ` and stacks up to ${it.max}` : ''}.` : `${it.desc} Used from your bag during a climb.`, how:'The supply boat sells them, and rewards and events can give them.'}; })},
+    {id:'rel', name:'RELICS', list: Object.keys(GA_REL).map(k => ({k, icon: gaItemIcon(k), name: GA_REL[k].name, got: bcp.rl.includes(k), kind:'RELIC', desc: `${GA_REL[k].desc} Works for the whole climb.`, how:'Beat a Keeper and look in the chest.'}))},
     {id:'perk', name:'PERKS', list: Object.keys(BC_WS).filter(k => BC_WS[k].t === 'perk').map(k => ({k, icon: gaItemIcon(k), name: BC_WS[k].name, got: bcp.ws.includes(k), kind:'PERK',
       desc: `${BC_WS[k].desc} Always on.`, how: wsCost(k)}))},
     {id:'ev', name:'EVENTS', list: Object.keys(GA_EVENTS).map(k => { const E = GA_EVENTS[k], c = Object.keys(BC_WS).find(x => BC_WS[x].ev === k);
@@ -15633,7 +15867,7 @@ function ixList(){
   ];
 }
 const ixCount = () => { let a = 0, b = 0; for(const sec of ixList()) for(const x of sec.list){ b++; if(x.got) a++; } return [a, b]; };
-const IX_IC = {ks:'crown', it:'potion', perk:'tonic', ev:'chest', ms:'msflag', storm:'cloud', ti:'tiribbon'};
+const IX_IC = {ks:'crown', it:'potion', rel:'rheart', perk:'tonic', ev:'chest', ms:'msflag', storm:'cloud', ti:'tiribbon'};
 let ixSel = '', ixTab = 'ks';   // the open one: "section:key"
 // a display case per kind: shelves with everything on them, a dark shape for what you haven't found; the plaque below tells about the one you tap
 function ixRender(){ mFlow($('#ixSecs'), ixDraw, {items:'.ixt[data-k]', size:false, dx: () => $('#ixTabs')._dir}); mFresh($('#ixInfo'), ixTab + ixSel); }
@@ -15678,10 +15912,12 @@ function gaLoad(){
       if(Array.isArray(r.team)) r.team.forEach(m => { if(m && m.brew && !(GA_ITEMS[m.brew] && GA_ITEMS[m.brew].use === 'brew')) delete m.brew; });   // a brew waiting for its next battle   // held items attached to each critter
       r.floor = Math.max(1, r.floor|0); r.coins = Math.max(0, r.coins|0); r.tb = Math.max(0, r.tb|0); r.txp = Math.max(0, r.txp|0); r.champ = r.champ ? 1 : 0;
       r.ks = GEAR.ks[r.ks] ? r.ks : ''; r.lant = r.lant ? 1 : 0; r.dawns = Math.max(0, r.dawns|0);   // the run's keepsake, and whether the OLD LANTERN was used
+      r.rel = Array.isArray(r.rel) ? [...new Set(r.rel.filter(k => GA_REL[k]))] : []; r.fin = r.fin === 1 && r.reward && r.reward.g === 'chest' ? 1 : r.fin ? 2 : 0; for(const k of ['strike', 'tmap']) if(r[k]) r[k] = 1; else delete r[k];   // relics, the finale, what's set for the next battle
+      r.team.forEach(m => { if(m.pm && typeof m.pm === 'object') m.pm = {dmg: clamp(m.pm.dmg | 0, 0, 3), hp: clamp(m.pm.hp | 0, 0, 3)}; else delete m.pm; });
       const items = o => { const out = {}; if(o && typeof o === 'object') for(const k in o) if(GA_ITEMS[k] && o[k] > 0) out[k] = Math.min(GA_ITEMS[k].max || 99, o[k]|0); return out; };
       r.bag = items(r.bag); r.held = items(r.held);
-      if(!(r.reward && (r.reward.k === 'recruit' || r.reward.k === 'item') && Array.isArray(r.reward.opts) && r.reward.opts.every(x => r.reward.k === 'item' ? GA_ITEMS[x] || (r.reward.g === 'ks' && GEAR.ks[x]) : PLAY_IDS.includes(x)))) r.reward = null;
-      if(r.reward && r.reward.k === 'item' && !['heal', 'battle', 'ks'].includes(r.reward.g)) r.reward.g = r.reward.opts.every(x => GA_GRP.heal.includes(x)) ? 'heal' : 'battle';   // an older save's mixed pick: shown in a place
+      if(!(r.reward && (r.reward.k === 'recruit' || r.reward.k === 'item') && Array.isArray(r.reward.opts) && r.reward.opts.every(x => r.reward.k === 'item' ? GA_ITEMS[x] || (r.reward.g === 'ks' && GEAR.ks[x]) || (r.reward.g === 'chest' && GA_REL[x]) : PLAY_IDS.includes(x)))) r.reward = null;
+      if(r.reward && r.reward.k === 'item' && !['heal', 'battle', 'ks', 'chest'].includes(r.reward.g)) r.reward.g = r.reward.opts.every(x => GA_GRP.heal.includes(x)) ? 'heal' : 'battle';   // an older save's mixed pick: shown in a place
       if(!(r.shop && Array.isArray(r.shop.stock) && r.shop.stock.every(x => gaShopIt(x)))) r.shop = null; else { r.shop.sold = Array.isArray(r.shop.sold) ? r.shop.sold.filter(i => i >= 0 && i < r.shop.stock.length) : []; r.shop.rr = r.shop.rr ? 1 : 0; }
       if(r.shop && r.shop.n !== undefined && r.shop.n !== r.floor) r.shop = null;   // a supply boat stop's stock is for its own floor
       if(!(r.ev && r.ev.n === r.floor && GA_EVENTS[r.ev.id])) r.ev = null;   // an event waiting on this floor: what you picked and how it went
@@ -15748,8 +15984,10 @@ function gaMoveRows(m, lv){
    critter; the ones not given to anyone wait in the bag (gaRun.held) and do nothing until given. A critter that leaves
    the team puts its items back in the bag. Keepsakes still help the whole team (gaHeld). */
 const GA_NOH = () => ({dmg:0, hp:0, spd:0, heal:0, coin:0, take:0, cd:0});
-function gaHeld(){ const h = GA_NOH(); if(gaRun && gaRun.ks === 'stick') h.dmg += .08; if(gaRun && gaRun.ks === 'pouch') h.coin += .5; return h; }   // the keepsakes' team bonuses
-function gaHeldOf(m){ const h = GA_NOH(); if(m && m.held) for(const k in m.held){ const it = GA_ITEMS[k]; if(!it || !it.held) continue; if(it.fx) for(const s in it.fx) h[s] += it.fx[s] * m.held[k]; else h[it.held] += it.amt * m.held[k]; } return h; }   // one critter's held items (SHARK TOOTH: a trade-off)
+function gaHeld(){ const h = GA_NOH(); if(gaRun && gaRun.ks === 'stick') h.dmg += .08; if(gaRun && gaRun.ks === 'pouch') h.coin += .5;
+  if(gaRun){ const n = gaRun.team.length; if(gaRun.ks === 'hermit' && n < 3){ h.dmg += n < 2 ? .3 : .12; h.take += n < 2 ? .2 : .08; } if(gaRun.ks === 'prism') h.dmg += .05*new Set(gaRun.team.flatMap(m => SPECIES[gaForm(m)].types)).size; if(gaRun.ks === 'knots') h.dmg += .03*Math.min(8, gaRun.knot | 0);
+    for(const k of gaRun.rel || []) if(GA_REL[k]) for(const s in GA_REL[k].fx) h[s] += GA_REL[k].fx[s]; } return h; }   // the keepsakes' team bonuses
+function gaHeldOf(m){ const h = GA_NOH(); if(m && m.held) for(const k in m.held){ const it = GA_ITEMS[k]; if(!it || !it.held || it.trt) continue; if(it.fx) for(const s in it.fx) h[s] += it.fx[s] * m.held[k]; else h[it.held] += it.amt * m.held[k]; } if(m && m.pm){ h.dmg += .06*(m.pm.dmg | 0); h.hp += .08*(m.pm.hp | 0); } return h; }   // one critter's held items (SHARK TOOTH: a trade-off)
 const gaHeldN = k => (gaRun.held[k] | 0) + gaRun.team.reduce((a, m) => a + ((m.held && m.held[k]) | 0), 0);   // copies in the run (bag + held)
 const gaGotHeld = k => { if(gaHeldN(k) < GA_ITEMS[k].max) gaRun.held[k] = (gaRun.held[k] | 0) + 1; };   // a new one goes in the bag
 const gaMaxHp = m => { const sp = SPECIES[gaForm(m)]; return Math.round(Math.round(sp.hp * lvMult(gaLv(m), gaGrow(m.id).per)) * Math.max(.3, 1 + gaHeld().hp + gaHeldOf(m).hp)); };   // a critter's real level adds nothing in the Beacon: every climb starts even
@@ -15797,7 +16035,7 @@ const bcLast = id => { const L = lineById(id), st = L ? L.stages.filter(k => k &
 for(const id of PLAY_IDS) TITLES['m_' + id] = {name: `${SPECIES[bcLast(id)].name} MASTER`, how:`Get all 3 Beacon mastery stars with ${SPECIES[gaBase(id)].name}.`};
 let bcp = null;
 function bcpLoad(){
-  const o = {v:1, oil:0, earned:0, ms:[], mast:{}, storm:0, stormOn:0, sc:[], ws:[], ti:[], ev:[], it:[]};   // ev, it: events met and climb items got (for the INDEX)
+  const o = {v:1, oil:0, earned:0, ms:[], mast:{}, storm:0, stormOn:0, sc:[], ws:[], ti:[], ev:[], it:[], rl:[]};   // ev, it: events met and climb items got (for the INDEX)
   try{ const b = JSON.parse(STORE.getItem('critterclash.beacon') || 'null');
     if(b && typeof b === 'object'){
       o.oil = Math.max(0, b.oil|0); o.earned = Math.max(o.oil, b.earned|0);
@@ -15810,6 +16048,7 @@ function bcpLoad(){
       if(Array.isArray(b.ti)) o.ti = b.ti.filter(k => TITLES[k]);
       if(Array.isArray(b.ev)) o.ev = b.ev.filter(k => GA_EVENTS[k]);
       if(Array.isArray(b.it)) o.it = b.it.filter(k => GA_ITEMS[k]);
+      if(Array.isArray(b.rl)) o.rl = b.rl.filter(k => GA_REL[k]);
     } }catch(e){}
   return bcp = o;
 }
@@ -15818,6 +16057,7 @@ function bcpSave(){ try{ STORE.setItem('critterclash.beacon', JSON.stringify(bcp
 function bcpSeen(){
   if(!gaRun) return; const b = bcp || bcpLoad(); let n = 0;
   for(const k of [...Object.keys(gaRun.bag || {}), ...Object.keys(gaRun.held || {}), ...gaRun.team.flatMap(m => Object.keys(m.held || {}))]) if(GA_ITEMS[k] && !b.it.includes(k)){ b.it.push(k); n++; }
+  for(const k of gaRun.rel || []) if(!b.rl.includes(k)){ b.rl.push(k); n++; }
   const e = gaRun.ev && gaRun.ev.id; if(e && GA_EVENTS[e] && !b.ev.includes(e)){ b.ev.push(e); n++; }
   if(n) bcpSave();
 }
@@ -15998,11 +16238,11 @@ function gaFloor(n){   // what waits on floor n of this run
   for(let i = 0; i < size && pool.length; i++) ids.push(pool.splice(r(pool.length), 1)[0]);
   const foes = ids.map(id => ({id, lv, key: foeForm(id, lv)}));
   const dk = kind === 'boss' || kind === 'defend' || brute || tough || (st >= 4 && kind === 'trainer') ? 'hard' : kind === 'trainer' ? GA.ai(n + 5) : GA.ai(n);   // trainers fight a step smarter than the wild critters around them
-  const mult = GA.power(n) * GA.easeAt(n) * (kind === 'boss' ? (st >= 5 ? 1.5 : GA.bossPow) : 1) * (brute || tough ? 1.2 : 1) * (st >= 1 ? 1.1 : 1) * (gaRun.ks === 'jar' ? 1.1 : 1);   // STORM 1 and the STORM JAR: +10% each
+  const mult = GA.power(n) * GA.easeAt(n) * (kind === 'boss' ? (st >= 5 ? 1.5 : GA.bossPow) : 1) * (brute || tough ? 1.2 : 1) * (st >= 1 ? 1.1 : 1) * (gaRun.ks === 'jar' ? 1.1 : gaRun.ks === 'curse' ? 1.08 : 1);   // STORM 1 and the STORM JAR: +10% each
   return {n, kind, foes, id: ids[0], key: foes[0].key, lv, dk, mult, w, map: BC.parts[w.part].k, tr: kind === 'wild' || kind === 'defend' || kind === 'shop' ? null : gaRun.seed + ':tr' + n,
     stop, ev, evId: stop === 'event' ? gaEvId(n) : ''};
 }
-const gaTrName = f => f.kind === 'boss' ? 'KEEPER' : npcLook(f.tr).n;
+const gaTrName = f => f.kind === 'boss' ? 'KEEPER' : npcLook(f.tr).n, gaTrLook = f => f.kind === 'boss' ? keeperLook(f.w) : npcLook(f.tr);
 function openBeacon(){
   gaLoad(); gaFromBattle = false; demoScene(); setControls(false); state = 'title'; show('gauntlet'); gaMsg(''); gaView('hub');
   if(!tutSeen.ga) tutStart('ga'); else if(!tutSeen.ws) tutStart('ws'); else if(!tutSeen.ix) tutStart('ix'); else if(!tutSeen.bc) tutStart('bc');   // Wick has more to say on each of the next visits
@@ -16105,6 +16345,7 @@ function gaPlay(fx, D){
   if(fx.txp && !xs){ gaLater(() => gaFloat(main ? $('#gaNextBox') : mon, `+${fx.txp} TRAINER XP`, '#9fd0ff', {right:'12px', top:'10px'}), D + 420); }
   if(fx.cxp && !xs){ gaLater(() => gaFloat(mon, `+${fx.cxp} XP`, '#7fe08a', at({right:'12px', top:'30px'}, '22px')), D + 660); }
   if(fx.news && fx.news.length){ gaLater(() => { gaFloat(mon, fx.news[0].split('!')[0] + '!', '#ffd23f', at({left:'50%', top:'4px'}, '58px')); tone(780, 1560, .2, 'square', .03); }, D + 1100); }
+  if(fx.trap){ gaLater(() => gaFloat(mon, `CRAB TRAP: ${fx.trap}`, '#ffd23f', at({right:'12px', top:'72px'}, '58px')), D + 1300); }
   if(fx.bond){ gaLater(() => gaFloat(mon, `BOND +${fx.bond} CARDS`, '#ff9a3c', at({right:'12px', top:fx.cxp ? '50px' : '30px'}, '40px')), D + 900); }
   // the picked critter's HP bar and number
   const h0 = fx.hp && fx.hp[i];
@@ -16333,6 +16574,7 @@ function gaFirst(fx, done){   // the evolutions, then the new moves, then what a
 }
 const GA_DRAW = {run:() => gaRender(true), reward:() => grRender(), rshop:() => rsRender(), event:() => geRender(), study:() => sdRender()};
 function gaView(v, pg = ''){
+  if(gaRun && gaRun.fin === 1 && (v === 'reward' || v === 'run')){ if(!sy.end) gaFinale(); return; }   // the first Keeper has just fallen: the story first
   gaUnhold(); if(gv) gvStop(); const wait = !pg && !(gaRet && gaRet === v) && !!GA_DRAW[v] && !(gaXpDue(gaFx) && (v !== 'run' || !REDUCED)) && gaNews(gaFx);   // XP still to come in: the levels it brings play on the climb page (gxStart)
   if(wait){ gaWait = true; screens.gauntlet.classList.add('hold'); }
   const back = !pg && gaRet === v; if(!pg) gaRet = '';
@@ -16577,7 +16819,7 @@ function gaRender(enter){
   for(const [k, n] of Object.entries(gaRun.held)){   // held items not given to anyone yet: GIVE one to the picked critter
     const it = GA_ITEMS[k], b = document.createElement('button');
     b.type = 'button'; b.dataset.k = k; b.className = 'btn alt gaitem give';
-    b.innerHTML = gaItemRow(k, it.name, it.desc, `GIVE · ×${n}`, 'ok');
+    b.innerHTML = gaItemRow(k, it.name, it.desc, n > 1 ? `GIVE · ×${n}` : 'GIVE', 'ok');
     b.setAttribute('aria-label', `Give ${it.name} to ${sp.name}, ${n} in the bag. ${it.desc}`);
     b.addEventListener('click', () => gaGive(k));
     bag.insertBefore(b, bag.querySelector('.gaitem:not(.give)'));   // right under what it holds
@@ -16590,7 +16832,7 @@ function gaRender(enter){
   if(brew){ const e = chip('div', m.brew, brew, 1, 'NEXT BATTLE'); e.setAttribute('role', 'note'); e.setAttribute('aria-label', `${sp.name} drank a ${brew.name}. ${brew.desc}`); }   // a brew waiting for its next battle
   for(const [k, n] of mh){ const it = GA_ITEMS[k], e = chip(take ? 'button' : 'div', k, it, n, take ? 'TAKE BACK' : ''), l = `${sp.name} holds ${it.name}${n > 1 ? ' ×' + n : ''}. ${it.desc}`;
     if(take){ e.type = 'button'; e.addEventListener('click', () => gaUngive(k)); } else e.setAttribute('role', 'note'); e.setAttribute('aria-label', take ? l + ' Tap to take one back.' : l); }
-  const ks = GEAR.ks[gaRun.ks], line = [ks ? `KEEPSAKE: ${ks.name}${gaRun.ks === 'lantern' && gaRun.lant ? ' (USED)' : ''}` : ''].filter(Boolean);
+  const ks = GEAR.ks[gaRun.ks], line = [ks ? `KEEPSAKE: ${ks.name}${gaRun.ks === 'lantern' && gaRun.lant ? ' (USED)' : ''}` : '', (gaRun.rel || []).length ? `RELICS: ${gaRun.rel.map(k => GA_REL[k].name).join(', ')}` : '', gaRun.strike ? 'LIGHTNING READY' : '', gaRun.tmap ? 'TREASURE MAP: 3 TIMES THE SPARKS' : ''].filter(Boolean);
   $('#gaHeld').textContent = line.join(' · ');
   $('#gaHeld').hidden = !line.length;
   { const n = [gaRun.bag, gaRun.held].reduce((a, o) => a + Object.values(o).reduce((x, y) => x + y, 0), 0), ok = Object.keys(gaRun.held).length > 0 || Object.keys(gaRun.bag).some(k => gaRun.team.some(x => !gaUseWhy(k, x))), e = $('#gaBagN');
@@ -16601,7 +16843,7 @@ function gaRender(enter){
   $('#gaNextBox').classList.toggle('boss', f.kind === 'boss');
   $('#gaNextL').textContent = first ? 'FIRST UP' : f.kind === 'boss' ? 'TOP OF THE LIGHTHOUSE' : f.kind === 'defend' ? `LAMP DEFENSE · WAVE ${w.defend} OF ${BC.waves}` : f.stop === 'event' ? 'NEXT · EVENT' : 'NEXT';
   if(f.kind === 'wild'){ ni.className = ''; ni.src = SPR[skinKey(f.key, 0)].front.img.toDataURL(); }
-  else { ni.className = 'tr'; ni.src = trainerCanvas(npcLook(f.tr), 'stand').toDataURL(); }
+  else { ni.className = 'tr'; ni.src = trainerCanvas(gaTrLook(f), 'stand').toDataURL(); }
   if(f.kind === 'defend'){ ni.className = ''; ni.src = SPR[skinKey(f.key, 0)].front.img.toDataURL(); }
   const evw = f.stop === 'event' && !f.ev ? GA_EVENTS[f.evId] : null;   // a stop: the supply boat, or an event before it turns into a fight
   if(f.stop === 'shop' || f.stop === 'study' || evw) gaArt(ni, f);
@@ -16638,6 +16880,8 @@ function gaUseWhy(k, m){
   if(it.use === 'heal') return m.hp <= 0 ? 'Fainted: needs a FOGHORN.' : m.hp >= 1 ? 'Already at full HP.' : '';
   if(it.use === 'team') return gaRun.team.some(x => x.hp > 0 && x.hp < 1) ? '' : 'No one standing needs healing.';
   if(it.use === 'brew') return m.hp <= 0 ? 'Fainted: needs a FOGHORN.' : m.brew ? `Already has a ${GA_ITEMS[m.brew] ? GA_ITEMS[m.brew].name : 'brew'} for its next battle.` : '';
+  if(it.use === 'perm') return (m.pm && m.pm[it.st] | 0) >= 3 ? 'Already had 3 of these.' : '';
+  if(it.use === 'next') return gaRun[it.fl] ? 'Already set for your next battle.' : '';
   if(it.use === 'revive') return m.hp > 0 ? 'Only for a fainted critter.' : '';
   if(it.use === 'lv') return m.hp <= 0 ? 'Fainted: needs a FOGHORN.' : m.lv >= GA.maxLv ? 'Already at the top level.' : '';
   return '';
@@ -16657,6 +16901,8 @@ function gaUse(k){
   const before = gaForm(m), ufx = {hp:{[gaSel]: m.hp}, lv:{[gaSel]: m.lv}, form:{[gaSel]: before}};
   if(it.use === 'team') gaRun.team.forEach((x, i) => { if(x.hp > 0 && x.hp < 1){ ufx.hp[i] = x.hp; x.hp = clamp(x.hp + it.amt, 0, 1); } });   // CHOWDER POT: everyone standing
   if(it.use === 'brew') m.brew = k;
+  if(it.use === 'perm'){ m.pm = m.pm || {}; m.pm[it.st] = (m.pm[it.st] | 0) + 1; }
+  if(it.use === 'next') gaRun[it.fl] = 1;
   if(it.use === 'heal') m.hp = clamp(m.hp + it.amt, 0, 1);
   if(it.use === 'revive') m.hp = it.amt;
   if(it.use === 'lv') gaLvUp(m);
@@ -16673,15 +16919,24 @@ function gaStartRun(){
     storm, start: gaPick, lamps:0, news:[], charts: CHARTS_SOLD ? bcp.ws.filter(k => BC_WS[k].t === 'chart').map(k => BC_WS[k].ev) : Object.keys(GA_EVENTS).filter(k => GA_EVENTS[k].chart)};
   gaRun.team[0].mv = gaStartMv(gaPick, gaRun.team[0].lv);
   if(bcpHas('tonic')) gaRun.bag.potion = 1;   // WORKSHOP perks
-  if(bcpHas('purse')) gaRun.coins = 30;
+  if(bcpHas('purse')) gaRun.coins = 30; if(ks === 'curse') gaRun.coins += 150;   // CURSED DOUBLOON
   if(ks === 'tidejar'){ const k = gaWeighted(gaRng(gaRun.seed + ':tj'), gaItemPool(), 1)[0], it = GA_ITEMS[k]; if(it.held) gaGotHeld(k); else gaRun.bag[k] = (gaRun.bag[k] | 0) + 1; }   // TIDE JAR
   gaBest0 = {seed: gaRun.seed, best: gaBest()}; gaSel = 0; gaFx = null; gaSave(); gaStatsAdd(s => { s.runs++; s.starts[gaPick] = (s.starts[gaPick] | 0) + 1; }); sfx.go(); gaMsg(''); gaView('run');
+}
+/* TRICKS: what the clever held items, MOON MILK and some keepsakes do in a battle. f.trk is the sum for one critter; the hits read it
+   (trkOut: its own hits, trkHit: what a landed hit sets off, trkTick: its time on the field, trkSave: hanging on). */
+function gaTricks(m){
+  const o = {}, add = (t, n) => { for(const k in t) o[k] = (o[k] || 0) + t[k]*n; };
+  for(const k in m.held || {}) if(GA_ITEMS[k] && GA_ITEMS[k].trt) add(GA_ITEMS[k].trt, m.held[k]);
+  if(m.brew && GA_ITEMS[m.brew] && GA_ITEMS[m.brew].trt) add(GA_ITEMS[m.brew].trt, 1);
+  if(gaRun.ks === 'eye') o.crit = .15; if(gaRun.ks === 'relay') o.relay = .25;
+  return Object.keys(o).length ? o : null;
 }
 // a critter on your side: its run level and moves, held items, and the HP it has left
 // what a critter's held items, its brew and the keepsake add up to: its share of damage dealt, of damage taken off, of recharge time off, and of speed
 function gaBoost(m){
   const h = gaHeld(), o = gaHeldOf(m), anchor = gaRun.ks === 'anchor', crown = gaRun.ks === 'crown' ? (gaRun.team[0] === m ? 1.15 : .95) : 1, bw = (m.brew && GA_ITEMS[m.brew] && GA_ITEMS[m.brew].fx) || {};
-  return {dmg: (1 + h.dmg) * (1 + o.dmg) * (1 + (bw.dmg || 0)) * crown, take: Math.min(.6, (anchor ? .1 : 0) + o.take + (bw.take || 0)), cd: o.cd + (bw.cd || 0), spd: (1 + h.spd + o.spd) * (anchor ? .95 : 1)};
+  return {dmg: (1 + h.dmg) * (1 + o.dmg) * (1 + (bw.dmg || 0)) * crown, take: Math.min(.6, (anchor ? .1 : 0) + h.take + o.take + (bw.take || 0)), cd: h.cd + o.cd + (bw.cd || 0), spd: (1 + h.spd + o.spd) * (anchor ? .95 : 1)};
 }
 function gaStatRow(m){
   const b = gaBoost(m), k = gaForm(m), sp = armorDef(k) ? armorSp(k, armorStage(k)) : SPECIES[k], pc = v => { const n = Math.round(v*100); return [`${n > 0 ? '+' : ''}${n}%`, n]; };
@@ -16693,8 +16948,9 @@ function gaMakeP(m, i){
   const crown = gaRun.ks === 'crown' ? (i === 0 ? 1.15 : .95) : 1, anchor = gaRun.ks === 'anchor';   // CORAL CROWN: the lead hits harder; IRON ANCHOR
   const bw = (m.brew && GA_ITEMS[m.brew] && GA_ITEMS[m.brew].fx) || {};   // a brew: this battle only
   f.maxHp = Math.round(f.maxHp * Math.max(.3, 1 + pb.hp + h.hp + o.hp)); f.gaDmg = (1 + pb.dmg) * (1 + h.dmg) * (1 + o.dmg) * (1 + (bw.dmg || 0)) * crown;
-  const take = Math.min(.6, (anchor ? .1 : 0) + o.take + (bw.take || 0)), cd = o.cd + (bw.cd || 0);   // BARNACLE PLATE / BREW, TIDE CLOCK / SQUALL SODA
+  const take = Math.min(.6, (anchor ? .1 : 0) + h.take + o.take + (bw.take || 0)), cd = h.cd + o.cd + (bw.cd || 0);   // BARNACLE PLATE / BREW, TIDE CLOCK / SQUALL SODA
   if(take || cd) f.gear = {take, cd};
+  const tk = gaTricks(m); if(tk) f.trk = tk;
   f.sp = Object.assign({}, f.sp, {speed: f.sp.speed * (1 + pb.spd + h.spd + o.spd) * (ga.tw === 'snow' ? BC_TW.snow : 1) * (anchor ? .95 : 1)});
   f.hp = f.dispHp = Math.max(1, Math.round(f.maxHp * m.hp));
   f.gaPct = {}; f.gaPow = new Map();
@@ -16705,7 +16961,8 @@ function gaMakeE(o, fl){
   ga.elv = o.lv; const e = makeFighter(o.key, false);
   e.sp = Object.assign({}, e.sp, {moves: gaFoeMoves(o.id, o.lv), speed: e.sp.speed * (ga.tw === 'snow' ? BC_TW.snow : 1)});
   e.ai.calm = GA_CALM[o.id];
-  if(fl.mult !== 1) e.maxHp = e.hp = e.dispHp = Math.round(e.maxHp * fl.mult);
+  { const q = fl.mult * (gaRel('rsiren') ? .92 : 1); if(q !== 1) e.maxHp = e.hp = e.dispHp = Math.round(e.maxHp * q); }   // SIREN'S HARP
+  if(gaRun.strike) e.hp = Math.round(e.maxHp*.75);   // BOTTLED LIGHTNING
   return e;
 }
 function gaBattle(){
@@ -16713,8 +16970,8 @@ function gaBattle(){
   const f = gaFloor(gaRun.floor), alive = gaRun.team.map((m, i) => ({m, i})).filter(o => o.m.hp > 0);
   if(!alive.length || (f.stop && !f.ev)) return;   // a stop has no battle (unless its event turned into one)
   gaRun.shop = null; gaSave();   // the run shop closes once the next battle starts
-  ga.on = true; ga.prevDiff = diff; diff = f.dk; DIFF = Object.assign({}, DIFFS[f.dk], {dmg: DIFFS[f.dk].dmg * f.mult});
-  ga.tr = f.tr; ga.boss = f.kind === 'boss'; ga.bossName = ga.boss ? bcKeeper(f.w) : '';
+  ga.on = true; ga.prevDiff = diff; diff = f.dk; DIFF = Object.assign({}, DIFFS[f.dk], {dmg: DIFFS[f.dk].dmg * f.mult * (gaRel('rsiren') ? .92 : 1)});
+  ga.tr = f.tr; ga.boss = f.kind === 'boss'; ga.look = ga.boss ? keeperLook(f.w) : null; ga.bossName = ga.boss ? (f.w.lh === 1 ? 'OF THE BEACON' : `OF ${bcLh(f.w)}`) : '';
   ga.tw = f.w.tw ? f.w.tw.k : null; bcStorm.t = 3; bcStorm.marks = []; ga.dark = f.w.lh === 1 ? f.w.part*.035 : .14;   // the night's weather
   if(ga.tw === 'blood') DIFF.dmg *= BC_TW.blood;
   endBr(); tut.practice = false; tut.data.foeActive = tut.data.allowKO = false;
@@ -16729,12 +16986,20 @@ function gaBattle(){
   setFoeTrainer();
   buildMoveButtons(); show(null); setControls(true);
   startIntro();
-  say(`Floor ${gaRun.floor}`);
+  say(`Floor ${gaRun.floor}`); if(gaRun.strike) say('Lightning cracks out of the bottle! Every foe lost 25% HP.');
   if(f.w.tw && (f.w.step === 1 || f.kind === 'defend')) say(f.w.tw.line);
   say(f.kind === 'wild' ? `A wild ${E.name} appeared!` : f.kind === 'defend' ? `Wave ${f.w.defend}: wild critters rush the lamp!` : f.kind === 'boss' ? `${bcKeeper(f.w)} leads with ${E.name}!` : `Trainer ${gaTrName(f)} sends out ${E.name}!`);
 }
-function gaEndBattle(){ ga.on = false; ga.pmoves = null; ga.tr = null; ga.boss = false; ga.bossName = ''; ga.tw = null; ga.dark = 0; bcStorm.marks = []; if(ga.prevDiff) diff = ga.prevDiff; DIFF = DIFFS[diff]; ga.prevDiff = null; }
+function gaEndBattle(){ ga.on = false; ga.pmoves = null; ga.tr = null; ga.boss = false; ga.look = null; ga.bossName = ''; ga.tw = null; ga.dark = 0; bcStorm.marks = []; if(ga.prevDiff) diff = ga.prevDiff; DIFF = DIFFS[diff]; ga.prevDiff = null; }
 const gaPickN = (r, arr, n) => { const pool = arr.slice(), out = []; while(out.length < n && pool.length) out.push(pool.splice(r(pool.length), 1)[0]); return out; };
+/* THE KEEPER'S CHEST: every Keeper you beat opens it. Three relics you don't have yet rise out of it, one is yours. The first Keeper's
+   chest also comes with coins, a card pack and a fully healed team, after THE LIGHT TRAVELS ON (gaRun.fin: 1 until it has played). */
+function gaRelReward(lh){ const own = gaRun.rel || [], left = Object.keys(GA_REL).filter(k => !own.includes(k)); if(!left.length){ gaRun.coins += 150; return null; } return {k:'item', g:'chest', lh, opts: gaPickN(gaRng(gaRun.seed + ':rel' + lh), left, 3)}; }
+function gaFinale(){ endOpen(() => { if(!gaRun){ show('gauntlet'); gaView('hub'); return; } gaRun.fin = 2; gaSave(); chT0 = 0; show('gauntlet'); gaView('reward'); }); }
+function endlessPop(then){   // the one pop-up about what comes next (the first time only)
+  if(story.end){ then(); return; } story.end = true; storySave();
+  celebrate({title:'ENDLESS NIGHTS', img: gaItemIcon('rstar'), stay:true, done: then, lines:[`Other lighthouses across the sea are still dark. Each one is ${BC.climb} floors in its own weather, with a Keeper at the top.`, `Beat the Keeper for a new relic, then guard the lamp for ${BC.waves} battles.`, 'There is no last floor. See how far you get!']});
+}
 function gaRecruitOpts(n){ return gaPickN(gaRng(gaRun.seed + ':rc' + n), PLAY_IDS.filter(id => !gaRun.team.some(m => m.id === id)), gaRun.ks === 'whistle' ? 4 : 3); }   // GULL WHISTLE: 4
 function gaItemPool(){ return Object.keys(GA_ITEMS).filter(k => (!GA_ITEMS[k].max || gaHeldN(k) < GA_ITEMS[k].max) && !(GA_ITEMS[k].use === 'lv' && gaRun.team.every(m => m.lv >= GA.maxLv))); }   // SEA GLASS: not for a team all at max level
 function gaWeighted(r, keys, n, fam){   // n different items, more common ones more often; fam: no two of a family (free picks)
@@ -16781,7 +17046,7 @@ function gaXpGive(fx, kind){
   fx.xp = {}; fx.xg = {};
   gaRun.team.forEach((m, i) => {
     fx.lv[i] = m.lv; fx.xp[i] = m.xp | 0; if(m.hp <= 0 || m.lv >= GA.maxLv) return;
-    const due = Math.round(F / Math.sqrt(gaGrow(m.id).need)), g = Math.round(X.base(F) * (X.kind[kind] || 1) * (1 + X.behind*clamp(due - m.lv, 0, 4)));   // due: where its line should be by this floor
+    const due = Math.round(F / Math.sqrt(gaGrow(m.id).need)), g = Math.round(X.base(F) * (X.kind[kind] || 1) * (1 + X.behind*clamp(due - m.lv, 0, 4)) * (gaRel('rstar') ? 1.4 : 1));   // due: where its line should be by this floor
     m.xp = (m.xp | 0) + g; while(m.lv < GA.maxLv && m.xp >= gaNeed(m.id, m.lv)){ m.xp -= gaNeed(m.id, m.lv); gaLvUp(m); }
     fx.xg[i] = g; top = Math.max(top, g);
   });
@@ -16882,18 +17147,21 @@ function gaResult(win){
   const res = list.map(x => ({i: x.gaIdx, left: x.ko ? 0 : clamp(x.hp / x.maxHp, 0, 1)}));   // read before demoScene replaces P and E
   const foe = fl.kind === 'wild' ? `the wild ${E.name}` : fl.kind === 'defend' ? 'the wild critters' : fl.kind === 'boss' ? bcKeeper(fl.w).replace(/^THE/, 'the') : `trainer ${gaTrName(fl)}`;
   gaEndBattle(); countBattle(list.map(x => x.key), curMap);
-  gaRun.team.forEach(m => { delete m.brew; });   // brews last one battle
+  gaRun.team.forEach(m => { delete m.brew; }); delete gaRun.strike;   // brews last one battle
   scarsReset(); fx=[]; parts=[]; projs=[]; floats=[]; msgQ=[]; msg.t=0; setControls(false);
   gaFromBattle = true; state = 'title'; demoScene(); show('gauntlet'); gaFromBattle = false; musicJingle(win);
   if(!win && gaRun.ks === 'lantern' && !gaRun.lant){   // OLD LANTERN: once per run, the team gets up to try the floor again
     gaRun.lant = 1; gaRun.team.forEach(m => { m.hp = .5; }); gaFx = null; gaSave(); gaSel = 0; gaView('run');
     gaMsg(`${foe[0].toUpperCase() + foe.slice(1)} beat your team, but your OLD LANTERN glows! Your team gets up with 50% HP. Try the floor again.`); return; }
+  if(!win && gaRel('rdawn') && gaRun.sd !== fl.w.lh){   // SECOND DAWN: once every night
+    gaRun.sd = fl.w.lh; gaRun.team.forEach(m => { m.hp = 1; }); gaRun.knot = 0; gaFx = null; gaSave(); gaSel = 0; gaView('run'); celebrate({title:'SECOND DAWN', img: gaItemIcon('rdawn'), lines:['Your team is back on its feet with full HP.', 'Try the floor again.'], ms:5000}); return; }
   if(!win){ gaOver(`${foe[0].toUpperCase() + foe.slice(1)} beat your team.`); return; }
   for(const r of res) if(gaRun.team[r.i]) gaRun.team[r.i].hp = r.left;
   const rfx = {floor:true, coins:{from: gaRun.coins}, hp:{}, lv:{}, form:{}};   // the run screen counts these up instead of a message
   gaRun.team.forEach((m, i) => { rfx.hp[i] = m.hp; rfx.form[i] = before[i]; });
+  gaRun.knot = res.some(r => r.left <= 0) ? 0 : Math.min(8, (gaRun.knot | 0) + 1);   // UNBROKEN ROPE
   const dawn = fl.kind === 'defend' && fl.w.defend === BC.waves;   // the last wave of the lamp defense: dawn
-  const heal = fl.kind === 'defend' && !dawn ? 0 : (dawn ? BC.dawnHeal : (gaRun.storm | 0) >= 2 ? .2 : GA.healAt(fl.n)), solo = gaRun.team.length === 1;   // STORM 2: wins heal 20%
+  const heal = Math.max(0, (fl.kind === 'defend' && !dawn ? 0 : (dawn ? BC.dawnHeal : (gaRun.storm | 0) >= 2 ? .2 : GA.healAt(fl.n)) - (gaRun.ks === 'black' ? .1 : 0)) + (gaRel('rbuoy') ? .12 : 0)), solo = gaRun.team.length === 1;   // STORM 2: wins heal 20%
   gaRun.team.forEach((m, i) => {
     if(m.hp <= 0) return;
     m.hp = clamp(m.hp + heal + (heal > 0 ? gaHeldOf(m).heal : 0), 0, 1);   // SEA MOSS: its holder heals more
@@ -16901,7 +17169,7 @@ function gaResult(win){
   const got = gaXpGive(rfx, fl.kind === 'wild' && fl.lv > GA.foeLv(fl.n) ? 'trainer' : fl.kind);   // climb XP (a tougher wild critter pays like a trainer)
   const flint = gaRun.team.reduce((a, m) => a + (m.hp > 0 ? gaHeldOf(m).coin : 0), 0);   // FLINT STONE: only while its holder is still standing
   if(gaRun.ks === 'salt') gaRun.team.forEach(m => { if(m.hp <= 0) m.hp = .25; });   // SALT CRYSTAL: fainted critters wake up
-  const coins = Math.round(GA.coins(fl.kind, fl.n) * (1 + gaHeld().coin + flint) * ((gaRun.storm | 0) >= 5 ? .75 : 1)); gaRun.coins += coins; rfx.coins.n = coins; gaFx = rfx;
+  const coins = Math.round(GA.coins(fl.kind, fl.n) * (1 + gaHeld().coin + flint) * ((gaRun.storm | 0) >= 5 ? .75 : 1) * (gaRun.tmap ? 3 : 1) * (gaRun.ks === 'black' && (fl.kind === 'trainer' || fl.kind === 'boss') ? 2 : 1)); delete gaRun.tmap; gaRun.coins += coins; rfx.coins.n = coins; gaFx = rfx;
   const txp = awardTrainerXp(GA.trXp(fl.kind, fl.n), true, 1).gain; gaRun.txp = (gaRun.txp | 0) + txp; rfx.txp = txp;   // trainer XP: the same pool as every other mode
   const cups = [];   // critter XP: the levels in MY CRITTERS (not the run's LV)
   { const cx = GA.critXp(fl.kind, fl.n); let any = false;
@@ -16911,6 +17179,7 @@ function gaResult(win){
   { const lead = gaRun.team[0]; if(CARDS_ON && lead && Math.random() < SH.bond.chance){ gcLoad(); gc.cards[lead.id] = (gc.cards[lead.id] | 0) + SH.bond.n; gcSave(); rfx.bond = SH.bond.n; } }   // BOND CARDS: the lead may drop its cards
   if(fl.kind === 'trainer' || fl.kind === 'boss') gaRun.tb++;
   if(fl.kind === 'boss') gaRun.lamps = (gaRun.lamps | 0) + 1;   // lamps lit (lamp oil)
+  if(gaRun.ks === 'trap' && (gaRun.trap = (gaRun.trap | 0) + 1) % 4 === 0){ const k = gaWeighted(gaRng(gaRun.seed + ':ct' + gaRun.floor), gaItemPool(), 1)[0]; if(k){ if(GA_ITEMS[k].held) gaGotHeld(k); else gaRun.bag[k] = (gaRun.bag[k] | 0) + 1; rfx.trap = GA_ITEMS[k].name; } }   // CRAB TRAP
   geWin = null;   // an event's fight won: its prize, shown on the event screen before the run screen
   if(fl.ev && gaRun.ev){ const o = gaEvOut(gaRun.ev); geWin = {id: gaRun.ev.id, tr: fl.tr, key: fl.key, foe, got: o && o.prize ? gaPrize(o.prize) : ''}; }
   gaRun.floor++; gaRun.reward = null; gaRun.shop = null; gaRun.ev = null;   // the supply boat is a stop of its own now (an old save's boat closes here)
@@ -16918,6 +17187,7 @@ function gaResult(win){
   else if(fl.kind !== 'defend' && fl.kind !== 'boss' && fl.n % 5 === 2) gaRun.reward = gaItemReward(fl.n);
   let champ = '';
   const nx = bcWhere(gaRun.floor);
+  if(fl.kind === 'boss'){ gaRun.reward = gaRelReward(fl.w.lh); if(fl.w.lh === 1){ gaRun.team.forEach(m => { m.hp = 1; }); delete rfx.hp; rfx.hp = {}; packGift(1); if(!gaRun.fin) gaRun.fin = 1; } }   // THE KEEPER'S CHEST
   if(fl.kind === 'boss' && fl.w.lh === 1){ earn(GA.bossEmbers); gaRun.champ = 1; champ = ` You lit BEACON's lamp! +${GA.bossEmbers} coins. Across the sea another light appears: NIGHT 2 at ${bcLh(nx)} begins.`; }
   else if(fl.kind === 'boss'){ earn(BC.keeperEmbers); champ = ` You lit ${bcLh(fl.w)}'s lamp! +${BC.keeperEmbers} coins. Now defend it until dawn: ${BC.waves} battles with no healing.`; }
   else if(fl.kind === 'defend' && !dawn) champ = ` Wave ${fl.w.defend + 1} of ${BC.waves} is coming.`;
@@ -16931,7 +17201,7 @@ function gaResult(win){
   gaSel = 0;
   const said = `You beat ${foe}! +${coins} sparks.${grow}${cups.length ? ' ' + cups.join(' ') : ''}${heal > 0 ? ` Healed ${Math.round(heal*100)}% HP.` : ' No healing until dawn.'}${champ}`;
   if(geWin){ geWin.msg = said; gaView('event'); gaMsg(''); }   // an event's fight: the event screen says it all
-  else { gaView(gaRun.reward ? 'reward' : 'run'); gaMsg(said); }
+  else { gaView(gaRun.reward ? 'reward' : 'run'); gaMsg(gaRun.reward && gaRun.reward.g === 'chest' ? '' : said); }
 }
 // the run ends (lost, or abandoned): it pays coins for the floors cleared and trainers beaten
 function gaOver(why){
@@ -16981,10 +17251,13 @@ const GR_PLACE = {
   heal:   {title:"THE KEEPER'S PANTRY", hint:'Remedies on the keeper\'s shelves. Take one.', tap:'Tap a jar on the shelves.',
            label:"The keeper's pantry by candlelight: jars and bottles on two shelves.", slots:{3:[[14,27],[40,27],[26,49]], 4:[[14,27],[40,27],[16,49],[40,49]]}},
   battle: {title:"THE BOSUN'S LOCKER", hint:'Gear old sailors left behind. Take one.', tap:'Tap something hanging in the locker.',
-           label:"A ship's locker: gear hanging on ropes from a beam.", slots:{3:[[22,31],[48,37],[74,31]], 4:[[16,31],[37,37],[58,31],[78,37]]}}
+           label:"A ship's locker: gear hanging on ropes from a beam.", slots:{3:[[22,31],[48,37],[74,31]], 4:[[16,31],[37,37],[58,31],[78,37]]}},
+  chest:  {title:"THE KEEPER'S CHEST", hint:'Take one relic. It helps your whole team for the rest of the climb.', tap:'Tap a relic.',
+           label:"The lamp room: an open treasure chest with relics floating above it.", slots:{3:[[18,34],[48,25],[78,34]], 4:[[18,34],[48,25],[78,34],[48,40]]}}
 };
 const grSlots = (G, n) => { const s = GR_PLACE[G].slots; return n >= 4 ? s[4] : n === 3 ? s[3] : n === 2 ? [s[3][0], s[3][2]] : [s[3][1]]; };
-const grThing = k => GA_ITEMS[k] || GEAR.ks[k];
+const grThing = k => GA_ITEMS[k] || GA_REL[k] || GEAR.ks[k];
+let chT0 = 0;   // when the chest started to open
 let grRaf = 0, grFly = null;
 // the backgrounds (drawn under the things) and what goes over them
 const GR_BG = {
@@ -17035,7 +17308,25 @@ const GR_BG = {
     const lx = 91 + Math.round(roll*1.4); r(91, 8, 1, 3, '#3a3a44'); r(lx - 2, 11, 5, 1, '#2a2a34'); r(lx - 2, 12, 5, 5, '#2a2a34'); r(lx - 1, 12, 3, 4, Math.floor(t*7) % 4 ? '#ffd45a' : '#ffe890'); r(lx - 2, 17, 5, 1, '#2a2a34');
   },
 };
+GR_BG.chest = function(g, r, t){
+  if(!chT0) chT0 = t; const u = REDUCED ? 1 : clamp((t - chT0 - .35)/.5, 0, 1), o = u*u*(3 - 2*u);
+  r(0, 0, 96, 64, '#141d48'); for(let i = 0; i < 24; i++) r((i*37 + 5) % 96, (i*23) % 34, 1, 1, i % 3 ? '#4a5a9a' : '#c8d4ff'); r(0, 34, 96, 10, '#1c2c5e'); for(let i = 0; i < 8; i++) r((i*29 + t*2) % 100 - 4, 36 + i, 7, 1, '#2f4585');
+  for(let x = 0; x < 96; x += 19){ r(x, 0, 2, 44, '#5a4632'); r(x, 0, 1, 44, '#b08a4c'); } r(0, 18, 96, 2, '#5a4632'); r(0, 18, 96, 1, '#b08a4c');
+  r(0, 43, 96, 3, '#4a3a4e'); r(0, 43, 96, 1, '#8a7480'); r(0, 46, 96, 18, '#54382e'); for(let i = 0; i < 4; i++) r(0, 46 + i*5, 96, 1, '#3a2620'); for(let i = 0; i < 14; i++) r((i*41) % 96, 46 + (i % 4)*5, 1, 5, '#3a2620');
+  // light out of the chest
+  if(o > 0){ g.save(); g.globalCompositeOperation = 'lighter'; for(let i = 0; i < 9; i++){ const a = -Math.PI/2 + (i - 4)*.3 + Math.sin(t*.5 + i)*.07; g.globalAlpha = .11*o; g.fillStyle = i % 2 ? '#ffd45a' : '#fff3a8'; g.beginPath(); g.moveTo(48, 50); g.lineTo(48 + Math.cos(a - .07)*80, 50 + Math.sin(a - .07)*80); g.lineTo(48 + Math.cos(a + .07)*80, 50 + Math.sin(a + .07)*80); g.fill(); } g.restore();
+    const gr = g.createRadialGradient(48, 48, 2, 48, 48, 44); gr.addColorStop(0, `rgba(255,220,110,${.55*o})`); gr.addColorStop(1, 'rgba(255,220,110,0)'); g.fillStyle = gr; g.fillRect(0, 0, 96, 64); }
+  const sh = !REDUCED && u === 0 && t - chT0 > .08 ? Math.round(Math.sin(t*60)) : 0, x0 = 30 + sh, K = '#1a1020', lh = Math.round(9 - o*3);   // the chest: 36 wide
+  g.globalAlpha = .4; r(28, 61, 40, 2, '#0a0610'); g.globalAlpha = 1;
+  if(o < .5){ const y = 48 - lh; r(x0 + 1, y - 1, 34, 1, K); r(x0, y, 36, lh, K); r(x0 + 1, y, 34, lh, '#9a5a30'); r(x0 + 1, y, 34, 2, '#c8824a'); r(x0 + 1, y + lh - 2, 34, 1, '#7a4222'); for(const x of [4, 28]){ r(x0 + x, y, 4, lh, '#e8ac38'); r(x0 + x, y, 1, lh, '#ffe07a'); } }
+  else { const y = 48 - Math.round(4 + o*9), h = 48 - y; r(x0, y - 1, 36, h + 1, K); r(x0 + 1, y, 34, h, '#5a3018'); r(x0 + 2, y + 1, 32, h - 1, '#3a1c10'); r(x0 + 1, y, 34, 1, '#c8824a'); for(const x of [4, 28]) r(x0 + x, y, 4, h, '#b0701f'); }
+  if(o > 0){ r(x0 + 2, 46, 32, 3, '#ffd23f'); for(let i = 0; i < 11; i++){ const x = x0 + 2 + i*3, y = 45 - (i*7 % 3); r(x, y, 3, 4, i % 3 ? '#ffc83c' : '#ffe98a'); r(x, y, 1, 1, '#fffbd0'); } r(x0 + 8, 44, 3, 3, '#ff5a6a'); r(x0 + 8, 44, 1, 1, '#ffd0d8'); r(x0 + 24, 43, 3, 3, '#5ac8ff'); r(x0 + 24, 43, 1, 1, '#ffffff'); }
+  r(x0, 48, 36, 14, K); r(x0 + 1, 49, 34, 12, '#8a4e28'); r(x0 + 1, 49, 34, 1, '#c8824a'); r(x0 + 1, 53, 34, 1, '#6a381c'); r(x0 + 1, 57, 34, 1, '#6a381c'); r(x0 + 1, 60, 34, 1, '#4a2614'); for(const x of [4, 28]){ r(x0 + x, 49, 4, 12, '#e8ac38'); r(x0 + x, 49, 1, 12, '#ffe07a'); r(x0 + x + 3, 49, 1, 12, '#b0701f'); r(x0 + x + 1, 51, 1, 1, '#6e3f14'); r(x0 + x + 1, 58, 1, 1, '#6e3f14'); }
+  r(x0 + 15, 48, 6, 6, K); r(x0 + 16, 48, 4, 5, '#ffe07a'); r(x0 + 17, 50, 2, 2, '#6e3f14');
+  if(!REDUCED && o > .3) for(let i = 0; i < 16; i++){ const v = (t*.4 + i/16) % 1, x = 48 + Math.sin(i*2.4)*(8 + v*34); g.globalAlpha = 1 - v; r(x, 46 - v*44, 1, 1, i % 3 ? '#ffe36a' : '#ffffff'); } g.globalAlpha = 1;
+};
 const GR_FG = {
+  chest(){},
   heal(g){ const gr = g.createRadialGradient(51, 38, 2, 51, 38, 46); gr.addColorStop(0, 'rgba(255,190,90,.26)'); gr.addColorStop(1, 'rgba(255,190,90,0)'); g.fillStyle = gr; g.fillRect(0, 0, 96, 64);
     g.fillStyle = 'rgba(20,8,0,.18)'; g.fillRect(0, 0, 96, 3); },
   battle(g, r, t){ const lx = 91 + Math.round(Math.sin(t*.9)*1.4), gr = g.createRadialGradient(lx, 14, 2, lx, 14, 60); gr.addColorStop(0, 'rgba(255,200,100,.24)'); gr.addColorStop(1, 'rgba(255,200,100,0)'); g.fillStyle = gr; g.fillRect(0, 0, 96, 64); },
@@ -17049,10 +17340,11 @@ function grDraw(t){
     const on = grPick === k, fly = grFly && grFly.k === k, u = fly ? clamp((t - grFly.t0) / .36, 0, 1) : 0;
     const lift = on ? 2 + (REDUCED ? 0 : Math.floor(t*3) % 2) : 0;
     const dx = on || fly ? 0 : G === 'battle' ? Math.round(Math.sin(t*.9 + i*.6)*1.3) : 0;
-    const ix = x - 8 + dx, iy = Math.round(y - 16 + (G === 'battle' ? 1 : 0) - lift - u*u*26);
+    const cu = G !== 'chest' ? 1 : REDUCED ? 1 : clamp((t - chT0 - .75 - i*.16)/.55, 0, 1), ce = 1 - (1 - cu)**3; if(cu <= 0) return;   // out of the chest, one by one
+    const ix = Math.round((x - 48)*ce + 48) - 8 + dx, iy = G === 'chest' ? Math.round(44 + (y - 16 - 44)*ce - Math.sin(cu*Math.PI)*8 - lift - u*u*26 + (REDUCED || on || cu < 1 ? 0 : Math.sin(t*1.8 + i*2)*1.4)) : Math.round(y - 16 + (G === 'battle' ? 1 : 0) - lift - u*u*26);
     if(G === 'battle'){ r(x - 1, 7, 3, 2, '#3a2418'); const top = 9, bot = iy - 1; for(let yy = top; yy <= bot; yy++) r(x + dx*(yy - top)/Math.max(1, bot - top), yy, 1, 1, '#c8a870'); r(ix + 6, iy - 1, 4, 1, '#c8a870'); r(ix + 7, iy - 2, 2, 1, '#e8d0a0'); }
     if(G === 'heal' && !on && !fly){ g.globalAlpha = .3; r(ix + 2, y - 1, 12, 1, '#1a0e06'); g.globalAlpha = 1; }
-    if(on || fly){ const gr = g.createRadialGradient(ix + 8, iy + 8, 2, ix + 8, iy + 8, 14); gr.addColorStop(0, `rgba(255,243,168,${.55*(1 - u)})`); gr.addColorStop(1, 'rgba(255,243,168,0)'); g.fillStyle = gr; g.fillRect(ix - 6, iy - 6, 28, 28); }
+    if(on || fly || G === 'chest'){ const gr = g.createRadialGradient(ix + 8, iy + 8, 2, ix + 8, iy + 8, 14); gr.addColorStop(0, `rgba(255,243,168,${.55*(1 - u)})`); gr.addColorStop(1, 'rgba(255,243,168,0)'); g.fillStyle = gr; g.fillRect(ix - 6, iy - 6, 28, 28); }
     g.globalAlpha = 1 - u*u; g.drawImage(gaIconCv(k), ix, iy, 16, 16); g.globalAlpha = 1;
     if(on && !fly){ for(let j = 0; j < 4; j++){ const an = t*2.6 + j*Math.PI/2, px = ix + 8 + Math.cos(an)*11, py = iy + 8 + Math.sin(an)*10; r(px, py, 1, 1, j % 2 ? '#ffffff' : '#ffe36a'); }}
     else if(!fly && ((t + i*.9) % 2.6) < .18){ r(ix + 3, iy + 2, 1, 3, '#ffffff'); r(ix + 2, iy + 3, 3, 1, '#ffffff'); }   // a glint now and then
@@ -17068,7 +17360,7 @@ function grInfo(){
   box.classList.toggle('empty', !k); box.classList.remove('rcinfo');
   if(!k){ box.innerHTML = `<span class="gt"><span class="mt">${P.tap}</span></span>`; return; }
   const have = GA_ITEMS[k] ? (it.held ? gaHeldN(k) : gaRun.bag[k] | 0) : 0;
-  box.innerHTML = gaItemRow(k, it.name, it.desc, GEAR.ks[k] ? 'KEEP IT' : have ? `HAVE ${have}` : it.held ? 'TO HOLD' : 'BAG', GEAR.ks[k] ? 'coin' : '');
+  box.innerHTML = gaItemRow(k, it.name, it.desc, GEAR.ks[k] ? 'KEEP IT' : GA_REL[k] ? 'WHOLE TEAM' : have ? `HAVE ${have}` : it.held ? 'TO HOLD' : 'BAG', GEAR.ks[k] ? 'coin' : '');
 }
 function grPickIt(k){
   if(grFly || !gaRun || !gaRun.reward || !gaRun.reward.opts.includes(k)) return;
@@ -17082,7 +17374,8 @@ function grTakeSync(){
 }
 function grScene(){
   const rw = gaRun.reward, G = GR_PLACE[rw.g] ? rw.g : 'heal', P = GR_PLACE[G], sl = grSlots(G, rw.opts.length), hits = $('#grHits');
-  $('#grTitle').textContent = P.title; $('#grHint').textContent = P.hint; $('#grCv').setAttribute('aria-label', P.label); $('#grScene').dataset.place = G;
+  $('#grTitle').textContent = P.title; $('#grHint').textContent = P.hint; $('#grGot').hidden = G !== 'chest';
+  if(G === 'chest'){ const a = rw.lh === 1; $('#grGot').innerHTML = (a ? [[`+${GA.bossEmbers}`, 'COINS'], ['+1', 'CARD PACK'], ['FULL', 'HP FOR ALL']] : [[`+${BC.keeperEmbers}`, 'COINS'], ['+1', 'LAMP LIT']]).map(([n, l], i) => `<span style="animation-delay:${.9 + i*.18}s"><b>${n}</b>${l}</span>`).join(''); if(!chT0 && !REDUCED){ setTimeout(() => { if(gaV === 'reward' && !screens.gauntlet.hidden){ sfx.chime(); buzz([20, 30, 40]); } }, 400); } } $('#grCv').setAttribute('aria-label', P.label); $('#grScene').dataset.place = G;
   hits.innerHTML = '';
   rw.opts.forEach((k, i) => { const [x, y] = sl[i] || [48, 40], it = grThing(k), b = document.createElement('button');
     b.type = 'button'; b.className = 'grhit'; b.dataset.k = k; b.setAttribute('aria-pressed', String(grPick === k)); b.setAttribute('aria-label', `${it.name}: ${it.desc}`);
@@ -17211,10 +17504,10 @@ function grRender(){
   const rw = gaRun && gaRun.reward; if(!rw){ gaView('run'); return; }
   const full = gaRun.team.length >= GA.team, rec = rw.k === 'recruit';
   const cards = $('#grCards'), items = $('#grItems'); cards.innerHTML = ''; items.innerHTML = ''; cards.hidden = items.hidden = true;
-  $('#grScene').hidden = $('#grInfo').hidden = !(rw.k === 'item' || rec);
+  $('#grScene').hidden = $('#grInfo').hidden = !(rw.k === 'item' || rec); $('#grGot').hidden = rw.g !== 'chest'; if(rw.g !== 'chest') chT0 = 0;
   $('#gaReward').classList.toggle('place', rw.k === 'item' || rec); $('#gaReward').classList.toggle('camp', rec); $('#gaReward').classList.toggle('full', rec && full);
-  $('#grSkipBtn').textContent = rw.k === 'item' ? 'LEAVE IT ALL' : 'MOVE ON';
-  if(rw.k === 'item' && (!GR_PLACE[rw.g] || rw.opts.some(k => !GA_ITEMS[k]))){ gaRun.reward = gaItemReward(gaRun.floor); grPick = null; gaSave(); grRender(); return; }   // an older save's tide pool: keepsakes never come mid-climb now
+  $('#grSkipBtn').textContent = rw.k === 'item' ? 'LEAVE IT ALL' : 'MOVE ON'; $('#grSkipBtn').hidden = rw.g === 'chest';
+  if(rw.k === 'item' && (!GR_PLACE[rw.g] || rw.g !== 'chest' && rw.opts.some(k => !GA_ITEMS[k]))){ gaRun.reward = gaItemReward(gaRun.floor); grPick = null; gaSave(); grRender(); return; }   // an older save's tide pool: keepsakes never come mid-climb now
   if(rw.k === 'item'){ $('#grSwap').hidden = true; grScene(); return; }   // an item reward is a place to look around in (THE ITEM PLACES)
   if(!rec){ gaRun.reward = null; gaView('run'); return; }
   for(const b of document.querySelectorAll('#grHits .grhit')) b.setAttribute('aria-pressed', String(b.dataset.k === grPick));
@@ -17248,6 +17541,9 @@ function grTake(now){
     else { gaRun.team.push(m); t = `${name} joined your team!`; }
     if(rmCan(m)) gaRun.rem = m.id; else { m.rk = 1; delete m.jl; }   // it remembers its moves (gaFirst)
     if(!gaRun.team.some(x => x.hp > 0)) gaRun.team[0].hp = .01;   // never possible in practice: a whole team only faints in a lost battle
+  } else if(rw.g === 'chest'){
+    const it = GA_REL[grPick], first = gaRun.fin === 2 && rw.lh === 1; gaRun.rel = [...(gaRun.rel || []), grPick]; gaRun.reward = null; if(first) gaRun.fin = 0; grPick = null; grOut = null; chT0 = 0; gaSave(); sfx.go();
+    if(first) endlessPop(() => { if(gaRun && gaV === 'reward') gaView('run'); }); else { gaView('run'); gaMsg(`${it.name} is yours. ${it.desc}`); } return;
   } else {
     const it = GA_ITEMS[grPick];
     if(it.held) gaGotHeld(grPick); else gaRun.bag[grPick] = (gaRun.bag[grPick] | 0) + 1;
@@ -19846,9 +20142,9 @@ function gaSteps(){
     {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'Oh! Nobody comes to <b>the Beacon</b> anymore. I\'m Wick, I looked after the lamp. The front door is chained, but I know another way in. Choose one critter and climb, floor by floor.'},
     {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'Pace yourself. <b>HP carries over</b> from one battle to the next, and a win only heals some of it. If your whole team faints, the climb is over.'},
     {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'It\'s a strange place, too. Everyone starts at <b>LV 0</b> in there. Every floor you clear gives <b>XP</b> to whoever is still standing, and tougher foes give more. Some critters are <b>quick learners</b>; slow ones get more out of every level. When a critter could <b>learn a new move</b>, you decide which ones it keeps. <b>DMG</b> shows about how much each one does right now.'},
-    {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'You won\'t be alone for long. Critters by the <b>campfire</b> may join you, even ones you haven\'t unlocked, until you\'re a team of 3. They join with moves they already know for their level, and <b>you pick</b> which 3. Keep an eye out for <b>items</b> as well, and tap one to take it.'},
+    {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'You won\'t be alone for long. Critters by the <b>campfire</b> may join you, even ones you haven\'t unlocked, until you\'re a team of 3. They join with moves they already know for their level, and <b>you pick</b> which 3. Keep an eye out for <b>items</b> as well, and tap one to take it. Some only work while a critter <b>holds</b> them: open your <b>BAG</b> and give them out.'},
     {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'Some floors have no battle. The <b>supply boat</b> sells things for the <b>sparks</b> you win, and in the <b>study</b> each critter can learn <b>one</b> rare move, or now and then a legendary one. An <b>event</b> can go either way, so check your <b>TEAM</b> first and choose carefully.'},
-    {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'Every 5th floor there\'s a <b>trainer</b> on the stairs. And at the top, <b>the Keeper</b>. Beat the Keeper and the lamp has its flame back. It will shine again once <b>every light on the island</b> is lit.'},
+    {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'Every 5th floor there\'s a <b>trainer</b> on the stairs. And at the top, <b>the Keeper</b>. Beat the Keeper and the lamp has its flame back, and the <b>chest</b> up there holds <b>relics</b> that help your whole team. It will shine again once <b>every light on the island</b> is lit.'},
     ...(tutSeen.ga ? [...bcSteps(), ...wsSteps(), ...ixSteps()].map(x => Object.assign({}, x, {nextLabel: undefined})) : []),   // the first time these wait for the next visits; a replay has them all
     {screen:'gauntlet', target:()=>$(CARDS_ON ? '#gaCardsBtn' : '#gaRecBtn'), place:'top', ...(CARDS_ON ? {} : {nextLabel:'GOT IT'}), text:'What you learn in there follows you out: every win gives <b>XP</b> to you and to your critters back at camp. ' + (CARDS_ON ? '' : 'You can change a starter&rsquo;s <b>MOVES</b> before you set off. ') + (SHOP_OPEN ? 'When a climb ends, you earn <b>embers</b>. Spend them in the <b>SHOP</b> on the home screen on card packs and the daily cards. ' : '') + (CARDS_ON ? '' : 'Mind the third step!')},
     ...(CARDS_ON ? [{screen:'gauntlet', target:()=>$('#gaCardsBtn'), place:'top', nextLabel:'GOT IT', text:`In <b>CARDS</b>, see the cards you've collected from packs and wins. ${tapW(true)} a card to see the moves it learns in a climb.`}] : []),
