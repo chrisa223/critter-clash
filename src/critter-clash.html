@@ -481,6 +481,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* phones never enla
 .gans{margin:0;font-family:var(--body);font-weight:700;font-size:13px;line-height:1.3;color:#bdb6cc}
 .garun > .btn{align-self:center}
 .gafx{position:absolute;pointer-events:none;white-space:nowrap;font-family:var(--display);font-size:10px;letter-spacing:.04em;text-shadow:0 2px 0 var(--ink),2px 0 0 var(--ink),-2px 0 0 var(--ink),0 -2px 0 var(--ink);z-index:2}
+.gagr{font-weight:700;color:#bdb6cc} .gagr.quick{color:#7fd4ff} .gagr.slow{color:#ffb45e}   /* how fast its line levels up on a climb */
+.gaspd{flex:0 0 100%;margin:0;font-family:var(--body);font-weight:700;font-size:14px;line-height:1.25;text-align:center;color:#e9e4f5} .dock:has(.gaspd:not([hidden])){row-gap:10px;padding-top:26px;background:linear-gradient(rgba(18,13,34,0),rgba(18,13,34,.98) 20px)}
 .gacoin,.gatop .gafloor,.gainfo,.galv{position:relative}
 .gatop{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;width:100%}
 .gatop .gafloor b{text-align:left}
@@ -2641,6 +2643,7 @@ html.reduced .drag-ghost{rotate:none}
     </div>
     <p class="hint" id="gaMsg" aria-live="polite"></p>
     <div class="dock">
+      <p class="gaspd" id="gaSpd" aria-live="polite" hidden></p>
       <button class="btn alt" id="gaBackBtn" type="button">BACK</button>
       <button class="btn alt gapeek" id="gaPeekBtn" type="button" aria-label="TEAM: your critters' stats, moves and items" hidden><img alt="" data-ic="paw"><span>TEAM</span></button>
       <button class="btn" id="gaGoBtn" type="button" disabled hidden>START CLIMB</button>
@@ -6399,10 +6402,10 @@ function xpGive(k, g){
   if(st !== null) g = Math.max(0, Math.min(g, xpAt(st) - cur));
   xpData[k] = cur + g; return g;
 }
-const lvMult = lv => 1 + LEVEL.per*lv;
+const lvMult = (lv, per = LEVEL.per) => 1 + per*lv;   // per: what a level adds (the Beacon's quick and slow learners have their own)
 // a move with lvGrow gains level power normally up to LV_KNEE, then at that fraction of the speed (CRESCENT BOOMERANG: strong early, not dominant late)
 const LV_KNEE = 5;
-const lvPow = (m, lv) => m.lvGrow === undefined ? lvMult(lv) : 1 + LEVEL.per*(Math.min(lv, LV_KNEE) + Math.max(0, lv - LV_KNEE)*m.lvGrow);
+const lvPow = (m, lv, per = LEVEL.per) => m.lvGrow === undefined ? lvMult(lv, per) : 1 + per*(Math.min(lv, LV_KNEE) + Math.max(0, lv - LV_KNEE)*m.lvGrow);
 function fighterLevel(key, isPlayer){
   if(net.on) return 0;
   if(ga.on && !br) return isPlayer ? ga.plv : ga.elv;   // BEACON: the run's levels
@@ -6412,12 +6415,12 @@ function fighterLevel(key, isPlayer){
 // HARD foes fight with a stronger set from everything they know at LV 20 (each final form's hardMoves); other foes use their form's own moves
 const foeMoves = sp => (diff==='hard' && !net.on && sp.hardMoves) || sp.moves;
 function makeFighter(key, isPlayer){
-  const lv = fighterLevel(key, isPlayer), ast = armorStageFor(key, isPlayer, lv), sp = armorSp(key, ast), mhp = sp.dummy ? sp.hp : Math.round(sp.hp * lvMult(lv));
+  const lv = fighterLevel(key, isPlayer), ast = armorStageFor(key, isPlayer, lv), sp = armorSp(key, ast), per = ga.on && !br && isPlayer ? gaGrow(key).per : LEVEL.per, mhp = sp.dummy ? sp.hp : Math.round(sp.hp * lvMult(lv, per));
   const mv = net.on ? netMoves(key, ((isPlayer ? net.eqP : net.eqE) || {})[key], sp.moves)   // online: each side brings its equipped moves
     : ga.on && isPlayer && ga.pmoves ? ga.pmoves   // BEACON: the critter's equipped moves (they grow with the run level)
     : isPlayer ? loadoutOf(key) : !(tut.on && tut.kind==='sp') ? foeMoves(sp) : sp.moves;
   const spx = mv.join() === sp.moves.join() ? sp : Object.assign({}, sp, {moves: mv});   // same critter, with its equipped moves
-  const f = {key, sp:spx, skin:skinKey(key, ast), name:sp.name, isPlayer, lv, lvMult:lvMult(lv), hp:mhp, maxHp:mhp, dispHp:mhp,
+  const f = {key, sp:spx, skin:skinKey(key, ast), name:sp.name, isPlayer, lv, lvPer:per, lvMult:lvMult(lv, per), hp:mhp, maxHp:mhp, dispHp:mhp,
     x:A.x+A.w/2, y:sp.dummy ? A.y+A.h/2+12 : isPlayer ? A.y+A.h-30 : A.y+54, r:ROLES[sp.role].r,
     kx:0, ky:0, face:1, view:isPlayer?'back':'front', lastFB:isPlayer?'back':'front', moving:false, walk:0, flash:0, inv:0, tick:0, act:null, cd:[0,0,0], cd2:[0,0,0], status:null, zT:0, healAcc:0, sleepCool:0, ko:false, koT:0, ghostT:0, ambT:rand(0,.5),
     ai:{t:0, mode:'strafe', dir:1, atk:1.1, dodge:0, dx:0, dy:0, melee:false}};
@@ -7171,7 +7174,7 @@ function hitF(att, tgt, m, kx, ky, o={}){
     if(att.after) dmg *= att.sp.passive.pow;
     if(att.combo > 0) dmg *= 1 + att.combo*att.sp.passive.per;
     dmg *= hangryMult(att);
-    dmg *= m.lvGrow !== undefined && att.lv !== undefined ? lvPow(m, att.lv) : (att.lvMult || 1);   // level power (single player)
+    dmg *= m.lvGrow !== undefined && att.lv !== undefined ? lvPow(m, att.lv, att.lvPer) : (att.lvMult || 1);   // level power (single player)
     if(tgt.defDown && tgt.defDown.t > 0) dmg *= 1 + tgt.defDown.n*tgt.defDown.per;   // Tail Tease, Stare Down, Ear Splitter
     if(tgt.veilT > 0) dmg *= MOVES.auroraVeil.def;                                    // Aurora Veil: takes less damage
     if(m.hex && tgt.status) dmg *= m.hex;                                              // Hex: the foe has a status
@@ -13138,13 +13141,13 @@ function monArtSync(key){
 }
 // About how much one hit of a move does for this critter at its level: the middle of the random spread, no crit,
 // against a foe its type is neutral to (type bonus for its own type included). Many-hit moves: per hit; multi-shot: per shot x shots.
-function colDmg(key, k, lv = levelOf(key), pow = 1){   // lv, pow: another level and more or less power (the Beacon)
+function colDmg(key, k, lv = levelOf(key), pow = 1, per = LEVEL.per){   // lv, pow, per: another level, more or less power, and what each level adds (the Beacon)
   let m = MOVES[k]; const sp = SPECIES[key];
   if(sp.inf) return {n:'\u221e', txt:'\u221e', say:'infinite damage'};
   if(!(m.power > 0) && m.path > 0) m = Object.assign({}, m, {power:m.path});   // MOONSTEP: its moonlit path
   if(!(m.power > 0)) return null;
-  if(m.fixed){ const n = Math.round(m.power * lvMult(lv) * pow); return {n, txt:String(n), say:`${n} damage`}; }
-  const n = Math.max(1, Math.round(m.power * .925 * multOf(m, sp, {types:[]}).mult * ROLES[sp.role].pow * lvPow(m, lv) * pow));
+  if(m.fixed){ const n = Math.round(m.power * lvMult(lv, per) * pow); return {n, txt:String(n), say:`${n} damage`}; }
+  const n = Math.max(1, Math.round(m.power * .925 * multOf(m, sp, {types:[]}).mult * ROLES[sp.role].pow * lvPow(m, lv, per) * pow));
   const many = ['beam','stream','barrage','sand','storm'].includes(m.kind);
   return {n, txt: many ? `${n}/HIT` : m.shots > 1 ? `${n}\u00d7${m.shots}` : String(n), say: `about ${n} damage${many ? ' per hit' : m.shots > 1 ? `, ${m.shots} times` : ''}`};
 }
@@ -15096,16 +15099,21 @@ if(ISLE){
 const GA = {
   levels: 'run',   // 'run': each critter starts at startLv and earns climb XP (m.xp, toward its next LV) on every floor cleared, battle or stop (its form follows the run level); 'real': its real level and form
   startLv: 0, heal: .3, team: 3,   // everyone starts a run at LV 0
+  maxLv: 50,   // the Beacon's own top level (MY CRITTERS stops at LEVEL.max): foes and critters keep growing through the Keeper and the first nights
   healAt: n => n <= 5 ? .5 : n <= 10 ? .4 : .3,   // wins heal more on the first floors, while the team is one small critter
   easeAt: n => n <= 4 ? .85 : n <= 9 ? .92 : 1,   // and the first foes hit a little softer
   moveMin: .5,     // a move starts at 50% power and grows to 100% at the level its line normally learns it (starting moves: always 100%)
-  foeLv: n => Math.min(LEVEL.max, Math.max(0, n - 1)),   // floor 1 is LV 0, like your critter; 1 more each floor
+  foeLv: n => Math.min(GA.maxLv, Math.max(0, n - 1)),   // floor 1 is LV 0, like your critter; 1 more each floor
   ai: n => n <= 5 ? 'easy' : n <= 14 ? 'medium' : 'hard',
   boss: 30, bossPow: 1.25, bossEmbers: 100,
-  // foes reach LV 20 on floor 19; from floor 21 they get +2% HP and damage per floor, and past the Keeper +2.5% per floor
+  // on top of their levels, foes get +2% HP and damage per floor from floor 21, and past the Keeper +2.5% per floor
   power: n => 1 + .02*Math.max(0, Math.min(n, 30) - 20) + .025*Math.max(0, n - 30),
-  // CLIMB XP: need(lv) takes a critter from lv to the next; a floor gives xp.base(foe LV) x its kind, +15% for every LV the critter is behind (up to 4).
-  // Tuned so a critter that keeps standing stays level with the foes, or a little ahead after a trainer
+  // GROWTH: every line learns at its own speed. need: how much of the usual XP a level takes; per: the HP and damage a level adds (usually LEVEL.per).
+  // Quick ones run ahead of the floors and evolve sooner; slow ones trail, but every level is worth more
+  grow: {quick:{t:'QUICK LEARNER', need:.75, per:.018, line:'Levels up faster, in smaller steps.'}, steady:{t:'STEADY LEARNER', need:1, per:.02, line:'About one level a floor.'}, slow:{t:'SLOW LEARNER', need:1.35, per:.0255, line:'Fewer levels, but bigger ones.'}},
+  growOf: {voltix:'quick', grimble:'quick', ivyrath:'quick', kragoth:'slow', tuskoloss:'slow', patlax:'slow', tydrak:'slow'},   // the rest are steady
+  // CLIMB XP: need(lv) takes a critter from lv to the next; a floor gives xp.base(foe LV) x its kind, +15% for every LV the critter is behind where its line should be by now (up to 4).
+  // Tuned so a steady critter that keeps standing stays level with the foes, or a little ahead after a trainer
   xp: {need: lv => 24 + 8*lv, base: f => 26 + 8*f, behind: .15, kind: {wild:1, defend:1, stop:.9, trainer:1.8, boss:2.5}},
   coins: (k, n) => k === 'wild' ? 8 + n : k === 'defend' ? 12 + n : k === 'trainer' ? 25 + 2*n : 120,
   trXp: (k, n) => k === 'boss' ? 150 : Math.round((10 + n) * (k === 'wild' ? 1 : 1.5)),
@@ -15620,7 +15628,7 @@ let gaBest0 = {seed:'', best:0};   // the best before this climb started (not sa
 function gaLoad(){
   try{ const r = JSON.parse(STORE.getItem('critterclash.gauntlet') || 'null');
     if(r && r.v === 1 && Number.isFinite(r.floor) && Array.isArray(r.team) && r.team.length && r.team.length <= GA.team && r.team.every(m => m && USE_IDS.includes(m.id))){
-      r.team.forEach(m => { m.lv = clamp(m.lv|0, 0, LEVEL.max); m.xp = m.lv >= LEVEL.max ? 0 : clamp(m.xp|0, 0, GA.xp.need(m.lv) - 1); m.hp = clamp(+m.hp || 0, 0, 1); m.rec = m.rec ? 1 : 0; });
+      r.team.forEach(m => { m.lv = clamp(m.lv|0, 0, GA.maxLv); m.xp = m.lv >= GA.maxLv ? 0 : clamp(m.xp|0, 0, gaNeed(m.id, m.lv) - 1); m.hp = clamp(+m.hp || 0, 0, 1); m.rec = m.rec ? 1 : 0; });
       { const ok = o => { const out = {}; if(o && typeof o === 'object') for(const k in o) if(GA_ITEMS[k] && GA_ITEMS[k].held && o[k] > 0) out[k] = Math.min(GA_ITEMS[k].max, o[k]|0); return out; };
         r.team.forEach(m => { m.held = ok(m.held); if(!Object.keys(m.held).length) delete m.held; }); }
       r.team.forEach(m => { if(!gaMvOk(m.mv)) delete m.mv; if(m.jl !== undefined) m.jl = clamp(m.jl|0, 0, m.lv); }); if(!r.team.some(m => m.id === r.rem)) delete r.rem;
@@ -15639,7 +15647,7 @@ function gaLoad(){
       else { r.ev.v = Math.max(0, r.ev.v | 0); r.ev.pick = Number.isInteger(r.ev.pick) ? r.ev.pick : null; const c = r.ev.pick === null ? null : gaEvDef(r.ev).ch[r.ev.pick]; if(r.ev.pick !== null && !(c && c.out[r.ev.o])){ r.ev.pick = r.ev.o = null; } r.ev.fight = ['wild','trainer','brute','tough'].includes(r.ev.fight) ? r.ev.fight : ''; r.ev.got = String(r.ev.got || ''); r.ev.rw = r.ev.rw ? 1 : 0; }
       r.storm = clamp(r.storm | 0, 0, 5); r.start = USE_IDS.includes(r.start) ? r.start : r.team[0].id; r.lamps = Math.max(0, r.lamps | 0) || (r.champ ? 1 : 0);   // STORM level, the starter (for mastery), lamps lit
       r.charts = Array.isArray(r.charts) ? r.charts.filter(k => GA_EVENTS[k] && GA_EVENTS[k].chart) : []; r.news = Array.isArray(r.news) ? r.news.filter(x => typeof x === 'string').slice(-12) : [];
-      gaRun = r; gaSel = clamp(gaSel, 0, r.team.length - 1); try{ gaStopLvFix(); }catch(e){} return; } }catch(e){}
+      gaRun = r; gaSel = clamp(gaSel, 0, r.team.length - 1); try{ gaStopLvFix(); gaCapFix(); }catch(e){} return; } }catch(e){}
   gaRun = null;
 }
 function gaSave(){ try{ if(gaRun) STORE.setItem('critterclash.gauntlet', JSON.stringify(gaRun)); else STORE.removeItem('critterclash.gauntlet'); }catch(e){} bcpSeen(); }
@@ -15667,6 +15675,7 @@ function gaSet(id){   // the line's Beacon moveset (its first form's starting mo
   return SPECIES[gaBase(id)].moves.slice();
 }
 const gaForm = m => GA.levels === 'run' ? foeForm(m.id, m.lv) : curForm(m.id);
+const gaGrowK = id => GA.growOf[lineIdOf(id)] || 'steady', gaGrow = id => GA.grow[gaGrowK(id)], gaNeed = (id, lv) => Math.round(GA.xp.need(lv) * gaGrow(id).need);   // its growth, and the XP it needs from lv to the next
 const gaLv = m => GA.levels === 'run' ? m.lv : levelOf(curForm(m.id));
 // moves: a critter you have brings its BEACON MOVESET (its own, not MY CRITTERS'), each at a share of its power by the run level;
 // a recruit you haven't unlocked brings its line's best set for its level
@@ -15702,7 +15711,7 @@ function gaHeld(){ const h = GA_NOH(); if(gaRun && gaRun.ks === 'stick') h.dmg +
 function gaHeldOf(m){ const h = GA_NOH(); if(m && m.held) for(const k in m.held){ const it = GA_ITEMS[k]; if(!it || !it.held) continue; if(it.fx) for(const s in it.fx) h[s] += it.fx[s] * m.held[k]; else h[it.held] += it.amt * m.held[k]; } return h; }   // one critter's held items (SHARK TOOTH: a trade-off)
 const gaHeldN = k => (gaRun.held[k] | 0) + gaRun.team.reduce((a, m) => a + ((m.held && m.held[k]) | 0), 0);   // copies in the run (bag + held)
 const gaGotHeld = k => { if(gaHeldN(k) < GA_ITEMS[k].max) gaRun.held[k] = (gaRun.held[k] | 0) + 1; };   // a new one goes in the bag
-const gaMaxHp = m => { const sp = SPECIES[gaForm(m)]; return Math.round(Math.round(sp.hp * lvMult(gaLv(m))) * Math.max(.3, 1 + gaHeld().hp + gaHeldOf(m).hp)); };   // a critter's real level adds nothing in the Beacon: every climb starts even
+const gaMaxHp = m => { const sp = SPECIES[gaForm(m)]; return Math.round(Math.round(sp.hp * lvMult(gaLv(m), gaGrow(m.id).per)) * Math.max(.3, 1 + gaHeld().hp + gaHeldOf(m).hp)); };   // a critter's real level adds nothing in the Beacon: every climb starts even
 // RECORDS: runs started, wild critters and trainers beaten, champion wins, each starter's run count (best floor is its own key)
 function gaStats(){ try{ const s = JSON.parse(STORE.getItem('critterclash.gstats') || 'null'); if(s && typeof s === 'object') return {runs: s.runs|0, beaten: s.beaten|0, trainers: s.trainers|0, champs: s.champs|0, lh: Math.max(1, s.lh|0), nights: s.nights|0, keepers: s.keepers|0, starts: s.starts && typeof s.starts === 'object' ? s.starts : {}}; }catch(e){} return {runs:0, beaten:0, trainers:0, champs:0, lh:1, nights:0, keepers:0, starts:{}}; }
 function gaStatsAdd(f){ const s = gaStats(); f(s); try{ STORE.setItem('critterclash.gstats', JSON.stringify(s)); }catch(e){} }
@@ -15943,7 +15952,7 @@ function gaFloor(n){   // what waits on floor n of this run
   const st = gaRun.storm | 0, tough = ev === 'tough';
   const kind = ev ? (ev === 'trainer' || tough ? 'trainer' : 'wild') : stop || gaKind(n), brute = ev === 'brute' || (stop === 'event' && !ev && gaEvId(n) === 'sleeper');
   if(st >= 3 && w.lh === 1){ const tw = BC.nights.filter(x => x.k !== 'aurora'); w = Object.assign({}, w, {tw: tw[gaRng(gaRun.seed + ':sw')(tw.length)]}); }   // STORM 3: one night's weather over the whole first lighthouse
-  const lv = kind === 'boss' ? LEVEL.max : Math.min(LEVEL.max, GA.foeLv(n) + (brute ? 2 : 0));
+  const lv = Math.min(GA.maxLv, GA.foeLv(n) + (kind === 'boss' ? 1 : brute ? 2 : 0));   // a keeper is a level above its floor
   const pool = PLAY_IDS.slice(), size = kind === 'wild' || stop && !ev ? 1 : kind === 'defend' ? w.defend : kind === 'boss' || n >= 10 || st >= 4 ? 3 : 2, ids = [];
   for(let i = 0; i < size && pool.length; i++) ids.push(pool.splice(r(pool.length), 1)[0]);
   const foes = ids.map(id => ({id, lv, key: foeForm(id, lv)}));
@@ -16003,22 +16012,22 @@ function gaSwap(){   // picking another teammate: its details slide in
    new moves. Only then the next encounter comes in. A tap skips the filling. With MOTION off it's all done before the page shows (gaFirst). */
 let gx = null;
 const gaXpDue = fx => !!(fx && fx.xg && Object.values(fx.xg).some(g => g > 0));
-const gxTot = (lv, xp) => { let t = xp; for(let l = 0; l < lv; l++) t += GA.xp.need(l); return t; };
+const gxTot = (id, lv, xp) => { let t = xp; for(let l = 0; l < lv; l++) t += gaNeed(id, l); return t; };
 function gxStart(fx, D){
   const box = $('#gaNextBox'), lead = fx.form[0] || gaForm(gaRun.team[0]), sub = [fx.txp ? `TRAINER +${fx.txp} XP` : '', fx.cxp ? `MY CRITTERS +${fx.cxp} XP` : ''].filter(Boolean).join(' \u00b7 '), card = document.createElement('div');
   card.className = 'gaclr'; card.innerHTML = `<div class="gaart"><img alt="" src="${SPR[skinKey(lead, 0)].front.img.toDataURL()}"></div><div class="ganinfo"><p class="galbl">FLOOR ${gaRun.floor - 1}</p><p class="gant">CLEARED!</p><p class="gans">${sub || 'Your team learned something new.'}</p></div>`; box.append(card);
   $('#gaRun').classList.add('gxing');
   const rows = [...$('#gaTeam').querySelectorAll('.gaslot')].map((sl, k) => {
-    const m = gaRun.team[k], g = fx.xg[k] | 0; if(!m || !g) return null; const key = fx.form[k] || gaForm(m), a = gxTot(fx.lv[k], fx.xp[k] | 0);
+    const m = gaRun.team[k], g = fx.xg[k] | 0; if(!m || !g) return null; const key = fx.form[k] || gaForm(m), a = gxTot(m.id, fx.lv[k], fx.xp[k] | 0);
     if(key !== gaForm(m)){ sl.querySelector('img').src = SPR[skinKey(key, 0)].front.img.toDataURL(); sl.querySelector('.gsn').textContent = SPECIES[key].name; }   // still what it was, until it evolves
-    return {m, g, a, b: Math.min(a + g, gxTot(LEVEL.max, 0)), lv: fx.lv[k], sl, bar: sl.querySelector('.gaxp i'), box: sl.querySelector('.gaxp'), chip: sl.querySelector('.gsl')}; }).filter(Boolean);
+    return {m, g, a, b: Math.min(a + g, gxTot(m.id, GA.maxLv, 0)), lv: fx.lv[k], sl, bar: sl.querySelector('.gaxp i'), box: sl.querySelector('.gaxp'), chip: sl.querySelector('.gsl')}; }).filter(Boolean);
   gx = {fx, rows, card, raf:0, fired:false, t0: performance.now() + D + 450, ms: 850 + 350*Math.max(0, ...rows.map(r => r.m.lv - r.lv))};
   for(const r of rows){ gxShow(r, r.a); gaLater(() => gaFloat(r.sl, `+${r.g} XP`, '#9fd6ff', {left:'-10px', right:'-10px', textAlign:'center', top:'14px', fontFamily:'var(--label)', fontSize:'18px'}), D + 450); }
   gx.raf = requestAnimationFrame(gxTick);
 }
 function gxShow(r, x){   // one critter's bar at x XP in all
-  let lv = 0; while(lv < LEVEL.max && x >= GA.xp.need(lv)) x -= GA.xp.need(lv++);
-  r.bar.style.width = (lv >= LEVEL.max ? 100 : x/GA.xp.need(lv)*100) + '%'; r.box.classList.toggle('max', lv >= LEVEL.max); r.chip.textContent = `LV ${lv}`;
+  let lv = 0; const id = r.m.id; while(lv < GA.maxLv && x >= gaNeed(id, lv)) x -= gaNeed(id, lv++);
+  r.bar.style.width = (lv >= GA.maxLv ? 100 : x/gaNeed(id, lv)*100) + '%'; r.box.classList.toggle('max', lv >= GA.maxLv); r.chip.textContent = `LV ${lv}`;
   if(lv <= r.lv) return; r.lv = lv; gaPop(r.chip); r.box.animate([{filter:'brightness(2)'}, {filter:'none'}], {duration:380, easing:'ease-out'}); r.sl.querySelectorAll('.gaup').forEach(e => e.remove());
   gaFloat(r.sl, 'LEVEL UP!', '#ffd23f', {left:'-20px', right:'-20px', textAlign:'center', top:'46px'}); r.sl.lastChild.classList.add('gaup'); gx.up = 1; const n = performance.now(); if(n - (gx.snd || 0) > 90){ gx.snd = n; tone(660, 1320, .16, 'square', .035); }
 }
@@ -16290,7 +16299,7 @@ function gaView(v, pg = ''){
   for(const k in GA_VIEWS) $(GA_VIEWS[k]).hidden = k !== v;
   $('#gaTitle').textContent = {over:'LIGHTS OUT', rec:'LOGBOOK', start:'CLIMB', run:'CLIMB', reward:'REWARD', rshop:'SUPPLY BOAT', study:'STUDY', event:'EVENT', ws:'WORKSHOP', idx:'INDEX', cards:'CARDS', shop:'SHOP'}[v] || 'BEACON';
   $('#gaStep').textContent = v === 'hub' ? 'PLAY' : 'BEACON';
-  $('#gaGoBtn').hidden = v !== 'start'; $('#gaMsg').hidden = $('#gaBackBtn').hidden = v === 'run';   // the run screen has no message line and no BACK (the back gesture still goes to the hub)
+  $('#gaGoBtn').hidden = v !== 'start'; gaSpdSync(); $('#gaMsg').hidden = $('#gaBackBtn').hidden = v === 'run';   // the run screen has no message line and no BACK (the back gesture still goes to the hub)
   if(ISLE) isleSync();   // (all of this before the hub's scene is measured: measured too early, it came in small and then grew)
   gaPg = pg; gaDisarm(); $('#gaPeekBtn').hidden = !GA_PEEK[v] || !gaRun; $('#gaDoneBtn').textContent = gaRet ? GA_PEEK[gaRet] : 'DONE'; if(gaRet) $('#gaTitle').textContent = 'TEAM'; screens.gauntlet.classList.toggle('climbing', v === 'run');
   if(v === 'hub'){
@@ -16370,7 +16379,7 @@ function glClose(){
 // about how much a move does for a critter in this climb right now: its run LV and form, how far the move has grown, its items and the keepsake
 function gaDmgOf(m, k, lv = gaLv(m)){
   const crown = gaRun.ks === 'crown' ? (gaRun.team[0] === m ? 1.15 : .95) : 1;
-  return colDmg(gaForm(m), k, lv, (GA.levels === 'run' ? gaPct(m.id, k, lv)/100 : 1) * (1 + gaHeld().dmg) * (1 + gaHeldOf(m).dmg) * crown);
+  return colDmg(gaForm(m), k, lv, (GA.levels === 'run' ? gaPct(m.id, k, lv)/100 : 1) * (1 + gaHeld().dmg) * (1 + gaHeldOf(m).dmg) * crown, gaGrow(m.id).per);
 }
 const dmgTag = d => d ? `<i class="gldmg" aria-hidden="true"><small>DMG</small>${d.txt}</i>` : '<i class="gldmg no" aria-hidden="true"><small>NO DMG</small></i>', dmgSay = d => d ? d.say : 'no damage';
 const glRow = (k, m, tag) => `<b style="--tc:${TYPES[MOVES[k].type].c}" aria-hidden="true"></b><span>${MOVES[k].name}</span>${tag ? `<em>${tag}</em>` : ''}${m ? dmgTag(gaDmgOf(m, k)) : ''}`;
@@ -16456,6 +16465,10 @@ function gaCard(id, lv, rec){
   c.dataset.id = id; c.dataset.galv = lv; c.classList.remove('soon', 'locked'); c.disabled = false;
   return c;
 }
+function gaSpdSync(){   // the picked starter's learning speed, right above START CLIMB
+  const e = $('#gaSpd'), on = gaV === 'start' && gaPick && USE_IDS.includes(gaPick); e.hidden = !on; if(!on) return;
+  const g = gaGrowK(gaPick), G = GA.grow[g]; e.innerHTML = `<span class="gagr ${g}">${G.t}.</span> ${G.line}`;
+}
 function gaBuildCards(){
   flipReset(); const box = $('#gaCards'); box.innerHTML = '';
   bcpLoad();
@@ -16463,20 +16476,20 @@ function gaBuildCards(){
     const c = gaCard(id, GA.startLv, 0); c.setAttribute('aria-pressed', String(id === gaPick));
     const ms = bcp.mast[id] | 0, lb = c.querySelector('.lvb');   // MASTERY: its stars next to its LV; all 3 give the card a gold frame
     if(lb && !isGlitch(id)) lb.insertAdjacentHTML('beforeend', `<span class="mst" aria-label="Beacon mastery ${ms} of 3">${'★'.repeat(ms)}<i>${'★'.repeat(3 - ms)}</i></span>`); c.classList.toggle('mgold', ms >= 3);
-    c.addEventListener('click', () => { gaPick = id; sfx.blip(); box.querySelectorAll('.card').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.id === id))); $('#gaGoBtn').disabled = false; flipSync(); });
+    c.addEventListener('click', () => { gaPick = id; sfx.blip(); box.querySelectorAll('.card').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.id === id))); $('#gaGoBtn').disabled = false; gaSpdSync(); flipSync(); });
     const fw = flipWrap(c); fw.dataset.ga = id; box.appendChild(fw);
   }
-  $('#gaGoBtn').disabled = !gaPick || !USE_IDS.includes(gaPick);
+  $('#gaGoBtn').disabled = !gaPick || !USE_IDS.includes(gaPick); gaSpdSync();
   layoutCards(); flipSync();
 }
-const gaXpPc = m => m.lv >= LEVEL.max ? 100 : Math.min(100, (m.xp | 0)/GA.xp.need(m.lv)*100);   // how full its XP bar is
+const gaXpPc = m => m.lv >= GA.maxLv ? 100 : Math.min(100, (m.xp | 0)/gaNeed(m.id, m.lv)*100);   // how full its XP bar is
 // the team row: tap a critter to see it, or, on the TEAM and BAG pages, to switch to it
 function gaTeamRow(el, onPick, selIdx, open){
   el.innerHTML = '';
   gaRun.team.forEach((m, i) => {
     const key = gaForm(m), b = document.createElement('button'), r = m.hp;
     b.type = 'button'; b.dataset.k = m.id; b.className = 'gaslot' + (i === selIdx ? ' sel' : '') + (m.hp <= 0 ? ' ko' : '');
-    b.innerHTML = `${i === 0 ? '<em>LEAD</em>' : ''}<img alt="" src="${SPR[skinKey(key, 0)].front.img.toDataURL()}"><span class="gsn">${SPECIES[key].name}</span><span class="gsl">LV ${gaLv(m)}</span><span class="gahp"><i style="width:${Math.round(r*100)}%;background:${hpCol(r)}"></i></span><span class="gaxp${m.lv >= LEVEL.max ? ' max' : ''}"><i style="width:${gaXpPc(m)}%"></i></span>${m.hp <= 0 ? '<span class="gsk">FAINTED</span>' : ''}`;
+    b.innerHTML = `${i === 0 ? '<em>LEAD</em>' : ''}<img alt="" src="${SPR[skinKey(key, 0)].front.img.toDataURL()}"><span class="gsn">${SPECIES[key].name}</span><span class="gsl">LV ${gaLv(m)}</span><span class="gahp"><i style="width:${Math.round(r*100)}%;background:${hpCol(r)}"></i></span><span class="gaxp${m.lv >= GA.maxLv ? ' max' : ''}"><i style="width:${gaXpPc(m)}%"></i></span>${m.hp <= 0 ? '<span class="gsk">FAINTED</span>' : ''}`;
     const hk = Object.keys(m.held || {}), hn = hk.reduce((a, k) => a + m.held[k], 0);
     if(hn) b.insertAdjacentHTML('beforeend', `<i class="gsi" aria-hidden="true"><img alt="" src="${gaItemIcon(hk[0])}">${hn > 1 ? '×' + hn : ''}</i>`);   // it holds something
     b.setAttribute('aria-pressed', String(i === selIdx)); b.setAttribute('aria-label', `${SPECIES[key].name}, LV ${gaLv(m)}, ${m.hp <= 0 ? 'fainted' : Math.round(r*100) + '% HP'}${i === 0 ? ', lead' : ''}${hn ? `, holding ${hk.map(k => GA_ITEMS[k].name).join(', ')}` : ''}`);
@@ -16502,7 +16515,7 @@ function gaRender(enter){
   $('#gaImg').src = SPR[skinKey(key, 0)].front.img.toDataURL();
   $('#gaName').textContent = sp.name;
   $('#gaLv').textContent = `LV ${gaLv(m)}`;
-  $('#gaXpBar').style.width = gaXpPc(m) + '%'; $('#gaXpBox').classList.toggle('max', m.lv >= LEVEL.max); $('#gaXp').textContent = m.lv >= LEVEL.max ? 'TOP LEVEL' : `XP ${m.xp | 0} / ${GA.xp.need(m.lv)}`;
+  $('#gaXpBar').style.width = gaXpPc(m) + '%'; $('#gaXpBox').classList.toggle('max', m.lv >= GA.maxLv); { const g = gaGrowK(m.id), e = $('#gaXp'); e.innerHTML = `${g === 'steady' ? '' : `<b class="gagr ${g}">${g.toUpperCase()}</b> · `}${m.lv >= GA.maxLv ? 'TOP LEVEL' : `XP ${m.xp | 0} / ${gaNeed(m.id, m.lv)}`}`; e.title = `${GA.grow[g].t}: ${GA.grow[g].line}`; }
   const mhp = gaMaxHp(m), hp = m.hp <= 0 ? 0 : Math.max(1, Math.round(mhp * m.hp));
   $('#gaHpBar').style.width = Math.round(hp / mhp * 100) + '%'; $('#gaHpBar').style.background = hpCol(m.hp);
   $('#gaHp').textContent = sp.inf ? 'HP \u221e' : m.hp <= 0 ? `FAINTED · HP 0 / ${mhp}` : `HP ${hp} / ${mhp}`;
@@ -16585,7 +16598,7 @@ function gaUseWhy(k, m){
   if(it.use === 'team') return gaRun.team.some(x => x.hp > 0 && x.hp < 1) ? '' : 'No one standing needs healing.';
   if(it.use === 'brew') return m.hp <= 0 ? 'Fainted: needs a FOGHORN.' : m.brew ? `Already has a ${GA_ITEMS[m.brew] ? GA_ITEMS[m.brew].name : 'brew'} for its next battle.` : '';
   if(it.use === 'revive') return m.hp > 0 ? 'Only for a fainted critter.' : '';
-  if(it.use === 'lv') return m.hp <= 0 ? 'Fainted: needs a FOGHORN.' : m.lv >= LEVEL.max ? 'Already at the top level.' : '';
+  if(it.use === 'lv') return m.hp <= 0 ? 'Fainted: needs a FOGHORN.' : m.lv >= GA.maxLv ? 'Already at the top level.' : '';
   return '';
 }
 // the first tap on something you'd use up: it says what it does and asks for a second one (another tap elsewhere, or 5 s, and it's off again)
@@ -16615,7 +16628,7 @@ function gaStartRun(){
   if(!gaPick || !USE_IDS.includes(gaPick)) return;
   gearLoad(); const ks = gear.ksOn || '';   // the keepsake picked for this run
   bcpLoad(); const storm = clamp(bcp.stormOn | 0, 0, bcp.storm);
-  gaRun = {v:1, sl:1, seed: Date.now().toString(36) + (Math.random()*1e6|0), floor:1, team:[{id:gaPick, lv:Math.min(LEVEL.max, GA.startLv + (ks === 'journal' ? 3 : 0)), hp:1, rec:0}], coins:0, bag:{}, held:{}, reward:null, shop:null, tb:0, champ:0, ks, lant:0,
+  gaRun = {v:1, sl:1, cl:1, seed: Date.now().toString(36) + (Math.random()*1e6|0), floor:1, team:[{id:gaPick, lv:Math.min(GA.maxLv, GA.startLv + (ks === 'journal' ? 3 : 0)), hp:1, rec:0}], coins:0, bag:{}, held:{}, reward:null, shop:null, tb:0, champ:0, ks, lant:0,
     storm, start: gaPick, lamps:0, news:[], charts: CHARTS_SOLD ? bcp.ws.filter(k => BC_WS[k].t === 'chart').map(k => BC_WS[k].ev) : Object.keys(GA_EVENTS).filter(k => GA_EVENTS[k].chart)};
   gaRun.team[0].mv = gaStartMv(gaPick, gaRun.team[0].lv);
   if(bcpHas('tonic')) gaRun.bag.potion = 1;   // WORKSHOP perks
@@ -16682,7 +16695,7 @@ function gaBattle(){
 function gaEndBattle(){ ga.on = false; ga.pmoves = null; ga.tr = null; ga.boss = false; ga.bossName = ''; ga.tw = null; ga.dark = 0; bcStorm.marks = []; if(ga.prevDiff) diff = ga.prevDiff; DIFF = DIFFS[diff]; ga.prevDiff = null; }
 const gaPickN = (r, arr, n) => { const pool = arr.slice(), out = []; while(out.length < n && pool.length) out.push(pool.splice(r(pool.length), 1)[0]); return out; };
 function gaRecruitOpts(n){ return gaPickN(gaRng(gaRun.seed + ':rc' + n), PLAY_IDS.filter(id => !gaRun.team.some(m => m.id === id)), gaRun.ks === 'whistle' ? 4 : 3); }   // GULL WHISTLE: 4
-function gaItemPool(){ return Object.keys(GA_ITEMS).filter(k => (!GA_ITEMS[k].max || gaHeldN(k) < GA_ITEMS[k].max) && !(GA_ITEMS[k].use === 'lv' && gaRun.team.every(m => m.lv >= LEVEL.max))); }   // SEA GLASS: not for a team all at max level
+function gaItemPool(){ return Object.keys(GA_ITEMS).filter(k => (!GA_ITEMS[k].max || gaHeldN(k) < GA_ITEMS[k].max) && !(GA_ITEMS[k].use === 'lv' && gaRun.team.every(m => m.lv >= GA.maxLv))); }   // SEA GLASS: not for a team all at max level
 function gaWeighted(r, keys, n, fam){   // n different items, more common ones more often; fam: no two of a family (free picks)
   let pool = keys.slice(); const out = [];
   while(out.length < n && pool.length){ let x = r(pool.reduce((a, k) => a + GA_ITEMS[k].w, 0)), j = 0; while((x -= GA_ITEMS[pool[j]].w) >= 0) j++; const k = pool.splice(j, 1)[0]; out.push(k);
@@ -16719,16 +16732,16 @@ function gaShopStock(n, salt = ''){
   return out;
 }
 // a stop is passed: on to the next floor (it counts as cleared). A critter an event let join waits as a recruit pick.
-function gaLvUp(m){ if(GA.levels !== 'run' || m.lv >= LEVEL.max) return false; m.lv++; if(m.lv >= LEVEL.max) m.xp = 0; gaLearnQ(m, m.lv - 1, m.lv); return true; }
+function gaLvUp(m){ if(GA.levels !== 'run' || m.lv >= GA.maxLv) return false; m.lv++; if(m.lv >= GA.maxLv) m.xp = 0; gaLearnQ(m, m.lv - 1, m.lv); return true; }
 // XP for clearing a floor: to every critter still standing. Fills fx.lv / fx.xp (what they had) and fx.xg (what they got) for the climb page to play; the most anyone got
 function gaXpGive(fx, kind){
   let top = 0; if(GA.levels !== 'run') return 0;
-  const F = Math.min(LEVEL.max - 1, GA.foeLv(gaRun.floor) + (gaRun.ks === 'journal' ? 3 : 0)), X = GA.xp;   // OLD SEA CHART: its 3 LV head start stays
+  const F = Math.min(GA.maxLv - 1, GA.foeLv(gaRun.floor) + (gaRun.ks === 'journal' ? 3 : 0)), X = GA.xp;   // OLD SEA CHART: its 3 LV head start stays
   fx.xp = {}; fx.xg = {};
   gaRun.team.forEach((m, i) => {
-    fx.lv[i] = m.lv; fx.xp[i] = m.xp | 0; if(m.hp <= 0 || m.lv >= LEVEL.max) return;
-    const g = Math.round(X.base(F) * (X.kind[kind] || 1) * (1 + X.behind*clamp(F - m.lv, 0, 4)));
-    m.xp = (m.xp | 0) + g; while(m.lv < LEVEL.max && m.xp >= X.need(m.lv)){ m.xp -= X.need(m.lv); gaLvUp(m); }
+    fx.lv[i] = m.lv; fx.xp[i] = m.xp | 0; if(m.hp <= 0 || m.lv >= GA.maxLv) return;
+    const due = Math.round(F / Math.sqrt(gaGrow(m.id).need)), g = Math.round(X.base(F) * (X.kind[kind] || 1) * (1 + X.behind*clamp(due - m.lv, 0, 4)));   // due: where its line should be by this floor
+    m.xp = (m.xp | 0) + g; while(m.lv < GA.maxLv && m.xp >= gaNeed(m.id, m.lv)){ m.xp -= gaNeed(m.id, m.lv); gaLvUp(m); }
     fx.xg[i] = g; top = Math.max(top, g);
   });
   return top;
@@ -16737,6 +16750,12 @@ function gaXpGive(fx, kind){
 function gaStopLvFix(){
   if(!gaRun || gaRun.sl) return; gaRun.sl = 1; let st = 0; for(let n = 2; n < gaRun.floor; n++) if(gaStop(n)) st++;
   for(const m of gaRun.team) for(let i = Math.min(st, GA.foeLv(gaRun.floor) - m.lv); i > 0; i--) gaLvUp(m);
+  gaSave();
+}
+// once, for a climb started when LV 20 was the top: past floor 21 the foes now have more levels, so the whole team gets as many
+function gaCapFix(){
+  if(!gaRun || gaRun.cl) return; gaRun.cl = 1;
+  for(const m of gaRun.team) for(let i = GA.foeLv(gaRun.floor) - 20; i > 0; i--) gaLvUp(m);
   gaSave();
 }
 function gaPass(){
@@ -17117,7 +17136,7 @@ function rcInfo(){
   if(!id){ box.innerHTML = `<span class="gt"><span class="mt">${rw.opts.length > 1 ? 'Tap a critter by the fire.' : 'Tap the critter by the fire.'}</span></span>`; return; }
   const form = rcForm(id), sp = armorSp(form, armorDef(form) ? armorStage(form) : 0), s = rcSpr(form), lv = gaRecLv();
   const chips = sp.types.map(t => `<span class="chip" style="--tc:${TYPES[t].c};--tx:${TYPES[t].t}">${t}</span>`).join('');
-  box.innerHTML = `<span class="gi"><img alt="" src="${s ? s.url : ''}"></span><span class="gt"><span class="mt">${sp.name}</span><span class="chips">${chips}</span><small>${ROLES[sp.role].label}</small></span>`
+  box.innerHTML = `<span class="gi"><img alt="" src="${s ? s.url : ''}"></span><span class="gt"><span class="mt">${sp.name}</span><span class="chips">${chips}</span><small>${ROLES[sp.role].label}<br><span style="white-space:nowrap">${gaGrow(id).t}</span></small></span>`
     + `<span class="rcst"><span class="stat">HP<span class="bar"><i style="width:${Math.round(sp.hp/150*100)}%;--c:#58d26b"></i></span></span><span class="stat">SPD<span class="bar"><i style="width:${Math.round(sp.speed/MAX_SPD*100)}%;--c:#4fa3f7"></i></span></span></span><span class="gp">LV ${lv}</span>`;
 }
 function rcPickIt(id){
@@ -19785,7 +19804,7 @@ function gaSteps(){
   return [
     {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'Oh! Nobody comes to <b>the Beacon</b> anymore. I\'m Wick, I looked after the lamp. The front door is chained, but I know another way in. Choose one critter and climb, floor by floor.'},
     {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'Pace yourself. <b>HP carries over</b> from one battle to the next, and a win only heals some of it. If your whole team faints, the climb is over.'},
-    {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'It\'s a strange place, too. Everyone starts at <b>LV 0</b> in there. Every floor you clear gives <b>XP</b> to whoever is still standing, and tougher foes give more. When a critter could <b>learn a new move</b>, you decide which ones it keeps. <b>DMG</b> shows about how much each one does right now.'},
+    {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'It\'s a strange place, too. Everyone starts at <b>LV 0</b> in there. Every floor you clear gives <b>XP</b> to whoever is still standing, and tougher foes give more. Some critters are <b>quick learners</b>; slow ones get more out of every level. When a critter could <b>learn a new move</b>, you decide which ones it keeps. <b>DMG</b> shows about how much each one does right now.'},
     {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'You won\'t be alone for long. Critters by the <b>campfire</b> may join you, even ones you haven\'t unlocked, until you\'re a team of 3. They join with moves they already know for their level, and <b>you pick</b> which 3. Keep an eye out for <b>items</b> as well, and tap one to take it.'},
     {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'Some floors have no battle. The <b>supply boat</b> sells things for the <b>sparks</b> you win, and in the <b>study</b> each critter can learn <b>one</b> rare move, or now and then a legendary one. An <b>event</b> can go either way, so check your <b>TEAM</b> first and choose carefully.'},
     {screen:'gauntlet', target:()=>$('#gaClimbBtn'), place:'bottom', text:'Every 5th floor there\'s a <b>trainer</b> on the stairs. And at the top, <b>the Keeper</b>. Beat the Keeper and the lamp has its flame back. It will shine again once <b>every light on the island</b> is lit.'},
