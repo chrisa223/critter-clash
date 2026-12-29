@@ -1304,6 +1304,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 /* MY CRITTERS: the collection (cards; locked ones grey) and each critter's own page */
 #collection > *,#monster > *{flex-shrink:0}   /* taller than the screen: scroll, don't squash */
 .card.locked{filter:grayscale(1) brightness(.8)}
+.card.locked[data-key="estling"] .art img{filter:brightness(.4)}   /* a ball of light: darker, so its shape shows on the gray card */
 .card .newb{position:absolute;right:6px;top:6px;z-index:2;font-family:var(--label);font-size:11px;letter-spacing:.06em;padding:3px 5px 2px;background:var(--volt);color:var(--ink);box-shadow:0 0 0 2px var(--ink);animation:wbob 1.2s ease-in-out infinite}
 :root.reduced .card .newb{animation:none}
 /* CELEBRATION: a pop-up card with confetti for big moments (a critter unlocked, a trainer level up). Tap anywhere to close. */
@@ -3204,9 +3205,9 @@ if(DEV){
     passive:{key:'overflow', name:'OVERFLOW', desc:'its HP never goes down, and everything it hits takes infinite damage'},
     blurb:'It w@s never m3ant to be in the gam3. Nobody kn0ws what it eats. DEV MODE ONLY.'};
 }
-/* The ESTY BELL line: a prankster fairy. Only there in dev mode until she's released (turn ESTY into true to give her to everyone):
-   PRANK MOVES has what her moves do, ESTY_ART what she looks like (a ball of light for now, until her drawings are approved). */
-const ESTY = DEV;
+/* The ESTY BELL line: a prankster fairy, out for everyone (ESTY = DEV would hide her outside dev mode again):
+   PRANK MOVES has what her moves do, FAE what she looks like. */
+const ESTY = true;
 if(ESTY){
   const EM = {
     wingDash:    {name:'WING DASH',     type:'FLYING', cd:2.6, power:9,   kind:'edash', twice:1.6, wind:.05, dist:84, spd:430, rest:.15, inv:.1, aiRange:88, poseWind:'wind', poseAct:['dash']},
@@ -13608,8 +13609,7 @@ const PLAY_IDS = OUT_IDS.filter(id => !isSoon(id));
 const USE_IDS = DEV ? PLAY_IDS.concat([...GLITCHES]) : PLAY_IDS;   // what you can pick for a battle: dev mode's NULLCRIT too
 /* NULLCRIT online: each player's presence says whether they're in dev mode (dv). It can only be picked while everyone in the
    match is; a player in player mode doesn't even have it in their game. If one joins, it's swapped for another critter. */
-// The same goes for the ESTY BELL line while it isn't released.
-const isGlitch = k => GLITCHES.has(k) || (DEV && !!k && lineIdOf(k) === 'estybell');
+const isGlitch = k => GLITCHES.has(k);
 const netIds = ok => ok ? OUT_IDS.concat([...GLITCHES]) : OUT_IDS.filter(id => !isGlitch(id));
 const glOthers = () => !net.room ? [] : net.br ? brSlots().filter(s => s.pres !== net.me).map(s => s.pres) : net.peer ? [net.other || {}] : [];
 const glitchOk = () => DEV && glOthers().every(p => p && p.dv === 1);
@@ -13617,7 +13617,7 @@ function glitchGate(){   // false: nothing had to change
   if(!DEV) return false; if(glitchOk()){ net.glNote = ''; return false; }
   const had = net.br ? isGlitch(brPick) : isGlitch(pick) || pickTeam.some(isGlitch); if(!had) return false;
   if(isGlitch(pick)) pick = curForm(PLAY_IDS[0]); pickTeam = pickTeam.filter(k => !isGlitch(k)); if(isGlitch(brPick)) brPick = curForm(PLAY_IDS[0]);
-  net.glNote = 'NULLCRIT and ESTY BELL only work when everyone here is in dev mode.';
+  net.glNote = 'NULLCRIT only works when everyone here is in dev mode.';
   if(net.room && !net.inMatch) pres(Object.assign({team: net.br ? brPick : pick, ready:false, st:'lobby'}, net.br ? {} : {team3: pickTeam.slice()}));
   return true;
 }

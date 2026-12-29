@@ -1304,6 +1304,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 /* MY CRITTERS: the collection (cards; locked ones grey) and each critter's own page */
 #collection > *,#monster > *{flex-shrink:0}   /* taller than the screen: scroll, don't squash */
 .card.locked{filter:grayscale(1) brightness(.8)}
+.card.locked[data-key="estling"] .art img{filter:brightness(.4)}   /* a ball of light: darker, so its shape shows on the gray card */
 .card .newb{position:absolute;right:6px;top:6px;z-index:2;font-family:var(--label);font-size:11px;letter-spacing:.06em;padding:3px 5px 2px;background:var(--volt);color:var(--ink);box-shadow:0 0 0 2px var(--ink);animation:wbob 1.2s ease-in-out infinite}
 :root.reduced .card .newb{animation:none}
 /* CELEBRATION: a pop-up card with confetti for big moments (a critter unlocked, a trainer level up). Tap anywhere to close. */
@@ -3204,9 +3205,9 @@ if(DEV){
     passive:{key:'overflow', name:'OVERFLOW', desc:'its HP never goes down, and everything it hits takes infinite damage'},
     blurb:'It w@s never m3ant to be in the gam3. Nobody kn0ws what it eats. DEV MODE ONLY.'};
 }
-/* The ESTY BELL line: a prankster fairy. Only there in dev mode until she's released (turn ESTY into true to give her to everyone):
-   PRANK MOVES has what her moves do, ESTY_ART what she looks like (a ball of light for now, until her drawings are approved). */
-const ESTY = DEV;
+/* The ESTY BELL line: a prankster fairy, out for everyone (ESTY = DEV would hide her outside dev mode again):
+   PRANK MOVES has what her moves do, FAE what she looks like. */
+const ESTY = true;
 if(ESTY){
   const EM = {
     wingDash:    {name:'WING DASH',     type:'FLYING', cd:2.6, power:9,   kind:'edash', twice:1.6, wind:.05, dist:84, spd:430, rest:.15, inv:.1, aiRange:88, poseWind:'wind', poseAct:['dash']},
@@ -3214,7 +3215,7 @@ if(ESTY){
     sillyFace:   {name:'SILLY FACE',    type:'NORMAL', cd:4,   power:0,   kind:'silly', reach:96, less:.5, dur:6, wind:.1, mv:.6, aiRange:98, poseWind:'cheer', poseAct:['silly']},
     pinchFlurry: {name:'PINCH FLURRY',  type:'FAIRY',  cd:3.2, power:3.8, sum:6, kind:'pinch', reach:34, dur:.84, tick:.14, rest:.15, wind:.1, aiRange:46, poseWind:'wind', poseAct:['pinch','dash']},
     trickTwin:   {name:'TRICK TWIN',    type:'FAIRY',  cd:8,   power:14,   kind:'twin', life:5, radius:40, dist:46, spd:320, wind:.08, aiRange:150, poseWind:'cheer', poseAct:['dash']},
-    zigzagZip:   {name:'ZIGZAG ZIP',    type:'FLYING', cd:4.4, power:10,   sum:3, kind:'zip', dist:60, spd:410, gap:.13, rest:.16, inv:.06, wind:.08, aiRange:120, poseWind:'wind', poseAct:['dash']},
+    zigzagZip:   {name:'ZIGZAG ZIP',    type:'FLYING', cd:4.4, power:10,   sum:3, kind:'zip', dist:62, spd:370, gap:.22, rest:.16, inv:.06, wind:.08, aiRange:120, poseWind:'wind', poseAct:['dash']},
     needleStorm: {name:'NEEDLE STORM',  type:'STEEL',  cd:4.4, power:2.5, sum:10, kind:'spray', proj:'ndl', n:10, gap:.055, spd:270, r:3, fan:.12, inv:.02, back:105, wind:.16, aiRange:150, poseWind:'cast', poseAct:['cast2','cast']},
     stickyFingers:{name:'STICKY FINGERS',type:'DARK',  cd:11,  power:9,   kind:'sticky', dist:54, spd:330, rest:.22, steal:3, wind:.1, aiRange:62, poseWind:'sneak', poseAct:['dash']},
     pixieSwarm:  {name:'PIXIE SWARM',   type:'FAIRY',  cd:9,   power:5.4,   sum:8.5, kind:'swarm', n:5, gap:.13, R:46, last:3.5, dist:112, spd:430, rest:.2, inv:.05, mv:.35, wind:.4, aiRange:130, poseWind:'cheer', poseAct:['cast2','cast']},
@@ -6306,7 +6307,7 @@ const MOVE_SFX = {
   sillyFace:   () => { tone(330,250,.09,'sawtooth',.035); tone(240,190,.14,'sawtooth',.035,.09); tone(1500,2000,.06,'sine',.025,.26); },
   pinchFlurry: () => { for(let i=0;i<6;i++) tone(i%2 ? 1400 : 1700, i%2 ? 1900 : 1300, .045, 'square', .016, i*.14); },
   trickTwin:   () => { [1568,1976,1760,2349].forEach((h, i) => tone(h, h*1.05, .06, 'sine', .028, i*.06)); },
-  zigzagZip:   () => { [0,.27,.54].forEach((d, i) => { noise(.08,.035,4000,1.6,d); tone(1300+i*250,2000+i*250,.07,'triangle',.025,d); }); },
+  zigzagZip:   () => { [0,.35,.7].forEach((d, i) => { noise(.08,.035,4000,1.6,d); tone(1300+i*250,2000+i*250,.07,'triangle',.025,d); }); },
   needleStorm: () => { for(let i=0;i<10;i++) tone(2600, 3200, .03, 'square', .012, i*.055); noise(.5,.02,5200,1.4); },
   stickyFingers:() => { tone(700,420,.08,'triangle',.035); tone(420,900,.1,'triangle',.03,.09); },
   pixieSwarm:  () => { for(let i=0;i<6;i++){ tone(1318*(1+i*.09), 1900*(1+i*.09), .08, 'triangle', .024, i*.13); } noise(.7,.02,4600,1,.05); },
@@ -8621,10 +8622,36 @@ function estyThrough(f, a, m, kb, reach = 4){
     if(hitF(f, t, m, a.dir.x*kb, a.dir.y*kb)){ any = t; fx.push({k:'star', x:t.x, y:t.y - 12, t:0, d:.22}); netEvent({k:'st', x:r1(t.x), y:r1(t.y - 12)}); } } return any;
 }
 const estyRest = (f, a) => { a.fly = false; a.resting = true; a.rt = 0; f.kx = 0; f.ky = 0; };
-function zipDir(f, a){   // ZIGZAG ZIP: the way you hold, or zig, zag and straight in
-  const x = f.inX || 0, y = f.inY || 0, l = hyp(x, y), hand = f.isPlayer && !demo.on ? true : net.on || f.ctl === 'net';
-  if(hand && l > .3) return {x:x/l, y:y/l};
+/* ZIGZAG ZIP for a person: every dash goes the way you hold and bends when you turn mid-dash; close to the foe it helps you line up
+   (ZIP.snap: straight at it, ZIP.near: halfway there). Not holding anything goes straight at the foe. The computer goes zig, zag and straight in. */
+const ZIP = {snap:.45, near:.75, reach:135, turn:7};
+const ZIP_AI = {spd:410, gap:.13};   // the computer needs no time to aim
+const zipHand = f => f.isPlayer ? !demo.on : net.on || f.ctl === 'net';
+const zipHeld = f => net.flip && f === P ? readMoveInput() : [f.inX || 0, f.inY || 0];
+function zipWay(f){
+  const [x, y] = zipHeld(f), t = opp(f); if(hyp(x, y) <= .3 || !t) return aim(f);
+  let an = Math.atan2(y, x); const dx = t.x - f.x, dy = t.y - f.y, d = hyp(dx, dy);
+  if(!t.ko && !isVanished(t) && d > 6 && d < ZIP.reach){ const to = Math.atan2(dy, dx), o = Math.atan2(Math.sin(to - an), Math.cos(to - an)); if(Math.abs(o) < ZIP.snap) an = to; else if(Math.abs(o) < ZIP.near) an += o*.5; }
+  return {x:Math.cos(an), y:Math.sin(an)};
+}
+function zipDir(f, a){
+  if(zipHand(f)){ const d = zipWay(f); if(!isConf(f)) return d; const c = Math.atan2(d.y, d.x) + rand(-CONF.spread, CONF.spread); return {x:Math.cos(c), y:Math.sin(c)}; }
   const d = aimMove(f), an = Math.atan2(d.y, d.x) + [.7, -.75, 0][a.seg]*(a.side || 1); return {x:Math.cos(an), y:Math.sin(an)};
+}
+function zipTurn(f, a, dt){   // holding another way bends the dash
+  if(!zipHand(f) || isConf(f)) return; const [x, y] = zipHeld(f); if(hyp(x, y) <= .3) return;
+  const w = zipWay(f), an = Math.atan2(a.dir.y, a.dir.x), o = Math.atan2(w.y, w.x) - an, q = Math.atan2(Math.sin(o), Math.cos(o)); if(Math.abs(q) > 2.2) return;   // a turn back waits for the next dash
+  const n = an + clamp(q, -ZIP.turn*dt, ZIP.turn*dt); a.dir = {x:Math.cos(n), y:Math.sin(n)};
+}
+// only on your own screen: where the next dash goes, and how many are left
+function drawZip(f){
+  const a = f.act; if(f !== P || demo.on || f.ko || !a || a.key !== 'zigzagZip' || a.resting || (a.fly && a.seg >= 2)) return;
+  const d = a.fly ? a.dir : zipWay(f), n = 6, L = a.m.dist, x1 = f.x + d.x*L, y1 = f.y + d.y*L, ph = Math.floor(time*14)%3; ctx.globalAlpha = a.fly ? .35 : .95;
+  for(let i = 1; i < n; i++){ const u = i/n, x = Math.round(f.x + d.x*L*u), y = Math.round(f.y - 4 + d.y*L*u), c = i%3 === ph ? '#ffffff' : ECOL.gold; px(x - 2, y - 2, 5, 5, K); px(x - 1, y - 1, 3, 3, c); }
+  for(const s of [-1, 1]) for(let k = 0; k < 5; k++){ const x = Math.round(x1 - d.x*k*1.6 - d.y*s*k*1.4), y = Math.round(y1 - 4 - d.y*k*1.6 + d.x*s*k*1.4); px(x - 2, y - 2, 5, 5, K); }
+  for(const s of [-1, 1]) for(let k = 0; k < 5; k++){ const x = Math.round(x1 - d.x*k*1.6 - d.y*s*k*1.4), y = Math.round(y1 - 4 - d.y*k*1.6 + d.x*s*k*1.4); px(x - 1, y - 1, 3, 3, ECOL.gold); }
+  ctx.globalAlpha = 1;
+  if(!net.flip){ const left = a.phase==='wind' ? 3 : 2 - (a.seg || 0) , y = Math.round(f.y + 6); for(let i = 0; i < 3; i++){ const x = Math.round(f.x - 7 + i*6); px(x - 1, y - 1, 5, 5, K); px(x, y, 3, 3, i < left ? ECOL.lime : '#5a5668'); } }
 }
 function estyActive(f, a){
   const m = a.m; a.hits = []; a.trav = 0; a.n = 0; a.born = time; a.sx = f.x; a.sy = f.y;
@@ -8649,9 +8676,9 @@ function estyAct(f, a, dt){
     case 'sticky': { const st = estyFly(f, a, dt, a.dir, m.spd); a.trav += m.spd*dt; const t = estyThrough(f, a, m, 40, 2);
       if(t){ if(!t.ko && t.hp > 0) steal(f, t, m); f.kx = 0; estyRest(f, a); } else if(st || a.trav >= m.dist || a.hits.length) estyRest(f, a); break; }
     case 'zip': {
-      if(a.pause > 0){ a.pause -= dt; a.fly = false; if(a.pause <= 0){ a.seg++; a.trav = 0; a.hits = []; a.dir = zipDir(f, a); a.fly = true; } break; }
-      const st = estyFly(f, a, dt, a.dir, m.spd); a.trav += m.spd*dt; estyThrough(f, a, m, 45);
-      if(st || a.trav >= m.dist){ if(a.seg >= 2) estyRest(f, a); else { a.pause = m.gap; f.kx = 0; f.ky = 0; } } break; }
+      if(a.pause > 0){ a.pause -= dt; a.fly = false; if(a.pause <= 0){ a.still = false; a.seg++; a.trav = 0; a.hits = []; a.dir = zipDir(f, a); a.fly = true; } break; }
+      zipTurn(f, a, dt); const zq = zipHand(f) ? m : ZIP_AI, st = estyFly(f, a, dt, a.dir, zq.spd); a.trav += zq.spd*dt; estyThrough(f, a, m, 45);
+      if(st || a.trav >= m.dist){ if(a.seg >= 2) estyRest(f, a); else { a.pause = zq.gap; a.still = zipHand(f); f.kx = 0; f.ky = 0; } } break; }
     case 'spray': {
       const d = aim(f); if(!isConf(f)) a.dir = d;
       if(m.back) estyFly(f, a, dt, {x:-a.dir.x, y:-a.dir.y}, m.back);
@@ -9808,7 +9835,7 @@ function moveFighter(f, ix, iy, dt){
   const dashing = a && (a.m.kind==='dash'||a.m.kind==='claw'||a.fly) && a.phase==='active';
   if(!dashing){
     let mult = 1;
-    if(a){ if(a.phase==='wind') mult=.4; else if(a.m.kind==='bx') mult = a.key==='lightsOut' || a.key==='lastStampede' || a.key==='hundredFists' ? 0 : .5; else if(a.m.kind==='stream') mult=.35; else if(a.m.kind==='swing' || a.m.kind==='bite' || a.m.kind==='lick' || a.m.kind==='lash') mult=.5; else if(a.m.kind==='groot') mult=.2; else if(a.m.kind==='grab' || a.m.kind==='fig') mult=0; else if(a.m.kind==='sap' || a.m.kind==='fester' || a.m.kind==='blight') mult=.3; else if(a.m.kind==='taproot') mult = a.phase==='wind' ? .3 : 0; else if(a.m.kind==='whip') mult=.6; else if(a.m.kind==='barrage') mult=.8; else if(a.m.kind==='beam') mult=.08; if(a.m.kind==='beam' && a.phase==='wind') mult=.3; if(a.m.mv !== undefined && a.phase==='active') mult = a.m.mv; if(a.resting) mult = .12; }
+    if(a){ if(a.phase==='wind') mult=.4; else if(a.m.kind==='bx') mult = a.key==='lightsOut' || a.key==='lastStampede' || a.key==='hundredFists' ? 0 : .5; else if(a.m.kind==='stream') mult=.35; else if(a.m.kind==='swing' || a.m.kind==='bite' || a.m.kind==='lick' || a.m.kind==='lash') mult=.5; else if(a.m.kind==='groot') mult=.2; else if(a.m.kind==='grab' || a.m.kind==='fig') mult=0; else if(a.m.kind==='sap' || a.m.kind==='fester' || a.m.kind==='blight') mult=.3; else if(a.m.kind==='taproot') mult = a.phase==='wind' ? .3 : 0; else if(a.m.kind==='whip') mult=.6; else if(a.m.kind==='barrage') mult=.8; else if(a.m.kind==='beam') mult=.08; if(a.m.kind==='beam' && a.phase==='wind') mult=.3; if(a.m.mv !== undefined && a.phase==='active') mult = a.m.mv; if(a.resting) mult = .12; if(a.still) mult = 0; }
     const sp = f.sp.speed*mult*(f.isPlayer ? 1 : DIFF.spd)*(f.rush && !a ? f.sp.passive.speed : 1)*(inDread(f) ? dreadOf(f).sp.passive.slow : 1)*vineSlow(f)*(f.weak && f.weak.t > 0 ? f.weak.spd : 1)*(f.after ? f.sp.passive.speed : 1)*(f.snareT > 0 ? (f.snareK || SPECIES.armaven.passive.slow) : 1)*(f.rootT > 0 || f.gripping ? 0 : 1)*(f.hasteT > 0 ? f.hasteK : 1);
     const own = iceAt(f, true), sp2 = own ? sp*permaOf(f).grip : sp;
     let vx = ix*sp2, vy = iy*sp2;
@@ -11681,7 +11708,7 @@ function render0(){
   if(suOn()) suBeam();
   const fs = (suOn() ? suCast() : fighters().filter(Boolean)).sort((a,b)=>a.y-b.y);
   { const all = ESTY && !suOn() ? fs.concat(fs.map(f => f.twin).filter(w => w && !w.ko)).sort((a,b)=>a.y-b.y) : fs; for(const f of all){ drawFighter(f); if(!f.decoyOf) drawIceBlock(f); } }
-  for(const f of fs){ if(ESTY){ drawBag(f); drawSilly(f); } drawHuntMarks(f); drawRooted(f); drawThorns(f); drawComboPips(f); drawVineCoil(f); drawWax(f); drawAnger(f); drawDefDown(f); drawAccDown(f); drawConf(f);
+  for(const f of fs){ if(ESTY){ drawZip(f); drawBag(f); drawSilly(f); } drawHuntMarks(f); drawRooted(f); drawThorns(f); drawComboPips(f); drawVineCoil(f); drawWax(f); drawAnger(f); drawDefDown(f); drawAccDown(f); drawConf(f);
     const a = f.act; if(a && a.m.proj==='slab' && a.phase==='wind' && !f.ko){ const k = Math.min(1, a.t/a.m.wind); drawSlab(f.x, f.y - 30*szOf(f) - 5 - k*4, 0); } }
   for(const f of fs) if(f.weak && f.weak.t > 0 && !f.ko){ const x = Math.round(f.x), y = Math.round(f.y - 34*szOf(f) - 3 + Math.sin(time*8)*1.5);
     px(x-3,y,7,1,K); px(x-2,y+1,5,1,K); px(x-1,y+2,3,1,K); px(x,y+3,1,1,K); px(x-2,y,5,1,'#7fb2ff'); px(x-1,y+1,3,1,'#7fb2ff'); px(x,y+2,1,1,'#7fb2ff'); }
@@ -13582,8 +13609,7 @@ const PLAY_IDS = OUT_IDS.filter(id => !isSoon(id));
 const USE_IDS = DEV ? PLAY_IDS.concat([...GLITCHES]) : PLAY_IDS;   // what you can pick for a battle: dev mode's NULLCRIT too
 /* NULLCRIT online: each player's presence says whether they're in dev mode (dv). It can only be picked while everyone in the
    match is; a player in player mode doesn't even have it in their game. If one joins, it's swapped for another critter. */
-// The same goes for the ESTY BELL line while it isn't released.
-const isGlitch = k => GLITCHES.has(k) || (DEV && !!k && lineIdOf(k) === 'estybell');
+const isGlitch = k => GLITCHES.has(k);
 const netIds = ok => ok ? OUT_IDS.concat([...GLITCHES]) : OUT_IDS.filter(id => !isGlitch(id));
 const glOthers = () => !net.room ? [] : net.br ? brSlots().filter(s => s.pres !== net.me).map(s => s.pres) : net.peer ? [net.other || {}] : [];
 const glitchOk = () => DEV && glOthers().every(p => p && p.dv === 1);
@@ -13591,7 +13617,7 @@ function glitchGate(){   // false: nothing had to change
   if(!DEV) return false; if(glitchOk()){ net.glNote = ''; return false; }
   const had = net.br ? isGlitch(brPick) : isGlitch(pick) || pickTeam.some(isGlitch); if(!had) return false;
   if(isGlitch(pick)) pick = curForm(PLAY_IDS[0]); pickTeam = pickTeam.filter(k => !isGlitch(k)); if(isGlitch(brPick)) brPick = curForm(PLAY_IDS[0]);
-  net.glNote = 'NULLCRIT and ESTY BELL only work when everyone here is in dev mode.';
+  net.glNote = 'NULLCRIT only works when everyone here is in dev mode.';
   if(net.room && !net.inMatch) pres(Object.assign({team: net.br ? brPick : pick, ready:false, st:'lobby'}, net.br ? {} : {team3: pickTeam.slice()}));
   return true;
 }
@@ -13757,7 +13783,7 @@ const MOVE_INFO = {
   sillyFace:   'Sticks out her tongue at a nearby foe. It gets so flustered that its next hit within 6 seconds does half damage. Does no damage.',
   pinchFlurry: 'Zips in circles around a foe up close and pinches it 6 times. She keeps up with it if it walks away, but any solid hit knocks her out of it.',
   trickTwin:   'Leaves a giggling copy of herself behind and flits aside. Foes mistake it for the real one. Whoever hits it pops it: it bursts into glitter that hurts anyone close by. It lasts 5 seconds.',
-  zigzagZip:   'Three quick dashes in a row, right through anything in the way. Hold a direction to steer each one; otherwise she zigzags at the foe.',
+  zigzagZip:   'Three quick dashes in a row, right through anything in the way. An arrow shows where the next one goes: hold a direction to steer it, even in the middle of a dash. Hold nothing and she goes straight at the foe.',
   needleStorm: 'Flies backward while firing 10 fast little needles at the foe.',
   stickyFingers:'A short, sneaky dash. If she touches the foe, the last move it used takes 3 seconds longer to recharge, and her own other moves come back 3 seconds sooner. The hit itself is weak.',
   pixieSwarm:  'Five tiny copies of her dart through the foe from every side, one after another, then she dives through it herself for the last and hardest hit.',
@@ -20094,7 +20120,7 @@ function netEvent(e){
   net.ev = net.ev.filter(x => time - x.at < 1.5).slice(-24);
 }
 function netMsg(t){ $('#netMsg').textContent = t; }
-function isLocked(f){ return f.ko || isStuck(f) || f.enterT > 0 || f.tpT > 0 || (f.act && (f.act.m.kind==='dash' || f.act.m.kind==='claw' || f.act.fly) && f.act.phase==='active') || hyp(f.kx,f.ky) > 15; }
+function isLocked(f){ return f.ko || isStuck(f) || f.enterT > 0 || f.tpT > 0 || (f.act && (f.act.m.kind==='dash' || f.act.m.kind==='claw' || f.act.fly || f.act.still) && f.act.phase==='active') || hyp(f.kx,f.ky) > 15; }
 
 let onView = 'choice';
 function setOnView(v){
