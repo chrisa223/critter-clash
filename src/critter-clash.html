@@ -136,7 +136,11 @@ button{border:0;border-radius:0}
 .mv.off{filter:grayscale(1) brightness(.6)}
 .mv .pz{display:none;position:absolute;z-index:3;pointer-events:none;background:#ffe04a;color:var(--ink);font-size:7px;line-height:1;padding:3px 4px 2px;box-shadow:0 0 0 2px var(--ink)}
 .mv.parz{box-shadow:inset 0 0 0 3px #ffe04a,var(--pb)}
-.mv.parz .pz{display:block;right:6px;top:-7px}
+.mv.parz .pz{display:block;left:6px;right:auto;top:-7px}
+.mv .ty{white-space:nowrap}.mv .ty.ln{font-size:10px;letter-spacing:0}.mv .ty.ln em{padding:0 3px;margin-left:0}#frame.tight .mv .ty.ln{font-size:9px}   /* the type and the effect mark stay on one line */
+.mv .md{position:absolute;right:4px;top:-11px;z-index:3;pointer-events:none;font-family:var(--label);font-size:12px;letter-spacing:.03em;line-height:1;padding:2px 5px 1px;background:var(--cream);color:var(--ink);box-shadow:0 0 0 2px var(--ink)}   /* its damage */
+#frame.tight .mv .md{top:-9px;font-size:11px;padding:1px 4px}
+.mv.off .md,.mv:not(.ready) .md{background:#cfc6b4}
 .mv.lock{background:#5d566c;color:#2b2538;animation:parbuzz .12s steps(2) infinite}
 .mv.lock .nm,.mv.lock .ty,.mv.lock .cdn{opacity:.4}
 .mv.lock .pz,.mv.off .pz{display:block;left:50%;top:50%;translate:-50% -50%;font-size:9px;padding:5px 6px 4px}
@@ -1396,9 +1400,11 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 @media (max-height:720px) and (max-width:899px){ #monLearn:has(.mrow:not(.used)) .mrow.used{display:none} }   /* short phones: the moves on the card aren't listed again, so the ones to drag come first */
 #monLearn .mrow{flex:none;padding:6px 8px 5px 13px;gap:8px;font-size:17px;line-height:1.05;min-height:32px;touch-action:pan-y;cursor:var(--cur-open,grab)}
 .mcpane.whole #monLearn .mrow{touch-action:none}   /* every move shows: nothing to scroll, so a finger can pull one any way */
-#monLearn .mrow > span:not([class]),.mcard .mrow > span:first-child{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#monLearn .mrow > span:is(:not([class]),.sq,[class=""]),.mcard .mrow > span:first-child{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#frame .sq,.mrow > .sq,.mvrow > .sq{letter-spacing:0}
+#monLearn .mrow > span.two2,.mcard .mrow > span.two2:first-child,.mvrow > span.two2{white-space:normal;line-height:1;margin-block:-2px}
 #monLearn .mrow :is(.dmg,.eq,.lk){flex:none;margin-left:auto}
-#monLearn .mrow.used .eq + .dmg{display:none}
+#monLearn .mrow :is(.eq,.lk) + .dmg{margin-left:0}
 #monLearn .mrow:is(.used,.locked){cursor:var(--cur-hand,pointer)}
 .mcinfo{flex:none;position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:var(--ih,120px)}
 .mcinfo .mon-tip{margin:0}
@@ -1562,7 +1568,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 .bgi.on::before{content:'✓';width:18px;height:18px;font-size:16px;line-height:18px;text-align:center;color:#0c2a10}
 .bgi[aria-pressed="true"]{box-shadow:inset 2px 2px 0 rgba(255,255,255,.6),0 0 0 2px #22110a,0 0 0 5px var(--volt)}
 .bcplaque.tall{flex-wrap:wrap;gap:8px 12px}
-.bgacts{flex:none;display:flex;gap:7px} .bgacts:empty{display:none} .bgacts.many{width:100%;flex-wrap:wrap} .bgacts.many .btn{flex:1 1 30%;max-width:none;padding:9px 6px 7px;font-size:17px}
+.bgacts{flex:none;display:flex;gap:7px} .bgacts:empty{display:none} .bgacts .fd{display:block;width:fit-content;margin:4px auto 0;font-style:normal;font-size:14px;line-height:1;background:var(--ink);color:var(--cream);padding:2px 6px 1px;white-space:nowrap} .bgacts.many{width:100%;flex-wrap:wrap} .bgacts.many .btn{flex:1 1 30%;max-width:none;padding:9px 6px 7px;font-size:17px}
 #bagMsg{margin:0;min-height:20px;font-family:var(--label);font-size:19px;line-height:20px;color:#a8f070;text-shadow:0 2px 0 var(--ink)}
 @media (max-height:700px){ .bagroom{gap:8px} .bgpk{padding:5px 10px} .bgpkart{width:46px;height:67px} .bgpkart canvas{width:46px;height:67px} .bgpkt{gap:2px} .bgpkt em{padding:5px 12px 4px;font-size:17px} .bgw{flex-basis:46px} .bgw canvas{width:36px;height:36px} .bgitems{padding:9px;gap:6px} .bgfor{padding:5px 7px 6px} .bgline{margin-top:5px} #bagMsg{min-height:16px;line-height:16px;font-size:17px} }
 @media (min-width:900px) and (min-aspect-ratio:12/10){
@@ -1958,6 +1964,10 @@ html.reduced .drag-ghost{rotate:none}
 .mvrow b{width:7px;height:7px;background:var(--tc);box-shadow:0 0 0 2px var(--ink);flex:none;margin-left:2px}
 .mvrow span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mvrow em{font-style:normal;color:#8a7fa0;font-size:11px;flex:none}
+.mvrow.lock:has(.fd){display:grid;grid-template-columns:auto 1fr auto;row-gap:3px} .mvrow.lock:has(.fd) em{grid-area:2/2} .mvrow.lock .fd{grid-area:1/3/3/4;align-self:center}   /* locked: the level under the name */
+#app:has(.cwrap.open) #mapBtn{visibility:hidden}   /* a flipped card may lie under it: DONE first, then MAP */
+.mvrow .fd{flex:none;font-style:normal;font-size:12px;line-height:1;background:var(--ink);color:var(--cream);padding:2px 4px 1px}
+.mvrow.lock .fd{background:#8a7fa0}
 .mvrow.lock{background:#e6dfcc;color:#8a7fa0;cursor:var(--cur-arrow,default)}
 .mvrow.gal{cursor:var(--cur-arrow,default)}
 .mvrow.lock b{background:#b8b0c6}
@@ -8758,7 +8768,8 @@ function dummyTick(f, dt){
 }
 /* MOVES flip: on every critter-pick screen (1V1/3V3, the online lobby, the coliseum) each picked card gets a small
    MOVES tab. It flips the card over to show its 3 equipped moves; pick one, then a move it knows to put in its place.
-   These are the same equipped moves as MY CRITTERS (no descriptions or damage here: those live in MY CRITTERS).
+   These are the same equipped moves as MY CRITTERS, each with its damage (online: without levels, like the match itself); the
+   descriptions live in MY CRITTERS.
    In the BEACON (the wrap has data-ga = the line id) the same flip edits the line's own Beacon moveset instead. */
 const FLIP = {w:null, slot:null};
 function flipWrap(c){
@@ -8769,6 +8780,7 @@ function flipWrap(c){
   w.querySelector('.mvback').addEventListener('keydown', e => { if(e.key !== 'Escape') return; e.preventDefault(); e.stopPropagation(); flipBack(w); });
   return w;
 }
+const flipDmg = (key, k, lv) => { const d = MOVES[k] ? colDmg(key, k, lv) : null; return d ? `<i class="fd" aria-hidden="true">${d.txt}</i>` : ''; };
 function flipRow(k, cls = ''){
   const m = MOVES[k], b = document.createElement('button'); b.type = 'button'; b.className = 'mvrow' + (cls ? ' ' + cls : '');
   b.style.setProperty('--tc', TYPES[m.type].c); b.innerHTML = `<b aria-hidden="true"></b><span>${m.name}</span>`; return b;
@@ -8777,7 +8789,8 @@ const flipCalm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 // dir: 1 = going into the swap list, -1 = coming back to the 3 moves; the new view slides in from that side
 function flipRender(w, focus, dir = 0){
   const key = w.querySelector('.card').dataset.key, ga = w.dataset.ga, sp = SPECIES[key], eq = ga ? gaSet(ga) : loadoutOf(key), back = w.querySelector('.mvback');
-  const lvTag = (r, k) => { const L = ga ? gaLearnLv(ga, k) : 0; if(L > 0) r.insertAdjacentHTML('beforeend', `<em>LV ${L}</em>`); return r; };   // gauntlet: the LV a move is full power at
+  const fLv = w.closest('#online,#royale') ? 0 : levelOf(key);
+  const lvTag = (r, k) => { if(!ga) r.insertAdjacentHTML('beforeend', flipDmg(key, k, fLv)); const L = ga ? gaLearnLv(ga, k) : 0; if(L > 0) r.insertAdjacentHTML('beforeend', `<em>LV ${L}</em>`); return r; };   // gauntlet: the LV a move is full power at
   back.innerHTML = ''; back.style.setProperty('--suit', TYPES[sp.types[0]].c); back.setAttribute('aria-label', `${sp.name}'s moves`);
   const list = document.createElement('div'); list.className = 'list'; let first = null;
   const head = (h, sub) => back.insertAdjacentHTML('beforeend', `<h4>${h}</h4><div class="sub">${sub}</div>`);
@@ -8801,13 +8814,13 @@ function flipRender(w, focus, dir = 0){
         r.addEventListener('click', () => flipEquip(w, e.move)); list.appendChild(r); if(!first) first = r;
       } else {
         const r = document.createElement('div'); r.className = 'mvrow lock';
-        r.innerHTML = `<b aria-hidden="true"></b><span>${e.move && MOVES[e.move] ? MOVES[e.move].name : '???'}</span><em>${!ga && moveReady(key, e) ? 'NEEDS SCROLL' : `LV ${e.lv}`}</em>`;
+        r.innerHTML = `<b aria-hidden="true"></b><span>${e.move && MOVES[e.move] ? MOVES[e.move].name : '???'}</span><em>${!ga && moveReady(key, e) ? 'SCROLL' : `LV ${e.lv}`}</em>${!ga && e.move ? flipDmg(key, e.move, fLv) : ''}`;
         r.setAttribute('role', 'note'); r.setAttribute('aria-label', !ga && moveReady(key, e) ? `${MOVES[e.move].name}, needs a scroll` : `Locked move, opens at level ${e.lv}`); list.appendChild(r);
       }
     });
     if(!list.children.length) list.insertAdjacentHTML('beforeend', '<div class="sub">No other moves yet</div>');
   }
-  back.appendChild(list);
+  back.appendChild(list); list.querySelectorAll('.mvrow > span').forEach(e => fitName(e, 11, 9));
   const f = document.createElement('div'); f.className = 'foot'; const d = document.createElement('button'); d.type = 'button';
   d.textContent = FLIP.slot == null ? 'DONE' : 'BACK'; d.addEventListener('click', () => flipBack(w));
   f.appendChild(d); back.appendChild(f);
@@ -12101,9 +12114,10 @@ function fillMoveButton(b, key){
   b.style.setProperty('--tc', ty.c); b.style.setProperty('--tx', ty.t);
   const tag = m.power > 0 ? effTag(multOf(m, P.sp, E.sp).mult) : '';
   const gp = ga.on && P.gaPct ? P.gaPct[key] : null, gtag = gp && gp < 100 ? ` · ${gp}%` : '';
-  b.innerHTML = `<span class="nm${m.name.length > 16 ? ' xx' : m.name.length > 14 ? ' xl' : m.name.length > 11 ? ' lg' : ''}">${m.name}</span><span class="ty">${m.type}${gtag}${tag ? ' <em>'+tag+'</em>' : ''}</span><span class="pz" aria-hidden="true"></span><span class="cdn"></span>`;
-  b.setAttribute('aria-label', `${m.name}, ${m.type} move`);
-  b._lab = `${m.name}, ${m.type} move`;
+  b.innerHTML = `<span class="nm${m.name.length > 16 ? ' xx' : m.name.length > 14 ? ' xl' : m.name.length > 11 ? ' lg' : ''}">${m.name}</span><span class="ty${tag && (m.type + gtag).length > 5 ? ' ln' : ''}">${m.type}${gtag}${tag ? ' <em>'+tag+'</em>' : ''}</span><span class="pz" aria-hidden="true"></span><span class="cdn"></span>`;
+  const d = ga.on ? null : colDmg(P.key, key, P.lv || 0);   // about how much it does, on a tag at the corner (not in the Beacon)
+  if(d) b.insertAdjacentHTML('beforeend', `<span class="md" aria-hidden="true">${d.txt}</span>`);
+  b._lab = `${m.name}, ${m.type} move${d ? ', ' + d.say : ''}`; b.setAttribute('aria-label', b._lab);
   b._key = key;
 }
 function buildMoveButtons(){
@@ -13866,7 +13880,15 @@ function monFit(){
 }
 function monWhole(){ const p = $('#monster [data-p="moves"]'); if(!p.hidden) p.classList.toggle('whole', p.scrollHeight <= p.clientHeight + 1); }   // the whole move list is in view
 // a long move name gets a little smaller instead of being cut off
-function monNames(){ document.querySelectorAll('#monLearn .mrow > span:not([class]), #monMoves .mrow > span:first-child').forEach(e => { e.style.fontSize = ''; for(let z = 16; z >= 11 && e.scrollWidth > e.clientWidth + .5; z--) e.style.fontSize = z + 'px'; }); }
+// a move name that's too long for its tile gets smaller, down to min px; if that isn't enough it takes two lines. Measured in part pixels
+// (half a pixel too wide already cuts it off with dots).
+function fitName(e, max, min){
+  const r = document.createRange(), over = () => { r.selectNodeContents(e); return e.scrollWidth > e.clientWidth || r.getBoundingClientRect().width > e.getBoundingClientRect().width + .05; };
+  e.style.fontSize = ''; e.classList.remove('sq', 'two2');
+  for(let z = max; z >= min && over(); z--){ e.classList.add('sq'); e.style.fontSize = z + 'px'; }
+  if(over()) e.classList.add('two2');
+}
+function monNames(){ document.querySelectorAll('#monLearn .mrow > span:is(:not([class]), .sq, .two2, [class=""]), #monMoves .mrow > span:first-child').forEach(e => fitName(e, 16, 11)); }
 window.addEventListener('resize', () => monFit());
 // ART: which card art this critter wears
 function monArtSync(key){
@@ -13917,6 +13939,7 @@ function renderMoveLists(key){
       b = document.createElement('button'); b.type = 'button'; const ready = isUnlocked(key) && moveReady(key, e), sc = ready ? scrollFor(key, e.move) : null;
       b.className = 'mrow locked' + (sc ? ' ready' : ''); if(sc) b.dataset.ready = e.move;
       b.innerHTML = `<span>${e.move && MOVES[e.move] ? MOVES[e.move].name : '???'}</span>` + (sc ? `<span class="lk">${coins.bag[sc] > 0 ? 'READY' : 'NEEDS SCROLL'}</span>` : `<span class="lk"><i aria-hidden="true"></i>LV ${e.lv}</span>`);
+      { const d = e.move && MOVES[e.move] ? colDmg(key, e.move) : null; if(d) b.insertAdjacentHTML('beforeend', `<span class="dmg" aria-hidden="true">${d.txt}</span>`); }
       b.setAttribute('aria-label', sc ? `${MOVES[e.move].name}, ready to learn with a ${BAG[sc].name}, you have ${coins.bag[sc] | 0}` : `Locked move, opens at level ${e.lv}`); b.setAttribute('aria-expanded', 'false');
       b.addEventListener('click', () => { if(clickBlocked()) return; showMonInfo(b, 'locked', e); });
     }
@@ -14114,7 +14137,8 @@ function showMonInfo(btn, what, k, keyboard){
     const lv = levelOf(monKey), left = k.lv - lv;
     const st = k.move && MOVES[k.move] ? [scrollFor(monKey, k.move)].filter(Boolean) : [];
     const need = st.map(t => `a <b>${BAG[t].name}</b> (you have ${coins.bag[t] | 0})`).join(' or '), has = st.some(t => coins.bag[t] > 0);
-    html = `<p class="mi-t">${st.length ? MOVES[k.move].name : '??? NEW MOVE'}</p><p class="mi-s">${st.length ? `${RARITY[moveRar(monKey, k.move)].name} \u00b7 ` : ''}${left > 0 || !st.length ? `LOCKED \u00b7 OPENS AT LEVEL ${k.lv}` : 'READY TO LEARN'}</p><p>${left > 0
+    const ld = st.length ? colDmg(monKey, k.move) : null;
+    html = `<p class="mi-t">${st.length ? MOVES[k.move].name : '??? NEW MOVE'}</p><p class="mi-s">${ld ? `DAMAGE ${ld.txt} \u00b7 ` : ''}${st.length ? `${RARITY[moveRar(monKey, k.move)].name} \u00b7 ` : ''}${left > 0 || !st.length ? `LOCKED \u00b7 OPENS AT LEVEL ${k.lv}` : 'READY TO LEARN'}</p><p>${left > 0
       ? `${left} more level${left > 1 ? 's' : ''} to go${evoStopped(monKey) && evoStop(monKey) < k.lv ? ` (after it ${armorDef(monKey) ? 'grows its armor' : 'evolves'})` : ''}.${st.length ? ` Then teach it with ${need}.` : ''}`
       : st.length ? `Teach it to ${sp.name} with ${need}.${has ? '' : ' Scrolls come in UNLOCK PACKS from the SHOP.'}` : 'Coming soon!'}</p>`;
   } else if(what === 'passive'){
@@ -14581,7 +14605,7 @@ function showXp(rows){
   let ups = 0;
   rows.forEach(r => {
     const up = r.after.lv > r.before.lv, maxed = r.after.lv >= LEVEL.max;
-    const opened = up ? poolOf(r.k).filter(e => e.lv > r.before.lv && e.lv <= r.after.lv && moveReady(r.k, e)).map(e => MOVES[e.move].name) : [];
+    const opened = up ? poolOf(r.k).filter(e => e.lv > r.before.lv && e.lv <= r.after.lv && moveReady(r.k, e)).map(e => { const d = colDmg(r.k, e.move); return MOVES[e.move].name + (d ? ` \u00b7 ${d.txt} DMG` : ''); }) : [];
     const tags = (up ? [{t: 'LEVEL UP!'}] : []).concat(opened.map(n => ({t: `CAN LEARN \u00b7 ${n}`, c: 'xmv'})), evoStopped(r.k) && !canEvolve(r.k) ? [{t: 'NEEDS AN EVOLUTION CHARM', c: 'xmv'}] : []);
     xpEntry({icon: critterIcon(r.k), name: SPECIES[r.k].name, lv0: r.before.lv, lv1: r.after.lv, maxed, up,
       from: up ? (r.before.need ? r.before.into / r.before.need * 100 : 100) : (r.before.need ? r.before.into / r.before.need * 100 : 100), to: maxed ? 100 : r.after.into / r.after.need * 100,
@@ -21166,11 +21190,11 @@ function bagInfo(){
   else if(!n) note += ' It comes in UNLOCK PACKS.';
   else if(it.xp){ if(levelOf(key) >= LEVEL.max) note = `${nm} is at the top level and can't eat any more.`; else if(evoStopped(key)) note = `${nm} has to ${armorDef(key) ? 'grow its armor' : 'evolve'} before it can level up again.`; else acts.push(['FEED', () => bagFeed(key, k)]); }
   else if(k === 'ch'){ if(canEvolve(key)) acts.push([armorDef(key) ? 'GROW ARMOR' : 'EVOLVE', () => { openMonster(key); monTab('grow'); return ''; }]); else note = `${it.desc} ${nm} isn't ready for it yet.`; }
-  else { const m = bagTeach(key, k); if(m.length) for(const e of m.slice(0, 3)) acts.push([(m.length > 1 ? '' : 'TEACH ') + MOVES[e.move].name, () => teachMove(key, e.move, k) ? `${nm} learned ${MOVES[e.move].name}!` : '']);
+  else { const m = bagTeach(key, k); if(m.length) for(const e of m.slice(0, 3)) acts.push([(m.length > 1 ? '' : 'TEACH ') + MOVES[e.move].name, () => teachMove(key, e.move, k) ? `${nm} learned ${MOVES[e.move].name}!` : '', (colDmg(key, e.move) || {}).txt]);
     else { const nx = poolOf(key).filter(e => e.move && MOVES[e.move] && !knownMoves(key).includes(e.move) && scrollFor(key, e.move) === k).sort((a, b) => a.lv - b.lv)[0]; note = nx ? `${nm} can learn ${MOVES[nx.move].name} with it at LV ${nx.lv}.` : `${nm} knows every move this one teaches.`; }
     if(m.length > 1) note = `Pick a move for ${nm} to learn:`; }
   box.innerHTML = `<span class="bcpic"><img alt="" src="${bagIcon(k)}"></span><span class="bctx"><b>${it.name}</b><p>${note}</p></span><span class="bgacts${acts.length > 1 ? ' many' : ''}"></span>`; box.classList.toggle('tall', acts.length > 1); mFresh(box, k + bagWho);
-  for(const [t, f] of acts){ const b = document.createElement('button'); b.type = 'button'; b.className = 'btn small'; b.textContent = t; b.addEventListener('click', () => { const m = f(); if(screens.bag.hidden || !m) return; if(!held && !it.xp) sfx.go(); srSay(m); bagRender(); $('#bagMsg').textContent = m; if(bagFed) bagFill(); const w = $(`#bagWho [data-id="${bagWho}"] canvas`); if(w && !REDUCED) w.animate([{translate:'0 0'}, {translate:'0 -7px'}, {translate:'0 0'}, {translate:'0 -3px'}, {translate:'0 0'}], {duration:420, easing:'ease-out'}); const a = $('#bagInfo .bgacts button'); if(a) a.focus({preventScroll:true}); }); box.querySelector('.bgacts').append(b); }
+  for(const [t, f, dm] of acts){ const b = document.createElement('button'); b.type = 'button'; b.className = 'btn small'; b.textContent = t; if(dm) b.insertAdjacentHTML('beforeend', ` <i class="fd">${dm}</i>`); b.addEventListener('click', () => { const m = f(); if(screens.bag.hidden || !m) return; if(!held && !it.xp) sfx.go(); srSay(m); bagRender(); $('#bagMsg').textContent = m; if(bagFed) bagFill(); const w = $(`#bagWho [data-id="${bagWho}"] canvas`); if(w && !REDUCED) w.animate([{translate:'0 0'}, {translate:'0 -7px'}, {translate:'0 0'}, {translate:'0 -3px'}, {translate:'0 0'}], {duration:420, easing:'ease-out'}); const a = $('#bagInfo .bgacts button'); if(a) a.focus({preventScroll:true}); }); box.querySelector('.bgacts').append(b); }
 }
 let bagFed = null;   // what was just fed: the bar fills once the page is drawn again
 function bagFill(){
