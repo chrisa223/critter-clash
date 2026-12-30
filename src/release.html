@@ -136,7 +136,11 @@ button{border:0;border-radius:0}
 .mv.off{filter:grayscale(1) brightness(.6)}
 .mv .pz{display:none;position:absolute;z-index:3;pointer-events:none;background:#ffe04a;color:var(--ink);font-size:7px;line-height:1;padding:3px 4px 2px;box-shadow:0 0 0 2px var(--ink)}
 .mv.parz{box-shadow:inset 0 0 0 3px #ffe04a,var(--pb)}
-.mv.parz .pz{display:block;right:6px;top:-7px}
+.mv.parz .pz{display:block;left:6px;right:auto;top:-7px}
+.mv .ty{white-space:nowrap}.mv .ty.ln{font-size:10px;letter-spacing:0}.mv .ty.ln em{padding:0 3px;margin-left:0}#frame.tight .mv .ty.ln{font-size:9px}   /* the type and the effect mark stay on one line */
+.mv .md{position:absolute;right:4px;top:-11px;z-index:3;pointer-events:none;font-family:var(--label);font-size:12px;letter-spacing:.03em;line-height:1;padding:2px 5px 1px;background:var(--cream);color:var(--ink);box-shadow:0 0 0 2px var(--ink)}   /* its damage */
+#frame.tight .mv .md{top:-9px;font-size:11px;padding:1px 4px}
+.mv.off .md,.mv:not(.ready) .md{background:#cfc6b4}
 .mv.lock{background:#5d566c;color:#2b2538;animation:parbuzz .12s steps(2) infinite}
 .mv.lock .nm,.mv.lock .ty,.mv.lock .cdn{opacity:.4}
 .mv.lock .pz,.mv.off .pz{display:block;left:50%;top:50%;translate:-50% -50%;font-size:9px;padding:5px 6px 4px}
@@ -1396,9 +1400,11 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 @media (max-height:720px) and (max-width:899px){ #monLearn:has(.mrow:not(.used)) .mrow.used{display:none} }   /* short phones: the moves on the card aren't listed again, so the ones to drag come first */
 #monLearn .mrow{flex:none;padding:6px 8px 5px 13px;gap:8px;font-size:17px;line-height:1.05;min-height:32px;touch-action:pan-y;cursor:var(--cur-open,grab)}
 .mcpane.whole #monLearn .mrow{touch-action:none}   /* every move shows: nothing to scroll, so a finger can pull one any way */
-#monLearn .mrow > span:not([class]),.mcard .mrow > span:first-child{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#monLearn .mrow > span:is(:not([class]),.sq,[class=""]),.mcard .mrow > span:first-child{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#frame .sq,.mrow > .sq,.mvrow > .sq{letter-spacing:0}
+#monLearn .mrow > span.two2,.mcard .mrow > span.two2:first-child,.mvrow > span.two2{white-space:normal;line-height:1;margin-block:-2px}
 #monLearn .mrow :is(.dmg,.eq,.lk){flex:none;margin-left:auto}
-#monLearn .mrow.used .eq + .dmg{display:none}
+#monLearn .mrow :is(.eq,.lk) + .dmg{margin-left:0}
 #monLearn .mrow:is(.used,.locked){cursor:var(--cur-hand,pointer)}
 .mcinfo{flex:none;position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:var(--ih,120px)}
 .mcinfo .mon-tip{margin:0}
@@ -1562,7 +1568,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 .bgi.on::before{content:'✓';width:18px;height:18px;font-size:16px;line-height:18px;text-align:center;color:#0c2a10}
 .bgi[aria-pressed="true"]{box-shadow:inset 2px 2px 0 rgba(255,255,255,.6),0 0 0 2px #22110a,0 0 0 5px var(--volt)}
 .bcplaque.tall{flex-wrap:wrap;gap:8px 12px}
-.bgacts{flex:none;display:flex;gap:7px} .bgacts:empty{display:none} .bgacts.many{width:100%;flex-wrap:wrap} .bgacts.many .btn{flex:1 1 30%;max-width:none;padding:9px 6px 7px;font-size:17px}
+.bgacts{flex:none;display:flex;gap:7px} .bgacts:empty{display:none} .bgacts .fd{display:block;width:fit-content;margin:4px auto 0;font-style:normal;font-size:14px;line-height:1;background:var(--ink);color:var(--cream);padding:2px 6px 1px;white-space:nowrap} .bgacts.many{width:100%;flex-wrap:wrap} .bgacts.many .btn{flex:1 1 30%;max-width:none;padding:9px 6px 7px;font-size:17px}
 #bagMsg{margin:0;min-height:20px;font-family:var(--label);font-size:19px;line-height:20px;color:#a8f070;text-shadow:0 2px 0 var(--ink)}
 @media (max-height:700px){ .bagroom{gap:8px} .bgpk{padding:5px 10px} .bgpkart{width:46px;height:67px} .bgpkart canvas{width:46px;height:67px} .bgpkt{gap:2px} .bgpkt em{padding:5px 12px 4px;font-size:17px} .bgw{flex-basis:46px} .bgw canvas{width:36px;height:36px} .bgitems{padding:9px;gap:6px} .bgfor{padding:5px 7px 6px} .bgline{margin-top:5px} #bagMsg{min-height:16px;line-height:16px;font-size:17px} }
 @media (min-width:900px) and (min-aspect-ratio:12/10){
@@ -1958,6 +1964,10 @@ html.reduced .drag-ghost{rotate:none}
 .mvrow b{width:7px;height:7px;background:var(--tc);box-shadow:0 0 0 2px var(--ink);flex:none;margin-left:2px}
 .mvrow span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mvrow em{font-style:normal;color:#8a7fa0;font-size:11px;flex:none}
+.mvrow.lock:has(.fd){display:grid;grid-template-columns:auto 1fr auto;row-gap:3px} .mvrow.lock:has(.fd) em{grid-area:2/2} .mvrow.lock .fd{grid-area:1/3/3/4;align-self:center}   /* locked: the level under the name */
+#app:has(.cwrap.open) #mapBtn{visibility:hidden}   /* a flipped card may lie under it: DONE first, then MAP */
+.mvrow .fd{flex:none;font-style:normal;font-size:12px;line-height:1;background:var(--ink);color:var(--cream);padding:2px 4px 1px}
+.mvrow.lock .fd{background:#8a7fa0}
 .mvrow.lock{background:#e6dfcc;color:#8a7fa0;cursor:var(--cur-arrow,default)}
 .mvrow.gal{cursor:var(--cur-arrow,default)}
 .mvrow.lock b{background:#b8b0c6}
@@ -3213,7 +3223,7 @@ if(ESTY){
     wingDash:    {name:'WING DASH',     type:'FLYING', cd:2.6, power:9,   kind:'edash', twice:1.6, wind:.05, dist:84, spd:430, rest:.15, inv:.1, aiRange:88, poseWind:'wind', poseAct:['dash']},
     glitterShots:{name:'GLITTER SHOTS', type:'FAIRY',  cd:2.4, power:3.5, sum:5, kind:'spray', proj:'glit', n:5, gap:.09, spd:205, r:3, fan:.09, inv:.03, mv:.7, wind:.12, aiRange:180, poseWind:'cast', poseAct:['cast2','cast']},
     sillyFace:   {name:'SILLY FACE',    type:'NORMAL', cd:4,   power:0,   kind:'silly', reach:96, less:.5, dur:6, wind:.1, mv:.6, aiRange:98, poseWind:'cheer', poseAct:['silly']},
-    pinchFlurry: {name:'PINCH FLURRY',  type:'FAIRY',  cd:3.2, power:3.8, sum:6, kind:'pinch', reach:34, dur:.84, tick:.14, rest:.15, wind:.1, aiRange:46, poseWind:'wind', poseAct:['pinch','dash']},
+    pinchFlurry: {name:'PINCH FLURRY',  type:'FAIRY',  cd:3.2, power:5, sum:6, kind:'pinch', reach:34, dur:.84, tick:.14, rest:.15, wind:.1, aiRange:46, poseWind:'wind', poseAct:['pinch','dash']},
     trickTwin:   {name:'TRICK TWIN',    type:'FAIRY',  cd:8,   power:14,   kind:'twin', life:5, radius:40, dist:46, spd:320, wind:.08, aiRange:150, poseWind:'cheer', poseAct:['dash']},
     zigzagZip:   {name:'ZIGZAG ZIP',    type:'FLYING', cd:4.4, power:10,   sum:3, kind:'zip', dist:62, spd:370, gap:.22, rest:.16, inv:.06, wind:.08, aiRange:120, poseWind:'wind', poseAct:['dash']},
     needleStorm: {name:'NEEDLE STORM',  type:'STEEL',  cd:4.4, power:2.5, sum:10, kind:'spray', proj:'ndl', n:10, gap:.055, spd:270, r:3, fan:.12, inv:.02, back:105, wind:.16, aiRange:150, poseWind:'cast', poseAct:['cast2','cast']},
@@ -3228,7 +3238,7 @@ if(ESTY){
       blurb:'A fairy no taller than a teacup. It hides your left shoe, then helps you look for it.'},
     pesty:{name:'PESTY', size:.8, types:['FAIRY','FLYING'], role:'agile', tune:{hp:-8, speed:12}, pref:70, moves:['wingDash','glitterShots','trickTwin'], move:'hover',
       blurb:'Quick, loud and always behind you. You hear its bells right after your nose gets pinched.'},
-    estybell:{name:'ESTY BELL', size:1, types:['FAIRY','FLYING'], role:'agile', tune:{hp:-5, speed:14}, pref:72, moves:['zigzagZip','needleStorm','stickyFingers'], hardMoves:['pinchFlurry','zigzagZip','pixieSwarm'], move:'hover',
+    estybell:{name:'ESTY BELL', size:1, types:['FAIRY','FLYING'], role:'agile', tune:{hp:-5, speed:14}, pref:72, moves:['zigzagZip','needleStorm','trickTwin'], hardMoves:['glitterShots','zigzagZip','pixieSwarm'], move:'hover',
       passive:{key:'pranks', name:'BAG OF PRANKS', desc:'', every:8, par:2, tier:3},
       blurb:'The queen of pests. Whole villages know her bells, and check their pockets when they hear them.'},
   });
@@ -7443,7 +7453,7 @@ function hitF(att, tgt, m, kx, ky, o={}){
   }
   // passives: each monster can have one always-on bonus (SPECIES[...].passive)
   const pas = att.sp.passive, nightmare = !!(pas && pas.key==='nightmare' && isAsleep(tgt) && !o.tick); if(nightmare) dmg *= pas.mult;
-  const rude = !o.tick && isAsleep(tgt) && tgt.status.wake && tgt.status.rude > 0; if(rude) dmg *= tgt.status.rude;   // Dream Dust / Eclipse: a rude awakening
+  const rude = !o.tick && !o.soft && isAsleep(tgt) && tgt.status.wake && tgt.status.rude > 0; if(rude) dmg *= tgt.status.rude;   // Dream Dust / Eclipse: a rude awakening
   if(att.stepAmp && time < att.stepAmp.until && m.name === att.stepAmp.name) dmg *= att.stepAmp.mult;   // MOONSTEP's follow-up move
   if(att.gear && att.gear.dmg) dmg *= 1 + att.gear.dmg;     // held items: THORNBAND
   if(tgt.gear && tgt.gear.take) dmg *= 1 - tgt.gear.take;   // STEELBARK
@@ -7470,7 +7480,7 @@ function hitF(att, tgt, m, kx, ky, o={}){
   if(!o.tick) tgt.inv = m.inv ?? .28;
   if(iceAt(tgt, false)){ kx *= 1.4; ky *= 1.4; }   // on slippery ice it slides further
   if(!(isWrath(tgt) && tgt.sp.passive.steady)){ tgt.kx += kx*roleOf(tgt).weight; tgt.ky += ky*roleOf(tgt).weight; }   // a raging TYDRAK can't be knocked back
-  if(isAsleep(tgt) && tgt.status.wake && !o.tick){ tgt.status = null; tgt.sleepCool = SLEEP_COOL; sayF(rude ? '% was jolted awake!' : '% woke up!', tgt); }
+  if(isAsleep(tgt) && tgt.status.wake && !o.tick && !o.soft){ tgt.status = null; tgt.sleepCool = SLEEP_COOL; sayF(rude ? '% was jolted awake!' : '% woke up!', tgt); }
   const ftxt = att.sp.inf ? '\u221e' : String(dmg)+(eff>1?'!':''), fcol = att.sp.inf ? '#ff3fd0' : crit ? '#ffd23f' : eff>1 ? '#ff9b3d' : eff<1 ? '#c9c3d6' : '#ffffff', fsize = att.sp.inf ? 14 : eff>=4 ? 10 : eff>1 ? 9 : eff<1 ? 6 : 7;
   floats.push({x:tgt.x+rand(-5,5), y:tgt.y-4-30*szOf(tgt), t:0, txt:ftxt, col:fcol, size:fsize});
   shake = Math.max(shake, o.tick ? 1 : eff>1 ? 4.5 : 3);
@@ -8312,6 +8322,8 @@ function moonEmerge(f){   // NEW MOON ends: it bursts out of the dark, hitting e
     if(d <= m.radius*(full ? 1.3 : 1) + t.r) hitF(f, t, m, dx/d*120, dy/d*120, full ? {scale:waxBoost(f)} : {}); }
 }
 // CRESCENT BOOMERANG: flies out, slows, then curves back to its thrower; it can hit each foe once on the way out and once on the way back
+// thrown before the foe fell asleep: it still hits, but doesn't wake it (her own boomerang used to undo ECLIPSE on its way back)
+const flewBefore = (p, t) => isAsleep(t) && !!t.status.wake && p.t > t.status.t;
 function crescentTick(p, dt){
   p.t += dt;
   if(Math.random() < .7) parts.push({k:'spark', x:p.x+rand(-2,2), y:p.y+rand(-2,2), vx:-p.vx*.1, vy:-p.vy*.1, t:0, life:.22, s:1, col:Math.random()<.5 ? LCOL.gold : '#fff6d0', drag:3});
@@ -8329,7 +8341,7 @@ function crescentTick(p, dt){
   for(const t of foesOf(o)){
     if(p.hits.includes(t) || hyp(p.x - t.x, p.y - (t.y - 12)) >= p.r + t.r) continue;
     p.hits.push(t);
-    if(hitF(o, t, p.m, p.vx*.3, p.vy*.3, p.pw ? {scale:p.pw} : {})){ fx.push({k:'star', x:t.x, y:t.y-12, t:0, d:.2}); netEvent({k:'st', x:r1(t.x), y:r1(t.y-12)}); }
+    if(hitF(o, t, p.m, p.vx*.3, p.vy*.3, Object.assign(flewBefore(p, t) ? {soft:true} : {}, p.pw ? {scale:p.pw} : {}))){ fx.push({k:'star', x:t.x, y:t.y-12, t:0, d:.2}); netEvent({k:'st', x:r1(t.x), y:r1(t.y-12)}); }
   }
 }
 function drawCrescent(p){
@@ -8459,7 +8471,7 @@ function lunaActive(f, a){
       break; }
     case 'eclipse': {   // the moon goes dark and every foe falls asleep (in the coliseum, the ones close by). Full moon: they sleep longer
       const sl = Object.assign({}, m, {status:{k:'sleep', dur:m.sleep*boost, rude:m.rude}});
-      for(const t of foesOf(f)){ if(br && hyp(t.x - f.x, t.y - f.y) > m.brR) continue; statusHit(f, t, sl); }
+      for(const t of foesOf(f)){ if(br && hyp(t.x - f.x, t.y - f.y) > m.brR) continue; if(isVanished(t)) sayF("% is hiding in the dark!", t); statusHit(f, t, sl); }
       break; }
   }
 }
@@ -8758,7 +8770,8 @@ function dummyTick(f, dt){
 }
 /* MOVES flip: on every critter-pick screen (1V1/3V3, the online lobby, the coliseum) each picked card gets a small
    MOVES tab. It flips the card over to show its 3 equipped moves; pick one, then a move it knows to put in its place.
-   These are the same equipped moves as MY CRITTERS (no descriptions or damage here: those live in MY CRITTERS).
+   These are the same equipped moves as MY CRITTERS, each with its damage (online: without levels, like the match itself); the
+   descriptions live in MY CRITTERS.
    In the BEACON (the wrap has data-ga = the line id) the same flip edits the line's own Beacon moveset instead. */
 const FLIP = {w:null, slot:null};
 function flipWrap(c){
@@ -8769,6 +8782,7 @@ function flipWrap(c){
   w.querySelector('.mvback').addEventListener('keydown', e => { if(e.key !== 'Escape') return; e.preventDefault(); e.stopPropagation(); flipBack(w); });
   return w;
 }
+const flipDmg = (key, k, lv) => { const d = MOVES[k] ? colDmg(key, k, lv) : null; return d ? `<i class="fd" aria-hidden="true">${d.txt}</i>` : ''; };
 function flipRow(k, cls = ''){
   const m = MOVES[k], b = document.createElement('button'); b.type = 'button'; b.className = 'mvrow' + (cls ? ' ' + cls : '');
   b.style.setProperty('--tc', TYPES[m.type].c); b.innerHTML = `<b aria-hidden="true"></b><span>${m.name}</span>`; return b;
@@ -8777,7 +8791,8 @@ const flipCalm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 // dir: 1 = going into the swap list, -1 = coming back to the 3 moves; the new view slides in from that side
 function flipRender(w, focus, dir = 0){
   const key = w.querySelector('.card').dataset.key, ga = w.dataset.ga, sp = SPECIES[key], eq = ga ? gaSet(ga) : loadoutOf(key), back = w.querySelector('.mvback');
-  const lvTag = (r, k) => { const L = ga ? gaLearnLv(ga, k) : 0; if(L > 0) r.insertAdjacentHTML('beforeend', `<em>LV ${L}</em>`); return r; };   // gauntlet: the LV a move is full power at
+  const fLv = w.closest('#online,#royale') ? 0 : levelOf(key);
+  const lvTag = (r, k) => { if(!ga) r.insertAdjacentHTML('beforeend', flipDmg(key, k, fLv)); const L = ga ? gaLearnLv(ga, k) : 0; if(L > 0) r.insertAdjacentHTML('beforeend', `<em>LV ${L}</em>`); return r; };   // gauntlet: the LV a move is full power at
   back.innerHTML = ''; back.style.setProperty('--suit', TYPES[sp.types[0]].c); back.setAttribute('aria-label', `${sp.name}'s moves`);
   const list = document.createElement('div'); list.className = 'list'; let first = null;
   const head = (h, sub) => back.insertAdjacentHTML('beforeend', `<h4>${h}</h4><div class="sub">${sub}</div>`);
@@ -8801,13 +8816,13 @@ function flipRender(w, focus, dir = 0){
         r.addEventListener('click', () => flipEquip(w, e.move)); list.appendChild(r); if(!first) first = r;
       } else {
         const r = document.createElement('div'); r.className = 'mvrow lock';
-        r.innerHTML = `<b aria-hidden="true"></b><span>${e.move && MOVES[e.move] ? MOVES[e.move].name : '???'}</span><em>${!ga && moveReady(key, e) ? 'NEEDS SCROLL' : `LV ${e.lv}`}</em>`;
+        r.innerHTML = `<b aria-hidden="true"></b><span>${e.move && MOVES[e.move] ? MOVES[e.move].name : '???'}</span><em>${!ga && moveReady(key, e) ? 'SCROLL' : `LV ${e.lv}`}</em>${!ga && e.move ? flipDmg(key, e.move, fLv) : ''}`;
         r.setAttribute('role', 'note'); r.setAttribute('aria-label', !ga && moveReady(key, e) ? `${MOVES[e.move].name}, needs a scroll` : `Locked move, opens at level ${e.lv}`); list.appendChild(r);
       }
     });
     if(!list.children.length) list.insertAdjacentHTML('beforeend', '<div class="sub">No other moves yet</div>');
   }
-  back.appendChild(list);
+  back.appendChild(list); list.querySelectorAll('.mvrow > span').forEach(e => fitName(e, 11, 9));
   const f = document.createElement('div'); f.className = 'foot'; const d = document.createElement('button'); d.type = 'button';
   d.textContent = FLIP.slot == null ? 'DONE' : 'BACK'; d.addEventListener('click', () => flipBack(w));
   f.appendChild(d); back.appendChild(f);
@@ -10100,7 +10115,7 @@ function moonfallTick(p, dt){
     shockFx(gx, gy, R + 6, [LCOL.gold, LCOL.cream, '#ffffff'], .35, 0, 2); burstFx(gx, gy - 6, 16, [LCOL.gold, LCOL.cream, '#ffffff', LCOL.cyan], 120, {glow:true});
     shake = Math.max(shake, 5); tone(190, 50, .35, 'square', .05); noise(.4, .07, 500, .7);
     netEvent({k:'lp', x:r1(gx), y:r1(gy), r:Math.round(R + 6), g:1});
-    if(inFight()) for(const g of foesOf(p.o)){ const dx = g.x - p.x, dy = (g.y-12) - p.y, d = hyp(dx, dy) || 1; if(d < R + g.r) hitF(p.o, g, p.m, dx/d*110, dy/d*110, p.pw ? {scale:p.pw} : {}); }
+    if(inFight()) for(const g of foesOf(p.o)){ const dx = g.x - p.x, dy = (g.y-12) - p.y, d = hyp(dx, dy) || 1; if(d < R + g.r) hitF(p.o, g, p.m, dx/d*110, dy/d*110, Object.assign(flewBefore(p, g) ? {soft:true} : {}, p.pw ? {scale:p.pw} : {})); }
   }
   if(p.struck && p.t > m.delay + .15) p.dead = true;
 }
@@ -12101,9 +12116,10 @@ function fillMoveButton(b, key){
   b.style.setProperty('--tc', ty.c); b.style.setProperty('--tx', ty.t);
   const tag = m.power > 0 ? effTag(multOf(m, P.sp, E.sp).mult) : '';
   const gp = ga.on && P.gaPct ? P.gaPct[key] : null, gtag = gp && gp < 100 ? ` · ${gp}%` : '';
-  b.innerHTML = `<span class="nm${m.name.length > 16 ? ' xx' : m.name.length > 14 ? ' xl' : m.name.length > 11 ? ' lg' : ''}">${m.name}</span><span class="ty">${m.type}${gtag}${tag ? ' <em>'+tag+'</em>' : ''}</span><span class="pz" aria-hidden="true"></span><span class="cdn"></span>`;
-  b.setAttribute('aria-label', `${m.name}, ${m.type} move`);
-  b._lab = `${m.name}, ${m.type} move`;
+  b.innerHTML = `<span class="nm${m.name.length > 16 ? ' xx' : m.name.length > 14 ? ' xl' : m.name.length > 11 ? ' lg' : ''}">${m.name}</span><span class="ty${tag && (m.type + gtag).length > 5 ? ' ln' : ''}">${m.type}${gtag}${tag ? ' <em>'+tag+'</em>' : ''}</span><span class="pz" aria-hidden="true"></span><span class="cdn"></span>`;
+  const d = ga.on ? null : colDmg(P.key, key, P.lv || 0);   // about how much it does, on a tag at the corner (not in the Beacon)
+  if(d) b.insertAdjacentHTML('beforeend', `<span class="md" aria-hidden="true">${d.txt}</span>`);
+  b._lab = `${m.name}, ${m.type} move${d ? ', ' + d.say : ''}`; b.setAttribute('aria-label', b._lab);
   b._key = key;
 }
 function buildMoveButtons(){
@@ -13777,7 +13793,7 @@ const MOVE_INFO = {
   moonSwap:    'The user and the foe trade places in a flash, and the foe takes a small hit. If the foe was winding up a move, the move is lost. Fails if the foe is too far away. Full moon: the foe is left confused too.',
   newMoon:     'The user vanishes into the dark for about a second: nothing can hit it, and it can move around unseen. It bursts back out where it ends up, hitting foes close by. Using another move brings it out early. Full moon: stays hidden longer and the burst is bigger.',
   moonfall:    'The moon rises over the user and a shard of it falls on the foe. A ring marks the spot and follows the foe for a moment, then the shard crashes down and hits anything inside the ring. Full moon: a wider ring and a harder hit.',
-  eclipse:     'The moon goes dark and every foe falls asleep for 2 seconds (in the coliseum, every foe close by). Any hit wakes them up, and that hit does ×1.4 damage. Dark types aren\'t affected, and a foe that just woke up can\'t be put back to sleep for a while. Full moon: they sleep longer.',
+  eclipse:     'The moon goes dark and every foe falls asleep for 2 seconds (in the coliseum, every foe close by). Any hit wakes them up, and that hit does ×1.4 damage, but a boomerang or moon shard you sent out before won\'t wake them. Dark types aren\'t affected, and a foe that just woke up can\'t be put back to sleep for a while. Full moon: they sleep longer.',
   wingDash:    'Dashes right through the foe. For a moment after the first dash it can be used a second time, to come back through.',
   glitterShots:'Throws five quick sparkles, one after another, at wherever the foe is.',
   sillyFace:   'Sticks out her tongue at a nearby foe. It gets so flustered that its next hit within 6 seconds does half damage. Does no damage.',
@@ -13866,7 +13882,15 @@ function monFit(){
 }
 function monWhole(){ const p = $('#monster [data-p="moves"]'); if(!p.hidden) p.classList.toggle('whole', p.scrollHeight <= p.clientHeight + 1); }   // the whole move list is in view
 // a long move name gets a little smaller instead of being cut off
-function monNames(){ document.querySelectorAll('#monLearn .mrow > span:not([class]), #monMoves .mrow > span:first-child').forEach(e => { e.style.fontSize = ''; for(let z = 16; z >= 11 && e.scrollWidth > e.clientWidth + .5; z--) e.style.fontSize = z + 'px'; }); }
+// a move name that's too long for its tile gets smaller, down to min px; if that isn't enough it takes two lines. Measured in part pixels
+// (half a pixel too wide already cuts it off with dots).
+function fitName(e, max, min){
+  const r = document.createRange(), over = () => { r.selectNodeContents(e); return e.scrollWidth > e.clientWidth || r.getBoundingClientRect().width > e.getBoundingClientRect().width + .05; };
+  e.style.fontSize = ''; e.classList.remove('sq', 'two2');
+  for(let z = max; z >= min && over(); z--){ e.classList.add('sq'); e.style.fontSize = z + 'px'; }
+  if(over()) e.classList.add('two2');
+}
+function monNames(){ document.querySelectorAll('#monLearn .mrow > span:is(:not([class]), .sq, .two2, [class=""]), #monMoves .mrow > span:first-child').forEach(e => fitName(e, 16, 11)); }
 window.addEventListener('resize', () => monFit());
 // ART: which card art this critter wears
 function monArtSync(key){
@@ -13917,6 +13941,7 @@ function renderMoveLists(key){
       b = document.createElement('button'); b.type = 'button'; const ready = isUnlocked(key) && moveReady(key, e), sc = ready ? scrollFor(key, e.move) : null;
       b.className = 'mrow locked' + (sc ? ' ready' : ''); if(sc) b.dataset.ready = e.move;
       b.innerHTML = `<span>${e.move && MOVES[e.move] ? MOVES[e.move].name : '???'}</span>` + (sc ? `<span class="lk">${coins.bag[sc] > 0 ? 'READY' : 'NEEDS SCROLL'}</span>` : `<span class="lk"><i aria-hidden="true"></i>LV ${e.lv}</span>`);
+      { const d = e.move && MOVES[e.move] ? colDmg(key, e.move) : null; if(d) b.insertAdjacentHTML('beforeend', `<span class="dmg" aria-hidden="true">${d.txt}</span>`); }
       b.setAttribute('aria-label', sc ? `${MOVES[e.move].name}, ready to learn with a ${BAG[sc].name}, you have ${coins.bag[sc] | 0}` : `Locked move, opens at level ${e.lv}`); b.setAttribute('aria-expanded', 'false');
       b.addEventListener('click', () => { if(clickBlocked()) return; showMonInfo(b, 'locked', e); });
     }
@@ -14114,7 +14139,8 @@ function showMonInfo(btn, what, k, keyboard){
     const lv = levelOf(monKey), left = k.lv - lv;
     const st = k.move && MOVES[k.move] ? [scrollFor(monKey, k.move)].filter(Boolean) : [];
     const need = st.map(t => `a <b>${BAG[t].name}</b> (you have ${coins.bag[t] | 0})`).join(' or '), has = st.some(t => coins.bag[t] > 0);
-    html = `<p class="mi-t">${st.length ? MOVES[k.move].name : '??? NEW MOVE'}</p><p class="mi-s">${st.length ? `${RARITY[moveRar(monKey, k.move)].name} \u00b7 ` : ''}${left > 0 || !st.length ? `LOCKED \u00b7 OPENS AT LEVEL ${k.lv}` : 'READY TO LEARN'}</p><p>${left > 0
+    const ld = st.length ? colDmg(monKey, k.move) : null;
+    html = `<p class="mi-t">${st.length ? MOVES[k.move].name : '??? NEW MOVE'}</p><p class="mi-s">${ld ? `DAMAGE ${ld.txt} \u00b7 ` : ''}${st.length ? `${RARITY[moveRar(monKey, k.move)].name} \u00b7 ` : ''}${left > 0 || !st.length ? `LOCKED \u00b7 OPENS AT LEVEL ${k.lv}` : 'READY TO LEARN'}</p><p>${left > 0
       ? `${left} more level${left > 1 ? 's' : ''} to go${evoStopped(monKey) && evoStop(monKey) < k.lv ? ` (after it ${armorDef(monKey) ? 'grows its armor' : 'evolves'})` : ''}.${st.length ? ` Then teach it with ${need}.` : ''}`
       : st.length ? `Teach it to ${sp.name} with ${need}.${has ? '' : ' Scrolls come in UNLOCK PACKS from the SHOP.'}` : 'Coming soon!'}</p>`;
   } else if(what === 'passive'){
@@ -14581,7 +14607,7 @@ function showXp(rows){
   let ups = 0;
   rows.forEach(r => {
     const up = r.after.lv > r.before.lv, maxed = r.after.lv >= LEVEL.max;
-    const opened = up ? poolOf(r.k).filter(e => e.lv > r.before.lv && e.lv <= r.after.lv && moveReady(r.k, e)).map(e => MOVES[e.move].name) : [];
+    const opened = up ? poolOf(r.k).filter(e => e.lv > r.before.lv && e.lv <= r.after.lv && moveReady(r.k, e)).map(e => { const d = colDmg(r.k, e.move); return MOVES[e.move].name + (d ? ` \u00b7 ${d.txt} DMG` : ''); }) : [];
     const tags = (up ? [{t: 'LEVEL UP!'}] : []).concat(opened.map(n => ({t: `CAN LEARN \u00b7 ${n}`, c: 'xmv'})), evoStopped(r.k) && !canEvolve(r.k) ? [{t: 'NEEDS AN EVOLUTION CHARM', c: 'xmv'}] : []);
     xpEntry({icon: critterIcon(r.k), name: SPECIES[r.k].name, lv0: r.before.lv, lv1: r.after.lv, maxed, up,
       from: up ? (r.before.need ? r.before.into / r.before.need * 100 : 100) : (r.before.need ? r.before.into / r.before.need * 100 : 100), to: maxed ? 100 : r.after.into / r.after.need * 100,
@@ -19306,8 +19332,7 @@ function brPublicMatches(){
 function brQuickRender(){
   if(brView !== 'join' || screens.royale.hidden) return;
   const n = brPublicMatches().length;
-  $('#brQuickBtn').disabled = $('#brJoinBtn').disabled || !n;
-  $('#brQuickSub').textContent = n ? 'Jump into any public coliseum.' : 'No public coliseums right now. Check back soon.';
+  quickSet('#brQuickBtn', '#brQuickSub', n, $('#brJoinBtn').disabled, n === 1 ? 'A public coliseum is open!' : `${n} public coliseums are open.`);
 }
 function brQuickJoin(){
   const ms = brPublicMatches();
@@ -19705,6 +19730,18 @@ let roomApi;
 /* Standalone online play: outside Claude (for example on GitHub Pages) the same room calls are provided
    over direct phone-to-phone connections using PeerJS. The first phone to open a code owns that room;
    anyone else who opens the same code connects to it. Presence is relayed by the owner. */
+// PeerJS drops its line to the match service now and then (a phone's screen locks, the app is switched, the network blinks). Matches already
+// connected go on, but nobody new can find you or be found until it's back: so every peer reconnects by itself, and at once when you return.
+const PEERS = new Set();
+function peerBack(P){ if(!P.destroyed && P.disconnected) try{ P.reconnect(); }catch(e){} }
+function keepPeer(P){
+  let tries = 0; PEERS.add(P);
+  P.on('open', () => { tries = 0; }); P.on('close', () => PEERS.delete(P));
+  P.on('disconnected', () => { if(P.destroyed) return; tries++; setTimeout(() => peerBack(P), Math.min(12000, 400*2**Math.min(tries, 5))); });
+  return P;
+}
+function peersWake(){ if(document.hidden) return; for(const P of PEERS) peerBack(P); if(onView === 'join' && !screens.online.hidden || brView === 'join' && !screens.royale.hidden) setTimeout(() => { pubScanStart(); pubScanAll(); }, 600); }
+document.addEventListener('visibilitychange', peersWake); addEventListener('online', peersWake); addEventListener('pageshow', peersWake);
 function makePeerRoomApi(){
   if(!window.Peer) return null;
   const PREFIX = 'critterclash-v1-';
@@ -19773,7 +19810,7 @@ function makePeerRoomApi(){
     const timer = setTimeout(() => fail('timeout'), 12000);
     const ok = () => { if(settled) return; settled = true; clearTimeout(timer); members.set(myId, myPres); resolve(api); };
     peer = new Peer(roomId, {debug:0});
-    peer.on('open', pid => { owner = true; myId = pid; ok(); });
+    peer.on('open', pid => { if(!owner) keepPeer(peer); owner = true; myId = pid; ok(); });
     peer.on('connection', c => { if(owner) setup(c); });
     peer.on('error', err => {
       if(err && err.type === 'unavailable-id' && !settled){
@@ -19781,6 +19818,7 @@ function makePeerRoomApi(){
         try{ peer.destroy(); }catch(e){}
         peer = new Peer(undefined, {debug:0});
         peer.on('open', pid => {
+          if(myId) return; keepPeer(peer);   // (open again after a reconnect: already in the room)
           myId = pid;
           const c = peer.connect(roomId, {serialization:'json'});
           setup(c);
@@ -19878,12 +19916,12 @@ async function frStart(){
 }
 async function frStartPeer(room){
   try{ FR.beacon = await room.join('f-' + FR.code.toLowerCase()); FR.beacon.onPeers(frOnBeacon); FR.beacon.presence(frPres()).catch(() => {}); }catch(e){ FR.beacon = null; }
-  try{ const P = new Peer(undefined, {debug:0}); P.on('error', () => {}); P.on('open', () => { FR.wpeer = P; frWatchAll(); }); }catch(e){}
+  try{ const P = new Peer(undefined, {debug:0}); P.on('error', () => {}); P.on('open', () => { if(FR.wpeer !== P) keepPeer(P); FR.wpeer = P; frWatchAll(); }); }catch(e){}
 }
-function frWatchAll(){ if(!FR.wpeer) return; for(const f of FR.list) if(!FR.w.has(f.c)) frWatch(f.c); }
+function frWatchAll(){ if(!FR.wpeer || FR.wpeer.disconnected) return; for(const f of FR.list) if(!FR.w.has(f.c)) frWatch(f.c); }
 function frWatch(code){   // standalone: connect to a friend's beacon; no answer means they're offline (tried again later)
   const P = FR.wpeer; let c;
-  try{ c = P.connect(FR_PEER + code.toLowerCase(), {serialization:'json'}); }catch(e){ return; }
+  try{ c = P.connect(FR_PEER + code.toLowerCase(), {serialization:'json'}); }catch(e){ return; } if(!c) return;
   const w = {c, open:false}; FR.w.set(code, w);
   const drop = () => { if(FR.w.get(code) !== w) return; clearTimeout(w.to); FR.w.delete(code); if(FR.wseen.delete(code)) frChanged(); try{ c.close(); }catch(e){} };
   w.to = setTimeout(() => { if(!w.open) drop(); }, 8000);
@@ -19894,8 +19932,8 @@ function frWatch(code){   // standalone: connect to a friend's beacon; no answer
 function frUnwatch(code){ const w = FR.w.get(code); if(!w) return; FR.w.delete(code); clearTimeout(w.to); FR.wseen.delete(code); try{ w.c.close(); }catch(e){} }
 function frTick(){
   frPush(); FR.tick++; pubSync();
-  if(onView === 'join' && !screens.online.hidden){ if(FR.tick % 8 === 0) pubScanAll(); joinListRender(); }
-  if(brView === 'join' && !screens.royale.hidden){ if(FR.tick % 8 === 0) pubScanAll(); brQuickRender(); }
+  if(onView === 'join' && !screens.online.hidden){ pubScanTick(); joinListRender(); }
+  if(brView === 'join' && !screens.royale.hidden){ pubScanTick(); brQuickRender(); }
   if(FR.wpeer && FR.tick % 20 === 0) frWatchAll();
 }
 const frAllSeen = () => [...new Set([...FR.seen.keys(), ...FR.wseen.keys(), ...FR.bseen.keys()])];
@@ -19994,13 +20032,14 @@ function pubWant(){
   return !net.peer && !net.on && !!net.pub;
 }
 // a coliseum answers with t:'b' (so a 1V1 QUICK JOIN never picks it), a 1V1/3V3 lobby with t:'m'
-function pubMsg(){ const n = String(trainer && trainer.n || '').slice(0, 16); return net.br ? {t:'b', c:net.code, n} : {t:'m', c:net.code, n, md: battleMode === 'team' ? 't' : '1'}; }
+function pubMsg(){ const n = String(trainer && trainer.n || '').slice(0, 16); return net.br ? {t:'b', c:net.code, n, hb:1} : {t:'m', c:net.code, n, md: battleMode === 'team' ? 't' : '1', hb:1}; }   // hb: says it again every 3 s, so a host who vanished drops off the list
 function pubSync(){   // standalone host: hold a directory slot while hosting a public match that has room
   if(inClaudeRoom()) return;
   const want = pubWant();
   if(!want){ if(PUB.peer || PUB.claiming) pubRelease(); return; }
+  if(PUB.peer && PUB.peer.destroyed) pubRelease();
   if(!PUB.peer){ if(!PUB.claiming && Date.now() >= PUB.retryAt) pubClaim(0); return; }
-  const m = pubMsg(), j = JSON.stringify(m); if(j === PUB.last) return; PUB.last = j;
+  const m = pubMsg(), j = JSON.stringify(m); if(j === PUB.last && FR.tick % 3) return; PUB.last = j;
   for(const c of PUB.conns) if(c.open) try{ c.send(m); }catch(e){}
 }
 function pubClaim(k){
@@ -20008,10 +20047,13 @@ function pubClaim(k){
   PUB.claiming = true; let P;
   try{ P = new Peer(PUB_PEER + k, {debug:0}); }catch(e){ PUB.claiming = false; PUB.retryAt = Date.now() + 15000; return; }
   PUB.claimP = P;
-  P.on('open', () => { if(PUB.claimP !== P || !pubWant()){ try{ P.destroy(); }catch(e){} if(PUB.claimP === P){ PUB.claimP = null; PUB.claiming = false; } return; }
-    PUB.claimP = null; PUB.claiming = false; PUB.peer = P; PUB.last = ''; });
+  P.on('open', () => { if(PUB.peer === P) return;   // back after a reconnect
+    if(PUB.claimP !== P || !pubWant()){ try{ P.destroy(); }catch(e){} if(PUB.claimP === P){ PUB.claimP = null; PUB.claiming = false; } return; }
+    PUB.claimP = null; PUB.claiming = false; PUB.peer = P; PUB.last = ''; keepPeer(P); });
   P.on('connection', c => { c.on('open', () => { PUB.conns.add(c); try{ c.send(pubMsg()); }catch(e){} }); const gone = () => PUB.conns.delete(c); c.on('close', gone); c.on('error', gone); });
-  P.on('error', e => { if(PUB.claimP === P && e && e.type === 'unavailable-id'){ try{ P.destroy(); }catch(_){} pubClaim(k + 1); } });
+  P.on('error', e => { if(PUB.claimP === P && e && e.type === 'unavailable-id'){ try{ P.destroy(); }catch(_){} pubClaim(k + 1); return; }
+    if(PUB.claimP === P){ PUB.claimP = null; PUB.claiming = false; PUB.retryAt = Date.now() + 4000; try{ P.destroy(); }catch(_){} }   // no connection: try again soon
+    else if(PUB.peer === P && e && e.type === 'unavailable-id') pubRelease(); });   // someone took the slot while we were away: take another
 }
 function pubRelease(){
   const P = PUB.peer || PUB.claimP; PUB.peer = null; PUB.claimP = null; PUB.claiming = false; PUB.last = '';
@@ -20019,19 +20061,29 @@ function pubRelease(){
   PUB.conns.clear(); if(P) try{ P.destroy(); }catch(e){}
 }
 function pubScanStart(){   // standalone PLAY screen: look in every directory slot
+  if(PUB.scanP && PUB.scanP.destroyed) pubScanStop();   // it never got through: start over
   if(inClaudeRoom() || !window.Peer || PUB.scanP) return;
   let P; try{ P = new Peer(undefined, {debug:0}); }catch(e){ return; }
-  PUB.scanP = P; P.on('error', () => {}); P.on('open', () => { if(PUB.scanP === P) pubScanAll(); });
+  PUB.scanP = P; keepPeer(P); P.on('open', () => { if(PUB.scanP === P) pubScanAll(); });
+  P.on('error', e => { const m = e && e.type === 'peer-unavailable' && /critterclash-v1-pub-(\d+)/.exec(String(e.message || '')), w = m && PUB.w.get(+m[1]); if(w && !w.open) w.drop(); });   // an empty slot: free to look again
 }
-function pubScanAll(){ const P = PUB.scanP; if(!P || !P.id) return; for(let k = 0; k < PUB_SLOTS; k++) if(!PUB.w.has(k)) pubWatch(k); }
+// max: how many slots (the first ones fill up first, so those get looked at more often)
+function pubScanAll(max = PUB_SLOTS){ const P = PUB.scanP; if(!P || !P.id || P.disconnected || P.destroyed) return; for(let k = 0; k < Math.min(max, PUB_SLOTS); k++) if(!PUB.w.has(k)) pubWatch(k); }
+// every second while a JOIN screen is open: new games show up by themselves, and hosts who went quiet disappear
+function pubScanTick(){
+  const now = Date.now(); for(const w of [...PUB.w.values()]) if(w.open && w.hb && now - w.at > 10000) w.drop();
+  if(FR.tick % 4 === 0) pubScanStart();
+  if(FR.tick % 9 === 0) pubScanAll(); else if(FR.tick % 3 === 0) pubScanAll(Math.max(2, ...[...PUB.seen.keys()].map(k => k + 3)));
+}
 function pubWatch(k){
-  const P = PUB.scanP; let c; try{ c = P.connect(PUB_PEER + k, {serialization:'json'}); }catch(e){ return; }
-  const w = {c, open:false}; PUB.w.set(k, w);
-  const drop = () => { if(PUB.w.get(k) !== w) return; clearTimeout(w.to); PUB.w.delete(k); if(PUB.seen.delete(k)){ joinListRender(); brQuickRender(); } try{ c.close(); }catch(e){} };
+  const P = PUB.scanP; let c; try{ c = P.connect(PUB_PEER + k, {serialization:'json'}); }catch(e){ return; } if(!c) return;
+  const w = {c, open:false, at:0, hb:0}; PUB.w.set(k, w);
+  const drop = w.drop = () => { if(PUB.w.get(k) !== w) return; clearTimeout(w.to); PUB.w.delete(k); if(PUB.seen.delete(k)){ joinListRender(); brQuickRender(); } try{ c.close(); }catch(e){} };
   w.to = setTimeout(() => { if(!w.open) drop(); }, 6000);   // an empty slot never answers
   c.on('open', () => { w.open = true; clearTimeout(w.to); });
   c.on('data', m => {   // untrusted: keep only well-formed fields
     if(!m || typeof m !== 'object') return;
+    w.at = Date.now(); w.hb = m.hb ? 1 : 0;
     if(m.t === 'x'){ drop(); return; }
     if((m.t !== 'm' && m.t !== 'b') || !frValidMatch(m.c)) return;
     PUB.seen.set(k, {c:m.c, n: typeof m.n === 'string' ? m.n.slice(0, 16) : '', md: m.md === 't' ? 't' : '1', b: m.t === 'b' ? 1 : 0}); joinListRender(); brQuickRender();
@@ -20051,12 +20103,16 @@ function publicMatches(){
   for(const c of [...out.keys()]) if(kickedFrom.has('cc-' + c)) out.delete(c);
   return [...out.values()].sort((a, b) => a.n.localeCompare(b.n) || a.c.localeCompare(b.c));
 }
+// a QUICK JOIN button follows what's open right now; when the first game shows up while you wait, it lights up with a little hop and a sound
+function quickSet(btn, sub, n, busy, txt){
+  const b = $(btn), was = b._n; b.disabled = busy || !n; const t = n ? txt : 'Looking for public games... This lights up when one opens.'; if($(sub).textContent !== t) $(sub).textContent = t;
+  b._n = n; if(was === 0 && n && !busy){ sfx.blip(); srSay(txt); if(!REDUCED) b.animate([{translate:'0 0'}, {translate:'0 -6px', offset:.35}, {translate:'0 0'}], {duration:360, easing:'ease-out'}); }
+}
 // PLAY shows no list: QUICK JOIN grays out (and says so) while there's no public match to join
 function joinListRender(){
   if(onView !== 'join' || screens.online.hidden) return;
-  const n = publicMatches().length, busy = $('#joinBtn').disabled;
-  $('#quickBtn').disabled = busy || !n;
-  $('#quickSub').textContent = n ? 'Jump into any public match.' : 'No public matches right now. Check back soon.';
+  const ms = publicMatches(), n = ms.length;
+  quickSet('#quickBtn', '#quickSub', n, $('#joinBtn').disabled, n === 1 ? `${ms[0].n} is waiting for a ${ms[0].md === 't' ? '3V3' : '1V1'}!` : `${n} public matches are open.`);
 }
 // QUICK JOIN: straight into any public match that's waiting for a player
 function quickJoin(){
@@ -21166,11 +21222,11 @@ function bagInfo(){
   else if(!n) note += ' It comes in UNLOCK PACKS.';
   else if(it.xp){ if(levelOf(key) >= LEVEL.max) note = `${nm} is at the top level and can't eat any more.`; else if(evoStopped(key)) note = `${nm} has to ${armorDef(key) ? 'grow its armor' : 'evolve'} before it can level up again.`; else acts.push(['FEED', () => bagFeed(key, k)]); }
   else if(k === 'ch'){ if(canEvolve(key)) acts.push([armorDef(key) ? 'GROW ARMOR' : 'EVOLVE', () => { openMonster(key); monTab('grow'); return ''; }]); else note = `${it.desc} ${nm} isn't ready for it yet.`; }
-  else { const m = bagTeach(key, k); if(m.length) for(const e of m.slice(0, 3)) acts.push([(m.length > 1 ? '' : 'TEACH ') + MOVES[e.move].name, () => teachMove(key, e.move, k) ? `${nm} learned ${MOVES[e.move].name}!` : '']);
+  else { const m = bagTeach(key, k); if(m.length) for(const e of m.slice(0, 3)) acts.push([(m.length > 1 ? '' : 'TEACH ') + MOVES[e.move].name, () => teachMove(key, e.move, k) ? `${nm} learned ${MOVES[e.move].name}!` : '', (colDmg(key, e.move) || {}).txt]);
     else { const nx = poolOf(key).filter(e => e.move && MOVES[e.move] && !knownMoves(key).includes(e.move) && scrollFor(key, e.move) === k).sort((a, b) => a.lv - b.lv)[0]; note = nx ? `${nm} can learn ${MOVES[nx.move].name} with it at LV ${nx.lv}.` : `${nm} knows every move this one teaches.`; }
     if(m.length > 1) note = `Pick a move for ${nm} to learn:`; }
   box.innerHTML = `<span class="bcpic"><img alt="" src="${bagIcon(k)}"></span><span class="bctx"><b>${it.name}</b><p>${note}</p></span><span class="bgacts${acts.length > 1 ? ' many' : ''}"></span>`; box.classList.toggle('tall', acts.length > 1); mFresh(box, k + bagWho);
-  for(const [t, f] of acts){ const b = document.createElement('button'); b.type = 'button'; b.className = 'btn small'; b.textContent = t; b.addEventListener('click', () => { const m = f(); if(screens.bag.hidden || !m) return; if(!held && !it.xp) sfx.go(); srSay(m); bagRender(); $('#bagMsg').textContent = m; if(bagFed) bagFill(); const w = $(`#bagWho [data-id="${bagWho}"] canvas`); if(w && !REDUCED) w.animate([{translate:'0 0'}, {translate:'0 -7px'}, {translate:'0 0'}, {translate:'0 -3px'}, {translate:'0 0'}], {duration:420, easing:'ease-out'}); const a = $('#bagInfo .bgacts button'); if(a) a.focus({preventScroll:true}); }); box.querySelector('.bgacts').append(b); }
+  for(const [t, f, dm] of acts){ const b = document.createElement('button'); b.type = 'button'; b.className = 'btn small'; b.textContent = t; if(dm) b.insertAdjacentHTML('beforeend', ` <i class="fd">${dm}</i>`); b.addEventListener('click', () => { const m = f(); if(screens.bag.hidden || !m) return; if(!held && !it.xp) sfx.go(); srSay(m); bagRender(); $('#bagMsg').textContent = m; if(bagFed) bagFill(); const w = $(`#bagWho [data-id="${bagWho}"] canvas`); if(w && !REDUCED) w.animate([{translate:'0 0'}, {translate:'0 -7px'}, {translate:'0 0'}, {translate:'0 -3px'}, {translate:'0 0'}], {duration:420, easing:'ease-out'}); const a = $('#bagInfo .bgacts button'); if(a) a.focus({preventScroll:true}); }); box.querySelector('.bgacts').append(b); }
 }
 let bagFed = null;   // what was just fed: the bar fills once the page is drawn again
 function bagFill(){
