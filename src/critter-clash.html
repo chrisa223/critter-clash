@@ -237,7 +237,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* phones never enla
 .pips{gap:6px;bottom:-6px}
 .pip{width:10px;height:10px}
 #app.large .screen > .cards{zoom:1}
-#app.tutpad .screen{padding-top:calc(var(--tutpad,0px) + var(--pdt));--scrpb:calc(var(--tutpad,0px) + max(var(--pt),calc(var(--sb) + 10px)));padding-bottom:var(--scrpb)}
+#app.tutpad .screen{padding-top:calc(var(--tutpt,0px) + var(--pdt));--scrpb:calc(var(--tutpad,0px) + max(var(--pt),calc(var(--sb) + 10px)));padding-bottom:var(--scrpb)}
 .modepick{gap:18px}
 #play .modepick{gap:14px}
 /* BEACON (work in progress): the starter pick, the run screen between floors, the end of a run */
@@ -747,7 +747,7 @@ i.ixt{cursor:default} i.ixt::before{content:'';height:46px} i.ixt::after{content
 :is(#gaLearn,#gaRem){position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(4,8,22,.82);opacity:0;transition:opacity .2s ease;
   --volt:#ffd45a;--panel:#162246;--muted:#a9b8d8}
 :is(#gaLearn,#gaRem).on{opacity:1}
-#gauntlet.hold *,#app:has(#gauntlet.hold) #mapBtn{visibility:hidden!important}   /* the page waits for the pop-ups (gaFirst) */
+#gauntlet.hold *,#app:has(#gauntlet.hold) :is(#mapBtn,#hdr,#gearBtn){visibility:hidden!important}   /* the page waits for the pop-ups (gaFirst) */
 :is(#gaLearn,#gaRem)[hidden]{display:none}
 .glbox{width:min(100%,360px);display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px 14px 14px;background:var(--panel);box-shadow:var(--pb),0 7px 0 0 rgba(8,4,16,.55);transform:translateY(10px) scale(.96);transition:transform .25s cubic-bezier(.2,.9,.25,1.3)}
 :is(#gaLearn,#gaRem).on .glbox{transform:none}
@@ -887,7 +887,6 @@ button.glrow:active{translate:0 1px}
   display:flex;gap:14px;justify-content:center;flex-wrap:wrap;background:linear-gradient(rgba(18,13,34,0),rgba(18,13,34,.98) 16px)}
 .dock .btn{margin-block:0}
 .dock:not(:has(> :not([hidden]))){display:none}
-#online > :first-child,#royale > :first-child{margin-top:auto}   /* with the pinned bar taking the space below, the menu would hug the top: center it */
 #online:has(#onLobby[hidden]) #onReadyBtn,#royale:has(#brLobby[hidden]) #brReadyBtn{display:none}
 #app.tutpad .dock{bottom:calc(var(--tutpad,0px) - var(--scrpb,24px))}
 .mtile{min-width:0;display:flex;flex-direction:column;gap:5px;padding:3px 3px 4px;background:var(--panel);cursor:var(--cur-hand,pointer);font-family:var(--body);font-weight:600;
@@ -1000,8 +999,25 @@ button.glrow:active{translate:0 1px}
 #play .wbox{--wrim:#3f7f4a}
 #gauntlet .wbox{--wrim:#2c4a7a}
 /* THE CONNECTED WORLD: the MAP button, the lighthouse beam that carries you between places, the island's opening */
-#mapBtn{position:absolute;z-index:15;left:calc(var(--sl) + 8px);top:calc(var(--st) + 8px);width:48px;height:50px;margin:0;padding:4px 2px 3px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;cursor:var(--cur-hand,pointer);touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+/* THE TOP BAR, the same on every menu: MAP on the left, the page's name on a plate in the middle (under it what you have to spend or have
+   found there, or the place it belongs to), SETTINGS on the right. Each page still has its own .step and .panel-title, which hdrSync reads. */
+#hdr{position:absolute;z-index:15;left:50%;translate:-50% 0;top:calc(var(--st) + 8px);width:min(300px,100% - var(--sl) - var(--sr) - 144px);height:50px;box-sizing:border-box;padding:3px 8px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;pointer-events:none;text-align:center;white-space:nowrap;
+  color:#fff3d6;background:linear-gradient(rgba(26,32,66,.96),rgba(12,16,38,.96));box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 0 0 2px #c89a3a,0 0 0 4px #120d1c,0 4px 0 3px rgba(4,4,12,.45)}
+#hdr[hidden],#gearBtn[hidden]{display:none}
+#hdrT{margin:0;font-family:var(--display);font-weight:400;font-size:16px;line-height:1;color:#ffd45a;text-shadow:2px 2px 0 #120d1c;outline:none}
+#hdrS{margin:0;position:relative;display:flex;align-items:center;gap:5px;font-family:var(--label);font-size:17px;line-height:1;letter-spacing:.05em;color:#c9d2ee} #hdrS:empty{display:none}
+#hdrS img{width:18px;height:18px;margin:-3px 0;image-rendering:pixelated} #hdrS b{font-weight:400;color:#fff3d6}
+#hdrVeil{position:absolute;z-index:14;left:0;right:0;top:0;height:calc(var(--st) + 82px);pointer-events:none;opacity:0;transition:opacity .15s;background:linear-gradient(rgba(12,9,26,.95) 72%,rgba(12,9,26,0))} #hdrVeil.on{opacity:1}
+.screen.hdron{--pdt:calc(var(--st) + 74px)}
+.screen.hdron > :is(.step,.panel-title),#gaWs > .bchead,#gaIdx > .bchead,#gaRShop > .gafloor,#gaRun .gatop > .gacoin,#gaRun #gaDoneBtn,#stSign{display:none!important}
+.screen.hdron:not(.worldscr):has(> .dock > :not([hidden]))::before{content:'';flex:none;height:0;margin:auto 0 -8px}   /* what's on the page sits in the middle, between the two bars */
+#app.net-on :is(#hdr,#mapBtn,#gearBtn){top:calc(var(--st) + 60px)} #app.net-on .screen.hdron{padding-top:calc(var(--pdt) + 52px)}
+#mapBtn,#gearBtn,#app #isleLights{position:absolute;z-index:15;left:calc(var(--sl) + 8px);top:calc(var(--st) + 8px);width:48px;height:50px;margin:0;padding:4px 2px 3px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;cursor:var(--cur-hand,pointer);touch-action:manipulation;-webkit-tap-highlight-color:transparent;
   color:#fff3d6;background:linear-gradient(rgba(26,32,66,.96),rgba(12,16,38,.96));box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 0 0 2px #c89a3a,0 0 0 4px #120d1c,0 4px 0 3px rgba(4,4,12,.45);font-family:var(--label);font-size:13px;letter-spacing:.06em;line-height:1;white-space:nowrap}
+#app #gearBtn{left:auto;right:calc(var(--sr) + 8px)} #gearBtn img,#isleLights img{width:28px;height:28px;margin-top:-1px;image-rendering:pixelated} #gearBtn{letter-spacing:.02em}
+#app #isleLights{z-index:4} #isleLights span{color:#ffd45a} :is(#gearBtn,#isleLights):hover{filter:brightness(1.18)} :is(#gearBtn,#isleLights):active{translate:0 2px} :is(#gearBtn,#isleLights):focus-visible{outline:2px dashed #ffe36a;outline-offset:5px}
+#app.intro0 #gearBtn{opacity:0;visibility:hidden}
+html:not(.kbd) :focus-visible{outline:none!important}   /* the keyboard's marker only for people who move with the TAB key, not on every button the game picks for you */
 #mapBtn[hidden]{display:none}
 #mapBtn canvas{width:30px;height:28px;object-fit:contain;image-rendering:pixelated}
 #mapBtn:hover{filter:brightness(1.18)}
@@ -1011,8 +1027,8 @@ button.glrow:active{translate:0 1px}
 #mapBtn.ask canvas{height:20px}
 #mapBtn.glow{animation:mapglow .8s ease-out}
 @keyframes mapglow{30%{box-shadow:0 0 0 2px #fff3b0,0 0 0 4px #120d1c,0 0 22px 8px rgba(255,214,90,.85)}}
-.screen.top1 :is(#gaBackBtn,#netBackBtn,#brBackBtn,#stBackBtn,#suBackBtn,#playBackBtn){display:none!important}   /* MAP stands in for BACK on the first screen of every place */
-#app.isle #title :is(#playBtn,#hsShop),#app.isle #title > .logo{display:none}
+.screen.top1 :is(#gaBackBtn,#netBackBtn,#brBackBtn,#stBackBtn,#suBackBtn,#playBackBtn,#liBackBtn){display:none!important}   /* MAP stands in for BACK on the first screen of every place */
+#app.isle #title :is(#playBtn,#hsShop,#setBtn),#app.isle #title > .logo{display:none}
 #app.isle #play > :is(.panel-title,.dock){display:none}
 .screen.top1 :is(#gaStep,#stStep){display:none}
 /* phones and tablets: MAP sits beside the glass, so the glass stays centered and its arrows flank the arena's name below it */
@@ -1021,7 +1037,6 @@ button.glrow:active{translate:0 1px}
 #app.isle:not(.suwide) #setup #suNext{left:auto;right:calc(50% - min(98px,50% - 60px) - 52px)}
 #app.isle:not(.suwide) #setup .suarr::after{content:'';position:absolute;inset:-7px -4px}
 .campt{color:var(--volt)}
-.btn.isleset.islelit{right:auto;left:calc(var(--sl) + 10px);width:auto;min-width:50px;font-size:9px}
 .islenews{position:absolute!important;z-index:6!important;left:50%;bottom:calc(var(--sb) + 16px);translate:-50% 0;width:max-content;max-width:calc(100% - 28px);box-sizing:border-box;display:flex;align-items:center;gap:10px;padding:8px 14px 7px 10px;text-align:left;color:#fff3d6;background:linear-gradient(rgba(26,32,66,.97),rgba(12,16,38,.97));box-shadow:0 0 0 2px #c89a3a,0 0 0 4px #120d1c,0 5px 0 3px rgba(4,4,12,.45);pointer-events:none}
 .islenews[hidden]{display:none}
 .islenews img{width:36px;height:36px;image-rendering:pixelated;flex:none} .islenews b{display:block;font-family:var(--label);font-weight:400;font-size:20px;line-height:1;letter-spacing:.03em;color:var(--volt)} .islenews small{display:block;margin-top:3px;font-family:var(--label);font-size:15px;line-height:1.05;letter-spacing:.03em;color:#d8cfee}
@@ -1042,18 +1057,15 @@ button.glrow:active{translate:0 1px}
 .lilist li.nx{box-shadow:0 0 0 2px #22110a,0 0 0 4px var(--volt)} .lilist li:not(.on):not(.nx) b{color:#8a7048} .lilist li:not(.on):not(.nx) em{color:#b09a70}
 .lilist li.on{background:linear-gradient(#fff0b8,#ffdf80);box-shadow:0 0 0 2px #c08a24} .lilist li.on img{filter:drop-shadow(0 0 5px #ffb83a);opacity:1} .lilist li.on em{color:#2c7a3a}
 .lidev{display:flex;align-items:center;justify-content:center;gap:12px;font-family:var(--label);font-size:16px;color:#ffb08a} .lidev[hidden]{display:none} .lidev .btn{margin:0;padding:8px 10px 6px;min-height:0} .lidev b{color:#fff}
-@media (min-width:900px) and (min-aspect-ratio:12/10){ .liroom{width:860px} .lilist{grid-template-columns:1fr 1fr} #app #lights .dock{margin-top:0;background:none} .lihead{text-align:center} .libulbs{max-width:640px;margin-inline:auto} .libulbs i{width:13px;height:17px} .libulbs i.big{width:18px;height:23px} }
+@media (min-width:900px) and (min-aspect-ratio:12/10){ .liroom{width:860px} .lilist{grid-template-columns:1fr 1fr} .lihead{text-align:center} .libulbs{max-width:640px;margin-inline:auto} .libulbs i{width:13px;height:17px} .libulbs i.big{width:18px;height:23px} }
 #beam{position:absolute;inset:0;z-index:14;overflow:hidden;pointer-events:none}
 #beam i{position:absolute;top:-6%;bottom:-6%;left:0;width:64%;margin-left:-32%;will-change:translate;
   background:linear-gradient(90deg,rgba(255,210,90,0) 0 6%,rgba(255,196,80,.16) 6% 16%,rgba(255,206,96,.32) 16% 28%,rgba(255,224,140,.55) 28% 40%,rgba(255,243,196,.85) 40% 60%,rgba(255,224,140,.55) 60% 72%,rgba(255,206,96,.32) 72% 84%,rgba(255,196,80,.16) 84% 94%,rgba(255,210,90,0) 94%);
   clip-path:polygon(41% 0,59% 0,100% 100%,0 100%)}
-.isleset{position:absolute!important;z-index:4!important;right:calc(var(--sr) + 10px);top:calc(var(--st) + 10px)}
-.btn.isleset{width:50px;font-size:8px}
-.isleset img{width:24px;height:24px}
 .signcoin{display:flex;align-items:center;gap:3px}
 .signcoin img{width:clamp(9px,3cqw,13px);height:clamp(9px,3cqw,13px);image-rendering:pixelated}
-#play .wsign,#play .isleset{transition:opacity .35s,scale .35s cubic-bezier(.2,.8,.3,1.4)}
-#play.intro .wsign,#play.intro .isleset{opacity:0;scale:.6;pointer-events:none;visibility:hidden}
+#play .wsign,#play #isleLights{transition:opacity .35s,scale .35s cubic-bezier(.2,.8,.3,1.4)}
+#play.intro .wsign,#play.intro #isleLights{opacity:0;scale:.6;pointer-events:none;visibility:hidden}
 .isleintro{position:absolute!important;inset:0;z-index:6!important;margin:0;padding:max(calc(5vh/var(--uiz,1)),20px) 16px max(calc(9vh/var(--uiz,1)),40px);border:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;cursor:var(--cur-hand,pointer);color:inherit;-webkit-tap-highlight-color:transparent;
   background:linear-gradient(rgba(8,12,40,.55),rgba(8,12,40,0) 34% 70%,rgba(8,12,40,.6))}
 .isleintro[hidden]{display:none}
@@ -1222,7 +1234,7 @@ button.glrow:active{translate:0 1px}
 .brr:first-child .brp{color:#ffe95c}
 .brr .brc{font-size:13px;color:#bdb6cc}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
-#app.large .screen > *{zoom:1.15}
+#app.large .screen > *{zoom:1.15} #app.large :is(.temir,.tename){max-width:100%}
 #app.large #coachCard,#app.large #netbar{zoom:1.12}
 .setrow{display:flex;flex-direction:column;gap:14px;width:100%;max-width:340px}
 .setbtn{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left}
@@ -1341,7 +1353,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 .card.locked .art::after{content:"LOCKED";position:absolute;left:50%;top:50%;translate:-50% -50%;font-family:var(--label);font-size:16px;letter-spacing:.08em;background:var(--ink);color:var(--cream);padding:4px 8px 3px}
 /* A CRITTER'S PAGE: its card (the same design as in the grid, big, with its 3 moves on it) and a panel of tabs beside or under it.
    monFit() sets the card's scale (--mk) and the panel's height (--sh) so it all fits without scrolling. */
-#monster{gap:10px;--pt:12px;justify-content:center}
+#monster{gap:10px;--pt:12px;justify-content:safe center}
 .mc{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%}
 #monster.two .mc{flex-direction:row;justify-content:center;gap:34px}
 .mcard{--suit:#f7cf2e;position:relative;flex:none;width:260px;height:364px;zoom:var(--mk,1);padding:14px 16px 13px;display:flex;flex-direction:column;align-items:center;gap:5px;background:var(--cream);color:var(--ink);
@@ -1385,7 +1397,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 #monster.short .evo-chain{flex-wrap:nowrap;gap:3px}
 #monster.short .evo-node{width:76px;padding:4px 3px 3px;font-size:12px}
 #monster.short .evo-node :is(img,canvas){width:42px;height:42px}
-#monster.short .monfeed .hint{font-size:14px}
+#monster.short .monfeed .hint{font-size:14px} #monster.short #monTip .mrkeys{display:none}
 #monster.short #monEvoBtn{padding:8px 14px 7px;min-height:0}
 #monster.short #monSnacks:not(:has(button:enabled)),#monster.short [data-p="grow"] #monEvoH{display:none}
 #monster .mcpane .evo-chain{flex:none}
@@ -1607,10 +1619,9 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}   /* screen titles
 .trward{width:100%;display:flex;align-items:center;gap:14px;text-align:left} .trward canvas{flex:none;width:64px;height:84px;image-rendering:pixelated;background:radial-gradient(#fffdf0,#e0c48c);box-shadow:0 0 0 2px #8a5a30} .trward b{display:block;font-family:var(--label);font-weight:400;font-size:21px;line-height:1} .trward p{margin:3px 0 7px;font-family:var(--label);font-size:16px;line-height:1.05} .trward .btn{margin:0 0 4px 3px;font-family:var(--label);font-size:19px;line-height:1;padding:9px 13px 7px}
 .trcos{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px} .trcos div{align-content:center;overflow:hidden;display:grid;justify-items:center;gap:2px;padding:6px 2px 4px;font-family:var(--label);font-size:14px;line-height:.95;text-align:center;background:#d8c090;box-shadow:0 0 0 2px #8a5a30} .trcos img{width:30px;height:30px;image-rendering:pixelated;filter:saturate(.5)} .trcos small{font-family:var(--label);font-size:14px;color:#94561c}
 @media (min-height:761px) and (max-width:899px){ .trroom .trpane.bcscroll{height:clamp(186px,calc(100dvh - 588px - var(--st) - var(--sb)),300px)} }
-@media (max-width:899px){ #trainer > .panel-title{margin-bottom:18px} }   /* the card starts below the MAP button */
 #app :is(#trainer,#trainerEdit).placed .dock{padding-top:14px;background:linear-gradient(rgba(16,13,30,0),rgba(16,13,30,.92) 34%)}   /* always on screen; the page scrolls under it */
 #trainerEdit .dock{gap:14px;justify-content:center}
-@media (min-width:700px){ #app :is(#trainer,#trainerEdit).placed .dock{margin-top:0;background:none} }   /* room to spare: the whole page sits in the middle */
+@media (min-width:700px){ #app :is(#trainer,#trainerEdit).placed .dock{background:none} }
 @media (max-height:860px) and (max-width:899px){ #trainer .tcard{zoom:.92} .trward canvas{width:52px;height:68px} .trward b{display:none} .trward p{margin:0 0 6px} .trpane{padding:10px;gap:8px} }
 @media (max-height:760px){ #trainer{gap:9px} #trainer .tcard{zoom:.78} .trpane{height:184px;padding:10px;gap:7px} }
 @media (max-height:700px){ #trainer .tcard{zoom:.7} .trpane{height:158px} }
@@ -1973,7 +1984,7 @@ html.reduced .drag-ghost{rotate:none}
 .mvrow span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mvrow em{font-style:normal;color:#8a7fa0;font-size:11px;flex:none}
 .mvrow.lock:has(.fd){display:grid;grid-template-columns:auto 1fr auto;row-gap:3px} .mvrow.lock:has(.fd) em{grid-area:2/2} .mvrow.lock .fd{grid-area:1/3/3/4;align-self:center}   /* locked: the level under the name */
-#app:has(.cwrap.open) #mapBtn{visibility:hidden}   /* a flipped card may lie under it: DONE first, then MAP */
+#app:has(.cwrap.open) :is(#mapBtn,#hdr,#gearBtn){visibility:hidden}   /* a flipped card may lie under it: DONE first, then MAP */
 .mvrow .fd{flex:none;font-style:normal;font-size:12px;line-height:1;background:var(--ink);color:var(--cream);padding:2px 4px 1px}
 .mvrow.lock .fd{background:#8a7fa0}
 .mvrow.lock{background:#e6dfcc;color:#8a7fa0;cursor:var(--cur-arrow,default)}
@@ -2004,7 +2015,6 @@ html.reduced .drag-ghost{rotate:none}
 /* THE CLIMB SCREEN: three pages in one panel (#gaRun[data-pg]). The main one shows only the floor, who's next, your team and
    the battle button; TEAM (or tapping a teammate) shows one critter, BAG shows the items. On both, the portraits on top pick who. */
 #gauntlet.climbing > :is(.step,.panel-title){display:none}
-#app:has(#gauntlet:not([hidden]) #gaRun:not([hidden]):is([data-pg="mon"],[data-pg="bag"])) #mapBtn{display:none}   /* DONE first, then MAP */
 #gaRun{flex:none} #gaRun .gatag{display:none} #gaRun .ganext img.ic{image-rendering:pixelated}
 #gaRun .gaslot .gsi{font-family:var(--label);font-size:13px} #gaRun .gaslot .gsi img{width:20px;height:20px}
 #gaRun .gahold{display:grid;grid-template-columns:1fr} #gaRun .gahold .btn i{margin-left:auto}
@@ -2175,6 +2185,8 @@ html.reduced .drag-ghost{rotate:none}
   <div id="netbar" hidden role="status"><span id="netbarCode"></span><span id="netbarText"></span></div>
 
   <button id="mapBtn" type="button" aria-label="Map: back to the island" hidden><canvas id="mapIc" width="16" height="16" aria-hidden="true"></canvas><span id="mapLbl">MAP</span></button>
+  <div id="hdrVeil" aria-hidden="true"></div><header id="hdr" hidden><h2 id="hdrT"></h2><p id="hdrS"></p></header>
+  <button id="gearBtn" type="button" aria-label="Settings" hidden><img alt="" data-ic="gear"><span>SETTINGS</span></button>
   <canvas id="placeCv" aria-hidden="true" hidden></canvas>
   <div id="beam" aria-hidden="true" hidden></div>
   <div id="sparkfly" aria-hidden="true"></div>
@@ -2233,7 +2245,7 @@ html.reduced .drag-ghost{rotate:none}
     <p class="hint" id="frMsg" aria-live="polite"></p>
     <ol class="frlist" id="frReqs" aria-label="People who added you" hidden></ol>
     <ol class="frlist" id="frList" aria-label="Your friends"></ol>
-    <button class="btn alt" id="frBackBtn" type="button">BACK</button>
+    <div class="dock"><button class="btn alt" id="frBackBtn" type="button">BACK</button></div>
   </section>
 
   <section id="lights" class="screen" hidden>
@@ -2256,7 +2268,7 @@ html.reduced .drag-ghost{rotate:none}
       </div>
     </form>
     <p class="hint" id="codeMsg" aria-live="polite"></p>
-    <button class="btn alt" id="codesBackBtn" type="button">BACK</button>
+    <div class="dock"><button class="btn alt" id="codesBackBtn" type="button">BACK</button></div>
   </section>
 
   <section id="store" class="screen" hidden>
@@ -2303,7 +2315,7 @@ html.reduced .drag-ghost{rotate:none}
       <div class="bcplaque" id="bagInfo"></div>
     </div>
     <p id="bagMsg" aria-live="polite"></p>
-    <button class="btn alt" id="bagBackBtn" type="button">BACK</button>
+    <div class="dock"><button class="btn alt" id="bagBackBtn" type="button">BACK</button></div>
   </section>
 
   <section id="collection" class="screen" hidden>
@@ -2353,7 +2365,7 @@ html.reduced .drag-ghost{rotate:none}
         <div class="mcinfo"><p class="mon-tip" id="monTip"></p><div class="mon-info" id="monInfo" aria-live="polite" hidden></div></div>
       </div>
     </div>
-    <button class="btn alt" id="monBackBtn" type="button">BACK</button>
+    <div class="dock"><button class="btn alt" id="monBackBtn" type="button">BACK</button></div>
   </section>
 
   <section id="trainer" class="screen" hidden>
@@ -2504,7 +2516,7 @@ html.reduced .drag-ghost{rotate:none}
       <button class="btn alt setbtn" id="setStory" type="button" hidden><b class="sl">STORY &amp; TIPS<small>Watch the opening again and hear everyone's tips.</small></b><span>REPLAY</span></button>
       <button class="btn alt setbtn setreset" id="setReset" type="button"><b class="sl">RESET PROGRESS<small id="setResetHint">Erase your progress and start over.</small></b><span>RESET</span></button>
     </div>
-    <button class="btn alt" id="setDone" type="button">BACK</button>
+    <div class="dock"><button class="btn alt" id="setDone" type="button">BACK</button></div>
   </section>
 
   <section id="select" class="screen" hidden>
@@ -2543,8 +2555,7 @@ html.reduced .drag-ghost{rotate:none}
       </div></div>
     </div>
     <div class="dock"><button class="btn alt" id="playBackBtn" type="button">BACK</button></div>
-    <button class="btn alt hsu isleset isleonly" id="isleSetBtn" type="button" aria-label="Settings" title="Settings" hidden><img alt="" data-ic="gear"><span>SETTINGS</span></button>
-    <button class="btn alt hsu isleset islelit isleonly" id="isleLights" type="button" aria-label="Island lights" title="Island lights" hidden><img alt="" data-ic="lantern"><span id="isleLightsN">0/20</span></button>
+    <button class="isleonly" id="isleLights" type="button" aria-label="Island lights" title="Island lights" hidden><img alt="" data-ic="lantern"><span id="isleLightsN">0/20</span></button>
     <div class="islenews" id="isleNews" hidden></div>
     <button id="isleIntro" class="isleintro" type="button" hidden><b class="logo">CRITTER<span>CLASH</span></b><i class="tapstart">TAP TO START</i></button>
   </section>
@@ -2709,7 +2720,7 @@ html.reduced .drag-ghost{rotate:none}
       <button class="btn alt" id="pkBagBtn" type="button" hidden>USE ITEMS</button>
       <button class="btn alt" id="pkSkipBtn" type="button" hidden>SKIP</button>
     </div>
-    <button class="btn alt" id="pkBackBtn" type="button">BACK</button>
+    <div class="dock"><button class="btn alt" id="pkBackBtn" type="button">BACK</button></div>
   </section>
 
   <section id="shop" class="screen" hidden>
@@ -2829,7 +2840,7 @@ html.reduced .drag-ghost{rotate:none}
     <div class="bctabs" id="dumTabs" role="group" aria-label="What to change"></div>
     <div id="dumMoves" hidden><p class="dumh">ON THE BUTTONS</p><div id="dumOnBtn"></div><p class="dumh">OTHER MOVES IT KNOWS</p><div id="dumMore"></div><p class="dumline" id="dumLine" aria-live="polite"></p></div>
     <div class="bcscroll" id="dumScroll"><div class="favgrid" id="dumGrid" role="group" aria-label="Your critters"></div></div>
-    <button class="btn alt" id="dumBackBtn" type="button">BACK TO TRAINING</button>
+    <div class="dock"><button class="btn alt" id="dumBackBtn" type="button">BACK</button></div>
   </section>
 
   <section id="pausemenu" class="screen" hidden>
@@ -11799,7 +11810,7 @@ function show(name){
   if(name !== 'monster') monAnimStop();
   if(ISLE){ isleSync(name); if(name !== 'result') sparkEnd(); }
   if(name === 'title'){ try{ homeStart(); }catch(e){} setTimeout(homeStart, 0); }   // the home scene (it stops by itself when the screen changes)
-  if(name && screens[name]){ const h = screens[name].querySelector('h1,h2'); if(h){ h.tabIndex = -1; try{ h.focus({preventScroll:true}); }catch(e){} } }
+  if(name && screens[name]){ const h = !$('#hdr').hidden ? $('#hdrT') : screens[name].querySelector('h1,h2'); if(h){ h.tabIndex = -1; try{ h.focus({preventScroll:true}); }catch(e){} } }
 }
 /* ================= MOTION =================
    One place makes every change on screen move smoothly. Going from one menu to another, the dark backdrop stays put and
@@ -12059,7 +12070,7 @@ if(SIDEWAYS.addEventListener) SIDEWAYS.addEventListener('change', onSideways); e
 if(FS.standalone()) lockPortrait();
 $('#setFull').addEventListener('click', fullToggle);
 let settingsFrom = 'title';
-function openSettings(from){ settingsFrom = from; applySettings(); resetArm(false); $('#setReset').hidden = from === 'pause'; $('#setStory').hidden = !ISLE || from === 'pause'; show('settings'); }   // no RESET PROGRESS in the middle of a battle
+function openSettings(from){ settingsFrom = from; applySettings(); resetArm(false); const busy = from === 'pause' || !!(net.room || net.on || net.lobby); $('#setReset').hidden = busy; $('#setStory').hidden = !ISLE || busy; show('settings'); }   // no RESET PROGRESS in the middle of a battle
 const movesEl = $('#moves'), pauseBtn = $('#pause');
 let moveBtns = [], swBtn = null;
 // TRAINING on the TARGET DUMMY: the button under pause (and in the pause menu) sends in another of your critters without leaving
@@ -13348,7 +13359,7 @@ function homeSayAim(){
   el.style.left = left + 'px'; el.style.setProperty('--tail', Math.max(6, Math.min(bw - 16, cx - left - 5)) + 'px');
 }
 // the scene sizes itself (it fills what the screen has left); only the bubble needs re-aiming
-function homeRefit(){ const was = HOME.fit && HOME.fit.s, f = worldFit($('#hsCv'), $('#home'), HOME_W, HOME_CH, [$('#title > .logo'), $('#campT'), $('#devTag')], [$('#title > .hicons')]);
+function homeRefit(){ const was = HOME.fit && HOME.fit.s, f = worldFit($('#hsCv'), $('#home'), HOME_W, HOME_CH, [$('#title > .logo'), $('#hdr'), $('#devTag')], [$('#title > .hicons')]);
   if(f){ HOME.fit = f; if(f.s !== was) homeSayAim(); } return f; }   // the scene changed size: the bubble follows
 function homeFit(){ if(!screens.title.hidden){ homeRefit(); homeSayAim(); } }
 addEventListener('resize', () => { if(!screens.title.hidden) homeFit(); });
@@ -13486,7 +13497,7 @@ function openTrainerEdit(isNew){
   teTab = 'b'; teGlint = 0; teNew = isNew; teTouched = {}; teLook = Object.assign({}, trainer || TR_DEFAULT);
   $('#teStep').textContent = isNew ? 'NEW TRAINER' : 'MY TRAINER';
   $('#teWhy').hidden = !(isNew && afterTrainer);
-  $('#teTitle').textContent = isNew ? 'CREATE YOUR TRAINER' : 'CHANGE OUTFIT';
+  $('#teTitle').textContent = isNew ? 'NEW TRAINER' : 'CHANGE OUTFIT';
   $('#teDone').textContent = isNew ? 'DONE' : 'SAVE';
   $('#teName').value = isNew ? '' : teLook.n; syncNameReq();
   trCheer = 0; syncTrainerEdit(); show('trainerEdit'); trAnim();
@@ -13878,8 +13889,8 @@ function monDots(key){   // a dot on a tab with something to do
 }
 // the card's scale and the panel's height: side by side when it's wide, stacked on a phone, never taller than the screen
 function monFit(){
-  const sc = screens.monster; if(sc.hidden) return; const cs = getComputedStyle(sc), W = sc.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), H = sc.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - $('#monBackBtn').offsetHeight - 24;
-  const two = W >= 640, k = two ? clamp(Math.min(H/368, (W*.42)/264), .5, 1.65) : clamp(Math.min((W - (ISLE ? 118 : 20))/264, H*(H < 580 ? .46 : .5)/364), .6, 1.25), ch = 364*k;
+  const sc = screens.monster; if(sc.hidden) return; const cs = getComputedStyle(sc), z = app.classList.contains('large') ? 1.15 : 1, W = (sc.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight))/z, H = (sc.clientHeight - parseFloat(cs.paddingTop) - 12)/z - $('#monster > .dock').offsetHeight;   // z: LARGE TEXT draws the page bigger
+  const two = W >= 640, k = two ? clamp(Math.min(H/368, (W*.42)/264), .5, 1.65) : clamp(Math.min((W - (ISLE ? 118 : 20))/264, H*(H < 580 ? .46 : .5)/364), .5, 1.25), ch = 364*k;
   sc.classList.toggle('two', two); sc.classList.toggle('short', !two && H < 580); sc.style.setProperty('--mk', k.toFixed(3));
   const sh = Math.max(190, two ? ch/clamp(Math.min(H/500, (W*.5)/440), .9, 1.45) : H - ch - 14), ih = Math.round(two ? clamp(sh*.32, 92, 170) : clamp(sh*.29, 84, 130)); sc.style.setProperty('--sh', Math.floor(sh) + 'px'); sc.style.setProperty('--ih', ih + 'px');
   const pk = two ? clamp(Math.min(H/500, (W*.5)/440), .9, 1.45) : 1; sc.style.setProperty('--pk', pk.toFixed(3)); sc.style.setProperty('--pw', Math.min(480, Math.floor((W - 264*k - 40)/pk)) + 'px');
@@ -15416,21 +15427,52 @@ function isleIntroOff(){ $('#isleIntro').hidden = true; screens.play.classList.r
 function isleBoot(){ openPlay(); screens.play.classList.add('intro'); const b = $('#isleIntro'); b.hidden = false; try{ b.focus({preventScroll:true}); }catch(e){} }
 // (for now, dev mode plays the opening on every start; players see it once)
 function isleStart(){ ac(); sfx.go(); isleIntroOff(); if(!story.seen || DEV){ beamNow(0); storyOpen(); return; } isleIn(); }
-const MAP_OFF = new Set(['play', 'lights', 'story', 'trainerEdit', 'pack', 'evolve', 'result', 'pause', 'dumPick']);
+const MAP_OFF = new Set(['play', 'story', 'pack', 'evolve', 'result', 'pause', 'dumPick']);
 const isleNow = () => Object.keys(screens).find(k => !screens[k].hidden);
-const isleTop = k => k === 'title' || k === 'setup' || k === 'selectMode' || (k === 'online' && onView === 'choice') || (k === 'royale' && brView === 'choice') || (k === 'store' && st.v === 'hub') || (k === 'gauntlet' && gaV === 'hub');   // a place's first screen: MAP is its way back
+const isleTop = k => k === 'title' || k === 'lights' || k === 'setup' || k === 'selectMode' || (k === 'online' && onView === 'choice') || (k === 'royale' && brView === 'choice') || (k === 'store' && st.v === 'hub') || (k === 'gauntlet' && gaV === 'hub');   // a place's first screen: MAP is its way back
 function isleSync(name){
   if(name === undefined) name = isleNow() || null;
-  const b = $('#mapBtn'), on = !!name && !MAP_OFF.has(name) && !(name === 'settings' && settingsFrom === 'pause');
+  const b = $('#mapBtn'), on = !!name && !MAP_OFF.has(name) && !(name === 'settings' && settingsFrom === 'pause') && !(name === 'trainerEdit' && teNew);
   b.hidden = !on; mapAsk(false); if(name && screens[name]) screens[name].classList.toggle('top1', on && isleTop(name)); app.classList.toggle('ismap', on);
   if(name === 'result') { const R = screens.result; if(performance.now() - (R._field || -1e9) > 400) R.classList.remove('field'); }   // only a result shown on the field keeps its layout (isleResult, just before)
   else if(cv.style.transform && name === 'setup' && !REDUCED){   // NEW FOE: the field slides back quickly, then its name tags and buttons come in, in place
     cv.style.transition = 'transform .26s cubic-bezier(.4,0,.2,1)'; cv.style.transform = ''; setTimeout(() => { cv.style.transition = ''; if(screens.result.hidden) cv.classList.remove('lift'); }, 300);
     $('#suWorld').animate([{opacity:0}, {opacity:1}], {duration:180, delay:210, easing:'ease-out', fill:'backwards'}); }
   else if(cv.style.transform){ cv.style.transform = ''; setTimeout(() => { if(screens.result.hidden) cv.classList.remove('lift'); }, 720); }
-  placeSync(name);
+  hdrSync(name); placeSync(name);
   if(name === 'play') setTimeout(() => { if(screens.play.hidden) return; if(!mcRaf){ mcSet(); mcStart(); } isleIn(); }, 0);
 }
+/* THE TOP BAR's words. HDR_SUB: the line under a page's name, [text, icon]: what you spend there, how much of it you have, or where you are. */
+const HDR_OFF = new Set(['play', 'story', 'setup', 'evolve', 'result']), GEAR_OFF = new Set(['settings', 'pause', 'dumPick', 'story', 'evolve', 'result', 'pack']);
+const hdrCoins = () => { if(!coins) coinLoad(); return [`<b>${coins.c}</b>`, 'coin']; }, hdrTx = id => $(id).textContent;
+const HDR_SUB = {title: hdrCoins, bag: hdrCoins, store: hdrCoins, collection: () => [hdrTx('#colCount')], monster: () => ['MY CRITTERS'], trainer: () => ['CAMP'], friends: () => ['CAMP'], codes: () => ['CAMP'], trainerEdit: () => [teNew ? 'MAKE YOUR OWN' : 'MY TRAINER'],
+  lights: () => [`<b>${hdrTx('#liN')}</b> OF ${LAMPS} LIT`, 'lantern'], online: () => ['PLAY ONLINE'], royale: () => ['PLAY ONLINE'], settings: () => ['SOUND, TEXT, MOTION'], dumPick: () => ['TRAINING'], pause: () => ['THE BATTLE WAITS'],
+  gauntlet: () => gaV === 'ws' ? [`<b>${hdrTx('#wsOil')}</b> OIL`, 'oil'] : gaV === 'idx' ? [`<b>${hdrTx('#ixN')}</b> FOUND`, 'look'] : gaV === 'hub' ? [gaBest() ? `BEST: FLOOR <b>${gaBest()}</b>` : 'CLIMB THE LIGHTHOUSE'] : gaRun && !['start', 'rec', 'over'].includes(gaV) ? [`<b>${gaV === 'rshop' ? hdrTx('#rsCoins') : gaV === 'run' ? hdrTx('#gaCoins') : gaRun.coins}</b> SPARKS`, 'spark'] : ['BEACON']};
+function hdrSync(name){
+  if(name === undefined) name = isleNow() || null; const H = $('#hdr'), G = $('#gearBtn'), S = name && screens[name], tray = !!name && suTray(name), on = !!S && !HDR_OFF.has(name) && !tray;
+  if(S) S.classList.toggle('hdron', on); H.hidden = !on; G.hidden = !name || GEAR_OFF.has(name) || (name === 'trainerEdit' && teNew); hdrVeil(); if(!on){ hdrGear(); return; }
+  const own = [...S.children].filter(e => e.matches('.panel-title')).pop(), st_ = [...S.children].find(e => e.matches('.step')), t = name === 'monster' ? hdrTx('#monName') : name === 'online' && onView === 'lobby' ? 'LOBBY' : name === 'gauntlet' && gaV === 'run' && gaPg ? (gaPg === 'bag' ? 'BAG' : 'TEAM') : own ? own.textContent : '', [sub, ic] = HDR_SUB[name] ? HDR_SUB[name]() : [st_ ? st_.textContent : ''];
+  const T = $('#hdrT'), html = sub ? (ic ? `<img alt="" src="${gaItemIcon(ic)}">` : '') + `<span>${sub}</span>` : ''; if(T.textContent !== t) T.textContent = t; if($('#hdrS')._h !== html){ $('#hdrS')._h = html; $('#hdrS').innerHTML = html; }
+  T.style.fontSize = Math.min(16, Math.max(8, Math.floor((H.clientWidth - 14)/Math.max(1, t.length)))) + 'px';   // the display letters are as wide as they are tall
+  hdrGear(); const B = $('#hdrS'); B.style.fontSize = ''; if(B.scrollWidth > H.clientWidth - 14) B.style.fontSize = Math.max(11, Math.floor(17*(H.clientWidth - 14)/B.scrollWidth)) + 'px';
+}
+function hdrGear(){ const G = $('#gearBtn'), e = G.lastElementChild; if(G.hidden) return; e.style.fontSize = ''; if(e.offsetWidth > 46) e.style.fontSize = Math.floor(parseFloat(getComputedStyle(e).fontSize)*46/e.offsetWidth) + 'px'; }   // until the game's narrow letters have loaded
+if(document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => { hdrGear(); hdrSync(); });
+function hdrVeil(){ const S = document.querySelector('.screen.hdron:not([hidden])'), v = $('#hdrVeil'), on = !!S && !S.classList.contains('worldscr') && S.scrollTop > 6; if(v._on !== on){ v._on = on; v.classList.toggle('on', on); } }
+app.addEventListener('scroll', hdrVeil, {capture:true, passive:true}); addEventListener('resize', () => hdrSync());
+{ const mo = new MutationObserver(() => hdrSync()); for(const e of [...document.querySelectorAll('.screen > :is(.step,.panel-title)'), ...['#gaCoins', '#rsCoins', '#wsOil', '#ixN', '#liN', '#stSignN', '#monName'].map(q => $(q))]) mo.observe(e, {childList:true, characterData:true, subtree:true}); }
+/* SETTINGS from anywhere: it remembers the page it was opened from, and BACK opens that page again */
+let gearRet = null;
+function gearOpen(){ const k = isleNow(); if(!k || GEAR_OFF.has(k)) return; ac(); sfx.blip(); if(tut.on) tutEnd(); flipReset(); gearRet = {k, v: gaV, pg: gaPg, from: monFrom}; openSettings('gear'); }
+function gearBack(){
+  const q = gearRet || {k:ROOT}, k = q.k; gearRet = null;
+  if(k === 'play') openPlay(); else if(k === 'store') openStore(); else if(k === 'trainer') openTrainer(); else if(k === 'lights') openLights(); else if(k === 'friends') openFriends(); else if(k === 'bag') openBag(bagFrom);
+  else if(k === 'monster'){ openMonster(monKey); monFrom = q.from; }
+  else if(k === 'gauntlet'){ show('gauntlet'); gaView(q.v, q.pg); }
+  else { show(k); if(k === 'trainerEdit') trAnim(); if(k === 'royale' && brView === 'choice') brHeroStart(); }
+}
+$('#gearBtn').addEventListener('click', gearOpen);
+addEventListener('keydown', e => { if(e.key === 'Tab') document.documentElement.classList.add('kbd'); }, true); addEventListener('pointerdown', () => document.documentElement.classList.remove('kbd'), true);
 let mapT = 0;
 function mapAsk(on){ clearTimeout(mapT); const b = $('#mapBtn'); b.classList.toggle('ask', on); $('#mapLbl').textContent = on ? 'LEAVE ROOM?' : 'MAP'; if(on) mapT = setTimeout(() => mapAsk(false), 3500); }
 function goMap(){
@@ -15548,7 +15590,7 @@ function placeBase(k, r, W_, H_, hz, mid, g){   // everything that stands still
   } else if(ROOMS[k]){ ROOMS[k].base(r, W_, H_, mid, bands);
   } else {
     bands(0, hz, ['#0e1230', '#161c42', '#222a58', '#34386a']); for(let x = 0; x < W_; x++){ const h = Math.round(10 + 5*Math.sin(x*.05) + 3*Math.sin(x*.13)); r(x, hz - h, 1, h, '#1c2a44'); } bands(hz, H_, ['#2e4a3c', '#284236', '#223a30', '#1c3028']);
-    for(let y = -8; y <= 8; y++){ const w = Math.round(Math.sqrt(64 - y*y)); r(mid + 48 - w, 13 + y, w*2, 1, '#f0e8c8'); }
+    for(let y = -8; y <= 8; y++){ const w = Math.round(Math.sqrt(64 - y*y)); r(mid + 48 - w, 42 + y, w*2, 1, '#f0e8c8'); }
     const x = mid - 24, y = hz - 14; for(let i = 0; i < 36; i++){ const w = 1 + Math.round(i*.62); r(x - w, y + i, w*2 + 1, 1, i % 9 > 6 ? '#a85028' : '#c86c34'); r(x + Math.max(0, w - 6), y + i, Math.min(6, w) + 1, 1, '#8a3e22'); } for(let i = 12; i < 36; i++){ const w = Math.round((i - 12)*.4); r(x - w, y + i, w*2 + 1, 1, i > 26 ? '#6a3a20' : '#3a2030'); }
     r(x, y - 6, 1, 6, '#5a3820'); r(x + 1, y - 6, 7, 4, '#ffd45a'); r(mid + 3, hz + 23, 18, 3, '#6a4020'); r(mid + 26, hz + 20, 20, 5, '#5a3820'); r(mid + 26, hz + 20, 3, 5, '#a87a4a');
     for(const [d, h] of [[-62, 40], [-78, 52], [64, 46], [82, 58], [-104, 48], [110, 50], [-140, 54], [146, 56]]) for(let q = 0; q < h; q++){ const w = Math.round((q % 12)*.7 + q*.16); r(mid + d - w, hz + 12 - h + q, w*2 + 1, 1, '#12241f'); }
@@ -15915,7 +15957,7 @@ const isleSteps = () => [
   {screen:'play', target:()=>$('#isleLights'), place:'bottom', text:`Every time you <b>level up</b>, another light comes on. Tap here to see them all. The last one is the <b>lighthouse</b>, and I'd love to see that again.`},
   {screen:'play', target:()=>$('#campBtn'), place:'top', text:`That tent is your <b>camp</b>. Your critters are settling in already, and it's where you change your look or find your friends.`},
   {screen:'play', target:()=>$('#spBtn'), place:'top', text:`The signs tell you what's where. I'd start with Bram at <b>VS COMPUTER</b>: he'll teach you to battle, and nobody's watching.`},
-  {screen:'play', place:'top', nextLabel:'GOT IT', text:`If you ever get turned around, <b>MAP</b> in the top corner${matchMedia('(hover:hover) and (pointer:fine)').matches ? ' (or the <b>M</b> key)' : ''} brings you back here. Off you go!`},
+  {screen:'play', place:'top', nextLabel:'GOT IT', text:`If you ever get turned around, <b>MAP</b> in the top corner${matchMedia('(hover:hover) and (pointer:fine)').matches ? ' (or the <b>M</b> key)' : ''} brings you back here from anywhere, and <b>SETTINGS</b> is in the other corner. Off you go!`},
 ];
 if(ISLE){
   app.classList.add('isle'); for(const el of document.querySelectorAll('.isleonly')) el.hidden = false; $('#campT').hidden = false;
@@ -15924,7 +15966,6 @@ if(ISLE){
   $('#campBtn').addEventListener('click', () => { ac(); sfx.blip(); state = 'title'; show('title'); });
   $('#shopSignBtn').addEventListener('click', () => { ac(); sfx.blip(); openStore(); });
   $('#isleLights').addEventListener('click', () => { ac(); sfx.blip(); openLights(); }); $('#liBackBtn').addEventListener('click', () => { sfx.blip(); openPlay(); }); for(const b of document.querySelectorAll('#liDev button')) b.addEventListener('click', () => lightsDev(+b.dataset.d));
-  $('#isleSetBtn').addEventListener('click', () => { ac(); sfx.blip(); openSettings('play'); });
   $('#setStory').addEventListener('click', () => { ac(); sfx.go(); tutSeen = {}; try{ STORE.setItem('critterclash.tutorial', '{}'); }catch(e){} beamNow(0); storyOpen(); });   // the tips come back as each place is visited; progress isn't touched
   $('#mapBtn').addEventListener('click', goMap); $('#isleIntro').addEventListener('click', isleStart);
   $('#syNext').addEventListener('click', () => { ac(); storyNext(); }); screens.story.addEventListener('click', () => { if(sy.end && performance.now()/1000 - sy.t0 > .5) endNext(); }); $('#sySkip').addEventListener('click', () => { sfx.blip(); storyEnd(); });
@@ -16638,7 +16679,7 @@ function gaLoad(){
       gaRun = r; gaSel = clamp(gaSel, 0, r.team.length - 1); try{ gaStopLvFix(); gaCapFix(); }catch(e){} return; } }catch(e){}
   gaRun = null;
 }
-function gaSave(){ try{ if(gaRun) STORE.setItem('critterclash.gauntlet', JSON.stringify(gaRun)); else STORE.removeItem('critterclash.gauntlet'); }catch(e){} bcpSeen(); }
+function gaSave(){ try{ if(gaRun) STORE.setItem('critterclash.gauntlet', JSON.stringify(gaRun)); else STORE.removeItem('critterclash.gauntlet'); }catch(e){} bcpSeen(); if(!$('#hdr').hidden) hdrSync(); }
 const gaBest = () => { try{ return Math.max(0, parseInt(STORE.getItem('critterclash.gbest') || '0', 10) || 0); }catch(e){ return 0; } };
 function gaRng(seed){ let h = 2166136261 >>> 0; for(const ch of String(seed)){ h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
   return n => { h ^= h << 13; h >>>= 0; h ^= h >>> 17; h ^= h << 5; h >>>= 0; return h % n; }; }
@@ -17001,7 +17042,7 @@ const h2 = v => Math.round(v*2)/2;
 let ptBox = null, ptArt = null, ptAt = 0;
 function ptFit(){
   const ft = $('#ptFoot'), dk = $('#gauntlet .dock'); ft.style.bottom = Math.max(0, dk.offsetHeight - 6) + 'px';
-  const f = worldFit($('#ptCv'), $('#ptHits'), PT_W, PT_H, [$('#gaTitle')], [ft], PT_R); if(f) ptBox = f; return f;
+  const f = worldFit($('#ptCv'), $('#ptHits'), PT_W, PT_H, [$('#hdr')], [ft], PT_R); if(f) ptBox = f; return f;
 }
 addEventListener('resize', () => { if(gaV === 'path' && !screens.gauntlet.hidden && gaRun) ptStart(); });
 const ptMix = (a, b, k) => trMix(a, b, clamp(k, 0, 1)), ptHash = (a, b) => { let n = Math.imul(a, 374761393) + Math.imul(b, 668265263) | 0; n = Math.imul(n ^ n >>> 13, 1274126177); n = Math.imul(n ^ n >>> 15, 1911520717); return ((n ^ n >>> 16) >>> 0)/4294967296; };
@@ -17251,7 +17292,7 @@ function gaPlay(fx, D){
   const i = gaSel, m = gaRun.team[i], mhp = gaMaxHp(m), slots = [...$('#gaTeam').querySelectorAll('.gaslot')], main = !gaPg, mon = main && slots[i] || $('#gaMon'), at = (o, top) => main ? {left:'-30px', right:'-30px', textAlign:'center', top} : o;
   if(fx.floor){ const el = $('#gaFloor'); el.textContent = gaRun.floor - 1; gaLater(() => { el.textContent = gaRun.floor; gaPop(el, 1.6); tone(500, 760, .1, 'square', .025); }, D); }
   if(fx.coins && fx.coins.n){ const el = $('#gaCoins'); cancelAnimationFrame(el._tick || 0); el.textContent = fx.coins.from;
-    gaLater(() => { gaCount(el, fx.coins.from, gaRun.coins, 650); gaFloat(el.parentElement, '+' + fx.coins.n, '#ffd23f', {left:'0', right:'0', textAlign:'center', bottom:'-20px'}); tone(1100, 1500, .06, 'square', .02); }, D + 180); }
+    gaLater(() => { gaCount(el, fx.coins.from, gaRun.coins, 650); gaFloat($('#hdrS'), '+' + fx.coins.n, '#ffd23f', {left:'0', right:'0', textAlign:'center', bottom:'-26px'}); tone(1100, 1500, .06, 'square', .02); }, D + 180); }
   if(fx.txp && !xs){ gaLater(() => gaFloat(main ? $('#gaNextBox') : mon, `+${fx.txp} TRAINER XP`, '#9fd0ff', {right:'12px', top:'10px'}), D + 420); }
   if(fx.cxp && !xs){ gaLater(() => gaFloat(mon, `+${fx.cxp} XP`, '#7fe08a', at({right:'12px', top:'30px'}, '22px')), D + 660); }
   if(fx.news && fx.news.length){ gaLater(() => { gaFloat(mon, fx.news[0].split('!')[0] + '!', '#ffd23f', at({left:'50%', top:'4px'}, '58px')); tone(780, 1560, .2, 'square', .03); }, D + 1100); }
@@ -17337,7 +17378,7 @@ const GA_VIEWS = {hub:'#gaHub', rec:'#gaRec', cards:'#gaCardsView', start:'#gaSt
 const BCH_W = 128, BCH_H = 160, BCH_STARS = Array.from({length:44}, (_, i) => [(i*53 + 7) % BCH_W, (i*29 + 3) % 78, i]).filter(([x, y]) => !(x > 96 && x < 112 && y < 22));
 let bchRaf = 0, bch = {lit:false, full:false, storm:0, lh:1, crit:null, name:''}, bchHot = null;
 let bchFit = null;
-function bchRefit(){ const f = worldFit($('#bcHero'), $('#gaMap'), BCH_W, BCH_H, [$('#gaTitle'), $('#gaStep')], [$('#gaBackBtn')]); if(f) bchFit = f; return f; }
+function bchRefit(){ const f = worldFit($('#bcHero'), $('#gaMap'), BCH_W, BCH_H, [$('#hdr')], [$('#gaBackBtn')]); if(f) bchFit = f; return f; }
 const BCH_SPOT = {gaClimbBtn:[44, 52, 15, 46], gaWsBtn:[15, 84, 17, 15], gaIdxBtn:[17, 132, 15, 11], gaRecBtn:[110, 124, 18, 16]};
 function bcHeroSet(){   // what the scene shows, read from your progress
   const st = gaStats(); bcpLoad();
@@ -17469,7 +17510,7 @@ const gaDisarm = () => { ga.armed = false; clearTimeout(ga.armT); $('#gaQuitBtn'
 const GA_PEEK = {path:'BACK TO THE STAIRS', event:'BACK TO THE EVENT', rshop:'BACK TO THE BOAT', study:'BACK TO THE STUDY', reward:'BACK TO THE REWARD'};
 function gaPeek(){ if(!gaRun || !GA_PEEK[gaV] || grFly) return; if(sdFly) sdFly.go(); ac(); sfx.blip(); if(gaV === 'study') gaSel = sdSel; gaRet = gaV; gaView('run', 'mon'); }   // from the study: the critter you're on there (a move still being learned is learned right away)
 function gaPage(p){
-  if(p === gaPg || !gaRun) return; if(!p && gaRet){ if(gaRet === 'study' && sdSel !== gaSel){ sdSel = gaSel; sdPick = sdOut = null; sdSaid = ''; } gaView(gaRet); return; } gaPg = p; gaDisarm(); gaFlow(gaRender, '.gaslot'); screens.gauntlet.scrollTop = 0;
+  if(p === gaPg || !gaRun) return; if(!p && gaRet){ if(gaRet === 'study' && sdSel !== gaSel){ sdSel = gaSel; sdPick = sdOut = null; sdSaid = ''; } gaView(gaRet); return; } gaPg = p; hdrSync(); gaDisarm(); gaFlow(gaRender, '.gaslot'); screens.gauntlet.scrollTop = 0;
   if(!REDUCED) for(const c of $('#gaRun').children) if(c.id !== 'gaTeam' && !c.classList.contains('gaact') && c.getClientRects().length) c.animate([{opacity:0, translate:'0 8px'}, {opacity:1, translate:'0 0'}], {duration:200, easing:MOTION.ease});
 }
 /* FIRST THINGS FIRST: when a critter evolved or can learn a move, that comes before the page it's on the way to. The page stays hidden (only
@@ -17492,9 +17533,9 @@ function gaView(v, pg = ''){
   for(const k in GA_VIEWS) $(GA_VIEWS[k]).hidden = k !== v;
   $('#gaTitle').textContent = {over:'LIGHTS OUT', rec:'LOGBOOK', start:'CLIMB', run:'CLIMB', reward:'REWARD', rshop:'SUPPLY BOAT', study:'STUDY', event:'EVENT', path:'THE STAIRS SPLIT', ws:'WORKSHOP', idx:'INDEX', cards:'CARDS', shop:'SHOP'}[v] || 'BEACON';
   $('#gaStep').textContent = v === 'hub' ? 'PLAY' : 'BEACON';
-  $('#gaGoBtn').hidden = v !== 'start'; gaSpdSync(); $('#gaMsg').hidden = $('#gaBackBtn').hidden = v === 'run';   // the run screen has no message line and no BACK (the back gesture still goes to the hub)
+  $('#gaGoBtn').hidden = v !== 'start'; gaSpdSync(); $('#gaMsg').hidden = v === 'run'; $('#gaBackBtn').hidden = false;   // the run screen has no message line
   if(ISLE) isleSync();   // (all of this before the hub's scene is measured: measured too early, it came in small and then grew)
-  gaPg = pg; gaDisarm(); $('#gaPeekBtn').hidden = !GA_PEEK[v] || !gaRun; $('#gaDoneBtn').textContent = gaRet ? GA_PEEK[gaRet] : 'DONE'; if(gaRet) $('#gaTitle').textContent = 'TEAM'; screens.gauntlet.classList.toggle('climbing', v === 'run');
+  gaPg = pg; gaDisarm(); $('#gaPeekBtn').hidden = !GA_PEEK[v] || !gaRun; $('#gaDoneBtn').textContent = gaRet ? GA_PEEK[gaRet] : 'DONE'; screens.gauntlet.classList.toggle('climbing', v === 'run');
   if(v === 'hub'){
     $('#gaClimbSub').textContent = gaRun ? `Continue: floor ${gaRun.floor}` : ''; $('#gaClimbSub').hidden = !gaRun;
     bcpLoad(); $('#gaWsSub').textContent = `${bcp.oil} OIL`;
@@ -18684,7 +18725,7 @@ $('#gaQuitBtn').addEventListener('click', () => {
   sfx.blip(); gaOver('Climb abandoned.');
 });
 // BACK: the hub goes to PLAY; a reward, the supply boat or an event goes to the run; every other view goes to the hub
-$('#gaBackBtn').addEventListener('click', () => { sfx.blip(); gaMsg(''); if(gaV === 'hub') openPlay(); else if(gaV === 'event' && geWin){ geWin = null; gaView(gaRun && gaRun.reward ? 'reward' : 'run'); } else gaView((gaV === 'reward' || gaV === 'rshop' || gaV === 'event' || gaV === 'study' || gaV === 'path') && gaRun ? 'run' : 'hub'); });
+$('#gaBackBtn').addEventListener('click', () => { if(gaV === 'run' && gaPg){ $('#gaDoneBtn').click(); return; } sfx.blip(); gaMsg(''); if(gaV === 'hub') openPlay(); else if(gaV === 'event' && geWin){ geWin = null; gaView(gaRun && gaRun.reward ? 'reward' : 'run'); } else gaView((gaV === 'reward' || gaV === 'rshop' || gaV === 'event' || gaV === 'study' || gaV === 'path') && gaRun ? 'run' : 'hub'); });
 $('#gaCardsBtn').addEventListener('click', () => { if(!CARDS_ON) return; sfx.blip(); gaMsg(''); gaView('cards'); gcGift(); });
 /* ---- CARDS: every critter line collects copies of its card (packs from the SHOP, the SHOP's daily cards, bond cards).
    Cards don't level critters: critters level up by battling (critterclash.xp). What cards unlock is still to come. A
@@ -19719,7 +19760,7 @@ $('#setText').addEventListener('click', () => { settings.text = settings.text===
 $('#setMotion').addEventListener('click', () => { settings.motion = settings.motion==='on' ? 'off' : 'on'; saveSettings(); applySettings(); sfx.blip(); });
 $('#setSound').addEventListener('click', () => { settings.sound = !settings.sound; saveSettings(); applySettings(); if(SND.on) sfx.blip(); });
 $('#setMusic').addEventListener('click', () => { settings.music = !settings.music; saveSettings(); applySettings(); if(settings.music){ ac(); musicPlay(MUS.want || 'menu'); } else musicStop(); });
-$('#setDone').addEventListener('click', () => { sfx.blip(); resetArm(false); if(settingsFrom === 'play') openPlay(); else show(settingsFrom==='pause' ? 'pause' : 'title'); });
+$('#setDone').addEventListener('click', () => { sfx.blip(); resetArm(false); if(settingsFrom === 'gear') gearBack(); else if(settingsFrom === 'play') openPlay(); else show(settingsFrom==='pause' ? 'pause' : 'title'); });
 /* RESET PROGRESS (SETTINGS, not from the pause menu): tap once and it turns red and says what it erases; tap again
    within 4 s to erase it and restart the game. It erases every saved thing (both the normal and the dev-mode save)
    except the settings, dev mode itself and friends (your friend code and friends list). */
@@ -21109,9 +21150,9 @@ function gaSteps(){
 }
 function colSteps(){   // June
   return [
-    {screen:'collection', target:()=>$('#colCount'), place:'bottom', text:`Here's everyone, including the ones you haven't met. ${tapW(true)} a critter to bring up its <b>card</b>. Its three moves are on it: <b>drag</b> any move it knows onto the card to swap one out. The tabs show how it grows and what it holds.`},
-    {screen:'collection', target:()=>$('#colCount'), place:'bottom', text:'As they level up, new moves open: COMMON, RARE or LEGENDARY. Each one takes a <b>SCROLL</b> of its own rarity to learn. If one stops leveling, it\'s ready to <b>evolve</b> and only needs an <b>EVOLUTION CHARM</b>.'},
-    {screen:'collection', target:()=>$('#colCount'), place:'bottom', nextLabel:'GOT IT', text:'The <b>locked</b> ones? They come in <b>UNLOCK PACKS</b>. Marlow at the SHOP swears that if you keep opening them, a new critter is sure to show up.'},
+    {screen:'collection', target:()=>$('#hdr'), place:'bottom', text:`Here's everyone, including the ones you haven't met. ${tapW(true)} a critter to bring up its <b>card</b>. Its three moves are on it: <b>drag</b> any move it knows onto the card to swap one out. The tabs show how it grows and what it holds.`},
+    {screen:'collection', target:()=>$('#hdr'), place:'bottom', text:'As they level up, new moves open: COMMON, RARE or LEGENDARY. Each one takes a <b>SCROLL</b> of its own rarity to learn. If one stops leveling, it\'s ready to <b>evolve</b> and only needs an <b>EVOLUTION CHARM</b>.'},
+    {screen:'collection', target:()=>$('#hdr'), place:'bottom', nextLabel:'GOT IT', text:'The <b>locked</b> ones? They come in <b>UNLOCK PACKS</b>. Marlow at the SHOP swears that if you keep opening them, a new critter is sure to show up.'},
   ];
 }
 function bagSteps(){   // June
@@ -21154,7 +21195,8 @@ function tutShow(){
   tutEl.card.classList.remove('pop'); void tutEl.card.offsetWidth; tutEl.card.classList.add('pop');
   if(!tutEl.next.hidden) try{ tutEl.next.focus({preventScroll:true}); }catch(e){}
   // menu steps: give the screen room to scroll above and below the tutorial box, then bring the target into the open part
-  app.classList.toggle('tutpad', !s.battle); app.style.setProperty('--tutpad', (tutEl.card.getBoundingClientRect().height + 14) + 'px');
+  app.classList.toggle('tutpad', !s.battle); app.style.setProperty('--tutpt', tut.steps.some(x => x.screen === s.screen && x.place === 'top') ? tutEl.card.getBoundingClientRect().height + 14 + 'px' : '0px');   // room above only where a step's box sits at the top
+  app.style.setProperty('--tutpad', (tutEl.card.getBoundingClientRect().height + 14) + 'px');
   tutLayout();
   if(!s.battle) requestAnimationFrame(() => { if(s.free){ const sc = s.screen && screens[s.screen]; if(sc) sc.scrollTo({top:0, behavior: REDUCED ? 'auto' : 'smooth'}); } else tutScrollTo(s); });
 }
@@ -21169,11 +21211,12 @@ function tutNext(){
 function tutScrollTo(s){
   const sc = s.screen && screens[s.screen], t = s.target && s.target(); if(!sc || sc.hidden || !t || t.world || !t.getBoundingClientRect) return;
   const ch = tutEl.card.getBoundingClientRect().height + 14, H_ = sc.clientHeight, place = s.place || 'bottom';
-  const r = t.getBoundingClientRect(), top = r.top - sc.getBoundingClientRect().top;
+  if(!sc.contains(t)){ sc.scrollTo({top:0}); return; }   // it's on the top bar
+  const r = t.getBoundingClientRect(), top = r.top - sc.getBoundingClientRect().top, bar = place !== 'top' && sc.classList.contains('hdron') ? $('#hdr').offsetTop + $('#hdr').offsetHeight : 0;
   // the pinned BACK / NEXT bar sits just above the tutorial box's bottom spot: keep the target above it, not behind it
   if(s.screen === 'setup') return;
   const dk = sc.querySelector(':scope > .dock'), dkH = dk && !dk.contains(t) && dk.offsetHeight ? dk.offsetHeight : 0;
-  const regTop = place==='top' ? ch : 0, regH = H_ - ch - (dkH ? dkH + (place==='top' ? ch : 0) : 0);
+  const regTop = place==='top' ? ch : bar, regH = H_ - ch - bar - (dkH ? dkH + (place==='top' ? ch : 0) : 0);
   const want = r.height <= regH ? regTop + (regH - r.height)/2 : regTop + 8;
   sc.scrollTo({top: Math.max(0, sc.scrollTop + top - want), behavior: REDUCED ? 'auto' : 'smooth'});
 }
@@ -21500,14 +21543,14 @@ const bagCount = () => Object.values(coins.bag).reduce((a, n) => a + (n | 0), 0)
 // the shop's size: --u is 1/100 of its width, as big as fits between the step line and BACK
 function stRefit(){
   const scr = screens.store, shop = $('#stShop'); if(!shop || scr.hidden || st.v !== 'hub') return;
-  const top = (() => { const e = $('#stStep'); return e.offsetHeight ? e.offsetTop + e.offsetHeight + 4 : $('#safe').offsetTop + 8; })(), back = $('#stBackBtn'), bot = back.getClientRects().length ? wTop(back) - wTop(scr) - 8 : scr.clientHeight - 90;
+  const top = $('#hdr').offsetTop + $('#hdr').offsetHeight + 12, back = $('#stBackBtn'), bot = back.getClientRects().length ? wTop(back) - wTop(scr) - 8 : scr.clientHeight - 90;
   const H = Math.max(200, bot - top), W = scr.clientWidth - 24, u = Math.max(2.4, Math.min(W / 100, H / 152));
   const hub = $('#stHub'); hub.style.setProperty('--u', u.toFixed(2) + 'px'); Object.assign(shop.style, {top: top + 'px', height: H + 'px'}); st.fitAt = performance.now();
   // the wall's paneling starts at the counter top, the tiled floor under the planks, the flags halfway between the sign and the packs
-  const y = el => wTop(el) - wTop(hub), cv = $('#stCv'), sg = $('#stSign'), rl = $('#stRail'), ac = shop.querySelector('.st-acts');
+  const y = el => wTop(el) - wTop(hub), cv = $('#stCv'), rl = $('#stRail'), ac = shop.querySelector('.st-acts');
   hub.style.setProperty('--cy', Math.round(y(cv) + cv.offsetHeight * 34 / 48) + 'px');
   hub.style.setProperty('--fy', Math.round(y(ac) + ac.offsetHeight + u * 2.5) + 'px');
-  hub.style.setProperty('--by', Math.round((y(sg) + sg.offsetHeight + y(rl)) / 2 - 8) + 'px');
+  hub.style.setProperty('--by', Math.round(y(rl) - 22) + 'px');
 }
 // the keeper's fur color, for the paws on the counter
 function stPawCol(){
