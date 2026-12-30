@@ -548,7 +548,15 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* phones never enla
 .grinfo .mt{color:var(--ink)}
 .grinfo.empty{justify-content:center;text-align:center}
 .grinfo.empty .mt{color:#5a4f72}
-#gaReward.place,.gapath{gap:10px} .ptinfo{min-height:92px} .ptinfo .gt{gap:4px} .ptinfo small{display:block} .ptinfo .ptl{display:flex;flex-wrap:wrap;gap:4px 6px} .ptinfo .ptl i{font-style:normal;font-family:var(--label);font-size:15px;padding:2px 7px 1px;background:#2c4a34;color:#c8f7c0;box-shadow:0 0 0 2px var(--ink)} .ptinfo .ptl i.bad{background:#5a2430;color:#ffd0d0} .ptinfo .ptl i.loot{background:#6a4a10;color:#ffe9a8}
+#gaReward.place{gap:10px}
+/* THE STAIRS SPLIT: a full-screen landing (ptDraw), a painted board over each arch, and what the picked way means at the bottom */
+.ptfoot{position:absolute;left:0;right:0;bottom:70px;z-index:2;display:flex;flex-direction:column;align-items:center;gap:13px;padding:0 max(16px,calc(var(--sr) + 8px)) 0 max(16px,calc(var(--sl) + 8px))} .ptfoot .btn{margin:0;width:min(100%,300px)}
+.ptsign{position:absolute;left:50%;top:0;translate:-50% 0;display:block;padding:clamp(3px,1.3cqw,7px) clamp(6px,2.4cqw,13px) clamp(2px,1cqw,5px);font-family:var(--label);font-size:clamp(11px,4cqw,20px);line-height:1;white-space:nowrap;color:#fff3d6;text-shadow:1px 1px 0 #3a2210;background:linear-gradient(#a8703c 0 50%,#9a6434 50% 100%);box-shadow:inset 0 2px 0 rgba(255,220,160,.35),inset 0 -2px 0 rgba(40,20,5,.35),0 0 0 2px #2a1810,0 3px 0 2px rgba(8,4,16,.45)}
+.ptsign::before,.ptsign::after{content:'';position:absolute;top:50%;width:2px;height:2px;margin-top:-1px;background:#3a2210;left:3px} .ptsign::after{left:auto;right:3px}
+.ptsign.dk{color:#f0dcff;background:linear-gradient(#5e4668 0 50%,#523c5c 50% 100%);text-shadow:1px 1px 0 #1c1028;box-shadow:inset 0 2px 0 rgba(230,200,255,.22),inset 0 -2px 0 rgba(20,8,30,.4),0 0 0 2px #1a1020,0 3px 0 2px rgba(8,4,16,.45)}
+.grhit[aria-pressed="true"] .ptsign{color:#ffe36a;box-shadow:inset 0 2px 0 rgba(255,220,160,.35),0 0 0 2px #2a1810,0 0 0 4px #ffd45a} @media (hover:hover){ .grhit:hover .ptsign{filter:brightness(1.18)} }
+.ptinfo{height:104px;justify-content:center}
+@media (max-height:520px) and (min-aspect-ratio:13/10){ .ptfoot{flex-direction:row;justify-content:center;gap:14px} .ptfoot .ptinfo{flex:0 1 400px;height:92px} .ptfoot .btn{width:auto;flex:none;min-width:150px} .ptsign{font-size:clamp(9px,4cqw,20px)} } .ptinfo .gt{gap:4px} .ptinfo small{display:block} .ptinfo .ptl{display:flex;flex-wrap:wrap;gap:4px 6px} .ptinfo .ptl i{font-style:normal;font-family:var(--label);font-size:15px;padding:2px 7px 1px;background:#2c4a34;color:#c8f7c0;box-shadow:0 0 0 2px var(--ink)} .ptinfo .ptl i.bad{background:#5a2430;color:#ffd0d0} .ptinfo .ptl i.loot{background:#6a4a10;color:#ffe9a8}
 .grinfo.rcinfo .chips{justify-content:flex-start}
 .grinfo.rcinfo .gt{gap:3px}
 .grinfo.rcinfo .rcst{flex:0 0 92px;display:flex;flex-direction:column;gap:2px}
@@ -2624,12 +2632,9 @@ html.reduced .drag-ghost{rotate:none}
       <div class="panelbox" id="grSwap" hidden><p class="label">WHO STAYS BEHIND?</p><div class="gateam" id="grTeam"></div></div>
       <div class="gabtns"><button class="btn" id="grTakeBtn" type="button" disabled>TAKE</button><button class="btn alt" id="grSkipBtn" type="button">SKIP</button></div>
     </div>
-    <div class="gastart gapath" id="gaPath" hidden>
-      <p class="label" id="ptTitle">THE STAIRS SPLIT</p>
-      <p class="hint">Two ways up. Pick one.</p>
-      <div class="grscene" id="ptScene"><canvas id="ptCv" width="96" height="64" role="img" aria-label="A stone landing with two stairways: a warm one with a lantern, and a dark one."></canvas><div class="grhits" id="ptHits"></div></div>
-      <div class="gaitem grinfo ptinfo" id="ptInfo" aria-live="polite"></div>
-      <div class="gabtns"><button class="btn" id="ptGoBtn" type="button" disabled>PICK A STAIRWAY</button></div>
+    <div class="world gapath" id="gaPath" hidden>
+      <div class="wstage"><canvas id="ptCv" width="128" height="136" role="img" aria-label="A stone landing in the lighthouse. The stairs split in two: a warm, lit way on the left and a dark one on the right."></canvas><div class="wbox" id="ptHits"></div></div>
+      <div class="ptfoot" id="ptFoot"><div class="gaitem grinfo ptinfo" id="ptInfo" aria-live="polite"></div><button class="btn" id="ptGoBtn" type="button" disabled>PICK A STAIRWAY</button></div>
     </div>
     <div class="gastart" id="gaStudy" hidden>
       <p class="label" id="sdTitle">THE KEEPER'S STUDY</p>
@@ -16955,11 +16960,11 @@ function gaFloor(n){   // what waits on floor n of this run
    one is comes from the climb's seed; the pick is saved (gaRun.path: {n, k}). SAFE: the floor as it is, or a quiet landing with no battle (your
    team heals and still gets the floor's XP). RISKY: a tougher critter (a battle item), two at once (3 times the sparks) or a trainer (double XP). */
 const GA_WAY = {
-  main:  {name:'THE MAIN STAIRS',   safe:1, line:'Dry steps and a lit lantern. One wild critter, nothing special.', tags:[['EASIER FIGHT']]},
-  quiet: {name:'THE QUIET LANDING', safe:1, line:'A warm corner to rest in. No battle here, and no reward either.', heal:.35, tags:[['NO BATTLE'], ['HEAL 35% HP']]},
-  guard: {name:'THE GUARDED STAIRS',line:'Something big is breathing in the dark.', tags:[['1 TOUGH CRITTER', 'bad'], ['+1 BATTLE ITEM', 'loot']]},
-  pair:  {name:'THE CROWDED STAIRS',line:'Too many eyes up there to count. Well, four.', coins:3, tags:[['2 WILD CRITTERS', 'bad'], ['3× SPARKS', 'loot']]},
-  ace:   {name:'THE CHALLENGER',    line:'A trainer with a full team waits on the next landing.', xp:2, tags:[['TRAINER · 3 CRITTERS', 'bad'], ['2× XP', 'loot']]},
+  main:  {name:'THE MAIN STAIRS', sign:'MAIN STAIRS',  safe:1, line:'Dry steps and a lit lantern. One wild critter, nothing special.', tags:[['EASIER FIGHT']]},
+  quiet: {name:'THE QUIET LANDING', sign:'QUIET LANDING', safe:1, line:'A warm corner to rest in. No battle here, and no reward either.', heal:.35, tags:[['NO BATTLE'], ['HEAL 35% HP']]},
+  guard: {name:'THE GUARDED STAIRS', sign:'GUARDED',line:'Something big is breathing in the dark.', tags:[['1 TOUGH CRITTER', 'bad'], ['+1 BATTLE ITEM', 'loot']]},
+  pair:  {name:'THE CROWDED STAIRS', sign:'CROWDED',line:'Too many eyes up there to count. Well, four.', coins:3, tags:[['2 WILD CRITTERS', 'bad'], ['3× SPARKS', 'loot']]},
+  ace:   {name:'THE CHALLENGER', sign:'CHALLENGER',   line:'A trainer with a full team waits on the next landing.', xp:2, tags:[['TRAINER · 3 CRITTERS', 'bad'], ['2× XP', 'loot']]},
 };
 function gaForkAt(n){   // [safe, risky] on a floor where the stairs split, else null
   if(n < 7) return null; const w = bcWhere(n); if(w.defend || w.step % 5 !== 2 || gaStop(n) || gaKind(n) !== 'wild') return null;
@@ -16971,10 +16976,10 @@ function ptIcon(){   // the climb page's picture for it: a signpost pointing bot
   r(7, 1, 3, 14, '#2a1a10'); r(8, 2, 1, 13, '#8a5a32'); r(1, 3, 11, 5, '#2a1a10'); r(0, 5, 1, 1, '#2a1a10'); r(2, 4, 9, 3, '#e0b070'); r(1, 5, 1, 1, '#e0b070'); r(2, 4, 9, 1, '#ffd89a'); r(5, 8, 10, 5, '#2a1a10'); r(15, 10, 1, 1, '#2a1a10'); r(6, 9, 8, 3, '#a83a4a'); r(14, 10, 1, 1, '#a83a4a'); r(6, 9, 8, 1, '#d86a72'); r(5, 15, 7, 1, '#2a1a10');
   return ptIcon.u = c.toDataURL();
 }
-function ptRender(){ const f = gaRun && gaFloor(gaRun.floor); if(!f || !f.fork){ ptSel = ''; gaView('run'); return; } mFlow($('#gaPath'), ptSync, {items:'.none'}); }
+function ptRender(){ const f = gaRun && gaFloor(gaRun.floor); if(!f || !f.fork){ ptSel = ''; gaView('run'); return; } ptSync(); }
 function ptSync(){
   const f = gaFloor(gaRun.floor), F = f.fork; if(!F) return; if(!F.includes(ptSel)) ptSel = '';
-  const h = $('#ptHits'); if(h.dataset.k !== F.join() + f.n){ h.dataset.k = F.join() + f.n; h.innerHTML = ''; F.forEach((k, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'grhit'; b.dataset.k = k; Object.assign(b.style, {left:(i ? 52 : 4)/96*100 + '%', top:'8%', width:40/96*100 + '%', height:'86%'}); b.setAttribute('aria-label', `${GA_WAY[k].name}. ${GA_WAY[k].line} ${GA_WAY[k].tags.map(t => t[0]).join(', ')}`); b.addEventListener('click', () => { ptSel = ptSel === k ? '' : k; sfx.blip(); if(ptSel) tone(GA_WAY[k].safe ? 520 : 260, GA_WAY[k].safe ? 780 : 200, .14, 'triangle', .035); ptRender(); }); h.append(b); }); }
+  const h = $('#ptHits'); if(h.dataset.k !== F.join() + f.n){ h.dataset.k = F.join() + f.n; h.innerHTML = ''; F.forEach((k, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'grhit'; b.dataset.k = k; Object.assign(b.style, {left:(PT_CX[i] - 28)/PT_W*100 + '%', top:10/PT_H*100 + '%', width:56/PT_W*100 + '%', height:104/PT_H*100 + '%'}); b.innerHTML = `<span class="ptsign${i ? ' dk' : ''}">${GA_WAY[k].sign}</span>`; b.setAttribute('aria-label', `${GA_WAY[k].name}. ${GA_WAY[k].line} ${GA_WAY[k].tags.map(t => t[0]).join(', ')}`); b.addEventListener('click', () => { ptSel = ptSel === k ? '' : k; sfx.blip(); if(ptSel) tone(GA_WAY[k].safe ? 520 : 260, GA_WAY[k].safe ? 780 : 200, .14, 'triangle', .035); ptRender(); }); h.append(b); }); }
   for(const b of h.children) b.setAttribute('aria-pressed', String(b.dataset.k === ptSel));
   const W = GA_WAY[ptSel], box = $('#ptInfo'); box.classList.toggle('empty', !W); if(box.dataset.k !== ptSel || !box.innerHTML){ box.dataset.k = ptSel; box.innerHTML = W ? `<span class="gt"><span class="mt">${W.name}</span><small>${W.line}</small><span class="ptl">${W.tags.map(([t, c]) => `<i class="${c || ''}">${t}</i>`).join('')}</span></span>` : `<span class="gt"><span class="mt">${TOUCH ? 'Tap' : 'Click'} a stairway to look up it.</span></span>`; mFresh(box, 'pt' + ptSel); }
   const g = $('#ptGoBtn'); g.disabled = !W; g.textContent = !W ? 'PICK A STAIRWAY' : W.heal ? 'REST HERE' : 'GO THIS WAY'; ptStart();
@@ -16986,39 +16991,166 @@ function ptGo(){
   const hp = {}; gaRun.team.forEach((m, i) => { hp[i] = m.hp; if(m.hp > 0) m.hp = clamp(m.hp + W.heal, 0, 1); }); gaPass(hp);   // the quiet landing: a rest, then on up
 }
 $('#ptGoBtn').addEventListener('click', ptGo);
-function ptTick(now){ ptRaf = 0; if(gaV !== 'path' || screens.gauntlet.hidden || !gaRun) return; ptDraw(now/1000); if(!REDUCED) ptRaf = requestAnimationFrame(ptTick); }
-function ptStart(){ ptDraw(performance.now()/1000); if(!ptRaf && !REDUCED) ptRaf = requestAnimationFrame(ptTick); }
-function ptDraw(t){   // a round landing in the tower: two arches with steps going up, one lit, one dark
-  const f = gaFloor(gaRun.floor), cv = $('#ptCv'); if(!f.fork || !cv) return; const Z = 3; if(cv.width !== 96*Z){ cv.width = 96*Z; cv.height = 64*Z; }
-  const g = cv.getContext('2d'), r = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); }; g.setTransform(Z, 0, 0, Z, 0, 0); g.globalAlpha = 1; if(REDUCED) t = 1;
-  r(0, 0, 96, 64, '#3a3550'); for(let y = 0, j = 0; y < 52; y += 6, j++) for(let x = (j % 2)*-6; x < 96; x += 12){ const q = (x*7 + y*13 + 99) % 5; r(x, y, 11.67, 5.67, q === 0 ? '#4a4466' : q === 1 ? '#433d5e' : '#403a58'); r(x, y, 11.67, .67, '#564f74'); }
-  r(0, 51, 96, 13, '#2a2540'); for(let x = 0; x < 96; x += 16){ r(x, 51, 15.67, 6, '#4f4868'); r(x, 51, 15.67, .67, '#6a6288'); r(x - 8, 57.33, 15.67, 6.67, '#453f5c'); }   // the landing's floor
-  f.fork.forEach((k, i) => { const cx = i ? 72 : 24, W = GA_WAY[k], on = ptSel === k, lit = !!W.safe, fl = .85 + .15*Math.sin(t*9 + i*2)*Math.sin(t*5.3);
-    if(on){ const gr = g.createRadialGradient(cx, 32, 8, cx, 32, 32); gr.addColorStop(0, lit ? 'rgba(255,220,120,.6)' : 'rgba(255,90,90,.5)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(cx - 34, 0, 68, 64); }
-    for(let y = -17; y <= 17; y += .33){ const yy = 25 + y; if(y > 0) break; const w = Math.sqrt(289 - y*y); r(cx - w, yy, w*2, .5, '#8a80a8'); } r(cx - 17, 25, 34, 27, '#8a80a8');   // the arch's frame
-    for(let a = 0; a < 9; a++){ const an = Math.PI + a/8*Math.PI; g.save(); g.translate(cx + Math.cos(an)*15.5, 25 + Math.sin(an)*15.5); g.rotate(an); r(-1.7, -.17, 3.4, .5, '#5a5276'); g.restore(); } for(let y = 29; y < 52; y += 6){ r(cx - 17, y, 3.4, .4, '#5a5276'); r(cx + 13.6, y, 3.4, .4, '#5a5276'); }
-    g.save(); g.beginPath(); g.arc(cx, 25, 13.6, Math.PI, 0); g.lineTo(cx + 13.6, 52); g.lineTo(cx - 13.6, 52); g.closePath(); g.clip();
-    r(cx - 14, 10, 28, 42, lit ? '#5a3c22' : '#0c0818'); if(lit) for(let y = 10; y < 50; y += 5) for(let x = -14 + (y % 2)*3; x < 14; x += 7) r(cx + x, y, 6.6, 4.6, (x + y) % 3 ? '#6a4828' : '#74502e');
-    for(let j = 6; j >= 0; j--){ const y = 50 - j*4.4, w = 13.6 - j*1.25, x = cx - w + (lit ? 0 : 0), a = lit ? ['#d8a868','#b8844a','#8a5c30'] : ['#4a4060','#332a48','#1e1830'], br = !lit && (j === 1 || j === 4) ? 5 : 0;   // the steps, smaller as they go up
-      r(x, y, w*2, 4.6, a[2]); r(x + br, y, w*2 - br*(j === 4 ? 2 : 1), 1.5, a[0]); r(x + br, y + 1.5, w*2 - br, .7, a[1]); if(br) r(x + br, y, 1, 3, '#14101f'); }
-    if(k === 'main'){ const gr = g.createRadialGradient(cx, 21, 1, cx, 21, 20); gr.addColorStop(0, `rgba(255,226,140,${.75*fl})`); gr.addColorStop(1, 'rgba(255,190,80,0)'); g.fillStyle = gr; g.fillRect(cx - 14, 8, 28, 44); }
-    if(k === 'quiet'){ const gr = g.createRadialGradient(cx, 40, 2, cx, 40, 24); gr.addColorStop(0, `rgba(255,170,80,${.7*fl})`); gr.addColorStop(1, 'rgba(255,150,60,0)'); g.fillStyle = gr; g.fillRect(cx - 14, 8, 28, 44);
-      r(cx - 7, 47.3, 14, 2.4, '#5a4a48'); r(cx - 6, 46.4, 12, 1.4, '#8a5a32'); r(cx - 4, 45.4, 8, 1.4, '#a8703c'); for(let q = 0; q < 5; q++){ const h = 4 + Math.sin(t*10 + q*2)*1.6; r(cx - 4 + q*1.7, 45.4 - h, 1.6, h, q % 2 ? '#ffb030' : '#ff7a2a'); r(cx - 3.6 + q*1.7, 45.4 - h*.5, .8, h*.5, '#fff3a8'); } r(cx - 12, 45, 3.4, 4.6, '#7a3a4a'); r(cx - 12.6, 48, 5, 1.8, '#a85a68'); }
-    if(!lit){ const eye = (ex, ey, s, c) => { if((t*.7 + ex*.13) % 3 < .12) return; r(cx + ex - 2*s, ey, 1.8*s, 1.3*s, c); r(cx + ex + .4*s, ey, 1.8*s, 1.3*s, c); r(cx + ex - 1.4*s, ey + .2*s, .6*s, .9*s, '#1a0408'); r(cx + ex + 1*s, ey + .2*s, .6*s, .9*s, '#1a0408'); };
-      const gr = g.createRadialGradient(cx, 24, 2, cx, 24, 18); gr.addColorStop(0, 'rgba(140,40,90,.45)'); gr.addColorStop(1, 'rgba(60,10,60,0)'); g.fillStyle = gr; g.fillRect(cx - 14, 8, 28, 44);
-      if(k === 'guard'){ const b = Math.sin(t*1.6)*.7; g.fillStyle = '#05030c'; g.beginPath(); g.ellipse(cx, 27 - b, 10, 9 + b, 0, 0, 7); g.fill(); r(cx - 8.6, 16 - b, 2.6, 5, '#05030c'); r(cx + 6, 16 - b, 2.6, 5, '#05030c'); eye(0, 23 - b, 1.7, '#ff4a4a'); for(let q = 0; q < 5; q++) r(cx - 4.6 + q*2, 29.5 - b, 1.1, 1.7, '#f0e8d8'); }
-      if(k === 'pair'){ for(const [ox, oy] of [[-5.4, 25], [5, 21]]){ g.fillStyle = '#05030c'; g.beginPath(); g.ellipse(cx + ox, oy + 4, 5, 6, 0, 0, 7); g.fill(); eye(ox, oy, .95, '#ffd23a'); } }
-      if(k === 'ace'){ const y0 = 15; r(cx - 3, y0 + 1, 6, 5.4, '#e8b890'); r(cx - 4, y0 - 1.4, 8, 3, '#a82a3a'); r(cx - 5.4, y0 + 1.2, 10.8, 1.1, '#7a1a2a'); r(cx - 2, y0 + 3.4, 1, 1.2, '#1a1020'); r(cx + 1, y0 + 3.4, 1, 1.2, '#1a1020'); r(cx - 4.4, y0 + 6.4, 8.8, 9, '#3a3f7a'); r(cx - .5, y0 + 6.4, 1, 9, '#6a72b8'); r(cx - 6, y0 + 7, 1.8, 7, '#3a3f7a'); r(cx + 4.2, y0 + 7, 1.8, 7, '#3a3f7a'); r(cx - 3.4, y0 + 15.4, 2.6, 3.6, '#7a6a58'); r(cx + .8, y0 + 15.4, 2.6, 3.6, '#7a6a58'); r(cx - 3.8, y0 + 18.4, 3.2, 1.6, '#2a1a10'); r(cx + .6, y0 + 18.4, 3.2, 1.6, '#2a1a10'); } }
-    g.restore();
-    // over the arch: a lantern that's lit, or a broken one with cobwebs; in front of it, a hint of what it pays
-    r(cx - .33, 0, .67, 5, '#1a1428'); r(cx - 2.2, 4.6, 4.4, 5, '#1a1428'); r(cx - 1.5, 5.3, 3, 3.6, lit ? '#ffd86a' : '#2e2840'); if(lit){ r(cx - .7, 6, 1.4, 2.4, '#fff8d8'); const lg = g.createRadialGradient(cx, 7, 1, cx, 7, 13); lg.addColorStop(0, `rgba(255,216,106,${.5*fl})`); lg.addColorStop(1, 'rgba(255,200,90,0)'); g.fillStyle = lg; g.fillRect(cx - 13, 0, 26, 20); } else { r(cx - 1.2, 6.2, .5, 2, '#5a5276'); for(let q = 0; q < 6; q++){ r(cx - 17 + q*1.1, 13 + q*.9 - 5, .33, 5 - q*.7, '#7a7296'); r(cx - 17, 9 + q*1.2, 6 - q, .33, '#7a7296'); } }
-    if(k === 'guard'){ r(cx + 10, 53, 9, 5.6, '#1a1020'); r(cx + 10.6, 53.6, 7.8, 4.4, '#8a5a24'); r(cx + 10.6, 53.6, 7.8, 1.4, '#c88a34'); r(cx + 13.8, 54.4, 1.6, 1.8, '#ffd86a'); }
-    if(k === 'pair') for(const [ox, oy] of [[8, 56], [11, 57], [14, 55.6], [10, 54.6], [13, 54]]){ r(cx + ox, oy, 2.4, 2, '#8a5a10'); r(cx + ox + .3, oy, 1.8, 1.5, '#ffd84a'); if((t*2 + ox) % 3 < .3) r(cx + ox + .6, oy - .8, .6, 1.8, '#ffffff'); }
-    if(k === 'ace'){ r(cx + 12, 50, .8, 9, '#5a3a1e'); r(cx + 12.8, 50.4, 6.4, 4, '#c02a3a'); r(cx + 14.8, 51.2, 1.6, 2.4, '#ffd84a'); r(cx + 14, 52, 3.2, .8, '#ffd84a'); }
-    if(on){ const b = Math.round(Math.sin(t*5)*1.2*3)/3; for(let q = 0; q < 4; q++) r(cx - 3.4 + q*.85, 59.5 + b - q*.9 + 1, 6.8 - q*1.7, .95, '#ffe36a'); }
-    if(!lit){ for(let q = 0; q < 3; q++){ const u = (t*.12 + q*.33) % 1; g.globalAlpha = .16*Math.sin(u*3.14); r(cx - 18 + u*26, 48 + q*2, 14, 2, '#b8a8e0'); } g.globalAlpha = 1; }
+function ptTick(now){ ptRaf = 0; if(gaV !== 'path' || screens.gauntlet.hidden || !gaRun) return; if(now - ptAt > 30) ptDraw(now/1000); if(!REDUCED) ptRaf = requestAnimationFrame(ptTick); }
+function ptStart(){ ptFit(); ptDraw(performance.now()/1000); if(!ptRaf && !REDUCED) ptRaf = requestAnimationFrame(ptTick); }
+/* THE LANDING, a full-screen scene (worldFit): 128 x 136 units with the two arches in it (left the safe way, right the risky one), and the
+   tower around it out to every edge. ptBase paints everything that stands still, once per size and pair of ways, in half units (PT_R = 2);
+   ptDraw puts the lights, whoever waits in the dark, your team and the picked way's glow over it. */
+const PT_W = 128, PT_H = 136, PT_R = 2, PT_CX = [32, 96], PT_FL = 110, PT_SP = 52, PT_IN = 20;   // the arches' middles, the floor's edge, where the arch starts to bend, half its width
+const h2 = v => Math.round(v*2)/2;
+let ptBox = null, ptArt = null, ptAt = 0;
+function ptFit(){
+  const ft = $('#ptFoot'), dk = $('#gauntlet .dock'); ft.style.bottom = Math.max(0, dk.offsetHeight - 6) + 'px';
+  const f = worldFit($('#ptCv'), $('#ptHits'), PT_W, PT_H, [$('#gaTitle')], [ft], PT_R); if(f) ptBox = f; return f;
+}
+addEventListener('resize', () => { if(gaV === 'path' && !screens.gauntlet.hidden && gaRun) ptStart(); });
+const ptMix = (a, b, k) => trMix(a, b, clamp(k, 0, 1)), ptHash = (a, b) => { let n = Math.imul(a, 374761393) + Math.imul(b, 668265263) | 0; n = Math.imul(n ^ n >>> 13, 1274126177); n = Math.imul(n ^ n >>> 15, 1911520717); return ((n ^ n >>> 16) >>> 0)/4294967296; };
+function ptLight(x, y, c, k = 1){   // a stone's colour where it stands: warm by the lit arch, violet by the dark one, dim far from both
+  const a = Math.hypot(x - 32, (y - 74)*.9), b = Math.hypot(x - 96, (y - 74)*.9), far = Math.max(0, Math.min(a, b) - 40)/110;
+  c = ptMix(c, '#f2a860', Math.max(0, 1 - a/74)*.42*k); c = ptMix(c, '#2a1446', Math.max(0, 1 - b/60)*.5*k); return ptMix(c, '#0e0c20', Math.min(.74, far*.95 + Math.max(0, 8 - y)*.008));
+}
+function ptArch(g, cx, w, top = PT_SP){ g.beginPath(); g.arc(cx, top, w, Math.PI, 0); g.lineTo(cx + w, PT_FL + .5); g.lineTo(cx - w, PT_FL + .5); g.closePath(); }
+function ptBase(F, w){
+  const c = document.createElement('canvas'); c.width = w.W*PT_R; c.height = w.H*PT_R; const g = c.getContext('2d'); g.scale(PT_R, PT_R); g.translate(w.ox, w.oy);
+  const h = v => Math.round(v*2)/2, r = (x, y, a, b, q) => { g.fillStyle = q; g.fillRect(h(x), h(y), h(a), h(b)); }, X0 = -w.ox, X1 = w.W - w.ox, Y0 = -w.oy, Y1 = w.H - w.oy, M = 64, L = ptLight;
+  // the wall: courses of worn stone, each stone lit on its own
+  r(X0, Y0, w.W, w.H, '#17142a');
+  for(let j = Math.floor(Y0/8), y; (y = j*8) < PT_FL; j++) for(let i = Math.floor(X0/16) - 1, x; (x = i*16 + (j & 1)*8) < X1; i++){
+    const q = ptHash(i, j), b = q < .2 ? '#5d5680' : q < .5 ? '#524c74' : q < .8 ? '#4b456a' : '#443e60', m = L(x + 8, y + 4, b); r(x, y, 16, 8, L(x + 8, y + 4, '#2b2644')); r(x + .5, y + .5, 15, 7, m); r(x + .5, y + .5, 15, .5, ptMix(m, '#ffffff', .17)); r(x + .5, y + .5, .5, 7, ptMix(m, '#ffffff', .08)); r(x + 1, y + 7, 14.5, .5, ptMix(m, '#000000', .22));
+    if(q > .62 && q < .78){ r(x + 3 + q*6, y + 3, 3, .5, ptMix(m, '#000000', .25)); r(x + 5.5 + q*6, y + 3.5, 1.5, .5, ptMix(m, '#000000', .25)); } if(q > .9){ r(x + 4, y + 2, 2, 1, ptMix(m, '#ffffff', .1)); r(x + 9, y + 5, 1.5, .5, ptMix(m, '#000000', .2)); } if(q < .035){ r(x + 2, y + 6, 5, 1.5, L(x, y, '#46624a')); r(x + 3, y + 5.5, 2, .5, L(x, y, '#5e7e58')); } }
+  // the floor above, on heavy beams
+  for(let y = Y0; y < 0; y += 5){ r(X0, y, w.W, 5, y/5 & 1 ? '#2c1d1c' : '#332220'); r(X0, y, w.W, .5, '#1a1014'); for(let x = X0 + ((y*7) % 40 + 40) % 40; x < X1; x += 40) r(x, y, .5, 5, '#1a1014'); }
+  for(let k = Math.floor((X0 - M)/44); k <= Math.ceil((X1 - M)/44); k++){ const x = M + k*44 - 3 + 22; r(x - 1, Y0, 8, -Y0, '#150d12'); r(x, Y0, 6, -Y0, '#432c22'); r(x, Y0, 1, -Y0, '#5c3e2c'); r(x + 5, Y0, 1, -Y0, '#2a1a18'); }
+  r(X0, 0, w.W, 7, '#150d12'); for(let x = X0; x < X1; x += 4){ const m = L(x, 40, '#6a4630', .8); r(x, .5, 4, 5.5, m); r(x, .5, 4, 1, ptMix(m, '#ffffff', .16)); r(x, 5, 4, 1, ptMix(m, '#000000', .3)); if(ptHash(x | 0, 3) > .5) r(x, 3, 4, .5, ptMix(m, '#000000', .25)); }
+  g.globalAlpha = .35; r(X0, 7, w.W, 2, '#0a0816'); g.globalAlpha = .18; r(X0, 9, w.W, 2, '#0a0816'); g.globalAlpha = 1;
+  // around the arches, where the screen is wide enough: windows on the night sea, hangings, stores
+  const fits = (x, a) => x - a > X0 + 1 && x + a < X1 - 1;
+  for(const s of [-1, 1]){
+    let x = M + s*92; if(fits(x, 13)){ r(x - 12.5, 33, 25, 43, '#17142a'); r(x - 12, 33.5, 24, 42, L(x, 50, '#7d769e')); r(x - 12, 33.5, 24, .5, L(x, 50, '#a8a0c8')); for(let q = 0; q < 4; q++) r(x - 12, 41 + q*9, 24, .5, L(x, 50, '#4b456a')); r(x - 14, 75, 28, 3, L(x, 60, '#938bb4')); r(x - 14, 75, 28, .5, L(x, 60, '#c0b8dc')); r(x - 13, 78, 26, 1, '#17142a');
+      for(let q = 0; q < 37; q += .5){ const a = q < 9 ? 9 - Math.sqrt(81 - (9 - q)*(9 - q)) : 0; r(x - 9 + a, 37 + q, 18 - a*2, .5, q < 10 ? '#0f1538' : q < 19 ? '#172050' : q < 25 ? '#22306a' : q < 26 ? '#5a74b8' : q % 4 < 1 ? '#23366e' : '#182650'); }
+      for(const [a, b] of [[-5, 47], [3, 43], [-1, 52], [-6, 56], [5, 57], [-3, 42]]) r(x + a, b, .5 + (a & 1)*.5, .5 + (a & 1)*.5, '#eaf0ff'); if(s < 0){ for(let q = -3; q <= 3; q += .5){ const a = Math.sqrt(9.6 - q*q); r(x + 3 - a, 49 + q, a*2, .5, '#f4eed0'); } r(x + 1.5, 48, 1, 1, '#d6cca0'); r(x + 4, 50, 1.5, 1, '#d6cca0'); for(let q = 0; q < 5; q++) r(x + 3 - 2.5 + q*.4 + (q & 1), 64 + q*2, 4 - q*.4, .5, '#c8d0e8'); } else { r(x - 3, 59, 1.5, 4, '#0c1230'); r(x - 3.5, 58, 2.5, 1, '#ffd86a'); r(x - 5, 62.5, 6, 1, '#0c1230'); }
+      r(x - .5, 37, 1, 37, '#2e2a4a'); r(x - 9, 55, 18, 1, '#2e2a4a'); }
+    x = M + s*124; if(fits(x, 12)){ const d = s < 0 ? ['#a83440', '#7c2434', '#d8606a'] : ['#3a4a8c', '#2a3668', '#6478c0'], q0 = v => L(x, 60, v, .6); r(x - 12, 26, 24, 1.5, '#17142a'); r(x - 11.5, 26, 23, 1, '#c89a3a'); r(x - 13, 25.5, 2, 2, '#e8c060'); r(x + 11, 25.5, 2, 2, '#e8c060');   // a hanging with the lighthouse on it
+      for(let q = 0; q < 50; q += .5){ const a = q > 42 ? (q - 42)*1.1 : 0; if(a >= 9.5) break; r(x - 10.5, 27.5 + q, 1, .5, '#17142a'); if(a){ r(x - 9.5, 27.5 + q, 9.5 - a, .5, q0(d[0])); r(x + a, 27.5 + q, 9.5 - a, .5, q0(d[1])); } else { r(x - 9.5, 27.5 + q, 19, .5, q0(d[0])); r(x + 4, 27.5 + q, 1.5, .5, q0(d[1])); r(x - 6, 27.5 + q, 1, .5, q0(d[1])); r(x - 9.5, 27.5 + q, 1, .5, q0(d[2])); r(x + 8.5, 27.5 + q, 1, .5, q0(d[1])); } }
+      const e = q0('#ffd86a'), e2 = q0('#c89a3a'); r(x - 2, 42, 4, 13, e); r(x + .5, 42, 1.5, 13, e2); r(x - 3, 55, 6, 2, e); r(x - 2.5, 40.5, 5, 1.5, e2); r(x - 1.5, 37, 3, 3.5, e); r(x - 2, 36, 4, 1, e2); r(x - 8, 37, 5, 1, e2); r(x + 3, 37, 5, 1, e2); r(x - 7, 35, 3, .5, e2); r(x + 4, 35, 3, .5, e2); r(x - 6, 60, 12, 1, e2); r(x - 5, 62, 10, .5, e2); }
+  }
+  // the floor: flagstones running away to the wall
+  for(let y = PT_FL, k = 0, n = 5, y1 = y + n; y < Y1; y += .5){ if(y >= y1){ k++; n *= 1.28; y1 += n; } const top = y1 - y > n - .5, z = (y - 58)*.4, i0 = Math.floor((X0 - M)/z - 1), i1 = Math.ceil((X1 - M)/z + 1);
+    for(let i = i0; i <= i1; i++){ const a = h(M + (i + (k & 1)*.5)*z), b = h(M + (i + 1 + (k & 1)*.5)*z), q = ptHash(i + 90, k + 40), m = L((a + b)/2, 100 + (y1 - PT_FL)*.75, q < .3 ? '#6a6288' : q < .65 ? '#5f577c' : '#554e70'); r(a, y, b - a, .5, top ? ptMix(m, '#ffffff', .16) : y1 - y <= .5 ? '#231e38' : m); r(a, y, .5, .5, '#231e38'); if(q > .8 && y1 - y > n*.4 && y1 - y < n*.4 + 1) r(a + (b - a)*.3, y, (b - a)*.3, .5, ptMix(m, '#000000', .2)); } }
+  g.globalAlpha = .4; r(X0, PT_FL, w.W, 1, '#0a0816'); g.globalAlpha = .2; r(X0, PT_FL + 1, w.W, 1.5, '#0a0816'); g.globalAlpha = 1;
+  for(let x = X0; x < X1; x += 8){ const m = L(x + 4, 92, '#6e668e'); r(x, PT_FL - 4, 8, 4, m); r(x, PT_FL - 4, 8, .5, ptMix(m, '#ffffff', .22)); r(x, PT_FL - 3.5, .5, 3.5, ptMix(m, '#000000', .35)); r(x, PT_FL - .5, 8, .5, '#1c182e'); }
+  if(fits(-46, 20)){ for(const [x, y, s] of [[-52, 116, 0], [-38, 118, 0], [-45, 101, 1]]){ g.globalAlpha = .4; if(!s) r(x - 8, y - 1, 18, 2, '#0a0816'); g.globalAlpha = 1; for(let q = 0; q < 15; q += .5){ const a = 6 + Math.sin(q/15*Math.PI)*1.3; r(x - a - .5, y - 15 + q, a*2 + 1, .5, '#1c1018'); r(x - a, y - 15 + q, a*2, .5, L(x, y - 40, '#9a6438')); r(x - a, y - 15 + q, 2, .5, L(x, y - 40, '#7a4a2a')); r(x + a - 3, y - 15 + q, 1.5, .5, L(x, y - 40, '#c48a50')); r(x - 2, y - 15 + q, .5, .5, L(x, y - 40, '#6e4226')); r(x + 1.5, y - 15 + q, .5, .5, L(x, y - 40, '#6e4226')); } for(const q of [2, 11]) r(x - 7, y - 15 + q, 14, 1.5, L(x, y - 40, '#6a7088')); r(x - 6, y - 15.5, 12, 1, L(x, y - 40, '#c48a50')); } }
+  if(fits(176, 22)){ for(const [x, y, a] of [[162, 119, 17], [181, 117, 14], [164, 102, 13]]){ if(y > 110){ g.globalAlpha = .4; r(x - 1, y - 1, a + 4, 2, '#0a0816'); g.globalAlpha = 1; } const q = v => L(x, y - 40, v, .6); r(x - .5, y - a - .5, a + 1, a + 1, '#17101c'); r(x, y - a, a, a, q('#7c5434')); for(let k = 0; k < a; k += 3.5) r(x, y - a + k, a, .5, q('#5a3a24')); r(x, y - a, a, 2, q('#a4744a')); r(x, y - 2, a, 2, q('#94663e')); r(x, y - a, 2, a, q('#a4744a')); r(x + a - 2, y - a, 2, a, q('#68452c')); for(let k = 2; k < a - 2; k += .5) r(x + k, y - k - 1, 1.5, .5, q('#94663e')); } }
+  // a compass set into the floor, one point to each stairway
+  const el = (cx, cy, a, b, q, f) => { for(let y = -b; y <= b; y += .5){ const z = Math.sqrt(Math.max(0, 1 - y*y/(b*b)))*a; if(f) r(cx - z, cy + y, z*2, .5, q); else { const z2 = Math.sqrt(Math.max(0, 1 - (y + .5)*(y + .5)/(b*b)))*a, e = Math.max(.5, Math.abs(z - z2)); r(cx - z, cy + y, e, .5, q); r(cx + z - e, cy + y, e, .5, q); } } };
+  g.globalAlpha = .5; el(M, 128, 40, 9, '#3a3050', true); g.globalAlpha = 1; el(M, 128, 40, 9, '#a8803c'); el(M, 128, 37, 8, '#6e5430'); for(const s of [-1, 1]) for(let q = 0; q < 30; q += .5){ const a = (30 - q)*.09; r(M + s*q, 128 - q*.17 - a, .5, a, s < 0 ? '#e8b85a' : '#8c78b8'); r(M + s*q, 128 - q*.17, .5, a, s < 0 ? '#a8763a' : '#5c4c84'); } el(M, 128, 2.5, 1, '#a8803c', true);
+  F.forEach((k, i) => { const cx = PT_CX[i]; g.save(); ptArch(g, cx, PT_IN + 1); g.clip(); PT_ROOM[k](r, g, cx, h, el); g.restore(); ptFrame(r, g, cx, !i, k, h); });
+  // the pillar between them, and a round window over it
+  const p = (y, a, b, q) => { const m0 = ptMix(q, '#f2a860', .3), m1 = ptMix(q, '#1c1434', .35); r(M - a - .5, y, a*2 + 1, b, '#1c182e'); r(M - a, y, a*2, b, q); r(M - a, y, a*.5, b, m0); r(M + a*.4, y, a*.6, b, m1); };
+  p(46, 3, 60, '#7a729c'); for(let y = 48; y < 104; y += .5){ r(M - 1.5, y, .5, .5, '#544d74'); r(M + 1, y, .5, .5, '#443d62'); } p(42, 5, 4, '#8a82ac'); r(M - 5, 42, 10, .5, '#cdbfae'); p(39.5, 6, 2.5, '#9a92bc'); p(103, 4.5, 3, '#8a82ac'); p(106, 6, 5, '#7a729c'); r(M - 6, 106, 12, .5, '#c0a898');
+  { const y = 21; el(M, y, 7.5, 7.5, '#1c182e', true); el(M, y, 7, 7, '#c89a3a', true); el(M, y, 6, 6, '#8a6426', true); el(M, y, 5, 5, '#121a44', true); for(let q = 1; q < 4.5; q += .5){ const z = Math.sqrt(25 - q*q); r(M - z, y + q, z*2, .5, q < 1.5 ? '#5a74b8' : '#1e2e64'); } for(let q = -1.5; q <= 1.5; q += .5){ const z = Math.sqrt(2.6 - q*q); r(M + 1.5 - z, y - 2 + q, z*2, .5, '#f4eed0'); } r(M - 3, y - 2, .5, .5, '#fff'); r(M - 1.5, y - 4, .5, .5, '#fff'); r(M + .5, y + 2.5, 2, .5, '#c8d0e8'); for(const [a, b] of [[0, -6.5], [0, 6], [-6.5, 0], [6, 0]]) r(M + a - .25, y + b, 1, 1, '#ffe49a'); }
+  PT_LOOT[F[1]](r, h);
+  return c;
+}
+function ptFrame(r, g, cx, lit, k, h){   // the arch: cut stones around the bend, long and short ones down the sides, a keystone
+  const A = lit ? ['#c8a88c', '#b0907e', '#9c7e74'] : ['#7a7098', '#6c6288', '#5e5478'], ink = lit ? '#4a3038' : '#1e1834', N = 9, O = PT_IN + 6;
+  for(let y = PT_SP - O - 1; y < PT_SP; y += .5) for(let x = cx - O - 1; x <= cx + O + .5; x += .5){ const dx = x + .25 - cx, dy = y + .25 - PT_SP, d = Math.hypot(dx, dy); if(d < PT_IN - .3 || d > O + .5) continue; if(d > O || d < PT_IN + .2){ r(x, y, .5, .5, ink); continue; }
+    const u = (Math.atan2(dy, dx) + Math.PI)/Math.PI*N, i = Math.floor(u), f = u - i, gap = .5/d*N/Math.PI; let c = f < gap ? ink : A[(i*2 + 1) % 3]; if(f >= gap){ if(d > O - 1) c = ptMix(c, '#ffffff', .22); else if(d < PT_IN + 1.2) c = ptMix(c, lit ? '#ffd890' : '#000000', .35); else if(ptHash(x*2 | 0, y*2 | 0) > .93) c = ptMix(c, '#000000', .14); } r(x, y, .5, .5, c); }
+  for(const s of [-1, 1]) for(let j = 0, y = PT_SP; y < PT_FL; j++, y += 7.25){ const a = j & 1 ? 5 : 7.5, b = Math.min(7.25, PT_FL - y), x = s < 0 ? cx - PT_IN - a : cx + PT_IN, m = A[(j + (s > 0)) % 3]; r(x - .5, y, a + 1, b, ink); r(x, y + .5, a, b - .5, m); r(x, y + .5, a, .5, ptMix(m, '#ffffff', .25)); r(x, y + b - .5, a, .5, ptMix(m, '#000000', .2)); r(s < 0 ? x + a - 1 : x, y + .5, 1, b - .5, ptMix(m, lit ? '#ffd890' : '#000000', .35)); if(ptHash(j, s + 7) > .6) r(x + 2, y + 3, 2, .5, ptMix(m, '#000000', .2)); }
+  const y = PT_SP - O - 2; r(cx - 5, y - .5, 10, 10, ink); for(let q = 0; q < 9; q += .5){ const a = 4.5 - q*.14; r(cx - a, y + q, a*2, .5, q < .5 ? ptMix(A[0], '#ffffff', .4) : A[0]); r(cx + a - 1, y + q, 1, .5, A[2]); }   // on the keystone: a flame, or claw marks
+  if(lit){ r(cx - 1.5, y + 4, 3, 3, '#d8843a'); r(cx - 1, y + 2.5, 2, 4, '#ffd86a'); r(cx - .5, y + 1.5, 1, 2, '#ffd86a'); r(cx - .5, y + 5, 1, 1.5, '#fff6d0'); } else for(const a of [-2, 0, 2]) for(let q = 0; q < 5; q += .5) r(cx + a + 1 - q*.35, y + 1.5 + q, .5, .5, ink);
+  // a lantern on an iron arm at each shoulder: burning by the safe way, dark and broken by the other
+  for(const s of [-1, 1]){ const x = cx + s*23, t = 30, no = !lit, d = no && s > 0 ? 1.5 : 0; r(x + s*3.5 - .5, t - 3, 1, 7, '#14101f'); r(x - 1, t - 3, 5*1, 1, '#14101f'); if(s < 0) r(x - 4, t - 3, 4, 1, '#14101f'); r(x - .5, t - 2, 1, 2 + d, '#14101f'); const y = t + d; r(x - 2.5, y, 5, 1, no ? '#3a3448' : '#e0a83a'); r(x - 3, y + 1, 6, 7, '#14101f'); r(x - 2, y + 1.5, 4, 5.5, no ? '#2c2740' : '#ffc850'); if(!no){ r(x - 1, y + 2.5, 2, 4, '#fff3b0'); } else { r(x - 1.5, y + 2, .5, 3, '#6a6288'); r(x, y + 4, 1.5, .5, '#6a6288'); } r(x - 3, y + 7.5, 6, 1, no ? '#3a3448' : '#a86c24'); }
+  if(!lit){ const wx = cx + PT_IN - 1, wy = PT_SP - 9; g.globalAlpha = .55; for(let q = 0; q < 9; q += .5){ r(wx - q, wy + 9 - q*.2 + q*q*.05, .5, .5, '#b8aed8'); r(wx - q*.7, wy + 9 + q*.8, .5, .5, '#b8aed8'); r(wx - q*.25, wy + 9 + q, .5, .5, '#b8aed8'); } for(const q of [3, 5.5, 8]) for(let a = 0; a < q; a += .5) r(wx - q*.95 + a*.75, wy + 9 + a, .5, .5, '#9a90bc'); g.globalAlpha = 1; }
+}
+// a flight of steps going up and round the bend: cols [tread, edge, riser, dark], turn: which way it bends
+function ptSteps(r, cx, n, cols, turn, wall, run){
+  const S = []; for(let j = 0, y = PT_FL, a = PT_IN; j <= n; j++){ const b = 7.4 - j*.42; S.push([y, a, b, cx + turn*j*j*.13]); y -= b; a -= 1.15; }
+  for(let j = n; j >= 0; j--){ const [y, a, b, x] = S[j], d = j/n; for(const s of [-1, 1]) for(let q = 0; q < 26; q += .5) r(s < 0 ? x - a - 3 : x + a, y - b - q, 3, .5, ptMix(wall[0], wall[1], d*.8 + q/60));   // the walls at its sides
+    r(x - a, y - b, a*2, b, ptMix(cols[2], cols[3], d*.55)); r(x - a, y - b, a*2, 2.4, ptMix(cols[0], cols[3], d*.45)); r(x - a, y - b, a*2, .5, ptMix(cols[1], cols[3], d*.4)); r(x - a, y - b + 2.4, a*2, .5, ptMix(cols[3], '#000000', .25)); r(x - a, y - .5, a*2, .5, ptMix(cols[3], '#000000', .15));
+    if(run){ const e = a*.56, t = ptMix(run[0], cols[3], d*.4); r(x - e, y - b, e*2, b, ptMix(t, '#000000', .24)); r(x - e, y - b, e*2, 2.4, t); r(x - e, y - b, e*2, .5, ptMix(t, '#ffffff', .25)); for(const s of [-1, 1]) r(x + s*(e - 1.25) - .5, y - b, 1, b, ptMix(run[1], cols[3], d*.4)); r(x - e, y - b + 2.4, e*2, .5, ptMix(t, '#000000', .45)); } }
+  return S;
+}
+const PT_ROOM = {   // what stands still behind each arch
+  main(r, g, cx){
+    r(cx - 21, 30, 42, 81, '#6a4028'); for(let y = 30, j = 0; y < 111; y += 6, j++) for(let x = cx - 24 - (j & 1)*5; x < cx + 22; x += 10){ const m = ptMix(ptHash(x | 0, j) > .5 ? '#9a6238' : '#8a5632', '#ffd890', Math.max(0, 1 - Math.hypot(x + 5 - cx - 4, y - 50)/34)*.55); r(x + .5, y + .5, 9.5, 5.5, m); r(x + .5, y + .5, 9.5, .5, ptMix(m, '#ffffff', .2)); }
+    const S = ptSteps(r, cx, 9, ['#e8b87c', '#ffe6b4', '#b47a48', '#6a3c24'], 1, ['#8a5632', '#c08048'], ['#c23a44', '#ffd45a']), [y, a, b, x] = S[9];
+    r(x - 8, y - b - 18, 16, 18, '#4a2a1c'); g.fillStyle = '#ffe9a8'; g.beginPath(); g.arc(x, y - b - 11, 6.5, Math.PI, 0); g.fill(); r(x - 6.5, y - b - 11, 13, 11, '#ffe9a8'); g.fillStyle = '#fff2c0'; g.beginPath(); g.arc(x, y - b - 10, 4.5, Math.PI, 0); g.fill(); r(x - 4.5, y - b - 10, 9, 10, '#fff2c0'); for(const a of [-3, 2.5]) r(x + a, y - b - 9, .5, 9, '#ffe0a0');   // the lit door at the top
+    for(let j = 1; j < 9; j += 2){ const q = S[j]; r(q[3] - q[1] + 1, q[0] - q[2] - 9 + j*.4, 1, 9 - j*.4, '#4a2c1c'); r(q[3] - q[1] + .5, q[0] - q[2] - 10 + j*.4, 2, 1.5, '#ffd45a'); } for(let u = 0; u < 1; u += .012){ const j = 1 + u*6, i = Math.floor(j/2 - .5)*2 + 1, A = S[i], B = S[Math.min(7, i + 2)], f = (j - i)/2, px_ = (1 - f)*(A[3] - A[1]) + f*(B[3] - B[1]) + 1.5, py = (1 - f)*(A[0] - A[2] - 8.5 + i*.4) + f*(B[0] - B[2] - 8.5 + i*.4 + .8) + Math.sin(f*Math.PI)*2; r(px_, py, .5, 1, '#e8c890'); }
+  },
+  quiet(r, g, cx, h, el){
+    r(cx - 21, 30, 42, 81, '#5c3830'); for(let y = 30; y < 98; y += 6) for(let x = cx - 24 - (y/6 & 1)*5; x < cx + 22; x += 10){ const m = ptMix(ptHash(x | 0, y) > .5 ? '#805040' : '#744638', '#ffb868', Math.max(0, 1 - Math.hypot(x + 5 - cx, y - 84)/44)*.5); r(x + .5, y + .5, 9.5, 5.5, m); r(x + .5, y + .5, 9.5, .5, ptMix(m, '#ffffff', .14)); }
+    for(let y = 96; y < 106; y += .5) r(cx - 21, y, 42, .5, (y - 96) % 2.5 < .5 ? '#5a341f' : ptMix('#b0743f', '#7a4a2a', (106 - y)/14)); r(cx - 21, 104, 42, 3, '#d8a468'); r(cx - 21, 104, 42, .5, '#ffe2b0'); r(cx - 21, 107, 42, 3.5, '#8a5634'); r(cx - 21, 110, 42, 1, '#4a2a1c');
+    for(let q = 0; q < 34; q += .5){ const a = 9 + (q > 26 ? 0 : (26 - q)*-.0); r(cx - a, 64 + q, a*2, .5, q % 5 < .5 ? '#54484e' : '#8a7c80'); } for(let y = 64; y < 98; y += 5) for(const a of [-5, 1, 6]) r(cx + a + (y/5 & 1)*2, y, .5, 5, '#54484e'); r(cx - 9, 40, 18, 24, '#7a6c72'); for(let y = 40; y < 64; y += 5){ r(cx - 9, y, 18, .5, '#54484e'); r(cx - 3 + (y/5 & 1)*5, y, .5, 5, '#54484e'); } r(cx - 9, 40, 1, 58, '#a89a98'); r(cx + 8, 40, 1, 58, '#54484e');
+    r(cx - 12, 74, 24, 3.5, '#3a2014'); r(cx - 11.5, 74, 23, 2.5, '#b0743f'); r(cx - 11.5, 74, 23, .5, '#e8b070'); r(cx - 8, 69, 3, 5, '#e8dcc8'); r(cx - 7, 67.5, 1, 1.5, '#ffb030'); r(cx + 4, 68, 5, 6, '#3a6a8a'); r(cx + 5, 69, 3, 3, '#c8e0e8'); r(cx - 2, 70, 3.5, 4, '#c8843a'); r(cx - 1.5, 69, 2.5, 1, '#6a9a4a'); r(cx - 2.5, 67.5, 1.5, 2, '#6a9a4a'); r(cx, 67, 1.5, 2.5, '#8ac05a');
+    g.fillStyle = '#1c0e10'; g.beginPath(); g.arc(cx, 87, 6.5, Math.PI, 0); g.fill(); r(cx - 6.5, 87, 13, 10.5, '#1c0e10'); r(cx - 8, 97, 16, 1.5, '#9a8c8c');
+    el(cx, 101, 14, 2.6, '#8a3a4a', true); el(cx, 101, 11, 1.8, '#e0b070', true); el(cx, 101, 9.5, 1.3, '#a84a58', true);
+    r(cx - 19, 82, 7, 19, '#2c1420'); r(cx - 18.5, 82.5, 6, 12, '#b04a5c'); r(cx - 18.5, 82.5, 6, 1, '#e08090'); r(cx - 18.5, 92, 10.5, 6, '#c85a6a'); r(cx - 18.5, 92, 10.5, 1, '#f09aa4'); r(cx - 10.5, 89, 3, 9, '#a03e50'); r(cx - 10.5, 89, 3, 1, '#e08090'); r(cx - 18, 98, 1.5, 3.5, '#3a2014'); r(cx - 9.5, 98, 1.5, 3.5, '#3a2014'); r(cx - 15.5, 88.5, 5, 4, '#ffe2a0'); r(cx - 15.5, 90, 5, .5, '#d8a850');
+    r(cx + 11, 92, 8, 1.5, '#d8a468'); r(cx + 12, 93.5, 1.5, 8, '#8a5634'); r(cx + 16.5, 93.5, 1.5, 8, '#8a5634'); r(cx + 12, 87.5, 4.5, 4.5, '#5a9aa8'); r(cx + 12, 87.5, 4.5, 1, '#a0dce0'); r(cx + 16.5, 89, 1.5, 2, '#5a9aa8');
+  },
+  dark(r, g, cx, turn){
+    r(cx - 21, 30, 42, 81, '#120c22'); for(let y = 30, j = 0; y < 111; y += 6, j++) for(let x = cx - 24 - (j & 1)*5; x < cx + 22; x += 10){ const m = ptMix(ptHash(x | 0, j + 3) > .5 ? '#2c2046' : '#261b3e', '#0a0616', Math.max(0, 1 - Math.hypot(x + 5 - cx, y - 66)/32)*.8); r(x + .5, y + .5, 9.5, 5.5, m); r(x + .5, y + .5, 9.5, .5, ptMix(m, '#b090e0', .12)); }
+    return ptSteps(r, cx, 9, ['#5a4c7c', '#8c7cb4', '#372c56', '#110a20'], turn, ['#241a3c', '#0c0818']);
+  },
+  guard(r, g, cx){ PT_ROOM.dark(r, g, cx, 0); for(const [x, y] of [[-13, 104], [11, 97]]){ r(cx + x, y, 5, 1, '#d8d0e0'); r(cx + x - .5, y - .5, 1.5, 2, '#d8d0e0'); r(cx + x + 4.5, y - .5, 1.5, 2, '#d8d0e0'); } },
+  pair(r, g, cx){ PT_ROOM.dark(r, g, cx, -1); },
+  ace(r, g, cx){ PT_ROOM.dark(r, g, cx, 0); r(cx - 11, 43, 22, 1.5, '#c89a3a'); r(cx - 12, 42.5, 2, 2.5, '#ffe07a'); r(cx + 10, 42.5, 2, 2.5, '#ffe07a'); for(let q = 0; q < 27; q += .5){ const a = q > 21 ? (q - 21)*1.5 : 0; for(const s of [-1, 1]) r(s < 0 ? cx - 9.5 : cx + a, 44.5 + q, 9.5 - a, .5, s < 0 ? '#a02a40' : '#84203a'); r(cx - 9.5, 44.5 + q, 1, .5, '#e8b84a'); r(cx + 8.5, 44.5 + q, 1, .5, '#c89030'); }
+    for(let q = -5; q <= 5; q += .5){ const a = 5 - Math.abs(q); r(cx - a, 54 + q, a*2, .5, '#ffd86a'); } r(cx - 2, 51.5, 4, 5, '#a02a40'); r(cx - 1, 50, 2, 8, '#a02a40'); },
+};
+const PT_LOOT = {   // what the risky way pays, by its arch
+  guard(r){ const x = 109, y = 107; ptShade(r, x - 1, y + 11, 19); r(x - .5, y - .5, 17, 12.5, '#1c1018'); r(x, y, 16, 5, '#b4742e'); r(x, y, 16, 1, '#f0b860'); r(x, y + 5, 16, 6.5, '#8e5824'); r(x, y + 4.5, 16, 1, '#3a2010'); for(const a of [1.5, 12.5]){ r(x + a, y, 2, 11.5, '#e0a83a'); r(x + a, y, .5, 11.5, '#ffe49a'); } r(x + 6, y + 3, 4, 5, '#1c1018'); r(x + 6.5, y + 3.5, 3, 4, '#ffd86a'); r(x + 7.5, y + 5, 1, 1.5, '#5a3410'); r(x, y + 10.5, 16, 1, '#5e3816'); },
+  pair(r){ const x = 107, y = 118; ptShade(r, x, y, 19); for(const [a, b] of [[2, 0], [6, .5], [10, 0], [14, .5], [4, -2], [8, -2], [12, -2], [6, -4], [10, -4], [8, -6]]){ r(x + a - .5, y + b - 3, 5, 3.5, '#6e4210'); r(x + a, y + b - 2.5, 4, 2.5, '#f0b030'); r(x + a, y + b - 2.5, 4, 1, '#ffe98a'); r(x + a + 1.5, y + b - 1.5, 1, 1, '#b87818'); } },
+  ace(r){ const x = 110, y = 118; ptShade(r, x - 1, y, 17); r(x - .5, y - 7, 15, 7.5, '#1c182e'); r(x, y - 6.5, 14, 7, '#8a82ac'); r(x, y - 6.5, 14, 1, '#c8c0e4'); r(x + 10, y - 5.5, 4, 6, '#6a6290'); r(x + 3, y - 4, 7, 2.5, '#3a3458'); r(x + 4, y - 3.5, 5, .5, '#9fd6ff'); const q = '#3a2210'; r(x + 3.5, y - 9.5, 7, 3, q); r(x + 4, y - 9, 6, 2.5, '#c88a28'); r(x + 5.5, y - 12, 3, 3, q); r(x + 6, y - 12, 2, 3, '#e0a83a'); r(x + 1, y - 19.5, 12, 4.5, q); r(x + 2.5, y - 20, 9, 9, q); r(x + 1.5, y - 18.5, 11, 1, '#e0a83a'); r(x + 1.5, y - 18.5, 1, 3, '#e0a83a'); r(x + 11.5, y - 18.5, 1, 3, '#e0a83a'); r(x + 3, y - 19.5, 8, 6, '#ffd45a'); r(x + 4, y - 13.5, 6, 1.5, '#e0a83a'); r(x + 3, y - 19.5, 8, 1, '#fff3b0'); r(x + 4, y - 18, 1, 4, '#fff3b0'); r(x + 9, y - 18.5, 2, 5, '#d0922c'); },
+};
+function ptShade(r, x, y, w){ r(x + 1, y - .5, w, 2, '#241c36'); r(x + 2, y + 1.5, w - 2, .5, '#332a48'); }
+const PT_BEAST = {   // who waits in the dark: rows of [y, left, right] around its middle, drawn as one shape with light along its edge
+  big: (() => { const R = []; for(let y = 0; y < 44; y += .5){ let a; if(y < 14) a = Math.sqrt(Math.max(0, 1 - ((y - 14)/14)**2))*9.5; else if(y < 19) a = 9.5 - (y - 14)*.1; else a = 9.5 + Math.sqrt(Math.max(0, 1 - ((y - 34)/16)**2))*8; if(y > 34) a = Math.min(17.5, a); R.push([y, a]); } return R; })(),
+};
+function ptEye(r, x, y, s, c, t, seed){ const b = (t*.55 + seed) % 3.4; if(b < .13) return; r(x - 1.5*s, y - s, 3*s, 2*s, c[0]); r(x - s, y - 1.4*s, 2*s, .5*s, c[0]); r(x - .5*s, y - s, s, 2*s, '#160408'); r(x - 1.5*s, y - s, s, .5, c[1]); }
+const PT_WHO = {
+  guard(r, g, cx, t){ const b = Math.sin(t*1.5)*.5, y0 = 60 - b, ink = '#07040f', rim = '#5c3a8c';
+    for(const s of [-1, 1]) for(let q = 0; q < 11; q += .5){ const a = 2.6 - q*.21, x = cx + s*(6 + q*.75 - q*q*.03); r(x - a - .5, y0 + 5 - q, a*2 + 1, .5, rim); r(x - a, y0 + 5 - q, a*2, .5, q > 7 ? '#3a2c50' : ink); }   // horns
+    for(const [y, a] of PT_BEAST.big){ const w = y > 19 ? a + b*.8 : a; r(cx - w - .5, y0 + y, w*2 + 1, .5, y < 34 ? rim : '#2e1e4c'); r(cx - w + (y < 34 ? .5 : 0), y0 + y, w*2 - (y < 34 ? 1 : 0), .5, ink); }
+    for(const [a, y] of [[-13, 24], [-10, 21], [10, 21], [13, 24], [-15.5, 28], [15.5, 28]]) for(let q = 0; q < 3; q += .5) r(cx + a - (3 - q)*.4, y0 + y - 3 + q, (3 - q)*.0 + q*.8 + .5, .5, q < 1 ? rim : ink);   // shaggy shoulders
+    for(const s of [-1, 1]) for(const a of [8, 11, 14]){ r(cx + s*a - 1.5, 98.5, 3, 5, ink); r(cx + s*a - 1.5, 98.5, 3, .5, rim); r(cx + s*a - 1, 102.5, 2, 1.5, '#cfc4d8'); r(cx + s*a - .5, 104, 1, 1, '#cfc4d8'); }   // paws over the step
+    const gl = .75 + .25*Math.sin(t*2.2); g.globalAlpha = .22*gl; for(const s of [-1, 1]) r(cx + s*4.6 - 4, y0 + 8, 8, 6, '#ff3a30'); g.globalAlpha = 1; ptEye(r, cx - 4.6, y0 + 11, 1.5, ['#ff4a3a', '#ffb090'], t, 0); ptEye(r, cx + 4.6, y0 + 11, 1.5, ['#ff4a3a', '#ffb090'], t, 0); for(const s of [-1, 1]) for(let q = 0; q < 5; q += .5) r(cx + s*(2 + q), y0 + 9 - q*.35, .5, 1, ink);
+    r(cx - 6, y0 + 17, 12, 3.5, '#3a0c1c'); for(let q = 0; q < 6; q++){ r(cx - 5.5 + q*2, y0 + 17, 1, 1.5 + (q === 0 || q === 5)*1, '#f4ecd8'); r(cx - 4.5 + q*2, y0 + 19.5, 1, 1, '#d8ccb8'); } },
+  pair(r, g, cx, t){ const ink = '#07040f', rim = '#6a4a9c', blob = (x, y, a, b) => { for(let q = -b; q <= b; q += .5){ const w = Math.sqrt(Math.max(0, 1 - q*q/(b*b)))*a; r(x - w - .5, y + q, w*2 + 1, .5, rim); } for(let q = -b + .5; q <= b; q += .5){ const w = Math.sqrt(Math.max(0, 1 - q*q/(b*b)))*a; r(x - w, y + q, w*2, .5, ink); } };
+    g.translate(0, 3); const h1 = Math.max(0, Math.sin(t*2.1))*1.2, h2 = Math.sin(t*1.3)*.6;
+    for(const s of [-1, 1]) for(let q = 0; q < 9; q += .5){ const a = q*.32, x = cx + 5.5 + s*(5 + (9 - q)*.25); r(x - a - .5, 59 + q - h2, a*2 + 1, .5, rim); r(x - a, 59.5 + q - h2, a*2, .5, ink); }   // the one up on the steps: long ears
+    blob(cx + 5.5, 80, 7.5, 7); for(const s of [-1, 1]){ r(cx + 5.5 + s*4 - 2.5, 85, 5, 2, rim); r(cx + 5.5 + s*4 - 2, 85.5, 4, 1.5, ink); } blob(cx + 5.5, 73 - h2, 8.5, 7.5); r(cx + .5, 78, 10, 3, ink); for(const s of [-1, 1]) ptEye(r, cx + 5.5 + s*3.4, 72 - h2, 1.15, ['#ffd23a', '#fff6c0'], t, 1.4); r(cx + 3.5, 76.5 - h2, 4, .5, '#ffd23a'); r(cx + 4, 77 - h2, .5, 1, '#f4ecd8'); r(cx + 6.5, 77 - h2, .5, 1, '#f4ecd8');
+    g.translate(0, 1); for(let q = 0; q < 6; q += .5){ r(cx - 8 - q*.5, 80 - q - h1, 1.5, .5, rim); r(cx - 7 + q*.5, 80 - q*.8 - h1, 1.5, .5, rim); }   // the one in front: small, round, a tuft on top
+    blob(cx - 7, 90 - h1, 8.5, 9); r(cx - 13, 98, 4.5, 2, ink); r(cx - 5, 98, 4.5, 2, ink); r(cx - 13, 97.5, 4.5, .5, rim); r(cx - 5, 97.5, 4.5, .5, rim); for(const s of [-1, 1]) ptEye(r, cx - 7 + s*3.6, 88 - h1, 1.35, ['#8af06a', '#e8ffc8'], t, .5); r(cx - 10, 93 - h1, 6, .5, '#8af06a'); r(cx - 9, 93.5 - h1, 1, 1, '#f4ecd8'); r(cx - 6, 93.5 - h1, 1, 1, '#f4ecd8'); g.translate(0, -4); },
+  ace(r, g, cx, t, f){ const im = ptAce(f); g.globalAlpha = .13; for(const a of [9, 6]){ g.fillStyle = '#ffe2a0'; g.beginPath(); g.moveTo(cx - 3, 30); g.lineTo(cx + 3, 30); g.lineTo(cx + a + 5, 98); g.lineTo(cx - a - 5, 98); g.fill(); } g.globalAlpha = 1;
+    r(cx - 5.5, 96.5, 11, 1, '#0c0818'); g.drawImage(im, h2(cx - 8), h2(77 - (Math.sin(t*2) > .3 ? .5 : 0)), 16, 21);
+    for(let k = 0; k < 3; k++){ const x = cx + (k - 1)*11.5, y = (k === 1 ? 66 : 72) + Math.round(Math.sin(t*1.8 + k*1.3)*2)/2; r(x - 3.5, y - 4.5, 7, 10, '#1a0c10'); r(x - 3, y - 4, 6, 9, '#d8434f'); r(x - 3, y - 4, 6, .5, '#ff9a9a'); r(x - 2, y - 3, 4, 7, '#8c2234'); r(x - 1, y - 1.5, 2, 4, '#ffd86a'); r(x - 1.5, y - .5, 3, 2, '#ffd86a'); const u = (t*.6 + k*.3) % 1.6; if(u < .5) r(x - 3 + u*11, y - 4, 1, 9, '#ffe8d8'); } },
+};
+function ptAce(f){ return trainerCanvas(npcLook(gaRun.seed + ':tr' + f.n), 'stand'); }   // the very trainer who waits up there
+const ptTeam = () => gaRun.team.filter(m => m.hp > 0).slice(0, 3).map(m => (SPR[skinKey(gaForm(m), 0)] || SPR[gaForm(m)]).side.img);
+function ptDraw(t){
+  const f = gaFloor(gaRun.floor), cv = $('#ptCv'), w = ptBox; if(!f.fork || !w || !cv.width) return; ptAt = performance.now(); if(REDUCED) t = 1;
+  const id = [f.fork, w.W, w.H, w.ox, w.oy].join(); if(!ptArt || ptArt.id !== id) ptArt = {id, c: ptBase(f.fork, w)};
+  const g = cv.getContext('2d'), r = (x, y, a, b, c) => { g.fillStyle = c; g.fillRect(h2(x), h2(y), h2(a), h2(b)); }; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.imageSmoothingEnabled = false; g.drawImage(ptArt.c, 0, 0); g.setTransform(PT_R, 0, 0, PT_R, w.ox*PT_R, w.oy*PT_R);
+  const glow = (x, y, R, a, c) => { g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = c; for(const k of [1, .72, .45]){ g.globalAlpha = a; for(let q = -R*k; q < R*k; q += 1){ const z = Math.round(Math.sqrt(R*R*k*k - q*q)); g.fillRect(x - z, Math.round(y + q), z*2, 1); } } g.restore(); };
+  const fl = .86 + .14*Math.sin(t*9)*Math.sin(t*5.3);
+  f.fork.forEach((k, i) => { const cx = PT_CX[i], on = ptSel === k, off = ptSel && !on;
+    g.save(); ptArch(g, cx, PT_IN); g.clip();
+    if(k === 'main'){ glow(cx + 10, 40, 30, .1*fl, '#ffc860'); g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .07*fl; g.fillStyle = '#ffe09a'; for(const a of [-1, 0, 1]){ g.beginPath(); g.moveTo(cx + 8 + a*3, 38); g.lineTo(cx + 12 + a*3, 38); g.lineTo(cx + a*13 + 5, 110); g.lineTo(cx + a*13 - 6, 110); g.fill(); } g.restore(); for(let q = 0; q < 9; q++){ const u = (t*.06 + q/9) % 1; g.globalAlpha = Math.sin(u*3.14)*.8; r(cx - 15 + (q*37) % 31 + Math.sin(t + q)*2, 106 - u*62, .5, .5, '#fff0b8'); } g.globalAlpha = 1; }
+    if(k === 'quiet'){ for(let q = 0; q < 7; q++){ const a = 5 + Math.sin(t*9 + q*2.1)*1.8 - Math.abs(q - 3)*.8; r(cx - 5 + q*1.45, 95.5 - a, 1.5, a, q & 1 ? '#ff9a2a' : '#f0602a'); r(cx - 4.5 + q*1.45, 95.5 - a*.55, 1, a*.55, '#ffe480'); } r(cx - 5.5, 94.5, 11, 1.5, '#6a3a20'); r(cx - 4.5, 94, 9, .5, '#a8683a'); glow(cx, 90, 28 + Math.sin(t*7), .085*fl, '#ff9a40'); for(let q = 0; q < 3; q++){ const u = (t*.3 + q/3) % 1; g.globalAlpha = (1 - u)*.5; r(cx + 13.5 + Math.sin(u*7 + q)*1.2, 86.5 - u*9, 1, 1, '#ffffff'); } g.globalAlpha = 1; }
+    if(PT_WHO[k]) PT_WHO[k](r, g, cx, t, f);
+    if(off){ g.globalAlpha = .4; r(cx - 21, 30, 42, 81, '#0a0818'); g.globalAlpha = 1; } g.restore();
+    if(!i){ for(const s of [-1, 1]) glow(cx + s*23, 34.5, 13, .1*fl*(off ? .5 : 1), '#ffb84a');   // the lanterns, and the light that falls out on the floor
+      g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = '#ffb050'; for(let y = PT_FL; y < 126; y += .5){ g.globalAlpha = .2*(1 - (y - PT_FL)/16)*fl*(off ? .5 : 1); const a = 20 + (y - PT_FL)*.7; g.fillRect(cx - a, y, a*2, .5); } g.restore(); }
+    else for(let q = 0; q < 7; q++){ const u = (t*.07 + q/7) % 1, z = 12 + (q % 3)*5, d = q & 1 ? 1 : -1; g.globalAlpha = .17*Math.sin(u*3.14); const x = cx + d*(u*24 - 4), y = 108 + (q % 4)*2.5; r(x - z/2, y, z, 1.5, '#a890e0'); r(x - z/2 + 2, y - 1, z - 5, 1, '#a890e0'); r(x - z/2 + 3, y + 1.5, z - 5, .5, '#a890e0'); } g.globalAlpha = 1;
+    if(on){ const c = i ? '#ff8a78' : '#ffe07a', O = PT_IN + 7, line = (o, a) => { g.globalAlpha = a; g.fillStyle = c; for(let y = -o; y < 0; y += .5){ const z = Math.sqrt(o*o - y*y), z2 = Math.sqrt(Math.max(0, (o - 1)*(o - 1) - y*y)); for(const s of [-1, 1]) g.fillRect(h2(s < 0 ? cx - z : cx + z2), PT_SP + y, Math.max(1, h2(z - z2)), .5); } for(const s of [-1, 1]) g.fillRect(s < 0 ? cx - o - 2 : cx + o + 1, PT_SP, 1, PT_FL - PT_SP); for(const s of [-1, 1]) g.fillRect(s < 0 ? cx - o - 2 : cx + o - 1, PT_SP - .5, 3, .5); };
+      const a = .75 + .25*Math.sin(t*4); line(O, a); line(O + 1.5, a*.3); g.globalAlpha = 1; if(i) PT_LOOT[k](r); }
   });
-  r(47, 12, 2, 40, '#2e2944'); r(46, 10, 4, 2, '#6a6288'); r(46, 51, 4, 1.4, '#6a6288');
+  if(f.fork[1] === 'pair') for(let q = 0; q < 4; q++){ const u = (t*.8 + q*.37) % 1.7; if(u < .3){ const x = 110 + (q*7) % 14, y = 110 + (q*5) % 7; r(x - 1, y, 2.5, .5, '#fff'); r(x, y - 1, .5, 2.5, '#fff'); } }
+  if(f.fork[1] === 'ace' || f.fork[1] === 'guard'){ const u = (t*.5) % 1.8; if(u < .3){ const [x, y] = f.fork[1] === 'ace' ? [114, 100] : [112, 108]; r(x - 1.5, y, 3.5, .5, '#fff'); r(x, y - 1.5, .5, 3.5, '#fff'); } }
+  // your team on the compass, looking at the way you picked
+  const T = ptTeam(), way = ptSel === f.fork[1] ? 1 : -1, tr = trainerCanvas(myLook(), 'stand');
+  const P = T.length === 0 ? [[tr, 64, 131]] : T.length === 1 ? [[tr, 55, 131], [T[0], 74, 132]] : T.length === 2 ? [[T[1], 44, 130], [tr, 64, 131], [T[0], 84, 132]] : [[T[2], 41, 130], [tr, 57, 131], [T[0], 74, 132.5], [T[1], 91, 130]];
+  P.forEach(([im, x, y], n) => { const me = im === tr, hop = me ? 0 : ptSel ? Math.max(0, Math.sin(t*5 + n*1.4))*1.5 : Math.sin(t*2.4 + n) > .2 ? .5 : 0; g.globalAlpha = .4; r(x - 6, y - 1, 12, 1.5, '#0a0816'); r(x - 4.5, y + .5, 9, .5, '#0a0816'); g.globalAlpha = 1; g.save(); g.translate(h2(x), h2(y - hop)); if(!me && way < 0) g.scale(-1, 1); if(me) g.drawImage(im, -8, -20.5 + (REDUCED || Math.sin(t*2) < 0 ? 0 : .5), 16, 21); else g.drawImage(im, 0, 0, 32, 32, -8, -(gvFoot(im) + 1)/2, 16, 16); g.restore(); });
 }
 const gaTrName = f => f.kind === 'boss' ? 'KEEPER' : npcLook(f.tr).n, gaTrLook = f => f.kind === 'boss' ? keeperLook(f.w) : npcLook(f.tr);
 function openBeacon(){
@@ -17356,9 +17488,9 @@ function gaView(v, pg = ''){
   gaUnhold(); if(gv) gvStop(); const wait = !pg && !(gaRet && gaRet === v) && !!GA_DRAW[v] && !(gaXpDue(gaFx) && (v !== 'run' || !REDUCED)) && gaNews(gaFx);   // XP still to come in: the levels it brings play on the climb page (gxStart)
   if(wait){ gaWait = true; screens.gauntlet.classList.add('hold'); }
   const back = !pg && gaRet === v; if(!pg) gaRet = '';
-  const was = gaV, inner = viewOut(screens.gauntlet) && was !== v; gaV = v; screens.gauntlet.classList.toggle('worldscr', v === 'hub');
+  const was = gaV, inner = viewOut(screens.gauntlet) && was !== v; gaV = v; screens.gauntlet.classList.toggle('worldscr', v === 'hub' || v === 'path');
   for(const k in GA_VIEWS) $(GA_VIEWS[k]).hidden = k !== v;
-  $('#gaTitle').textContent = {over:'LIGHTS OUT', rec:'LOGBOOK', start:'CLIMB', run:'CLIMB', reward:'REWARD', rshop:'SUPPLY BOAT', study:'STUDY', event:'EVENT', path:'CLIMB', ws:'WORKSHOP', idx:'INDEX', cards:'CARDS', shop:'SHOP'}[v] || 'BEACON';
+  $('#gaTitle').textContent = {over:'LIGHTS OUT', rec:'LOGBOOK', start:'CLIMB', run:'CLIMB', reward:'REWARD', rshop:'SUPPLY BOAT', study:'STUDY', event:'EVENT', path:'THE STAIRS SPLIT', ws:'WORKSHOP', idx:'INDEX', cards:'CARDS', shop:'SHOP'}[v] || 'BEACON';
   $('#gaStep').textContent = v === 'hub' ? 'PLAY' : 'BEACON';
   $('#gaGoBtn').hidden = v !== 'start'; gaSpdSync(); $('#gaMsg').hidden = $('#gaBackBtn').hidden = v === 'run';   // the run screen has no message line and no BACK (the back gesture still goes to the hub)
   if(ISLE) isleSync();   // (all of this before the hub's scene is measured: measured too early, it came in small and then grew)
