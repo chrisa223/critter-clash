@@ -7453,7 +7453,7 @@ function hitF(att, tgt, m, kx, ky, o={}){
   }
   // passives: each monster can have one always-on bonus (SPECIES[...].passive)
   const pas = att.sp.passive, nightmare = !!(pas && pas.key==='nightmare' && isAsleep(tgt) && !o.tick); if(nightmare) dmg *= pas.mult;
-  const rude = !o.tick && isAsleep(tgt) && tgt.status.wake && tgt.status.rude > 0; if(rude) dmg *= tgt.status.rude;   // Dream Dust / Eclipse: a rude awakening
+  const rude = !o.tick && !o.soft && isAsleep(tgt) && tgt.status.wake && tgt.status.rude > 0; if(rude) dmg *= tgt.status.rude;   // Dream Dust / Eclipse: a rude awakening
   if(att.stepAmp && time < att.stepAmp.until && m.name === att.stepAmp.name) dmg *= att.stepAmp.mult;   // MOONSTEP's follow-up move
   if(att.gear && att.gear.dmg) dmg *= 1 + att.gear.dmg;     // held items: THORNBAND
   if(tgt.gear && tgt.gear.take) dmg *= 1 - tgt.gear.take;   // STEELBARK
@@ -7480,7 +7480,7 @@ function hitF(att, tgt, m, kx, ky, o={}){
   if(!o.tick) tgt.inv = m.inv ?? .28;
   if(iceAt(tgt, false)){ kx *= 1.4; ky *= 1.4; }   // on slippery ice it slides further
   if(!(isWrath(tgt) && tgt.sp.passive.steady)){ tgt.kx += kx*roleOf(tgt).weight; tgt.ky += ky*roleOf(tgt).weight; }   // a raging TYDRAK can't be knocked back
-  if(isAsleep(tgt) && tgt.status.wake && !o.tick){ tgt.status = null; tgt.sleepCool = SLEEP_COOL; sayF(rude ? '% was jolted awake!' : '% woke up!', tgt); }
+  if(isAsleep(tgt) && tgt.status.wake && !o.tick && !o.soft){ tgt.status = null; tgt.sleepCool = SLEEP_COOL; sayF(rude ? '% was jolted awake!' : '% woke up!', tgt); }
   const ftxt = att.sp.inf ? '\u221e' : String(dmg)+(eff>1?'!':''), fcol = att.sp.inf ? '#ff3fd0' : crit ? '#ffd23f' : eff>1 ? '#ff9b3d' : eff<1 ? '#c9c3d6' : '#ffffff', fsize = att.sp.inf ? 14 : eff>=4 ? 10 : eff>1 ? 9 : eff<1 ? 6 : 7;
   floats.push({x:tgt.x+rand(-5,5), y:tgt.y-4-30*szOf(tgt), t:0, txt:ftxt, col:fcol, size:fsize});
   shake = Math.max(shake, o.tick ? 1 : eff>1 ? 4.5 : 3);
@@ -8322,6 +8322,8 @@ function moonEmerge(f){   // NEW MOON ends: it bursts out of the dark, hitting e
     if(d <= m.radius*(full ? 1.3 : 1) + t.r) hitF(f, t, m, dx/d*120, dy/d*120, full ? {scale:waxBoost(f)} : {}); }
 }
 // CRESCENT BOOMERANG: flies out, slows, then curves back to its thrower; it can hit each foe once on the way out and once on the way back
+// thrown before the foe fell asleep: it still hits, but doesn't wake it (her own boomerang used to undo ECLIPSE on its way back)
+const flewBefore = (p, t) => isAsleep(t) && !!t.status.wake && p.t > t.status.t;
 function crescentTick(p, dt){
   p.t += dt;
   if(Math.random() < .7) parts.push({k:'spark', x:p.x+rand(-2,2), y:p.y+rand(-2,2), vx:-p.vx*.1, vy:-p.vy*.1, t:0, life:.22, s:1, col:Math.random()<.5 ? LCOL.gold : '#fff6d0', drag:3});
@@ -8339,7 +8341,7 @@ function crescentTick(p, dt){
   for(const t of foesOf(o)){
     if(p.hits.includes(t) || hyp(p.x - t.x, p.y - (t.y - 12)) >= p.r + t.r) continue;
     p.hits.push(t);
-    if(hitF(o, t, p.m, p.vx*.3, p.vy*.3, p.pw ? {scale:p.pw} : {})){ fx.push({k:'star', x:t.x, y:t.y-12, t:0, d:.2}); netEvent({k:'st', x:r1(t.x), y:r1(t.y-12)}); }
+    if(hitF(o, t, p.m, p.vx*.3, p.vy*.3, Object.assign(flewBefore(p, t) ? {soft:true} : {}, p.pw ? {scale:p.pw} : {}))){ fx.push({k:'star', x:t.x, y:t.y-12, t:0, d:.2}); netEvent({k:'st', x:r1(t.x), y:r1(t.y-12)}); }
   }
 }
 function drawCrescent(p){
@@ -8469,7 +8471,7 @@ function lunaActive(f, a){
       break; }
     case 'eclipse': {   // the moon goes dark and every foe falls asleep (in the coliseum, the ones close by). Full moon: they sleep longer
       const sl = Object.assign({}, m, {status:{k:'sleep', dur:m.sleep*boost, rude:m.rude}});
-      for(const t of foesOf(f)){ if(br && hyp(t.x - f.x, t.y - f.y) > m.brR) continue; statusHit(f, t, sl); }
+      for(const t of foesOf(f)){ if(br && hyp(t.x - f.x, t.y - f.y) > m.brR) continue; if(isVanished(t)) sayF("% is hiding in the dark!", t); statusHit(f, t, sl); }
       break; }
   }
 }
@@ -10113,7 +10115,7 @@ function moonfallTick(p, dt){
     shockFx(gx, gy, R + 6, [LCOL.gold, LCOL.cream, '#ffffff'], .35, 0, 2); burstFx(gx, gy - 6, 16, [LCOL.gold, LCOL.cream, '#ffffff', LCOL.cyan], 120, {glow:true});
     shake = Math.max(shake, 5); tone(190, 50, .35, 'square', .05); noise(.4, .07, 500, .7);
     netEvent({k:'lp', x:r1(gx), y:r1(gy), r:Math.round(R + 6), g:1});
-    if(inFight()) for(const g of foesOf(p.o)){ const dx = g.x - p.x, dy = (g.y-12) - p.y, d = hyp(dx, dy) || 1; if(d < R + g.r) hitF(p.o, g, p.m, dx/d*110, dy/d*110, p.pw ? {scale:p.pw} : {}); }
+    if(inFight()) for(const g of foesOf(p.o)){ const dx = g.x - p.x, dy = (g.y-12) - p.y, d = hyp(dx, dy) || 1; if(d < R + g.r) hitF(p.o, g, p.m, dx/d*110, dy/d*110, Object.assign(flewBefore(p, g) ? {soft:true} : {}, p.pw ? {scale:p.pw} : {})); }
   }
   if(p.struck && p.t > m.delay + .15) p.dead = true;
 }
@@ -13791,7 +13793,7 @@ const MOVE_INFO = {
   moonSwap:    'The user and the foe trade places in a flash, and the foe takes a small hit. If the foe was winding up a move, the move is lost. Fails if the foe is too far away. Full moon: the foe is left confused too.',
   newMoon:     'The user vanishes into the dark for about a second: nothing can hit it, and it can move around unseen. It bursts back out where it ends up, hitting foes close by. Using another move brings it out early. Full moon: stays hidden longer and the burst is bigger.',
   moonfall:    'The moon rises over the user and a shard of it falls on the foe. A ring marks the spot and follows the foe for a moment, then the shard crashes down and hits anything inside the ring. Full moon: a wider ring and a harder hit.',
-  eclipse:     'The moon goes dark and every foe falls asleep for 2 seconds (in the coliseum, every foe close by). Any hit wakes them up, and that hit does ×1.4 damage. Dark types aren\'t affected, and a foe that just woke up can\'t be put back to sleep for a while. Full moon: they sleep longer.',
+  eclipse:     'The moon goes dark and every foe falls asleep for 2 seconds (in the coliseum, every foe close by). Any hit wakes them up, and that hit does ×1.4 damage, but a boomerang or moon shard you sent out before won\'t wake them. Dark types aren\'t affected, and a foe that just woke up can\'t be put back to sleep for a while. Full moon: they sleep longer.',
   wingDash:    'Dashes right through the foe. For a moment after the first dash it can be used a second time, to come back through.',
   glitterShots:'Throws five quick sparkles, one after another, at wherever the foe is.',
   sillyFace:   'Sticks out her tongue at a nearby foe. It gets so flustered that its next hit within 6 seconds does half damage. Does no damage.',
@@ -19330,8 +19332,7 @@ function brPublicMatches(){
 function brQuickRender(){
   if(brView !== 'join' || screens.royale.hidden) return;
   const n = brPublicMatches().length;
-  $('#brQuickBtn').disabled = $('#brJoinBtn').disabled || !n;
-  $('#brQuickSub').textContent = n ? 'Jump into any public coliseum.' : 'No public coliseums right now. Check back soon.';
+  quickSet('#brQuickBtn', '#brQuickSub', n, $('#brJoinBtn').disabled, n === 1 ? 'A public coliseum is open!' : `${n} public coliseums are open.`);
 }
 function brQuickJoin(){
   const ms = brPublicMatches();
@@ -19729,6 +19730,18 @@ let roomApi;
 /* Standalone online play: outside Claude (for example on GitHub Pages) the same room calls are provided
    over direct phone-to-phone connections using PeerJS. The first phone to open a code owns that room;
    anyone else who opens the same code connects to it. Presence is relayed by the owner. */
+// PeerJS drops its line to the match service now and then (a phone's screen locks, the app is switched, the network blinks). Matches already
+// connected go on, but nobody new can find you or be found until it's back: so every peer reconnects by itself, and at once when you return.
+const PEERS = new Set();
+function peerBack(P){ if(!P.destroyed && P.disconnected) try{ P.reconnect(); }catch(e){} }
+function keepPeer(P){
+  let tries = 0; PEERS.add(P);
+  P.on('open', () => { tries = 0; }); P.on('close', () => PEERS.delete(P));
+  P.on('disconnected', () => { if(P.destroyed) return; tries++; setTimeout(() => peerBack(P), Math.min(12000, 400*2**Math.min(tries, 5))); });
+  return P;
+}
+function peersWake(){ if(document.hidden) return; for(const P of PEERS) peerBack(P); if(onView === 'join' && !screens.online.hidden || brView === 'join' && !screens.royale.hidden) setTimeout(() => { pubScanStart(); pubScanAll(); }, 600); }
+document.addEventListener('visibilitychange', peersWake); addEventListener('online', peersWake); addEventListener('pageshow', peersWake);
 function makePeerRoomApi(){
   if(!window.Peer) return null;
   const PREFIX = 'critterclash-v1-';
@@ -19797,7 +19810,7 @@ function makePeerRoomApi(){
     const timer = setTimeout(() => fail('timeout'), 12000);
     const ok = () => { if(settled) return; settled = true; clearTimeout(timer); members.set(myId, myPres); resolve(api); };
     peer = new Peer(roomId, {debug:0});
-    peer.on('open', pid => { owner = true; myId = pid; ok(); });
+    peer.on('open', pid => { if(!owner) keepPeer(peer); owner = true; myId = pid; ok(); });
     peer.on('connection', c => { if(owner) setup(c); });
     peer.on('error', err => {
       if(err && err.type === 'unavailable-id' && !settled){
@@ -19805,6 +19818,7 @@ function makePeerRoomApi(){
         try{ peer.destroy(); }catch(e){}
         peer = new Peer(undefined, {debug:0});
         peer.on('open', pid => {
+          if(myId) return; keepPeer(peer);   // (open again after a reconnect: already in the room)
           myId = pid;
           const c = peer.connect(roomId, {serialization:'json'});
           setup(c);
@@ -19902,12 +19916,12 @@ async function frStart(){
 }
 async function frStartPeer(room){
   try{ FR.beacon = await room.join('f-' + FR.code.toLowerCase()); FR.beacon.onPeers(frOnBeacon); FR.beacon.presence(frPres()).catch(() => {}); }catch(e){ FR.beacon = null; }
-  try{ const P = new Peer(undefined, {debug:0}); P.on('error', () => {}); P.on('open', () => { FR.wpeer = P; frWatchAll(); }); }catch(e){}
+  try{ const P = new Peer(undefined, {debug:0}); P.on('error', () => {}); P.on('open', () => { if(FR.wpeer !== P) keepPeer(P); FR.wpeer = P; frWatchAll(); }); }catch(e){}
 }
-function frWatchAll(){ if(!FR.wpeer) return; for(const f of FR.list) if(!FR.w.has(f.c)) frWatch(f.c); }
+function frWatchAll(){ if(!FR.wpeer || FR.wpeer.disconnected) return; for(const f of FR.list) if(!FR.w.has(f.c)) frWatch(f.c); }
 function frWatch(code){   // standalone: connect to a friend's beacon; no answer means they're offline (tried again later)
   const P = FR.wpeer; let c;
-  try{ c = P.connect(FR_PEER + code.toLowerCase(), {serialization:'json'}); }catch(e){ return; }
+  try{ c = P.connect(FR_PEER + code.toLowerCase(), {serialization:'json'}); }catch(e){ return; } if(!c) return;
   const w = {c, open:false}; FR.w.set(code, w);
   const drop = () => { if(FR.w.get(code) !== w) return; clearTimeout(w.to); FR.w.delete(code); if(FR.wseen.delete(code)) frChanged(); try{ c.close(); }catch(e){} };
   w.to = setTimeout(() => { if(!w.open) drop(); }, 8000);
@@ -19918,8 +19932,8 @@ function frWatch(code){   // standalone: connect to a friend's beacon; no answer
 function frUnwatch(code){ const w = FR.w.get(code); if(!w) return; FR.w.delete(code); clearTimeout(w.to); FR.wseen.delete(code); try{ w.c.close(); }catch(e){} }
 function frTick(){
   frPush(); FR.tick++; pubSync();
-  if(onView === 'join' && !screens.online.hidden){ if(FR.tick % 8 === 0) pubScanAll(); joinListRender(); }
-  if(brView === 'join' && !screens.royale.hidden){ if(FR.tick % 8 === 0) pubScanAll(); brQuickRender(); }
+  if(onView === 'join' && !screens.online.hidden){ pubScanTick(); joinListRender(); }
+  if(brView === 'join' && !screens.royale.hidden){ pubScanTick(); brQuickRender(); }
   if(FR.wpeer && FR.tick % 20 === 0) frWatchAll();
 }
 const frAllSeen = () => [...new Set([...FR.seen.keys(), ...FR.wseen.keys(), ...FR.bseen.keys()])];
@@ -20018,13 +20032,14 @@ function pubWant(){
   return !net.peer && !net.on && !!net.pub;
 }
 // a coliseum answers with t:'b' (so a 1V1 QUICK JOIN never picks it), a 1V1/3V3 lobby with t:'m'
-function pubMsg(){ const n = String(trainer && trainer.n || '').slice(0, 16); return net.br ? {t:'b', c:net.code, n} : {t:'m', c:net.code, n, md: battleMode === 'team' ? 't' : '1'}; }
+function pubMsg(){ const n = String(trainer && trainer.n || '').slice(0, 16); return net.br ? {t:'b', c:net.code, n, hb:1} : {t:'m', c:net.code, n, md: battleMode === 'team' ? 't' : '1', hb:1}; }   // hb: says it again every 3 s, so a host who vanished drops off the list
 function pubSync(){   // standalone host: hold a directory slot while hosting a public match that has room
   if(inClaudeRoom()) return;
   const want = pubWant();
   if(!want){ if(PUB.peer || PUB.claiming) pubRelease(); return; }
+  if(PUB.peer && PUB.peer.destroyed) pubRelease();
   if(!PUB.peer){ if(!PUB.claiming && Date.now() >= PUB.retryAt) pubClaim(0); return; }
-  const m = pubMsg(), j = JSON.stringify(m); if(j === PUB.last) return; PUB.last = j;
+  const m = pubMsg(), j = JSON.stringify(m); if(j === PUB.last && FR.tick % 3) return; PUB.last = j;
   for(const c of PUB.conns) if(c.open) try{ c.send(m); }catch(e){}
 }
 function pubClaim(k){
@@ -20032,10 +20047,13 @@ function pubClaim(k){
   PUB.claiming = true; let P;
   try{ P = new Peer(PUB_PEER + k, {debug:0}); }catch(e){ PUB.claiming = false; PUB.retryAt = Date.now() + 15000; return; }
   PUB.claimP = P;
-  P.on('open', () => { if(PUB.claimP !== P || !pubWant()){ try{ P.destroy(); }catch(e){} if(PUB.claimP === P){ PUB.claimP = null; PUB.claiming = false; } return; }
-    PUB.claimP = null; PUB.claiming = false; PUB.peer = P; PUB.last = ''; });
+  P.on('open', () => { if(PUB.peer === P) return;   // back after a reconnect
+    if(PUB.claimP !== P || !pubWant()){ try{ P.destroy(); }catch(e){} if(PUB.claimP === P){ PUB.claimP = null; PUB.claiming = false; } return; }
+    PUB.claimP = null; PUB.claiming = false; PUB.peer = P; PUB.last = ''; keepPeer(P); });
   P.on('connection', c => { c.on('open', () => { PUB.conns.add(c); try{ c.send(pubMsg()); }catch(e){} }); const gone = () => PUB.conns.delete(c); c.on('close', gone); c.on('error', gone); });
-  P.on('error', e => { if(PUB.claimP === P && e && e.type === 'unavailable-id'){ try{ P.destroy(); }catch(_){} pubClaim(k + 1); } });
+  P.on('error', e => { if(PUB.claimP === P && e && e.type === 'unavailable-id'){ try{ P.destroy(); }catch(_){} pubClaim(k + 1); return; }
+    if(PUB.claimP === P){ PUB.claimP = null; PUB.claiming = false; PUB.retryAt = Date.now() + 4000; try{ P.destroy(); }catch(_){} }   // no connection: try again soon
+    else if(PUB.peer === P && e && e.type === 'unavailable-id') pubRelease(); });   // someone took the slot while we were away: take another
 }
 function pubRelease(){
   const P = PUB.peer || PUB.claimP; PUB.peer = null; PUB.claimP = null; PUB.claiming = false; PUB.last = '';
@@ -20043,19 +20061,29 @@ function pubRelease(){
   PUB.conns.clear(); if(P) try{ P.destroy(); }catch(e){}
 }
 function pubScanStart(){   // standalone PLAY screen: look in every directory slot
+  if(PUB.scanP && PUB.scanP.destroyed) pubScanStop();   // it never got through: start over
   if(inClaudeRoom() || !window.Peer || PUB.scanP) return;
   let P; try{ P = new Peer(undefined, {debug:0}); }catch(e){ return; }
-  PUB.scanP = P; P.on('error', () => {}); P.on('open', () => { if(PUB.scanP === P) pubScanAll(); });
+  PUB.scanP = P; keepPeer(P); P.on('open', () => { if(PUB.scanP === P) pubScanAll(); });
+  P.on('error', e => { const m = e && e.type === 'peer-unavailable' && /critterclash-v1-pub-(\d+)/.exec(String(e.message || '')), w = m && PUB.w.get(+m[1]); if(w && !w.open) w.drop(); });   // an empty slot: free to look again
 }
-function pubScanAll(){ const P = PUB.scanP; if(!P || !P.id) return; for(let k = 0; k < PUB_SLOTS; k++) if(!PUB.w.has(k)) pubWatch(k); }
+// max: how many slots (the first ones fill up first, so those get looked at more often)
+function pubScanAll(max = PUB_SLOTS){ const P = PUB.scanP; if(!P || !P.id || P.disconnected || P.destroyed) return; for(let k = 0; k < Math.min(max, PUB_SLOTS); k++) if(!PUB.w.has(k)) pubWatch(k); }
+// every second while a JOIN screen is open: new games show up by themselves, and hosts who went quiet disappear
+function pubScanTick(){
+  const now = Date.now(); for(const w of [...PUB.w.values()]) if(w.open && w.hb && now - w.at > 10000) w.drop();
+  if(FR.tick % 4 === 0) pubScanStart();
+  if(FR.tick % 9 === 0) pubScanAll(); else if(FR.tick % 3 === 0) pubScanAll(Math.max(2, ...[...PUB.seen.keys()].map(k => k + 3)));
+}
 function pubWatch(k){
-  const P = PUB.scanP; let c; try{ c = P.connect(PUB_PEER + k, {serialization:'json'}); }catch(e){ return; }
-  const w = {c, open:false}; PUB.w.set(k, w);
-  const drop = () => { if(PUB.w.get(k) !== w) return; clearTimeout(w.to); PUB.w.delete(k); if(PUB.seen.delete(k)){ joinListRender(); brQuickRender(); } try{ c.close(); }catch(e){} };
+  const P = PUB.scanP; let c; try{ c = P.connect(PUB_PEER + k, {serialization:'json'}); }catch(e){ return; } if(!c) return;
+  const w = {c, open:false, at:0, hb:0}; PUB.w.set(k, w);
+  const drop = w.drop = () => { if(PUB.w.get(k) !== w) return; clearTimeout(w.to); PUB.w.delete(k); if(PUB.seen.delete(k)){ joinListRender(); brQuickRender(); } try{ c.close(); }catch(e){} };
   w.to = setTimeout(() => { if(!w.open) drop(); }, 6000);   // an empty slot never answers
   c.on('open', () => { w.open = true; clearTimeout(w.to); });
   c.on('data', m => {   // untrusted: keep only well-formed fields
     if(!m || typeof m !== 'object') return;
+    w.at = Date.now(); w.hb = m.hb ? 1 : 0;
     if(m.t === 'x'){ drop(); return; }
     if((m.t !== 'm' && m.t !== 'b') || !frValidMatch(m.c)) return;
     PUB.seen.set(k, {c:m.c, n: typeof m.n === 'string' ? m.n.slice(0, 16) : '', md: m.md === 't' ? 't' : '1', b: m.t === 'b' ? 1 : 0}); joinListRender(); brQuickRender();
@@ -20075,12 +20103,16 @@ function publicMatches(){
   for(const c of [...out.keys()]) if(kickedFrom.has('cc-' + c)) out.delete(c);
   return [...out.values()].sort((a, b) => a.n.localeCompare(b.n) || a.c.localeCompare(b.c));
 }
+// a QUICK JOIN button follows what's open right now; when the first game shows up while you wait, it lights up with a little hop and a sound
+function quickSet(btn, sub, n, busy, txt){
+  const b = $(btn), was = b._n; b.disabled = busy || !n; const t = n ? txt : 'Looking for public games... This lights up when one opens.'; if($(sub).textContent !== t) $(sub).textContent = t;
+  b._n = n; if(was === 0 && n && !busy){ sfx.blip(); srSay(txt); if(!REDUCED) b.animate([{translate:'0 0'}, {translate:'0 -6px', offset:.35}, {translate:'0 0'}], {duration:360, easing:'ease-out'}); }
+}
 // PLAY shows no list: QUICK JOIN grays out (and says so) while there's no public match to join
 function joinListRender(){
   if(onView !== 'join' || screens.online.hidden) return;
-  const n = publicMatches().length, busy = $('#joinBtn').disabled;
-  $('#quickBtn').disabled = busy || !n;
-  $('#quickSub').textContent = n ? 'Jump into any public match.' : 'No public matches right now. Check back soon.';
+  const ms = publicMatches(), n = ms.length;
+  quickSet('#quickBtn', '#quickSub', n, $('#joinBtn').disabled, n === 1 ? `${ms[0].n} is waiting for a ${ms[0].md === 't' ? '3V3' : '1V1'}!` : `${n} public matches are open.`);
 }
 // QUICK JOIN: straight into any public match that's waiting for a player
 function quickJoin(){
